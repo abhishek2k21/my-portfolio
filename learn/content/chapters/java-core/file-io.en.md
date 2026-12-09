@@ -1,38 +1,59 @@
 ---
-title: File IO
+title: File I/O
 slug: file-io
 section: java-core
-description: Path and Files, writing a small text file, and a missing file check.
-tags: [files, nio, io]
+description: Path names a file. Files.writeString and Files.readString move the whole text. A BufferedReader reads one line at a time and try-with-resources closes it.
+tags: [path, files, bufferedreader]
+template: concept
 ---
 
 ## Why it matters
 
-A short revision note should stay on disk. Two lines: `java` and `sql`. After the program stops, that text should still be in a file. Until now the programs only wrote to the screen. A file means bytes at some path. The path is the name you will use later when you look for those bytes. Having the name does not create the bytes by itself.
-
-This chapter asks three questions. How are `Path` and `Files` different from the older file handle? How do you write and read a small file with `writeString` and `readString`? Why does a missing file make `exists` return false, and why is it a bad idea to hide `IOException`?
-
-There are two programs. The first writes `note.txt`, reads that same text back to the screen, and prints `true` because the file now exists. The second looks at a name that nobody wrote, and prints `false`. `main` in the first file says `throws Exception`. That is fine for a lesson. A real app catches the exception and says the note was not saved.
+A note that lives only in a variable dies when the program ends. A gate log has to sit on disk so the next run can read it. `java.nio.file` is the modern way: a `Path` names the file, and `Files` reads and writes it. Interviewers want `Path` and `Files`, not a hand-built `FileInputStream` for a short text file, and they want the reader closed. Where you'll see this in a real job: a one-line slip written to `note.txt`, then two student names read back one line at a time.
 
 ## Definition
 
-Path is a location. Files is the class of operations: write, read, and exists. Paths.get or Path.of builds a Path. A missing file makes read throw NoSuchFileException. exists returns false instead of throwing. try-with-resources closes a stream whether the body succeeds or throws. The samples here use the current directory.
+A `Path` is a name for a file or a directory. It is not the file's bytes. `Files.writeString` and `Files.readString` copy a whole small text in one call. `Files.newBufferedReader` opens a `BufferedReader` that returns one line per `readLine`. The reader goes in try-with-resources so `close` runs when the block ends.
+
+Think of a labelled folder in the mess office. The label is the `Path`. The paper inside is the text. You either replace the whole sheet, or you read the names line by line. You put the folder back when you are done. The label is not the paper.
+
+Tiny example: write `hello` to `note.txt` and read it back. The print is `hello`.
+
+## How it works
+
+### A path and the whole text
+
+`Path.of("note.txt")` is a path relative to the working directory. The site runs each program in its own temp directory, so this file is created there and does not touch your project. `Files.writeString(note, "hello")` creates the file if it is missing and replaces the contents if it exists. `Files.readString(note)` returns the whole text. Printing it prints `hello`. There is no extra newline in that string, so the line you see is exactly the word you wrote.
+
+These methods throw `IOException`, which is checked. `main` declares `throws Exception`. That is allowed here because the sample's job is the file, not a new catch. A real gate service would catch and record the failure. The exceptions chapter already taught `throw`, `throws`, and try-with-resources.
+
+`Path` is not `java.io.File`. `File` is the older type. New code uses `Path`. A path can be absolute, but this sample stays relative so the temp directory is the only place that changes. Do not hard-code a machine-specific folder in a program whose output must match.
+
+### One line at a time
+
+`Files.writeString` with `"Meera\nRahul\n"` stores two lines. `Files.newBufferedReader(note)` opens a reader for that path. Inside `try (BufferedReader reader = ...)`, `readLine` returns the text of one line without the newline. The first call is Meera. The second is Rahul. A third call would return null, which means no more lines. The sample stops at two, so it does not print null.
+
+The try-with-resources form is the one from the exceptions chapter. When the block ends, `close` runs. You do not write a `finally` that only closes. `BufferedReader` implements `AutoCloseable`. Closing also closes the file channel under it. Leaving a reader open in a loop that runs all day is how a service runs out of handles.
+
+`readLine` is not `Files.readString`. The whole-string call is right for a short note. The reader is right when the file may be long or you want to stop after a few lines. `Files.lines` returns a stream of lines. Streams already have a chapter. This chapter uses the reader so the close is visible in the code you read.
+
+Do not read and write the same path in a way that depends on a half-written line. This sample writes first, then reads. The write method returns when the bytes are handed to the file. For a teaching program that is enough. A production log would also think about flush and about two processes writing at once. That is beyond this chapter.
+
+| | Path | writeString / readString | BufferedReader |
+| --- | --- | --- | --- |
+| What it is | A file name | The whole text in one call | One line per readLine |
+| Syntax | `Path.of("note.txt")` | `Files.writeString(note, "hello")` | `try (BufferedReader reader = Files.newBufferedReader(note))` |
+| When to use | Every file operation | A short note | A list of names, a long log |
+| Performance or memory | Tiny, just the name | The whole file in one string | A buffer, one line at a time |
+| Common pitfall | Thinking the Path holds the bytes | Using it for a huge log | Forgetting to close, or printing the null after the last line |
+
+Which one should you pick? Name the file with `Path`. A short slip is `writeString` and `readString`. A line-oriented list is a `BufferedReader` in try-with-resources.
+
+The charset defaults to UTF-8 for these `Files` methods. The sample is plain English names, so the bytes and the text match. You do not pass a charset until you must read a file that is not UTF-8.
 
 ## Example
 
-Brute force uses a byte array and forgets to close the stream. The better step is Files.write and Files.readString, which open and close for you. The optimal check before a read that must not throw is Files.exists. try-with-resources is optimal when you hold a stream yourself. Catching the missing-file exception and continuing is right only when absence is a normal answer.
-
-#### 1.1 Modern NIO.2
-
-There are two imports: `java.nio.file.Files` and `java.nio.file.Path`. The full names would also compile. The import keeps the file readable. `FileReader` from `java.io` is not used in the running program of this chapter. A reader appears when you need to read line by line, and the closing rule comes with it.
-
-#### 1.2 A path is not the bytes
-
-`readString` turns the bytes into a `String`. If the file is missing, this method throws `NoSuchFileException`, which sits in the `IOException` family. So "make a path, then read" is not enough. A path can always be built. A read works only when the file exists, or when you handle the exception.
-
-Zerodha keeps a trade-note path as a `Path` and write the bytes only when the save succeeds. The name `note.txt` in the sample is a lesson name. It is not a Zerodha file path.
-
-#### 2.1 writeString and readString
+A one-word file, then two lines. Guess the prints.
 
 ```java NoteFile.java run
 import java.nio.file.Files;
@@ -40,12 +61,10 @@ import java.nio.file.Path;
 
 public class NoteFile {
     public static void main(String[] args) throws Exception {
-        Path path = Path.of("note.txt");
-        // Two lines of revision, then read them back
-        Files.writeString(path, "java\nsql\n");
-        String text = Files.readString(path);
-        System.out.print(text);
-        System.out.println(Files.exists(path));
+        // the file lives in this run's working directory
+        Path note = Path.of("note.txt");
+        Files.writeString(note, "hello");
+        System.out.println(Files.readString(note));
     }
 }
 ```
@@ -53,43 +72,23 @@ public class NoteFile {
 **Expected output**
 
 ```output
-java
-sql
-true
+hello
 ```
 
-```bash
-javac NoteFile.java
-java NoteFile
-```
-
-After the experiment you can delete `note.txt`. The program does not delete it. Deleting is a separate call, and it is not part of this lesson's output.
-
-Zerodha writes a short trade note with `writeString` and read it back with `readString`. The two words in the sample are a revision note. They are not a Zerodha trade record.
-
-#### 2.2 try-with-resources for a Reader
-
-`writeString` and `readString` open the file, do the work, and close it before they return. You never hold the reader. That is why you do not see `close` on these two calls. It happens inside the method.
-
-This is the shape. It is not a running program. It is the form you use when you need to read one line.
-
-```text
-try (BufferedReader reader = Files.newBufferedReader(path)) {
-    String line = reader.readLine();
-}
-```
-
-#### 3.1 exists
-
-```java MissingFile.java run
+```java LineRead.java run
+import java.io.BufferedReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public class MissingFile {
-    public static void main(String[] args) {
-        // This path was never written
-        Path path = Path.of("no-such-note.txt");
-        System.out.println(Files.exists(path));
+public class LineRead {
+    public static void main(String[] args) throws Exception {
+        // two lines, read one at a time
+        Path note = Path.of("lines.txt");
+        Files.writeString(note, "Meera\nRahul\n");
+        try (BufferedReader reader = Files.newBufferedReader(note)) {
+            System.out.println(reader.readLine());
+            System.out.println(reader.readLine());
+        }
     }
 }
 ```
@@ -97,177 +96,79 @@ public class MissingFile {
 **Expected output**
 
 ```output
-false
+Meera
+Rahul
 ```
 
-If you already created a file with that name in the same folder, this line can become `true`. The lesson's output is `false` when that name is absent. Do not create the name before the test. `NoteFile` creates `note.txt`, not `no-such-note.txt`. The two names are different. `true` for one does not make the other `true`.
+`note.txt` and `lines.txt` are different names, each in the temp directory of its own program. `writeString` replaces the file. `readString` returns `hello` with no added newline. In the second program the two `\n` characters split the text into lines, and `readLine` strips them. The try block closes the reader even though nothing throws. `main` throws `Exception` so the checked `IOException` has a place to go.
 
-In `NoteFile`, `exists` is `true` after the write because the write already happened on that path. `MissingFile` never writes. That is the difference between the two programs.
+Try it yourself. After the two `readLine` calls, what would a third call return, and does the sample print it?
 
-Zerodha asks `exists` about a trade note that was never written and get `false`, without treating that as a crash. The name in the sample is a lesson name. It is not a Zerodha filename.
-
-#### 3.2 Do not hide IOException
-
-> Remember: a Path is only an address, and the bytes come from a write. Do not hide IOException in an empty catch. A lesson main may declare throws. A real app catches the error and reports it.
-
-Permission and missing are different. On a missing file, `exists` can return false. On a permission problem, a read can throw even when the name exists. Do not settle both with one `if`. If `exists` is false, the file was not created. If an exception arrives, the work stopped halfway. Show that.
-
-## Dry run
-
-NoteFile prints java. The file was written and then read back, and java is the text or the extension the program printed. Look at the path in the code and the bytes that were written. MissingFile prints false. exists was false, so the program did not try to read. A read on that path would throw instead of printing false.
+:::answer
+null. readLine returns null when there is no next line. The sample does not call it a third time, so null is not printed. Printing that null would add a line the expected output does not have. Stop when you have read the lines you wrote.
+:::
 
 ## Common mistakes
 
-- Reading a path that may be missing and letting the exception be the normal 'not there' answer.
-- A relative path that depends on the folder where you launched java. The sample's folder is the working directory.
-- Opening a stream and returning before close. try-with-resources closes on every exit.
-- Writing text without a charset and then reading with a different one. Say UTF-8 when the text is not pure ASCII.
+- Using `java.io.File` for new code when `Path` is the type this chapter teaches.
+- Assuming `Path.of` reads the file. It only builds the name.
+- Calling `readLine` past the end and printing null.
+- Opening a `BufferedReader` and never closing it.
+- `readString` on a multi-gigabyte log. Use the reader.
+- An absolute path that exists on one laptop and not in the temp directory.
 
 ## Summary
 
-- **1. Path and Files.** The package `java.nio.file` is called NIO.2.
-- **2. Write and read.** `Files.writeString(path, "java\nsql\n")` writes the whole string to disk.
-- **3. Missing files.** `Files.exists(path)` asks whether this path is an existing file right now.
-- a Path is only an address, and the bytes come from a write. Do not hide IOException in an empty catch. A lesson main may declare throws. A real app catches the error and reports it.
-- Read the trace again, including the empty input and the one-item case.
+- **Path.** `Path.of("note.txt")` names a file in the working directory.
+- **Whole text.** `writeString` stores `hello`. `readString` prints it.
+- **Lines.** `Meera\nRahul\n` comes back as two `readLine` calls.
+- **Close.** try-with-resources closes the `BufferedReader`.
+- **Checked.** `IOException` is checked. This `main` declares `throws Exception`.
+
+Next, a small project keeps a reading log: titles on disk, one line each, read back in order.
 
 ## Practice
 
-1. When does `Path.of("note.txt")` create a file, and when does it not? What does the working directory mean?
+1. `Files.writeString(Path.of("note.txt"), "hello")` then `Files.readString` on the same path. What is printed?
 
 :::answer
-**Answer:** `Path.of("note.txt")` does not create a file. It builds a `Path` that stores the name. Bytes appear only when something writes them, such as `Files.writeString`. The working directory is the folder the JVM was started in. A relative path is resolved from that folder.
-
-```java PathOnlyAnswer.java run
-import java.nio.file.Files;
-import java.nio.file.Path;
-
-public class PathOnlyAnswer {
-    public static void main(String[] args) throws Exception {
-        Path path = Path.of("scratch-note.txt");
-        // Path.of only stores the name. The file appears at writeString.
-        System.out.println(Files.exists(path));
-        System.out.println(path.isAbsolute());
-        System.out.println(path.getFileName());
-        Files.writeString(path, "hi\n");
-        System.out.println(Files.exists(path));
-    }
-}
-```
-
-```output
-false
-false
-scratch-note.txt
-true
-```
+hello. writeString creates or replaces the file with that exact text. readString returns the same characters. There is no extra newline in the argument, so the printed line is the single word. The path is relative to the working directory, which for this run is a temp directory.
 :::
 
-2. How does `writeString` keep new text when an old file is already there? What does the trailing newline in the string do in the output?
+2. The file contains `Meera\nRahul\n`. Two `readLine` calls inside try-with-resources. What is printed, and when does the reader close?
 
 :::answer
-**Answer:** `writeString` keeps the new text by replacing the whole file. The previous bytes are discarded, not appended. The trailing newline inside `"java\nsql\n"` is a real character, so the next print starts on the following line instead of sticking to `sql`.
-
-```java WriteReplaceAnswer.java run
-import java.nio.file.Files;
-import java.nio.file.Path;
-
-public class WriteReplaceAnswer {
-    public static void main(String[] args) throws Exception {
-        Path path = Path.of("twice.txt");
-        Files.writeString(path, "old\n");
-        Files.writeString(path, "java\nsql\n");
-        // The second write replaces the whole file. The string ends with a newline.
-        System.out.print(Files.readString(path));
-        System.out.println("END");
-    }
-}
-```
-
-```output
-java
-sql
-END
-```
-:::
-
-3. Why do `print(text)` and `println(text)` give different screens for this note? Does `true` get written inside the file, or on the screen?
-
-:::answer
-**Answer:** `print(text)` writes the characters and stops. `println(text)` writes those same characters and then one extra newline. This note already ends with a newline, so `println` produces a blank line. `true` is the screen answer from `Files.exists`. It is not a character stored in the file.
-
-```java PrintVsPrintlnAnswer.java run
-import java.nio.file.Files;
-import java.nio.file.Path;
-
-public class PrintVsPrintlnAnswer {
-    public static void main(String[] args) throws Exception {
-        Path path = Path.of("screen-note.txt");
-        Files.writeString(path, "java\nsql\n");
-        String text = Files.readString(path);
-        System.out.print(text);
-        System.out.println("MARKER");
-        System.out.println(text);
-        System.out.println("MARKER");
-        // exists is a screen answer. The letters t-r-u-e are not in the file.
-        System.out.println(Files.exists(path));
-        System.out.println(Files.readString(path).contains("true"));
-    }
-}
-```
-
-```output
-java
-sql
-MARKER
-java
-sql
-
-MARKER
-true
-false
-```
+Meera, then Rahul. readLine drops the newline. The reader closes when the try block ends, because try-with-resources calls close. You do not need a finally that only closes. A third readLine would return null and is not part of this print.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between a Path and the bytes of a file?
+What is the difference between Path and the file contents?
 ---
-A `Path` is the name of a location. `Path.of("note.txt")` builds an object even when the file is not on disk. Bytes arrive when a write succeeds. `readString` turns those bytes into text. A read without a write throws on a missing file. `exists` does not fetch bytes. It asks whether the name is present.
+Path.of builds a name. It does not open the file and it does not hold the bytes. Files.writeString and Files.readString are the calls that touch the disk. A path can point at a file that does not exist yet. writeString creates it. readString on a missing file throws NoSuchElementException? No: it throws IOException, specifically NoSuchFileException, which is an IOException. The sample writes first, so the read finds the text.
 :::
 
 :::qa
-What does NIO.2 change compared with the old File?
+When do you use readString, and when a BufferedReader?
 ---
-New code uses `java.nio.file.Path` and `Files`. The name is separate, and the work lives in static methods on `Files`: `writeString`, `readString`, `exists`. The old `java.io.File` will show up in old code. Do not start a new note from it. Many methods on `Files` throw `IOException`, which is checked. `NoteFile` passes it on with `throws Exception` on `main`.
+readString is for a short note you want as one string. The hello file is that case. A BufferedReader is for line-oriented text, or a file you should not load all at once. readLine returns one line without the line break, and null at the end. Files.lines is a stream of lines and belongs with the stream chapter. This chapter shows the reader so the close is on the page.
 :::
 
 :::qa
-What are writeString and readString for?
+Why is the reader in try-with-resources?
 ---
-They are for a small whole file. `writeString` writes a string, creates the file if it is missing, and replaces the old text if it is already there. `readString` brings the whole file back as one `String`, using UTF-8. Two lines, `java` and `sql`, are a good fit. Do not put a large log in them.
+The exceptions chapter taught that form for any AutoCloseable. BufferedReader is one. The close runs when the block ends, on the normal path and on a throw. A finally that only calls close is the older spelling of the same idea. An unclosed reader holds a file handle. A service that opens one per request and forgets close eventually fails. The sample's block is small and still uses the form, so the habit is visible.
 :::
 
 :::qa
-Why is try-with-resources there for a Reader?
+Why does main throw Exception?
 ---
-`writeString` and `readString` open and close by themselves. You are not left holding `close`. You hold a `BufferedReader` yourself. If you do not close it, the file can stay locked. If an exception arrives, a `close` on the last line can be skipped. You write the reader in the parentheses of `try`.
+writeString, readString, and newBufferedReader throw the checked IOException. Something must catch it or declare it. The sample declares throws Exception on main so the chapter can focus on the path and the lines. A service would catch, log, and decide whether to retry. Swallowing the exception with an empty catch would hide a missing file. The exceptions chapter already covered that mistake.
 :::
 
 :::qa
-Why does exists not throw on a missing file?
+Why is the path relative?
 ---
-The job of `exists` is to say yes or no. If `no-such-note.txt` is absent, `false` is the correct answer, not an error. That is why `MissingFile` has no `throws`. `readString` on the same path throws `NoSuchFileException`, because it needs text and the text is not there. Do not treat a read right after `exists` as guaranteed.
+Path.of("note.txt") is resolved against the working directory. Each program on this site runs in its own temp directory, so the file appears there and disappears with it. An absolute path such as a home folder would fail on the build machine, where that folder does not exist. Relative names also keep the sample honest: the path is a name you chose, not a machine you happen to be logged into.
 :::
-
-## Problems
-
-Read these next. They are the official pages for this chapter.
-
-1. [File I/O](https://docs.oracle.com/javase/tutorial/essential/io/index.html)
-2. [The path class](https://docs.oracle.com/javase/tutorial/essential/io/path.html)
-3. [Files](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html)
-4. [Path](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html)
-5. [Creating and reading](https://docs.oracle.com/javase/tutorial/essential/io/file.html)
-6. [Try-with-resources](https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html)

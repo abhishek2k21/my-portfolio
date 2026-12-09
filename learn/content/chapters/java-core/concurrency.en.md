@@ -1,57 +1,83 @@
 ---
-title: Concurrency
+title: Concurrency basics
 slug: concurrency
 section: java-core
-description: ExecutorService, AtomicInteger, and how lock order avoids deadlock.
-tags: [executor, atomic, deadlock]
+description: A single-thread pool runs a Callable and returns its value. Two threads that lock in the same order both finish. A ConcurrentHashMap keeps two puts.
+tags: [executor, lock, concurrenthashmap]
+template: concept
 ---
 
 ## Why it matters
 
-In the multithreading chapter you built one `Thread` and waited for it with `join`. Concurrency takes that same idea and gives it the shape of everyday backend work. Creating a new thread for every small request is expensive. If two people increase one shared counter at the same time, one count can disappear. If you take two locks in opposite order, the program can stop forever.
-
-This chapter asks three questions. How does `ExecutorService` run a pool, and how does `Future` hold the result? How does `AtomicInteger` turn an increment into one safe step? How does the order of two locks create a deadlock, and how does one shared order break that circle?
-
-The programs are small, and both of them finish. The output is written below. I will explain deadlock with a story: two friends, two pens. That scene does not become a program that runs here, because that scene never returns. The code on this page prints and then stops. Think first, then match the output.
+`new Thread` for every slip does not scale, and two locks taken in opposite orders can wait forever. A pool reuses a worker. The same lock order lets both threads finish. A `ConcurrentHashMap` accepts puts of different keys from two threads. Interviewers want `ExecutorService`, why a deadlock needs a cycle, and why a plain `HashMap` is the wrong shared board. Where you'll see this in a real job: one worker computes a fee of 21, two gates increment a shared count, and bus and lab fees land in one map.
 
 ## Definition
 
-ExecutorService is a pool of threads. You submit work and you do not call new Thread for every task. An AtomicInteger increments without a lost update. A lock guards a block. Two locks taken in opposite orders can deadlock: each thread holds one and waits for the other. shutdown asks the pool to stop taking work.
+`ExecutorService` runs tasks you submit. `submit` of a `Callable` returns a `Future`. `get` waits for the value. A `ConcurrentHashMap` is a map built for concurrent puts. `synchronized` on two objects is safe when every thread takes them in the same order. `ReentrantLock` is an explicit lock you lock and unlock.
+
+Think of a single clerk at the mess window. You hand in a slip and wait for the number. Two people grabbing the cash box and the stamp in opposite orders can each hold one and wait for the other. Agreeing on "box, then stamp" means both finish.
+
+Tiny example: a one-thread pool submits a callable that returns 21. The print is 21. Then the pool is shut down.
+
+## How it works
+
+### A pool and a future
+
+`Executors.newSingleThreadExecutor()` builds a pool with one worker. `submit` takes a `Callable<Integer>`. The anonymous class returns 21 from `call`. `get` blocks the main thread until that value exists. The print is 21. `shutdown` tells the pool not to accept more tasks and to finish what it has. Forgetting `shutdown` leaves a non-daemon worker running, and a small program can fail to exit. This sample shuts the pool down before it ends. `shutdown` does not mean "kill the task." The task has already been retrieved with `get`.
+
+This is the pool the multithreading chapter pointed at. `call` there ran on main. Here the pool's worker runs `call`, and main only waits on `get`. One worker means the tasks would queue. This program submits one task.
+
+### Same order, no deadlock
+
+A deadlock is a cycle of waits. Thread A holds lock 1 and wants lock 2. Thread B holds lock 2 and wants lock 1. Neither proceeds. The sample does not build that cycle. Both threads call `enter`, and `enter` always synchronizes on `first`, then on `second`. The second thread waits for `first` instead of holding `second` and waiting the other way. After both joins, `count()` is 2.
+
+The opposite order is explained here and not executed. A program that deadlocks never prints, and the build would wait until it is killed. If you need two locks, pick an order and use it in every method. Document it next to the fields.
+
+`synchronized (first)` is the block form. The method itself is not synchronized. The lock objects are private final fields, so no caller can lock them in a different order from outside. That is the usual way to keep the order honest.
+
+### A map two threads can put into
+
+`HashMap` is not safe for two threads calling `put` with no external lock. The map can lose an entry or, in older implementations, loop. `ConcurrentHashMap` allows concurrent puts of different keys. This program puts `bus` to 40 and `lab` to 20 on two threads, joins both, then prints `size` and the sum of the two gets. The lines are 2 and 60. The map itself is not printed. A concurrent map does not promise an iteration order you should freeze into a test.
+
+The lambdas `() -> fee.put("bus", 40)` match `Runnable`. The map variable is effectively final. The puts change the map. They do not reassign `fee`.
+
+`Hashtable` is the old synchronized map. New code uses `ConcurrentHashMap`. The maps chapter named both and left the real use for here.
+
+### An explicit lock
+
+`ReentrantLock` is a lock object, not the intrinsic lock of `synchronized`. `lock` takes it. `unlock` belongs in `finally`, because a throw between `lock` and `unlock` must still release it. The sample locks, prints whether the current thread holds it (`true`), unlocks in `finally`, and prints again (`false`). `isHeldByCurrentThread` does not depend on a race. One thread, no second locker.
+
+`synchronized` is shorter when the lock is the whole method. `ReentrantLock` is the one you can try, or interrupt, or inspect. This chapter shows the lock and the unlock that finishes. It does not show `tryLock` timing.
+
+| | synchronized | ReentrantLock | ConcurrentHashMap |
+| --- | --- | --- | --- |
+| What it is | The object's intrinsic lock | A lock you lock and unlock | A map for concurrent puts |
+| Syntax | `synchronized (first)` | `lock.lock()` then `unlock()` in finally | `fee.put("bus", 40)` |
+| When to use | A short update, a fixed order | When you must unlock in a finally you can see | Two threads putting different keys |
+| Performance or memory | No extra object | One lock object | Built for concurrent access |
+| Common pitfall | Opposite lock order, a deadlock | unlock forgotten on the throw path | Printing the map and expecting key order |
+
+Which one should you pick? One counter, `synchronized`. Two locks, the same order every time. A shared lookup other threads update, `ConcurrentHashMap`. A pool when you have tasks, not a new `Thread` per slip.
+
+`Future.get` throws checked exceptions. `main` declares `throws Exception`. An empty pool `get` waits. This task returns at once.
 
 ## Example
 
-Brute force creates a thread per task and shares an int. The better step is a pool plus an atomic counter. The optimal lock order is one order, written down, used everywhere. A pool of one thread is enough to learn submit. A larger pool does not change the call. Deadlock is not fixed by waiting longer. It is fixed by not taking the locks in two orders.
+A pool, a shared count, a shared map, and a lock that is released. Guess the lines.
 
-#### 1.1 ExecutorService
-
-`Executors.newSingleThreadExecutor()` keeps a single worker. Tasks sit in a queue. The task submitted first runs first, because there is one worker. Later, `newFixedThreadPool` is the same idea, with more workers. One worker is enough in this chapter. The output stays easy to guess, and you can see the pool's contract without a race.
-
-`ExecutorService` is an interface. `Executors` is a helper class that builds common pools. You write your code against the interface. If the pool size changes later, the `submit` line can stay the same. That small habit helps in a large service, because the thread policy stays in one place and the business code stays in another.
-
-The task below is a lambda that returns `21`. Lambdas were a topic in an earlier chapter. Here you only need to see this: that small function does not run on your `main` thread. It runs on the pool's worker. `main` only hands over the task and asks for the result.
-
-. The sample uses one worker so the lesson stays easy to read..
-
-#### 1.2 Future and shutdown
-
-`submit` returns a `Future` at once. A `Future` is a receipt. Whether the work has started or is still in the queue, the receipt is already in your hand. `get` waits on that receipt and brings the result. In this program the result is `21`. `get` does not move to the next line until the task returns.
-
-If an exception happens inside the task, `get` wraps it in `ExecutionException` and throws that. In this file the lambda only returns a number, so that wrapping is not visible. `main` says `throws Exception` because `get` can throw a checked exception. You catch it, or you declare it on the method. Declaring it is enough here.
-
-Remember the order: first `submit`, then `get`, then `shutdown`. Take the result, then stop the pool. `shutdownNow` is different. It tries to interrupt work that is in progress. This file uses a soft `shutdown`, so the task can give its `21` and the program can end.
-
-```java PoolDemo.java run
+```java PoolCall.java run
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
-public class PoolDemo {
+public class PoolCall {
     public static void main(String[] args) throws Exception {
-        // One worker runs the task. get waits, then the pool can stop.
+        // one task, then the pool stops
         ExecutorService pool = Executors.newSingleThreadExecutor();
-        Future<Integer> later = pool.submit(() -> 21);
-        System.out.println(later.get());
+        Integer value = pool.submit(new java.util.concurrent.Callable<Integer>() {
+            public Integer call() { return 21; }
+        }).get();
         pool.shutdown();
+        System.out.println(value);
     }
 }
 ```
@@ -62,32 +88,57 @@ public class PoolDemo {
 21
 ```
 
-#### 2.1 incrementAndGet
-
-There are two threads. Each loop calls `incrementAndGet` `500` times. `500 + 500` is `1000`. `join` is on both threads, so `println` runs when both loops have finished. Without `join` you can see a middle number, because `main` will print too early. A measurement without the wait tells a lie.
-
-```java AtomicDemo.java run
-import java.util.concurrent.atomic.AtomicInteger;
-
-public class AtomicDemo {
+```java SameOrder.java run
+public class SameOrder {
     public static void main(String[] args) throws Exception {
-        // Two threads each add 500. The total must stay 1000.
-        AtomicInteger count = new AtomicInteger();
-        Thread first = new Thread(() -> {
-            for (int i = 0; i < 500; i++) {
-                count.incrementAndGet();
+        // both threads take first, then second
+        LockPair locks = new LockPair();
+        Thread a = new Thread(locks::enter);
+        Thread b = new Thread(locks::enter);
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(locks.count());
+    }
+}
+
+class LockPair {
+    private final Object first = new Object();
+    private final Object second = new Object();
+    private int count;
+    void enter() {
+        synchronized (first) {
+            synchronized (second) {
+                count = count + 1;
             }
-        });
-        Thread second = new Thread(() -> {
-            for (int i = 0; i < 500; i++) {
-                count.incrementAndGet();
-            }
-        });
-        first.start();
-        second.start();
-        first.join();
-        second.join();
-        System.out.println(count.get());
+        }
+    }
+    int count() { return count; }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+```java ShareMap.java run
+import java.util.concurrent.ConcurrentHashMap;
+
+public class ShareMap {
+    public static void main(String[] args) throws Exception {
+        // different keys, then one size
+        ConcurrentHashMap<String, Integer> fee = new ConcurrentHashMap<String, Integer>();
+        Thread a = new Thread(() -> fee.put("bus", 40));
+        Thread b = new Thread(() -> fee.put("lab", 20));
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(fee.size());
+        System.out.println(fee.get("bus") + fee.get("lab"));
     }
 }
 ```
@@ -95,180 +146,104 @@ public class AtomicDemo {
 **Expected output**
 
 ```output
-1000
+2
+60
 ```
 
-. The sample's `1000` is 500 plus 500 in the lesson..
+```java LockOnce.java run
+import java.util.concurrent.locks.ReentrantLock;
 
-#### 3.1 Two locks in opposite order
-
-I am not writing that program on this page. That program does not finish, and every running file here has a fixed output and then stops. Look at the circle in the story. The sketch below is only for reading. Do not copy it and run it, because the opposite order is that stuck scene.
-
-```text
-first friend:  lock(blue) then lock(red)
-second friend: lock(red)  then lock(blue)
+public class LockOnce {
+    public static void main(String[] args) {
+        // unlock sits in finally so the lock is released
+        ReentrantLock lock = new ReentrantLock();
+        lock.lock();
+        try {
+            System.out.println(lock.isHeldByCurrentThread());
+        } finally {
+            lock.unlock();
+        }
+        System.out.println(lock.isHeldByCurrentThread());
+    }
+}
 ```
 
-. The pens are a teaching story..
+**Expected output**
 
-#### 3.2 One shared order
-
-```text
-both friends: lock(blue) then lock(red)
+```output
+true
+false
 ```
 
-> Remember: a deadlock is a circle of waits. The circle forms when two threads ask for two locks in opposite order. One written order, on both threads, breaks the circle. The programs that run on this page print and then finish.
+`get` returns 21 from the worker, and `shutdown` lets the program end. Both threads lock `first` then `second`, so the count reaches 2. The map holds two keys. 40 + 20 is 60. The lock prints true while held and false after `unlock`. A deadlock is the story where one thread reverses that order. It is not a program this chapter runs.
 
-## Dry run
+Try it yourself. Both threads lock `first` then `second`. After both joins, what is `count()`?
 
-PoolDemo prints 21. One worker ran the submitted task, and 21 is the number that task computed. Read the submitted body and add it yourself. AtomicDemo prints 1000. Two tasks added to one atomic counter and neither update was lost. If the counter were a plain int with no atomic and no lock, 1000 would be a hope, not a result.
+:::answer
+2. Each enter adds one, and the shared order means one thread waits instead of holding the other lock. The opposite order can deadlock and is not run here. join makes the print happen after both adds.
+:::
 
 ## Common mistakes
 
-- new Thread inside every request. The pool exists so you stop doing that.
-- Forgetting shutdown, so the JVM stays up on non-daemon pool threads.
-- Two locks in opposite orders in two methods.
-- Reading an AtomicInteger with a plain field on the side and updating only one of them.
+- A new `Thread` per task when a pool already exists for that work.
+- Forgetting `shutdown`, so the worker keeps the process alive.
+- Locking two objects in opposite orders and running that deadlock.
+- `put` on a shared `HashMap` from two threads.
+- Printing a `ConcurrentHashMap` and expecting key order.
+- `unlock` outside `finally`, skipped when the try throws.
 
 ## Summary
 
-- **1. A pool of threads.** Hiring a new cook for every customer is expensive, and the customer waits during the hiring.
-- **2. Atomics.** On the machine it is three steps: read the old number, add one, write the new number back.
-- **3. Locks and deadlock.** A lock means: only one thread is inside that part at a time.
-- a deadlock is a circle of waits. The circle forms when two threads ask for two locks in opposite order. One written order, on both threads, breaks the circle. The programs that run on this page print and then finish.
-- Read the trace again, including the empty input and the one-item case.
+- **Pool.** One worker runs the callable. `get` returns 21. Then `shutdown`.
+- **Order.** Both threads take `first`, then `second`. The count is 2.
+- **Deadlock.** The reversed order is a cycle of waits. This chapter does not run it.
+- **Map.** Two puts, then size 2 and sum 60. The map is not printed.
+- **Lock.** `lock`, work, `unlock` in `finally`. Held is true, then false.
+
+Next, where the local int lives, and why `finalize` is not a tool you call.
 
 ## Practice
 
-1. How is `ExecutorService` different from building a new `Thread` for every task?
+1. A single-thread pool submits a callable that returns 21, `get` waits, then `shutdown`. What is printed?
 
 :::answer
-**Answer:** An `ExecutorService` is a set of worker threads plus a queue of tasks. Building a new `Thread` for every task creates an operating-system thread, runs one piece of work, and drops that thread. The pool keeps the worker and hands it the next task.
-
-```java PoolVsThreadAnswer.java run
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
-public class PoolVsThreadAnswer {
-    public static void main(String[] args) throws Exception {
-        ExecutorService pool = Executors.newFixedThreadPool(1);
-        String[] names = new String[2];
-        pool.submit(() -> names[0] = Thread.currentThread().getName()).get();
-        pool.submit(() -> names[1] = Thread.currentThread().getName()).get();
-        // One pooled worker runs both tasks, so the thread name matches
-        System.out.println(names[0].equals(names[1]));
-        System.out.println("tasks:2");
-        pool.shutdown();
-    }
-}
-```
-
-```output
-true
-tasks:2
-```
+21. The worker runs call, and get returns that Integer to main. shutdown rejects new tasks and lets the process exit. Without shutdown a non-daemon worker can keep the program alive. The multithreading chapter called call on main. This chapter's call runs on the pool thread.
 :::
 
-2. What does `Future.get` wait for, and why can the process stay alive if you forget `shutdown`?
+2. Two threads put `bus` 40 and `lab` 20 into one `ConcurrentHashMap`, then both join. What are size and the sum of the two gets?
 
 :::answer
-**Answer:** `Future.get` waits until the task finishes, then returns its value, or throws if the task failed. Forgetting `shutdown` can leave the process alive because a pool worker is a non-daemon user thread, and the JVM stays up while a user thread is still running.
-
-```java FutureShutdownAnswer.java run
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-
-public class FutureShutdownAnswer {
-    public static void main(String[] args) throws Exception {
-        ExecutorService pool = Executors.newSingleThreadExecutor();
-        Future<Integer> later = pool.submit(() -> 21);
-        // get blocks until the task returns. shutdown lets the pool threads exit.
-        System.out.println(later.get());
-        pool.shutdown();
-        System.out.println(pool.isShutdown());
-    }
-}
-```
-
-```output
-21
-true
-```
-:::
-
-3. How does `count++` become three steps on the machine?
-
-:::answer
-**Answer:** `count++` becomes three steps on the machine: read the old number, add one, write the result back. The source looks like one step. Two threads can both finish the read before either finishes the write, and both will write the same next number.
-
-```java ThreeStepIncAnswer.java run
-public class ThreeStepIncAnswer {
-    public static void main(String[] args) {
-        int count = 10;
-        int read = count;
-        int sum = read + 1;
-        count = sum;
-        System.out.println(read);
-        System.out.println(sum);
-        System.out.println(count);
-        int shared = 10;
-        int aRead = shared;
-        int bRead = shared;
-        shared = bRead + 1;
-        // Two threads that both read 10 both write 11
-        System.out.println(shared);
-    }
-}
-```
-
-```output
-10
-11
-11
-11
-```
+2 and 60. Different keys do not collide. get returns the values after both joins, so neither get runs before its put. The map is not printed, because iteration order is not a contract. A plain HashMap is the wrong type for two threads calling put.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between ExecutorService and a manual new Thread?
+What does ExecutorService add over new Thread?
 ---
-`new Thread` asks for a new thread for every task. Creation has a cost, and too many threads tire the machine. `ExecutorService` keeps some workers already and keeps a queue of tasks. A worker finishes a task and comes back to the line. The pool in this chapter has one worker, so the order stays simple.
+A pool reuses workers. newSingleThreadExecutor has one worker. submit takes a Callable and returns a Future. get waits for the value, here 21. shutdown tells the pool to stop accepting work so the process can exit. Creating a Thread per slip spends more on setup and makes joining every thread your job. The pool is the tool when the work is a task with a result.
 :::
 
 :::qa
-What is the right order of Future.get and shutdown?
+How do two locks deadlock?
 ---
-`submit` gives a receipt. `get` waits on that receipt until the task gives a result. Once the result is in hand, `shutdown` tells the pool to refuse new tasks and lets the work inside finish. With that order the program prints the result and the process stops.
+Deadlock is a cycle. One thread holds the first lock and waits for the second. The other holds the second and waits for the first. Neither can enter the inner block. SameOrder refuses that shape: both threads synchronize on first, then on second. The second thread waits at the outer lock. After both joins the count is 2. The reversed program is not run, because it would not finish and the build would not see a line of output.
 :::
 
 :::qa
-How is AtomicInteger safer than an ordinary int?
+Why ConcurrentHashMap instead of HashMap?
 ---
-An ordinary `count++` is read, add, write. Two threads can read the same old number and both write the same new number. One increment disappears. The program does not crash. The total stays smaller. `incrementAndGet` turns those three steps into one atomic step. The other thread does not see a half-finished update.
+HashMap does not allow concurrent puts without an external lock. Two threads can lose an entry. ConcurrentHashMap is built for that use. This program puts two different keys and, after join, prints size 2 and the sum 60. The map is not printed. Hashtable is the older map that synchronizes every call. New shared maps use ConcurrentHashMap. A single-threaded lookup can stay a HashMap.
 :::
 
 :::qa
-What is the practical difference between volatile and atomic?
+Why is unlock in finally?
 ---
-`volatile` gives visibility. What one thread writes, another thread reads as the latest value, not an old cache. That is enough for a flag, where there is one writer and the rest are readers. `volatile` does not make an increment atomic. Another thread can step in between the read and the write. A counter needs `AtomicInteger`.
+lock must be paired with unlock on every path, including a throw. finally runs after the try whether the try returns or throws. The sample holds the lock, prints true, unlocks, and prints false. An unlock after the try, with no finally, is skipped when the try throws, and every later locker waits. synchronized releases its lock when the block exits, which is why the block form does not need an unlock line.
 :::
 
 :::qa
-What is a deadlock, told through the two-pen story?
+Why not print the concurrent map?
 ---
-There are two friends and two pens, blue and red. Both need both pens. The first picks up blue and waits for red. The second picks up red and waits for blue. Both hands stop. Neither pen goes back. That circle of waits is a deadlock. In threads, blue and red are two locks.
+A ConcurrentHashMap does not promise the order of keys in its toString. A test that expects {bus=40, lab=20} will flake. size is 2 after both puts, and the sum of the two gets is 60. Those two numbers do not depend on order. The same rule applied to HashMap in the maps chapter. Pull the keys you know.
 :::
-
-## Problems
-
-Read these next. They are the official pages for this chapter.
-
-1. [Executors](https://docs.oracle.com/javase/tutorial/essential/concurrency/executors.html)
-2. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-3. [Atomic variables](https://docs.oracle.com/javase/tutorial/essential/concurrency/atomic.html)
-4. [Locks](https://docs.oracle.com/javase/tutorial/essential/concurrency/newlocks.html)
-5. [Concurrency](https://docs.oracle.com/javase/tutorial/essential/concurrency/index.html)
-6. [Thread pools](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html)

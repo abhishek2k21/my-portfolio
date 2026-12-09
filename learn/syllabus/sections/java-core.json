@@ -345,137 +345,113 @@
       "slug": "streams",
       "title": "Streams",
       "titleEn": "Streams",
-      "summary": "filter, map, collect. Source change nahi hota jab tak aap naya collection na banao.",
-      "summaryEn": "filter, map, collect. The source stays put unless you build a new collection.",
-      "status": "soon",
-      "cover": "Lazy, terminal operation, source mutate nahi. Arrays.stream yahin aayega, arrays chapter mein nahi.",
-      "coverEn": "Lazy, a terminal operation, source is not mutated. Arrays.stream belongs here, not in the arrays chapter."
+      "summary": "Stream source ko nahi badalti. filter aur map lazy hain. reduce aur groupingBy terminal hain.",
+      "summaryEn": "A stream does not edit the source. filter and map are lazy. reduce and groupingBy are terminal.",
+      "status": "ready"
     },
     {
       "slug": "optional",
       "title": "Optional",
       "titleEn": "Optional",
-      "summary": "Optional missing value ko null ki jagah naam deta hai.",
-      "summaryEn": "Optional names a missing value instead of leaving a null.",
-      "status": "soon",
-      "cover": "Field type nahi. orElse vs orElseGet. get() andhe munh mat bulao.",
-      "coverEn": "Not a field type. orElse vs orElseGet. Do not call get() blindly."
+      "summary": "Khali naam guest ban jata hai. orElseGet tab chalta hai jab value na ho.",
+      "summaryEn": "A missing name becomes guest. orElseGet runs only when the value is absent.",
+      "status": "ready"
     },
     {
       "slug": "date-time",
       "title": "Date aur time",
       "titleEn": "Date and Time",
-      "summary": "LocalDate aur LocalTime of se bante hain. Test now() nahi leti.",
-      "summaryEn": "LocalDate and LocalTime are built with of. A test does not call now().",
-      "status": "soon"
+      "summary": "9 December 2026 Wednesday hai. January se March do mahine hain. now() test mein nahi.",
+      "summaryEn": "9 December 2026 is a Wednesday. January to March is two months. A test does not call now().",
+      "status": "ready"
     },
     {
       "slug": "file-io",
       "title": "File I/O",
       "titleEn": "File I/O",
-      "summary": "Path, Files, aur try-with-resources.",
-      "summaryEn": "Path, Files, and try-with-resources.",
-      "status": "soon",
-      "cover": "Path vs File, Files read/write, try-with-resources, charset.",
-      "coverEn": "Path vs File, Files read/write, try-with-resources, charset."
+      "summary": "note.txt mein hello hai. Do lines BufferedReader se aati hain, aur reader band hota hai.",
+      "summaryEn": "hello is in note.txt. Two lines come from a BufferedReader, and the reader closes.",
+      "status": "ready"
     },
     {
       "slug": "project-reading-log",
       "title": "Project: Reading log",
       "titleEn": "Project: Reading Log",
-      "summary": "Titles file mein hain. Program unhe wapas padh kar ginata hai.",
-      "summaryEn": "Titles live in a file. The program reads them back and counts them.",
-      "status": "soon"
+      "summary": "Java aur Mess file mein hain. Mess milta hai. Lab nahi milta.",
+      "summaryEn": "Java and Mess are in the file. Mess is found. Lab is not.",
+      "status": "ready"
     },
     {
       "slug": "multithreading",
       "title": "Multithreading",
       "titleEn": "Multithreading",
-      "summary": "Thread, Runnable, aur shared data pe dhyan.",
-      "summaryEn": "Thread, Runnable, and care around shared data.",
-      "status": "soon",
-      "cover": "Thread vs task, shared mutable state, start vs run. Table: Runnable vs Callable.",
-      "coverEn": "Thread vs task, shared mutable state, start vs run. Table: Runnable vs Callable."
+      "summary": "run main pe chalta hai. start Thread-0 hai. Do enter ek lock pe 2 banate hain.",
+      "summaryEn": "run stays on main. start is Thread-0. Two enters under one lock finish at 2.",
+      "status": "ready"
     },
     {
       "slug": "concurrency",
       "title": "Concurrency basics",
       "titleEn": "Concurrency Basics",
-      "summary": "ExecutorService, atomics, aur deadlock ka pehla idea.",
-      "summaryEn": "ExecutorService, atomics, and a first look at deadlock.",
-      "status": "soon",
-      "cover": "ExecutorService, atomic, deadlock lock order. Table: synchronized vs Lock.",
-      "coverEn": "ExecutorService, atomic, deadlock and lock order. Table: synchronized vs Lock."
+      "summary": "Pool 21 return karta hai. Dono threads ek order mein lock leti hain. Map ka sum 60 hai.",
+      "summaryEn": "The pool returns 21. Both threads lock in one order. The map sums to 60.",
+      "status": "ready"
     },
     {
       "slug": "jvm-memory",
       "title": "JVM memory aur GC",
       "titleEn": "JVM Memory and GC",
-      "summary": "Stack, heap, aur garbage collection ka kaam.",
-      "summaryEn": "Stack, heap, and what garbage collection does.",
-      "status": "soon",
-      "cover": "GC roots, OutOfMemoryError vs StackOverflowError. finalize mat sikhao as a tool. Table: stack vs heap. final vs finally vs finalize.",
-      "coverEn": "GC roots, OutOfMemoryError vs StackOverflowError. Do not teach finalize as a tool. Table: stack vs heap, and final vs finally vs finalize."
+      "summary": "Local aur Box dono 3 hain. final 40 hai. finally chalta hai. finalize tool nahi.",
+      "summaryEn": "The local and the Box are both 3. final is 40. finally runs. finalize is not a tool.",
+      "status": "ready"
     },
     {
       "slug": "var-keyword",
       "title": "var",
       "titleEn": "Local var",
-      "summary": "var local variable ka type compiler se likhwaata hai.",
-      "summaryEn": "var lets the compiler write the local variable's type.",
-      "status": "soon",
-      "cover": "Sirf local. Compiler type likhta hai. Dynamic type nahi. Fields pe var nahi.",
-      "coverEn": "Local only. The compiler writes the type. Not a dynamic type. No var on fields."
+      "summary": "var name String hai. var marks int hai. Field pe var nahi.",
+      "summaryEn": "var name is a String. var marks is an int. A field cannot be var.",
+      "status": "ready"
     },
     {
       "slug": "records",
       "title": "Records",
       "titleEn": "Records",
-      "summary": "Record data ka chhota immutable carrier hai.",
-      "summaryEn": "A record is a small immutable carrier for data.",
-      "status": "soon",
-      "cover": "Implicit final fields, equals/hashCode/toString, JavaBean nahi.",
-      "coverEn": "Implicit final fields, equals/hashCode/toString, not a JavaBean."
+      "summary": "Card Meera aur 86 print karti hai. Wahi values equal hain. 70 equal nahi.",
+      "summaryEn": "The card prints Meera and 86. The same values are equal. 70 is not.",
+      "status": "ready"
     },
     {
       "slug": "switch-expressions",
       "title": "Switch expressions",
       "titleEn": "Switch Expressions",
-      "summary": "Switch ek value return kar sakta hai. Arrow form fall-through nahi karta.",
-      "summaryEn": "A switch can return a value. The arrow form does not fall through.",
-      "status": "soon",
-      "cover": "Arrow fall-through nahi karta. yield. Enum pe exhaustive.",
-      "coverEn": "Arrow form does not fall through. yield. Exhaustive on an enum."
+      "summary": "86 ka grade B hai. Tuesday ka khana dal hai. Arrow fall through nahi karta.",
+      "summaryEn": "86 is grade B. Tuesday's meal is dal. The arrow form does not fall through.",
+      "status": "ready"
     },
     {
       "slug": "text-blocks",
       "title": "Text blocks",
       "titleEn": "Text Blocks",
-      "summary": "Teen quotes se multi-line string, SQL ya JSON ke liye.",
-      "summaryEn": "Three quotes hold a multi-line string, useful for SQL or JSON.",
-      "status": "soon",
-      "cover": "Incidental indent hatt-ti hai. User input ka format nahi.",
-      "coverEn": "Incidental indent is stripped. Not a format for user input."
+      "summary": "Query ki do lines leading space ke bina hain. JSON ek line hai.",
+      "summaryEn": "The query's two lines have no leading spaces. The JSON is one line.",
+      "status": "ready"
     },
     {
       "slug": "sealed-classes",
       "title": "Sealed classes",
       "titleEn": "Sealed Classes",
-      "summary": "sealed batata hai kaun si classes extend kar sakti hain.",
-      "summaryEn": "sealed names the classes that are allowed to extend it.",
-      "status": "soon",
-      "cover": "permits, closed hierarchy kyun. Java 21 mein pattern matching ka standard hissa.",
-      "coverEn": "permits, why a closed hierarchy. The Java 21 pattern-matching piece that is standard."
+      "summary": "Student Meera hai. Staff gate hai. Fee 40 aur 0 hai.",
+      "summaryEn": "The student is Meera. Staff is gate. The fees are 40 and 0.",
+      "status": "ready"
     },
     {
       "slug": "project-service-notes",
       "title": "Project: Service notes",
       "titleEn": "Project: Service Notes",
-      "summary": "Files, threads, aur records. Abhi Coming soon.",
-      "summaryEn": "Files, threads, and records. Coming soon.",
-      "status": "soon",
-      "cover": "Runnable vs Callable. synchronized vs Lock. stack vs heap. final vs finally vs finalize. Arrays.stream sirf streams chapter ke baad.",
-      "coverEn": "Runnable vs Callable. synchronized vs Lock. Stack vs heap. final vs finally vs finalize. Arrays.stream only after the streams chapter."
+      "summary": "Note file mein Meera hai. Do threads mil kar total 2 banati hain.",
+      "summaryEn": "The note file holds Meera. Two threads together total 2.",
+      "status": "ready"
     }
   ],
   "track": "sde",

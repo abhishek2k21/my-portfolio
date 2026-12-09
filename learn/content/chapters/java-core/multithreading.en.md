@@ -2,50 +2,75 @@
 title: Multithreading
 slug: multithreading
 section: java-core
-description: Thread, start versus run, join, and synchronized so a count stays exact.
-tags: [thread, synchronized, join]
+description: start runs work on a new thread. run stays on the caller. synchronized makes two enters update one counter. Callable.call returns a value on the current thread.
+tags: [thread, runnable, synchronized]
+template: concept
 ---
 
 ## Why it matters
 
-Two people can work from the same pot in one kitchen. They are not two separate restaurants. A process is a separate program, with its own memory. A thread is another stream of work inside that same program. Both threads share the heap. That is why both can see the same `count`. Sharing is fast, and it is also a source of mistakes.
-
-This chapter asks three questions. Why does `start` create a new thread, and why is a direct call to `run` not the same thing? Why does `join` stop `main` until the worker is finished? Why can two threads lose updates on the same `count = count + 1`, and why does `synchronized` bring the result to 2000 in the sample?
-
-There are two programs. The first makes a worker print `worker`, calls `join`, then prints `main`. That order stays. The second adds 1000 and 1000 from two threads and prints `2000`. `sleep` is not in this sample. Never call `Thread.stop`.
-
-In a backend, two requests can change a counter at the same time. The next chapter has the larger form: a pool and locks. Here, first see how a new thread starts, how `main` waits for it, and how a shared number stays exact.
+A gate that counts entries on one thread is easy to read and easy to get wrong the moment a second thread adds too. The count can skip a value if both threads read the same number and both write it back. Interviewers want `start` versus `run`, a `Runnable` with no return value, a `Callable` that returns one, and `synchronized` on the shared update. Where you'll see this in a real job: two turnstiles, one counter, and a print that happens only after both have entered.
 
 ## Definition
 
-A Thread runs a Runnable. start begins the new thread. run would run the body on the caller instead. join waits until that thread finishes. synchronized lets only one thread at a time run a block, so a shared counter does not lose updates. ThreadLocal gives each thread its own slot. set and get on one thread do not see another thread's value. remove clears the slot.
+A `Thread` is a path of execution. A `Runnable` is the work, a `run` method with no result and no checked exception. `start` asks the runtime to call `run` on a new thread. Calling `run` yourself stays on the current thread. `synchronized` means only one thread at a time may be inside that method on that object.
+
+Think of two people writing the same tally mark on one slip. If they both read "1" and both write "2", the slip says 2 and one person was not counted. A lock on the slip means the second person waits until the first has finished the mark.
+
+Tiny example: `worker.run()` prints `main`. `worker.start()` then `join` prints `Thread-0`.
+
+## How it works
+
+### start and run
+
+`new Thread(runnable)` does not run the work. It only builds the thread object. `run()` on that object calls the runnable on the current thread, so `Thread.currentThread().getName()` is `main`. `start()` schedules the work. The new thread's name is `Thread-0` for the first thread this program starts. `join()` waits until that thread's `run` has returned, so the print is not a race. Without `join`, the main thread could end before the line appears, or the lines could arrive in an order a test cannot lock. This sample joins, then the program ends.
+
+The anonymous class is the form from the nested-classes chapter. The runnable has one method. A lambda would also match `Runnable`, because `run` is the single abstract method. This first program uses the anonymous class so the `run` method is visible on the page.
+
+`start` twice on the same `Thread` throws `IllegalThreadStateException`. You build a new `Thread` for a second run. The sample starts once.
+
+### A shared counter
+
+`Gate.enter` does `inside = inside + 1`. Two threads can interleave that read and that write. Both can read 0, both can write 1, and the gate reports 1 person. `synchronized` on `enter` takes the lock of the gate object for the whole method. The second thread waits. After both `join` calls, `inside()` is 2. The print is outside the threads, on main, after both joins, so it is a single line and it is 2.
+
+The threads are built with `gate::enter`. That method reference is the bound form from the method-references chapter. The gate object is already chosen. Each thread calls `enter` on that same gate.
+
+`synchronized` is not a magic stamp on the class. It guards the method, or a block, on one object. A second gate has a second lock. Two threads on two gates do not wait for each other. This program has one gate.
+
+### Callable, still on this thread
+
+`Runnable.run` returns void. `Callable<Integer>` has `call` and may return 21. Calling `task.call()` yourself runs on `main`, the same way `run()` did. The name prints `main`. A pool that runs `call` on a worker is the next chapter. This chapter shows the interface and the direct call so you can see the return value without a pool. `call` is allowed to throw `Exception`. `main` declares `throws Exception`.
+
+Do not print from two threads and expect a fixed order unless you `join` first and print after. The safe-count program prints once, after both joins. The who-runs program prints inside `run`, but `run()` happens before `start()`, and `join()` happens before main continues, so the two names are ordered.
+
+| | Runnable | Callable | synchronized |
+| --- | --- | --- | --- |
+| What it is | Work with no result | Work that returns a value | One thread at a time in a method |
+| Syntax | `void run()` | `Integer call()` | `synchronized void enter()` |
+| When to use | A side effect, a log line | A fee, a count you need back | A shared counter on one object |
+| Performance or memory | A new Thread per start | Same, until a pool exists | The lock is the object |
+| Common pitfall | Calling run and thinking you started a thread | Expecting call to start a thread by itself | Forgetting the lock and losing an increment |
+
+Which one should you pick? No result, `Runnable` and `start`. A result you need on this thread, `Callable.call`. A field two threads update, `synchronized` on the method that updates it.
+
+A data race is not a compile error. The program can look right and still drop a count. The sample uses the lock so the printed 2 is the real total. The next chapter adds a pool and a concurrent map. It does not replace this lock for a simple counter.
 
 ## Example
 
-Brute force starts a thread and prints the shared counter without waiting and without a lock. The number is sometimes short. The better step adds join so main waits, and synchronized so the increments are not lost. The optimal place for a value that must not leak across tasks on a pool is ThreadLocal, plus remove when the task ends. A pool thread is reused. A forgotten ThreadLocal value rides into the next task.
+The thread name, then a locked count. Guess the lines.
 
-#### 1.1 A thread is not a process
-
-. Picturing many workers during that sale is an analogy for threads.. This section does not claim a private thread model.
-
-#### 1.2 start not run
-
-`start` happens once on a `Thread` object. A second time throws `IllegalThreadStateException`. If there is new work, build a new `Thread`. A terminated thread does not start again.
-
-#### 2.1 Wait until work finishes
-
-`join` can throw the checked `InterruptedException`. If someone interrupts the thread, the wait can break. `main` in the sample says `throws Exception`, so that exception is declared. For a lesson that is enough. `SafeCount` also says `throws Exception` because it has two `join` calls.
-
-`main` is itself a thread. `println` happens on the line where you write it. Reaching the return of the method is not a promise about print order, because the worker can print before or after that. If you need an order, write `join`.
-
-```java JoinDemo.java run
-public class JoinDemo {
+```java WhoRuns.java run
+public class WhoRuns {
     public static void main(String[] args) throws Exception {
-        Thread worker = new Thread(() -> System.out.println("worker"));
+        // run stays on main; start uses the new thread
+        Thread worker = new Thread(new Runnable() {
+            public void run() {
+                System.out.println(Thread.currentThread().getName());
+            }
+        });
+        worker.run();
         worker.start();
-        // main waits here until worker has printed
         worker.join();
-        System.out.println("main");
     }
 }
 ```
@@ -53,60 +78,55 @@ public class JoinDemo {
 **Expected output**
 
 ```output
-worker
 main
+Thread-0
 ```
-
-Until `new Thread`, the state is new. After `start`, the worker is runnable. During `join`, main is waiting. The worker prints and becomes terminated. Then main writes `main` on the next line. The two lines are in this order because the second line is after `join`.
-
-```bash
-javac JoinDemo.java
-java JoinDemo
-```
-
-The lambda's `println` happens once. A second thread does not write `worker` a second time. If `main` appears first in the output, `join` has been removed or something other than `start` happened. In the sample the order is `start`, then `join`, then print.
-
-... `JoinDemo` is that lesson..
-
-#### 2.2 sleep only mentioned
-
-`sleep` can also throw `InterruptedException`. The sample does not use it, so there is no separate catch for that exception. The exception from `join` is covered by `throws Exception`. This is enough here: sleep is a pause, not a promise that work has finished. There is no pause in the sample.
-
-> Remember: a new thread is created by start, not by run. Wait for the finish with join. Never call Thread.stop.
-
-#### 3.1 A race in words
-
-`volatile` does not save this lost update. It helps the latest value become visible to threads. Read, add, and write are still three steps. Two threads can still read the same 10. The cure in this program is not `volatile`. The cure is that only one thread runs `add` at a time.
-
-The shared-count picture is an analogy... The sample's 2000 is the lesson's arithmetic, 1000 plus 1000..
-
-#### 3.2 synchronized
 
 ```java SafeCount.java run
 public class SafeCount {
-    static int count = 0;
-
-    static synchronized void add() {
-        // Only one thread runs this body at a time
-        count = count + 1;
-    }
-
     public static void main(String[] args) throws Exception {
-        Thread first = new Thread(() -> {
-            for (int i = 0; i < 1000; i++) {
-                add();
+        // both enters finish before the print
+        Gate gate = new Gate();
+        Thread a = new Thread(gate::enter);
+        Thread b = new Thread(gate::enter);
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(gate.inside());
+    }
+}
+
+class Gate {
+    private int inside;
+    synchronized void enter() { inside = inside + 1; }
+    int inside() { return inside; }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+`run()` prints `main` because the caller is main. `start()` then `join()` prints `Thread-0`, the first thread this program starts. `SafeCount` shares one gate. Each `enter` adds one under the gate's lock. Both joins finish before the print, so the line is 2, not a race between 1 and 2.
+
+`call` returns a value and stays on main until a pool exists.
+
+```java CallNow.java run
+import java.util.concurrent.Callable;
+
+public class CallNow {
+    public static void main(String[] args) throws Exception {
+        // call runs on this thread; no pool yet
+        Callable<Integer> task = new Callable<Integer>() {
+            public Integer call() {
+                return 21;
             }
-        });
-        Thread second = new Thread(() -> {
-            for (int i = 0; i < 1000; i++) {
-                add();
-            }
-        });
-        first.start();
-        second.start();
-        first.join();
-        second.join();
-        System.out.println(count);
+        };
+        System.out.println(task.call());
+        System.out.println(Thread.currentThread().getName());
     }
 }
 ```
@@ -114,220 +134,77 @@ public class SafeCount {
 **Expected output**
 
 ```output
-2000
+21
+main
 ```
 
-`first.start()` and `second.start()` are both new threads. `run()` was not called directly. Both loops pass through `add`. `count` is printed only after both `join` calls. 1000 and 1000 make 2000. That number is this program's promise, not a lucky run.
+Try it yourself. `worker.run()` versus `worker.start()` followed by `join()`. Which line is `main`, and which is `Thread-0`?
 
-### ThreadLocal
-
-Each thread gets its own slot. `set` on one thread does not change `get` on another. `remove` clears the slot so a pooled thread does not keep an old value.
-
-```java ThreadLocalDemo.java run
-public class ThreadLocalDemo {
-    static final ThreadLocal<String> user = new ThreadLocal<>();
-
-    public static void main(String[] args) throws Exception {
-        // the worker's value stays on the worker
-        user.set("main-user");
-        Thread worker = new Thread(() -> {
-            user.set("worker-user");
-            System.out.println(user.get());
-        });
-        worker.start();
-        worker.join();
-        System.out.println(user.get());
-        user.remove();
-        System.out.println(String.valueOf(user.get()));
-    }
-}
-```
-
-**Expected output**
-
-```output
-worker-user
-main-user
-null
-```
-
-
-## Dry run
-
-JoinDemo prints worker. main started the thread, join waited, and the word worker was printed by the worker before main continued. SafeCount prints 2000. Two tasks added 1000 each, and the lock kept every add. ThreadLocalDemo prints worker-user, then main-user, then null. The worker set its own slot. main's slot was still main-user after join. remove made the next get null.
+:::answer
+run() prints main, because it uses the current thread. start() then join() prints Thread-0, the new thread. join waits so the second line is not lost. Calling start twice on that same Thread throws. A second run needs a new Thread.
+:::
 
 ## Common mistakes
 
-- Calling run instead of start. No new thread begins.
-- A shared counter with no synchronized and no atomic, then trusting 2000.
-- join missing, so main prints before the worker has finished.
-- set on a ThreadLocal in a pool and no remove. The next task sees the old user.
+- Calling `run` and believing a new thread started.
+- Calling `start` twice on one `Thread`.
+- Printing from two threads and treating the order as a contract.
+- Updating a shared `int` with no `synchronized`.
+- Expecting `Callable.call` to start a worker by itself.
+- A second gate, and surprise that its lock does not cover the first.
 
 ## Summary
 
-- **1. Thread and Runnable.** Another process does not write that memory directly.
-- **2. join.** `worker.join()` says: stay on this line until the worker is terminated.
-- **3. Shared data.** Two threads can do these three steps at the same time.
-- a new thread is created by start, not by run. Wait for the finish with join. Never call Thread.stop.
-- Read the trace again, including the empty input and the one-item case.
+- **run.** `worker.run()` prints `main`. You stayed on the caller.
+- **start.** `start` then `join` prints `Thread-0`. The work ran on a new thread.
+- **join.** The wait makes the print ordered. Without it the line can vanish.
+- **synchronized.** Two enters on one gate finish at 2. The lock is the gate.
+- **call.** `Callable.call` returns 21 on `main`. A pool is the next chapter.
+
+Next, a pool runs the task, a concurrent map holds two fees, and two locks are always taken in the same order.
 
 ## Practice
 
-1. How is a thread different from a process? Why does `count` look like one variable to two threads?
+1. `worker.run()` then `worker.start()` and `worker.join()`, and the runnable prints the current thread name. What are the two lines?
 
 :::answer
-**Answer:** A thread is one path of execution inside a process. A process is the running program, with its own heap. Two threads of that one process share the heap, so the static `count` is one variable, not a private copy in each thread.
-
-```java ThreadShareAnswer.java run
-public class ThreadShareAnswer {
-    static int count = 7;
-
-    public static void main(String[] args) throws Exception {
-        Thread worker = new Thread(() -> System.out.println(count));
-        worker.start();
-        // Same process, so the static count is one variable for both threads
-        worker.join();
-        System.out.println(count);
-    }
-}
-```
-
-```output
-7
-7
-```
+main, then Thread-0. run uses the thread that called it, which is main. start creates the first extra thread in this program, named Thread-0. join waits for that thread so the second print happens before main moves on. The names are stable because each program runs in its own process.
 :::
 
-2. When do `new`, `runnable`, `blocked`, `waiting`, and `terminated` apply in this program?
+2. Two threads call `synchronized enter` on one gate, then both are joined, then `inside()` is printed. What is the number?
 
 :::answer
-**Answer:** `new` is the `Thread` object before `start`. `runnable` means the thread is running or ready to run. `blocked` means it is waiting to enter a monitor another thread still holds. `waiting` means it is parked with no timeout, as `Object.wait` and `join` do.
-
-```java ThreadStateAnswer.java run
-public class ThreadStateAnswer {
-    public static void main(String[] args) throws Exception {
-        Thread fresh = new Thread(() -> { });
-        // Sample each state name without leaving a thread parked
-        System.out.println(fresh.getState());
-        System.out.println(Thread.currentThread().getState());
-        Object gate = new Object();
-        Thread blocked = new Thread(() -> {
-            synchronized (gate) {
-                gate.notifyAll();
-            }
-        });
-        synchronized (gate) {
-            blocked.start();
-            while (blocked.getState() != Thread.State.BLOCKED) {
-                Thread.onSpinWait();
-            }
-            System.out.println(blocked.getState());
-        }
-        blocked.join();
-        Object lock = new Object();
-        Thread parked = new Thread(() -> {
-            synchronized (lock) {
-                lock.notifyAll();
-                try {
-                    lock.wait();
-                } catch (InterruptedException ex) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-        });
-        synchronized (lock) {
-            parked.start();
-            lock.wait();
-        }
-        while (parked.getState() != Thread.State.WAITING) {
-            Thread.onSpinWait();
-        }
-        System.out.println(parked.getState());
-        synchronized (lock) {
-            lock.notifyAll();
-        }
-        parked.join();
-        fresh.start();
-        fresh.join();
-        System.out.println(fresh.getState());
-    }
-}
-```
-
-```output
-NEW
-RUNNABLE
-BLOCKED
-WAITING
-TERMINATED
-```
-:::
-
-3. What is the difference between `start` and `run`? Why can the output still show `worker` then `main` when you call `run` directly, and still be wrong?
-
-:::answer
-**Answer:** `start` asks the JVM to run the body on a new thread. `run` is an ordinary call on the current thread.
-
-```java StartVsRunAnswer.java run
-public class StartVsRunAnswer {
-    public static void main(String[] args) throws Exception {
-        Thread direct = new Thread(() -> System.out.println("direct:" + Thread.currentThread().getName()));
-        // run stays on the caller. start schedules the body on a new thread.
-        direct.run();
-        Thread started = new Thread(() -> System.out.println("started:" + Thread.currentThread().getName()));
-        started.start();
-        started.join();
-        System.out.println("main:" + Thread.currentThread().getName());
-    }
-}
-```
-
-```output
-direct:main
-started:Thread-1
-main:main
-```
+2. Each enter adds one, and the lock stops the two adds from collapsing into one write. The print is on main after both joins, so it is not interleaved with the updates. A gate with no synchronized method can lose a count. This one does not.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between a thread and a process?
----
-A process is the whole program, with its own memory. Another process does not see its `count` directly. A thread is another stream of work inside that same process. The heap is shared, and the stack is separate. That is why two threads see one static `count` and can also damage it.
-:::
-
-:::qa
 What is the difference between start and run?
 ---
-`start` asks for a new thread, and `run` executes on that thread. `main` can move to the next line even while the worker is still working. A direct call to `run` does the work on the same thread that called it. No new thread is created.
+start asks the runtime to call run on a new thread. run is an ordinary method call on the current thread. In WhoRuns, run prints main and start prints Thread-0. join waits for the new thread so the second line is part of the output. start twice on the same Thread throws IllegalThreadStateException. Build a new Thread if the work must run again.
 :::
 
 :::qa
-Why does join make the output worker then main?
+Why is enter synchronized?
 ---
-`join` does not return until the worker is terminated. The worker prints first, then finishes. Only after that does `main` run its `println`. The order is a promise. During `join`, main is waiting. The worker goes from runnable to terminated. Without `join`, `main` can print first. A small race hides many times and shows up once.
+inside = inside + 1 reads a field and writes it back. Two threads can both read the old value and both write the same new value, so one entry disappears. synchronized on enter holds the gate object's lock for the whole method. The second thread waits. After both joins the count is 2. A different gate object has a different lock and does not protect this field.
 :::
 
 :::qa
-Why is sleep absent from the samples in this chapter?
+How is Callable different from Runnable?
 ---
-`sleep` pauses the current thread for a time. That is timed waiting. It is not proof that another thread has finished. People hope that after sleep the worker will have printed. On a slow run that hope breaks. The expected output starts to depend on time. Waiting is done with `join`.
+Runnable.run returns void and does not throw a checked exception. Callable.call returns a value and may throw Exception. CallNow calls call on the main thread and prints 21, then main. The call does not start a worker. ExecutorService, which submits a Callable and returns a Future, is the next chapter. This chapter only shows the interface and the direct call.
 :::
 
 :::qa
-How does a race condition happen on count?
+Why join before printing the count?
 ---
-`count = count + 1` is read, add, write. Two threads can read the same number and both write the same next number. One of the two adds is lost. Instead of 2000 you can see a smaller number, and a different one on the next run.
+start returns as soon as the thread is scheduled, not when enter has finished. A print on main without join can run before either add, or between them. join blocks until that thread's run returns. Two joins, then one println, make the line 2 a fact instead of a race. The who-runs program also joins so Thread-0 is printed before main ends.
 :::
 
-## Problems
-
-Read these next. They are the official pages for this chapter.
-
-1. [Concurrency](https://docs.oracle.com/javase/tutorial/essential/concurrency/index.html)
-2. [Defining and starting a thread](https://docs.oracle.com/javase/tutorial/essential/concurrency/runthread.html)
-3. [Synchronization](https://docs.oracle.com/javase/tutorial/essential/concurrency/sync.html)
-4. [ThreadLocal](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html)
-5. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-6. [Join](https://docs.oracle.com/javase/tutorial/essential/concurrency/join.html)
+:::qa
+What does a method reference do on a Thread?
+---
+gate::enter is a bound reference. The gate is chosen, and the thread calls enter on it. That matches Runnable, because enter returns void and takes no arguments. It is the same idea as System.out::println in the method-references chapter. The lock is still the synchronized method. The reference only chooses which method runs.
+:::

@@ -1,55 +1,112 @@
 ---
-title: Streams API
+title: Streams
 slug: streams
 section: java-core
-description: Stream pipelines: filter, map, sum, count, and flatMap.
-tags: [streams, filter, map]
+description: A stream filters, maps, and reduces without editing the source list. Nothing runs until a terminal operation. groupingBy builds a map of lists.
+tags: [stream, filter, map, reduce]
+template: concept
 ---
 
 ## Why it matters
 
-Abhishek, there are four bills: 50, 120, 80, and 200. You want to keep the ones that are 100 or above, you want their count, and you want their total. One way is a loop, an `if` inside, and two variables outside. That will run. A stream writes the same work in the shape of a line: a source, then a filter, then an add. The line is not a collection. It is the order of the work.
-
-This chapter asks three questions. Why is a stream different from a list? Why are `filter` and `map` steps in the middle, and why is `sum` the step at the end? How does `flatMap` open a list that sits inside a list, and why does one stream refuse to run a second time?
-
-There are two programs. The first counts the large bills and adds them: count 2, total 320. The second turns two groups, `A` `B` and `C`, into one string `A-B-C`. The output is below. Add the numbers yourself first, then match.
+A loop that both filters and totals hides which lines keep a name and which lines add. A stream names the steps: filter the long names, map each one to its length, reduce the lengths to a sum. The source list stays the same size. Interviewers want lazy versus terminal, and `groupingBy`. Where you'll see this in a real job: pass marks summed without a hand-written index, and the roll still intact afterward.
 
 ## Definition
 
-A stream is a pipeline over a source, not a new collection. filter keeps elements that pass a test. map turns each element into another value. flatMap turns each element into a stream and flattens them. The pipeline does nothing until a terminal operation such as collect, count, or reduce. A stream is used once.
+A stream is a pipeline over a source. Intermediate operations, such as `filter` and `map`, describe work. A terminal operation, such as `reduce` or `collect`, runs the pipeline. The source is not mutated.
+
+Think of a tea strainer and a counter, not a new jar of tea. The leaves stay in the pot. You count what passed the strainer. You do not throw the pot away.
+
+Tiny example: Meera, Ram, and Rahul, keep length greater than 3, add the lengths. The sum is 10. The list size stays 3.
+
+## How it works
+
+### Lazy until the end
+
+`names.stream()` does not walk the list. `filter` does not walk it. `map` does not walk it. `reduce` is terminal, so the walk happens there, once. If you never call a terminal operation, nothing runs. That is why a stream variable you forget to finish does no work and throws no error. Always end with `reduce`, `collect`, `count`, `forEach`, or `sum`.
+
+`filter(name -> name.length() > 3)` drops Ram, length 3. Meera and Rahul stay. `map(String::length)` turns each survivor into an int. `reduce(0, Integer::sum)` starts at 0 and adds. 5 + 5 is 10. `Integer::sum` is the method reference from the last chapter. A lambda `(a, b) -> a + b` is the same reduce.
+
+The source is not a copy you edit. After the pipeline, `names.size()` is still 3. Ram is still in the list. If you needed a new list of the long names, `collect` builds one. The original stays.
+
+### groupingBy
+
+`Collectors.groupingBy(String::length)` builds a `Map` from length to the names of that length. The map is a `HashMap` unless you ask for another. Do not print the map and expect key order. Pull one key and sort that list. Length 5 is Meera and Rahul. Sorted, that is `[Meera, Rahul]`. Ram is under 3 and is not printed.
+
+`map` does not mean the map collection. `map` on a stream transforms elements. `groupingBy` collects into a `Map`. The two words collide. Say "transform" for `map` and "group" for `groupingBy` when you explain them out loud.
+
+A stream is one shot. After the terminal operation you do not reuse it. Call `names.stream()` again for a second pipeline. The list is the thing you keep.
+
+| | filter | map | reduce | groupingBy |
+| --- | --- | --- | --- | --- |
+| What it is | Keep some elements | Turn each element into another | Fold the elements into one value | Build a map of lists |
+| Syntax | `filter(name -> name.length() > 3)` | `map(String::length)` | `reduce(0, Integer::sum)` | `collect(Collectors.groupingBy(String::length))` |
+| When to use | A pass mark, a long name | A length, a fee | A sum, a count | Names by length, orders by city |
+| Performance or memory | Intermediate, lazy | Intermediate, lazy | Terminal, runs the pipeline | Terminal, builds a map |
+| Common pitfall | Forgetting it is not the end | Thinking it edits the source | No terminal, so nothing runs | Printing the map and expecting key order |
+
+Which one should you pick? Describe the steps as intermediate calls. End with one terminal. Do not mix a manual loop that also removes from the list. The stream reads. It does not `remove`.
+
+`Arrays.stream` on an array belongs here, not in the arrays chapter. `Arrays.stream(row)` is the same pipeline with an array as the source. The sample uses a list.
 
 ## Example
 
-Brute force copies the list into a new list inside each loop. The better pipeline names filter, then map, then one terminal operation. The optimal pipeline does not call the stream twice and does not sort unless the answer needs order. flatMap is optimal when each element produces many elements. A nested list collected by map would still be nested.
+Filter, map, reduce, then group. Guess three lines.
 
-#### 1.1 Source
-
-The source is the place the items come from. In this chapter the source is a `List`. `amounts.stream()` builds a stream from that list. The list stays where it is. The stream is not a copy of the list into which you can `add`. You do not call `add` on a stream. You attach steps to it.
-
-#### 2.1 filter
-
-`filter` takes a `Predicate`. The `test` from the previous chapter is hidden here. An item that returns true on the predicate goes forward. An item that returns false is outside this pipeline. The item is not deleted from the list. 50 is still inside `amounts`. It is absent from this total.
-
-#### 2.2 map and sum
-
-`map` changes every item. Whether the bill stays 120 or becomes twice that, that is the work of `map`. `filter` drops items. `map` does not change the number of items, and it changes their shape. Both are middle steps. Give them two names.
-
-`map` can also build a `Stream<Integer>`. Then the add has to be written with `reduce`. `mapToInt` is shorter when the end needs a total number. Less boxing happens. You do not need the whole boxing story yet. This much is enough: when you need `sum`, write `mapToInt`, then `sum`.
-
-```java OrderStream.java run
+```java MarkStream.java run
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-public class OrderStream {
+public class MarkStream {
     public static void main(String[] args) {
-        List<Integer> amounts = List.of(50, 120, 80, 200);
-        // Keep bills of 100 or more, then add them
-        int total = amounts.stream()
-                .filter(amount -> amount >= 100)
-                .mapToInt(amount -> amount)
-                .sum();
-        long count = amounts.stream().filter(amount -> amount >= 100).count();
+        // the source list is not edited
+        ArrayList<String> names = new ArrayList<String>();
+        names.add("Meera");
+        names.add("Ram");
+        names.add("Rahul");
+        int letters = names.stream()
+                .filter(name -> name.length() > 3)
+                .map(String::length)
+                .reduce(0, Integer::sum);
+        System.out.println(letters);
+        System.out.println(names.size());
+        Map<Integer, List<String>> by = names.stream()
+                .collect(Collectors.groupingBy(String::length));
+        ArrayList<String> five = new ArrayList<String>(by.get(5));
+        Collections.sort(five);
+        System.out.println(five);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+3
+[Meera, Rahul]
+```
+
+Meera is 5 and Rahul is 5. Ram is 3 and the filter drops him. 5 + 5 is 10. `size` is still 3, so the source did not lose Ram. The second pipeline groups by length. Key 5 holds Meera and Rahul. Sort makes the print stable, because the group's list order is not a promise you should lean on for a hash map. The source order was Meera, Ram, Rahul. The grouped line is alphabetical.
+
+`count` is terminal too. It runs the pipeline and counts the long names.
+
+```java LongNames.java run
+import java.util.ArrayList;
+
+public class LongNames {
+    public static void main(String[] args) {
+        // count is terminal, the list is unchanged
+        ArrayList<String> names = new ArrayList<String>();
+        names.add("Meera");
+        names.add("Ram");
+        names.add("Rahul");
+        long count = names.stream().filter(name -> name.length() > 3).count();
         System.out.println(count);
-        System.out.println(total);
+        System.out.println(names.size());
     }
 }
 ```
@@ -58,211 +115,78 @@ public class OrderStream {
 
 ```output
 2
-320
+3
 ```
 
-```bash
-javac OrderStream.java
-java OrderStream
-```
+Meera and Rahul pass the filter. Ram does not. `count` is 2. The list size stays 3, because the stream did not call `remove`.
 
-Print the list later and the four numbers will still be there. The filter did not cut the list. It only dropped items inside the pipeline. This is also the difference from loop code that calls `remove` on the list. Here there is no `remove`.
+Try it yourself. The same three names, and the filter is `length() > 3`. What is the sum of lengths, and is Ram still in `names`?
 
-#### 3.1 flatMap
-
-`map` turns one item into one item. When an item is itself a list, `map(List::stream)` will build a stream of streams. More streams inside the outer stream. You want them as one long stream: first `A`, then `B`, then `C`. That is what `flatMap` does. It opens the inner stream and lays it into the outer stream.
-
-`List::stream` is a method reference. `stream()` is called on each inner list. The first inner list gives `A` and `B`. The second gives `C`. `flatMap` places the three one after another. A sequential stream keeps the list's order, so `A` is before `B` and `B` is before `C`. The order of the groups is also the order inside `List.of`.
-
-If the groups are empty, `reduce` will return the starting `""`. No name, and no dash. This sample has three names, so the result is `A-B-C`.
-
-```java FlatNames.java run
-import java.util.List;
-
-public class FlatNames {
-    public static void main(String[] args) {
-        List<List<String>> groups = List.of(List.of("A", "B"), List.of("C"));
-        // Open each inner list into one stream of names
-        String joined = groups.stream()
-                .flatMap(List::stream)
-                .reduce("", (left, right) -> left.isEmpty() ? right : left + "-" + right);
-        System.out.println(joined);
-    }
-}
-```
-
-**Expected output**
-
-```output
-A-B-C
-```
-
-#### 3.2 You cannot reuse a spent stream
-
-After a terminal operation the stream is spent. A second terminal call on that object throws `IllegalStateException`. The message says that the stream has already been operated on, or that it is closed. This arrives when you try to `count` and also `sum` the same stream. Java does not walk that same object a second time.
-
-> Remember: a middle step gives a new stream, and an ending step gives a result. After that, do not run the same stream again. For new work, take a new stream() from the source.
-
-## Dry run
-
-OrderStream prints 2. That is the count, or the size, after filter and map. Start from the source list, cross out what filter drops, and count what remains. FlatNames prints A-B-C. Each inner name was flattened into one sequence and joined. If the print were nested, map was used where flatMap was needed.
+:::answer
+The sum is 10. Ram is still in the list. filter does not remove from the source. size stays 3. A second stream can see Ram again. If you wanted him gone, you would build a new list with collect, not call remove inside the pipeline.
+:::
 
 ## Common mistakes
 
-- Using a stream a second time. It throws IllegalStateException.
-- Thinking filter changes the original list. It does not.
-- A terminal operation in the middle, so the rest of the pipeline never attaches.
-- map where each element is itself a collection. You wanted flatMap.
+- Expecting `filter` to delete from the `ArrayList`.
+- A pipeline with no terminal operation, so nothing runs.
+- Reusing a stream after `reduce`. Call `stream()` again.
+- Printing a `groupingBy` map and asserting key order.
+- Confusing `map` the operation with `Map` the collection.
+- `Arrays.stream` hidden in the arrays chapter. It belongs here.
 
 ## Summary
 
-- **1. A pipeline not a collection.** The source is the place the items come from.
-- **2. filter and map.** The `test` from the previous chapter is hidden here.
-- **3. flatMap and reuse.** When an item is itself a list, `map(List::stream)` will build a stream of streams.
-- a middle step gives a new stream, and an ending step gives a result. After that, do not run the same stream again. For new work, take a new stream() from the source.
-- Read the trace again, including the empty input and the one-item case.
+- **Pipeline.** `stream`, then intermediate steps, then one terminal operation.
+- **Lazy.** `filter` and `map` wait. `reduce` and `collect` run the walk.
+- **Source.** The list size stays 3. Ram is still there.
+- **Sum.** Lengths over 3 add to 10. `Integer::sum` is the reducer.
+- **Group.** `groupingBy` builds a map. Sort the list you pull out before you print it.
+
+Next, a missing name is an `Optional`, not a null you might forget to test.
 
 ## Practice
 
-1. Why is `amounts.stream()` not a copy of the list? After the filter, does 50 stay in the list?
+1. Names are Meera, Ram, and Rahul. Filter `length() > 3`, map to length, reduce with a sum from 0. What is the number, and what is `names.size()` after?
 
 :::answer
-**Answer:** `amounts.stream()` is not a copy of the list. It opens a pipeline over that same list. You do not `add` on a stream. The filter keeps `50` out of this pipeline only. Index `0` of the list is still `50`, and the size is still `4`.
-
-```java StreamNotCopyAnswer.java run
-import java.util.List;
-
-public class StreamNotCopyAnswer {
-    public static void main(String[] args) {
-        // filter builds a count; the source list still starts with 50
-        List<Integer> amounts = List.of(50, 120, 80, 200);
-        long count = amounts.stream().filter(amount -> amount >= 100).count();
-        System.out.println(count);
-        System.out.println(amounts.get(0));
-        System.out.println(amounts.size());
-        System.out.println(List.<Integer>of().stream().count());
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-50
-4
-0
-```
+10, and size is 3. Meera and Rahul contribute 5 each. Ram is filtered out of the sum and stays in the list. The stream did not call remove. A new list, if you collected one, would be separate.
 :::
 
-2. What is the difference between intermediate and terminal? Which side is `filter` on, and which side is `sum` on?
+2. `groupingBy(String::length)` on those names, then the list at key 5, sorted. What is printed?
 
 :::answer
-**Answer:** An intermediate operation returns another stream and waits. A terminal operation walks the pipeline and returns a result, such as an `int`. `filter` is on the intermediate side. `sum` is on the terminal side. 1. `amounts.stream()` is the source line. That is not a result either.
-
-```java TerminalSumAnswer.java run
-import java.util.List;
-
-public class TerminalSumAnswer {
-    public static void main(String[] args) {
-        // filter is intermediate; sum is the terminal that yields 320
-        List<Integer> amounts = List.of(50, 120, 80, 200);
-        int total = amounts.stream()
-                .filter(amount -> amount >= 100)
-                .mapToInt(amount -> amount)
-                .sum();
-        int onlySmall = List.of(50).stream()
-                .filter(amount -> amount >= 100)
-                .mapToInt(amount -> amount)
-                .sum();
-        System.out.println(total);
-        System.out.println(onlySmall);
-    }
-}
-```
-
-**Expected output**
-
-```output
-320
-0
-```
-:::
-
-3. What does laziness mean in this pipeline? When does `filter` run?
-
-:::answer
-**Answer:** Laziness in this pipeline means a middle step does not touch the items until a terminal operation pulls them. `filter` does not run when `stream()` is written. It runs when `sum` runs. 1. `amounts` holds four bills: `50`, `120`, `80`, and `200`. 2.
-
-```java LazyFilterAnswer.java run
-import java.util.List;
-
-public class LazyFilterAnswer {
-    public static void main(String[] args) {
-        // filter is recorded first and runs only when sum pulls values
-        List<Integer> amounts = List.of(50, 120, 80, 200);
-        var pending = amounts.stream().filter(amount -> {
-            System.out.println("see " + amount);
-            return amount >= 100;
-        });
-        System.out.println("before");
-        int total = pending.mapToInt(amount -> amount).sum();
-        System.out.println(total);
-    }
-}
-```
-
-**Expected output**
-
-```output
-before
-see 50
-see 120
-see 80
-see 200
-320
-```
+[Meera, Rahul]. Both have length 5. Ram has length 3 and is under another key. Sort makes the two names alphabetical. The map itself is not printed, because a HashMap does not promise key order.
 :::
 
 ## Interview Q&A
 
 :::qa
-How is a stream different from a collection?
+What is the difference between intermediate and terminal?
 ---
-A list stores items. You can read them by index and, when the list is mutable, you can add. A stream does not store. `stream()` builds a pipeline from the source. `filter` does not remove a bill from the list. It decides whether an item goes forward inside the pipeline.
+filter and map are intermediate. They return a stream and do not walk the source yet. reduce and collect are terminal. They run the whole pipeline once. A stream you never finish does nothing. After a terminal operation the stream is spent. Call names.stream() again for another question. The list is what you keep between pipelines.
 :::
 
 :::qa
-What is the difference between an intermediate and a terminal operation?
+Why did the list size stay 3?
 ---
-An intermediate step returns a new stream. `filter`, `map`, `mapToInt`, and `flatMap` sit on this side. After them you can attach more steps. A terminal step gives a result: `sum` is a total, `count` is a number, and `reduce` is one joined value. After that, no step attaches to that stream. `collect` is also terminal.
+The stream reads. It does not remove. Ram failed the filter, so his length was not added, and he is still at his index. If the requirement is a new collection of the long names, collect builds it. The original roll stays for the next question. This is the opposite of Iterator.remove, which edits the list on purpose.
 :::
 
 :::qa
-What does laziness mean here?
+What does reduce do here?
 ---
-Writing the middle steps does not walk the list at once. `filter` runs when a terminal such as `sum` or `count` asks for it. Write a filter and never take the stream to a terminal, and that condition never runs. The work happens on the ending call.
+reduce(0, Integer::sum) starts at 0 and adds each length. The lengths are 5 and 5 after the filter and the map. The result is 10. Integer::sum is the method reference for adding two ints. A lambda (a, b) -> a + b is the same reducer. The 0 matters. An empty pipeline would return 0, not throw.
 :::
 
 :::qa
-Why do filter and map do different work?
+Why sort the grouped list before printing?
 ---
-`filter` reduces the count. Whatever is false on the predicate does not go forward. 50 and 80 are absent from this total. 120 and 200 are present. The list itself does not change. `map` changes every item that remains. The count stays the same, and the shape changes.
+groupingBy uses a map. A HashMap does not promise the order of values inside a bucket's list in a way you should lock a test to, and it does not promise key order. Pull key 5, copy into an ArrayList, and Collections.sort. The print is then [Meera, Rahul]. Printing the map itself would be a flaky test. The same rule applied to HashSet and HashMap earlier.
 :::
 
 :::qa
-When is flatMap needed?
+Where does Arrays.stream belong?
 ---
-When each item is itself many items. A list of groups has lists inside. With `map`, the inner stream stays inside the outer stream. `flatMap` opens that layer. `A`, `B`, and `C` become one long stream, in the order of the groups. `List::stream` turns each inner list into a stream. Then `reduce` joins them with a dash.
+Here. The arrays chapter stopped at Arrays.sort and the fixed asList view. A pipeline over an array is a stream, so it is this chapter. Arrays.stream(row) then filter and reduce is the same shape as names.stream(). The source is the array. The array is not mutated by the pipeline either.
 :::
-
-## Problems
-
-Read these next. They are the official pages for this chapter.
-
-1. [Streams](https://docs.oracle.com/javase/tutorial/collections/streams/index.html)
-2. [Stream](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html)
-3. [Reduction](https://docs.oracle.com/javase/tutorial/collections/streams/reduction.html)
-4. [Collections](https://docs.oracle.com/javase/tutorial/collections/index.html)
-5. [Collectors](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html)
-6. [Lambda expressions](https://docs.oracle.com/javase/tutorial/java/javaOO/lambdaexpressions.html)

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Sealed classes — Java Core" data-title-en="Sealed classes — Java Core" data-desc-hi="sealed un types ka naam leta hai jo ek type ko extend ya implement kar sakte hain. Switch har permitted record likh sakta hai aur compiler check karta hai ki list poori hai." data-desc-en="sealed names the types allowed to implement a type. A switch can list every permitted record and the compiler checks that the list is complete." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Sealed classes — Java Core</title>
+  <meta name="description" content="sealed un types ka naam leta hai jo ek type ko extend ya implement kar sakte hain. Switch har permitted record likh sakta hai aur compiler check karta hai ki list poori hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/" data-chapter-link="java-core/what-is-java"><span class="num">01</span><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/setup-hello-world/" data-chapter-link="java-core/setup-hello-world"><span class="num">02</span><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/" data-chapter-link="java-core/jdk-jre-jvm"><span class="num">03</span><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/program-anatomy/" data-chapter-link="java-core/program-anatomy"><span class="num">04</span><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/variables/" data-chapter-link="java-core/variables"><span class="num">05</span><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/operators/" data-chapter-link="java-core/operators"><span class="num">06</span><span class="lang-hi">Operators</span><span class="lang-en">Operators</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/reading-input/" data-chapter-link="java-core/reading-input"><span class="num">07</span><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/conditionals/" data-chapter-link="java-core/conditionals"><span class="num">08</span><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/loops/" data-chapter-link="java-core/loops"><span class="num">09</span><span class="lang-hi">Loops</span><span class="lang-en">Loops</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/arrays/" data-chapter-link="java-core/arrays"><span class="num">10</span><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/marks-report/" data-chapter-link="java-core/marks-report"><span class="num">11</span><span class="lang-hi">Project Marks Report</span><span class="lang-en">Project Marks Report</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/strings/" data-chapter-link="java-core/strings"><span class="num">12</span><span class="lang-hi">Strings</span><span class="lang-en">Strings</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/string-builder/" data-chapter-link="java-core/string-builder"><span class="num">13</span><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/methods/" data-chapter-link="java-core/methods"><span class="num">14</span><span class="lang-hi">Methods</span><span class="lang-en">Methods</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/classes-and-objects/" data-chapter-link="java-core/classes-and-objects"><span class="num">15</span><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/constructors/" data-chapter-link="java-core/constructors"><span class="num">16</span><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/this-keyword/" data-chapter-link="java-core/this-keyword"><span class="num">17</span><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/static-members/" data-chapter-link="java-core/static-members"><span class="num">18</span><span class="lang-hi">static</span><span class="lang-en">Static Members</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/encapsulation/" data-chapter-link="java-core/encapsulation"><span class="num">19</span><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/inheritance/" data-chapter-link="java-core/inheritance"><span class="num">20</span><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/polymorphism/" data-chapter-link="java-core/polymorphism"><span class="num">21</span><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstraction/" data-chapter-link="java-core/abstraction"><span class="num">22</span><span class="lang-hi">Abstraction</span><span class="lang-en">Abstraction</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-library-card/" data-chapter-link="java-core/project-library-card"><span class="num">23</span><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstract-classes/" data-chapter-link="java-core/abstract-classes"><span class="num">24</span><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/interfaces/" data-chapter-link="java-core/interfaces"><span class="num">25</span><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/packages-and-access/" data-chapter-link="java-core/packages-and-access"><span class="num">26</span><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/exceptions/" data-chapter-link="java-core/exceptions"><span class="num">27</span><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/wrapper-classes/" data-chapter-link="java-core/wrapper-classes"><span class="num">28</span><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/lists/" data-chapter-link="java-core/lists"><span class="num">29</span><span class="lang-hi">Lists</span><span class="lang-en">Lists</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/sets/" data-chapter-link="java-core/sets"><span class="num">30</span><span class="lang-hi">Sets</span><span class="lang-en">Sets</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/maps/" data-chapter-link="java-core/maps"><span class="num">31</span><span class="lang-hi">Maps</span><span class="lang-en">Maps</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/collections-class/" data-chapter-link="java-core/collections-class"><span class="num">32</span><span class="lang-hi">Collections class</span><span class="lang-en">The Collections Class</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-gate-register/" data-chapter-link="java-core/project-gate-register"><span class="num">33</span><span class="lang-hi">Project: Gate register</span><span class="lang-en">Project: Gate Register</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/object-class/" data-chapter-link="java-core/object-class"><span class="num">34</span><span class="lang-hi">Object class</span><span class="lang-en">The Object Class</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/comparable-comparator/" data-chapter-link="java-core/comparable-comparator"><span class="num">35</span><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable and Comparator</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/generics/" data-chapter-link="java-core/generics"><span class="num">36</span><span class="lang-hi">Generics</span><span class="lang-en">Generics</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-order-book/" data-chapter-link="java-core/project-order-book"><span class="num">37</span><span class="lang-hi">Project: Order book</span><span class="lang-en">Project: Order Book</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/enums/" data-chapter-link="java-core/enums"><span class="num">38</span><span class="lang-hi">Enums</span><span class="lang-en">Enums</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/nested-classes/" data-chapter-link="java-core/nested-classes"><span class="num">39</span><span class="lang-hi">Nested classes</span><span class="lang-en">Nested Classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/lambdas/" data-chapter-link="java-core/lambdas"><span class="num">40</span><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/functional-interfaces/" data-chapter-link="java-core/functional-interfaces"><span class="num">41</span><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/method-references/" data-chapter-link="java-core/method-references"><span class="num">42</span><span class="lang-hi">Method references</span><span class="lang-en">Method References</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/streams/" data-chapter-link="java-core/streams"><span class="num">43</span><span class="lang-hi">Streams</span><span class="lang-en">Streams</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/optional/" data-chapter-link="java-core/optional"><span class="num">44</span><span class="lang-hi">Optional</span><span class="lang-en">Optional</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/date-time/" data-chapter-link="java-core/date-time"><span class="num">45</span><span class="lang-hi">Date aur time</span><span class="lang-en">Date and time</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/file-io/" data-chapter-link="java-core/file-io"><span class="num">46</span><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-reading-log/" data-chapter-link="java-core/project-reading-log"><span class="num">47</span><span class="lang-hi">Project: Reading log</span><span class="lang-en">Project: Reading log</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/multithreading/" data-chapter-link="java-core/multithreading"><span class="num">48</span><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/concurrency/" data-chapter-link="java-core/concurrency"><span class="num">49</span><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency basics</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jvm-memory/" data-chapter-link="java-core/jvm-memory"><span class="num">50</span><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM memory and GC</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/var-keyword/" data-chapter-link="java-core/var-keyword"><span class="num">51</span><span class="lang-hi">var</span><span class="lang-en">Local var</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/records/" data-chapter-link="java-core/records"><span class="num">52</span><span class="lang-hi">Records</span><span class="lang-en">Records</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/switch-expressions/" data-chapter-link="java-core/switch-expressions"><span class="num">53</span><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch expressions</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/text-blocks/" data-chapter-link="java-core/text-blocks"><span class="num">54</span><span class="lang-hi">Text blocks</span><span class="lang-en">Text blocks</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/sealed-classes/" aria-current="page" data-chapter-link="java-core/sealed-classes"><span class="num">55</span><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-service-notes/" data-chapter-link="java-core/project-service-notes"><span class="num">56</span><span class="lang-hi">Project: Service notes</span><span class="lang-en">Project: Service notes</span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><span class="soon">Spring Boot <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Basics <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Case Studies <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Low Level Design &amp; Design Patterns <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Java Concurrency &amp; Multithreading <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">NoSQL, Redis &amp; Kafka <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">CS Fundamentals for Interviews <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="java-core/sealed-classes" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed classes</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 55 of 56</p>
+      <p class="lede">sealed un types ka naam leta hai jo ek type ko extend ya implement kar sakte hain. Switch har permitted record likh sakta hai aur compiler check karta hai ki list poori hai.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sealed">sealed</a> <a class="tag" href="../../../search/?tag=permits">permits</a> <a class="tag" href="../../../search/?tag=pattern">pattern</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-permitted-set">Permitted set</a></li><li><a href="#hi-switch-jo-complete-ho">Switch jo complete ho</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Open interface doosri file mein naya implementation badha sakta hai, aur jo switch soche ki use har kind pata hai woh compiler error ke bina galat hai. <code>sealed</code> permitted types ka naam leta hai. Jo switch unhe likhe woh check hota hai. Interviewer <code>permits</code> chahta hai, set band kyun hai, aur pattern arm <code>case Student student</code>. Asli job mein: pass Meera naam ka student hai ya gate naam ki staff desk, aur fee 40 ya 0 hai, code mein teesri kind chhupe bina.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Sealed type <code>permits</code> se un types ki list deta hai jo use extend ya implement kar saken. Har permitted type <code>final</code>, <code>sealed</code>, ya <code>non-sealed</code> hai. Jo record sealed interface implement kare woh pehle se final hai. Sealed type pe switch har permitted type ka naam le sakta hai aur <code>default</code> nahi maangta. Arm <code>case Student student</code> type test bhi karti hai aur value bind bhi.</p>
+<p>Do tarah ke badge ki gate list socho aur yeh rule ki koi teesra badge doosre package mein na banaye. Clerk ka switch dono badges ka naam leta hai. Naya badge source change hai, runtime pe hairani nahi.</p>
+<p>Chhota example: Meera naam ka <code>Student</code> Meera print karta hai. gate naam ki <code>Staff</code> desk gate print karti hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-permitted-set"><a href="#hi-permitted-set">Permitted set</a></h3>
+<p><code>sealed interface Pass permits Student, Staff {}</code> kehta hai woh do types, aur koi nahi, <code>Pass</code> implement kar sakte hain. <code>record Student(String name) implements Pass {}</code> allowed hai kyunki uska naam hai. <code>record Staff(String desk) implements Pass {}</code> allowed hai. Is file mein teesra record jo <code>implements Pass</code> kahe compile nahi hota. Set woh list hai. Records records chapter wale hain: <code>name()</code> aur <code>desk()</code> accessors hain, aur components final hain.</p>
+<p>Jo permitted class record na ho use <code>final</code>, <code>sealed</code>, ya <code>non-sealed</code> kehna padta hai. <code>final</code> ka matlab aur subclass nahi. <code>sealed</code> ka matlab uski apni <code>permits</code> list hai. <code>non-sealed</code> us branch ko phir khol deta hai. Yeh programs records use karte hain, jo final hain, isliye record pe <code>final</code> shabd dohraya nahi. Interface sealed hissa hai.</p>
+<p><code>permits</code> woh types hone chahiye jo compiler dekh sake. Ek file mein, jaise yahan, woh interface ke neeche records hain. Packages ke paar unhe public aur named hona padta. Ek file rule dekhne ke liye kaafi hai.</p>
+<h3 id="hi-switch-jo-complete-ho"><a href="#hi-switch-jo-complete-ho">Switch jo complete ho</a></h3>
+<p><code>label</code> <code>Pass</code> leta hai aur uspe switch karta hai. <code>case Student student -&gt; student.name()</code> tab chalta hai jab value <code>Student</code> ho, aur <code>student</code> woh value hai, isliye <code>name()</code> Meera hai. <code>case Staff staff -&gt; staff.desk()</code> gate print karta hai. <code>default</code> nahi hai. Compiler jaanta hai permitted set woh do records hain. Staff arm hatao to switch compile nahi hota. Yeh wahi exhaustiveness hai jo enum switch ki thi, types pe.</p>
+<p>Yeh pattern arm yahan nayi hai. Switch chapter ne constant pe <code>case TUE -&gt; &quot;dal&quot;</code> use kiya. Usne type se variable bind nahi kiya. Arrow phir bhi fall through nahi karta. Har arm ek result hai. <code>label</code> woh result return karta hai. Pehli call Meera print karti hai. Doosri gate.</p>
+<p>Fee method wahi switch use kar sakti hai aur naam chhod sakti hai: student 40 hai, staff 0. Doosra program 40 phir 0 print karta hai. Pattern variables sirf apni arm mein scope mein hain. <code>student</code> staff arm mein nahi hai. Aap cast nahi karte. Arm pehle hi kar chuki.</p>
+<p>Open interface ko <code>default</code> chahiye, kyunki naya implementation aa sakta hai. Default us naye type ko chhupa deta. Seal karna naye type ko har us switch mein compile error banata hai jo pehle complete tha. Chhoti hierarchy ko khula chhodne ki jagah seal karne ki yahi wajah hai.</p>
+<table><thead><tr><th></th><th>sealed</th><th>open interface</th><th>pattern arm</th></tr></thead><tbody><tr><td>Kya hai</td><td>Types ki band list</td><td>Koi bhi implement kar sake</td><td>Case jo test kare aur bind kare</td></tr><tr><td>Syntax</td><td><code>sealed interface Pass permits Student, Staff</code></td><td><code>interface Pass</code></td><td><code>case Student student -&gt; student.name()</code></td></tr><tr><td>Kab use karo</td><td>Pass sirf student ya staff ho</td><td>Plugin jo koi bhi jode</td><td>Har permitted type ka ek result</td></tr><tr><td>Speed ya memory</td><td>Wahi objects</td><td>Wahi</td><td>Bina cast, ek arm</td></tr><tr><td>Common pitfall</td><td>permits mein type bhoolna</td><td>Switch jo naya type na dekh sake</td><td>Default jo missing arm chhupa de</td></tr></tbody></table>
+<p>Kaun sa chunoon? Cards ka fixed set ho to use seal karo aur uspe switch karo. Library callback jo koi bhi implement kare, use khula chhodo aur <code>default</code> ya interface pe method use karo. Type seal karke akeli implementation ko <code>non-sealed</code> mat karo jab tak us branch ko kholna na ho.</p>
+<p>Records immutable rehte hain. <code>label</code> pass nahi badalta. Do calls do alag objects deti hain. Print order calls ka order hai, Meera phir gate, kyunki dono calls main pe hoti hain. Is chapter ke samples mein thread nahi hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Naam aur desk, phir fee. Lines guess karo.</p>
+<figure class="code"><figcaption><span>SealedPass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SealedPass {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every permitted type is named</span>
+        Pass pass = <span class="tok-k">new</span> Student(<span class="tok-s">&quot;Meera&quot;</span>);
+        System.out.println(label(pass));
+        System.out.println(label(<span class="tok-k">new</span> Staff(<span class="tok-s">&quot;gate&quot;</span>)));
+    }
+    <span class="tok-k">static</span> String label(Pass pass) {
+        <span class="tok-k">return</span> <span class="tok-k">switch</span> (pass) {
+            <span class="tok-k">case</span> Student student -&gt; student.name();
+            <span class="tok-k">case</span> Staff staff -&gt; staff.desk();
+        };
+    }
+}
+
+<span class="tok-k">sealed</span> <span class="tok-k">interface</span> Pass <span class="tok-k">permits</span> Student, Staff {}
+<span class="tok-k">record</span> Student(String name) <span class="tok-k">implements</span> Pass {}
+<span class="tok-k">record</span> Staff(String desk) <span class="tok-k">implements</span> Pass {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera
+gate</code></pre></figure>
+<figure class="code"><figcaption><span>SealedFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SealedFee {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the switch names every permitted type</span>
+        System.out.println(fee(<span class="tok-k">new</span> Student(<span class="tok-s">&quot;Meera&quot;</span>)));
+        System.out.println(fee(<span class="tok-k">new</span> Staff(<span class="tok-s">&quot;gate&quot;</span>)));
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> fee(Pass pass) {
+        <span class="tok-k">return</span> <span class="tok-k">switch</span> (pass) {
+            <span class="tok-k">case</span> Student student -&gt; <span class="tok-n">40</span>;
+            <span class="tok-k">case</span> Staff staff -&gt; <span class="tok-n">0</span>;
+        };
+    }
+}
+
+<span class="tok-k">sealed</span> <span class="tok-k">interface</span> Pass <span class="tok-k">permits</span> Student, Staff {}
+<span class="tok-k">record</span> Student(String name) <span class="tok-k">implements</span> Pass {}
+<span class="tok-k">record</span> Staff(String desk) <span class="tok-k">implements</span> Pass {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40
+0</code></pre></figure>
+<p><code>Student</code> permitted hai, isliye pehli arm <code>student</code> bind karti hai aur naam return karti hai. <code>Staff</code> doosri arm pe jaata hai aur desk return karta hai. Fee switch naam use nahi karta. Student 40 deta hai. Staff 0. Kisi switch mein <code>default</code> nahi, kyunki <code>permits</code> dono types pehle se likh chuka hai. Teesra implementation is interface ke against compile nahi hota.</p>
+<p>Khud try karo. <code>label(new Student(&quot;Meera&quot;))</code> aur <code>label(new Staff(&quot;gate&quot;))</code>. Do lines kya hain?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Meera, phir gate. Pehli arm student pe name() call karti hai. Doosri staff record pe desk() call karti hai. Cast nahi aur default nahi. Ek arm hatana switch ko compile fail kara deta, kyunki sealed set cover nahi rehta.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Implementation jo <code>permits</code> mein na ho.</li><li>Permitted class jo na <code>final</code> kahe, na <code>sealed</code>, na <code>non-sealed</code>.</li><li><code>default</code> jo missing pattern arm chhupa de.</li><li>Pattern variable ko uski arm ke bahar use karna.</li><li><code>Student</code> pe cast karna jab switch use pehle se bind kar chuka ho.</li><li><code>Pass</code> ko khula chhodna aur yeh ummeed rakhna ki compiler har implementation dhoondh lega.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>permits.</strong> <code>Pass</code> <code>Student</code> aur <code>Staff</code> allow karta hai, aur koi aur type nahi.</li><li><strong>Records.</strong> Har record <code>Pass</code> implement karta hai. <code>name()</code> aur <code>desk()</code> accessors hain.</li><li><strong>Label.</strong> Switch Meera print karta hai, phir gate. <code>default</code> nahi.</li><li><strong>Fee.</strong> Student 40 hai. Staff 0. Wahi band set.</li><li><strong>Arm.</strong> <code>case Student student</code> value bind karta hai. Woh fall through nahi karta.</li></ul>
+<p>Aage aakhri project ek chhoti service mein record, file, aur locked counter rakhta hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>label</code> <code>Student(&quot;Meera&quot;)</code> aur <code>Staff(&quot;gate&quot;)</code> pe switch karta hai. Kya print hota hai, aur default kyun nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Meera, phir gate. case Student student name() return karta hai. case Staff staff desk() return karta hai. Sealed interface sirf woh do types permit karta hai, isliye switch default ke bina complete hai. Naye type ko permits mein jodna padta, aur har switch ko phir arm chahiye. Pattern variable sirf apni arm mein hai.</p></div></details>
+<ol start="2"><li><code>fee</code> student ke liye 40 return karti hai aur staff ke liye 0. Do lines kya hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>40, phir 0. Switch runtime type se milta hai aur naam ya desk nahi padhta. Dono arms zaroori hain kyunki dono types permitted hain. Records immutable hain, isliye fee method pass ko nahi badal sakti jo use mila. Calls main pe chalti hain, likhe gaye order mein.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>sealed interface mein kya badalta hai?</summary><div class="qa__a prose"><p>Ordinary interface ko kisi bhi file ka koi bhi type implement kar sakta hai. Sealed interface permitted types ka naam leta hai. Pass Student aur Staff permit karta hai, aur teesra record jo Pass implement kare compile nahi hota. Har permitted type final, sealed, ya non-sealed hai. Record pehle se final hai, isliye yeh programs final doosri baar nahi likhte. Set jaan boojh kar band hai taaki switch check ho sake.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Switch mein default kyun nahi?</summary><div class="qa__a prose"><p>Compiler har permitted type jaanta hai. Do arms Student aur Staff cover karti hain. Gayab arm compile error hai, wahi idea jo har constant likhne wale enum switch ka hai. default compile hota aur yeh bhi chhupa deta ki arm bhool gaye. Band set ke liye default chhodo aur missing arm ko build fail karne do. Open interface yeh nahi kar sakta, kyunki naya implementation baad mein aa sakta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>case Student student ka kya matlab hai?</summary><div class="qa__a prose"><p>Yeh pattern arm hai. Value tab milti hai jab woh Student ho, aur variable student us arm ke andar woh Student hai. student.name() record ka accessor hai, isliye print Meera hai. Doosri arm mein staff Staff value hai, aur desk() gate hai. Variable doosri arm mein scope mein nahi. Aap cast nahi karte. Arrow form phir bhi fall through nahi karta. Yeh pattern switch chapter mein nahi tha, jo ints aur enum constants pe switch karta tha.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Permitted types records kyun?</summary><div class="qa__a prose"><p>Yahan pass data hai: naam ya desk. Record woh data uthata hai, equals aur toString likhta hai, aur final hai, jo sealed rule poora karta hai. Setters wali class fee decide karne ke baad pass badal sakti thi. Record nahi badal sakta. Staff aur Student alag types hain taaki fee 40 ya 0 ho bina flag field ke jo har caller yaad rakhe. Interface woh hai jo aap aage dete ho. Records woh hain jo aap construct karte ho.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Type ko unsealed kab chhodoge?</summary><div class="qa__a prose"><p>Jab anjaan code ko implementation jodne ki ijazat ho, jaise plugin. Tab switch ko default chahiye, kyunki set band nahi. Ek permitted type pe non-sealed sirf us branch ko kholta hai. Yeh programs kuch nahi kholte. Gate ke badges student aur staff hain. Naya badge permits aur har switch mein change hai, jo woh review hai jo aap fee rules badalne se pehle chahte ho.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../text-blocks/"><span>Pichla</span><strong>Text blocks</strong></a><a class="pager__next" href="../project-service-notes/"><span>Agla</span><strong>Project: Service notes</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 55 of 56</p>
+      <p class="lede">sealed names the types allowed to implement a type. A switch can list every permitted record and the compiler checks that the list is complete.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sealed">sealed</a> <a class="tag" href="../../../search/?tag=permits">permits</a> <a class="tag" href="../../../search/?tag=pattern">pattern</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-permitted-set">The permitted set</a></li><li><a href="#en-a-switch-that-is-complete">A switch that is complete</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>An open interface can grow a new implementation in another file, and a switch that thought it knew every kind is wrong without a compiler error. <code>sealed</code> names the permitted types. The switch that lists them is checked. Interviewers want <code>permits</code>, why the set is closed, and a pattern arm <code>case Student student</code>. Where you'll see this in a real job: a pass is a student named Meera or a staff desk called gate, and a fee is 40 or 0, with no third kind hiding in the code.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A sealed type lists the types that may extend or implement it, with <code>permits</code>. Each permitted type is <code>final</code>, <code>sealed</code>, or <code>non-sealed</code>. A record that implements the sealed interface is final already. A switch on the sealed type can name every permitted type and needs no <code>default</code>. The arm <code>case Student student</code> both tests the type and binds the value.</p>
+<p>Think of a gate list with two kinds of badge and a rule that no one may invent a third badge in another package. The clerk's switch names both badges. A new badge is a source change, not a surprise at runtime.</p>
+<p>Tiny example: a <code>Student</code> named Meera prints Meera. A <code>Staff</code> desk named gate prints gate.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-permitted-set"><a href="#en-the-permitted-set">The permitted set</a></h3>
+<p><code>sealed interface Pass permits Student, Staff {}</code> says those two types, and no others, may implement <code>Pass</code>. <code>record Student(String name) implements Pass {}</code> is allowed because it is named. <code>record Staff(String desk) implements Pass {}</code> is allowed. A third record in this file that says <code>implements Pass</code> does not compile. The set is the list. The records are the ones from the records chapter: <code>name()</code> and <code>desk()</code> are the accessors, and the components are final.</p>
+<p>A permitted class that is not a record must say <code>final</code>, <code>sealed</code>, or <code>non-sealed</code>. <code>final</code> means no further subclass. <code>sealed</code> means it has its own <code>permits</code> list. <code>non-sealed</code> opens that branch again. These programs use records, which are final, so the word <code>final</code> is not repeated on the record. The interface is the sealed part.</p>
+<p><code>permits</code> must be types the compiler can see. In one file, as here, they are the records below the interface. Across packages you would need them public and named. One file is enough to see the rule.</p>
+<h3 id="en-a-switch-that-is-complete"><a href="#en-a-switch-that-is-complete">A switch that is complete</a></h3>
+<p><code>label</code> takes a <code>Pass</code> and switches on it. <code>case Student student -&gt; student.name()</code> runs when the value is a <code>Student</code>, and <code>student</code> is that value, so <code>name()</code> is Meera. <code>case Staff staff -&gt; staff.desk()</code> prints gate. There is no <code>default</code>. The compiler knows the permitted set is those two records. If you delete the staff arm, the switch does not compile. That is the same exhaustiveness as the enum switch, applied to types.</p>
+<p>This pattern arm is new here. The switch chapter used <code>case TUE -&gt; &quot;dal&quot;</code> on a constant. It did not bind a variable from a type. The arrow still does not fall through. Each arm is one result. <code>label</code> returns that result. The first call prints Meera. The second prints gate.</p>
+<p>A fee method can use the same switch and ignore the name: a student is 40, staff is 0. The second program prints 40 then 0. The pattern variables are in scope only in their arm. <code>student</code> does not exist in the staff arm. You do not cast. The arm already did.</p>
+<p>An open interface would need <code>default</code>, because a new implementation could appear. The default would hide that new type. Sealing makes the new type a compile error in every switch that used to be complete. That is the reason to seal a small hierarchy instead of leaving <code>Pass</code> open.</p>
+<table><thead><tr><th></th><th>sealed</th><th>open interface</th><th>pattern arm</th></tr></thead><tbody><tr><td>What it is</td><td>A closed list of types</td><td>Anyone may implement it</td><td>A case that tests and binds</td></tr><tr><td>Syntax</td><td><code>sealed interface Pass permits Student, Staff</code></td><td><code>interface Pass</code></td><td><code>case Student student -&gt; student.name()</code></td></tr><tr><td>When to use</td><td>A pass is only student or staff</td><td>A plugin anyone can add</td><td>One result per permitted type</td></tr><tr><td>Performance or memory</td><td>The same objects</td><td>The same</td><td>No cast, one arm</td></tr><tr><td>Common pitfall</td><td>Forgetting a type in permits</td><td>A switch that cannot see a new type</td><td>A default that hides a missing arm</td></tr></tbody></table>
+<p>Which one should you pick? A fixed set of cards, seal it and switch on it. A library callback anyone implements, leave it open and use <code>default</code> or a method on the interface. Do not seal a type and then <code>non-sealed</code> the only implementation unless you mean to reopen that branch.</p>
+<p>The records stay immutable. <code>label</code> does not change the pass. Two calls pass two different objects. The print order is the order of the calls, Meera then gate, because both calls happen on main. There is no thread in this chapter's samples.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>A name and a desk, then a fee. Guess the lines.</p>
+<figure class="code"><figcaption><span>SealedPass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SealedPass {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every permitted type is named</span>
+        Pass pass = <span class="tok-k">new</span> Student(<span class="tok-s">&quot;Meera&quot;</span>);
+        System.out.println(label(pass));
+        System.out.println(label(<span class="tok-k">new</span> Staff(<span class="tok-s">&quot;gate&quot;</span>)));
+    }
+    <span class="tok-k">static</span> String label(Pass pass) {
+        <span class="tok-k">return</span> <span class="tok-k">switch</span> (pass) {
+            <span class="tok-k">case</span> Student student -&gt; student.name();
+            <span class="tok-k">case</span> Staff staff -&gt; staff.desk();
+        };
+    }
+}
+
+<span class="tok-k">sealed</span> <span class="tok-k">interface</span> Pass <span class="tok-k">permits</span> Student, Staff {}
+<span class="tok-k">record</span> Student(String name) <span class="tok-k">implements</span> Pass {}
+<span class="tok-k">record</span> Staff(String desk) <span class="tok-k">implements</span> Pass {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera
+gate</code></pre></figure>
+<figure class="code"><figcaption><span>SealedFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SealedFee {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the switch names every permitted type</span>
+        System.out.println(fee(<span class="tok-k">new</span> Student(<span class="tok-s">&quot;Meera&quot;</span>)));
+        System.out.println(fee(<span class="tok-k">new</span> Staff(<span class="tok-s">&quot;gate&quot;</span>)));
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> fee(Pass pass) {
+        <span class="tok-k">return</span> <span class="tok-k">switch</span> (pass) {
+            <span class="tok-k">case</span> Student student -&gt; <span class="tok-n">40</span>;
+            <span class="tok-k">case</span> Staff staff -&gt; <span class="tok-n">0</span>;
+        };
+    }
+}
+
+<span class="tok-k">sealed</span> <span class="tok-k">interface</span> Pass <span class="tok-k">permits</span> Student, Staff {}
+<span class="tok-k">record</span> Student(String name) <span class="tok-k">implements</span> Pass {}
+<span class="tok-k">record</span> Staff(String desk) <span class="tok-k">implements</span> Pass {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40
+0</code></pre></figure>
+<p><code>Student</code> is permitted, so the first arm binds <code>student</code> and returns the name. <code>Staff</code> hits the second arm and returns the desk. The fee switch does not use the name. A student pays 40. Staff pays 0. Neither switch has <code>default</code>, because <code>permits</code> already listed both types. A third implementation would not compile against this interface.</p>
+<p>Try it yourself. <code>label(new Student(&quot;Meera&quot;))</code> and <code>label(new Staff(&quot;gate&quot;))</code>. What are the two lines?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Meera, then gate. The first arm calls name() on the student. The second calls desk() on the staff record. There is no cast and no default. Deleting one arm would make the switch fail to compile, because the sealed set would no longer be covered.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>An implementation that is not in <code>permits</code>.</li><li>A permitted class that says neither <code>final</code>, <code>sealed</code>, nor <code>non-sealed</code>.</li><li>A <code>default</code> that hides a missing pattern arm.</li><li>Using the pattern variable outside its arm.</li><li>Casting to <code>Student</code> when the switch already bound it.</li><li>Leaving <code>Pass</code> open and expecting the compiler to find every implementation.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>permits.</strong> <code>Pass</code> allows <code>Student</code> and <code>Staff</code>, and no other type.</li><li><strong>Records.</strong> Each record implements <code>Pass</code>. <code>name()</code> and <code>desk()</code> are the accessors.</li><li><strong>Label.</strong> The switch prints Meera, then gate. No <code>default</code>.</li><li><strong>Fee.</strong> A student is 40. Staff is 0. The same closed set.</li><li><strong>Arm.</strong> <code>case Student student</code> binds the value. It does not fall through.</li></ul>
+<p>Next, the last project puts a record, a file, and a locked counter in one small service.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li><code>label</code> switches on a <code>Student(&quot;Meera&quot;)</code> and a <code>Staff(&quot;gate&quot;)</code>. What is printed, and why is there no default?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Meera, then gate. case Student student returns name(). case Staff staff returns desk(). The sealed interface permits only those two types, so the switch is complete without default. A new type would have to be added to permits, and every switch would then need an arm. The pattern variable exists only in its arm.</p></div></details>
+<ol start="2"><li><code>fee</code> returns 40 for a student and 0 for staff. What are the two lines?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>40, then 0. The switch matches the runtime type and does not read the name or the desk. Both arms are required because both types are permitted. The records are immutable, so the fee method cannot change the pass it received. The calls run on main, in the order written.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does sealed change about an interface?</summary><div class="qa__a prose"><p>An ordinary interface can be implemented by any type in any file. A sealed interface names the permitted types. Pass permits Student and Staff, and a third record that implements Pass does not compile. Each permitted type is final, sealed, or non-sealed. A record is already final, so these programs do not write final again. The set is closed on purpose so a switch can be checked.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why does the switch have no default?</summary><div class="qa__a prose"><p>The compiler knows every permitted type. Two arms cover Student and Staff. A missing arm is a compile error, the same idea as an enum switch that lists every constant. default would compile and would also hide the fact that an arm was forgotten. For a closed set, omit default and let the missing arm fail the build. An open interface cannot do that, because a new implementation can appear later.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does case Student student mean?</summary><div class="qa__a prose"><p>It is a pattern arm. The value matches when it is a Student, and the variable student is that Student inside the arm. student.name() is the accessor from the record, so the print is Meera. staff in the other arm is the Staff value, and desk() is gate. The variable is not in scope in the other arm. You do not cast. The arrow form still does not fall through. This pattern was not in the switch chapter, which switched on ints and enum constants.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why records as the permitted types?</summary><div class="qa__a prose"><p>A pass here is data: a name or a desk. A record carries that data, writes equals and toString, and is final, which satisfies the sealed rule. A class with setters could change a pass after a switch decided the fee. The record cannot. Staff and Student are different types so the fee can be 40 or 0 without a flag field that every caller must remember. The interface is the thing you pass around. The records are the things you construct.</p></div></details>
+<details class="note qa" id="en-q5"><summary>When would you leave a type unsealed?</summary><div class="qa__a prose"><p>When unknown code should be allowed to add an implementation, such as a plugin. Then a switch needs default, because the set is not closed. non-sealed on one permitted type reopens that branch only. These programs do not reopen anything. The gate's badges are student and staff. A new badge is a change to permits and to every switch, which is the review you want before the fee rules change.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../text-blocks/"><span>Previous</span><strong>Text blocks</strong></a><a class="pager__next" href="../project-service-notes/"><span>Next</span><strong>Project: Service notes</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
