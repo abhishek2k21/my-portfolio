@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Indexing — System Design" data-title-en="Indexing — System Design" data-desc-hi="Poori table 10000 rows chhuati hai. Index unhi rows tak binary steps mein pahunchta hai, aur is lesson mein 13 steps hain." data-desc-en="A full scan touches 10000 rows. An index reaches the same rows in binary steps, and this lesson prints 13." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Indexing — System Design</title>
+  <meta name="description" content="Poori table 10000 rows chhuati hai. Index unhi rows tak binary steps mein pahunchta hai, aur is lesson mein 13 steps hain.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a><ol class="chapter-nav"><li><a href="../../../course/system-design/scalability/" data-chapter-link="system-design/scalability"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Scalability</span><span class="lang-en">Scalability</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/latency-throughput/" data-chapter-link="system-design/latency-throughput"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Latency aur throughput</span><span class="lang-en">Latency and throughput</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/estimation/" data-chapter-link="system-design/estimation"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Back-of-the-envelope estimation</span><span class="lang-en">Back-of-the-envelope estimation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/trade-offs/" data-chapter-link="system-design/trade-offs"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Trade-offs</span><span class="lang-en">Trade-offs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/api-design/" data-chapter-link="system-design/api-design"><span class="num">05</span><span class="nav-title"><span class="lang-hi">API design</span><span class="lang-en">API design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/api-styles/" data-chapter-link="system-design/api-styles"><span class="num">06</span><span class="nav-title"><span class="lang-hi">gRPC aur GraphQL</span><span class="lang-en">gRPC and GraphQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/pagination/" data-chapter-link="system-design/pagination"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Pagination</span><span class="lang-en">Pagination</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/idempotency/" data-chapter-link="system-design/idempotency"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Idempotency</span><span class="lang-en">Idempotency</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/schema-design/" data-chapter-link="system-design/schema-design"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Schema design</span><span class="lang-en">Schema design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/url-shortener/" data-chapter-link="system-design/url-shortener"><span class="num">10</span><span class="nav-title"><span class="lang-hi">URL shortener</span><span class="lang-en">URL shortener</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/caching/" data-chapter-link="system-design/caching"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Caching</span><span class="lang-en">Caching</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cdn/" data-chapter-link="system-design/cdn"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Content delivery network</span><span class="lang-en">Content delivery network</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cache-patterns/" data-chapter-link="system-design/cache-patterns"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Cache patterns</span><span class="lang-en">Cache patterns</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/sql-vs-nosql/" data-chapter-link="system-design/sql-vs-nosql"><span class="num">14</span><span class="nav-title"><span class="lang-hi">SQL aur NoSQL</span><span class="lang-en">SQL and NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/indexing/" aria-current="page" data-chapter-link="system-design/indexing"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Indexing</span><span class="lang-en">Indexing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/databases-replication/" data-chapter-link="system-design/databases-replication"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Database replication</span><span class="lang-en">Database replication</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/sharding/" data-chapter-link="system-design/sharding"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Sharding</span><span class="lang-en">Sharding</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/consistent-hashing/" data-chapter-link="system-design/consistent-hashing"><span class="num">18</span><span class="nav-title"><span class="lang-hi">Consistent hashing</span><span class="lang-en">Consistent hashing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/load-balancers/" data-chapter-link="system-design/load-balancers"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Load balancers</span><span class="lang-en">Load balancers</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/edge-and-gateway/" data-chapter-link="system-design/edge-and-gateway"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Edge aur API gateway</span><span class="lang-en">Edge and the API gateway</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/rate-limiting/" data-chapter-link="system-design/rate-limiting"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Rate limiting</span><span class="lang-en">Rate limiting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/rate-limiter-design/" data-chapter-link="system-design/rate-limiter-design"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Rate limiter kahan rakho</span><span class="lang-en">Where the rate limiter lives</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Monolith aur services</span><span class="lang-en">Monolith and services</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Service discovery</span><span class="lang-en">Service discovery</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/cap/" data-chapter-link="system-design/cap"><span class="num">25</span><span class="nav-title"><span class="lang-hi">CAP</span><span class="lang-en">CAP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/consistency/" data-chapter-link="system-design/consistency"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Consistency models</span><span class="lang-en">Consistency models</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">27</span><span class="nav-title"><span class="lang-hi">ACID, BASE, PACELC</span><span class="lang-en">ACID, BASE, and PACELC</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/queues/" data-chapter-link="system-design/queues"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Queues</span><span class="lang-en">Queues</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Delivery guarantees</span><span class="lang-en">Delivery guarantees</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">30</span><span class="nav-title"><span class="lang-hi">Chat</span><span class="lang-en">Chat</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">31</span><span class="nav-title"><span class="lang-hi">Stateless aur autoscale</span><span class="lang-en">Stateless services and autoscaling</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">32</span><span class="nav-title"><span class="lang-hi">Retry aur backoff</span><span class="lang-en">Retries and backoff</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">33</span><span class="nav-title"><span class="lang-hi">Circuit breaker</span><span class="lang-en">Circuit breaker</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">34</span><span class="nav-title"><span class="lang-hi">Bulkheads</span><span class="lang-en">Bulkheads</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">35</span><span class="nav-title"><span class="lang-hi">Observability</span><span class="lang-en">Observability</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">36</span><span class="nav-title"><span class="lang-hi">News feed</span><span class="lang-en">News feed</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="nav-title"><span class="lang-hi">2PC aur saga</span><span class="lang-en">2PC and saga</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="nav-title"><span class="lang-hi">ID generation</span><span class="lang-en">ID generation</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="nav-title"><span class="lang-hi">Leader election</span><span class="lang-en">Leader election</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="nav-title"><span class="lang-hi">Bloom filters</span><span class="lang-en">Bloom filters</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="nav-title"><span class="lang-hi">CRDTs</span><span class="lang-en">CRDTs</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="nav-title"><span class="lang-hi">Interview framework</span><span class="lang-en">Interview framework</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="nav-title"><span class="lang-hi">Ride dispatch</span><span class="lang-en">Ride dispatch</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="nav-title"><span class="lang-hi">Ticket booking</span><span class="lang-en">Ticket booking</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="system-design/indexing">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Indexing</span><span class="lang-en">Indexing</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 15 of 44</p>
+      <p class="lede">Poori table 10000 rows chhuati hai. Index unhi rows tak binary steps mein pahunchta hai, aur is lesson mein 13 steps hain.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=scan">scan</a> <a class="tag" href="../../../search/?tag=primary-key">primary-key</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Bina index ke desk har slip ko kholta hai. Is lesson mein table 10000 rows ki hai, isliye scan 10000 print karta hai. Index span ko aadha karta rehta hai jab tak ek row na bache, aur yahan 13 steps aate hain. Yeh 13 milliseconds nahi hai. Asli job mein galat column pe index laga kar log sochte hain query tez ho gayi, jabki scan ab bhi poori table chhu sakta hai. Primary key pehle se index hai. Extra index har insert ko mehnga karta hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Index ek ordered shortcut hai. Full scan har row chhuta hai. Binary index span ko tab tak aadha karta hai jab tak ek row bache.</p>
+<p>Library socho. Register ki har line padhna scan hai. Slip number se beech wala page kholna index hai.</p>
+<p>Chhota example: 10000 rows ka scan 10000 hai. Wahi span aadha hote hue 13 steps mein ek row tak aata hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<p>Point 1. ScanRows 10000 print karta hai, kyunki poori table ki har row chhui jaati hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.</p>
+<p>Point 2. IndexSteps 13 print karta hai. Span 10000 se start hota hai aur har baar aadha hota hai jab tak 1 na bache. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.</p>
+<p>Point 3. Primary key pehle se index hai. Use doosri baar mat banao. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.</p>
+<p>Point 4. Extra index read ko sasta karta hai aur write ko mehnga, kyunki har insert us index ko bhi update karta hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.</p>
+<p>Point 5. Index tab banao jab wahi column WHERE ya JOIN mein baar baar aata hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.</p>
+<p>Point 6. Galat column pe index scan ko nahi rokta. Planner tab bhi 10000 rows chhu sakta hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.</p>
+<p>Point 7. 13 steps ka matlab 13 milliseconds nahi hai. Yeh row-span ki ginti hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.</p>
+<p>Point 8. 10000 aur 13 lesson inputs hain. Inhe company ke table ka size mat kaho. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.</p>
+<table><thead><tr><th></th><th>full scan</th><th>index</th></tr></thead><tbody><tr><td>Kya hai</td><td>Har row chhui jaati hai</td><td>Span aadha hota rehta hai</td></tr><tr><td>Syntax</td><td>ScanRows</td><td>IndexSteps</td></tr><tr><td>Kab use karo</td><td>Jab filter column pe index na ho</td><td>Jab wahi column baar baar WHERE mein ho</td></tr><tr><td>Speed ya memory</td><td>10000 rows chhuti hain</td><td>13 steps, milliseconds nahi</td></tr><tr><td>Common pitfall</td><td>Primary key ko doosri baar banana</td><td>Extra index ko muft samajhna</td></tr></tbody></table>
+<p>Kaun sa chunoon? Filter baar baar ek column pe ho to index. Primary key pehle se index hai. Extra index har write pe kaam badhata hai. 13 ko time mat kaho.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Scan poori table chhuta hai. Index span ko aadha karta hai.</p>
+<figure class="code"><figcaption><span>ScanRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ScanRows {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson assumption: a full scan touches every row</span>
+        <span class="tok-k">int</span> rows = <span class="tok-n">10000</span>;
+        System.out.println(rows);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10000</code></pre></figure>
+<figure class="code"><figcaption><span>IndexSteps.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IndexSteps {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// binary steps until one row remains</span>
+        <span class="tok-k">int</span> span = <span class="tok-n">10000</span>;
+        <span class="tok-k">int</span> steps = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (span &gt; <span class="tok-n">1</span>) {
+            span = span / <span class="tok-n">2</span>;
+            steps++;
+        }
+        System.out.println(steps);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>13</code></pre></figure>
+<p>10000 rows chhui jaati hain. 13 steps us span ko 1 tak laate hain. 13 milliseconds nahi hain.</p>
+<p>Khud try karo. Span 16 ho to IndexSteps kitne print karega?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="4"><li>16, 8, 4, 2, phir 1. 10000 wala 13 is input pe galat hai. Primary key pehle se index hai, use doosri baar mat banao.</li></ol></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>13 steps ko 13 milliseconds kehna.</li><li>Primary key ko doosri baar index banana.</li><li>Extra index ko muft samajhna, jabki har write usse update karti hai.</li><li>Galat column pe index laga kar scan rukne ki ummeed karna.</li><li>10000 ko kisi company ki table ka size kehna.</li><li>Index ko har column pe laga dena bina WHERE dekhe.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Scan.</strong> 10000 rows ki table har row chhuti hai, isliye print 10000 hai.</li><li><strong>Steps.</strong> Span 10000 se aadha hote hue 13 steps mein 1 tak aata hai.</li><li><strong>Unit.</strong> 13 steps hain, 13 milliseconds nahi.</li><li><strong>Primary key.</strong> Woh pehle se index hai. Doosri baar mat banao.</li><li><strong>Write.</strong> Extra index har insert ko mehnga karta hai.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Span 16 ho to binary steps kitne hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="4"><li>16 aadha hoke 8, 4, 2, phir 1. 10000 ka 13 is naye span pe galat hai. Steps time nahi hain.</li></ol></div></details>
+<ol start="2"><li>Primary key pe alag index kyun nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Primary key pehle se index hai. Doosri copy sirf write ko mehnga karti hai. Index us column pe lagao jo WHERE mein baar baar aata hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Scan aur index ka farq kya hai?</summary><div class="qa__a prose"><p>Scan har row chhuta hai. Is lesson mein woh 10000 hai. Index span ko aadha karta hai jab tak ek row bache, aur yahan 13 steps aate hain. 13 milliseconds nahi hain. Galat column pe index scan ko nahi rokta.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Extra index muft kyun nahi hai?</summary><div class="qa__a prose"><p>Har insert us index ko bhi update karta hai. Read sasti ho sakti hai, write mehngi. Primary key pehle se index hai, use doosri baar mat banao. Index tab joddo jab wahi column WHERE ya JOIN mein baar baar aaye.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>13 ko time kyun nahi kehte?</summary><div class="qa__a prose"><p>Woh span 10000 ko aadha karte hue ki ginti hai. Clock is program mein nahi hai. Company ki query ka millisecond is print se prove nahi hota. Input badlo, jaise span 16, to steps 4 ho jaate hain.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Index kis column pe lagana chahiye?</summary><div class="qa__a prose"><p>Us column pe jo filter ya join mein baar baar aata hai. Jo column sirf kabhi kabhi dikhe, uspe extra index har write ko bekaar mehnga karta hai. Pehle query bolo, phir index.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sql-vs-nosql/"><span>Pichla</span><strong>SQL aur NoSQL</strong></a><a class="pager__next" href="../databases-replication/"><span>Agla</span><strong>Database replication</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 15 of 44</p>
+      <p class="lede">A full scan touches 10000 rows. An index reaches the same rows in binary steps, and this lesson prints 13.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=scan">scan</a> <a class="tag" href="../../../search/?tag=primary-key">primary-key</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>Without an index the desk opens every slip. In this lesson the table has 10000 rows, so the scan prints 10000. An index keeps halving the span until one row remains, and that prints 13 steps. Those are not 13 milliseconds. Where you'll see this in a real job: people add an index on the wrong column and expect the query to be fast, while the scan still touches the whole table. The primary key is already an index. An extra index makes every insert more expensive.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>An index is an ordered shortcut. A full scan touches every row. A binary index halves the span until one row remains.</p>
+<p>Think of a library. Reading every line of the register is a scan. Opening the middle page by slip number is an index.</p>
+<p>A tiny example: a scan of 10000 rows prints 10000. The same span reaches one row in 13 steps.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<p>Point 1. ScanRows prints 10000, because a full scan touches every row of the table. Say this line on its own in the interview. Say the input, the unit, and the operation. Drop the old result when the listener changes one value. This is a lesson assumption, not a company's dashboard. Do not memorize the number alone, because the print changes when an input changes.</p>
+<p>Point 2. IndexSteps prints 13. The span starts at 10000 and halves until one row remains. Say this line on its own in the interview. Say the input, the unit, and the operation. Drop the old result when the listener changes one value. This is a lesson assumption, not a company's dashboard. Do not memorize the number alone, because the print changes when an input changes.</p>
+<p>Point 3. The primary key is already an index. Do not build it a second time. Say this line on its own in the interview. Say the input, the unit, and the operation. Drop the old result when the listener changes one value. This is a lesson assumption, not a company's dashboard. Do not memorize the number alone, because the print changes when an input changes.</p>
+<p>Point 4. An extra index makes a read cheaper and a write more expensive, because every insert updates that index too. Say this line on its own in the interview. Say the input, the unit, and the operation. Drop the old result when the listener changes one value. This is a lesson assumption, not a company's dashboard. Do not memorize the number alone, because the print changes when an input changes.</p>
+<p>Point 5. Add an index when that column shows up again and again in WHERE or JOIN. Say this line on its own in the interview. Say the input, the unit, and the operation. Drop the old result when the listener changes one value. This is a lesson assumption, not a company's dashboard. Do not memorize the number alone, because the print changes when an input changes.</p>
+<p>Point 6. An index on the wrong column does not stop a scan. The planner can still touch 10000 rows. Say this line on its own in the interview. Say the input, the unit, and the operation. Drop the old result when the listener changes one value. This is a lesson assumption, not a company's dashboard. Do not memorize the number alone, because the print changes when an input changes.</p>
+<p>Point 7. 13 steps are not 13 milliseconds. They are a count of how the row span shrinks. Say this line on its own in the interview. Say the input, the unit, and the operation. Drop the old result when the listener changes one value. This is a lesson assumption, not a company's dashboard. Do not memorize the number alone, because the print changes when an input changes.</p>
+<p>Point 8. 10000 and 13 are lesson inputs. Do not call them the size of a company's table. Say this line on its own in the interview. Say the input, the unit, and the operation. Drop the old result when the listener changes one value. This is a lesson assumption, not a company's dashboard. Do not memorize the number alone, because the print changes when an input changes.</p>
+<table><thead><tr><th></th><th>full scan</th><th>index</th></tr></thead><tbody><tr><td>What it is</td><td>Every row is touched</td><td>The span keeps halving</td></tr><tr><td>Syntax</td><td>ScanRows</td><td>IndexSteps</td></tr><tr><td>When to use</td><td>When the filter column has no index</td><td>When that column is in WHERE again and again</td></tr><tr><td>Speed or memory</td><td>10000 rows are touched</td><td>13 steps, not milliseconds</td></tr><tr><td>Common pitfall</td><td>Building the primary key a second time</td><td>Treating an extra index as free</td></tr></tbody></table>
+<p>Which one should you pick? Add an index when the filter keeps hitting one column. The primary key is already an index. An extra index adds work on every write. Do not call 13 a time.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>A scan touches the whole table. An index halves the span.</p>
+<figure class="code"><figcaption><span>ScanRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ScanRows {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson assumption: a full scan touches every row</span>
+        <span class="tok-k">int</span> rows = <span class="tok-n">10000</span>;
+        System.out.println(rows);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10000</code></pre></figure>
+<figure class="code"><figcaption><span>IndexSteps.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IndexSteps {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// binary steps until one row remains</span>
+        <span class="tok-k">int</span> span = <span class="tok-n">10000</span>;
+        <span class="tok-k">int</span> steps = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (span &gt; <span class="tok-n">1</span>) {
+            span = span / <span class="tok-n">2</span>;
+            steps++;
+        }
+        System.out.println(steps);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>13</code></pre></figure>
+<p>10000 rows are touched. 13 steps bring that span down to 1. They are not 13 milliseconds.</p>
+<p>Try it yourself. If the span is 16, what does IndexSteps print?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="4"><li>The span goes 16, 8, 4, 2, then 1. The 13 from 10000 is wrong for this input. The primary key is already an index, so do not build it again.</li></ol></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Calling 13 steps 13 milliseconds.</li><li>Building a second index on the primary key.</li><li>Treating an extra index as free, when every write updates it.</li><li>Expecting a scan to stop because the index is on the wrong column.</li><li>Calling 10000 the size of a company's table.</li><li>Adding an index on every column without looking at WHERE.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Scan.</strong> A table of 10000 rows touches every row, so the print is 10000.</li><li><strong>Steps.</strong> A span of 10000 reaches 1 in 13 halvings.</li><li><strong>Unit.</strong> Those are 13 steps, not 13 milliseconds.</li><li><strong>Primary key.</strong> It is already an index. Do not build it twice.</li><li><strong>Write.</strong> An extra index makes every insert more expensive.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>How many binary steps does a span of 16 take?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="4"><li>16 halves to 8, 4, 2, then 1. The 13 from a span of 10000 is wrong for this new span. The steps are not a time.</li></ol></div></details>
+<ol start="2"><li>Why not a separate index on the primary key?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The primary key is already an index. A second copy only makes writes more expensive. Add an index on the column that shows up in WHERE again and again.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between a scan and an index?</summary><div class="qa__a prose"><p>A scan touches every row. In this lesson that is 10000. An index halves the span until one row remains, and that is 13 steps here. Those are not 13 milliseconds. An index on the wrong column does not stop a scan.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is an extra index not free?</summary><div class="qa__a prose"><p>Every insert updates that index too. A read can get cheaper and a write gets more expensive. The primary key is already an index, so do not build it a second time. Add an index when the same column is in WHERE or JOIN again and again.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is 13 not a time?</summary><div class="qa__a prose"><p>It is the count of halving a span of 10000. There is no clock in this program. A company's query time is not proved by this print. Change the input, such as a span of 16, and the steps become 4.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Which column should get the index?</summary><div class="qa__a prose"><p>The column that shows up in the filter or the join again and again. A column that appears only sometimes makes every write more expensive for little gain. Say the query first, then the index.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sql-vs-nosql/"><span>Previous</span><strong>SQL and NoSQL</strong></a><a class="pager__next" href="../databases-replication/"><span>Next</span><strong>Database replication</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

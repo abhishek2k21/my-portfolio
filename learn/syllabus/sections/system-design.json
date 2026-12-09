@@ -123,10 +123,8 @@
       "titleEn": "SQL and NoSQL",
       "summary": "Join chahiye to SQL. Ek key pe scale document ya wide row ho sakta hai.",
       "summaryEn": "If you need a join, start with SQL. One key at large scale can be a document or a wide row.",
-      "status": "soon",
-      "group": "Databases",
-      "cover": "SQL versus document versus wide-column. Table: transactions, joins, flexible shape. Lesson row size. Numbers are assumptions.",
-      "coverEn": "SQL versus document versus wide-column. Table: transactions, joins, and a flexible shape. A lesson row size. Numbers are assumptions."
+      "status": "ready",
+      "group": "Databases"
     },
     {
       "slug": "indexing",
@@ -134,10 +132,8 @@
       "titleEn": "Indexing",
       "summary": "Index lookup chhota hai. Poori scan rows ke barabar hai.",
       "summaryEn": "An index lookup is small. A full scan equals the row count.",
-      "status": "soon",
-      "group": "Databases",
-      "cover": "Why an index exists, the write cost, and when a second index hurts. Stable rows-scanned sample. Table. Lesson assumptions.",
-      "coverEn": "Why an index exists, the write cost, and when a second index hurts. A stable rows-scanned sample. A table. Lesson assumptions."
+      "status": "ready",
+      "group": "Databases"
     },
     {
       "slug": "databases-replication",
@@ -161,10 +157,8 @@
       "titleEn": "Consistent hashing",
       "summary": "Ek node hatne pe sirf uska hissa hilta hai.",
       "summaryEn": "When one node leaves, only its slice moves.",
-      "status": "soon",
-      "group": "Databases",
-      "cover": "Hash ring versus modulo n. A Java program prints how many of N keys move when one node leaves. Stable output. Table. Lesson assumptions.",
-      "coverEn": "The hash ring versus modulo n. A Java program prints how many of N keys move when one node leaves. Stable output. A table. Lesson assumptions."
+      "status": "ready",
+      "group": "Databases"
     },
     {
       "slug": "load-balancers",
@@ -180,10 +174,8 @@
       "titleEn": "Proxy and gateway",
       "summary": "L4 connection dekhta hai. L7 path dekhta hai. Gateway auth lagata hai.",
       "summaryEn": "L4 looks at the connection. L7 looks at the path. A gateway adds auth.",
-      "status": "soon",
-      "group": "Traffic",
-      "cover": "L4 versus L7, reverse proxy, and API gateway. One diagram. Do not repeat the whole load-balancer chapter. A lesson hop count.",
-      "coverEn": "L4 versus L7, a reverse proxy, and an API gateway. One diagram. Do not repeat the whole load-balancer chapter. A lesson hop count."
+      "status": "ready",
+      "group": "Traffic"
     },
     {
       "slug": "rate-limiting",
@@ -199,10 +191,8 @@
       "titleEn": "Rate limiter design",
       "summary": "Key user hai. Local limiter galat hai jab machines kai hon.",
       "summaryEn": "The key is the user. A local limiter is wrong when there are many machines.",
-      "status": "soon",
-      "group": "Cases",
-      "cover": "Case study: where the limiter sits, shared versus local state, and a down store. Reuse the token-bucket chapter's numbers. Diagram. Lesson assumptions.",
-      "coverEn": "Case study: where the limiter sits, shared versus local state, and a down store. Reuse the token-bucket chapter's numbers. A diagram. Lesson assumptions."
+      "status": "ready",
+      "group": "Cases"
     },
     {
       "slug": "monolith-and-services",
