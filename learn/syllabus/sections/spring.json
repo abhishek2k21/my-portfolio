@@ -163,11 +163,9 @@
       "slug": "testing-spring",
       "title": "Testing",
       "titleEn": "Testing",
-      "summary": "JUnit assert. Mockito stub. WebMvcTest status.",
-      "summaryEn": "JUnit asserts. Mockito stubs. WebMvcTest checks a status.",
-      "status": "soon",
-      "cover": "JUnit 5, Mockito, @WebMvcTest, @SpringBootTest. Assert status and body. Do not boot the full context when a slice is enough. Table of the four. Tests must run under mvn test.",
-      "coverEn": "JUnit 5, Mockito, @WebMvcTest, @SpringBootTest. Assert status and body. Do not boot the full context when a slice is enough. Table of the four. Tests must run under mvn test."
+      "summary": "Stub 40 hai. Poora context 200 aur 40 hai. Slice test body 40 lock karti hai.",
+      "summaryEn": "The stub is 40. The full context is 200 and 40. The slice test locks the body 40.",
+      "status": "ready"
     },
     {
       "slug": "security-jwt",

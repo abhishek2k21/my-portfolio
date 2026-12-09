@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Testing — Spring Boot" data-title-en="Testing — Spring Boot" data-desc-hi="Stub 40 print karta hai. Poora context 200 aur 40 deta hai. Maven slice test bhi 40 assert karta hai." data-desc-en="The stub prints 40. The full context returns 200 and 40. The Maven slice test asserts 40 as well." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Testing — Spring Boot</title>
+  <meta name="description" content="Stub 40 print karta hai. Poora context 200 aur 40 deta hai. Maven slice test bhi 40 assert karta hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" aria-current="page" data-chapter-link="spring/testing-spring"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/testing-spring">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 20 of 24</p>
+      <p class="lede">Stub 40 print karta hai. Poora context 200 aur 40 deta hai. Maven slice test bhi 40 assert karta hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=webmvctest">webmvctest</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-char-tools">Char tools</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>CRUD chal gaya, ek baar, aapke laptop pe. Agli badlav us 201 ko tod sakti hai aur aap dekhoge nahi. Interviewer JUnit, Mockito, <code>@WebMvcTest</code>, aur <code>@SpringBootTest</code> maangta hai. Asli job mein fee 40 ek assert hai jo har build pe chalti hai. <code>StubFee</code> database ke bina <code>40</code> print karta hai. <code>BootFee</code> poora context kholta hai aur <code>200</code> phir <code>40</code> deta hai. Maven <code>FeeMathTest</code>, <code>FeeDeskTest</code>, aur <code>JpaLibraryTests</code> chalata hai. Slice test database nahi kholta. Poora test kholta hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Test ek chhota program hai jo ek result lock karta hai. Fail ka matlab woh result nahi aaya.</p>
+<p>Desk ke do clerks socho. Ek sirf slip padhta hai, doosra poori register kholta hai. Dono fee 40 hi maangte hain. Farq yeh hai ki pehla database nahi chhedta.</p>
+<p>Chhota example: stub <code>40</code> print karta hai. Poora context <code>200</code> aur <code>40</code> print karta hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-char-tools"><a href="#hi-char-tools">Char tools</a></h3>
+<p>JUnit method pe <code>@Test</code> lagata hai aur <code>assertEquals</code> expected ko actual se milata hai. <code>FeeMathTest</code> mock se <code>40</code> maangta hai. Agar stub <code>30</code> de, test fail. Yeh database nahi kholta.</p>
+<p>Mockito <code>mock</code> ek khali object deta hai jiske methods aap set karte ho. <code>when(...).thenReturn(...)</code> agle call ka jawab hai. <code>StubFee</code> ek local <code>Price</code> mock karta hai aur <code>fee()</code> se <code>40</code> print karta hai. Asli repository nahi banti. Isliye yeh test tez hai aur H2 pe depend nahi karta.</p>
+<p><code>@WebMvcTest(FeeDesk.class)</code> sirf web layer kholta hai. <code>FeeDeskTest</code> <code>MockMvc</code> se GET <code>/fee</code> karta hai. <code>@MockitoBean</code> <code>CardRepo</code> ki jagah stub lagata hai. <code>status().isOk()</code> <code>200</code> hai. <code>content().string(&quot;40&quot;)</code> body hai. Database, JPA, aur security is slice mein nahi jaagte. Isliye yeh test tab use karo jab sirf route aur body check karni ho.</p>
+<p><code>@SpringBootTest</code> poora context kholta hai. <code>JpaLibraryTests</code> <code>Fee</code> bean se <code>price()</code> <code>40</code> assert karta hai. Yeh tab use karo jab wiring, database, ya ek saath kai beans check karne hon. Har route pe poora context mat kholo. Woh dheema hai. <code>BootFee</code> wahi idea ek main mein dikhata hai: row save, GET <code>/fee</code>, print <code>200</code> aur <code>40</code>.</p>
+<p>Maven <code>mvn test</code> in teen test classes ko chalata hai, chapter ke mains ke alawa. Mains isliye hain taaki page ka output dikhe. Tests isliye hain taaki build bina page ke fail ho sake.</p>
+<figure class="code"><figcaption><span>FeeMathTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.util.Optional;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.mockito.Mockito;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FeeMathTest {
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> stubbedFeeIsForty() {
+        <span class="tok-c">// A stub returns Meera's fee without a database</span>
+        CardRepo cards = Mockito.mock(CardRepo.<span class="tok-k">class</span>);
+        Mockito.<span class="tok-k">when</span>(cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>)));
+        assertEquals(<span class="tok-n">40</span>, cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee());
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span>FeeDeskTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.util.Optional;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="tok-k">import</span> org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+<span class="tok-k">import</span> org.springframework.test.context.bean.override.mockito.MockitoBean;
+<span class="tok-k">import</span> org.springframework.test.web.servlet.MockMvc;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.<span class="tok-k">when</span>;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+<span class="tok-a">@WebMvcTest</span>(FeeDesk.<span class="tok-k">class</span>)
+<span class="tok-k">public</span> <span class="tok-k">class</span> FeeDeskTest {
+
+    <span class="tok-a">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="tok-a">@MockitoBean</span>
+    CardRepo cards;
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> feeIsForty() <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// The slice checks status and body without booting the database</span>
+        <span class="tok-k">when</span>(cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>)));
+        mvc.perform(get(<span class="tok-s">&quot;/fee&quot;</span>)).andExpect(status().isOk()).andExpect(content().string(<span class="tok-s">&quot;40&quot;</span>));
+    }
+}</code></pre></figure>
+<table><thead><tr><th></th><th>JUnit</th><th>Mockito</th><th>Web slice</th><th>Full context</th></tr></thead><tbody><tr><td>Kya hai</td><td>Assert</td><td>Stub</td><td>Sirf controller</td><td>Saari beans</td></tr><tr><td>Syntax</td><td><code>@Test</code> aur <code>assertEquals</code></td><td><code>mock</code> aur <code>when</code></td><td><code>@WebMvcTest</code></td><td><code>@SpringBootTest</code></td></tr><tr><td>Kab use karo</td><td>Har check</td><td>Jab database na chahiye</td><td>Jab route aur body check karni ho</td><td>Jab wiring check karni ho</td></tr><tr><td>Speed ya memory</td><td>Method jitna</td><td>Koi server nahi</td><td>Web layer, H2 nahi</td><td>Poora Boot aur H2</td></tr><tr><td>Common pitfall</td><td>Assert bhoolna</td><td>Stub set kiye bina call</td><td>Poori app is slice mein dhundna</td><td>Har test pe poora context</td></tr></tbody></table>
+<p>Kaun sa chunoon? Ek number ke liye JUnit aur, jab collaborator na chahiye, Mockito. Route ke liye slice. Wiring ke liye poora context, kam baar. <code>StubFee</code> pehla rasta hai. <code>BootFee</code> aakhri. Beech ka slice Maven chalata hai aur body <code>40</code> lock karta hai.</p>
+<p>Stderr pe Mockito ek agent warning likh sakta hai. Woh stdout nahi hai. <code>StubFee</code> ki stdout sirf <code>40</code> hai. <code>BootFee</code> banner band karta hai, isliye <code>200</code> aur <code>40</code> ke alawa kuch nahi. Test ka naam method ka kaam bataye, jaise <code>feeIsForty</code>. Ek test mein do alag sawal mat daalo. Fee alag hai, status alag hai, lekin slice unhe ek request pe check karta hai kyunki woh ek hi HTTP call hai. Doosra sawal, jaise rollback, alag test maangta hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehle stub. Phir poora context. Guess: <code>40</code>, phir <code>200</code> aur <code>40</code>.</p>
+<figure class="code"><figcaption><span>StubFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.mockito.Mockito;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> StubFee {
+    <span class="tok-k">interface</span> Price { <span class="tok-k">int</span> fee(); }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// A stub stands in for the desk and returns 40</span>
+        Price price = Mockito.mock(Price.<span class="tok-k">class</span>);
+        Mockito.<span class="tok-k">when</span>(price.fee()).thenReturn(<span class="tok-n">40</span>);
+        System.out.println(price.fee());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40</code></pre></figure>
+<figure class="code"><figcaption><span>BootFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> java.util.Optional;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> BootRow {
+    <span class="tok-a">@Id</span> <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY) <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name; <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> BootRow() {}
+    <span class="tok-k">public</span> BootRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
+}
+<span class="tok-k">interface</span> BootRepo <span class="tok-k">extends</span> JpaRepository&lt;BootRow, Long&gt; {
+    Optional&lt;BootRow&gt; findByName(String name);
+}
+<span class="tok-a">@RestController</span>
+<span class="tok-k">class</span> BootDesk {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> BootRepo repo;
+    <span class="tok-k">public</span> BootDesk(BootRepo repo) { <span class="tok-k">this</span>.repo = repo; }
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/fee&quot;</span>) <span class="tok-k">public</span> <span class="tok-k">int</span> fee() { <span class="tok-k">return</span> repo.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee(); }
+}
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> BootFee {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// The full context saves Meera and the desk returns her fee</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:bootfee;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(BootFee.<span class="tok-k">class</span>, args)) {
+            ctx.getBean(BootRepo.<span class="tok-k">class</span>).save(<span class="tok-k">new</span> BootRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/fee&quot;</span>)).build(),
+                HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+40</code></pre></figure>
+<p><code>StubFee</code> <code>Price</code> ka mock banata hai aur <code>fee()</code> ko <code>40</code> deta hai. Koi Spring, koi H2 nahi. <code>BootFee</code> row save karta hai, phir GET <code>/fee</code> usi naam se fee padhta hai. Status <code>200</code> hai kyunki method int return karti hai. Body <code>40</code> hai. Dono <code>40</code> ek hi contract hai, alag machines: ek stub, ek database.</p>
+<p>Khud try karo. Slice test database kyun nahi kholta?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>@WebMvcTest sirf FeeDesk kholta hai. CardRepo @MockitoBean hai, asli repository nahi. findByName stub se Optional of CardRow(&quot;Meera&quot;, 40) deta hai. MockMvc body 40 aur status 200 check karta hai. H2 start nahi hoti.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Har test pe <code>@SpringBootTest</code>. Route ke liye slice kaafi hai.</li><li>Mock pe <code>when</code> bhoolna, phir default <code>0</code> ya null aa jaata hai.</li><li>Slice mein asli <code>CardRepo</code> dhundna. Woh bean is test mein stub hai.</li><li>Stderr ki agent warning ko output samajhna. Stdout sirf <code>40</code> hai.</li><li>Assert ke bina test. Woh hamesha pass dikhega.</li><li><code>@WebMvcTest</code> pe poori application ki beans maangna. Slice unhe nahi laati.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Stub.</strong> <code>StubFee</code> database ke bina <code>40</code> print karta hai.</li><li><strong>JUnit.</strong> <code>FeeMathTest</code> wahi <code>40</code> <code>assertEquals</code> se lock karta hai.</li><li><strong>Slice.</strong> <code>FeeDeskTest</code> status 200 aur body <code>40</code> check karta hai, H2 ke bina.</li><li><strong>Full.</strong> <code>BootFee</code> <code>200</code> aur <code>40</code> print karta hai. <code>JpaLibraryTests</code> wiring check karta hai.</li><li><strong>Maven.</strong> <code>mvn test</code> teeno test classes chalata hai. Warning stderr pe rehti hai.</li></ul>
+<p>Agla chapter batata hai kaun ho, aur token ke bina request 401 kyun hoti hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>StubFee</code> kya print karta hai, aur database kahan hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="40"><li>Price ek mock hai. when fee ko 40 deta hai. Spring start nahi hota aur H2 file nahi banti. Stdout sirf woh number hai. Agent warning stderr pe ho sakti hai, usse count nahi hota.</li></ol></div></details>
+<ol start="2"><li><code>BootFee</code> aur slice test ka farq kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>BootFee poora context kholta hai, row save karta hai, aur GET /fee se 200 aur 40 deta hai. FeeDeskTest MockMvc se wahi body maangta hai, lekin CardRepo stub hai. Slice H2 nahi kholta. Dono contract 40 hai. Poora context tab jab wiring check karni ho.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Mockito database se sasta kyun hai?</summary><div class="qa__a prose"><p>mock ek object hai jiska jawab aap likhte ho. StubFee Price.fee ko 40 deta hai aur print wahi hai. Koi connection, koi schema, koi port nahi. FeeMathTest CardRepo ko isi tarah stub karta hai aur assertEquals 40 maangta hai. Jab asli query check karni ho, tab H2 wala SpringBootTest use karo, har method pe nahi.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>@WebMvcTest @SpringBootTest se alag kyun hai?</summary><div class="qa__a prose"><p>WebMvcTest sirf web layer hai. FeeDeskTest FeeDesk kholta hai aur CardRepo ko MockitoBean se badal deta hai. MockMvc status 200 aur body 40 check karta hai. SpringBootTest saari beans kholta hai, JpaLibraryTests ki tarah. BootFee wahi poora rasta ek main se dikhata hai: 200 phir 40. Route ke liye slice. Wiring ke liye poora context.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Maven in tests ko kaise chalata hai?</summary><div class="qa__a prose"><p>spring-library-jpa ka mvn test FeeMathTest, FeeDeskTest, aur JpaLibraryTests chalata hai. Page ke do mains alag compile hote hain aur stdout lock karte hain. Test fail ho to build fail. Isliye chapter ka daava sirf prose nahi hai. Stub 40 hai, slice body 40 hai, poora context 200 aur 40 hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Warning stdout kyun nahi bigadti?</summary><div class="qa__a prose"><p>Mockito JDK pe agent load karta hai aur warning stderr pe likhta hai. Runner stdout se compare karta hai. StubFee ki stdout 40 hai, warning ke bina. BootFee logging band karta hai, isliye uski stdout 200 aur 40 hai. Warning ko expected output mein mat likho. Woh line stable contract nahi hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Kab slice kam padta hai?</summary><div class="qa__a prose"><p>Jab check database, transaction, ya do beans ki wiring ho. FeeDeskTest repo ko stub karta hai, isliye save aur rollback nahi dikhte. Woh JpaLibraryTests aur BootFee ka kaam hai. Slice tab jhooth bol sakti hai jab controller theek ho aur query galat ho. Dono test rakho, har request pe poora context nahi.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-crud-api/"><span>Pichla</span><strong>Project: CRUD API</strong></a><span></span></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 20 of 24</p>
+      <p class="lede">The stub prints 40. The full context returns 200 and 40. The Maven slice test asserts 40 as well.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=webmvctest">webmvctest</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-four-tools">Four tools</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>The CRUD API ran once, on a laptop. The next edit can break that 201 and nobody will see it. An interviewer asks for JUnit, Mockito, <code>@WebMvcTest</code>, and <code>@SpringBootTest</code>. Where you'll see this in a real job: the fee 40 is an assertion that runs on every build. <code>StubFee</code> prints <code>40</code> without a database. <code>BootFee</code> opens the full context and returns <code>200</code> then <code>40</code>. Maven runs <code>FeeMathTest</code>, <code>FeeDeskTest</code>, and <code>JpaLibraryTests</code>. The slice test does not open a database. The full test does.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A test is a small program that locks one result. A failure means that result did not come back.</p>
+<p>Think of two clerks at the desk. One only reads the slip. The other opens the whole register. Both demand the fee 40. The difference is that the first one does not touch the database.</p>
+<p>A tiny example: the stub prints <code>40</code>. The full context prints <code>200</code> and <code>40</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-four-tools"><a href="#en-four-tools">Four tools</a></h3>
+<p>JUnit puts <code>@Test</code> on a method and <code>assertEquals</code> matches the expected value to the actual one. <code>FeeMathTest</code> demands <code>40</code> from a mock. If the stub returns <code>30</code>, the test fails. It does not open a database.</p>
+<p>Mockito <code>mock</code> gives an empty object whose methods you set. <code>when(...).thenReturn(...)</code> is the answer for the next call. <code>StubFee</code> mocks a local <code>Price</code> and prints <code>40</code> from <code>fee()</code>. A real repository is not created. That is why this test is fast and does not depend on H2.</p>
+<p><code>@WebMvcTest(FeeDesk.class)</code> opens only the web layer. <code>FeeDeskTest</code> calls GET <code>/fee</code> through <code>MockMvc</code>. <code>@MockitoBean</code> puts a stub in place of <code>CardRepo</code>. <code>status().isOk()</code> is <code>200</code>. <code>content().string(&quot;40&quot;)</code> is the body. The database, JPA, and security do not wake up in this slice. Use it when the check is the route and the body.</p>
+<p><code>@SpringBootTest</code> opens the whole context. <code>JpaLibraryTests</code> asserts that the <code>Fee</code> bean <code>price()</code> is <code>40</code>. Use it when the check is wiring, the database, or several beans together. Do not open the full context for every route. That is slow. <code>BootFee</code> shows the same idea in a main: save a row, GET <code>/fee</code>, print <code>200</code> and <code>40</code>.</p>
+<p>Maven <code>mvn test</code> runs these three test classes, in addition to the chapter mains. The mains exist so the page can show the output. The tests exist so the build can fail without the page.</p>
+<figure class="code"><figcaption><span>FeeMathTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.util.Optional;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.mockito.Mockito;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FeeMathTest {
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> stubbedFeeIsForty() {
+        <span class="tok-c">// A stub returns Meera's fee without a database</span>
+        CardRepo cards = Mockito.mock(CardRepo.<span class="tok-k">class</span>);
+        Mockito.<span class="tok-k">when</span>(cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>)));
+        assertEquals(<span class="tok-n">40</span>, cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee());
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span>FeeDeskTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.util.Optional;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="tok-k">import</span> org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+<span class="tok-k">import</span> org.springframework.test.context.bean.override.mockito.MockitoBean;
+<span class="tok-k">import</span> org.springframework.test.web.servlet.MockMvc;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.<span class="tok-k">when</span>;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+<span class="tok-a">@WebMvcTest</span>(FeeDesk.<span class="tok-k">class</span>)
+<span class="tok-k">public</span> <span class="tok-k">class</span> FeeDeskTest {
+
+    <span class="tok-a">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="tok-a">@MockitoBean</span>
+    CardRepo cards;
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> feeIsForty() <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// The slice checks status and body without booting the database</span>
+        <span class="tok-k">when</span>(cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>)));
+        mvc.perform(get(<span class="tok-s">&quot;/fee&quot;</span>)).andExpect(status().isOk()).andExpect(content().string(<span class="tok-s">&quot;40&quot;</span>));
+    }
+}</code></pre></figure>
+<table><thead><tr><th></th><th>JUnit</th><th>Mockito</th><th>Web slice</th><th>Full context</th></tr></thead><tbody><tr><td>What it is</td><td>An assertion</td><td>A stub</td><td>Only the controller</td><td>All the beans</td></tr><tr><td>Syntax</td><td><code>@Test</code> and <code>assertEquals</code></td><td><code>mock</code> and <code>when</code></td><td><code>@WebMvcTest</code></td><td><code>@SpringBootTest</code></td></tr><tr><td>When to use</td><td>Every check</td><td>When no database is needed</td><td>When the route and the body are the check</td><td>When wiring is the check</td></tr><tr><td>Speed or memory</td><td>The method itself</td><td>No server</td><td>The web layer, no H2</td><td>All of Boot and H2</td></tr><tr><td>Common pitfall</td><td>Forgetting the assertion</td><td>Calling before <code>when</code></td><td>Looking for the whole app in the slice</td><td>A full context on every test</td></tr></tbody></table>
+<p>Which one should you pick? JUnit for a number and, when the collaborator is not needed, Mockito. A slice for a route. The full context for wiring, and less often. <code>StubFee</code> is the first path. <code>BootFee</code> is the last. The slice in the middle is what Maven runs, and it locks the body <code>40</code>.</p>
+<p>Mockito can write an agent warning on stderr. That is not stdout. The stdout of <code>StubFee</code> is only <code>40</code>. <code>BootFee</code> turns the banner off, so nothing appears besides <code>200</code> and <code>40</code>.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The stub first, then the full context. Guess: <code>40</code>, then <code>200</code> and <code>40</code>.</p>
+<figure class="code"><figcaption><span>StubFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.mockito.Mockito;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> StubFee {
+    <span class="tok-k">interface</span> Price { <span class="tok-k">int</span> fee(); }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// A stub stands in for the desk and returns 40</span>
+        Price price = Mockito.mock(Price.<span class="tok-k">class</span>);
+        Mockito.<span class="tok-k">when</span>(price.fee()).thenReturn(<span class="tok-n">40</span>);
+        System.out.println(price.fee());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40</code></pre></figure>
+<figure class="code"><figcaption><span>BootFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> java.util.Optional;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> BootRow {
+    <span class="tok-a">@Id</span> <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY) <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name; <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> BootRow() {}
+    <span class="tok-k">public</span> BootRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
+}
+<span class="tok-k">interface</span> BootRepo <span class="tok-k">extends</span> JpaRepository&lt;BootRow, Long&gt; {
+    Optional&lt;BootRow&gt; findByName(String name);
+}
+<span class="tok-a">@RestController</span>
+<span class="tok-k">class</span> BootDesk {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> BootRepo repo;
+    <span class="tok-k">public</span> BootDesk(BootRepo repo) { <span class="tok-k">this</span>.repo = repo; }
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/fee&quot;</span>) <span class="tok-k">public</span> <span class="tok-k">int</span> fee() { <span class="tok-k">return</span> repo.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee(); }
+}
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> BootFee {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// The full context saves Meera and the desk returns her fee</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:bootfee;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(BootFee.<span class="tok-k">class</span>, args)) {
+            ctx.getBean(BootRepo.<span class="tok-k">class</span>).save(<span class="tok-k">new</span> BootRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/fee&quot;</span>)).build(),
+                HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+40</code></pre></figure>
+<p><code>StubFee</code> builds a mock of <code>Price</code> and sets <code>fee()</code> to <code>40</code>. There is no Spring and no H2. <code>BootFee</code> saves a row, then GET <code>/fee</code> reads the fee for that name. The status is <code>200</code> because the method returns an int. The body is <code>40</code>. Both <code>40</code>s are one contract on different machines: a stub, and a database.</p>
+<p>Try it yourself. Why does the slice test not open a database?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>@WebMvcTest opens only FeeDesk. CardRepo is a @MockitoBean, not a real repository. findByName returns Optional of CardRow(&quot;Meera&quot;, 40) from the stub. MockMvc checks body 40 and status 200. H2 does not start.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>@SpringBootTest</code> on every test. A slice is enough for a route.</li><li>Forgetting <code>when</code> on a mock, then seeing the default <code>0</code> or null.</li><li>Looking for a real <code>CardRepo</code> in the slice. That bean is a stub in this test.</li><li>Treating the agent warning on stderr as the output. Stdout is only <code>40</code>.</li><li>A test with no assertion. It will look green every time.</li><li>Asking <code>@WebMvcTest</code> for the whole application's beans. The slice does not load them.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Stub.</strong> <code>StubFee</code> prints <code>40</code> without a database.</li><li><strong>JUnit.</strong> <code>FeeMathTest</code> locks that same <code>40</code> with <code>assertEquals</code>.</li><li><strong>Slice.</strong> <code>FeeDeskTest</code> checks status 200 and body <code>40</code>, without H2.</li><li><strong>Full.</strong> <code>BootFee</code> prints <code>200</code> and <code>40</code>. <code>JpaLibraryTests</code> checks the wiring.</li><li><strong>Maven.</strong> <code>mvn test</code> runs the three test classes. The warning stays on stderr.</li></ul>
+<p>The next chapter says who you are, and why a request without a token is 401.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>StubFee</code> print, and where is the database?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="40"><li>Price is a mock. when sets fee to 40. Spring does not start and no H2 file is created. Stdout is only that number. An agent warning can appear on stderr, and it does not count.</li></ol></div></details>
+<ol start="2"><li>What is the difference between <code>BootFee</code> and the slice test?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>BootFee opens the full context, saves a row, and GET /fee returns 200 and 40. FeeDeskTest asks MockMvc for that same body, but CardRepo is a stub. The slice does not open H2. Both contracts are 40. Use the full context when the check is wiring.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is Mockito cheaper than a database?</summary><div class="qa__a prose"><p>A mock is an object whose answer you write. StubFee sets Price.fee to 40 and the print is that number. There is no connection, no schema, and no port. FeeMathTest stubs CardRepo the same way and assertEquals demands 40. When the real query is the check, use the H2 SpringBootTest, not on every method.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is @WebMvcTest different from @SpringBootTest?</summary><div class="qa__a prose"><p>WebMvcTest is only the web layer. FeeDeskTest opens FeeDesk and replaces CardRepo with a MockitoBean. MockMvc checks status 200 and body 40. SpringBootTest opens every bean, as JpaLibraryTests does. BootFee shows that full path from a main: 200 then 40. Use a slice for a route. Use the full context for wiring.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How does Maven run these tests?</summary><div class="qa__a prose"><p>mvn test in spring-library-jpa runs FeeMathTest, FeeDeskTest, and JpaLibraryTests. The two mains on the page are compiled separately and lock stdout. If a test fails, the build fails. The claim in this chapter is not only prose. The stub is 40, the slice body is 40, and the full context is 200 and 40.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does the warning not spoil stdout?</summary><div class="qa__a prose"><p>Mockito loads an agent on this JDK and writes the warning to stderr. The runner compares stdout. StubFee stdout is 40, without the warning. BootFee turns logging off, so its stdout is 200 and 40. Do not put the warning in the expected output. That line is not a stable contract.</p></div></details>
+<details class="note qa" id="en-q5"><summary>When is a slice not enough?</summary><div class="qa__a prose"><p>When the check is the database, a transaction, or the wiring of two beans. FeeDeskTest stubs the repository, so a save and a rollback are not visible. That is the job of JpaLibraryTests and BootFee. A slice can look green when the controller is fine and the query is wrong. Keep both tests. Do not open the full context for every request.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-crud-api/"><span>Previous</span><strong>Project: CRUD API</strong></a><span></span></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
