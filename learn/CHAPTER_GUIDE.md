@@ -8,14 +8,50 @@ A chapter may use only syntax taught in that chapter or earlier. If a later idea
 
 ## One concept
 
-Each chapter teaches one idea. The definition is that idea only: two to four sentences, then an everyday analogy, then a tiny example. Do not stack JDK, JRE, variables, and `main` in one definition. Split the chapter instead.
+Each chapter teaches one idea. The definition is that idea only. Do not stack JDK, JRE, variables, and `main` in one definition. Split the chapter instead.
+
+## Plain language
+
+Write so a fresher who thinks in Hindi understands the sentence the first time. Hinglish in `chapter.md` is spoken Hinglish, the way a mentor or a YouTube teacher actually talks: Hindi sentence shape, English technical nouns. English in `chapter.en.md` stays English, in the same short sentences. One language per file.
+
+### Spoken Hinglish
+
+Hindi sentence order. The verb comes at the end. Technical nouns stay in English: `variable`, `method`, `array`, `loop`, `class`, `object`, `database`, `server`, `API`. Do not invent Hindi for those words.
+
+Read the sentence out loud. If a college student would not say it, rewrite it.
+
+Good: "Variable ek dabbe jaisa hota hai jisme aap koi value store karte ho, jaise kisi student ka naam ya marks. Baad mein jab chaho us dabbe ki value padh ya badal sakte ho."
+
+Bad, because it is English translated word for word: "gap bhar lega", "rule machine ko nahi de sakte", "same result nahi paa sakte", "alag sunna chahta hai", "computer ke paas gap nahi hota". Say the plain thing in speech. "Computer beech ka step khud nahi sochta. Aapne jo likha, wahi chalega." "Interview mein language, program, aur run alag-alag poochte hain."
+
+### Definition
+
+Start with one to three short sentences in everyday words that a fresher can picture. In the same breath, name the English term, so they learn the interview word without getting lost. Then one tiny example. That is enough.
+
+An analogy is optional. Use one only when it is natural and exact. A variable as a labelled box is fine, because the box really does hold one value of one shape. A programming language as a human language of clear steps is fine. A mess menu card, a canteen calculator, a gate clerk, or a hostel register is not fine when the reader has to decode the costume before they see the idea.
+
+If two plain sentences are clearer than a metaphor, write the two sentences and skip the analogy. Never force an Indian-life or campus hook. A fee, a mark, or a gate is welcome when the program itself is about that fee, mark, or gate. It is not a costume you paste on every definition.
+
+Do not write literal calques. "Gap bhar lega" and "computer ke paas gap nahi hota" are not how a teacher speaks. Say the thing: the computer does not guess the missing step. You have to write every step.
+
+### Sentences
+
+One idea per sentence. Do not pack a definition, a job story, an interview tip, and a correction into one paragraph. The page already has sections for those. Use them.
+
+### Words the reader has not met
+
+Do not drop server, runtime, bytecode, serialization, idempotent, or a job phrase such as "backend order service" until this chapter has said what the word means in plain language. In an early chapter, say the plain thing and leave the later word out. If the later word is this chapter's topic, define it in the definition before any story uses it. When a later chapter's idea is unavoidable, one line is enough: you will learn this in chapter N. Do not teach it here.
+
+### Why it matters
+
+Three to five short sentences. Say what the reader cannot do without this idea, in words they already have. One real situation is enough, after its words are clear. What an interviewer wants is its own sentence, not a clause glued onto the definition.
 
 ## Shape of the page
 
 Level-2 headings, in order:
 
-1. **Why it matters.** Three to five sentences. Say what breaks or what you cannot build without this idea, one backend or job situation as an illustration, and what an interviewer expects. No filler. If there is nothing concrete to say, fold it into the opening hook instead of padding.
-2. **Definition.** The one concept, the analogy, the tiny example.
+1. **Why it matters.** Three to five short sentences, as in Plain language. No filler. If there is nothing concrete to say, fold it into the opening instead of padding.
+2. **Definition.** The one concept in plain words, the English term, and a tiny example. An analogy only when it is exact.
 3. **How it works.** The reason behind every rule: ranges, caches, defaults, why a signature looks that way. Not only the rule.
 4. **Example.** Complete beginner programs, exact output, a guess before the output, a line-by-line reading, and a Try it yourself with a collapsible answer.
 5. **Common mistakes.** Three to six real ones.
@@ -43,7 +79,7 @@ Every runnable fence is a complete `public` type whose name matches the file, wi
 
 ## Language, claims, pictures
 
-One language per file. Hinglish in `chapter.md`, English in `chapter.en.md`. Talk to the reader as "you" or "aap". Open from a fresher's day: a fee, a train, a score, an order, attendance. Say "imagine an app like…" Never claim a company uses a structure internally.
+One language per file, as in Plain language. Talk to the reader as "you" or "aap". Do not open with "socho" or "imagine" unless the picture is the real mechanism. Never claim a company uses a structure internally.
 
 Diagrams: zero to three, box and arrow, only when the picture teaches. No decorative diagrams and no circles nested in boxes.
 
