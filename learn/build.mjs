@@ -2378,13 +2378,13 @@ function oneTrackSidebar(sections, depth, trackId, currentSectionId, currentSlug
       const open = section.id === currentSectionId;
       const courseCurrent = open && !currentSlug ? ' aria-current="page"' : "";
       if (courseStatus(section) === "soon") {
-        return `<li><span class="soon">${esc(section.title)} <span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`;
+        return `<li><span class="soon"><span class="nav-title">${esc(section.title)}</span><span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`;
       }
       const chapters = open
         ? `<ol class="chapter-nav">${section.chapters
             .map((chapter, index) => {
               const num = String(index + 1).padStart(2, "0");
-              const label = bi(chapter.title, chapter.enTitle || chapter.title);
+              const label = `<span class="nav-title">${bi(chapter.title, chapter.enTitle || chapter.title)}</span>`;
               if (!chapter.written) return `<li><span class="soon"><span class="num">${num}</span>${label}<span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`;
               const here = currentSlug === chapter.slug ? ' aria-current="page"' : "";
               const mark = chapter.status === "ready" ? ` data-chapter-link="${esc(`${section.id}/${chapter.slug}`)}"` : "";
@@ -2410,9 +2410,9 @@ function chapterSidebar(sections, depth, current) {
         .map((chapter, index) => {
           const num = String(index + 1).padStart(2, "0");
           const here = current && current.section === section.id && current.slug === chapter.slug;
-          const label = bi(chapter.title, chapter.enTitle || chapter.title);
+          const label = `<span class="nav-title">${bi(chapter.title, chapter.enTitle || chapter.title)}</span>`;
           if (!chapter.written) {
-            return `<li><span class="soon"><span class="num">${num}</span>${label}</span></li>`;
+            return `<li><span class="soon"><span class="num">${num}</span>${label}<span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`;
           }
           const currentAttr = here ? ' aria-current="page"' : "";
           return `<li><a href="${esc(rel(depth, chapter.url))}"${currentAttr}><span class="num">${num}</span>${label}</a></li>`;
