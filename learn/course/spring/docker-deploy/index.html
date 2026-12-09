@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Docker aur deploy — Spring Boot" data-title-en="Docker and deploy — Spring Boot" data-desc-hi="server.port 9090 bind hota hai. Image ka port 8080 hai aur process library ready kehti hai. Image CI mein banti hai, start nahi hoti." data-desc-en="server.port binds 9090. The image port is 8080 and the process says library ready. CI builds the image and does not start it." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Docker aur deploy — Spring Boot</title>
+  <meta name="description" content="server.port 9090 bind hota hai. Image ka port 8080 hai aur process library ready kehti hai. Image CI mein banti hai, start nahi hoti.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" data-chapter-link="spring/testing-spring"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/security-jwt/" data-chapter-link="spring/security-jwt"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/actuator-and-logging/" data-chapter-link="spring/actuator-and-logging"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/docker-deploy/" aria-current="page" data-chapter-link="spring/docker-deploy"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-service/" data-chapter-link="spring/project-library-service"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/docker-deploy">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 23 of 24</p>
+      <p class="lede">server.port 9090 bind hota hai. Image ka port 8080 hai aur process library ready kehti hai. Image CI mein banti hai, start nahi hoti.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=docker">docker</a> <a class="tag" href="../../../search/?tag=jar">jar</a> <a class="tag" href="../../../search/?tag=deploy">deploy</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-port">Port</a></li><li><a href="#hi-kya-verify-hua">Kya verify hua</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Laptop pe <code>java -jar</code> chal gaya, yeh deploy nahi hai. Doosri machine pe wahi JDK, wahi port, aur wahi jar chahiye, bina &quot;mere laptop pe chal raha tha&quot; ke. Interviewer image aur jar ka farq maangta hai, aur port environment se. Asli job mein ek box mein ek process hoti hai, port <code>8080</code>. <code>PortFromEnv</code> <code>9090</code> print karta hai, kyunki usne <code>server.port</code> set kiya. <code>ImagePort</code> <code>8080</code> aur <code>library ready</code> print karta hai. Learn site ka workflow <code>docker build</code> chalata hai. Woh container start nahi karta, isliye image ke andar ka log is page pe nahi hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Jar woh file hai jisme classes aur dependencies hain. Image woh package hai jisme jar aur Java runtime dono hain. Container us image ko ek baar chalane ka process hai.</p>
+<p>Ek dabba socho. Jar kitaab hai. Image dabba hai jisme kitaab aur padhne wala aadmi dono hain. Container tab hai jab dabba khula ho. Is chapter mein dabba banta hai, khulta nahi.</p>
+<p>Chhota example: <code>server.port</code> <code>9090</code> hai to process us port pe sunti hai aur <code>9090</code> print karti hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-port"><a href="#hi-port">Port</a></h3>
+<p>Spring <code>server.port</code> padhta hai. Environment variable <code>SERVER_PORT</code> usi property ka naam hai, underscore ke saath. Sample apni process ka environment baad mein nahi badal sakta, isliye <code>PortFromEnv</code> seedha <code>server.port</code> set karta hai aur <code>local.server.port</code> <code>9090</code> print karta hai. <code>ImagePort</code> <code>8080</code> set karta hai, wahi number jo Dockerfile <code>ENV SERVER_PORT=8080</code> rakhti hai, aur <code>library ready</code> likhti hai. Dono programs image ke andar nahi chalte. Woh yeh dikhate hain ki Boot wahi property use karta hai jo image set karegi.</p>
+<p>Dockerfile yeh hai, aur yahi file CI build karti hai:</p>
+<figure class="code"><figcaption><span>Dockerfile</span><button type="button" data-copy>Copy</button></figcaption><pre><code>FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY target/spring-library-jpa-0.0.1-SNAPSHOT.jar app.jar
+ENV SERVER_PORT=8080
+EXPOSE 8080
+ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;/app/app.jar&quot;]</code></pre></figure>
+<p><code>FROM eclipse-temurin:21-jre</code> Java 21 ka runtime hai, compiler nahi. <code>COPY</code> Boot ka repackaged jar hai, <code>mvn package</code> ke baad <code>target</code> mein. <code>EXPOSE 8080</code> document hai, bind nahi. <code>ENTRYPOINT</code> <code>java -jar</code> hai. Workflow pehle <code>./mvnw -s .mvn/settings.xml -q -DskipTests package</code> chalata hai, phir <code>docker build -t learn-library:chapter .</code> Context <code>learn/projects/spring-library-jpa</code> hai.</p>
+<h3 id="hi-kya-verify-hua"><a href="#hi-kya-verify-hua">Kya verify hua</a></h3>
+<p>Is machine pe Docker installed nahi tha jab chapter likha gaya. GitHub ka Learn site workflow ubuntu-24.04 pe <code>docker build</code> chalata hai. Woh image banata hai. Woh <code>docker run</code> nahi karta. Isliye koi container log, koi health call image ke andar se, is page ka output nahi hai. Jo yahan chala, woh do Java programs hain, aur Maven ka package step CI mein image se pehle chalta hai. Agar workflow ka build step fail ho, to image nahi bani. Page yeh claim nahi karta ki container ne <code>library ready</code> bola. <code>ImagePort</code> yahi process hai, image nahi.</p>
+<p>Jar akeli chalti hai jab machine pe JDK ho. Image apna JRE laati hai, isliye host pe JDK zaroori nahi. Image badi hoti hai. Jar chhoti. Dono ka code wahi Boot app hai. Tag <code>learn-library:chapter</code> sirf us build ka naam hai.</p>
+<table><thead><tr><th></th><th>jar</th><th>image</th></tr></thead><tbody><tr><td>Kya hai</td><td>Classes aur libraries ek file</td><td>Jar plus Java runtime</td></tr><tr><td>Syntax</td><td><code>java -jar app.jar</code></td><td><code>docker build</code> phir, alag se, <code>docker run</code></td></tr><tr><td>Kab use karo</td><td>Ek machine jisme JDK 21 ho</td><td>Ek host jisme sirf Docker ho</td></tr><tr><td>Speed ya memory</td><td>Chhoti file, host ka JVM</td><td>Badi layers, apna JRE</td></tr><tr><td>Common pitfall</td><td>Galat JDK pe chalana</td><td><code>EXPOSE</code> ko published port samajhna</td></tr></tbody></table>
+<p>Kaun sa chunoon? Doosri machine pe image, taaki JRE version lock rahe. Apne test pe jar kaafi hai. Is course ka CI image build karta hai aur use start nahi karta. Port ka contract <code>9090</code> aur <code>8080</code> in programs mein hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehle <code>9090</code>. Phir image wala <code>8080</code> aur ready line. Guess wahi do outputs.</p>
+<figure class="code"><figcaption><span>PortFromEnv.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.ports;
+
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> PortFromEnv {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// server.port is what SERVER_PORT becomes inside the image</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;9090&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(PortFromEnv.<span class="tok-k">class</span>, args)) {
+            System.out.println(ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>));
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9090</code></pre></figure>
+<figure class="code"><figcaption><span>ImagePort.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.image;
+
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> ImagePort {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 8080 is the SERVER_PORT the image publishes</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;8080&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(ImagePort.<span class="tok-k">class</span>, args)) {
+            System.out.println(ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>));
+            System.out.println(<span class="tok-s">&quot;library ready&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8080
+library ready</code></pre></figure>
+<p><code>PortFromEnv</code> <code>server.port</code> <code>9090</code> karta hai aur bound port print karta hai. <code>ImagePort</code> <code>8080</code> karta hai, phir <code>library ready</code>. Dono isi JVM mein chalte hain. Dockerfile unhe copy nahi karti. Woh library module ka Boot jar copy karti hai.</p>
+<p>Khud try karo. <code>EXPOSE 8080</code> process ko us port pe kyun nahi baithata?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>EXPOSE sirf document hai. Process tab sunti hai jab SERVER_PORT ya server.port 8080 ho. ImagePort woh property set karke 8080 print karta hai. docker run is chapter mein hota hi nahi, isliye koi container port publish nahi hota.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>EXPOSE</code> ko &quot;port khul gaya&quot; samajhna. Bind <code>server.port</code> karta hai.</li><li>Image chalne ka claim karna jab sirf <code>docker build</code> hua ho. Yahan run nahi hua.</li><li>JDK image use karna jab JRE kaafi hai. Compiler image mein nahi chahiye.</li><li>Jar ka naam <code>COPY</code> mein galat rakhna. File <code>spring-library-jpa-0.0.1-SNAPSHOT.jar</code> hai.</li><li>Host ka <code>8080</code> aur container ka <code>8080</code> ek hi socket samajhna. Publish alag flag hai, aur woh yahan chalta hi nahi.</li><li>Secret ko <code>ENV</code> mein Dockerfile pe likh dena. Port number secret nahi hai. Key nahi likhni.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>9090.</strong> <code>PortFromEnv</code> <code>server.port</code> set karta hai aur wahi number print karta hai.</li><li><strong>8080.</strong> <code>ImagePort</code> image wala port set karta hai aur <code>library ready</code> likhta hai.</li><li><strong>Dockerfile.</strong> <code>FROM eclipse-temurin:21-jre</code>, jar copy, <code>SERVER_PORT=8080</code>.</li><li><strong>Build.</strong> CI <code>mvn package</code> ke baad <code>docker build</code> karta hai.</li><li><strong>Run nahi.</strong> Container start nahi hota. Image ke andar ka log is page pe nahi hai.</li></ul>
+<p>Agla chapter likhne pe token maangta hai, padhne pe nahi, aur health UP dikhata hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>PortFromEnv</code> <code>9090</code> kyun print karta hai, <code>8080</code> kyun nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Usne server.port 9090 set kiya, image wala 8080 nahi. local.server.port wahi bound port hai. Dockerfile ka ENV is program pe apply nahi hota, kyunki yeh container ke andar nahi chal raha.</p></div></details>
+<ol start="2"><li>Image verify hue aur start hone mein farq kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>docker build layers banata hai aur tag learn-library:chapter deta hai. docker run process start karta hai. Workflow sirf build karta hai. ImagePort ka library ready isi JVM ka hai, container ka nahi.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Jar aur image mein farq kya hai?</summary><div class="qa__a prose"><p>Jar classes aur libraries hai. java -jar use tab chalata hai jab host pe Java 21 ho. Image mein woh jar aur eclipse-temurin 21 JRE dono hain. Host pe JDK zaroori nahi rehta. Image badi hai. Dono ka application wahi Boot process hai. Is chapter ka CI image banata hai. Container start nahi hota.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>SERVER_PORT aur server.port ek hi kyun hain?</summary><div class="qa__a prose"><p>Spring environment variable SERVER_PORT ko property server.port se jodta hai. Program apna environment baad mein nahi badal sakta, isliye PortFromEnv seedha server.port 9090 set karta hai aur 9090 print karta hai. Image ENV SERVER_PORT=8080 rakhti hai. ImagePort wahi number property se set karke 8080 print karta hai. Yeh dono isi process mein hain, container mein nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>EXPOSE 8080 kya nahi karta?</summary><div class="qa__a prose"><p>Woh Docker ko batata hai ki process 8080 sunne ki neeyat rakhti hai. Woh host pe port publish nahi karta. Publish docker run -p se hota, aur woh command is workflow mein hai hi nahi. Process tab bind karti hai jab server.port 8080 ho. ImagePort yahi dikhata hai, bina container ke.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Is chapter ne image ke andar kya verify kiya?</summary><div class="qa__a prose"><p>Kuch nahi, kyunki container start nahi hua. Verify yeh hai: Dockerfile ka text, Maven package jo jar banata hai, aur CI ka docker build. Java programs port binding dikhate hain. Agar build step red ho, to image nahi bani. Page yeh nahi kehta ki health image ke andar UP tha.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>JRE image, JDK image kyun nahi?</summary><div class="qa__a prose"><p>Chalane ke liye java -jar kaafi hai. Compiler image mein extra size hai aur zaroori nahi. eclipse-temurin:21-jre wahi version hai jo course JDK 21 se program chalata hai, compile alag ho chuka hota hai. Maven package pehle ho chuka hai. Image us jar ko copy karti hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../actuator-and-logging/"><span>Pichla</span><strong>Actuator aur logging</strong></a><a class="pager__next" href="../project-library-service/"><span>Agla</span><strong>Project: Library service</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 23 of 24</p>
+      <p class="lede">server.port binds 9090. The image port is 8080 and the process says library ready. CI builds the image and does not start it.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=docker">docker</a> <a class="tag" href="../../../search/?tag=jar">jar</a> <a class="tag" href="../../../search/?tag=deploy">deploy</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-port">The port</a></li><li><a href="#en-what-was-verified">What was verified</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p><code>java -jar</code> on a laptop is not a deploy. The next machine needs the same Java, the same port, and the same jar, without &quot;it worked on my laptop.&quot; An interviewer wants the difference between an image and a jar, and the port from the environment. Where you'll see this in a real job: one process in one box, on port <code>8080</code>. <code>PortFromEnv</code> prints <code>9090</code> because it set <code>server.port</code>. <code>ImagePort</code> prints <code>8080</code> and <code>library ready</code>. The Learn site workflow runs <code>docker build</code>. It does not start the container, so there is no log from inside the image on this page.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A jar is the file of classes and dependencies. An image is the package that holds the jar and a Java runtime. A container is one running process of that image.</p>
+<p>Think of a box. The jar is the book. The image is the box with the book and the reader inside. A container is the box when it is open. This chapter builds the box. It does not open it.</p>
+<p>A tiny example: when <code>server.port</code> is <code>9090</code>, the process listens there and prints <code>9090</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-port"><a href="#en-the-port">The port</a></h3>
+<p>Spring reads <code>server.port</code>. The environment variable <code>SERVER_PORT</code> is that same property, with an underscore. A sample cannot change its own environment later, so <code>PortFromEnv</code> sets <code>server.port</code> directly and prints <code>local.server.port</code> as <code>9090</code>. <code>ImagePort</code> sets <code>8080</code>, the number the Dockerfile stores as <code>ENV SERVER_PORT=8080</code>, and then writes <code>library ready</code>. Neither program runs inside the image. They show that Boot uses the property the image would set.</p>
+<p>This is the Dockerfile, and it is the file CI builds:</p>
+<figure class="code"><figcaption><span>Dockerfile</span><button type="button" data-copy>Copy</button></figcaption><pre><code>FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY target/spring-library-jpa-0.0.1-SNAPSHOT.jar app.jar
+ENV SERVER_PORT=8080
+EXPOSE 8080
+ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;/app/app.jar&quot;]</code></pre></figure>
+<p><code>FROM eclipse-temurin:21-jre</code> is a Java 21 runtime, not a compiler. <code>COPY</code> takes the repackaged Boot jar from <code>target</code> after <code>mvn package</code>. <code>EXPOSE 8080</code> is a note, not a bind. <code>ENTRYPOINT</code> is <code>java -jar</code>. The workflow runs <code>./mvnw -s .mvn/settings.xml -q -DskipTests package</code>, then <code>docker build -t learn-library:chapter .</code> The context is <code>learn/projects/spring-library-jpa</code>.</p>
+<h3 id="en-what-was-verified"><a href="#en-what-was-verified">What was verified</a></h3>
+<p>Docker was not installed on the machine where this chapter was written. The GitHub Learn site workflow, on ubuntu-24.04, runs <code>docker build</code>. That builds the image. It does not run <code>docker run</code>. So no container log, and no health call from inside the image, is output on this page. What ran here are the two Java programs, and the Maven package step runs in CI before the image build. If that build step fails, the image was not built. This page does not claim the container printed <code>library ready</code>. <code>ImagePort</code> is this process, not the image.</p>
+<p>A jar runs when the machine has a JDK. An image brings its own JRE, so the host does not need a JDK. The image is larger. The jar is smaller. The code in both is the same Boot app.</p>
+<table><thead><tr><th></th><th>jar</th><th>image</th></tr></thead><tbody><tr><td>What it is</td><td>Classes and libraries in one file</td><td>The jar plus a Java runtime</td></tr><tr><td>Syntax</td><td><code>java -jar app.jar</code></td><td><code>docker build</code>, and separately <code>docker run</code></td></tr><tr><td>When to use</td><td>A machine that already has JDK 21</td><td>A host that has only Docker</td></tr><tr><td>Speed or memory</td><td>A small file, the host JVM</td><td>Larger layers, its own JRE</td></tr><tr><td>Common pitfall</td><td>Running it on the wrong JDK</td><td>Treating <code>EXPOSE</code> as a published port</td></tr></tbody></table>
+<p>Which one should you pick? An image for the next machine, so the JRE version stays locked. A jar is enough for a local test. This course's CI builds the image and does not start it. The port contract is <code>9090</code> and <code>8080</code> in these programs.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p><code>9090</code> first. Then the image port <code>8080</code> and the ready line. Guess those two outputs.</p>
+<figure class="code"><figcaption><span>PortFromEnv.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.ports;
+
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> PortFromEnv {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// server.port is what SERVER_PORT becomes inside the image</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;9090&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(PortFromEnv.<span class="tok-k">class</span>, args)) {
+            System.out.println(ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>));
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9090</code></pre></figure>
+<figure class="code"><figcaption><span>ImagePort.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.image;
+
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> ImagePort {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 8080 is the SERVER_PORT the image publishes</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;8080&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(ImagePort.<span class="tok-k">class</span>, args)) {
+            System.out.println(ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>));
+            System.out.println(<span class="tok-s">&quot;library ready&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8080
+library ready</code></pre></figure>
+<p><code>PortFromEnv</code> sets <code>server.port</code> to <code>9090</code> and prints the bound port. <code>ImagePort</code> sets <code>8080</code>, then prints <code>library ready</code>. Both run in this JVM. The Dockerfile does not copy these two classes. It copies the library module's Boot jar.</p>
+<p>Try it yourself. Why does <code>EXPOSE 8080</code> not make the process listen?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>EXPOSE is only a note. The process listens when SERVER_PORT or server.port is 8080. ImagePort sets that property and prints 8080. docker run does not happen in this chapter, so no container port is published.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Treating <code>EXPOSE</code> as &quot;the port is open.&quot; <code>server.port</code> does the bind.</li><li>Claiming the image ran when only <code>docker build</code> ran. There is no run here.</li><li>Using a JDK image when a JRE is enough. The compiler does not belong in the image.</li><li>Getting the jar name wrong in <code>COPY</code>. The file is <code>spring-library-jpa-0.0.1-SNAPSHOT.jar</code>.</li><li>Treating the host <code>8080</code> and the container <code>8080</code> as one socket. Publish is a separate flag, and it does not run here.</li><li>Putting a secret in <code>ENV</code> in the Dockerfile. A port number is not a secret. A key does not belong there.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>9090.</strong> <code>PortFromEnv</code> sets <code>server.port</code> and prints that number.</li><li><strong>8080.</strong> <code>ImagePort</code> sets the image port and writes <code>library ready</code>.</li><li><strong>Dockerfile.</strong> <code>FROM eclipse-temurin:21-jre</code>, the jar copy, and <code>SERVER_PORT=8080</code>.</li><li><strong>Build.</strong> CI runs <code>docker build</code> after <code>mvn package</code>.</li><li><strong>No run.</strong> The container is not started. A log from inside the image is not on this page.</li></ul>
+<p>The next chapter asks for a token on a write, not on a read, and shows health UP.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>Why does <code>PortFromEnv</code> print <code>9090</code> and not <code>8080</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It set server.port to 9090, not the image value 8080. local.server.port is that bound port. The Dockerfile ENV does not apply to this program, because it is not running inside a container.</p></div></details>
+<ol start="2"><li>What is the difference between the image being verified and the image being started?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>docker build creates the layers and the tag learn-library:chapter. docker run starts a process. The workflow only builds. The library ready line from ImagePort belongs to this JVM, not to a container.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between a jar and an image?</summary><div class="qa__a prose"><p>A jar is classes and libraries. java -jar runs it when the host has Java 21. An image holds that jar and the eclipse-temurin 21 JRE. The host does not need a JDK. The image is larger. The application in both is the same Boot process. This chapter's CI builds the image. It does not start a container.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why are SERVER_PORT and server.port the same setting?</summary><div class="qa__a prose"><p>Spring binds the environment variable SERVER_PORT to the property server.port. A program cannot change its own environment later, so PortFromEnv sets server.port to 9090 and prints 9090. The image sets ENV SERVER_PORT=8080. ImagePort sets that same number as a property and prints 8080. Both of those runs are in this process, not in a container.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does EXPOSE 8080 not do?</summary><div class="qa__a prose"><p>It tells Docker that the process intends to listen on 8080. It does not publish that port on the host. Publishing is docker run -p, and that command is not in this workflow. The process binds when server.port is 8080. ImagePort shows that, without a container.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What was verified inside the image?</summary><div class="qa__a prose"><p>Nothing, because the container was not started. What is verified is the Dockerfile text, the Maven package that produces the jar, and the CI docker build. The Java programs show the port binding. If the build step is red, the image was not built. This page does not say that health was UP inside the image.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why a JRE image, and not a JDK image?</summary><div class="qa__a prose"><p>java -jar is enough to run. A compiler in the image is extra size and is not needed. eclipse-temurin:21-jre is the same major version this course uses to run programs, after compile has already finished. Maven package has already run. The image copies that jar.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../actuator-and-logging/"><span>Previous</span><strong>Actuator and logging</strong></a><a class="pager__next" href="../project-library-service/"><span>Next</span><strong>Project: Library service</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

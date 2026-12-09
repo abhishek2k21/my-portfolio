@@ -171,41 +171,33 @@
       "slug": "security-jwt",
       "title": "Security aur JWT",
       "titleEn": "Security and JWT",
-      "summary": "Kaun ho, aur kya kar sakte ho. Token signed hai.",
-      "summaryEn": "Who you are, and what you may do. The token is signed.",
-      "status": "soon",
-      "cover": "Authentication vs authorization. SecurityFilterChain, permit the login, authenticate a fixed user, issue a signed JWT, reject a missing token with 401. Do not print the secret. Table: session vs JWT.",
-      "coverEn": "Authentication versus authorization. SecurityFilterChain, permit login, authenticate a fixed user, issue a signed JWT, reject a missing token with 401. Do not print the secret. Table: session versus JWT."
+      "summary": "Bina token 401 hai. Galat password aur kharab token bhi 401 hain. Sahi login ke baad subject Meera hai.",
+      "summaryEn": "No token is 401. A wrong password and a bad token are 401. After login the subject is Meera.",
+      "status": "ready"
     },
     {
       "slug": "actuator-and-logging",
       "title": "Actuator aur logging",
       "titleEn": "Actuator and logging",
-      "summary": "Health UP hai. Log line ek request ginati hai.",
-      "summaryEn": "Health is UP. A log line counts one request.",
-      "status": "soon",
-      "cover": "Actuator health on a locked-down path. Log levels. Do not expose every actuator endpoint. A test hits health and sees UP. Table: health vs info vs metrics.",
-      "coverEn": "Actuator health on a locked-down path. Log levels. Do not expose every actuator endpoint. A test hits health and sees UP. Table: health versus info versus metrics."
+      "summary": "Health 200 hai aur status UP hai. info aur metrics 404 hain. Ek request desk aur 1 hai.",
+      "summaryEn": "Health is 200 and the status is UP. info and metrics are 404. One request is desk and 1.",
+      "status": "ready"
     },
     {
       "slug": "docker-deploy",
       "title": "Docker aur deploy",
       "titleEn": "Docker and deploy",
-      "summary": "Image ek jar chalati hai. Env port aur DB deti hai.",
-      "summaryEn": "The image runs one jar. The environment supplies the port and the database.",
-      "status": "soon",
-      "cover": "Dockerfile for the Boot jar, port from env, a compose file only if docker is available to the build. If docker is not in CI, verify the Dockerfile text and mvn package, and say the image was not run. Table: jar vs image.",
-      "coverEn": "A Dockerfile for the Boot jar, the port from the environment, and a compose file only if docker is available to the build. If docker is not in CI, verify the Dockerfile text and mvn package, and say the image was not run. Table: jar versus image."
+      "summary": "Port 9090 bind hota hai. Image port 8080 hai. CI image banata hai, start nahi karta.",
+      "summaryEn": "Port 9090 binds. The image port is 8080. CI builds the image and does not start it.",
+      "status": "ready"
     },
     {
       "slug": "project-library-service",
       "title": "Project: Library service",
       "titleEn": "Project: Library service",
-      "summary": "REST, H2, test, health. Token ke bina 401.",
-      "summaryEn": "REST, H2, a test, and health. No token means 401.",
-      "status": "soon",
-      "cover": "Final capstone. Library service: CRUD, validation, advice, a slice test, health, and a JWT wall on the write path. Only what earlier chapters taught. Stable output.",
-      "coverEn": "Final capstone. A library service: CRUD, validation, advice, a slice test, health, and a JWT wall on the write path. Only what earlier chapters taught. Stable output."
+      "summary": "Bina token POST 401 hai. Token pe 201 Meera hai. Health UP hai. Khali naam 400 hai.",
+      "summaryEn": "POST with no token is 401. With a token, 201 is Meera. Health is UP. A blank name is 400.",
+      "status": "ready"
     }
   ]
 }

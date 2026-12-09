@@ -60,6 +60,11 @@ jobs:
         run: |
           node learn/build.mjs
           git diff --exit-code
+      - name: Build the Spring library image
+        working-directory: learn/projects/spring-library-jpa
+        run: |
+          ./mvnw -s .mvn/settings.xml -q -DskipTests package
+          docker build -t learn-library:chapter .
       - name: Browser smoke
         run: node learn/smoke.mjs
       - name: External links
