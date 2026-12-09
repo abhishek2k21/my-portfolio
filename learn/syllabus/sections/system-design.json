@@ -314,10 +314,8 @@
       "titleEn": "News feed",
       "summary": "Chhote author ka fanout write hai. Bade author ka read pull hai.",
       "summaryEn": "A small author's fanout is a write. A large author's read is a pull.",
-      "status": "soon",
-      "group": "Cases",
-      "cover": "Fanout-on-write versus fanout-on-read and a lesson celebrity cutoff. Diagram. No real feed internals.",
-      "coverEn": "Fanout-on-write versus fanout-on-read and a lesson celebrity cutoff. A diagram. No real feed internals."
+      "status": "ready",
+      "group": "Cases"
     },
     {
       "slug": "two-phase-and-saga",
@@ -325,10 +323,8 @@
       "titleEn": "2PC and saga",
       "summary": "2PC lock rakhta hai. Saga ulta kaam karke sudharta hai.",
       "summaryEn": "2PC holds locks. A saga repairs with a compensating action.",
-      "status": "soon",
-      "group": "Advanced",
-      "cover": "Two-phase commit versus a saga. Table and a lesson count of locks held. Name the compensating step.",
-      "coverEn": "Two-phase commit versus a saga. A table and a lesson count of locks held. Name the compensating step."
+      "status": "ready",
+      "group": "Advanced"
     },
     {
       "slug": "id-generation",
@@ -336,10 +332,8 @@
       "titleEn": "ID generation",
       "summary": "Snowflake time aur node se id banata hai. UUID order nahi deta.",
       "summaryEn": "A Snowflake id uses time and a node. A random UUID does not give order.",
-      "status": "soon",
-      "group": "Advanced",
-      "cover": "Auto-increment, UUID, and Snowflake. Java prints an id from a fixed timestamp, node, and sequence. Do not call currentTimeMillis. Table.",
-      "coverEn": "Auto-increment, UUID, and Snowflake. Java prints an id from a fixed timestamp, node, and sequence. Do not call currentTimeMillis. A table."
+      "status": "ready",
+      "group": "Advanced"
     },
     {
       "slug": "leader-election",
@@ -347,10 +341,8 @@
       "titleEn": "Leader election",
       "summary": "Ek leader likhta hai. Lease khatam ho to naya election.",
       "summaryEn": "One leader writes. When the lease ends, elect again.",
-      "status": "soon",
-      "group": "Advanced",
-      "cover": "Lease versus heartbeat and split brain. A stable election count after one expiry. Diagram.",
-      "coverEn": "A lease versus a heartbeat and split brain. A stable election count after one expiry. A diagram."
+      "status": "ready",
+      "group": "Advanced"
     },
     {
       "slug": "bloom-filters",
@@ -358,10 +350,8 @@
       "titleEn": "Bloom filters",
       "summary": "Na hone pe nahi. Hone pe shayad.",
       "summaryEn": "If it says no, the key is absent. If it says yes, the key might be present.",
-      "status": "soon",
-      "group": "Advanced",
-      "cover": "Bits, k hashes, no false negatives. Java on a fixed set prints absent or maybe. Table versus a hash set.",
-      "coverEn": "Bits, k hashes, and no false negatives. Java on a fixed set prints absent or maybe. A table versus a hash set."
+      "status": "ready",
+      "group": "Advanced"
     },
     {
       "slug": "crdts",
