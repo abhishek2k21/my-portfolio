@@ -7,77 +7,92 @@
     {
       "slug": "dbms-basics",
       "title": "DBMS Basics",
-      "summary": "Database, table, row, column, aur DBMS kyun chahiye."
+      "summary": "Database, table, row, column, aur DBMS kyun chahiye.",
+      "status": "ready"
     },
     {
       "slug": "sql-crud",
       "title": "SQL CRUD",
-      "summary": "SELECT, INSERT, UPDATE, DELETE."
+      "summary": "SELECT, INSERT, UPDATE, DELETE.",
+      "status": "ready"
     },
     {
       "slug": "filtering-sorting",
       "title": "Filtering/Sorting",
-      "summary": "WHERE, AND, OR, LIKE, ORDER BY, LIMIT."
+      "summary": "WHERE, AND, OR, LIKE, ORDER BY, LIMIT.",
+      "status": "ready"
     },
     {
       "slug": "aggregation-groupby",
       "title": "Aggregation/GroupBy",
-      "summary": "COUNT, SUM, AVG, GROUP BY, HAVING."
+      "summary": "COUNT, SUM, AVG, GROUP BY, HAVING.",
+      "status": "ready"
     },
     {
       "slug": "joins",
       "title": "Joins",
-      "summary": "INNER, LEFT, RIGHT, aur kab kaun sa join."
+      "summary": "INNER, LEFT, RIGHT, aur kab kaun sa join.",
+      "status": "ready"
     },
     {
       "slug": "subqueries-cte",
       "title": "Subqueries/CTE",
-      "summary": "Nested queries aur WITH common table expressions."
+      "summary": "Nested queries aur WITH common table expressions.",
+      "status": "ready"
     },
     {
       "slug": "keys-constraints",
       "title": "Keys/Constraints",
-      "summary": "Primary key, foreign key, unique, not null."
+      "summary": "Primary key, foreign key, unique, not null.",
+      "status": "ready"
     },
     {
       "slug": "indexes",
       "title": "Indexes",
-      "summary": "Index kyun query ko tez karta hai, aur kab nahi."
+      "summary": "Index kyun query ko tez karta hai, aur kab nahi.",
+      "status": "ready"
     },
     {
       "slug": "transactions-acid",
       "title": "Transactions/ACID",
-      "summary": "BEGIN, COMMIT, ROLLBACK, aur ACID."
+      "summary": "BEGIN, COMMIT, ROLLBACK, aur ACID.",
+      "status": "ready"
     },
     {
       "slug": "normalization",
       "title": "Normalization",
-      "summary": "1NF, 2NF, 3NF simple words mein."
+      "summary": "1NF, 2NF, 3NF simple words mein.",
+      "status": "ready"
     },
     {
       "slug": "views-stored-procedures",
       "title": "Views/Stored Procedures",
-      "summary": "Views aur stored procedures ka basic use."
+      "summary": "Views aur stored procedures ka basic use.",
+      "status": "ready"
     },
     {
       "slug": "query-optimization",
       "title": "Query Optimization",
-      "summary": "Slow query ko padhna: EXPLAIN, index, aur select *."
+      "summary": "Slow query ko padhna: EXPLAIN, index, aur select *.",
+      "status": "ready"
     },
     {
       "slug": "jdbc",
       "title": "JDBC",
-      "summary": "Java se database connect karna."
+      "summary": "Java se database connect karna.",
+      "status": "ready"
     },
     {
       "slug": "nosql-mongodb",
       "title": "NoSQL MongoDB",
-      "summary": "Documents, collections, aur SQL se farak."
+      "summary": "Documents, collections, aur SQL se farak.",
+      "status": "ready"
     },
     {
       "slug": "redis",
       "title": "Redis",
-      "summary": "Key-value cache, TTL, aur simple commands."
+      "summary": "Key-value cache, TTL, aur simple commands.",
+      "status": "ready"
     }
   ],
   "track": "sde",

@@ -7,117 +7,140 @@
     {
       "slug": "time-space-complexity",
       "title": "Time/Space Complexity",
-      "summary": "Big O, time, aur extra space ko simple examples se samajhna."
+      "summary": "Big O, time, aur extra space ko simple examples se samajhna.",
+      "status": "ready"
     },
     {
       "slug": "arrays",
       "title": "Arrays",
-      "summary": "Prefix sums, rotation, aur array interview patterns."
+      "summary": "Prefix sums, rotation, aur array interview patterns.",
+      "status": "ready"
     },
     {
       "slug": "strings",
       "title": "Strings",
-      "summary": "Frequency, anagrams, aur string sliding problems."
+      "summary": "Frequency, anagrams, aur string sliding problems.",
+      "status": "ready"
     },
     {
       "slug": "recursion",
       "title": "Recursion",
-      "summary": "Base case, call stack, aur simple recursive problems."
+      "summary": "Base case, call stack, aur simple recursive problems.",
+      "status": "ready"
     },
     {
       "slug": "sorting",
       "title": "Sorting",
-      "summary": "Bubble, merge, quick, aur Java ke built-in sort."
+      "summary": "Bubble, merge, quick, aur Java ke built-in sort.",
+      "status": "ready"
     },
     {
       "slug": "binary-search",
       "title": "Binary Search",
-      "summary": "Sorted arrays pe search aur boundary problems."
+      "summary": "Sorted arrays pe search aur boundary problems.",
+      "status": "ready"
     },
     {
       "slug": "two-pointers",
       "title": "Two Pointers",
-      "summary": "Do index se pair aur palindrome style problems."
+      "summary": "Do index se pair aur palindrome style problems.",
+      "status": "ready"
     },
     {
       "slug": "sliding-window",
       "title": "Sliding Window",
-      "summary": "Subarray aur substring window problems."
+      "summary": "Subarray aur substring window problems.",
+      "status": "ready"
     },
     {
       "slug": "hashing",
       "title": "Hashing",
-      "summary": "HashMap se count, pair, aur lookup problems."
+      "summary": "HashMap se count, pair, aur lookup problems.",
+      "status": "ready"
     },
     {
       "slug": "linked-list",
       "title": "Linked List",
-      "summary": "Singly linked list, reverse, aur slow-fast pointer."
+      "summary": "Singly linked list, reverse, aur slow-fast pointer.",
+      "status": "ready"
     },
     {
       "slug": "stack",
       "title": "Stack",
-      "summary": "Stack, valid parentheses, aur next greater element."
+      "summary": "Stack, valid parentheses, aur next greater element.",
+      "status": "ready"
     },
     {
       "slug": "queue-deque",
       "title": "Queue/Deque",
-      "summary": "Queue, deque, aur sliding window maximum idea."
+      "summary": "Queue, deque, aur sliding window maximum idea.",
+      "status": "ready"
     },
     {
       "slug": "trees",
       "title": "Trees",
-      "summary": "Binary tree traversals: preorder, inorder, postorder, level order."
+      "summary": "Binary tree traversals: preorder, inorder, postorder, level order.",
+      "status": "ready"
     },
     {
       "slug": "bst",
       "title": "BST",
-      "summary": "Binary search tree insert, search, aur inorder property."
+      "summary": "Binary search tree insert, search, aur inorder property.",
+      "status": "ready"
     },
     {
       "slug": "heap-priority-queue",
       "title": "Heap/Priority Queue",
-      "summary": "PriorityQueue, top K, aur heap idea."
+      "summary": "PriorityQueue, top K, aur heap idea.",
+      "status": "ready"
     },
     {
       "slug": "graphs-bfs-dfs",
       "title": "Graphs BFS/DFS",
-      "summary": "Graph representation, BFS, aur DFS."
+      "summary": "Graph representation, BFS, aur DFS.",
+      "status": "ready"
     },
     {
       "slug": "shortest-path",
       "title": "Shortest Path",
-      "summary": "Unweighted BFS distance aur weighted path idea."
+      "summary": "Unweighted BFS distance aur weighted path idea.",
+      "status": "ready"
     },
     {
       "slug": "greedy",
       "title": "Greedy",
-      "summary": "Local best choice, activity selection style problems."
+      "summary": "Local best choice, activity selection style problems.",
+      "status": "ready"
     },
     {
       "slug": "backtracking",
       "title": "Backtracking",
-      "summary": "Choose, explore, undo. Subsets aur permutations."
+      "summary": "Choose, explore, undo. Subsets aur permutations.",
+      "status": "ready"
     },
     {
       "slug": "dynamic-programming",
       "title": "Dynamic Programming",
-      "summary": "Overlapping subproblems, climbing stairs, knapsack idea."
+      "summary": "Overlapping subproblems, climbing stairs, knapsack idea.",
+      "status": "ready"
     },
     {
       "slug": "tries",
       "title": "Tries",
-      "summary": "Prefix tree for word search aur autocomplete."
+      "summary": "Prefix tree for word search aur autocomplete.",
+      "status": "ready"
     },
     {
       "slug": "bit-manipulation",
       "title": "Bit Manipulation",
-      "summary": "AND, OR, XOR, shifts, aur common bit tricks."
+      "summary": "AND, OR, XOR, shifts, aur common bit tricks.",
+      "status": "ready"
     },
     {
       "slug": "interview-patterns",
       "title": "Interview Patterns",
-      "summary": "Pattern list: kaun si problem pe kaun sa tool."
+      "summary": "Pattern list: kaun si problem pe kaun sa tool.",
+      "status": "ready"
     }
   ],
   "track": "sde",
