@@ -2,20 +2,18 @@
 title: Abstraction
 slug: abstraction
 section: java-core
-description: Abstraction shows the caller the action and hides the mechanism. Encapsulation hides the data. They are not the same question.
+description: Abstraction shows the caller the action and hides the mechanism. Encapsulation hides the data. They are different questions.
 tags: [abstraction, encapsulation, oop]
 template: concept
 ---
 
 ## Why it matters
 
-You press Withdraw on an ATM. You do not count the hundred-rupee notes, and you do not care which tray they came from. If the screen made you do that, every bank would have a different set of buttons and every caller would break when the tray changed. A mess counter that only offers `withdraw(200)` can swap the note size later. The student code stays. Interviewers ask this beside encapsulation, and they want the difference, not one word used for both. Where you'll see this in a real job: a payment call that says "charge this amount" and does not contain the UPI steps and the card steps in the same method.
+You press Withdraw on an ATM. You do not count the hundred-rupee notes. You also do not look at which tray they came from. If the screen made you do that work, every bank would have a different set of buttons. Every caller would break when the tray changed. `withdraw(200)` can change the note size later. The student code stays. Interviewers ask this beside encapsulation. They want the difference, not one word used for both. Where you'll see this in a real job: a payment call says "charge this amount". The UPI steps and the card steps do not sit in the same method.
 
 ## Definition
 
-Abstraction means the caller sees what to do, and the mechanism stays inside the type. The caller names the action. The type decides the steps.
-
-Think of a car. You turn the wheel and you press the brake. You do not pull a cable to the left wheel, and you do not open the caliper. The wheel and the pedal are the actions. The cables are the how.
+The caller sees what to do. The mechanism stays inside the type. The English name for this is abstraction. The caller names the action. The type decides the steps.
 
 Tiny example: `atm.withdraw(200)` returns `cash 200`. The caller never reads how many notes that took.
 
@@ -23,19 +21,19 @@ Tiny example: `atm.withdraw(200)` returns `cash 200`. The caller never reads how
 
 ### The action and the steps
 
-A useful type is a small set of actions. `withdraw`, `press`, `turn`. Each action has a name, parameters, and a result. The body can count notes, choose a tray, or turn wheels. That body is allowed to change. The call is not. If `withdraw` started returning the note count to the caller, every screen would depend on a detail that is not the user's question. The user's question is whether the cash came out.
+A useful type is a small set of actions. `withdraw`, `press`, `turn`. Each action has a name. It has parameters. It has a result. The body can count notes. It can choose a tray. It can turn wheels. That body may change. The call does not. If `withdraw` started returning the note count to the caller, every screen would depend on a detail that is not the user's question. The user's question is whether the cash came out.
 
-This is why a long `main` that reaches into fields is brittle. The last chapters let `main` call methods on an object. Abstraction is the rule for which methods those should be: the ones that name an action, not the ones that expose a step. A method called `subtractNotes` is a step. A method called `withdraw` is an action. Prefer the action at the boundary. Keep the step private, or keep it as a method the outside does not need.
+This is why a long `main` that reaches into fields is brittle. The last chapters let `main` call methods on an object. Abstraction is the rule for which methods those should be. The ones that name an action. Not the ones that expose a step. A method called `subtractNotes` is a step. A method called `withdraw` is an action. Keep the action at the boundary. Keep the step private. Or keep it as a method the outside does not need.
 
-The program can still be simple. Hiding the how does not require a new keyword. An ordinary class with a private field and one public action is already an abstraction. The ATM below has `notes` and `withdraw`. The caller has the second name only.
+The program can still be simple. Hiding the how does not need a new keyword. An ordinary class, a private field, and one public action is already abstraction. The ATM below has `notes` and `withdraw`. The caller has only the second name.
 
 ### Not encapsulation
 
-Encapsulation and abstraction get the same interview question because both use the word "hide". They hide different things.
+Encapsulation and abstraction land in the same interview question, because both use the word "hide". They hide different things.
 
-Encapsulation hides data and guards the rule. The mess wallet's balance is private so `main` cannot store `-10`. The method `add` refuses a negative top-up. The question is "who may write this field, and what values are legal?"
+Encapsulation hides data and keeps the rule. The wallet from the encapsulation chapter keeps a private balance, so `main` cannot store `-10`. The method `add` refuses a negative top-up. The question is this: who may write this field, and which values are legal?
 
-Abstraction hides mechanism. The question is "what action does the caller need, and which steps should they never see?" An ATM can be well encapsulated and still be a bad abstraction if the only methods are `getNotes` and `setNotes`. The data is locked, and the caller is still doing the cashier's job. An ATM can also name `withdraw` and leave `notes` public. The action looks right, and any line can still corrupt the count. You want both. Encapsulation is the lock on the field. Abstraction is the choice of action on the outside.
+Abstraction hides the mechanism. The question is this: which action does the caller need, and which steps should they never see? An ATM can be strong at encapsulation and weak at abstraction, if the only methods are `getNotes` and `setNotes`. The data is locked. The caller is still doing the cashier's job. An ATM can also name `withdraw` and leave `notes` public. The action looks right. Any line can still corrupt the count. You want both. Encapsulation is the lock on the field. Abstraction is the choice of action on the outside.
 
 | | Encapsulation | Abstraction |
 | --- | --- | --- |
@@ -45,13 +43,13 @@ Abstraction hides mechanism. The question is "what action does the caller need, 
 | Performance or memory | One field the outside cannot write | The caller does not depend on extra detail |
 | Common pitfall | A setter that accepts every value | `getNotes` and `setNotes` as the whole ATM |
 
-Which one should you pick? Both, for different holes. If a bad value must not stick, that is encapsulation, and the encapsulation chapter already did it. If the caller is performing steps that belong inside the type, that is abstraction, and this chapter is that repair.
+Which one should you pick? Both, for different holes. If a bad value must not stick, that is encapsulation. That chapter is already done. If the caller is performing steps that belong inside the type, that is abstraction. This chapter is that repair.
 
 ### A general type
 
-The caller gets even less detail when the parameter is a parent type. `use(Machine machine)` calls `machine.press()`. It does not mention `Atm` or `Counter`. Polymorphism, the previous chapter, is what makes the child's `press` run. Abstraction is why the method takes `Machine` and not `Atm`: the desk should depend on the action, not on which box is standing there. Add a new machine later and `use` stays. An `if` on the class name would not.
+The caller gets even less detail when the parameter is a parent type. `use(Machine machine)` calls `machine.press()`. It does not name `Atm` or `Counter`. Polymorphism, the previous chapter, is what runs the child's `press`. Abstraction is why the method takes `Machine` and not `Atm`. The desk should depend on the action. It should not depend on which box is standing there. A new machine can arrive later and `use` stays. An `if` on the class name would not.
 
-Two Java tools exist for this shape, and the next chapters are those tools. An abstract class is a parent you do not construct, with a method the child must fill in. An interface is a list of method names a class promises to write. This chapter does not use either keyword. The programs use a normal parent class, which you already know how to write. The preview is only the name of the tool. The syntax waits.
+Two Java tools exist for this shape. The next chapters are those tools. An abstract class is a parent you do not construct. It has a method the child must write. An interface is a list of method names a class promises to write. This chapter uses neither keyword. The programs use an ordinary parent class. You already know how to write that. The preview is only the name of the tool. The syntax waits.
 
 ## Example
 
@@ -92,7 +90,7 @@ cash 200
 no
 ```
 
-`withdraw(200)` needs 2 notes. Five are there, so two are removed and the result is `cash 200`. `withdraw(900)` needs 9 notes. Three are left, so the method returns `no` and does not change the count further. The division by 100 is the how. It sits inside `withdraw`. A caller that did `notes = notes - 2` itself would break the day the ATM started paying in fifties. The fix is this method. `notes` is private, which is the encapsulation you already know, used here so the action is the only door.
+`withdraw(200)` needs 2 notes. Five are there, so two are removed. The result is `cash 200`. `withdraw(900)` needs 9 notes. Three are left, so the method returns `no`. The count does not change further. Division by 100 is the how. It sits inside `withdraw`. A caller that did `notes = notes - 2` itself would break the day the ATM started paying in fifties. The fix is this method. `notes` is private. That is the encapsulation you already know. It is here so the action is the only way in.
 
 The desk holds a machine and only presses. Guess the two words.
 
@@ -135,7 +133,7 @@ cash
 receipt
 ```
 
-`use` never names `Atm` or `Counter`. It depends on `press`. The first object is an ATM, so the child's method returns `cash`. The second is a counter, so it returns `receipt`. That split is polymorphism. The decision to type the parameter as `Machine` is abstraction: the desk's job is "press", not "know which box". A new kind of machine can be passed in later without editing `use`.
+`use` never names `Atm` or `Counter`. It depends on `press`. The first object is an ATM, so the child's method returns `cash`. The second is a counter, so it returns `receipt`. That split is polymorphism. Typing the parameter as `Machine` is abstraction. The desk's job is "press", not "which box". A new kind of machine can be passed in later without editing `use`.
 
 The car only offers a turn. Guess the two lines.
 
@@ -163,9 +161,9 @@ turned left
 turned right
 ```
 
-The result names the action. It does not say which wheel moved or how far a rack slid. If the method were `pullLeftCable`, the caller would be doing the mechanic's job. `turn` is the pedal and the wheel. The body can grow later. The call stays.
+The result names the action. It does not say which wheel moved. It does not say how far a rack slid. If the method were `pullLeftCable`, the caller would be doing the mechanic's job. `turn` is the caller's action. The body can grow later. The call stays.
 
-Try it yourself. The ATM has 5 notes and you only call `withdraw(100)` once. What is printed, and does the caller know how many notes remain?
+Try it yourself. The ATM has 5 notes. You call `withdraw(100)` only once. What is printed? Does the caller know how many notes remain?
 
 :::answer
 The print is cash 100. One note is enough, so the method does not return no. The caller does not know the remaining count, because notes is private and withdraw does not return it. That is the point. The screen asked for cash, not for a stock take.
@@ -173,8 +171,8 @@ The print is cash 100. One note is enough, so the method does not return no. The
 
 ## Common mistakes
 
-- Using encapsulation and abstraction as two words for one idea. Data and mechanism are different hides.
-- Giving the caller `getNotes` and `setNotes` and calling that an ATM. The data is locked or not, and the caller still does the steps.
+- Treating encapsulation and abstraction as two words for one idea. Data and mechanism are different hides.
+- Giving the caller `getNotes` and `setNotes` and calling that an ATM. Whether the data is locked or not, the caller still does the steps.
 - Writing `if` on the class name inside `use`, so every new machine edits the desk.
 - Putting the note size in the caller's code. `withdraw` owns the division.
 - Reaching for an abstract class or an interface in this chapter. The parent you already know is enough for the idea. The keywords are next.
@@ -188,20 +186,20 @@ The print is cash 100. One note is enough, so the method does not return no. The
 - **A general type.** `use(Machine)` depends on `press`, not on `Atm` or `Counter`.
 - **Two later tools.** An abstract class and an interface are the Java forms of this idea. This chapter does not write them.
 
-Next is a small library card that uses the chapters you have, including a slip the caller can print without building the line by hand. Abstract classes come after that project.
+Next is a small library card. It uses these chapters together. The slip is one the caller can print without joining the line by hand. Abstract classes come after that project.
 
 ## Practice
 
-1. An ATM has 5 notes of 100. The caller runs `withdraw(200)` and then `withdraw(900)`. What are the two lines, and why is the second not `cash 900`?
+1. An ATM has 5 notes of 100. The caller runs `withdraw(200)` and then `withdraw(900)`. What are the two lines? Why is the second not `cash 900`?
 
 :::answer
-The lines are cash 200 and no. 200 needs 2 notes and 5 are available, so the cash comes out. 900 needs 9 notes and only 3 remain, so withdraw returns no and does not pretend to pay. The caller never subtracted the notes. The method did, which is the mechanism staying inside the type.
+The lines are cash 200 and no. 200 needs 2 notes and 5 are available, so the cash comes out. 900 needs 9 notes and only 3 remain, so withdraw returns no and does not pretend to pay. The caller never subtracted the notes. The method did. That is the mechanism staying inside the type.
 :::
 
-2. `use` takes a `Machine` and prints `press()`. You pass an `Atm` and then a `Counter`. What is printed, and what would be worse about `use` checking the class name?
+2. `use` takes a `Machine` and prints `press()`. You pass an `Atm` and then a `Counter`. What is printed? Why is it worse for `use` to check the class name?
 
 :::answer
-The lines are cash and receipt. use does not mention Atm or Counter. The object decides the body, which is polymorphism, and the parameter type is the general action, which is abstraction. An if on the class name inside use would have to change for every new machine. A new class with its own press can be passed in and use stays.
+The lines are cash and receipt. use does not mention Atm or Counter. The object decides the body, which is polymorphism. The parameter type is the general action, which is abstraction. An if on the class name inside use would have to change for every new machine. A new class with its own press can be passed in and use stays.
 :::
 
 ## Interview Q&A
@@ -215,23 +213,23 @@ Abstraction shows the caller an action and hides the mechanism. withdraw pays ca
 :::qa
 How is abstraction different from encapsulation?
 ---
-Encapsulation hides data and protects a rule. A private balance cannot be set to a negative number from main, because the setter refuses it. Abstraction hides steps. An ATM with getNotes and setNotes can be encapsulated and still force the caller to do the cashier's job. An ATM with withdraw and a public notes field names the action and still lets anyone corrupt the count. You want the lock and the action. They answer different questions.
+Encapsulation hides data and protects a rule. A private balance cannot be set to a negative number from main, because the setter refuses it. Abstraction hides steps. An ATM with getNotes and setNotes can lock the field and still force the caller to do the cashier's job. An ATM with withdraw and a public notes field names the action and still lets anyone corrupt the count. You want the lock and the action. They answer different questions.
 :::
 
 :::qa
 Why does use take a Machine instead of an Atm?
 ---
-The desk's job is to press, not to know which box is installed. Machine is the general type that has press. Atm and Counter are the mechanisms. Polymorphism runs the child's press. Abstraction is the decision to depend on the general type so a new machine does not edit use. A chain of ifs on class names is the opposite of that decision.
+The desk's job is to press, not to know which box is installed. Machine is the general type that has press. Atm and Counter are the mechanisms. Polymorphism runs the child's press. Abstraction is the decision to depend on the general type, so a new machine does not edit use. A chain of ifs on class names is the opposite of that decision.
 :::
 
 :::qa
 What are the two Java tools for abstraction, and why are they not in this chapter's code?
 ---
-An abstract class is a parent you do not construct, with a method the child must write. An interface is a set of method names a class promises. Both let a caller hold a general type. This chapter uses an ordinary parent class, which is enough to show the idea without those keywords. The next teaching chapters after the library card fill in the syntax. A preview here is the name, not a second copy of those chapters.
+An abstract class is a parent you do not construct, with a method the child must write. An interface is a set of method names a class promises. Both let a caller hold a general type. This chapter uses an ordinary parent class. That is enough to show the idea, without those keywords. The teaching chapters after the library card fill in the syntax. A preview here is the name, not a second copy of those chapters.
 :::
 
 :::qa
 Can a class be encapsulated and still be a poor abstraction?
 ---
-Yes. private notes plus getNotes and setNotes locks the field and still makes the caller subtract notes. The rule on the field may be perfect, and the boundary is still the wrong one. The repair is a method whose name is the user's action, with the arithmetic inside. CashOut does that. Encapsulation stays, because notes is private. Abstraction is the withdraw door.
+Yes. private notes plus getNotes and setNotes locks the field and still makes the caller subtract notes. The rule on the field may be perfect, and the boundary is still the wrong one. The repair is a method whose name is the user's action, with the arithmetic inside. CashOut does that. Encapsulation stays, because notes is private. Abstraction is the withdraw way in.
 :::

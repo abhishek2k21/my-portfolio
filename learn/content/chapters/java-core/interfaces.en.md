@@ -2,38 +2,36 @@
 title: Interfaces
 slug: interfaces
 section: java-core
-description: An interface is a contract of methods. A class can implement several, and a default method can carry a small body.
+description: An interface is a contract of methods. A class can implement several. A default method can carry a small body.
 tags: [interface, implements, default]
 template: concept
 ---
 
 ## Why it matters
 
-The abstraction chapter named an interface as the second tool and stopped there. This chapter is that contract. A bus ticket has a fare and a label. Those are two promises, not one parent full of fields. If both promises are abstract classes, the ticket cannot extend both, because a class has one parent. It can implement both interfaces, and the gate can hold the ticket as `Payable` without knowing it is also `Named`. Interviewers want that split, and what a field on an interface actually is. Where you'll see this in a real job: a payment call that only needs `fare()`, shared by a bus ticket and a later card that is not a ticket at all.
+The abstraction chapter named an interface as the second tool and stopped there. This chapter is that contract. A bus ticket has a fare. It also has a label. Those are two promises. They are not one parent full of fields. If both promises are abstract classes, the ticket cannot extend both. A class has one parent. It can implement both interfaces. The gate can hold the ticket as `Payable` without knowing it is also `Named`. Interviewers want that split. They also want what a field on an interface actually is. Where you'll see this in a real job: a payment call that only needs `fare()`. A bus ticket and a later card that is not a ticket at all can share it.
 
 ## Definition
 
-An interface is a contract of method names. A class `implements` the contract and writes the bodies. The interface is not constructed. A variable of the interface type can point at any class that implements it.
+An interface is a contract of method names. That is the English name for this type. A class `implements` the contract and writes the bodies. The interface is not constructed. A variable of the interface type can point at any class that implements it.
 
-Think of two stamps on one ticket. One stamp says "this can be charged". The other says "this has a label". The ticket is not a subclass of the stamp. It carries both.
-
-Tiny example: `bus.fare()` is `25`, `bus.label()` is `bus`, and `bus.slip()` is `fare 25` from a default method.
+Tiny example: `bus.fare()` is `25`, `bus.label()` is `bus`, and `bus.slip()` is `fare 25`. `slip` comes from a default method.
 
 ## How it works
 
 ### implements, and public
 
-An interface method is public. You do not write a weaker method in the class. `int fare()` without `public` does not compile as the implementation, because the class method would be hidden from other classes while the contract says anyone can call it. The programs write `public int fare()`. The interface itself can omit the word `public`. It is implied.
+An interface method is public. Do not write a weaker method in the class. `int fare()` without `public` does not compile as the implementation. The class method would stay hidden from other classes. The contract says anyone can call it. The programs write `public int fare()`. The interface itself can omit the word `public`. It is implied.
 
-A class extends one class and can implement many interfaces. `BusTicket implements Payable, Named` is legal. `extends Ticket` and `extends Gate` together is not. That limit is why the fare promise moved off the abstract class when a second promise appeared. The abstract class remains the right parent when you need fields and a constructor. `Ticket` stored a name and ran `super`. `Payable` stores neither. It only demands `fare()`.
+A class extends one class. It can implement many interfaces. `BusTicket implements Payable, Named` is legal. `extends Ticket` and `extends Gate` together is not. That limit is why the fare promise moved off the abstract class when a second promise appeared. The abstract class remains the right parent when you need fields and a constructor. `Ticket` stored a name and ran `super`. `Payable` stores neither. It only demands `fare()`.
 
-`Payable card = new BusTicket()` is the same polymorphism as a parent variable. `card.fare()` and `card.slip()` compile because they are on `Payable`. `card.label()` does not compile on that variable, because `label` is on `Named`, not on `Payable`. The object has both. The variable sees one contract. There is no cast in the program.
+`Payable card = new BusTicket()` is the same polymorphism as a parent variable. `card.fare()` and `card.slip()` compile, because they are on `Payable`. `card.label()` does not compile on that variable, because `label` is on `Named`, not on `Payable`. The object has both. The variable sees one contract. There is no cast in the program.
 
 ### default and the constant
 
-A `default` method has a body on the interface. `slip()` returns `"fare " + fare()`. A class that does not write `slip` still has it. You write your own `slip` only when that ticket's sentence should differ. The default exists so a small shared sentence does not force an abstract class. It is not a place to hide fields of user state. The static chapter already said a user's name does not belong in one shared slot.
+A `default` method has a body on the interface. `slip()` returns `"fare " + fare()`. A class that does not write `slip` still has it. Write your own `slip` only when that ticket's sentence should differ. The default exists so a small shared sentence does not force an abstract class. It is not a place to hide fields of user state. The static chapter already said a user's name does not belong in one shared slot.
 
-A field on an interface is `public static final` even when you write only `int BUS = 25`. There is one `BUS` on the interface, not one per ticket. `Fare.BUS` prints `25`. `Fare.BUS = 30` does not compile. That is a constant, the `final` from the variables chapter plus the one slot from the static chapter. It is not an instance field. If each ticket has its own fare number that can differ, that number is the return of `fare()`, or a field on the class, not a field on the interface.
+A field on an interface is `public static final` even when you write only `int BUS = 25`. There is one `BUS` on the interface, not one per ticket. `Fare.BUS` prints `25`. `Fare.BUS = 30` does not compile. That is a constant. It is the `final` from the variables chapter plus the one slot from the static chapter. It is not an instance field. If each ticket has its own fare number that can differ, that number is the return of `fare()`, or a field on the class. It is not a field on the interface.
 
 | | abstract class | interface |
 | --- | --- | --- |
@@ -91,7 +89,7 @@ bus
 fare 25
 ```
 
-`fare` and `label` are the two contracts, so both methods are `public` on the class. `slip` is not written on `BusTicket`. The default calls `fare()` on the same object and builds `fare 25`. A class that forgot `public` on `fare` would not compile. The fix is the word `public` on the method, which the program already has. The class did not extend a second parent.
+`fare` and `label` are the two contracts, so both methods are `public` on the class. `slip` is not written on `BusTicket`. The default calls `fare()` on the same object and builds `fare 25`. A class that forgot `public` on `fare` would not compile. The fix is the word `public` on the method. The program already has it. The class did not extend a second parent.
 
 The variable is the interface. Guess the two lines. `label` is not called here.
 
@@ -127,7 +125,7 @@ class BusTicket implements Payable {
 fare 25
 ```
 
-`card` is `Payable`. Both calls are on that contract, so they compile, and the object supplies `fare`. `slip` is the default again. A call `card.label()` is not in this file because this `Payable` has no `label`, and the compiler would reject it. Add `Named` to the variable's type, or to the call's variable, when you need the label. Do not cast.
+`card` is `Payable`. Both calls are on that contract, so they compile. The object supplies `fare`. `slip` is the default again. A call `card.label()` is not in this file, because this `Payable` has no `label`. The compiler would reject it. Add `Named` to the variable's type when you need the label. Do not cast.
 
 `BUS` is one constant. Guess both numbers.
 
@@ -161,9 +159,9 @@ class BusTicket implements Fare {
 25
 ```
 
-`Fare.BUS` is the constant. `fare()` returns that same number, so both lines are `25`. A second ticket class that returned `40` would not change `BUS`. The constant is not the ticket's field. `Fare.BUS = 30` does not compile, because the field is final. The fix for a per-ticket number is a field on the class or a different return, not an assignment to `BUS`.
+`Fare.BUS` is the constant. `fare()` returns that same number, so both lines are `25`. A second ticket class that returned `40` would not change `BUS`. The constant is not the ticket's field. `Fare.BUS = 30` does not compile, because the field is final. The fix for a per-ticket number is a field on the class or a different return. It is not an assignment to `BUS`.
 
-Try it yourself. `Payable card = new BusTicket()` as in `PayRef`, and `Named` is a second interface the class does not implement. Does `card.slip()` compile, and does `card.label()` compile?
+Try it yourself. `Payable card = new BusTicket()` as in `PayRef`. `Named` is a second interface the class does not implement. Does `card.slip()` compile? Does `card.label()` compile?
 
 :::answer
 card.slip() compiles and prints fare 25, because slip is a default on Payable and fare returns 25. card.label() does not compile. label is not on Payable, and this class does not implement Named. The variable only sees the contract it is declared as. Implement Named and hold the object in a Named variable, or in the class type, when you need label.
@@ -176,17 +174,17 @@ card.slip() compiles and prints fare 25, because slip is a default on Payable an
 - Calling `new Payable()`. An interface is not constructed. `new` the class.
 - Treating `int BUS = 25` as each object's fare. It is one final constant.
 - Calling `label` on a `Payable` variable. The variable sees `Payable` only.
-- Putting a user's name in a default method's hidden static slot. A default method may call `fare()`. It should not store who the user is.
+- Putting a user's name in a hidden static slot of a default method. A default method may call `fare()`. It should not store who the user is.
 
 ## Summary
 
 - **A contract.** An interface names methods. The class writes the bodies and uses `public`.
-- **Many stamps.** A class extends one class and can implement several interfaces.
+- **Many contracts.** A class extends one class and can implement several interfaces.
 - **The variable.** A `Payable` variable can call `fare` and `slip`. It cannot call `label` unless that method is on `Payable`.
 - **default.** A small body can live on the interface. The class inherits it unless it writes its own.
 - **The constant.** An interface field is `public static final`. It is not a per-object fare.
 
-The library-card project stays Coming soon. It will use the strings, the classes, and `equals` against `==` once it is written. The next teaching chapter after that project is packages and access, which is also still Coming soon.
+The library-card project is already written. It uses strings, classes, and `equals` against `==`. The next chapter is packages and access. That chapter is ready too.
 
 ## Practice
 
@@ -196,7 +194,7 @@ The library-card project stays Coming soon. It will use the strings, the classes
 25, then bus, then fare 25. fare and label are the class methods, both public. slip is not written on the class. The default calls fare() and joins the word fare in front. new Payable() does not compile. new BusTicket() does.
 :::
 
-2. The interface says `int BUS = 25`. What does `Fare.BUS` print, and what happens if a line assigns `Fare.BUS = 30`?
+2. The interface says `int BUS = 25`. What does `Fare.BUS` print? What happens if a line assigns `Fare.BUS = 30`?
 
 :::answer
 Fare.BUS prints 25. The assignment does not compile. An interface field is public, static, and final, so there is one BUS and it cannot be changed. A ticket that should charge 40 returns 40 from fare(). It does not write into BUS. That constant is shared, like a static final, not like a field on each object.

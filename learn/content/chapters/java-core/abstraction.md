@@ -2,20 +2,18 @@
 title: Abstraction
 slug: abstraction
 section: java-core
-description: Abstraction caller ko action dikhata hai aur tareeka chhupata hai. Encapsulation data chhupata hai. Dono ek sawal nahi hain.
+description: Abstraction caller ko action dikhata hai aur tareeka chhupata hai. Encapsulation data chhupata hai. Dono alag sawal hain.
 tags: [abstraction, encapsulation, oop]
 template: concept
 ---
 
 ## Why it matters
 
-ATM pe aap Withdraw dabate ho. Aap sau ke note nahi ginte, aur yeh bhi nahi dekhte ki woh kis tray se aaye. Agar screen yeh kaam aapse karwaye, har bank ke alag button honge aur tray badalne pe har caller tutega. Mess counter jo sirf `withdraw(200)` de, baad mein note ka size badal sakta hai. Student ka code rehta hai. Interviewer yeh encapsulation ke saath poochta hai, aur farak chahta hai, ek shabd dono ke liye nahi. Asli job mein payment call kehti hai "itna charge karo" aur UPI ke steps aur card ke steps ek hi method mein nahi hote.
+ATM pe aap Withdraw dabate ho. Aap sau ke note nahi ginte. Aap yeh bhi nahi dekhte ki note kis tray se aaye. Agar screen yeh kaam aapse karwaye, har bank ke alag button honge. Tray badalne pe har caller tootega. `withdraw(200)` baad mein note ka size badal sakta hai. Student ka code rehta hai. Interviewer yeh encapsulation ke saath poochta hai. Woh farak chahta hai, ek shabd dono ke liye nahi. Asli job mein payment call kehti hai "itna charge karo". UPI ke steps aur card ke steps ek hi method mein nahi hote.
 
 ## Definition
 
-Abstraction ka matlab caller ko dikhe kya karna hai, aur tareeka type ke andar rahe. Caller action ka naam leta hai. Type steps faisla karti hai.
-
-Car socho. Aap wheel ghumate ho aur brake dabate ho. Aap left wheel tak cable nahi kheenchte, aur caliper nahi kholte. Wheel aur pedal actions hain. Cables how hain.
+Caller ko dikhe kya karna hai. Tareeka type ke andar rahe. Is idea ka English naam abstraction hai. Caller action ka naam leta hai. Type steps faisla karti hai.
 
 Chhota example: `atm.withdraw(200)` `cash 200` return karta hai. Caller kabhi nahi padhta ki kitne note lage.
 
@@ -23,19 +21,19 @@ Chhota example: `atm.withdraw(200)` `cash 200` return karta hai. Caller kabhi na
 
 ### Action aur steps
 
-Achhi type actions ka chhota set hai. `withdraw`, `press`, `turn`. Har action ka naam, parameters, aur result hota hai. Body notes gin sakti hai, tray chun sakti hai, ya wheels ghumaa sakti hai. Woh body badal sakti hai. Call nahi badalti. Agar `withdraw` caller ko note count dene lage, har screen us detail pe tik jaayegi jo user ka sawal nahi. User ka sawal yeh hai ki cash nikla ya nahi.
+Achhi type actions ka chhota set hai. `withdraw`, `press`, `turn`. Har action ka naam hota hai. Parameters hote hain. Result hota hai. Body notes gin sakti hai. Tray chun sakti hai. Wheels ghumaa sakti hai. Woh body badal sakti hai. Call nahi badalti. Agar `withdraw` caller ko note count dene lage, har screen us detail pe tik jaayegi. Woh detail user ka sawal nahi. User ka sawal yeh hai ki cash nikla ya nahi.
 
-Isliye lamba `main` jo fields mein haath daale, bhangur hota hai. Pichhle chapters ne `main` ko object ki methods call karna diya. Abstraction woh rule hai ki woh methods kaun si hon: jo action ka naam lein, jo step bahar na dikhayein. `subtractNotes` ek step hai. `withdraw` ek action hai. Boundary pe action rakho. Step ko private rakho, ya aisi method rakho jiski bahar ko zaroorat na ho.
+Isliye lamba `main` jo fields mein haath daale, bhangur hota hai. Pichhle chapters ne `main` ko object ki methods call karna diya. Abstraction woh niyam hai ki woh methods kaun si hon. Jo action ka naam lein. Jo step bahar na dikhayein. `subtractNotes` ek step hai. `withdraw` ek action hai. Boundary pe action rakho. Step ko private rakho. Ya aisi method rakho jiski bahar ko zaroorat na ho.
 
 Program phir bhi seedha ho sakta hai. How chhupane ke liye naya keyword nahi chahiye. Ordinary class, private field, ek public action: yeh pehle se abstraction hai. Neeche wale ATM ke paas `notes` aur `withdraw` hain. Caller ke paas sirf doosra naam hai.
 
 ### Encapsulation nahi
 
-Encapsulation aur abstraction ek hi interview sawal mein aate hain kyunki dono "chhupana" kehte hain. Woh alag cheezein chhupate hain.
+Encapsulation aur abstraction ek hi interview sawal mein aate hain, kyunki dono "chhupana" kehte hain. Woh alag cheezein chhupate hain.
 
-Encapsulation data chhupata hai aur niyam rakhta hai. Mess wallet ka balance private hai taaki `main` `-10` na rakh sake. Method `add` negative top-up mana karti hai. Sawal yeh hai "yeh field kaun likh sakta hai, aur kaun si values legal hain?"
+Encapsulation data chhupata hai aur niyam rakhta hai. Encapsulation wale chapter ka wallet private balance rakhta hai, taaki `main` `-10` na rakh sake. Method `add` negative top-up mana karti hai. Sawal yeh hai: yeh field kaun likh sakta hai, aur kaun si values legal hain?
 
-Abstraction tareeka chhupata hai. Sawal yeh hai "caller ko kaun si action chahiye, aur kaun se steps use kabhi nahi dikhne chahiye?" ATM encapsulation mein strong ho sakta hai aur abstraction mein kamzor, agar methods sirf `getNotes` aur `setNotes` hon. Data band hai, aur caller phir bhi cashier ka kaam kar raha hai. ATM `withdraw` ka naam de sakta hai aur `notes` public chhod sakta hai. Action sahi dikhti hai, aur koi bhi line count bigaad sakti hai. Aapko dono chahiye. Encapsulation field ka taala hai. Abstraction bahar ki action ka chunav hai.
+Abstraction tareeka chhupata hai. Sawal yeh hai: caller ko kaun si action chahiye, aur kaun se steps use kabhi nahi dikhne chahiye? ATM encapsulation mein strong ho sakta hai aur abstraction mein kamzor, agar methods sirf `getNotes` aur `setNotes` hon. Data band hai. Caller phir bhi cashier ka kaam kar raha hai. ATM `withdraw` ka naam de sakta hai aur `notes` public chhod sakta hai. Action sahi dikhti hai. Koi bhi line count bigaad sakti hai. Aapko dono chahiye. Encapsulation field ka taala hai. Abstraction bahar ki action ka chunav hai.
 
 | | Encapsulation | Abstraction |
 | --- | --- | --- |
@@ -45,13 +43,13 @@ Abstraction tareeka chhupata hai. Sawal yeh hai "caller ko kaun si action chahiy
 | Speed ya memory | Ek field jo bahar se nahi likhi ja sakti | Caller extra detail pe depend nahi karta |
 | Common pitfall | Setter jo har value le le | `getNotes` aur `setNotes` hi poora ATM |
 
-Kaun sa chunoon? Dono, alag chhed ke liye. Agar galat value chipakni nahi chahiye, woh encapsulation hai, aur woh chapter ho chuka. Agar caller woh steps kar raha hai jo type ke andar hone chahiye, woh abstraction hai, aur yeh chapter wahi marammat hai.
+Aap kaun sa chuno? Dono, alag chhed ke liye. Agar galat value chipakni nahi chahiye, woh encapsulation hai. Woh chapter ho chuka. Agar caller woh steps kar raha hai jo type ke andar hone chahiye, woh abstraction hai. Yeh chapter wahi marammat hai.
 
 ### General type
 
-Caller ko aur kam detail milta hai jab parameter parent type ho. `use(Machine machine)` `machine.press()` call karti hai. Woh `Atm` ya `Counter` ka naam nahi leti. Polymorphism, pichhla chapter, child ki `press` chalaata hai. Abstraction yeh hai ki method `Machine` leti hai, `Atm` nahi: desk action pe depend kare, is baat pe nahi ki kaun sa box khada hai. Baad mein nayi machine aaye aur `use` rahe. Class ke naam pe `if` nahi rahega.
+Caller ko aur kam detail milta hai jab parameter parent type ho. `use(Machine machine)` `machine.press()` call karti hai. Woh `Atm` ya `Counter` ka naam nahi leti. Polymorphism, pichhla chapter, child ki `press` chalata hai. Abstraction yeh hai ki method `Machine` leti hai, `Atm` nahi. Desk action pe depend kare. Is baat pe nahi ki kaun sa box khada hai. Baad mein nayi machine aaye aur `use` rahe. Class ke naam pe `if` nahi rahega.
 
-Is shape ke do Java tools hain, aur agle chapters wahi tools hain. Abstract class woh parent hai jise aap construct nahi karte, aur jisme ek method hai jo child ko likhni padti hai. Interface method naam ki list hai jise class likhne ka vaada karti hai. Yeh chapter dono keywords use nahi karta. Programs ordinary parent class use karte hain, jo aap likhna jaante ho. Preview sirf tool ka naam hai. Syntax intezaar karega.
+Is shape ke do Java tools hain. Agle chapters wahi tools hain. Abstract class woh parent hai jise aap construct nahi karte. Usme ek method hai jo child ko likhni padti hai. Interface method naam ki list hai jise class likhne ka vaada karti hai. Yeh chapter dono keywords use nahi karta. Programs ordinary parent class use karte hain. Aap use likhna jaante ho. Preview sirf tool ka naam hai. Syntax intezaar karega.
 
 ## Example
 
@@ -92,7 +90,7 @@ cash 200
 no
 ```
 
-`withdraw(200)` ko 2 note chahiye. Paanch hain, isliye do hatt jaate hain aur result `cash 200` hai. `withdraw(900)` ko 9 note chahiye. Teen bache hain, isliye method `no` return karti hai aur count aage nahi badalti. 100 se divide karna how hai. Woh `withdraw` ke andar hai. Caller jo khud `notes = notes - 2` kare, us din tutega jab ATM pachaas mein dene lage. Fix yeh method hai. `notes` private hai, jo encapsulation aap pehle se jaante ho, yahan isliye taaki action hi akela darwaza ho.
+`withdraw(200)` ko 2 note chahiye. Paanch hain, isliye do hatt jaate hain. Result `cash 200` hai. `withdraw(900)` ko 9 note chahiye. Teen bache hain, isliye method `no` return karti hai. Count aage nahi badalti. 100 se divide karna how hai. Woh `withdraw` ke andar hai. Caller jo khud `notes = notes - 2` kare, us din tutega jab ATM pachaas mein dene lage. Fix yeh method hai. `notes` private hai. Yeh encapsulation aap pehle se jaante ho. Yahan isliye hai taaki action hi akela rasta ho.
 
 Desk ek machine pakadti hai aur sirf press karti hai. Do shabd guess karo.
 
@@ -135,7 +133,7 @@ cash
 receipt
 ```
 
-`use` `Atm` ya `Counter` ka naam nahi leti. Woh `press` pe depend karti hai. Pehla object ATM hai, isliye child ki method `cash` return karti hai. Doosra counter hai, isliye `receipt`. Woh split polymorphism hai. Parameter ko `Machine` type karna abstraction hai: desk ka kaam "press" hai, "kaun sa box" nahi. Nayi machine baad mein pass ho sakti hai bina `use` ko badle.
+`use` `Atm` ya `Counter` ka naam nahi leti. Woh `press` pe depend karti hai. Pehla object ATM hai, isliye child ki method `cash` return karti hai. Doosra counter hai, isliye `receipt`. Woh split polymorphism hai. Parameter ko `Machine` type karna abstraction hai. Desk ka kaam "press" hai, "kaun sa box" nahi. Nayi machine baad mein pass ho sakti hai bina `use` ko badle.
 
 Car sirf turn deti hai. Dono lines guess karo.
 
@@ -163,9 +161,9 @@ turned left
 turned right
 ```
 
-Result action ka naam hai. Yeh nahi kehta kaun sa wheel hila ya rack kitna sarka. Agar method `pullLeftCable` hoti, caller mechanic ka kaam karta. `turn` pedal aur wheel hai. Body baad mein badh sakti hai. Call rehti hai.
+Result action ka naam hai. Yeh nahi kehta kaun sa wheel hila. Yeh nahi kehta rack kitna sarka. Agar method `pullLeftCable` hoti, caller mechanic ka kaam karta. `turn` caller ki action hai. Body baad mein badh sakti hai. Call rehti hai.
 
-Khud try karo. ATM mein 5 note hain aur aap sirf ek baar `withdraw(100)` call karte ho. Kya print hota hai, aur kya caller jaanta hai kitne note bache?
+Khud try karo. ATM mein 5 note hain. Aap sirf ek baar `withdraw(100)` call karte ho. Kya print hota hai? Kya caller jaanta hai kitne note bache?
 
 :::answer
 Print cash 100 hai. Ek note kaafi hai, isliye method no nahi deti. Caller bachi hui ginti nahi jaanta, kyunki notes private hai aur withdraw use return nahi karti. Yahi point hai. Screen ne cash manga, stock nahi.
@@ -188,20 +186,20 @@ Print cash 100 hai. Ek note kaafi hai, isliye method no nahi deti. Caller bachi 
 - **General type.** `use(Machine)` `press` pe depend karti hai, `Atm` ya `Counter` pe nahi.
 - **Do baad ke tools.** Abstract class aur interface is idea ki Java shakl hain. Yeh chapter unhe nahi likhta.
 
-Aage ek chhota library card hai jo inhi chapters ko ek saath use karta hai, slip samet jise caller khud line jodke na banaye. Abstract classes us project ke baad aati hain.
+Aage ek chhota library card hai. Woh inhi chapters ko ek saath use karta hai. Slip aisi hoti hai jise caller khud line jodke na banaye. Abstract classes us project ke baad aati hain.
 
 ## Practice
 
-1. ATM mein 100 ke 5 note hain. Caller `withdraw(200)` aur phir `withdraw(900)` chalata hai. Dono lines kya hain, aur doosri `cash 900` kyun nahi?
+1. ATM mein 100 ke 5 note hain. Caller `withdraw(200)` aur phir `withdraw(900)` chalata hai. Dono lines kya hain? Doosri `cash 900` kyun nahi?
 
 :::answer
-Lines cash 200 aur no hain. 200 ko 2 note chahiye aur 5 maujood hain, isliye cash nikalta hai. 900 ko 9 note chahiye aur 3 bache hain, isliye withdraw no return karti hai aur payment ka natak nahi karti. Caller ne notes nahi ghataye. Method ne ghataye, yahi tareeka type ke andar rehna hai.
+Lines cash 200 aur no hain. 200 ko 2 note chahiye aur 5 maujood hain, isliye cash nikalta hai. 900 ko 9 note chahiye aur 3 bache hain, isliye withdraw no return karti hai aur payment ka natak nahi karti. Caller ne notes nahi ghataye. Method ne ghataye. Yahi tareeka type ke andar rehna hai.
 :::
 
-2. `use` `Machine` leti hai aur `press()` print karti hai. Aap pehle `Atm` dete ho, phir `Counter`. Kya print hota hai, aur class ka naam check karna `use` ke andar kyun kharab hai?
+2. `use` `Machine` leti hai aur `press()` print karti hai. Aap pehle `Atm` dete ho, phir `Counter`. Kya print hota hai? Class ka naam check karna `use` ke andar kyun kharab hai?
 
 :::answer
-Lines cash aur receipt hain. use Atm ya Counter ka naam nahi leti. Object body faisla karta hai, woh polymorphism hai, aur parameter ka type general action hai, woh abstraction hai. use ke andar class ke naam pe if har nayi machine pe badlega. Apni press wali nayi class pass ho sakti hai aur use rehti hai.
+Lines cash aur receipt hain. use Atm ya Counter ka naam nahi leti. Object body faisla karta hai, woh polymorphism hai. Parameter ka type general action hai, woh abstraction hai. use ke andar class ke naam pe if har nayi machine pe badlega. Apni press wali nayi class pass ho sakti hai aur use rehti hai.
 :::
 
 ## Interview Q&A
@@ -221,17 +219,17 @@ Encapsulation data chhupata hai aur niyam bachata hai. Private balance main se n
 :::qa
 use Atm ki jagah Machine kyun leti hai?
 ---
-Desk ka kaam press karna hai, yeh jaanna nahi ki kaun sa box laga hai. Machine woh general type hai jiske paas press hai. Atm aur Counter tareeke hain. Polymorphism child ki press chalata hai. Abstraction woh faisla hai ki general type pe depend karo taaki nayi machine use ko na badle. Class ke naam pe if ki chain us faisle ka ulta hai.
+Desk ka kaam press karna hai, yeh jaanna nahi ki kaun sa box laga hai. Machine woh general type hai jiske paas press hai. Atm aur Counter tareeke hain. Polymorphism child ki press chalata hai. Abstraction woh faisla hai ki general type pe depend karo, taaki nayi machine use ko na badle. Class ke naam pe if ki chain us faisle ka ulta hai.
 :::
 
 :::qa
 Abstraction ke do Java tools kya hain, aur is chapter ke code mein kyun nahi?
 ---
-Abstract class woh parent hai jise aap construct nahi karte, aur jisme ek method child ko likhni padti hai. Interface method naam ka set hai jiska class vaada karti hai. Dono caller ko general type pakadne dete hain. Yeh chapter ordinary parent class use karta hai, jo idea dikhane ke liye kaafi hai, bina un keywords ke. Library card ke baad wale chapters syntax bharte hain. Yahan preview naam hai, un chapters ki doosri copy nahi.
+Abstract class woh parent hai jise aap construct nahi karte, aur jisme ek method child ko likhni padti hai. Interface method naam ka set hai jiska class vaada karti hai. Dono caller ko general type pakadne dete hain. Yeh chapter ordinary parent class use karta hai. Idea dikhane ke liye yeh kaafi hai, bina un keywords ke. Library card ke baad wale chapters syntax bharte hain. Yahan preview naam hai, un chapters ki doosri copy nahi.
 :::
 
 :::qa
 Kya class encapsulated ho kar bhi kamzor abstraction ho sakti hai?
 ---
-Haan. private notes aur getNotes, setNotes field ko band karte hain aur caller ko notes ghatane pe chhod dete hain. Field ka niyam sahi ho sakta hai, aur boundary phir bhi galat ho. Marammat us method se hoti hai jiska naam user ki action ho, aur hisaab andar ho. CashOut wahi karta hai. Encapsulation rehti hai, kyunki notes private hai. Abstraction withdraw wala darwaza hai.
+Haan. private notes aur getNotes, setNotes field ko band karte hain aur caller ko notes ghatane pe chhod dete hain. Field ka niyam sahi ho sakta hai, aur boundary phir bhi galat ho. Marammat us method se hoti hai jiska naam user ki action ho, aur hisaab andar ho. CashOut wahi karta hai. Encapsulation rehti hai, kyunki notes private hai. Abstraction withdraw wala rasta hai.
 :::

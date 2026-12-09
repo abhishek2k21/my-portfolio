@@ -2,42 +2,38 @@
 title: Functional interfaces
 slug: functional-interfaces
 section: java-core
-description: Predicate, Function, Consumer, aur Supplier library ke one-method interfaces hain. Lambda unme se ek ko target karta hai, aapki class ko nahi.
+description: Predicate, Function, Consumer, aur Supplier library ke one-method interfaces hain, aur lambda unme se ek ko target karta hai.
 tags: [predicate, function, consumer, supplier]
 template: concept
 ---
 
 ## Why it matters
 
-Ab tak har lambda ko file mein interface chahiye tha. Library ke paas woh chaar shapes hain jo aap baar baar banate ho: test, conversion, action, aur value ka supplier. Unka naam hone se method `Predicate<Integer>` keh sakti hai aur koi bhi caller `marks -> marks >= 40` de sakta hai. Interviewer woh chaar chahta hai, aur ek abstract method, mota interface nahi. Asli job mein filter jo baad ki stream ko mile, aaj predicate ki tarah likha.
+Ab tak har lambda ke liye file mein interface likhna padta tha. Library ke paas woh chaar shapes hain jo aap baar baar banate ho. Test, conversion, action, aur value ka supplier. Unka naam hone se method `Predicate<Integer>` keh sakti hai. Koi bhi caller `marks -> marks >= 40` de sakta hai. Interviewer woh chaar chahta hai. Woh ek abstract method chahta hai, mota interface nahi. Asli job mein filter jo baad ki stream ko mile, aaj predicate ki tarah likha jaata hai.
 
 ## Definition
 
-Functional interface ki exactly ek abstract method hoti hai. `Predicate<T>` value test karta hai aur `boolean` deta hai. `Function<T, R>` `T` ko `R` banata hai. `Consumer<T>` value leta hai aur kuch return nahi karta. `Supplier<T>` value deta hai aur kuch nahi leta.
-
-Mess ki chaar khidkiyan socho. Ek haan ya na kehti hai. Ek naam ko length banati hai. Ek print karti hai. Ek guest naam deti hai jab form khali ho. Aap khidki nahi banate. Aap rule laate ho.
-
-Chhota example: `marks -> marks >= 40` 86 pe true hai, aur 30 pe false.
+Functional interface ki exactly ek abstract method hoti hai. `Predicate<T>` value test karta hai aur `boolean` deta hai. `Function<T, R>` `T` ko `R` banata hai. `Consumer<T>` value leta hai aur kuch return nahi karta. `Supplier<T>` value deta hai aur kuch nahi leta. English mein inko functional interfaces kehte hain. Chhota example: `marks -> marks >= 40` 86 pe true hai, aur 30 pe false.
 
 ## How it works
 
 ### Chaar
 
-`Predicate<Integer> pass = marks -> marks >= 40` `boolean test(T)` se milta hai. `pass.test(86)` true hai. `pass.test(30)` false hai. Type argument input hai. Output ka type argument nahi, kyunki output hamesha `boolean` hai.
+`Predicate<Integer> pass = marks -> marks >= 40` method `boolean test(T)` se milta hai. `pass.test(86)` true hai. `pass.test(30)` false hai. Type argument input hai. Output ka type argument nahi hai. Output hamesha `boolean` hota hai.
 
-`Function<String, Integer> len = text -> text.length()` `R apply(T)` se milta hai. Pehla argument input hai, doosra result. `len.apply("Meera")` 5 hai. Jo function wahi type return kare, woh phir bhi `Function` hai, koi khaas naam zaroori nahi.
+`Function<String, Integer> len = text -> text.length()` method `R apply(T)` se milta hai. Pehla type argument input hai. Doosra result hai. `len.apply("Meera")` 5 hai. Jo function wahi type return kare, woh phir bhi `Function` hai. Koi khaas naam zaroori nahi.
 
-`Consumer<String> say = text -> System.out.println(text)` `void accept(T)` se milta hai. Yeh action hai. Sample ise guest naam print karne ke liye use karta hai. Consumer jo sirf print kare, theek hai. Consumer jo fee bhi return kare, galat type hai. Woh `Function` hai.
+`Consumer<String> say = text -> System.out.println(text)` method `void accept(T)` se milta hai. Yeh action hai. Sample ise guest naam print karne ke liye use karta hai. Consumer jo sirf print kare, theek hai. Consumer jo fee bhi return kare, galat type hai. Woh `Function` hai.
 
-`Supplier<String> guest = () -> "guest"` `T get()` se milta hai. Input nahi. `Optional` ka `orElseGet` supplier lega optional chapter mein taaki fallback tab na bane jab value maujood ho. Yahan `guest.get()` sirf word return karta hai.
+`Supplier<String> guest = () -> "guest"` method `T get()` se milta hai. Input nahi hai. `Optional` ka `orElseGet` supplier lega optional chapter mein. Fallback tab nahi banta jab value maujood ho. Yahan `guest.get()` sirf word return karta hai.
 
-Yeh `java.util.function` mein rehte hain. Aap interfaces nahi likhte. Aap lambdas likhte ho. Interface pe default method, jaise `Predicate.and`, doosri abstract method nahi. Single abstract method lambda ko legal banati hai. `and` dono tests ko jodta hai, par `test` hi abstract method rehti hai. Compiler default method ko dusri abstract method nahi maanta. Isliye lambda ab bhi legal hai.
+Yeh chaar `java.util.function` mein rehte hain. Aap interfaces nahi likhte. Aap lambdas likhte ho. Interface pe default method, jaise `Predicate.and`, doosri abstract method nahi hoti. Single abstract method lambda ko legal banati hai. `and` dono tests ko jodta hai. `test` hi abstract method rehti hai. Compiler default method ko dusri abstract method nahi maanta. Isliye lambda ab bhi legal hai.
 
-Mess gate pe yahi chaar shapes dikhti hain. Predicate poochta hai kya card valid hai. Function card se fee nikalta hai. Consumer slip print karta hai aur kuch return nahi karta. Supplier tab guest naam deta hai jab card pe naam khali ho. Ek hi method pass karna hai, isliye poori class likhne ki zaroorat nahi. Jo shape in chaar mein se nahi hai, jaise do numbers lekar teesra number, woh aapka apna interface hai. Use agle chapter tak `Function` ke naam se mat chhupao. Naam se pata chalna chahiye ki call kya karti hai.
+In chaar mein se ek method pass karna hai. Poori class likhne ki zaroorat nahi. Jo shape in chaar mein se nahi hai, jaise do numbers lekar teesra number, woh aapka apna interface hai. Use `Function` ke naam se mat chhupao. Naam se pata chalna chahiye ki call kya karti hai.
 
 ### Ek baar ke liye paanchva mat banao
 
-Agar shape test, convert, accept, ya supply hai, yeh use karo. Domain ka naam maayne rakhe to lambda chapter ka `Greeting` ab bhi sahi hai. `hello` us call site pe zyada kehta hai jahan logon ko greet karte ho, `Function<String, String>` se. Library types behaviour pass karne ke liye hain. Aapke types program ke nouns hain.
+Agar shape test, convert, accept, ya supply hai, yeh chaar use karo. Domain ka naam maayne rakhe to lambda chapter ka `Greeting` ab bhi sahi hai. `hello` us call site pe zyada kehta hai jahan logon ko greet karte ho. `Function<String, String>` itna nahi kehta. Library types behaviour pass karne ke liye hain. Aapke types program ke nouns hain.
 
 | | Predicate | Function | Consumer | Supplier |
 | --- | --- | --- | --- | --- |
@@ -47,7 +43,7 @@ Agar shape test, convert, accept, ya supply hai, yeh use karo. Domain ka naam ma
 | Speed ya memory | `test` ki ek call | `apply` ki ek call | `accept` ki ek call | `get` ki ek call |
 | Common pitfall | Number return karna boolean ki jagah | Jab result na chahiye tab use karna | Jab result chahiye tab use karna | Mehngi value pehle bana dena |
 
-Kaun sa chunoon? Shape se milao. Boolean predicate hai. Badli hui value function hai. Side effect consumer hai. Der se mili value supplier hai.
+Shape se milao. Boolean predicate hai. Badli hui value function hai. Side effect consumer hai. Der se mili value supplier hai.
 
 ## Example
 
@@ -83,7 +79,7 @@ false
 guest
 ```
 
-86 pass hai. 30 nahi. `Meera` ke paanch letters hain. Supplier `"guest"` tab banata hai jab `get` chale, aur consumer use print karta hai. `say.accept` kuch return nahi karta, isliye use `println` nahi diya jata. Print consumer ke andar hai.
+`test(86)` true hai. 86, 40 se kam nahi hai. `test(30)` false hai. 30 pass line se neeche hai. `Meera` ke paanch letters hain. `apply` 5 deta hai. Supplier `"guest"` tab banata hai jab `get` chale. Consumer use print karta hai. `say.accept` kuch return nahi karta. Isliye use `println` nahi diya jaata. Print consumer ke andar hai.
 
 `and` default method hai. Dono tests pass hon to result true hai.
 
@@ -108,7 +104,7 @@ true
 false
 ```
 
-86 dono tests par khara hai. 30 pehle test par girta hai, isliye `and` false hai. `and` doosri abstract method nahi hai. Lambda ab bhi `test` se milta hai.
+86 dono tests par khara hai. 40 se bada hai, aur 100 se chhota hai. 30 pehle test par girta hai. Isliye `and` false hai. `and` doosri abstract method nahi hai. Lambda ab bhi `test` se milta hai.
 
 Khud try karo. `pass.test(40)` `marks >= 40` use karta hai. Boolean kya hai?
 

@@ -9,13 +9,11 @@ template: concept
 
 ## Why it matters
 
-`int` null nahi ho sakta, isliye gayab marks aur 0 ek jaise dikhte hain. Fee service ko "abhi amount nahi" kehna ho to object chahiye. `Integer` wahi object hai. Phanda `==` hai. Do variables jo 127 rakhein wahi object ho sakte hain, aur jo 128 rakhein nahi, bina exception ke. Interviewer cache, autoboxing, `parseInt` versus `valueOf`, aur woh null chahta hai jo unbox pe crash kare. Asli job mein marks gayab hota hai, null store hota hai, aur phir use number ki tarah jod diya jata hai.
+`int` null nahi ho sakta, isliye gayab marks aur 0 ek jaise dikhte hain. Fee service ko "abhi amount nahi" kehna ho to object chahiye. `Integer` wahi object hai. Phanda `==` hai. Do variables jo 127 rakhein wahi object ho sakte hain. Jo 128 rakhein, woh nahi. Koi exception nahi aati. Interviewer cache, autoboxing, `parseInt` versus `valueOf`, aur woh null chahta hai jo unbox pe crash kare. Asli job mein marks gayab hota hai. Null store hota hai. Phir use number ki tarah jod diya jata hai.
 
 ## Definition
 
-Wrapper woh object hai jo ek primitive rakhta hai. `Integer` ek `int` rakhta hai. Autoboxing compiler ka `int` ko `Integer` banana hai, aur unboxing ulta.
-
-Sikke ko lifaafe mein socho. Sikka `int` hai. Lifafa `Integer` hai. Lifafa na ho, woh null hai. Sikka null nahi ho sakta. Gayab lifafa khol kar sikka jodna wahi crash hai.
+Wrapper woh object hai jo ek primitive rakhta hai. `Integer` ek `int` rakhta hai. Is object ka English naam wrapper hai. Autoboxing compiler ka `int` ko `Integer` banana hai. Unboxing ulta hai. `Integer` null ho sakta hai. `int` null nahi ho sakta.
 
 Chhota example: `Integer a = 127` aur `Integer b = 127` pe `a == b` true hai. Wahi lines 128 pe false hain.
 
@@ -23,17 +21,17 @@ Chhota example: `Integer a = 127` aur `Integer b = 127` pe `a == b` true hai. Wa
 
 ### Boxing aur cache
 
-`Integer a = 127` primitive slot nahi hai. Compiler `Integer.valueOf(127)` likhta hai. `valueOf` hamesha naya object nahi banata. -128 se 127 tak, dono simit, woh cached object deta hai. Program mein har `valueOf(127)` wahi object hai, isliye `==` true hai. `valueOf(128)` har baar naya object banata hai, isliye do variables jo 128 rakhein do objects hain aur `==` false hai. Numbers dono taraf barabar hain. `equals` value pe chalta hai aur dono jodon pe true hai.
+`Integer a = 127` primitive slot nahi hai. Compiler `Integer.valueOf(127)` likhta hai. `valueOf` hamesha naya object nahi banata. -128 se 127 tak, dono simit, woh cached object deta hai. Program mein har `valueOf(127)` wahi object hai, isliye `==` true hai. `valueOf(128)` har baar naya object banata hai. Do variables jo 128 rakhein do objects hain, isliye `==` false hai. Numbers dono taraf barabar hain. `equals` value pe chalta hai aur dono jodon pe true hai.
 
-Cache isliye hai taaki chhote numbers, jo programs baar baar use karte hain, har line pe naya object na hon. Yeh speed ka chunav hai, yeh vaada nahi ki `==` numbers compare karta hai. Range `Integer` ke liye language ka hissa hai. Ispe bharosa mat karo. Jo reader 127 ko 128 kar de, test true se false ho jaayega aur stack trace nahi aayegi.
+Cache isliye hai taaki chhote numbers, jo programs baar baar use karte hain, har line pe naya object na hon. Yeh speed ka chunav hai. Yeh vaada nahi ki `==` numbers compare karta hai. Range `Integer` ke liye language ka hissa hai. Ispe bharosa mat karo. Jo reader 127 ko 128 kar de, test true se false ho jaayega. Stack trace nahi aayegi.
 
-Unboxing doosri disha hai. `int sum = a + 1` lifafa kholta hai, 1 jodta hai, aur primitive rakhta hai. `a` 127 tha, to `sum` 128 hai. Agar `a` null ho, kholna `NullPointerException` throw karta hai. Woh program yahan nahi chalta. Fix arithmetic se pehle `a == null` check karna hai, ya primitive rakhna jab gayab hona mumkin na ho. `null == null` true hai aur throw nahi karta. Throw unbox hai, null check nahi.
+Unboxing doosri disha hai. `int sum = a + 1` object se number nikalta hai, 1 jodta hai, aur primitive rakhta hai. `a` 127 tha, to `sum` 128 hai. Agar `a` null ho, yeh `NullPointerException` throw karta hai. Woh program yahan nahi chalta. Fix arithmetic se pehle `a == null` check karna hai. Ya primitive rakhna jab gayab hona mumkin na ho. `null == null` true hai aur throw nahi karta. Throw unbox hai, null check nahi.
 
 ### parseInt aur valueOf
 
-`Integer.parseInt("86")` primitive `86` return karta hai. Woh box nahi karta. `Integer.valueOf("86")` `Integer` return karta hai, aur 86 cache ke andar hai, isliye cached object hai. `parseInt` tab jab `int` chahiye hisaab ke liye aur text hona hi chahiye. `valueOf` tab jab object chahiye. Dono `"8a"` pe `NumberFormatException` throw karte hain. Woh failure unchecked hai. Yeh chapter galat text nahi chalata. Jab text insaan se aaye, use pakdo, jo exceptions wala chapter hai.
+`Integer.parseInt("86")` primitive `86` return karta hai. Woh box nahi karta. `Integer.valueOf("86")` `Integer` return karta hai. 86 cache ke andar hai, isliye cached object hai. `parseInt` tab jab `int` chahiye hisaab ke liye aur text hona hi chahiye. `valueOf` tab jab object chahiye. Dono `"8a"` pe `NumberFormatException` throw karte hain. Woh failure unchecked hai. Yeh chapter galat text nahi chalata. Jab text insaan se aaye, use pakdo. Woh exceptions wala chapter hai.
 
-Objects pe `equals` numbers compare karta hai. `==` lifaafe compare karta hai. Do marks ka check `equals` hona chahiye, `String` wala hi lesson, alag wajah se: cache `==` ko sahi dikhata hai jab tak number -128 se 127 ke bahar na nikal jaaye.
+Objects pe `equals` numbers compare karta hai. `==` objects compare karta hai. Do marks ka check `equals` hona chahiye. `String` wala hi lesson, alag wajah se. Cache `==` ko sahi dikhata hai jab tak number -128 se 127 ke bahar na nikal jaaye.
 
 | | int | Integer |
 | --- | --- | --- |
@@ -43,7 +41,7 @@ Objects pe `equals` numbers compare karta hai. `==` lifaafe compare karta hai. D
 | Speed ya memory | Bits, object nahi | Object, -128 se 127 cache |
 | Common pitfall | "Gayab" nahi dikha sakta | `==` 127 pe true, 128 pe false |
 
-Kaun sa chunoon? `int` use karo jab tak null ya object na chahiye. Jab `Integer` ho, `equals` se compare karo. Numbers milte hain ya nahi, yeh `==` se mat poochho.
+Aap kaun sa chuno? `int` use karo jab tak null ya object na chahiye. Jab `Integer` ho, `equals` se compare karo. Numbers milte hain ya nahi, yeh `==` se mat poochho.
 
 | | parseInt | valueOf |
 | --- | --- | --- |
@@ -53,7 +51,7 @@ Kaun sa chunoon? `int` use karo jab tak null ya object na chahiye. Jab `Integer`
 | Speed ya memory | Object nahi | -128 se 127 ke andar cache |
 | Common pitfall | Baad mein gayab value unbox karna | Cache ke bahar result pe `==` |
 
-Kaun sa chunoon? `parseInt` us number ke liye jo jodoge. `valueOf` jab agla holder `Integer` ho. Dono null string nahi lete. Call se pehle check karo.
+Aap kaun sa chuno? `parseInt` us number ke liye jo jodoge. `valueOf` jab agla holder `Integer` ho. Dono null string nahi lete. Call se pehle check karo.
 
 Doosre wrappers yahi shape hain: `Long`, `Double`, `Boolean`. `Double` pe chhote integer wala cache nahi jo `==` ko safe banaye. Har wrapper pe `equals` behtar hai. Programs `Integer` pe rehte hain kyunki wahi cache hai jo poocha jata hai.
 
@@ -107,7 +105,7 @@ public class UnboxSum {
 42
 ```
 
-`marks + 2` lifafa kholta hai, 2 jodta hai, aur `int` rakhta hai. Print 42 hai, primitive, isliye `total` pe cache ka sawal nahi. Agar `marks` null hota, yeh line throw karti. Fix plus se pehle null test hai. Is program ka `marks` 40 hai, isliye throw nahi.
+`marks + 2` object se number nikalta hai, 2 jodta hai, aur `int` rakhta hai. Print 42 hai, primitive, isliye `total` pe cache ka sawal nahi. Agar `marks` null hota, yeh line throw karti. Fix plus se pehle null test hai. Is program ka `marks` 40 hai, isliye throw nahi.
 
 Text se number, do tareeke. Dono lines guess karo.
 
@@ -149,23 +147,23 @@ a == b true hai kyunki 100, -128 se 127 ke andar hai aur dono variables cached o
 
 ## Summary
 
-- **Lifafa.** `Integer` `int` rakhta hai aur null ho sakta hai. `int` nahi ho sakta.
+- **Object.** `Integer` `int` rakhta hai aur null ho sakta hai. `int` nahi ho sakta.
 - **Cache.** `valueOf` -128 se 127 tak ek object dobara deta hai. 128 har baar naya object hai.
 - **equals.** Yeh number compare karta hai. `==` object compare karta hai, jise cache number check jaisa dikhata hai jab tak dikhana band na kare.
-- **Unbox.** Hisaab lifafa kholta hai. Null lifafa throw karta hai.
+- **Unbox.** Hisaab number nikalta hai. Null object throw karta hai.
 - **Text.** `parseInt` `int` deta hai. `valueOf` `Integer` deta hai.
 
-Aage ek list jo badhti hai. Library card ki shelf fixed array thi. `ArrayList` woh type hai jo zaroorat pe slot jodti hai, aur element ka type angle brackets mein likha jaayega.
+Aage ek list jo badhti hai. Library card ki shelf fixed array thi. `ArrayList` woh type hai jo zaroorat pe slot jodti hai. Element ka type angle brackets mein likha jaayega.
 
 ## Practice
 
-1. `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;` `a == b` aur `c == d` kya print karte hain, aur `c.equals(d)` kya print karta hai?
+1. `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;` `a == b` aur `c == d` kya print karte hain? `c.equals(d)` kya print karta hai?
 
 :::answer
 a == b true print karta hai. Dono 127 ka cached object hain. c == d false print karta hai. 128 cache ke bahar hai, isliye har assignment naya Integer banata hai. c.equals(d) true print karta hai kyunki dono objects 128 rakhte hain. Jo check marks ke liye == use kare, 127 pe pass hoga aur 128 pe fail, bina exception ke.
 :::
 
-2. `Integer marks = null;` aur agli line `int total = marks + 2;` hai. Kya hota hai, aur fix kya hai agar gayab marks crash na kare?
+2. `Integer marks = null;` aur agli line `int total = marks + 2;` hai. Kya hota hai? Fix kya hai agar gayab marks crash na kare?
 
 :::answer
 Line NullPointerException throw karti hai. Plus marks ko unbox karta hai, aur null ke andar koi int nahi. Fix arithmetic se pehle marks == null check karna hai aur add chhodna, ya int rakhna jab marks hamesha ho. marks == null print karna safe hai aur throw nahi karta. Crash unbox hai.

@@ -2,38 +2,34 @@
 title: Streams
 slug: streams
 section: java-core
-description: Stream filter, map, aur reduce karta hai bina source list ko badle. Terminal operation tak kuch nahi chalta. groupingBy lists ka map banata hai.
+description: Stream filter, map, aur reduce karta hai bina source list ko badle, aur terminal operation tak kuch nahi chalta.
 tags: [stream, filter, map, reduce]
 template: concept
 ---
 
 ## Why it matters
 
-Loop jo filter bhi kare aur total bhi, chhupa deta hai kaun si line naam rakhti hai aur kaun si jodti hai. Stream steps ka naam leti hai: lambi naam filter karo, har ek ko length pe map karo, lengths ko sum pe reduce karo. Source list ka size wahi rehta hai. Interviewer lazy versus terminal chahta hai, aur `groupingBy`. Asli job mein pass marks ka jod bina haath se likhe index ke, aur roll uske baad bhi saabit.
+Loop jo filter bhi kare aur total bhi, chhupa deta hai kaun si line naam rakhti hai aur kaun si jodti hai. Stream steps ka naam leti hai. Lambi naam filter karo. Har ek ko length pe map karo. Lengths ko sum pe reduce karo. Source list ka size wahi rehta hai. Interviewer lazy versus terminal chahta hai, aur `groupingBy`. Asli job mein pass marks ka jod bina haath se likhe index ke hota hai, aur roll uske baad bhi saabit rehti hai.
 
 ## Definition
 
-Stream source pe pipeline hai. Intermediate operations, jaise `filter` aur `map`, kaam bayaan karti hain. Terminal operation, jaise `reduce` ya `collect`, pipeline chalati hai. Source mutate nahi hota.
-
-Chai ki chhanni aur counter socho, chai ka naya jar nahi. Pattiyan bartan mein rehti hain. Aap ginte ho jo chhanni se guzra. Bartan nahi phenkte.
-
-Chhota example: Meera, Ram, aur Rahul, length 3 se badi rakho, lengths jodo. Sum 10 hai. List ka size 3 rehta hai.
+Stream source pe pipeline hai. `filter` aur `map` jaise intermediate steps sirf kaam bayaan karte hain. `reduce` ya `collect` jaise terminal step pipeline chalata hai. Source list badalti nahi. English mein isko stream kehte hain. Chhota example: Meera, Ram, aur Rahul, length 3 se badi rakho, lengths jodo. Sum 10 hai. List ka size 3 rehta hai.
 
 ## How it works
 
 ### Aakhir tak lazy
 
-`names.stream()` list nahi chalta. `filter` nahi chalta. `map` nahi chalta. `reduce` terminal hai, isliye walk wahan hoti hai, ek baar. Terminal operation na call karo to kuch nahi chalta. Isliye stream variable jise aap khatam karna bhool jao, na kaam karta hai na error deta hai. Hamesha `reduce`, `collect`, `count`, `forEach`, ya `sum` pe khatam karo.
+`names.stream()` list nahi chalta. `filter` nahi chalta. `map` nahi chalta. `reduce` terminal hai. Walk wahan hoti hai, ek baar. Terminal operation na call karo to kuch nahi chalta. Isliye stream variable jise aap khatam karna bhool jao, na kaam karta hai na error deta hai. Hamesha `reduce`, `collect`, `count`, `forEach`, ya `sum` pe khatam karo.
 
-`filter(name -> name.length() > 3)` Ram ko gira deta hai, length 3. Meera aur Rahul rehte hain. `map(String::length)` har bache ko int banata hai. `reduce(0, Integer::sum)` 0 se shuru karke jodta hai. 5 + 5 = 10. `Integer::sum` pichhle chapter ka method reference hai. Lambda `(a, b) -> a + b` wahi reduce hai.
+`filter(name -> name.length() > 3)` Ram ko gira deta hai. Ram ki length 3 hai. Meera aur Rahul rehte hain. `map(String::length)` har bache ko int banata hai. `reduce(0, Integer::sum)` 0 se shuru karke jodta hai. 5 + 5 = 10. `Integer::sum` pichhle chapter ka method reference hai. Lambda `(a, b) -> a + b` wahi reduce hai.
 
 Source woh copy nahi jise aap edit karo. Pipeline ke baad `names.size()` ab bhi 3 hai. Ram list mein hai. Lambi naam ki nayi list chahiye to `collect` banata hai. Original rehta hai.
 
 ### groupingBy
 
-`Collectors.groupingBy(String::length)` length se un naam ki `Map` banata hai. Map `HashMap` hai jab tak aap doosra na maango. Map print karke key order ki ummeed mat rakho. Ek key nikalo aur us list ko sort karo. Length 5 Meera aur Rahul hai. Sort ke baad `[Meera, Rahul]`. Ram 3 ke neeche hai aur print nahi hota.
+`Collectors.groupingBy(String::length)` length se un naam ki `Map` banata hai. Map `HashMap` hai jab tak aap doosra na maango. Map print karke key order ki ummeed mat rakho. Ek key nikalo. Us list ko sort karo. Length 5 Meera aur Rahul hai. Sort ke baad `[Meera, Rahul]`. Ram 3 ke neeche hai. Woh print nahi hota.
 
-Stream ka `map` collection wala map nahi hai. Stream pe `map` elements badalta hai. `groupingBy` `Map` mein collect karta hai. Dono shabd takraate hain. Zor se "transform" kaho `map` ke liye aur "group" `groupingBy` ke liye.
+Stream ka `map` collection wala map nahi hai. Stream pe `map` elements badalta hai. `groupingBy` `Map` mein collect karta hai. Dono shabd takraate hain. `map` ke liye "transform" kaho. `groupingBy` ke liye "group" kaho.
 
 Stream ek baar hai. Terminal operation ke baad use dubara use nahi karte. Doosri pipeline ke liye `names.stream()` phir call karo. List woh hai jo aap rakhte ho.
 
@@ -45,9 +41,9 @@ Stream ek baar hai. Terminal operation ke baad use dubara use nahi karte. Doosri
 | Speed ya memory | Intermediate, lazy | Intermediate, lazy | Terminal, pipeline chalati hai | Terminal, map banata hai |
 | Common pitfall | Bhoolna ki yeh aakhir nahi | Sochna ki source edit hota hai | Terminal nahi, isliye kuch nahi chalta | Map print karke key order ki ummeed |
 
-Kaun sa chunoon? Steps ko intermediate calls se bayaan karo. Ek terminal pe khatam karo. Haath ka loop mat milao jo list se remove bhi kare. Stream padhti hai. Woh `remove` nahi karti.
+Steps ko intermediate calls se bayaan karo. Ek terminal pe khatam karo. Haath ka loop mat milao jo list se remove bhi kare. Stream padhti hai. Woh `remove` nahi karti.
 
-`Arrays.stream` array pe yahan aata hai, arrays wale chapter mein nahi. `Arrays.stream(row)` wahi pipeline hai, source array. Sample list use karta hai.
+`Arrays.stream` array pe yahan aata hai, arrays wale chapter mein nahi. `Arrays.stream(row)` wahi pipeline hai. Source array hai. Sample list use karta hai.
 
 ## Example
 
@@ -90,7 +86,7 @@ public class MarkStream {
 [Meera, Rahul]
 ```
 
-Meera 5 hai aur Rahul 5. Ram 3 hai aur filter use gira deta hai. 5 + 5 = 10. `size` ab bhi 3 hai, isliye source ne Ram nahi khoya. Doosri pipeline length se group karti hai. Key 5 Meera aur Rahul rakhta hai. Sort print ko stable banata hai, kyunki group ki list ka order hash map pe test nahi banana chahiye. Source order Meera, Ram, Rahul tha. Grouped line alphabetical hai.
+Meera 5 hai. Rahul 5 hai. Ram 3 hai. Filter use gira deta hai. 5 + 5 = 10. Pehli line 10 hai. `size` ab bhi 3 hai. Source ne Ram nahi khoya. Doosri pipeline length se group karti hai. Key 5 Meera aur Rahul rakhta hai. Sort print ko stable banata hai. Group ki list ka order hash map pe test nahi banana chahiye. Source order Meera, Ram, Rahul tha. Grouped line alphabetical hai.
 
 `count` bhi terminal hai. Woh pipeline chalata hai aur lambi naam ginta hai.
 
@@ -118,7 +114,7 @@ public class LongNames {
 3
 ```
 
-Meera aur Rahul filter se guzarte hain. Ram nahi. `count` 2 hai. List ka size 3 rehta hai, kyunki stream ne `remove` nahi kiya.
+Meera aur Rahul filter se guzarte hain. Ram nahi guzarta. `count` 2 hai. List ka size 3 rehta hai. Stream ne `remove` nahi kiya.
 
 Khud try karo. Wahi teen naam, aur filter `length() > 3` hai. Lengths ka sum kya hai, aur kya Ram `names` mein hai?
 
@@ -143,7 +139,7 @@ Sum 10 hai. Ram list mein hai. filter source se nahi hatata. size 3 rehta hai. D
 - **Sum.** 3 se badi lengths 10 tak judti hain. `Integer::sum` reducer hai.
 - **Group.** `groupingBy` map banata hai. Print se pehle nikali hui list sort karo.
 
-Aage gayab naam `Optional` hai, null nahi jise aap test karna bhool jao.
+Aage gayab naam `Optional` hai. Woh null nahi hai jise aap test karna bhool jao.
 
 ## Practice
 

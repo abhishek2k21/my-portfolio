@@ -9,31 +9,41 @@ template: concept
 
 ## Why it matters
 
-Teen copy ki hui print lines us din bees galat lines ban jaati hain jab wording badle aur aap do copies theek karo. `while` jo apna counter update na kare kabhi return nahi karta, isliye request thread CPU pe baitha rehta hai jab tak koi process na maare. Unpaid invoices ki report wahi loop hai. Interviewer `for` ke teen hisse, `while` hamesha kyun chal sakta hai, aur `<` aur `<=` ka farak sunta hai. Chhooti aakhri row ek missing invoice hai, style ki baat nahi.
+Teen copy ki hui print lines us din bees galat lines ban jaati hain jab wording badle aur aap do copies theek karo.
+
+`while` jo apna counter update na kare kabhi return nahi karta. Request thread processor pe baitha rehta hai jab tak koi process na maare. Request thread ek request ko sambhalne wala chalta hissa hai. Threads baad ka chapter hai. Yahan sirf itna: loop khatam nahi hota.
+
+Unpaid invoices ki report wahi loop hai. Interviewer `for` ke teen hisse sunta hai. `while` hamesha kyun chal sakta hai, yeh alag sawal hai. `<` aur `<=` ka farak bhi alag hai. Chhooti aakhri row ek missing invoice hai. Style ki baat nahi.
 
 ## Definition
 
-Loop statements ka block tab tak dohrata hai jab tak condition true ho. `for` woh loop hai jo apna counter le ke chalta hai: shuruat, test, aur update. `while` tab tak dohrata hai jab tak aapke haath ki condition true rahe. Condition false hote hi loop ke baad wala statement chalta hai.
+Loop statements ka block tab tak dohrata hai jab tak condition true ho. `for` woh loop hai jo apna counter le ke chalta hai: shuruat, test, aur update. `while` tab tak dohrata hai jab tak aapke haath ki condition true rahe.
 
-Ek over daalne ka scene socho. Har ball ke liye naya rule nahi banate. Aap daalte ho, count mein ek jodte ho, aur rukte ho jab count kahe over poora hua. Loop wahi aadat hai. Body ek ball hai.
+Condition false hote hi loop ke baad wala statement chalta hai. Body wahi lines hain jo har baar chalti hain.
 
-Chhota example: `for (int over = 1; over <= 3; over++)` body ko teen baar chalata hai, `over` pehle 1, phir 2, phir 3.
+Chhota example: `for (int over = 1; over <= 3; over++)` body ko teen baar chalata hai. `over` pehle 1 hai, phir 2, phir 3.
 
 ## How it works
 
 ### for ke teen hisse
 
-`for (int over = 1; over <= 3; over++)` padho: shuru, test, update. `int over = 1` counter ek baar banata hai, har pass pe nahi. Test `over <= 3` har pass se pehle check hota hai. Body tab chalti hai jab test true ho. `over++` update hai, aur body ke baad chalta hai. `over++` ka matlab `over = over + 1` hai. Teesre pass ke baad `over` 4 hota hai, test fail hota hai, loop rukta hai. Counter tabhi print hota hai jab aap use print karo.
+`for (int over = 1; over <= 3; over++)` padho: shuru, test, update. `int over = 1` counter ek baar banata hai, har pass pe nahi. Test `over <= 3` har pass se pehle check hota hai. Body tab chalti hai jab test true ho.
 
-`for` tab use karo jab aap ginti pe chal rahe ho. Counter 0 se shuru ho sakta hai, jo agle chapter mein array index ke liye chahiye. "Over 1" jaisi insaani label ke liye 1 se shuru karna sahi hai. Ek variable mein dono kahaniyan bina faisle ke mat milao.
+`over++` update hai. Woh body ke baad chalta hai. `over++` ka matlab `over = over + 1` hai. Teesre pass ke baad `over` 4 hota hai. Test fail hota hai. Loop rukta hai. Counter tabhi print hota hai jab aap use print karo.
+
+`for` tab use karo jab aap ginti pe chal rahe ho. Counter 0 se shuru ho sakta hai. Agle chapter mein array index ke liye yahi chahiye. "Over 1" jaisi insaani label ke liye 1 se shuru karna sahi hai. Ek variable mein dono kahaniyan bina faisle ke mat milao.
 
 ### while, aur update jo bhoolna nahi
 
-`while (cups <= 3)` pehle condition check karta hai. Shuru mein false ho to body kabhi nahi chalti. Body ke andar aapko kuch aisa badalna hai jispe condition tikki ho. `cups = cups + 1` wahi karta hai. Update bhool gaye to `cups` hamesha 1 rehta hai. Yahi infinite loop hai. Program tab tak print karta rehta hai jab tak aap use roko. `do-while` test se pehle body ek baar chalata hai. Use tab tak chhodo jab tak "kam se kam ek baar poochho" sach mein na chahiye.
+`while (cups <= 3)` pehle condition check karta hai. Shuru mein false ho to body kabhi nahi chalti. Body ke andar aapko kuch aisa badalna hai jispe condition tikki ho. `cups = cups + 1` wahi karta hai.
+
+Update bhool gaye to `cups` hamesha 1 rehta hai. Yahi infinite loop hai. Program tab tak print karta rehta hai jab tak aap use roko.
+
+`do-while` test se pehle body ek baar chalata hai. Use tab tak chhodo jab tak "kam se kam ek baar poochho" sach mein na chahiye.
 
 `break` loop jaldi chhodta hai. `continue` is pass ka baaki hissa chhod kar update pe jaata hai. Overs ke liye dono ki zaroorat nahi. Inme bug chhupna aasaan hai. Saaf condition behtar hai.
 
-Asli job mein yeh yahan dikhega: report har unpaid invoice pe loop se chalti hai. Request thread mein infinite loop CPU ko pakad leta hai jab tak koi process na maare.
+Asli job mein yeh yahan dikhega. Report har unpaid invoice pe loop se chalti hai. Request thread mein infinite loop processor ko pakad leta hai jab tak koi process na maare.
 
 ### for, while, do-while, aur enhanced for
 
@@ -70,7 +80,7 @@ Over 2
 Over 3
 ```
 
-`over` 1 se shuru hota hai. Body print karti hai, phir `over` 2 hota hai, phir 3. 3 ke baad update 4 banata hai, `4 <= 3` false hai, aur "Over 4" nahi hai. `+` us line ke liye word aur number ko ek string mein jodta hai. `<=` ko `<` kar do to over 3 chhoot jaata hai.
+`over` 1 se shuru hota hai. Body print karti hai, phir `over` 2 hota hai, phir 3. 3 ke baad update 4 banata hai. `4 <= 3` false hai. "Over 4" nahi hai. `+` us line ke liye word aur number ko ek string mein jodta hai. `<=` ko `<` kar do to over 3 chhoot jaata hai.
 
 Chai counter `while` use karta hai. Lines guess karo.
 
@@ -95,7 +105,7 @@ public class ChaiCount {
 3
 ```
 
-`cups` loop se pehle banta hai, `for` ke counter ki tarah nahi jo header mein banta hai. Body print karti hai, phir ek jodti hai. `cups` 4 hote hi test fail hota hai. `cups = cups + 1` ko print se upar le jao to 1 chhootega aur 4 print ho sakta hai. Body ke andar ka order matlab ka hissa hai.
+`cups` loop se pehle banta hai. `for` ka counter header mein banta hai. Yahan aisa nahi. Body print karti hai, phir ek jodti hai. `cups` 4 hote hi test fail hota hai. `cups = cups + 1` ko print se upar le jao to 1 chhootega aur 4 print ho sakta hai. Body ke andar ka order matlab ka hissa hai.
 
 ### Khud try karo
 

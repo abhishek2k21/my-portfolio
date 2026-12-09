@@ -1,33 +1,31 @@
 ---
-title: Project: Gate Register
+title: Project: Gate register
 slug: project-gate-register
 section: java-core
-description: Swipes land in a list. A set keeps each name once. A map holds the fee. Collections.sort orders the receipt, then the total is a walk.
+description: The gate register turns a list of swipes, unique names, and a fee map into a sorted receipt and a total.
 tags: [project, list, map, set]
 template: concept
 ---
 
 ## Why it matters
 
-A gate that appends every swipe will charge Rahul twice when he waves the card twice. A gate that only keeps a set will forget the order you might want on a receipt, and it will not store the fee. The register needs all three: the raw swipes, the unique names, and the amount per name. Interviewers like this because it shows you pick the holder for the question, not one list for everything. Where you'll see this in a real job: a desk that prints one line per person and a total, and does not bill a second swipe.
+A gate that adds every swipe charges Rahul twice when he waves the card twice. A gate that keeps only a set can forget the receipt order, and it will not store the fee. The register needs all three. The raw swipes. The unique names. The amount for each name. An interviewer likes this because you pick the holder for the question. You do not use one list for everything. Where you'll see this in a real job: the desk prints one line per person and a total, and it does not bill the second swipe.
 
 ## Definition
 
-This project turns a list of swipes into a sorted receipt. A `HashSet` keeps each name once. An `ArrayList` holds those unique names so they can be sorted. A `HashMap` holds the fee. The total is the sum of `get` on the sorted names.
+This project turns a list of swipes into a sorted receipt. A `HashSet` keeps each name once. An `ArrayList` holds those unique names so they can be sorted. A `HashMap` holds the fee for each name. The total is the sum of `get` over the sorted names.
 
-Think of the mess gate at lunch. The swipe log is every wave. The receipt is one line per student. The price board is the map. You do not add Rahul's 40 twice because the log mentioned him twice.
-
-Tiny example: swipes Rahul, Meera, Rahul, Aman become three names and a total of 130.
+Tiny example: the swipes Rahul, Meera, Rahul, Aman become three names and a total of 130.
 
 ## How it works
 
-Read the swipes into an `ArrayList`. Order here is arrival, including the duplicate Rahul. `size` of that list is 4. Do not sort this list if you still want to see that the second Rahul happened. The log and the receipt are different questions.
+Read the swipes into an `ArrayList`. The order here is arrival, including the duplicate Rahul. That list has `size` 4. Do not sort this list if you still need to see that the second Rahul happened. The log and the receipt are different questions.
 
-Walk the log once. `seen.add(name)` returns true the first time and false the second. Only the true case appends to `unique`. That is the set chapter: the boolean from `add` is the "was this new" answer. After the walk, `unique.size()` is 3. Rahul is in the unique list once, in the position of his first swipe.
+Walk the log once. `seen.add(name)` returns true the first time and false the second time. Only the true case is appended to `unique`. That is the sets chapter. The boolean from `add` answers "was this new". After the walk, `unique.size()` is 3. Rahul is in the unique list once, in the place of his first swipe.
 
-`Collections.sort(unique)` orders the receipt. Strings sort by letters, so Aman, then Meera, then Rahul. Sort the unique list, not the raw log. Sorting the log would still leave two Rahuls unless you removed one first. The set already did that.
+`Collections.sort(unique)` makes the receipt order. Strings sort by their letters, so Aman, then Meera, then Rahul. Sort the unique list, not the raw log. Sorting the log leaves two Rahuls until you delete one. The set already did that.
 
-The fee map is `HashMap<String, Integer>`. Put Aman 40, Meera 50, Rahul 40 before the print, or the `get` would be null and the unbox would throw. Every name you print must be a key. `get` returns the `Integer`. Assign it to an `int` and the unbox is safe because you just put a value. Add it into `total`, which is an `int` starting at 0. Print `name + " " + amount` so the line is stable. Print `total` last.
+The fee map is a `HashMap<String, Integer>`. Before the print, put Aman 40, Meera 50, and Rahul 40. Otherwise `get` is null and unboxing throws. Unboxing means taking an `int` out of an `Integer` object. The name you print must be a key. `get` returns an `Integer`. Assign it to an `int`. The unbox is safe because you put the value. Add it into `total`. `total` is an `int` that starts at 0. Print `name + " " + amount` so the line is stable. Print `total` at the end.
 
 | | list of swipes | set of names | map of fees |
 | --- | --- | --- | --- |
@@ -37,9 +35,9 @@ The fee map is `HashMap<String, Integer>`. Put Aman 40, Meera 50, Rahul 40 befor
 | Performance or memory | Grows like an ArrayList | Hash lookup | Hash lookup |
 | Common pitfall | Sorting it and still billing twice | Losing arrival if you needed it | `get` of a name you never put |
 
-Which one should you pick? Keep all three. The log is the list. The "already seen" test is the set. The price is the map. `Collections.sort` is only for the receipt list.
+Which one should you pick? Keep all three. The log is a list. "Already seen" is a set. The price is a map. `Collections.sort` is only for the receipt list.
 
-There is no file, no thread, and no custom comparison. Names are strings. Fees are `Integer` because a map stores objects. The total is an `int` so the sum cannot be null.
+No file, no thread, and no custom comparison. The names are strings. The fees are `Integer` because a map stores objects. The total is an `int` so the sum cannot be null.
 
 ## Example
 
@@ -95,7 +93,7 @@ Rahul 40
 130
 ```
 
-The log has four swipes. The set accepts Rahul once, so the unique list has three names. Sort prints Aman, Meera, Rahul, not the arrival order. Meera's fee is 50. The others are 40. 40 + 50 + 40 is 130. The second Rahul did not add another 40. `fee.get` is safe because every printed name was put.
+The log has four swipes. The set takes Rahul once, so the unique list has three names. The sort prints Aman, Meera, Rahul, not arrival order. Meera's fee is 50. The others are 40. 40 + 50 + 40 = 130. The second Rahul did not add another 40. `fee.get` is safe because every printed name was already put.
 
 The boolean from `add` is the whole gate decision. Guess both lines.
 
@@ -119,75 +117,75 @@ true
 false
 ```
 
-The first swipe is new. The second is not. `GateRegister` uses that false to skip `unique.add`. Printing the boolean here makes the rule visible without the rest of the receipt. A list's `add` would have returned true both times and kept both Rahuls.
+The first swipe is new. The second is not. `GateRegister` skips `unique.add` on that false. Printing the boolean here shows the rule, without the rest of the receipt. `add` on a list returns true both times and keeps both Rahuls.
 
 Try it yourself. The fees stay 40, 50, and 40, and the unique sorted names are Aman, Meera, Rahul. What is the total if Meera's fee is put as 60 instead of 50?
 
 :::answer
-140. Aman 40 plus Meera 60 plus Rahul 40. The second Rahul still does not add a fourth line. size of the log stays 4 and size of the unique list stays 3. Only the map value changed. get returns whatever was put last for that key.
+140. Aman 40 plus Meera 60 plus Rahul 40. The second Rahul still does not add a fourth line. The log size stays 4 and the unique list size stays 3. Only the map value changed. get returns the latest put for that key.
 :::
 
 ## Common mistakes
 
 - Summing the raw swipe list, so Rahul's 40 is added twice.
-- Sorting the log and thinking the duplicate disappeared. Sort does not unique the list.
+- Sorting the log and deciding the duplicate is gone. Sort does not make a list unique.
 - `get` of a name that was never put, then unboxing null.
-- Printing a `HashSet` as the receipt and expecting A-to-Z. Sort the `ArrayList`.
-- Using `==` on the names. The set uses `equals`, which is what you want for strings.
-- Forgetting `Collections.sort` and treating arrival order as the receipt order. This receipt is sorted on purpose.
+- Printing a `HashSet` as the receipt and expecting A to Z. Sort an `ArrayList`.
+- Using `==` on the names. The set uses `equals`, which is right for strings.
+- Forgetting `Collections.sort` and treating arrival as the receipt order. This receipt is sorted on purpose.
 
 ## Summary
 
-- **The log.** An `ArrayList` keeps every swipe, including the second Rahul. Its size is 4.
-- **Once.** `HashSet.add` is false the second time, so the unique list's size is 3.
-- **The price.** A `HashMap` from name to `Integer`. The same key would replace the fee.
-- **The receipt.** `Collections.sort` then a walk that adds `get` into an `int` total.
-- **130.** 40 + 50 + 40. The duplicate swipe is not a second bill.
+- **The log.** An `ArrayList` keeps every swipe, including the second Rahul. The size is 4.
+- **Once.** `HashSet.add` is false the second time, so the unique list has size 3.
+- **The price.** A `HashMap` from name to `Integer`. The same key replaces the fee.
+- **The receipt.** `Collections.sort`, then a walk that adds `get` into an `int` total.
+- **130.** 40 + 50 + 40. A duplicate swipe is not a second bill.
 
-Next, a type can define its own sort order. That is `Comparable` and `Comparator`. This register sorted strings, which already know their order.
+Next, a type can write its own sort order. That is `Comparable` and `Comparator`. This register sorted strings, which already know their order.
 
 ## Practice
 
-1. Swipes are Rahul, Meera, Rahul, Aman. What are the two sizes, and why is the total 130 rather than 170?
+1. The swipes are Rahul, Meera, Rahul, Aman. What are the two sizes, and why is the total 130 instead of 170?
 
 :::answer
-The log size is 4. The unique size is 3. 170 would be 40 + 50 + 40 + 40, counting Rahul twice. The set's second add returns false, so unique has one Rahul. 40 + 50 + 40 is 130. The sorted lines are Aman 40, Meera 50, Rahul 40.
+The log size is 4. The unique size is 3. 170 would be 40 + 50 + 40 + 40, with Rahul twice. The set's second add returns false, so the unique list has one Rahul. 40 + 50 + 40 = 130. The sorted lines are Aman 40, Meera 50, Rahul 40.
 :::
 
-2. `seen.add("Rahul")` is called twice on an empty `HashSet`. What are the two booleans?
+2. `seen.add("Rahul")` runs twice on an empty `HashSet`. What are the two booleans?
 
 :::answer
-true, then false. The first add inserts Rahul. The second finds an equal string and does not insert. GateRegister uses that false to skip unique.add. A list add would return true both times. The set is the tool that makes the second swipe a no.
+true, then false. The first add inserts Rahul. The second finds an equal string and does not insert. GateRegister skips unique.add on that false. add on a list returns true both times. The set is the tool that does not create the second swipe.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why not store the swipes only in a set?
+Why not keep the swipes only in a set?
 ---
-A set would keep each name once, which is right for the bill, and it would drop the fact that Rahul swiped twice. The log is an ArrayList so size 4 is still visible. The set is a second holder used during the walk. One collection cannot answer "how many waves" and "how many people" without you choosing what to count. This project keeps both numbers and prints them.
+A set keeps each name once, which is right for the bill, and it forgets that Rahul swiped twice. The log is an ArrayList so size 4 is visible. The set is a second holder used during the walk. One collection cannot answer both "how many swipes" and "how many people" until you choose what to count. This project keeps both numbers and prints them.
 :::
 
 :::qa
-Why sort the unique list and not the log?
+Why sort the unique list, not the log?
 ---
-The receipt is one line per person. Sorting the log would order four swipes and still contain two Rahuls. The set removes the duplicate first. Collections.sort then orders the three names. Arrival order is still in the original swipes list if you needed it. The printed receipt is alphabetical on purpose, so a reader can check Aman, Meera, Rahul without hunting.
+The receipt is one line per person. Sorting the log orders four swipes and leaves two Rahuls. The set removes the duplicate first. Collections.sort then orders the three names. Arrival order is still in the original swipes list when you need it. The printed receipt is alphabetical on purpose, so a reader can check Aman, Meera, Rahul without searching.
 :::
 
 :::qa
 Why is the total an int and the fee an Integer?
 ---
-The map stores objects, so the fee is an Integer. get returns that object. Assigning it to an int unboxes it. The total starts at 0 and only adds real amounts, so it never needs to be null. Unboxing is safe here because every name was put before get. A missing key would make get return null and the unbox would throw. That is why the puts happen before the loop.
+A map stores objects, so the fee is an Integer. get returns that object. Assigning it to an int is unboxing. The total starts at 0 and adds only real amounts, so it does not need to be null. The unbox is safe here because every name was put before get. A missing key makes get return null and the unbox throws. That is why the puts happen before the loop.
 :::
 
 :::qa
-What would a second put of Rahul's fee do?
+What does a second put of Rahul's fee do?
 ---
-put of the same key replaces the value. If Rahul were put as 40 and later as 70, get would return 70 and the total would use 70 once. It would not add 40 and 70. That is the map rule from the previous chapter. The duplicate swipe is a different question, handled by the set, not by putting the fee twice.
+put of the same key replaces the value. If Rahul is put as 40 and later as 70, get returns 70 and the total uses 70 once. It does not add 40 and 70. That is the map rule from the earlier chapter. A duplicate swipe is a different question. The set handles it, not a second put of the fee.
 :::
 
 :::qa
 Where do the chapters show up in this file?
 ---
-ArrayList holds the log and the unique names. HashSet.add tells you the swipe is new. HashMap holds the fee. Collections.sort orders the receipt. The for-each walks are the iterator you already used, written as for (String name : unique). No file, no thread, and no custom compareTo. Strings sort themselves. The total 130 is the check that the second Rahul was not billed.
+ArrayList holds the log and the unique names. HashSet.add says the swipe is new. HashMap holds the fee. Collections.sort orders the receipt. The for-each walks are the iterator you have already used, written as for (String name : unique). An iterator is the object that walks a list one element at a time. No file, no thread, and no custom compareTo. Strings sort themselves. The total 130 is the check that the second Rahul was not billed.
 :::

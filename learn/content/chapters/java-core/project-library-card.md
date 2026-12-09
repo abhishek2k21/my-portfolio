@@ -2,20 +2,18 @@
 title: Project: Library card
 slug: project-library-card
 section: java-core
-description: Ek card naam, id, aur teen titles rakhta hai. Slip ek buffer mein banti hai, aur id equals se milti hai.
+description: Ek card naam, id, aur teen titles rakhta hai. Slip ek buffer mein banti hai. Id equals se milti hai.
 tags: [project, strings, classes]
 template: concept
 ---
 
 ## Why it matters
 
-Library ki desk member ka naam ek variable mein aur kitaabein doosri method ke locals mein nahi rakhti. Card ko chalna padta hai: issue, title borrow, slip print, aur doosre form pe wahi id pehchaan. Agar yeh steps `main` ki dhirri lines hon, chauthi kitaab slot ko chupke se overwrite karegi ya id check `==` se asli member ko mana kar dega. Interviewer ko yeh shape isliye pasand hai kyunki fields, limit, loop, aur `equals` ek type mein dikhte hain. Asli job mein membership slip woh hai jise screen print kar sake bina yeh jaane ki line kaise judi.
+Desk member ka naam ek variable mein nahi rakhti. Kitaabein doosri method ke locals mein nahi rakhti. Card ko chalna padta hai. Issue karo, title borrow karo, slip print karo, aur doosre form pe wahi id pehchano. Agar yeh steps `main` ki dhirri lines hon, chauthi kitaab slot ko chupke se overwrite kar sakti hai. Id check `==` se asli member ko mana kar sakta hai. Interviewer ko yeh shape isliye pasand hai kyunki fields, limit, loop, aur `equals` ek type mein dikhte hain. Asli job mein membership slip woh hai jise screen print kar sake. Screen ko yeh nahi pata ki line kaise judi.
 
 ## Definition
 
 Yeh project ek `LibraryCard` type hai. Woh naam, id, aur zyada se zyada teen titles rakhta hai. `borrow` title tab tak leta hai jab tak shelf bhari na ho. `slip` ek line return karti hai. `sameId` ids ko letters se compare karti hai.
-
-Woh card socho jo library sach mein deti hai. Naam ek baar chhapa hai. Stamp ki jagah teen kitaabon ki hai, anant list nahi. Jagah bhar jaaye to clerk na kehta hai. Woh chautha khaana nahi banate.
 
 Chhota example: Meera, id `L18`, Java aur SQL borrow ke saath, `Meera L18 | Java | SQL` print karti hai.
 
@@ -23,13 +21,13 @@ Chhota example: Meera, id `L18`, Java aur SQL borrow ke saath, `Meera L18 | Java
 
 Card ko tukdon mein banao. Print wali line se shuru mat karo.
 
-Fields private hain. `name` aur `id` `final` hain kyunki yeh card member ka naam nahi badalta. `titles` length 3 ka `String` array hai, kisi borrow se pehle chuna hua, kyunki array badhta nahi. `count` 0 se shuru hota hai. Yahi batata hai kitne slots use hue, jo `titles.length` nahi hai. Khali slots `null` rehte hain. `slip` unhe print nahi karegi.
+Fields private hain. `name` aur `id` `final` hain, kyunki yeh card member ka naam nahi badalta. `titles` length 3 ka `String` array hai. Yeh kisi borrow se pehle chuna gaya hai, kyunki array badhta nahi. `count` 0 se shuru hota hai. Yahi batata hai kitne slots use hue. Yeh `titles.length` nahi hai. Khali slots `null` rehte hain. `slip` unhe print nahi karegi.
 
-`borrow` hi akeli writer hai. Agar `count` pehle se 3 hai, woh `false` return karti hai aur assign nahi karti. Warna title `titles[count]` pe rakhti hai, phir `count` mein ek jodti hai, phir `true` return karti hai. Order maayne rakhta hai. Pehle `count` badhaoge to ek slot chhoot jaayega. Caller haan ya na sunta hai. Caller array nahi likhta. Yahi pichhle chapter ki abstraction hai: action `borrow` hai, shelf tareeka hai. Encapsulation yeh hai ki array private hai.
+`borrow` hi akeli writer hai. Agar `count` pehle se 3 hai, woh `false` return karti hai. Assign nahi karti. Warna title `titles[count]` pe rakhti hai. Phir `count` mein ek jodti hai. Phir `true` return karti hai. Order maayne rakhta hai. Pehle `count` badhaoge to ek slot chhoot jaayega. Caller haan ya na sunta hai. Caller array nahi likhta. Yahi pichhle chapter ki abstraction hai. Action `borrow` hai. Shelf tareeka hai. Encapsulation yeh hai ki array private hai.
 
-`slip` `StringBuilder` use karti hai. `line = line + title` wala loop har kitaab pe badhta hua text copy karta. Teen titles cost chhupa dete hain, aur aadat phir bhi galat hai. `append` naam, space, id, phir har use hue slot pe ` | ` aur title. `toString` ek baar, return pe. `StringBuffer` lock wala bhai hai. Is desk pe ek thread hai, isliye builder chuno. Return `String` hai, kyunki caller append jaari nahi rakhe.
+`slip` `StringBuilder` use karti hai. `line = line + title` wala loop har kitaab pe badhta hua text copy karta hai. Teen titles cost chhupa dete hain. Aadat phir bhi galat hai. `append` naam, space, id. Phir har use hue slot pe ` | ` aur title. `toString` ek baar, return pe. `StringBuffer` lock wala bhai hai. Is desk pe ek thread hai, isliye builder chuno. Return `String` hai, kyunki caller append jaari nahi rakhe.
 
-`sameId` `id.equals` use karti hai, `==` nahi. Do cards alag objects hain chahe letters milen, isliye cards pe `==` false hai. Do ids bhi alag objects ho sakte hain same letters ke saath, kyunki `new String("L18")` pooled literal nahi hai. `equals` woh sawal hai jo desk poochti hai. `==` woh sawal hai "kya yeh wahi object hai?"
+`sameId` `id.equals` use karti hai, `==` nahi. Do cards alag objects hain chahe letters milen. Isliye cards pe `==` false hai. Do ids bhi alag objects ho sakte hain, same letters ke saath. `new String("L18")` pooled literal nahi hai. `equals` woh sawal hai jo desk poochti hai. `==` woh sawal hai "kya yeh wahi object hai?"
 
 | | == | equals |
 | --- | --- | --- |
@@ -39,7 +37,7 @@ Fields private hain. `name` aur `id` `final` hain kyunki yeh card member ka naam
 | Speed ya memory | Ek reference check | Characters pe chalta hai |
 | Common pitfall | Do literals pe true, `new String` pe false | Null id pe call |
 
-Kaun sa chunoon? Membership check `equals` hai. `==` tab rakho jab sawal ho "kya yeh wahi card hai jo maine abhi issue kiya?"
+Aap kaun sa chuno? Membership check `equals` hai. `==` tab rakho jab sawal ho "kya yeh wahi card hai jo maine abhi issue kiya?"
 
 | | String | StringBuilder | StringBuffer |
 | --- | --- | --- | --- |
@@ -49,9 +47,9 @@ Kaun sa chunoon? Membership check `equals` hai. `==` tab rakho jab sawal ho "kya
 | Speed ya memory | Loop mein `+` se naya object | Ek buffer mein edits | Wohi edits, aur lock |
 | Common pitfall | Har kitaab pe `slip = slip + title` | `toString` bhoolna | Is ek desk pe use karna |
 
-Kaun sa chunoon? `StringBuilder` se banao. `String` return karo. Yahan `StringBuffer` mat use karo.
+Aap kaun sa chuno? `StringBuilder` se banao. `String` return karo. Yahan `StringBuffer` mat use karo.
 
-Abhi list type nahi hai, isliye shelf array hai aur limit asli hai. `try` nahi hai aur abstract class nahi hai. Bhari shelf `false` return karti hai. Throw nahi karti.
+Abhi list type nahi hai, isliye shelf array hai aur limit asli hai. `try` nahi hai. Abstract class nahi hai. Bhari shelf `false` return karti hai. Throw nahi karti.
 
 ## Example
 
@@ -177,7 +175,7 @@ false
 Meera L18 | Java | SQL | DSA
 ```
 
-Java aur SQL aa jaate hain, aur beech ki slip dono dikhati hai. DSA teesra title hai, isliye agla `borrow` `true` hai aur aakhri slip mein teen titles hain. OS chauthi maang hai. `count` pehle se 3 hai, isliye `borrow` `false` return karti hai aur slip nahi badalti. Bhari shelf ka fix woh `false` hai, end ke baad likhai nahi. `titles[3]` throw karta, aur yeh program woh nahi karta.
+Java aur SQL aa jaate hain. Beech ki slip dono dikhati hai. DSA teesra title hai, isliye agla `borrow` `true` hai. Aakhri slip mein teen titles hain. OS chauthi maang hai. `count` pehle se 3 hai, isliye `borrow` `false` return karti hai. Slip nahi badalti. Bhari shelf ka fix woh `false` hai, end ke baad likhai nahi. `titles[3]` throw karta. Yeh program woh nahi karta.
 
 Do forms, ek id, aur ek id `new String` se bani. Teen lines guess karo. Cards wahi object nahi hain. Ids milti hain.
 
@@ -240,9 +238,9 @@ true
 true
 ```
 
-`a` aur `b` do `new` hain, isliye `==` false hai chahe dono ids `L18` hon. `sameId` `equals` use karti hai, isliye doosri line true hai. `c` `new String("L18")` se bana hai, jo pooled literal nahi, aur `equals` phir bhi true hai. `id == other.id` wala check us teesre card pe bug hota. `b` pe naam alag hai aur id phir bhi milti hai, jo desk chahti hai jab form naam thoda lamba likhe.
+`a` aur `b` do `new` hain, isliye `==` false hai chahe dono ids `L18` hon. `sameId` `equals` use karti hai, isliye doosri line true hai. `c` `new String("L18")` se bana hai. Woh pooled literal nahi. `equals` phir bhi true hai. `id == other.id` wala check us teesre card pe bug hota. `b` pe naam alag hai aur id phir bhi milti hai. Desk yahi chahti hai jab form naam thoda lamba likhe.
 
-Khud try karo. Shelf pe sirf Java hai. `slip` kya return karti hai, aur id `L18` wala doosra card `sameId` pe kya deta hai?
+Khud try karo. Shelf pe sirf Java hai. `slip` kya return karti hai? Id `L18` wala doosra card `sameId` pe kya deta hai?
 
 :::answer
 Agar naam aur id Meera aur L18 hon to slip Meera L18 | Java hai. sameId us card pe true hai jiski id L18 ho, chahe woh doosra object ho aur naam same na ho. Do cards pe == false hai. Id ke letters hi membership test hain.
@@ -265,20 +263,20 @@ Agar naam aur id Meera aur L18 hon to slip Meera L18 | Java hai. sameId us card 
 - **Id.** `sameId` `equals` use karti hai. `==` poochta hai ki kya yeh wahi object hai.
 - **Dono chhupao.** Array private hai, aur caller slot likhne ki jagah `borrow` kehta hai.
 
-Aage abstract class hai, woh parent jise aap construct nahi karte. Library card ordinary class raha, kyunki ek card issue karne ke liye aadhe parent ki zaroorat nahi thi.
+Aage abstract class hai. Woh parent hai jise aap construct nahi karte. Library card ordinary class raha, kyunki ek card issue karne ke liye aadhe parent ki zaroorat nahi thi.
 
 ## Practice
 
-1. Meera ka card Java, phir SQL, phir DSA, phir OS borrow karta hai. Aakhri `borrow` kya return karta hai, aur uske baad `slip` kya dikhati hai?
+1. Meera ka card Java, phir SQL, phir DSA, phir OS borrow karta hai. Aakhri `borrow` kya return karta hai? Uske baad `slip` kya dikhati hai?
 
 :::answer
 Aakhri borrow false return karti hai. Shelf ki length 3 hai, aur Java, SQL, aur DSA use bhar chuke hain. slip phir bhi Meera L18 | Java | SQL | DSA dikhati hai. OS store nahi hota. Method assignment se pehle return karti hai, isliye array end ke baad nahi likha jata.
 :::
 
-2. Card `a` `new LibraryCard("Meera", "L18")` hai aur card `c` `new LibraryCard("Meera", new String("L18"))` hai. `a == c` aur `a.sameId(c)` kya print karte hain?
+2. Card `a` `new LibraryCard("Meera", "L18")` hai. Card `c` `new LibraryCard("Meera", new String("L18"))` hai. `a == c` aur `a.sameId(c)` kya print karte hain?
 
 :::answer
-a == c false print karta hai kyunki do variables do objects pe hain. a.sameId(c) true print karta hai kyunki equals L18 ke characters compare karta hai. new String aisa object banata hai jo pooled literal nahi, isliye ids pe == galat test hota. Desk ko letters chahiye.
+a == c false print karta hai, kyunki do variables do objects pe hain. a.sameId(c) true print karta hai, kyunki equals L18 ke characters compare karta hai. new String aisa object banata hai jo pooled literal nahi, isliye ids pe == galat test hota. Desk ko letters chahiye.
 :::
 
 ## Interview Q&A
@@ -292,7 +290,7 @@ Yeh project sirf woh use karta hai jo pehle ke chapters ne sikhaya. Array ki len
 :::qa
 slip StringBuilder kyun use karti hai?
 ---
-Loop mein har plus naya String banata hai aur ab tak ka text copy karta hai. Teen titles cost chhupa dete hain, aur aadat wahi hai jis se StringBuilder wale chapter ne roka tha. append ek buffer mein likhta hai. toString ek baar copy karta hai, aur wahi String screen print karti hai. StringBuffer lock jodta, is ek thread wali desk ko woh nahi chahiye. Return String hai kyunki caller buffer ko edit jaari nahi rakhe.
+Loop mein har plus naya String banata hai aur ab tak ka text copy karta hai. Teen titles cost chhupa dete hain, aur aadat wahi hai jis se StringBuilder wale chapter ne roka tha. append ek buffer mein likhta hai. toString ek baar copy karta hai, aur wahi String screen print karti hai. StringBuffer lock jodta. Is ek thread wali desk ko woh nahi chahiye. Return String hai, kyunki caller buffer ko edit jaari nahi rakhe.
 :::
 
 :::qa

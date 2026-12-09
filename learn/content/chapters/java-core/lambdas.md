@@ -2,38 +2,34 @@
 title: Lambdas
 slug: lambdas
 section: java-core
-description: Lambda ek method hai bina class ke. Interface ki ek abstract method rehti hai. Captured local dubara assign nahi hota.
+description: Lambda ek chhoti function hai jise aap pass kar sakte ho, jab interface ki ek abstract method ho.
 tags: [lambda, effectively-final]
 template: concept
 ---
 
 ## Why it matters
 
-`AnonGreet` ne hello kehne mein kai lines kharch ki. Class sirf `hello` rakhne ke liye thi. Lambda wahi method hai. Interface rehta hai, isliye caller ke paas type hai. Interviewer single-method rule aur effectively final locals chahta hai. Asli job mein fee line `extra -> fee + extra` method ko milti hai, `AddFee` naam ki class ki jagah jise koi dubara use nahi karega.
+`AnonGreet` ne hello kehne mein kai lines kharch ki. Class sirf `hello` rakhne ke liye thi. Lambda wahi method hai, chhoti function ki tarah. Interface rehta hai, isliye caller ke paas type hai. Interviewer single-method rule aur effectively final locals chahta hai. Asli job mein fee line `extra -> fee + extra` method ko milti hai. `AddFee` naam ki class ki jagah, jise koi dubara use nahi karega.
 
 ## Definition
 
-Lambda anonymous class ka chhota roop hai jo ek abstract method implement kare. Parameters `->` se pehle hain. Expression ya block `->` ke baad method ki body hai.
-
-Anonymous greeting socho jiska boilerplate khurch diya gaya ho. Aap ab bhi kehte ho "naam do, hello do". Jab body ek expression ho, aap `new`, method ka naam, ya braces nahi likhte.
-
-Chhota example: `name -> "Hello, " + name` phir `hello("Meera")` `Hello, Meera` print karta hai.
+Lambda ek chhoti function hai jise aap pass kar sakte ho. Woh ek abstract method ki body hai, class likhe bina. Parameters `->` se pehle hain. Expression ya block `->` ke baad method ki body hai. English mein isko lambda kehte hain. Chhota example: `name -> "Hello, " + name`, phir `hello("Meera")`, `Hello, Meera` print karta hai.
 
 ## How it works
 
 ### Ek method
 
-Target type woh interface hai jiski ek abstract method ho. `Greeting` ke paas `hello` hai. Lambda ki parameter list milni chahiye. `name -> "Hello, " + name` `hello` hai. Compiler class likhta hai. Aap use naam nahi dete. Interface ki do abstract methods hon to lambda fit nahi hota. Class likho. Functional-interfaces wala chapter library ke interfaces `Predicate`, `Function`, `Consumer`, aur `Supplier` ka naam lega. Yeh chapter do interfaces use karta hai jo file mein dikhte hain.
+Target type woh interface hai jiski ek abstract method ho. `Greeting` ke paas `hello` hai. Lambda ki parameter list milni chahiye. `name -> "Hello, " + name` wahi `hello` hai. Compiler class likhta hai. Aap use naam nahi dete. Interface ki do abstract methods hon to lambda fit nahi hota. Tab class likho. Functional-interfaces wala chapter library ke interfaces ka naam lega. Woh `Predicate`, `Function`, `Consumer`, aur `Supplier` hain. Yeh chapter do interfaces use karta hai. Dono file mein dikhte hain.
 
-Block body braces aur `return` use karti hai. Expression body mein `return` nahi aur braces nahi. Jab body ek value ho, expression rakho. Lambi kahani ke liye lambda mat use karo. Named method test karna aasaan hai.
+Block body braces aur `return` use karti hai. Expression body mein `return` nahi hota. Braces bhi nahi hote. Jab body ek value ho, expression rakho. Lambi kahani ke liye lambda mat use karo. Named method test karna aasaan hai.
 
 ### Effectively final
 
-Lambda local variable tab padh sakta hai jab woh variable dubara assign na ho. `int fee = 40` aur `extra -> fee + extra` legal hai. Lambda ke baad `fee = fee + 1`, ya declaration aur lambda ke beech, legal nahi. Variable pe `final` likhna zaroori nahi. Woh bas badle nahi. Yahi effectively final hai. Wajah wahi chhupi copy hai jo anonymous class banati thi. Agar `fee` badal sake, lambda ko nahi pata kaun si value.
+Lambda local variable tab padh sakta hai jab woh variable dubara assign na ho. `int fee = 40` aur `extra -> fee + extra` legal hai. Lambda ke baad `fee = fee + 1` legal nahi. Declaration aur lambda ke beech bhi legal nahi. Variable pe `final` likhna zaroori nahi. Woh bas badle nahi. Yahi effectively final hai. Wajah wahi chhupi copy hai jo anonymous class banati thi. Agar `fee` badal sake, lambda ko nahi pata kaun si value pakadni hai.
 
-Aas paas ke object ke fields alag hain. Instance method ka lambda fields padh aur likh sakta hai. Sample methods `static` hain, isliye captured values locals hain. Aisa field capture mat karo jise kai threads counter maan lein. Threads baad mein hain. Yahan rule local hai.
+Aas paas ke object ke fields alag hain. Instance method ka lambda fields padh aur likh sakta hai. Sample methods `static` hain. Isliye captured values locals hain. Aisa field capture mat karo jise kai threads counter maan lein. Threads baad mein hain. Yahan rule local pe hai.
 
-Lambdas har method ki jagah nahi. ATM ka `withdraw` named method rehta hai. Lambda woh behaviour hai jo aap pass karte ho. Agar use naam do, call karo, aur test karo, method likho.
+Lambdas har method ki jagah nahi. ATM ka `withdraw` named method rehta hai. Lambda woh behaviour hai jo aap pass karte ho. Agar use naam do, call karo, aur test karo, to method likho.
 
 | | lambda | anonymous class | named method |
 | --- | --- | --- | --- |
@@ -43,7 +39,7 @@ Lambdas har method ki jagah nahi. ATM ka `withdraw` named method rehta hai. Lamb
 | Speed ya memory | Compiler phir bhi class banata hai | Wahi | Aam method |
 | Common pitfall | Captured local dubara assign karna | Lamba body | Jahan sirf behaviour pass karna tha wahan use karna |
 
-Kaun sa chunoon? Chhota behaviour lambda se pass karo. Naam madad kare to named method rakho. State ya doosri method ho to anonymous class.
+Chhota behaviour lambda se pass karo. Naam madad kare to named method rakho. State ho, ya doosri method ho, to anonymous class lo.
 
 ## Example
 
@@ -77,11 +73,11 @@ Hello, Meera
 50
 ```
 
-`greet.hello("Meera")` lambda chalata hai. Parameter `name` `Meera` hai. Result string hai. `fee` 40 hai aur dubara assign nahi hota, isliye `charge` use padh sakta hai. 40 + 10 = 50. Agli line `fee = 0` hoti to lambda compile nahi hota. Fix `fee` ko waise hi rakhna hai, ya fee ko parameter bana kar capture chhodna.
+`greet` ek lambda hai. `greet.hello("Meera")` use chalata hai. Parameter `name` `Meera` hai. Result string `"Hello, Meera"` hai. `fee` 40 hai. Use dubara assign nahi kiya. Isliye `charge` use padh sakta hai. 40 + 10 = 50. Agli line `fee = 0` hoti to lambda compile nahi hota. Fix yeh hai: `fee` ko waise hi rakho. Ya fee ko parameter banao, capture chhod do.
 
-Anonymous form, tulna ke liye, lambi thi aur wahi hello print karti thi. Aap use dekh chuke ho. Lambda wahi program hai, class ki rasam ke bina. Interface `Greeting` nahi badla.
+Anonymous form lambi thi. Woh bhi wahi hello print karti thi. Aap use dekh chuke ho. Lambda wahi program hai. Class ki lambi lines nahi hain. Interface `Greeting` nahi badla.
 
-Doosra interface pass marks check karta hai. Body ek comparison hai, class nahi.
+Doosra interface pass marks check karta hai. Body ek comparison hai. Class nahi.
 
 ```java LambdaPass.java run
 public class LambdaPass {
@@ -105,7 +101,7 @@ true
 false
 ```
 
-40 barabar hai, isliye pehli line true hai. 39 chhota hai, isliye doosri line false hai. `Pass` ka ek hi method `ok` hai, isliye lambda legal hai. Do abstract methods hote to yeh assign compile nahi hota.
+40 barabar hai. Isliye pehli line true hai. 39 chhota hai. Isliye doosri line false hai. `Pass` ka ek hi method `ok` hai. Isliye lambda legal hai. Do abstract methods hote to yeh assign compile nahi hota.
 
 Khud try karo. `fee` 40 hai aur lambda `extra -> fee + extra` hai. `total(10)` call ho chuka hai. Kya print hota hai, aur lambda banne se pehle `fee` dubara assign karo to kya hota hai?
 
@@ -151,13 +147,13 @@ Hello, Meera. Lambda hello hai. name Meera hai. Expression return value hai. Sou
 :::qa
 Lambda kya hai?
 ---
-Lambda interface ki single abstract method ki body hai, bina class ke. name -> "Hello, " + name Greeting.hello implement karta hai. Compiler class banata hai. Aap parameter aur result likhte ho. Interface ki do abstract methods hon to lambda fit nahi hota aur aap class likhte ho. Lamba body named method hona chahiye chahe lambda compile ho jaaye.
+Lambda ek chhoti function hai jise aap pass karte ho. Woh interface ki single abstract method ki body hai, class likhe bina. name -> "Hello, " + name Greeting.hello implement karta hai. Compiler class banata hai. Aap parameter aur result likhte ho. Interface ki do abstract methods hon to lambda fit nahi hota, aur aap class likhte ho. Lamba body named method hona chahiye, chahe lambda compile ho jaaye.
 :::
 
 :::qa
 Effectively final ka matlab kya hai?
 ---
-Jo local lambda capture kare, use value milne ke baad dubara assign nahi hona chahiye. final keyword zaroori nahi. int fee = 40 ko extra -> fee + extra padh sakta hai. fee = 0 us line se pehle ya baad, agar doosri assignment ho, compile nahi hota. Lambda woh value rakhta hai jo usne dekhi. Fields alag hain: instance lambda fields use kar sakta hai. Is chapter ke samples static hain, isliye captures locals hain.
+Jo local lambda capture kare, use value milne ke baad dubara assign nahi hona chahiye. final keyword zaroori nahi. int fee = 40 ko extra -> fee + extra padh sakta hai. fee = 0 us line se pehle ya baad, agar doosri assignment ho, compile nahi hota. Lambda woh value rakhta hai jo usne dekhi. Fields alag hain. Instance lambda fields use kar sakta hai. Is chapter ke samples static hain, isliye captures locals hain.
 :::
 
 :::qa
@@ -175,5 +171,5 @@ Jab behaviour ka naam ho jise aap test karoge, jaise withdraw ya compareTo. Jab 
 :::qa
 Kya parameter ko type chahiye?
 ---
-Nahi, jab compiler interface se dekh sake. Greeting.hello String leta hai, isliye name String hai. Jab compiler infer na kar sake, type likho: (String name) -> .... Zero parameters (). Ek parameter parentheses chhod sakta hai. Kai parameters ko parentheses chahiye. Expression form ko return nahi chahiye. Block ko return chahiye agar method value deti ho.
+Nahi, jab compiler interface se dekh sake. Greeting.hello String leta hai, isliye name String hai. Jab compiler infer na kar sake, type likho: (String name) -> .... Zero parameters () hain. Ek parameter parentheses chhod sakta hai. Kai parameters ko parentheses chahiye. Expression form ko return nahi chahiye. Block ko return chahiye agar method value deti ho.
 :::

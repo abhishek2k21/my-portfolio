@@ -2,22 +2,20 @@
 title: Generics
 slug: generics
 section: java-core
-description: String ka Box Integer ka Box nahi hai. Compiler element type check karta hai. Run time pe type argument mit jata hai. Raw Box mat likho.
+description: Generic type parameter compiler ko element ka type check karne deta hai, aur run time par woh argument nahi rehta.
 tags: [generics, erasure, bounds]
 template: concept
 ---
 
 ## Why it matters
 
-`ArrayList<String>` galat `add` pehle se mana kar chuka hai. Woh check generics hai. Bina uske naam ki list integer chhupa sakti hai jab tak cast desk pe na phate. `Box<String>` 86 nahi rakh sakta. Interviewer compiler check, erasure, aur simple bound jaise `T extends Comparable<T>` chahta hai. Asli job mein ek method do marks ya do naam ka chhota return kare, har type ki copy ke bina.
+`ArrayList<String>` galat `add` pehle se mana kar chuka hai. Woh check generics hai. Bina uske naam ki list integer chhupa sakti hai jab tak cast desk par na phate. `Box<String>` 86 nahi rakh sakta. Interviewer compiler check chahta hai. Woh erasure chahta hai. Erasure ka matlab compile ke baad type argument hatt jata hai. Woh simple bound chahta hai, jaise `T extends Comparable<T>`. Bound ka matlab type par ek shart. Asli job mein ek method do marks ya do naam ka chhota return kare, har type ki alag copy ke bina.
 
 ## Definition
 
-Generic type ka type parameter hota hai. `Box<T>` ka matlab box ek `T` rakhta hai. `Box<String>` strings ka box hai. Compiler us use ko mana karta hai jo value ko galat type maane.
+Generic type ka ek type parameter hota hai. `Box<T>` ka matlab box ek `T` rakhta hai. `Box<String>` sirf strings ka box hai. Compiler us line ko mana karta hai jo value ko galat type maane.
 
-Label wali tin socho. Label kehta hai cheeni. Aap namak nahi daalte is ummeed pe ki cook raat ko dekh lega. Label type argument hai. Dukaan pack karne ke baad label andar doosri cheez nahi hai. Yahi erasure hai.
-
-Chhota example: `new Box<String>("Meera")` phir `get` `Meera` print karta hai.
+Chhota example: `new Box<String>("Meera")` banane ke baad `get` `Meera` print karta hai.
 
 ## How it works
 
@@ -25,19 +23,19 @@ Chhota example: `new Box<String>("Meera")` phir `get` `Meera` print karta hai.
 
 `class Box<T>` `T` lata hai. Field `T value` hai. `get` `T` return karta hai. `Box<String> box = new Box<String>("Meera")` is variable ke liye `T` ko `String` fix karta hai. `box.get()` `String` hai. Cast nahi. `ArrayList<String>` aur `HashMap<String, Integer>` wahi mechanism hai jo aap use kar chuke ho. Yeh chapter uska naam hai.
 
-Bina argument wala raw `Box` check band kar deta hai. `get` `Object` ban kar aata hai, aur galat value cast tak intezaar karti hai. Raw type mat likho. Lists wale chapter ne bina brackets wali `ArrayList` ke liye yahi kaha tha. Fix argument hai.
+Bina argument wala raw `Box` check band kar deta hai. `get` `Object` ban kar aata hai. Galat value cast tak intezaar karti hai. Raw type mat likho. Lists wale chapter ne bina brackets wali `ArrayList` ke liye yahi kaha tha. Fix argument hai.
 
 Pichhle chapter ka `Comparable<Card>` yahi idea hai. `compareTo` `Card` leta hai, `Object` nahi jise cast karna pade. Interface generic hai taaki method specific ho.
 
 ### Erasure
 
-Run time pe `T` nahi rehta. `Box<String>` aur `Box<Integer>` bytecode mein dono `Box` hain. Check tab hua jab file compile hui. Yahi erasure hai. `box instanceof Box<String>` nahi likh sakte. Runtime argument nahi rakhta. `new T()` nahi likh sakte. Construct karne ko `T` class nahi hai. Value constructor se andar do, jo `NameBox` karta hai.
+Run time par `T` nahi rehta. `Box<String>` aur `Box<Integer>` bytecode mein dono `Box` hain. Bytecode woh form hai jo compiler file se banata hai aur JVM chalata hai. Check tab hua jab file compile hui. Yahi erasure hai. `box instanceof Box<String>` nahi likh sakte. Runtime argument nahi rakhta. `new T()` nahi likh sakte. Construct karne ko `T` class nahi hai. Value constructor se andar do, jo `NameBox` karta hai.
 
 Erasure yeh bhi hai ki do methods jo sirf type argument se alag hon, asli overload nahi. Erasure ke baad woh ek method hain. Ek `get` rakho. Compiler galat call source mein rokta hai, program chalne se pehle.
 
 ### Bound
 
-`static <T extends Comparable<T>> T smaller(T a, T b)` ka matlab is method ka apna `T` hai, aur us `T` ke paas `compareTo` hona chahiye. `Integer` aur `String` dono ke paas hai. `smaller(80, 55)` 55 hai. `smaller("Meera", "Aman")` `Aman` hai, kyunki `A` `M` se pehle aata hai. Jis class ka `compareTo` nahi, woh argument nahi ban sakti. Bound vaada hai. Yeh poore program ka parent nahi.
+`static <T extends Comparable<T>> T smaller(T a, T b)` ka matlab is method ka apna `T` hai. Us `T` ke paas `compareTo` hona chahiye. `Integer` aur `String` dono ke paas hai. `smaller(80, 55)` 55 hai. `smaller("Meera", "Aman")` `Aman` hai, kyunki `A` `M` se pehle aata hai. Jis class ka `compareTo` nahi, woh argument nahi ban sakti. Bound sirf is method ki shart hai. Yeh poore program ka parent nahi.
 
 Wildcards baad ke liye chhodo. `?` generics ka doosra padhna hai. Yeh chapter naam wala `T` aur ek bound use karta hai.
 
@@ -83,7 +81,7 @@ class Box<T> {
 Meera
 ```
 
-Is variable pe `T` `String` hai. `get` ko cast nahi chahiye. 86 wala constructor compile nahi hota. Woh line yahan nahi hai. Do alag values ko do box chahiye, ya ek type jo sach mein ek cheez ho.
+Is variable par `T` `String` hai. `get` ko cast nahi chahiye. 86 wala constructor compile nahi hota. Woh line yahan nahi hai. Do alag values ko do box chahiye, ya ek type jo sach mein ek cheez ho.
 
 Ek method, marks aur naam. Dono lines guess karo.
 
@@ -116,7 +114,7 @@ Aman
 Khud try karo. `smaller(10, 10)` wahi method use karta hai. Result kya hai?
 
 :::answer
-10. compareTo 0 deta hai, aur test <= 0 hai, isliye method a return karti hai, jo bhi 10 hai. Barabar pe pehla argument milta hai. Types phir bhi Integer hain. Call pe cast nahi hai.
+10. compareTo 0 deta hai, aur test <= 0 hai, isliye method a return karti hai, jo bhi 10 hai. Barabar par pehla argument milta hai. Types phir bhi Integer hain. Call par cast nahi hai.
 :::
 
 ## Common mistakes
@@ -124,26 +122,26 @@ Khud try karo. `smaller(10, 10)` wahi method use karta hai. Result kya hai?
 - Raw `Box` ya `ArrayList` taaki compiler element na dekhe.
 - `get` ka result cast karna kyunki raw list ne majboor kiya.
 - `Box` ke andar `new T()`. Erasure ke paas class nahi.
-- `instanceof Box<String>`. Argument run time pe nahi rehta.
+- `instanceof Box<String>`. Argument run time par nahi rehta.
 - Do methods jo sirf `T` aur `String` se alag hon. Erasure ke baad woh takraate hain.
-- Bound jiski zaroorat na ho. `T extends Comparable<T>` `smaller` pe hai, har box pe nahi.
+- Bound jiski zaroorat na ho. `T extends Comparable<T>` `smaller` par hai, har box par nahi.
 
 ## Summary
 
 - **Argument.** `Box<String>` string rakhta hai. Compiler mismatch mana karta hai.
 - **Raw nahi.** Nanga `Box` check band karta hai. Mat likho.
-- **Erasure.** Run time pe argument nahi rehta. Check ho chuka hai.
+- **Erasure.** Run time par argument nahi rehta. Check ho chuka hai.
 - **new T nahi.** Value bahar banao aur andar do.
 - **Bound.** `<T extends Comparable<T>>` se ek method marks aur naam dono karta hai.
 
-Aage order book hai: orders ki list, id se sort, aur total. Woh generic list aur `Comparable` use karti hai jo aapke paas hain.
+Aage order book hai. Orders ki list, id se sort, aur total. Woh generic list aur `Comparable` use karti hai jo aapke paas hain.
 
 ## Practice
 
 1. `Box<String>` `"Meera"` se banta hai. `get` kya print karta hai, aur `new Box<String>(86)` illegal kyun hai?
 
 :::answer
-get Meera print karta hai. T String hai, isliye get bina cast String deta hai. 86 int hai, String nahi, isliye constructor compile nahi hota. Failure compile time pe hai, yahi type argument ka point hai. Raw Box int le leta aur baad mein fail hota.
+get Meera print karta hai. T String hai, isliye get bina cast String deta hai. 86 int hai, String nahi, isliye constructor compile nahi hota. Failure compile time par hai, yahi type argument ka point hai. Raw Box int le leta aur baad mein fail hota.
 :::
 
 2. `smaller(80, 55)` aur `smaller("Meera", "Aman")`. Do results kya hain?
@@ -157,13 +155,13 @@ get Meera print karta hai. T String hai, isliye get bina cast String deta hai. 8
 :::qa
 Generics kis problem ko suljhate hain?
 ---
-Woh type ki galti ko run time se compile time pe le jaate hain. ArrayList<String> int mana karta hai. Box<String> 86 mana karta hai. Bina argument get Object deta hai aur cast user ke saamne ClassCastException throw kar sakti hai. Jo lists aap likh chuke ho woh generic thin. Yeh chapter us check ka naam hai, aur aapki apni class aur method.
+Woh type ki galti ko run time se compile time par le jaate hain. ArrayList<String> int mana karta hai. Box<String> 86 mana karta hai. Bina argument get Object deta hai aur cast user ke saamne ClassCastException throw kar sakti hai. Jo lists aap likh chuke ho woh generic thin. Yeh chapter us check ka naam hai, aur aapki apni class aur method.
 :::
 
 :::qa
 Erasure kya hai?
 ---
-Type argument compile hote waqt check hota hai aur phir hatt jata hai. Box<String> aur Box<Integer> program chalte waqt dono Box hain. Isliye instanceof Box<String> illegal hai aur new T() illegal hai. Run time pe T class nahi hai. Asli value constructor mein do. Safety woh compiler error hai jo program shuru hone se pehle milta hai, box ke andar doosri cheez nahi.
+Type argument compile hote waqt check hota hai aur phir hatt jata hai. Box<String> aur Box<Integer> program chalte waqt dono Box hain. Isliye instanceof Box<String> illegal hai aur new T() illegal hai. Run time par T class nahi hai. Asli value constructor mein do. Safety woh compiler error hai jo program shuru hone se pehle milta hai, box ke andar doosri cheez nahi.
 :::
 
 :::qa
@@ -175,7 +173,7 @@ Raw Box ya ArrayList koi bhi element le leta hai aur Object return karta hai. Ag
 :::qa
 Bound kya karta hai?
 ---
-T extends Comparable<T> ka matlab method compareTo call kar sakti hai. smaller use karta hai taaki compareTo <= 0 ho to pehla argument, warna doosra. Integer aur String dono qualify karte hain, isliye ek method 80 versus 55 aur Meera versus Aman dono karta hai. Jo type Comparable nahi, woh call pe compile nahi hoti. Bound method ka hai. Box ka bound nahi, kyunki box sort nahi karta.
+T extends Comparable<T> ka matlab method compareTo call kar sakti hai. smaller use karta hai taaki compareTo <= 0 ho to pehla argument, warna doosra. Integer aur String dono qualify karte hain, isliye ek method 80 versus 55 aur Meera versus Aman dono karta hai. Jo type Comparable nahi, woh call par compile nahi hoti. Bound method ka hai. Box ka bound nahi, kyunki box sort nahi karta.
 :::
 
 :::qa

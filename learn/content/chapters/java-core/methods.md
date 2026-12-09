@@ -2,20 +2,18 @@
 title: Methods
 slug: methods
 section: java-core
-description: Method ek naam wala block hai, parameters aur return ke saath. Java value ki copy bhejti hai.
+description: Method ek naam wala block hai. Parameters aur return hote hain, aur Java value ki copy bhejti hai.
 tags: [methods, overloading, pass-by-value]
 template: concept
 ---
 
 ## Why it matters
 
-Mess ka bill teen jagah copy ho to ek jagah bus fee judti hai aur do jagah bhool jati hai, receipt counter se nahi milti. Naam wala block wahi ek jagah hai jahan arithmetic hoti hai, isliye fix ek baar lagta hai. Interviewer poochta hai `void` kya return karta hai, overloading method kaise chunti hai, aur `int` parameter badalne se caller kyun nahi badalta. Asli job mein ek fee rule kai screens call karti hain, teen paste ki hui formulas nahi.
+Fee ka hisaab teen jagah copy ho to ek jagah bus fee judti hai. Do jagah bhool jati hai. Receipt counter se nahi milti. Naam wala block wahi ek jagah hai jahan arithmetic hoti hai. Isliye fix ek baar lagta hai. Interviewer poochta hai `void` kya return karta hai. Overloading method kaise chunti hai. `int` parameter badalne se caller kyun nahi badalta. Asli job mein ek fee rule kai screens call karti hain. Teen paste ki hui formulas nahi.
 
 ## Definition
 
-Method ek naam wala code block hai jiski parameter list aur return type hoti hai. Aap naam call karte ho, block chalta hai, aur jo method void nahi hai woh caller ko value wapas deta hai.
-
-Mess ki khidki socho. Aap kehte ho "yeh bill baant do" aur rupees aur logon ki ginti dete ho. Khidki divide karti hai aur ek number wapas sarkati hai. Aap counter ke us paar chad kar unka kagaz nahi badalte.
+Method ek naam wala code block hai. Uske parameters hote hain. Return type bhi hoti hai. Aap naam call karte ho. Block chalta hai. Jo method `void` nahi hai, woh caller ko value wapas deta hai. English mein is block ko method kehte hain.
 
 Chhota example: `share(200, 3)` `66` return karta hai. Call site use print karti hai. Method ko khud print karna zaroori nahi.
 
@@ -23,19 +21,19 @@ Chhota example: `share(200, 3)` `66` return karta hai. Call site use print karti
 
 ### Signature
 
-Signature naam hai plus parameter types, order mein. `share(int, int)` alag signature hai `share(int)` se. Return type signature ka hissa nahi. Do methods jo sirf return type se alag hon, compile nahi hote. Compiler ko pata nahi chalta call kaun si thi.
+Signature naam hai, plus parameter types, order mein. `share(int, int)` alag signature hai `share(int)` se. Return type signature ka hissa nahi. Do methods jo sirf return type se alag hon, compile nahi hote. Compiler ko pata nahi chalta call kaun si thi.
 
-`static` is chapter ke har method pe hai, wahi shabd jo `main` pehle se leti hai. Abhi koi object nahi hai. `static` ka matlab static members wale chapter mein seekhoge. Tab tak yeh shabd sirf itna hai ki aap method ko `main` se naam se call karte ho, `new` ke bina.
+`static` is chapter ke har method pe hai. Wahi shabd `main` pehle se leti hai. Abhi koi object nahi hai. `static` ka poora matlab Static Members chapter mein hai. Tab tak yeh shabd sirf itna hai. Aap method ko `main` se naam se call karte ho, `new` ke bina.
 
-Parameter naya slot hai jo argument ki copy se shuru hota hai. `share(200, 3)` `200` ko `rupees` mein aur `3` ko `people` mein copy karta hai. Woh naam sirf tab tak hain jab method chal rahi ho. `return` value wapas bhejta hai aur method khatam karta hai. Us path pe `return` ke baad ka code nahi chalta.
+Parameter naya slot hai. Woh argument ki copy se shuru hota hai. `share(200, 3)` `200` ko `rupees` mein copy karta hai. `3` ko `people` mein copy karta hai. Woh naam sirf tab tak hain jab method chal rahi ho. `return` value wapas bhejta hai aur method khatam karta hai. Us path pe `return` ke baad ka code nahi chalta.
 
-`void` ka matlab wapas bhejne ko kuch nahi. Method print kar sakti hai, jo side effect hai, aur caller `int x = announce(66)` nahi likh sakta kyunki `announce` ki koi value nahi. `void` tab jab kaam action ho. Return tab jab caller ko baad ke faisle ke liye number chahiye.
+`void` ka matlab wapas bhejne ko kuch nahi. Method print kar sakti hai. Print ek side effect hai. Matlab screen badal jati hai, koi value wapas nahi aati. Caller `int x = announce(66)` nahi likh sakta. `announce` ki koi value nahi. `void` tab jab kaam action ho. Return tab jab caller ko baad ke faisle ke liye number chahiye.
 
 ### Overloading
 
-Overloading ek naam ki do ya zyada methods hain, alag parameter lists ke saath. `fee(int)` aur `fee(int, int)` dono `fee` hain. Call `fee(40000)` sirf pehli se mil sakti hai. Call `fee(40000, 2000)` sirf doosri se. Chunav compile hote waqt hota hai, jo arguments aapne likhe unse, method ke andar ki value se nahi.
+Overloading ek naam ki do ya zyada methods hain. Unki parameter lists alag hoti hain. `fee(int)` aur `fee(int, int)` dono `fee` hain. Call `fee(40000)` sirf pehli se mil sakti hai. Call `fee(40000, 2000)` sirf doosri se milti hai. Chunav compile hote waqt hota hai. Jo arguments aapne likhe, unse. Method ke andar ki value se nahi.
 
-Boolean flag, `fee(tuition, true)`, do kaam ek method mein chhupa deta hai. Do seedhi signatures padhne mein aasaan hain. Sirf return type badalna overloading nahi. Child class ki method jo parent ki same signature wali method ki jagah le, overriding hai, overloading nahi. Overriding polymorphism wale chapter mein seekhoge. Is chapter mein `extends` nahi hai.
+Boolean flag, `fee(tuition, true)`, do kaam ek method mein chhupa deta hai. Do seedhi signatures padhne mein aasaan hain. Sirf return type badalna overloading nahi. Child class ki method jo parent ki same signature wali method ki jagah le, overriding hai. Overloading nahi. Overriding Polymorphism chapter mein aati hai. Is chapter mein `extends` nahi hai.
 
 | | Overloading | Overriding |
 | --- | --- | --- |
@@ -45,15 +43,15 @@ Boolean flag, `fee(tuition, true)`, do kaam ek method mein chhupa deta hai. Do s
 | Speed ya memory | Compile time pe arguments se chunti hai | Run time pe object se chunti hai |
 | Common pitfall | Sirf alag return type compile nahi hota | Alag parameter list replacement nahi, overload hai |
 
-Kaun sa chunoon? Is chapter mein aap sirf overload kar sakte ho, kyunki abhi parent aur child nahi. Do signatures tab chuno jab arguments sach mein alag hon. Body badalne ke liye boolean mat jodo.
+Kaun sa chunoon? Is chapter mein aap sirf overload kar sakte ho. Abhi parent aur child nahi. Do signatures tab chuno jab arguments sach mein alag hon. Body badalne ke liye boolean mat jodo.
 
 ### Pass by value
 
-Java hamesha copy bhejti hai. `int` ke liye copy number hai. `bump` apne slot pe `marks = marks + 5` karta hai. Caller ka `marks` `40` rehta hai. Isliye method caller ke `int` ko parameter assign karke "theek" nahi kar sakti.
+Java hamesha copy bhejti hai. English mein ise pass by value kehte hain. `int` ke liye copy number hai. `bump` apne slot pe `marks = marks + 5` karta hai. Caller ka `marks` `40` rehta hai. Isliye method caller ke `int` ko parameter assign karke theek nahi kar sakti.
 
-Array ya `StringBuilder` ke liye copy reference hai, poora object nahi. `scores[0] = scores[0] + 5` usi ek array mein likhta hai jise dono references share karte hain, isliye caller `45` dekhta hai. `name.append("ra")` usi builder ko edit karta hai. `name = new StringBuilder("Rahul")` sirf method ki copy ko naye builder pe point karta hai. Caller ke paas ab bhi `Meera` hai. Parameter ko dubara assign karne se caller ka variable kabhi nahi badalta. Reference ke peeche object ko edit karna badalta hai.
+Array ya `StringBuilder` ke liye copy reference hai. Poora object nahi. `scores[0] = scores[0] + 5` usi ek array mein likhta hai jise dono references share karte hain. Caller `45` dekhta hai. `name.append("ra")` usi builder ko edit karta hai. `name = new StringBuilder("Rahul")` sirf method ki copy ko naye builder pe point karta hai. Caller ke paas ab bhi `Meera` hai. Parameter ko dubara assign karne se caller ka variable kabhi nahi badalta. Reference ke peeche object ko edit karna badalta hai.
 
-`String` bhi wahi reference copy hai, aur pichhle chapter ne kaha `String` edit nahi hota. Method ke andar `text = text.trim()` sirf method ka variable badalta hai. Caller purana `String` rakhta hai jab tak aap naya `return` na karo aur caller use store na kare.
+`String` bhi wahi reference copy hai. Pichhle chapter ne kaha `String` edit nahi hota. Method ke andar `text = text.trim()` sirf method ka variable badalta hai. Caller purana `String` rakhta hai jab tak aap naya `return` na karo aur caller use store na kare.
 
 | | int parameter | array ya StringBuilder parameter |
 | --- | --- | --- |
@@ -99,9 +97,9 @@ public class ShareBill {
 2
 ```
 
-`share` `200` aur `3` copy karti hai, integer division karti hai, aur `66` return karti hai. `main` use `each` mein rakhta hai. `leftOver` `200 % 3` return karti hai, jo `2` hai. `announce` `void` hai, isliye print karti hai aur `main` call ko assign nahi kar sakta. Duplicate formula ka fix yahi ek `share` hai, jahan bill chahiye wahan se call.
+`share` `200` aur `3` copy karti hai. Integer division karti hai. `66` return karti hai. `main` use `each` mein rakhta hai. `leftOver` `200 % 3` return karti hai, jo `2` hai. `announce` `void` hai. Woh print karti hai. `main` call ko assign nahi kar sakta. Duplicate formula ka fix yahi ek `share` hai. Jahan bill chahiye, wahan se call karo.
 
-Counter pe sirf tuition wali fee hai aur tuition-plus-bus wali fee. Guess karo kaun sa overload chalta hai.
+Counter pe sirf tuition wali fee hai, aur tuition-plus-bus wali fee. Guess karo kaun sa overload chalta hai.
 
 ```java FeeDesk.java run
 public class FeeDesk {
@@ -128,9 +126,9 @@ public class FeeDesk {
 42000
 ```
 
-Ek argument `fee(int)` se milta hai. Do arguments `fee(int, int)` se milte hain. Naam same hain aur lists alag, isliye yeh overloading hai. Compiler chunta hai. Flag boolean zaroori nahi. Agar ek-argument wali method hata do, `fee(40000)` compile nahi hogi. Woh failure yahan run nahi ki.
+Ek argument `fee(int)` se milta hai. Do arguments `fee(int, int)` se milte hain. Naam same hain. Lists alag hain. Yeh overloading hai. Compiler chunta hai. Flag boolean zaroori nahi. Agar ek-argument wali method hata do, `fee(40000)` compile nahi hogi. Woh failure yahan run nahi ki.
 
-Ek `int`, ek array, aur ek builder methods mein jaate hain. Chaar lines guess karo. Aakhri call rename jaisi dikhti hai aur nahi hai.
+Ek `int`, ek array, aur ek builder methods mein jaate hain. Chaar lines guess karo. Aakhri call rename jaisi dikhti hai. Hai nahi.
 
 ```java PassCopy.java run
 public class PassCopy {
@@ -176,12 +174,12 @@ Meera
 Meera
 ```
 
-`bump` apni copy mein 5 jodta hai. Caller `40` print karta hai. `bumpSlot` usi array ke slot 0 mein likhta hai, isliye caller `45` print karta hai. `grow` usi builder pe append karta hai, isliye `Mee` `Meera` ban jata hai. `retitle` sirf parameter ko naye builder pe point karta hai. Caller phir bhi `Meera` print karta hai. Fix, jab caller ko naya naam dikhna ho, builder ya `String` `return` karo aur `main` mein assign karo.
+`bump` apni copy mein 5 jodta hai. Caller `40` print karta hai. `bumpSlot` usi array ke slot 0 mein likhta hai. Caller `45` print karta hai. `grow` usi builder pe append karta hai. `Mee` `Meera` ban jata hai. `retitle` sirf parameter ko naye builder pe point karta hai. Caller phir bhi `Meera` print karta hai. Fix, jab caller ko naya naam dikhna ho, builder ya `String` `return` karo. `main` mein assign karo.
 
 Khud try karo. `share(100, 4)` aur `leftOver(100, 4)`. Woh kya return karte hain?
 
 :::answer
-share 25 return karta hai, kyunki 100 / 4 25 hai aur remainder nahi. leftOver 0 return karta hai. Integer division fraction gira deti hai, aur yahan fraction pehle se zero hai. Methods print nahi karti. Caller print kare agar chahe.
+share 25 return karta hai. 100 / 4 25 hai aur remainder nahi. leftOver 0 return karta hai. Integer division fraction gira deti hai. Yahan fraction pehle se zero hai. Methods print nahi karti. Caller print kare agar chahe.
 :::
 
 ## Common mistakes
@@ -201,11 +199,11 @@ share 25 return karta hai, kyunki 100 / 4 25 hai aur remainder nahi. leftOver 0 
 - **int ki copy.** Parameter ko assign karne se caller ka slot nahi badalta.
 - **Reference ki copy.** Array ya builder edit karna caller ko dikhta hai. Parameter ko dubara assign karna nahi dikhta.
 
-Aage aap ek blueprint banayoge aur usse asli card. Woh class aur object hai. Overriding tab tak intezaar karegi jab tak child class na ho.
+Agla chapter Classes aur objects hai. Wahan aap ek blueprint banayoge aur usse asli card. Overriding tab tak intezaar karegi jab tak child class na ho.
 
 ## Practice
 
-1. `fee(40000)` aur `fee(40000, 2000)` dono maujood hain, program ki tarah. Har call kya return karti hai, aur call ki kaun si line method chunti hai?
+1. `fee(40000)` aur `fee(40000, 2000)` dono maujood hain, program ki tarah. Har call kya return karti hai? Call ki kaun si line method chunti hai?
 
 :::answer
 fee(40000) 40000 return karti hai kyunki ek int fee(int) se milta hai. fee(40000, 2000) 42000 return karti hai kyunki do int fee(int, int) se milte hain. Chunav call ki argument list hai, jab code compile hota hai. Body flag nahi dekhti. Jo version sirf return type se alag ho, woh compile nahi hota, isliye woh chunne wala cheez nahi ban sakta.
@@ -234,13 +232,13 @@ Java value ki copy bhejti hai. bump ko apna int slot milta hai jo 40 se shuru ho
 :::qa
 StringBuilder parameter pe append caller ko kyun dikhta hai, jab pass phir bhi copy hai?
 ---
-Copy reference hai, characters nahi. append usi ek builder mein likhta hai jise dono references point karte hain, isliye caller Meera dekhta hai. Nayi assignment, name = new StringBuilder("Rahul"), sirf method ki copy ko doosre object pe le jati hai, aur caller ke paas Meera rehta hai. Yahi baant array slot aur array variable ko dubara assign karne mein hai.
+Copy reference hai, characters nahi. append usi ek builder mein likhta hai jise dono references point karte hain, isliye caller Meera dekhta hai. Nayi assignment, name = new StringBuilder("Rahul"), sirf method ki copy ko doosre object pe le jati hai. Caller ke paas Meera rehta hai. Yahi farq array ke slot ko likhne aur array variable ko dubara assign karne mein hai.
 :::
 
 :::qa
 Overloading aur overriding mein farak kya hai?
 ---
-Overloading ek naam hai alag parameter lists ke saath, aur compiler arguments se chunta hai. Overriding child ki method hai jiski signature parent jaisi hai, aur object run time pe faisla karta hai. Child pe alag parameter list phir bhi overload hai, replacement nahi. Yeh chapter fee ko overload karta hai aur extends use nahi karta. Overriding polymorphism wale chapter mein aayegi.
+Overloading ek naam hai alag parameter lists ke saath, aur compiler arguments se chunta hai. Overriding child ki method hai jiski signature parent jaisi hai, aur object run time pe faisla karta hai. Child pe alag parameter list phir bhi overload hai, replacement nahi. Yeh chapter fee ko overload karta hai aur extends use nahi karta. Overriding Polymorphism chapter mein aati hai.
 :::
 
 :::qa

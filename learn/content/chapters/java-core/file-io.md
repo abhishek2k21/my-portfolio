@@ -2,42 +2,38 @@
 title: File I/O
 slug: file-io
 section: java-core
-description: Path file ka naam hai. Files.writeString aur Files.readString poora text le jaate hain. BufferedReader ek line padhta hai aur try-with-resources use band karta hai.
+description: Path file ka naam hai, Files poora text likhta aur padhta hai, aur BufferedReader ek line padhta hai.
 tags: [path, files, bufferedreader]
 template: concept
 ---
 
 ## Why it matters
 
-Jo note sirf variable mein rehta hai, program khatam hote hi mar jata hai. Gate log ko disk pe baithna padta hai taaki agli run use padh sake. `java.nio.file` aaj ka tareeka hai: `Path` file ka naam hai, aur `Files` use padhta aur likhta hai. Interviewer chhoti text file ke liye `Path` aur `Files` chahta hai, haath se bana `FileInputStream` nahi, aur reader band hona chahiye. Asli job mein: `note.txt` mein ek line ki slip, phir do student ke naam ek-ek line padhna.
+Jo note sirf variable mein rehta hai, program khatam hote hi mar jata hai. Log ko disk pe baithna padta hai taaki agli run use padh sake. `java.nio.file` aaj ka tareeka hai. `Path` file ka naam hai. `Files` use padhta aur likhta hai. Interviewer chhoti text file ke liye `Path` aur `Files` chahta hai, haath se bana `FileInputStream` nahi. Reader band hona chahiye. Asli job mein `note.txt` mein ek line ki slip hoti hai, phir do student ke naam ek-ek line padhe jaate hain.
 
 ## Definition
 
-`Path` file ya directory ka naam hai. Woh file ke bytes nahi hai. `Files.writeString` aur `Files.readString` chhoti poori text ek call mein copy karte hain. `Files.newBufferedReader` `BufferedReader` kholta hai jo har `readLine` pe ek line deta hai. Reader try-with-resources mein jaata hai taaki block khatam hone pe `close` chale.
-
-Mess office ka labelled folder socho. Label `Path` hai. Andar ka kagaz text hai. Aap ya to poori sheet badalte ho, ya naam line by line padhte ho. Kaam khatam hone pe folder wapas rakhte ho. Label kagaz nahi hai.
-
-Chhota example: `note.txt` mein `hello` likho aur wapas padho. Print `hello` hai.
+`Path` file ya directory ka naam hai. Woh file ke bytes nahi hai. `Files.writeString` aur `Files.readString` chhoti poori text ek call mein copy karte hain. `Files.newBufferedReader` `BufferedReader` kholta hai jo har `readLine` pe ek line deta hai. Reader try-with-resources mein jaata hai taaki block khatam hone pe `close` chale. English mein yeh file I/O hai. Chhota example: `note.txt` mein `hello` likho aur wapas padho. Print `hello` hai.
 
 ## How it works
 
 ### Path aur poora text
 
-`Path.of("note.txt")` working directory ke hisaab se relative path hai. Site har program ko apni temp directory mein chalati hai, isliye yeh file wahan banti hai aur aapke project ko nahi chhuhti. `Files.writeString(note, "hello")` file na ho to banata hai, ho to contents badal deta hai. `Files.readString(note)` poora text return karta hai. Print `hello` dikhata hai. Us string mein extra newline nahi, isliye jo line dikhti hai wahi shabd hai jo aapne likha.
+`Path.of("note.txt")` working directory ke hisaab se relative path hai. Site har program ko apni temp directory mein chalati hai. Yeh file wahan banti hai. Aapke project ko nahi chhuhti. `Files.writeString(note, "hello")` file na ho to banata hai. Ho to contents badal deta hai. `Files.readString(note)` poora text return karta hai. Print `hello` dikhata hai. Us string mein extra newline nahi. Jo line dikhti hai wahi shabd hai jo aapne likha.
 
-Yeh methods `IOException` throw karti hain, jo checked hai. `main` `throws Exception` likhta hai. Yahan yeh allowed hai kyunki sample ka kaam file hai, naya catch nahi. Asli gate service catch karke failure record karti. Exceptions chapter `throw`, `throws`, aur try-with-resources pehle se sikha chuka hai.
+Yeh methods `IOException` throw karti hain. Woh checked hai. `main` `throws Exception` likhta hai. Yahan yeh allowed hai kyunki sample ka kaam file hai, naya catch nahi. Asli service catch karke failure record karti. Exceptions chapter `throw`, `throws`, aur try-with-resources pehle se sikha chuka hai.
 
-`Path` `java.io.File` nahi hai. `File` purana type hai. Naya code `Path` use karta hai. Path absolute ho sakta hai, par yeh sample relative rehta hai taaki sirf temp directory badle. Jis program ka output milna chahiye usme machine-specific folder hard-code mat karo.
+`Path` `java.io.File` nahi hai. `File` purana type hai. Naya code `Path` use karta hai. Path absolute ho sakta hai. Yeh sample relative rehta hai taaki sirf temp directory badle. Jis program ka output milna chahiye usme machine-specific folder hard-code mat karo.
 
 ### Ek line ek baar
 
-`"Meera\nRahul\n"` ke saath `Files.writeString` do lines store karta hai. `Files.newBufferedReader(note)` us path ke liye reader kholta hai. `try (BufferedReader reader = ...)` ke andar `readLine` ek line ka text newline ke bina return karta hai. Pehli call Meera hai. Doosri Rahul. Teesri call null deti, matlab aur lines nahi. Sample do pe rukta hai, isliye null print nahi hota.
+`"Meera\nRahul\n"` ke saath `Files.writeString` do lines store karta hai. `Files.newBufferedReader(note)` us path ke liye reader kholta hai. `try (BufferedReader reader = ...)` ke andar `readLine` ek line ka text newline ke bina return karta hai. Pehli call Meera hai. Doosri Rahul. Teesri call null deti. Matlab aur lines nahi. Sample do pe rukta hai. Isliye null print nahi hota.
 
 Try-with-resources wahi form hai jo exceptions chapter se hai. Block khatam hone pe `close` chalta hai. Aap sirf close karne wala `finally` nahi likhte. `BufferedReader` `AutoCloseable` implement karta hai. Close uske neeche ka file channel bhi band karta hai. Jo reader din bhar ke loop mein khula reh jaaye, service ke handles khatam ho jaate hain.
 
-`readLine` `Files.readString` nahi hai. Poori-string wali call chhoti note ke liye sahi hai. Reader tab sahi hai jab file lambi ho ya aap kuch lines ke baad rukna chahte ho. `Files.lines` lines ki stream deta hai. Streams ka chapter pehle aa chuka hoga jab yeh chapter uske baad aaye. Yeh chapter reader use karta hai taaki close code mein dikhe.
+`readLine` `Files.readString` nahi hai. Poori-string wali call chhoti note ke liye sahi hai. Reader tab sahi hai jab file lambi ho, ya aap kuch lines ke baad rukna chahte ho. `Files.lines` lines ki stream deta hai. Streams ka chapter pehle aa chuka hoga jab yeh chapter uske baad aaye. Yeh chapter reader use karta hai taaki close code mein dikhe.
 
-Ek hi path ko aise mat padho aur likho ki aadhi line pe depend karo. Yeh sample pehle likhta hai, phir padhta hai. Write method tab return karti hai jab bytes file ko de diye jaate hain. Teaching program ke liye itna kaafi hai. Production log flush ke baare mein bhi sochega aur do processes ke ek saath likhne ke baare mein bhi. Woh is chapter se aage hai.
+Ek hi path ko aise mat padho aur likho ki aadhi line pe depend karo. Yeh sample pehle likhta hai, phir padhta hai. Write method tab return karti hai jab bytes file ko de diye jaate hain. Teaching program ke liye itna kaafi hai. Production log flush ke baare mein bhi sochega, aur do processes ke ek saath likhne ke baare mein bhi. Woh is chapter se aage hai.
 
 | | Path | writeString / readString | BufferedReader |
 | --- | --- | --- | --- |
@@ -47,7 +43,7 @@ Ek hi path ko aise mat padho aur likho ki aadhi line pe depend karo. Yeh sample 
 | Speed ya memory | Chhota, sirf naam | Poori file ek string mein | Buffer, ek line ek baar |
 | Common pitfall | Sochna ki Path bytes rakhta hai | Bade log pe use karna | Close bhoolna, ya aakhri line ke baad null print karna |
 
-Kaun sa chunoon? File ka naam `Path` se do. Chhoti slip `writeString` aur `readString` hai. Line-wise list try-with-resources mein `BufferedReader` hai.
+File ka naam `Path` se do. Chhoti slip `writeString` aur `readString` hai. Line-wise list try-with-resources mein `BufferedReader` hai.
 
 In `Files` methods ka default charset UTF-8 hai. Sample ke naam plain English hain, isliye bytes aur text milte hain. Jab tak file UTF-8 na ho, charset pass mat karo.
 
@@ -100,7 +96,7 @@ Meera
 Rahul
 ```
 
-`note.txt` aur `lines.txt` alag naam hain, har program ki apni temp directory mein. `writeString` file ko replace karta hai. `readString` `hello` return karta hai, extra newline ke bina. Doosre program mein do `\n` text ko lines mein kaat te hain, aur `readLine` unhe hata deta hai. Try block reader band karta hai bhale kuch throw na ho. `main` `throws Exception` likhta hai taaki checked `IOException` ko jagah mile.
+`note.txt` aur `lines.txt` alag naam hain. Har program ki apni temp directory hoti hai. `writeString` file ko replace karta hai. `readString` `hello` return karta hai, extra newline ke bina. Doosre program mein do `\n` text ko lines mein kaat te hain. `readLine` unhe hata deta hai. Try block reader band karta hai bhale kuch throw na ho. `main` `throws Exception` likhta hai taaki checked `IOException` ko jagah mile.
 
 Khud try karo. Do `readLine` calls ke baad teesri call kya deti, aur kya sample use print karta hai?
 
@@ -170,5 +166,5 @@ writeString, readString, aur newBufferedReader checked IOException throw karte h
 :::qa
 Path relative kyun hai?
 ---
-Path.of("note.txt") working directory ke against resolve hota hai. Is site pe har program apni temp directory mein chalta hai, isliye file wahan banti hai aur uske saath mit jaati hai. Home folder jaisa absolute path build machine pe fail hoga, jahan woh folder hai hi nahi. Relative naam sample ko imaan daar bhi rakhte hain: path woh naam hai jo aapne chuna, woh machine nahi jisme aap login ho.
+Path.of("note.txt") working directory ke against resolve hota hai. Is site pe har program apni temp directory mein chalta hai, isliye file wahan banti hai aur uske saath mit jaati hai. Home folder jaisa absolute path build machine pe fail hoga, jahan woh folder hai hi nahi. Relative naam sample ko seedha rakhte hain. Path woh naam hai jo aapne chuna, woh machine nahi jisme aap login ho.
 :::

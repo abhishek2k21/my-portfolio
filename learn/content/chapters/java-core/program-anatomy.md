@@ -2,38 +2,58 @@
 title: Program ka shape
 slug: program-anatomy
 section: java-core
-description: Jo Java program aap chalate ho woh class ke andar main se shuru hota hai. System.out.println us shuruat se ek line likhta hai.
+description: Jo Java program aap chalate ho woh class ke andar main se shuru hota hai, aur System.out.println usi se ek line likhta hai.
 tags: [class, main, println]
 template: concept
 ---
 
 ## Why it matters
 
-Sahi words galat order mein hon to file start nahi hoti, kyunki JVM ek exact `main` header dhoondhti hai aur `Main` naam ke method ko ignore karti hai. Service log mein `print` ki jagah `println` na ho to do events ek row pe chipak jaate hain, aur on-call ko pata nahi chalta request kahan khatam hui. Interviewer `public`, `static`, `void`, `main`, aur `String[] args` ko alag reasons se sunta hai, ek ratti hui line se nahi. `print` aur `println` bhi.
+Sahi words galat order mein hon to file start nahi hoti. JVM ek exact `main` header dhoondhti hai. `Main` naam ke method ko woh ignore karti hai.
+
+Log ki line mein `print` ki jagah `println` na ho to do events ek row pe chipak jaate hain. Padhne wale ko pata nahi chalta ek request kahan khatam hui. Log woh list hai jo program chalte waqt likhta hai.
+
+Interviewer `public`, `static`, `void`, `main`, aur `String[] args` ko alag reasons se sunta hai. Ek ratti hui line se nahi. `print` aur `println` ka farak bhi alag sawal hai.
 
 ## Definition
 
-Jo Java program aap chalate ho woh `main` naam ke method se shuru hota hai, aur woh method ek class ke andar baithta hai. JVM `main` dhoondhti hai aur use bulati hai. `System.out.println` us method se terminal pe ek line likhta hai aur phir agle line pe chala jaata hai.
+Jo Java program aap chalate ho woh `main` naam ke method se shuru hota hai. Woh method ek class ke andar baithta hai. Class program ka naam wala dabba hai. JVM `main` dhoondhti hai aur use bulati hai.
 
-Canteen ki khidki socho. Class stall hai. `main` woh insaan hai jo order shuru karta hai. `println` woh slip hai jo woh aapki taraf badhata hai, ek line ek baar. Aap kitchen ki wiring se baat nahi karte. Aap khidki se karte ho.
+`System.out.println` us method se terminal pe ek line likhta hai. Phir agle line pe chala jaata hai. Terminal woh screen hai jahan text dikhta hai.
 
-Chhota example: `main` ke andar `System.out.println("Order: paneer roll");` woh slip line print karta hai aur line ke end pe rukta hai.
+Chhota example: `main` ke andar `System.out.println("Order: paneer roll");` woh line print karta hai. Line ke end pe rukta hai.
 
 ## How it works
 
 ### Class naam wala dabba hai
 
-`public class OrderSlip` ek public class declare karta hai. File `OrderSlip.java` honi chahiye. `public` ka matlab hai JVM, jo file ke bahar hai, is class ko dekh sakti hai. Seekhte waqt file mein ek public class rakho. Class method ka dabba hai. Poora idea, kai objects ka blueprint, classes wale chapter ka intezaar karta hai. Yahan class `main` ke aas-paas ka zaroori wrapper hai.
+`public class OrderSlip` ek public class declare karta hai. File `OrderSlip.java` honi chahiye. `public` ka matlab hai JVM is class ko dekh sakti hai. JVM file ke bahar se aati hai.
+
+Seekhte waqt file mein ek public class rakho. Class method ka dabba hai. Poora idea, kai objects ka blueprint, classes wale chapter ka hai. Yahan class `main` ke aas-paas ka zaroori wrapper hai. Wrapper ka matlab hai bahar ka dabba, jiske bina method akela nahi chalta.
 
 ### main ka header, ek word ek baar
 
 JVM yeh header dhoondhti hai: `public static void main(String[] args)`.
 
-`public` JVM ko class ke bahar se method bulane deta hai. `static` ka matlab method class ka hai aur `new` seekhne se pehle chal sakta hai. Aapne objects abhi nahi banaye, isliye `static` hi `main` ko pehle din pahunchata hai. `void` ka matlab `main` JVM ko koi value wapas nahi deta. Woh kaam karta hai, jaise print, aur khatam hota hai. Naam `main` wahi hai jo JVM dhoondhti hai. `String[] args` command line ke extra words ki list hai. Aaj words ignore kar sakte ho. Parameter hata nahi sakte. Alag header alag method hai, aur JVM use shuruat nahi maanegi.
+`public` JVM ko class ke bahar se method bulane deta hai.
+
+`static` ka matlab method class ka hai. Woh `new` seekhne se pehle chal sakta hai. Aapne objects abhi nahi banaye. Isliye `static` hi `main` ko pehle din pahunchata hai. Objects baad ka chapter hai.
+
+`void` ka matlab `main` JVM ko koi value wapas nahi deta. Woh kaam karta hai, jaise print, aur khatam hota hai.
+
+Naam `main` wahi hai jo JVM dhoondhti hai.
+
+`String[] args` command line ke extra words ki list hai. Aaj words ignore kar sakte ho. Parameter hata nahi sakte. Alag header alag method hai. JVM use shuruat nahi maanegi.
 
 ### println aur print
 
-`System` standard library ki class hai. `out` woh stream hai jo terminal se judi hai. `println` text likhta hai aur phir newline. `print` text likhta hai aur cursor usi line pe chodta hai. Khaali `println()` sirf newline likhta hai. Jab tak ek line pe rukna na ho, `println` use karo. Asli job mein yeh yahan dikhega: service ka log lines ki line hai. Newline gayab ho to do events ek uljhi row mein chipak jaate hain.
+`System` standard library ki class hai. `out` woh stream hai jo terminal se judi hai. Stream ka matlab hai text bahar jaane ka rasta.
+
+`println` text likhta hai aur phir newline. `print` text likhta hai aur cursor usi line pe chodta hai. Khaali `println()` sirf newline likhta hai.
+
+Jab tak ek line pe rukna na ho, `println` use karo.
+
+Asli job mein yeh yahan dikhega. Service ka log lines ki line hai. Service woh program hai jo request ka jawab deta rehta hai. Newline gayab ho to do events ek uljhi row mein chipak jaate hain.
 
 ### print, println, aur printf
 
@@ -45,7 +65,7 @@ JVM yeh header dhoondhti hai: `public static void main(String[] args)`.
 | Speed ya memory | Chhota | Wahi, plus newline | Format padhta hai; ek log line ke liye theek |
 | Common pitfall | Agla log isi line pe chipak jaata hai | Do baar bulao to khali line | `%d` ke saath `double`, ya `%n` bhoolna |
 
-Kaun sa chunoon? Jab tak line pe rukna na ho, `println` use karo. Words jodne ko `print`. Number ki shape chahiye to `printf`. `%n` newline hai. Yeh mat samjho ki `\n` har OS pe wahi hai.
+Kaun sa chunoon? Jab tak line pe rukna na ho, `println` use karo. Words jodne ko `print`. Number ki shape chahiye to `printf`. `%n` newline hai. Yeh mat samjho ki `\n` har operating system pe wahi hai.
 
 ## Example
 

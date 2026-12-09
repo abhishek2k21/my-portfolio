@@ -2,20 +2,18 @@
 title: Project Marks Report
 slug: marks-report
 section: java-core
-description: Read five subject marks, then print the total, the average, the highest, the lowest, a grade, and pass or fail for each subject.
+description: Read five marks, then print the total, average, highest, lowest, grade, and pass or fail for each subject.
 tags: [project, arrays, loops, input]
 template: concept
 ---
 
 ## Why it matters
 
-Until now each program did one trick. A report card does all of them in one file: it reads numbers, stores them, walks them, and chooses words from the numbers. If you cannot put those pieces in one `main`, you do not yet have a program, only a pile of examples. Interviewers often ask for exactly this shape on a whiteboard: read N values, print a summary, and do not reach for a list you have not been taught. This chapter is that program, built from chapters 5 through 10 and nothing later.
+Until now each program did one job. A report card does all of them in one file. The program reads numbers. It stores them. It walks them. It chooses words from the numbers. If you cannot put those pieces in one `main`, you do not yet have a full program. You only have a pile of separate examples. Interviewers often ask for this shape on a whiteboard. Read N values. Print a summary. Do not reach for a list this chapter does not use. This chapter is that program. It uses what you learned in chapters 5 through 10. Nothing later belongs here. Where you'll see this in a real job: a small report that takes numbers in and prints one summary.
 
 ## Definition
 
-A small project is one complete program that uses several ideas you already know, in an order a reader can follow. The marks report reads five integers into an array, then prints a total, an average, the highest mark, the lowest mark, one grade for the average, and pass or fail for each subject.
-
-Think of the attendance sheet at the end of term. The clerk does not invent a new form for each subject. They fill one row, then read the row back as a summary. The array is that row. The loops are the clerk's pencil moving along it.
+This is one complete program. It uses several ideas you already know. The steps stay in an order a reader can follow. The English term is a small project. The marks report reads five integers into an array. It then prints a total. It prints an average. It prints the highest mark. It prints the lowest mark. It prints one grade for the average. It prints pass or fail for each subject.
 
 Tiny example: five marks `78 64 91 55 83` produce a total of 371 and an average of 74.2.
 
@@ -23,15 +21,15 @@ Tiny example: five marks `78 64 91 55 83` produce a total of 371 and an average 
 
 Build it in steps. Do not write the whole file in one breath.
 
-First, read five integers. `Scanner` and `nextInt` are already yours. The array length is 5, chosen before the loop, because an array does not grow. The loop index runs from 0 while it is less than `marks.length`.
+First, read five integers. `Scanner` and `nextInt` are already yours. The array length is 5. You choose that length before the loop. An array does not grow. That is why the length is fixed first. The loop index starts at 0. It runs while it is less than `marks.length`.
 
-Second, walk the array once for the summary numbers. Start `total` at 0. Start `highest` and `lowest` at `marks[0]`, not at 0. A lowest that starts at 0 is wrong when every mark is above 0, and a highest that starts at 0 is wrong when every mark is negative. You have not been asked for negative marks here, but the start value is still the first slot. That is the habit.
+Second, walk the array once for the summary numbers. Start `total` at 0. Start `highest` and `lowest` at `marks[0]`. Do not start them at 0. A lowest that starts at 0 is wrong when every mark is above 0. A highest that starts at 0 is wrong when every mark is negative. You have not been asked for negative marks here. The start value is still the first slot. That is the habit.
 
-Third, the average. `total / marks.length` with two `int` values drops the fraction. You want 74.2, not 74. Cast the total: `(double) total / marks.length`. The cast happens before the division because a cast binds tightly, and one `double` in the division makes the result a `double`. That cast was the variables chapter. Use it here on purpose.
+Third, the average. `total / marks.length` with two `int` values drops the fraction. You want 74.2, not 74. Cast the total: `(double) total / marks.length`. The cast happens before the division. A cast binds tightly. One `double` in the division makes the result a `double`. That cast was the variables chapter. Use it here on purpose.
 
-Fourth, the grade is an `if` / `else if` chain on the average. 90 and above is A. 75 and above is B. 60 and above is C. 40 and above is D. Anything lower is F. 74.2 is not yet 75, so the grade is C. Order matters. A wide test first would swallow the higher grades.
+Fourth, the grade is an `if` / `else if` chain on the average. 90 and above is A. 75 and above is B. 60 and above is C. 40 and above is D. Anything lower is F. 74.2 is not yet 75. The grade is C. Order matters. A wide test first would swallow the higher grades. The pass mark is 40. The line is a plain comparison, so it stays easy to read. Each subject is its own line. The grade of the average is not the same question as pass on one subject.
 
-Fifth, a second loop prints pass or fail for each subject. The pass mark is 40, the same constant idea as `final`, written here as a plain comparison so the line stays obvious. Each subject is its own line. The grade of the average is not the same question as pass on one subject.
+Fifth, a second loop prints pass or fail for each subject.
 
 ### Grade bands
 
@@ -43,9 +41,9 @@ Fifth, a second loop prints pass or fail for each subject. The pass mark is 40, 
 | Performance or memory | One comparison | One comparison | One comparison | One comparison | No extra test |
 | Common pitfall | Putting it after a lower test | Using `>` and losing 75.0 | Calling 74.2 a B | Treating D as a fail | Forgetting the else |
 
-Which one should I pick? You do not pick a band in the source. You write the tests from high to low and let the average fall into one of them. For 74.2 the C test is the first one that is true.
+Which one should you pick? You do not pick a band in the source. You write the tests from high to low. The average falls into one of them. For 74.2 the C test is the first one that is true.
 
-Where a later tool would shorten this, leave it alone. No list class, no stream, no string method. The next chapters will name those. This file should still make sense if you have only read up to arrays.
+A later tool could shorten this file. Leave that tool out. No list class. No stream. No string method. The next chapters name those tools. This file should still make sense if you have only read up to arrays.
 
 Integer division drops the fraction. The cast keeps it. This is the step before the full report.
 
@@ -137,22 +135,22 @@ pass
 pass
 ```
 
-Line by line. The array has five slots. The first loop fills them from the keyboard. The second loop adds every mark and tracks the extremes, including index 0, which is why the `for` that updates extremes can also start at 0. The average casts `total` so 371 divided by 5 keeps the `.2`. The grade chain stops at C. The last loop never prints fail, because 55 is still at least 40.
+Line by line. The array has five slots. The first loop fills them from the keyboard. The second loop adds every mark. It also tracks the extremes. Index 0 is included. That is why the `for` that updates the extremes can start at 0. The average casts `total`. 371 divided by 5 keeps the `.2`. The grade chain stops at C. The last loop never prints fail. 55 is still at least 40.
 
 ### Try it yourself
 
-Change the pass line so a mark of 39 prints fail, and say what the average cast would show if you deleted `(double)`.
+Change the pass line so a mark of 39 prints fail. Say what the average shows if you delete `(double)`.
 
 :::answer
-A mark below 40 already prints fail with the code above. 39 would print fail. Without the cast, `total / marks.length` is integer division, so 371 / 5 prints 74, not 74.2. The grade would still be C, and you would have lost the fraction on purpose.
+A mark below 40 already prints fail with the code above. 39 would print fail. Without the cast, `total / marks.length` is integer division. 371 / 5 prints 74, not 74.2. The grade would still be C. You would have lost the fraction on purpose.
 :::
 
 ## Common mistakes
 
-- Starting `highest` at 0. If you later allow a mark of 0 only, fine, but the first slot is the honest start.
+- Starting `highest` at 0. If a later rule allows a mark of 0 only, that start can be fine. The first slot is the honest start.
 - Dividing two ints and expecting 74.2. The cast has to touch the total before the division.
 - Testing `average >= 60` before `average >= 90`. A score of 95 would print C.
-- Reading six numbers into a length-5 array. The sixth `nextInt` is never stored, or a longer loop throws at run time.
+- Reading six numbers into a length-5 array. The sixth `nextInt` is never stored. A longer loop throws when the program runs.
 
 ## Summary
 
@@ -162,20 +160,20 @@ A mark below 40 already prints fail with the code above. 39 would print fail. Wi
 - **Average.** `(double) total / marks.length` keeps the fraction. Two ints do not.
 - **Two questions.** The grade is about the average. Pass or fail is about each subject.
 
-The next chapters, still marked Coming soon, name text, methods, and objects. A later project will ask you to wrap this report in a class. You do not need that yet.
+The next chapter is Strings, and it is about text. You do not need to put this report inside a class yet.
 
 ## Practice
 
 1. The marks are `10 20 30 40 50`. What are the total, the average with the cast, and the grade?
 
 :::answer
-The total is 150. The average is 30.0. 30 is below 40, so the grade is F. The first three subjects print fail and the last two print pass. Do the addition before you trust the grade.
+The total is 150. The average is 30.0. 30 is below 40, so the grade is F. The first three subjects print fail. The last two print pass. Do the addition before you trust the grade.
 :::
 
-2. Add a sixth subject without changing the array length in your head. What has to change in the program, and what must you not do?
+2. Add a sixth subject. Do not change the array length only in your head. What has to change in the program, and what must you not do?
 
 :::answer
-Change `new int[5]` to `new int[6]` and type six numbers. The loops already use `marks.length`, so they follow the new length. Do not write a sixth `marks[5] = ...` on a length-5 array. That index does not exist. A growing list is a later chapter. This fix is a new length.
+Change `new int[5]` to `new int[6]` and type six numbers. The loops already use `marks.length`, so they follow the new length. Do not write `marks[5] = ...` on a length-5 array. That index does not exist. A growing list is the Lists chapter. This fix is a new length.
 :::
 
 ## Interview Q&A
@@ -189,13 +187,13 @@ Both `total` and `marks.length` are `int`. `int` division drops the fraction, so
 :::qa
 Why do highest and lowest start at marks[0]?
 ---
-The first real mark is a legal extreme. Starting at 0 makes the lowest stay 0 when every mark is larger, which is a lie. The loop can then begin at index 1, or it can include index 0 and simply compare a value with itself once. Either way, do not invent a number that is not in the array.
+The first real mark is a legal extreme. Starting at 0 makes the lowest stay 0 when every mark is larger, which is a lie. The loop can then begin at index 1. It can also include index 0 and compare a value with itself once. Either way, do not invent a number that is not in the array.
 :::
 
 :::qa
 What is the difference between the grade and the per-subject line?
 ---
-The grade looks at the average and prints one letter. The last loop looks at each slot and prints pass or fail. A student can have grade C and still have every subject at or above 40, as in the sample. One low subject can fail on its own line while the average still clears D. They are two walks, two questions.
+The grade looks at the average and prints one letter. The last loop looks at each slot and prints pass or fail. A student can have grade C and still have every subject at or above 40, as in the sample. One low subject can fail on its own line while the average still clears D. They are two walks and two questions.
 :::
 
 :::qa

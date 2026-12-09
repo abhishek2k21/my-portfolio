@@ -2,20 +2,18 @@
 title: Project: Gate register
 slug: project-gate-register
 section: java-core
-description: Swipes list mein aate hain. Set har naam ek baar rakhta hai. Map fee rakhta hai. Collections.sort receipt order karta hai, phir total walk hai.
+description: Gate register swipes ki list, unique naam, aur fee map se sorted receipt aur total banata hai.
 tags: [project, list, map, set]
 template: concept
 ---
 
 ## Why it matters
 
-Jo gate har swipe jod de, Rahul ko do baar charge karegi jab woh card do baar hilaye. Jo gate sirf set rakhe, receipt ka order bhool sakti hai, aur fee store nahi karegi. Register ko teenon chahiye: raw swipes, unique naam, aur har naam ki amount. Interviewer ko yeh isliye pasand hai kyunki aap sawal ke hisaab se holder chunte ho, har cheez ke liye ek list nahi. Asli job mein desk har insaan ki ek line aur total print karti hai, aur doosri swipe ka bill nahi banati.
+Jo gate har swipe jod de, Rahul ko do baar charge karegi jab woh card do baar hilaye. Jo gate sirf set rakhe, receipt ka order bhool sakti hai, aur fee store nahi karegi. Register ko teenon chahiye. Raw swipes. Unique naam. Har naam ki amount. Interviewer ko yeh isliye pasand hai kyunki aap sawal ke hisaab se holder chunte ho. Har cheez ke liye ek list nahi. Asli job mein desk har insaan ki ek line aur total print karti hai. Doosri swipe ka bill nahi banati.
 
 ## Definition
 
-Yeh project swipes ki list ko sorted receipt banata hai. `HashSet` har naam ek baar rakhta hai. `ArrayList` un unique naam ko rakhti hai taaki sort ho sakein. `HashMap` fee rakhta hai. Total sorted naam pe `get` ka jod hai.
-
-Lunch pe mess gate socho. Swipe log har hilaana hai. Receipt har student ki ek line hai. Price board map hai. Aap Rahul ke 40 ko do baar nahi jodte kyunki log ne use do baar likha.
+Yeh project swipes ki list ko sorted receipt banata hai. `HashSet` har naam ek baar rakhta hai. `ArrayList` un unique naam ko rakhti hai taaki sort ho sake. `HashMap` har naam ki fee rakhta hai. Total sorted naam par `get` ka jod hai.
 
 Chhota example: swipes Rahul, Meera, Rahul, Aman teen naam aur total 130 ban jaate hain.
 
@@ -23,11 +21,11 @@ Chhota example: swipes Rahul, Meera, Rahul, Aman teen naam aur total 130 ban jaa
 
 Swipes `ArrayList` mein padho. Yahan order arrival hai, duplicate Rahul samet. Us list ka `size` 4 hai. Is list ko sort mat karo agar ab bhi dekhna ho ki doosra Rahul hua. Log aur receipt alag sawal hain.
 
-Log ko ek baar chalo. `seen.add(name)` pehli baar true deta hai aur doosri baar false. Sirf true wala case `unique` mein append hota hai. Yahi set chapter hai: `add` ka boolean "kya yeh naya tha" ka jawab hai. Walk ke baad `unique.size()` 3 hai. Rahul unique list mein ek baar hai, apni pehli swipe ki jagah pe.
+Log ko ek baar chalo. `seen.add(name)` pehli baar true deta hai aur doosri baar false. Sirf true wala case `unique` mein append hota hai. Yahi set chapter hai. `add` ka boolean "kya yeh naya tha" ka jawab hai. Walk ke baad `unique.size()` 3 hai. Rahul unique list mein ek baar hai, apni pehli swipe ki jagah par.
 
 `Collections.sort(unique)` receipt order karta hai. Strings letters se sort hoti hain, isliye Aman, phir Meera, phir Rahul. Unique list sort karo, raw log nahi. Log sort karne se do Rahul tab tak rehte hain jab tak ek hata na do. Set woh pehle hi kar chuka hai.
 
-Fee map `HashMap<String, Integer>` hai. Print se pehle Aman 40, Meera 50, Rahul 40 put karo, warna `get` null hota aur unbox throw karta. Jo naam print karo woh key hona chahiye. `get` `Integer` return karta hai. Use `int` mein assign karo aur unbox safe hai kyunki aapne value put ki hai. Use `total` mein jodo, jo 0 se shuru hone wala `int` hai. `name + " " + amount` print karo taaki line stable ho. `total` aakhir mein print karo.
+Fee map `HashMap<String, Integer>` hai. Print se pehle Aman 40, Meera 50, Rahul 40 put karo. Warna `get` null hota hai aur unbox throw karta hai. Unbox ka matlab `Integer` object se `int` nikalna. Jo naam print karo woh key hona chahiye. `get` `Integer` return karta hai. Use `int` mein assign karo. Unbox safe hai kyunki aapne value put ki hai. Use `total` mein jodo. `total` 0 se shuru hone wala `int` hai. `name + " " + amount` print karo taaki line stable ho. `total` aakhir mein print karo.
 
 | | swipes ki list | naam ka set | fees ka map |
 | --- | --- | --- | --- |
@@ -119,7 +117,7 @@ true
 false
 ```
 
-Pehli swipe nayi hai. Doosri nahi. `GateRegister` us false se `unique.add` chhodta hai. Boolean yahan print karna rule dikhata hai, baaki receipt ke bina. List ka `add` dono baar true deta aur dono Rahul rakhta.
+Pehli swipe nayi hai. Doosri nahi. `GateRegister` us false se `unique.add` chhodta hai. Boolean yahan print karna rule dikhata hai, baaki receipt ke bina. List ka `add` dono baar true deta hai aur dono Rahul rakhta hai.
 
 Khud try karo. Fees 40, 50, aur 40 rehti hain, aur unique sorted naam Aman, Meera, Rahul hain. Total kya hai agar Meera ki fee 50 ki jagah 60 put ho?
 
@@ -130,10 +128,10 @@ Khud try karo. Fees 40, 50, aur 40 rehti hain, aur unique sorted naam Aman, Meer
 ## Common mistakes
 
 - Raw swipe list ka jod, taaki Rahul ka 40 do baar jude.
-- Log sort karke sochna ki duplicate gaya. Sort list ko unique nahi karta.
+- Log sort karke yeh maan lena ki duplicate gaya. Sort list ko unique nahi karta.
 - Jo naam put nahi hua uska `get`, phir null unbox.
 - Receipt ki tarah `HashSet` print karna aur A-to-Z ki ummeed. `ArrayList` sort karo.
-- Naam pe `==`. Set `equals` use karta hai, jo strings ke liye sahi hai.
+- Naam par `==`. Set `equals` use karta hai, jo strings ke liye sahi hai.
 - `Collections.sort` bhool kar arrival ko receipt order maan lena. Yeh receipt jaan boojh kar sorted hai.
 
 ## Summary
@@ -154,10 +152,10 @@ Aage type apna sort order likh sakti hai. Woh `Comparable` aur `Comparator` hain
 Log ka size 4 hai. Unique ka size 3 hai. 170 hota 40 + 50 + 40 + 40, Rahul do baar. Set ka doosra add false deta hai, isliye unique mein ek Rahul hai. 40 + 50 + 40 = 130. Sorted lines Aman 40, Meera 50, Rahul 40 hain.
 :::
 
-2. Khali `HashSet` pe `seen.add("Rahul")` do baar chalta hai. Do booleans kya hain?
+2. Khali `HashSet` par `seen.add("Rahul")` do baar chalta hai. Do booleans kya hain?
 
 :::answer
-true, phir false. Pehla add Rahul daalta hai. Doosra equal string dhoondh kar nahi daalta. GateRegister us false se unique.add chhodta hai. List ka add dono baar true deta. Set woh tool hai jo doosri swipe ko na banata hai.
+true, phir false. Pehla add Rahul daalta hai. Doosra equal string dhoondh kar nahi daalta. GateRegister us false se unique.add chhodta hai. List ka add dono baar true deta hai. Set woh tool hai jo doosri swipe ko na banata hai.
 :::
 
 ## Interview Q&A
@@ -165,29 +163,29 @@ true, phir false. Pehla add Rahul daalta hai. Doosra equal string dhoondh kar na
 :::qa
 Swipes sirf set mein kyun na rakhein?
 ---
-Set har naam ek baar rakhta, jo bill ke liye sahi hai, aur yeh bhool jata ki Rahul ne do baar swipe kiya. Log ArrayList hai taaki size 4 dikhe. Set doosra holder hai jo walk ke dauran use hota hai. Ek collection "kitni waves" aur "kitne log" dono ka jawab nahi de sakti jab tak aap na chuno kya ginnna hai. Yeh project dono numbers rakhta hai aur print karta hai.
+Set har naam ek baar rakhta hai, jo bill ke liye sahi hai, aur yeh bhool jata hai ki Rahul ne do baar swipe kiya. Log ArrayList hai taaki size 4 dikhe. Set doosra holder hai jo walk ke dauran use hota hai. Ek collection "kitni swipes" aur "kitne log" dono ka jawab nahi de sakti jab tak aap na chuno kya ginna hai. Yeh project dono numbers rakhta hai aur print karta hai.
 :::
 
 :::qa
 Unique list sort kyun, log kyun nahi?
 ---
-Receipt har insaan ki ek line hai. Log sort karna chaar swipes order karta aur do Rahul chhod deta. Set pehle duplicate hatata hai. Collections.sort phir teen naam order karta hai. Arrival order original swipes list mein hai agar chahiye. Printed receipt alphabetical hai jaan boojh kar, taaki reader Aman, Meera, Rahul bina dhoondhe check kar sake.
+Receipt har insaan ki ek line hai. Log sort karna chaar swipes order karta hai aur do Rahul chhod deta hai. Set pehle duplicate hatata hai. Collections.sort phir teen naam order karta hai. Arrival order original swipes list mein hai agar chahiye. Printed receipt alphabetical hai jaan boojh kar, taaki reader Aman, Meera, Rahul bina dhoondhe check kar sake.
 :::
 
 :::qa
 Total int kyun hai aur fee Integer?
 ---
-Map objects rakhta hai, isliye fee Integer hai. get woh object return karta hai. int mein assign karna unbox hai. Total 0 se shuru hota hai aur sirf asli amounts jodta hai, isliye use null hone ki zaroorat nahi. Yahan unbox safe hai kyunki har naam get se pehle put hua. Gayab key get ko null deti aur unbox throw karta. Isliye puts loop se pehle hote hain.
+Map objects rakhta hai, isliye fee Integer hai. get woh object return karta hai. int mein assign karna unbox hai. Total 0 se shuru hota hai aur sirf asli amounts jodta hai, isliye use null hone ki zaroorat nahi. Yahan unbox safe hai kyunki har naam get se pehle put hua. Gayab key get ko null deti hai aur unbox throw karta hai. Isliye puts loop se pehle hote hain.
 :::
 
 :::qa
 Rahul ki fee ka doosra put kya karta?
 ---
-Same key ka put value badalta hai. Agar Rahul 40 put ho aur baad mein 70, get 70 deta aur total 70 ek baar use karta. Woh 40 aur 70 nahi jodta. Yahi pichhle chapter ka map rule hai. Duplicate swipe alag sawal hai, set sambhalta hai, fee do baar put karna nahi.
+Same key ka put value badalta hai. Agar Rahul 40 put ho aur baad mein 70, get 70 deta hai aur total 70 ek baar use karta hai. Woh 40 aur 70 nahi jodta. Yahi pichhle chapter ka map rule hai. Duplicate swipe alag sawal hai. Set use sambhalta hai, fee do baar put karna nahi.
 :::
 
 :::qa
 Is file mein chapters kahan dikhte hain?
 ---
-ArrayList log aur unique naam rakhti hai. HashSet.add batata hai swipe nayi hai. HashMap fee rakhta hai. Collections.sort receipt order karta hai. for-each walks wahi iterator hain jo aap use kar chuke ho, for (String name : unique) ki tarah likhe. File nahi, thread nahi, aur custom compareTo nahi. Strings khud sort hoti hain. Total 130 woh check hai ki doosra Rahul bill nahi hua.
+ArrayList log aur unique naam rakhti hai. HashSet.add batata hai swipe nayi hai. HashMap fee rakhta hai. Collections.sort receipt order karta hai. for-each walks wahi iterator hain jo aap use kar chuke ho, for (String name : unique) ki tarah likhe. Iterator list par ek-ek karke chalne wala object hai. File nahi, thread nahi, aur custom compareTo nahi. Strings khud sort hoti hain. Total 130 woh check hai ki doosra Rahul bill nahi hua.
 :::

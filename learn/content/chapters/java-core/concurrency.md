@@ -2,20 +2,18 @@
 title: Concurrency basics
 slug: concurrency
 section: java-core
-description: Single-thread pool Callable chalata hai aur uski value return karta hai. Jo do threads ek hi order mein lock lein, dono khatam hoti hain. ConcurrentHashMap do puts rakhta hai.
+description: Single-thread pool Callable chalata hai aur uski value return karta hai. Do threads ek hi order mein lock lein to dono khatam hoti hain. ConcurrentHashMap do puts rakhta hai.
 tags: [executor, lock, concurrenthashmap]
 template: concept
 ---
 
 ## Why it matters
 
-Har slip ke liye `new Thread` scale nahi karta, aur do locks ulta order mein liye jaayein to intezaar hamesha ka ho sakta hai. Pool worker ko dobara use karta hai. Wahi lock order dono threads ko khatam karne deta hai. `ConcurrentHashMap` do threads se alag keys ke puts leta hai. Interviewer `ExecutorService` chahta hai, deadlock ko cycle kyun chahiye, aur plain `HashMap` shared board ke liye galat kyun hai. Asli job mein: ek worker 21 ki fee nikalta hai, do gates shared count badhate hain, aur bus aur lab ki fees ek map mein baithti hain.
+Har kaam ke liye `new Thread` scale nahi karta. Do locks ulta order mein liye jaayein to intezaar hamesha ka ho sakta hai. Pool worker ko dobara use karta hai. Wahi lock order dono threads ko khatam karne deta hai. `ConcurrentHashMap` do threads se alag keys ke puts leta hai. Interviewer `ExecutorService` chahta hai. Deadlock ko cycle kyun chahiye, yeh chahta hai. Plain `HashMap` shared board ke liye galat kyun hai, yeh bhi chahta hai. Asli job mein: ek worker 21 ki fee nikalta hai. Do gates shared count badhate hain. Bus aur lab ki fees ek map mein baithti hain.
 
 ## Definition
 
-`ExecutorService` woh tasks chalata hai jo aap submit karte ho. `Callable` ka `submit` `Future` return karta hai. `get` value ka intezaar karta hai. `ConcurrentHashMap` aisa map hai jo concurrent puts ke liye bana hai. Do objects pe `synchronized` tab safe hai jab har thread unhe ek hi order mein le. `ReentrantLock` explicit lock hai jise aap lock aur unlock karte ho.
-
-Mess ki khidki pe ek clerk socho. Aap slip dete ho aur number ka intezaar karte ho. Do log cash box aur stamp ulta order mein pakdein to har ek ek cheez pakde doosri ka intezaar kare. "Pehle box, phir stamp" pe razi hona matlab dono khatam karein.
+`ExecutorService` woh tasks chalata hai jo aap submit karte ho. `Callable` ka `submit` `Future` return karta hai. `get` value ka intezaar karta hai. `ConcurrentHashMap` aisa map hai jo concurrent puts ke liye bana hai. Do objects pe `synchronized` tab safe hai jab har thread unhe ek hi order mein le. `ReentrantLock` explicit lock hai jise aap lock aur unlock karte ho. Ulta order mein do locks le lo to har thread ek lock pakad kar doosre ka intezaar karti hai. Wahi order, pehle phir doosra, dono ko khatam karne deta hai.
 
 Chhota example: ek-thread pool aisa callable submit karta hai jo 21 return kare. Print 21 hai. Phir pool band hota hai.
 
@@ -23,31 +21,31 @@ Chhota example: ek-thread pool aisa callable submit karta hai jo 21 return kare.
 
 ### Pool aur future
 
-`Executors.newSingleThreadExecutor()` ek worker wala pool banata hai. `submit` `Callable<Integer>` leta hai. Anonymous class `call` se 21 return karti hai. `get` main thread ko tab tak rokta hai jab tak value na ho. Print 21 hai. `shutdown` pool se kehta hai ki aur tasks mat lo aur jo hai use khatam karo. `shutdown` bhoolne se non-daemon worker chalta rehta hai, aur chhota program exit nahi kar pata. Yeh sample pool ko end se pehle band karta hai. `shutdown` ka matlab "task ko maar do" nahi hai. Task `get` se pehle hi mil chuki hai.
+`Executors.newSingleThreadExecutor()` ek worker wala pool banata hai. `submit` `Callable<Integer>` leta hai. Anonymous class `call` se 21 return karti hai. `get` main thread ko tab tak rokta hai jab tak value na ho. Print 21 hai. `shutdown` pool se kehta hai ki aur tasks mat lo. Jo kaam hai use khatam karo. `shutdown` bhoolne se non-daemon worker chalta rehta hai. Chhota program exit nahi kar pata. Yeh sample pool ko end se pehle band karta hai. `shutdown` ka matlab "task ko maar do" nahi hai. Task `get` se pehle hi mil chuki hai.
 
-Yeh woh pool hai jis ki taraf multithreading chapter ne ishara kiya. Wahan `call` main pe chala. Yahan pool ka worker `call` chalata hai, aur main sirf `get` pe rukta hai. Ek worker ka matlab tasks queue hoti. Yeh program ek task submit karta hai.
+Yeh woh pool hai jis ki taraf multithreading chapter ne ishara kiya. Wahan `call` main pe chala. Yahan pool ka worker `call` chalata hai. Main sirf `get` pe rukta hai. Ek worker ka matlab tasks queue hoti hain. Yeh program ek task submit karta hai.
 
 ### Wahi order, deadlock nahi
 
-Deadlock intezaar ka cycle hai. Thread A lock 1 pakde hai aur lock 2 chahti hai. Thread B lock 2 pakde hai aur lock 1 chahti hai. Koi aage nahi badhta. Sample woh cycle nahi banata. Dono threads `enter` call karti hain, aur `enter` hamesha pehle `first` pe synchronize karta hai, phir `second` pe. Doosri thread `first` ka intezaar karti hai, `second` pakad kar ulta intezaar karne ki jagah. Dono join ke baad `count()` 2 hai.
+Deadlock intezaar ka cycle hai. Thread A lock 1 pakde hai aur lock 2 chahti hai. Thread B lock 2 pakde hai aur lock 1 chahti hai. Koi aage nahi badhta. Sample woh cycle nahi banata. Dono threads `enter` call karti hain. `enter` hamesha pehle `first` pe synchronize karta hai. Phir `second` pe. Doosri thread `first` ka intezaar karti hai. Woh `second` pakad kar ulta intezaar nahi karti. Dono join ke baad `count()` 2 hai.
 
-Ulta order yahan samjhaya gaya hai aur chalaaya nahi gaya. Jo program deadlock kare woh print nahi karta, aur build tab tak rukti jab tak use maara na jaaye. Do locks chahiye to ek order chuno aur har method mein wahi use karo. Fields ke paas use likh do.
+Ulta order yahan samjhaya gaya hai. Chalaya nahi gaya. Jo program deadlock kare woh print nahi karta. Build tab tak rukti jab tak use maara na jaaye. Do locks chahiye to ek order chuno. Har method mein wahi use karo. Fields ke paas use likh do.
 
-`synchronized (first)` block form hai. Method khud synchronized nahi hai. Lock objects private final fields hain, isliye bahar se koi caller unhe alag order mein lock nahi kar sakta. Order ko imaan daar rakhne ka yahi aam tareeka hai.
+`synchronized (first)` block form hai. Method khud synchronized nahi hai. Lock objects private final fields hain. Bahar se koi caller unhe alag order mein lock nahi kar sakta. Order ko ek hi rakhne ka yahi aam tareeka hai.
 
 ### Map jisme do threads put kar saken
 
-`HashMap` do threads ke `put` ke liye safe nahi hai jab bahar koi lock na ho. Map entry kho sakta hai, ya purani implementation mein loop kar sakta hai. `ConcurrentHashMap` alag keys ke concurrent puts allow karta hai. Yeh program do threads pe `bus` ko 40 aur `lab` ko 20 put karta hai, dono ko join karta hai, phir `size` aur dono get ka sum print karta hai. Lines 2 aur 60 hain. Map khud print nahi hota. Concurrent map iteration order ka woh vaada nahi karta jise test mein jam karo.
+`HashMap` do threads ke `put` ke liye safe nahi hai jab bahar koi lock na ho. Map entry kho sakta hai. Purani implementation mein loop bhi kar sakta hai. `ConcurrentHashMap` alag keys ke concurrent puts allow karta hai. Yeh program do threads pe `bus` ko 40 aur `lab` ko 20 put karta hai. Dono ko join karta hai. Phir `size` aur dono get ka sum print karta hai. Lines 2 aur 60 hain. Map khud print nahi hota. Concurrent map iteration order ka woh vaada nahi karta jise test mein jam karo.
 
 Lambdas `() -> fee.put("bus", 40)` `Runnable` se milte hain. Map variable effectively final hai. Puts map badalte hain. Woh `fee` ko dubara assign nahi karte.
 
-`Hashtable` purana synchronized map hai. Naya code `ConcurrentHashMap` use karta hai. Maps chapter ne dono ka naam liya aur asli use yahan chhoda.
+`Hashtable` purana synchronized map hai. Naya code `ConcurrentHashMap` use karta hai. Maps chapter ne dono ka naam liya. Asli use yahan chhoda.
 
 ### Explicit lock
 
-`ReentrantLock` lock object hai, `synchronized` ka intrinsic lock nahi. `lock` use leta hai. `unlock` `finally` mein hona chahiye, kyunki `lock` aur `unlock` ke beech throw hone pe bhi use chhodna hai. Sample lock karta hai, print karta hai ki current thread use pakde hai (`true`), `finally` mein unlock karta hai, aur phir print karta hai (`false`). `isHeldByCurrentThread` race pe depend nahi karta. Ek thread, doosra locker nahi.
+`ReentrantLock` lock object hai. Yeh `synchronized` ka intrinsic lock nahi hai. `lock` use leta hai. `unlock` `finally` mein hona chahiye. `lock` aur `unlock` ke beech throw hone pe bhi use chhodna hai. Sample lock karta hai. Print karta hai ki current thread use pakde hai. Woh `true` hai. `finally` mein unlock karta hai. Phir print karta hai. Woh `false` hai. `isHeldByCurrentThread` race pe depend nahi karta. Ek thread hai. Doosra locker nahi.
 
-`synchronized` chhota hai jab lock poori method ho. `ReentrantLock` woh hai jise aap try kar sako, interrupt kar sako, ya dekh sako. Yeh chapter lock aur woh unlock dikhata hai jo khatam hota hai. Yeh `tryLock` ka timing nahi dikhata.
+`synchronized` chhota hai jab lock poori method ho. `ReentrantLock` woh hai jise aap try kar sako, interrupt kar sako, ya dekh sako. Yeh chapter lock dikhata hai aur woh unlock jo khatam hota hai. Yeh `tryLock` ka timing nahi dikhata.
 
 | | synchronized | ReentrantLock | ConcurrentHashMap |
 | --- | --- | --- | --- |
@@ -57,7 +55,7 @@ Lambdas `() -> fee.put("bus", 40)` `Runnable` se milte hain. Map variable effect
 | Speed ya memory | Extra object nahi | Ek lock object | Concurrent access ke liye bana |
 | Common pitfall | Ulta lock order, deadlock | Throw path pe unlock bhoolna | Map print karke key order ki ummeed |
 
-Kaun sa chunoon? Ek counter, `synchronized`. Do locks, har baar wahi order. Shared lookup jise doosri threads update karein, `ConcurrentHashMap`. Tasks hon to pool, har slip pe naya `Thread` nahi.
+Kaun sa chunoon? Ek counter ho to `synchronized`. Do locks hon to har baar wahi order. Shared lookup jise doosri threads update karein, `ConcurrentHashMap`. Tasks hon to pool. Har kaam pe naya `Thread` nahi.
 
 `Future.get` checked exceptions throw karta hai. `main` `throws Exception` likhta hai. Khali pool ka `get` rukta hai. Yeh task turant return karti hai.
 
@@ -175,12 +173,12 @@ true
 false
 ```
 
-`get` worker se 21 return karta hai, aur `shutdown` program ko khatam hone deta hai. Dono threads pehle `first` lock karti hain phir `second`, isliye count 2 tak pahunchta hai. Map do keys rakhta hai. 40 + 20 = 60. Lock pakde hone pe true print karta hai aur `unlock` ke baad false. Deadlock woh kahani hai jisme ek thread order ulta kar de. Yeh woh program nahi hai jo yeh chapter chalata hai.
+`get` worker se 21 return karta hai. `shutdown` program ko khatam hone deta hai. Dono threads pehle `first` lock karti hain phir `second`. Count 2 tak pahunchta hai. Map do keys rakhta hai. 40 + 20 = 60. Lock pakde hone pe true print hota hai. `unlock` ke baad false. Deadlock woh kahani hai jisme ek thread order ulta kar de. Yeh woh program nahi hai jo yeh chapter chalata hai.
 
 Khud try karo. Dono threads `first` phir `second` lock karti hain. Dono join ke baad `count()` kya hai?
 
 :::answer
-2. Har enter ek jodta hai, aur shared order ka matlab hai ek thread intezaar kare, doosra lock pakadne ki jagah. Ulta order deadlock kar sakta hai aur yahan nahi chalta. join print ko dono adds ke baad karta hai.
+2. Har enter ek jodta hai. Shared order ka matlab hai ek thread intezaar kare, doosra lock pakadne ki jagah. Ulta order deadlock kar sakta hai aur yahan nahi chalta. join print ko dono adds ke baad karta hai.
 :::
 
 ## Common mistakes
@@ -200,11 +198,11 @@ Khud try karo. Dono threads `first` phir `second` lock karti hain. Dono join ke 
 - **Map.** Do puts, phir size 2 aur sum 60. Map print nahi hota.
 - **Lock.** `lock`, kaam, `finally` mein `unlock`. Held true hai, phir false.
 
-Aage local int kahan rehta hai, aur `finalize` woh tool kyun nahi jise aap call karo.
+Aage local int call ke saath rehta hai. Object heap pe rehta hai. `finalize` woh tool nahi hai jise aap call karo.
 
 ## Practice
 
-1. Single-thread pool aisa callable submit karta hai jo 21 return kare, `get` rukta hai, phir `shutdown`. Kya print hota hai?
+1. Single-thread pool aisa callable submit karta hai jo 21 return kare. `get` rukta hai. Phir `shutdown`. Kya print hota hai?
 
 :::answer
 21. Worker call chalata hai, aur get woh Integer main ko deta hai. shutdown naye tasks mana karta hai aur process ko exit karne deta hai. shutdown ke bina non-daemon worker program ko zinda rakh sakta hai. Multithreading chapter ne call main pe kiya. Is chapter ka call pool thread pe chalta hai.
@@ -221,13 +219,13 @@ Aage local int kahan rehta hai, aur `finalize` woh tool kyun nahi jise aap call 
 :::qa
 ExecutorService new Thread se kya jodta hai?
 ---
-Pool workers ko dobara use karta hai. newSingleThreadExecutor ke paas ek worker hai. submit Callable leta hai aur Future return karta hai. get value ka intezaar karta hai, yahan 21. shutdown pool se kehta hai ki naya kaam mat lo taaki process exit kar sake. Har slip pe Thread banana setup pe zyada kharch karta hai aur har thread ko join karna aapka kaam bana deta hai. Pool woh tool hai jab kaam result wala task ho.
+Pool workers ko dobara use karta hai. newSingleThreadExecutor ke paas ek worker hai. submit Callable leta hai aur Future return karta hai. get value ka intezaar karta hai, yahan 21. shutdown pool se kehta hai ki naya kaam mat lo taaki process exit kar sake. Har kaam pe Thread banana setup pe zyada kharch karta hai aur har thread ko join karna aapka kaam bana deta hai. Pool woh tool hai jab kaam result wala task ho.
 :::
 
 :::qa
 Do locks deadlock kaise karte hain?
 ---
-Deadlock cycle hai. Ek thread pehla lock pakde hai aur doosre ka intezaar karti hai. Doosri doosra lock pakde hai aur pehle ka intezaar karti hai. Koi inner block mein nahi ghus sakti. SameOrder woh shape mana karta hai: dono threads pehle first pe synchronize karti hain, phir second pe. Doosri thread outer lock pe rukti hai. Dono join ke baad count 2 hai. Ulta program nahi chalta, kyunki woh khatam nahi hota aur build ko output ki line nahi milti.
+Deadlock cycle hai. Ek thread pehla lock pakde hai aur doosre ka intezaar karti hai. Doosri doosra lock pakde hai aur pehle ka intezaar karti hai. Koi inner block mein nahi ghus sakti. SameOrder woh shape mana karta hai. Dono threads pehle first pe synchronize karti hain, phir second pe. Doosri thread outer lock pe rukti hai. Dono join ke baad count 2 hai. Ulta program nahi chalta, kyunki woh khatam nahi hota aur build ko output ki line nahi milti.
 :::
 
 :::qa
@@ -239,11 +237,11 @@ HashMap bina bahar ke lock ke concurrent puts allow nahi karta. Do threads entry
 :::qa
 unlock finally mein kyun hai?
 ---
-lock ka pair unlock se hona chahiye har path pe, throw pe bhi. finally try ke baad chalta hai, chahe try return kare ya throw. Sample lock pakadta hai, true print karta hai, unlock karta hai, aur false print karta hai. Try ke baad unlock, bina finally ke, try throw kare to skip ho jata hai, aur baad wala har locker rukta hai. synchronized block se bahar aate hi apna lock chhod deta hai, isliye block form ko unlock line nahi chahiye.
+lock ka pair unlock se hona chahiye har path pe, throw pe bhi. finally try ke baad chalta hai, chahe try return kare ya throw. Sample lock pakadta hai, true print karta hai, unlock karta hai, aur false print karta hai. Try ke baad unlock, bina finally ke, try throw kare to skip ho jata hai. Baad wala har locker rukta hai. synchronized block se bahar aate hi apna lock chhod deta hai, isliye block form ko unlock line nahi chahiye.
 :::
 
 :::qa
 Concurrent map print kyun nahi?
 ---
-ConcurrentHashMap apne toString mein keys ka order ka vaada nahi karta. Jo test {bus=40, lab=20} expect kare woh flake karega. Dono puts ke baad size 2 hai, aur dono get ka sum 60 hai. Woh do numbers order pe depend nahi karte. Yahi rule maps chapter mein HashMap pe laga. Jo keys aap jaante ho, unhe nikalo.
+ConcurrentHashMap apne toString mein keys ka order ka vaada nahi karta. Jo test bus=40 aur lab=20 ek fixed order mein expect kare woh flake karega. Dono puts ke baad size 2 hai. Dono get ka sum 60 hai. Woh do numbers order pe depend nahi karte. Yahi rule maps chapter mein HashMap pe laga. Jo keys aap jaante ho, unhe nikalo.
 :::

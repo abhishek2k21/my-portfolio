@@ -2,20 +2,24 @@
 title: Reading Input
 slug: reading-input
 section: java-core
-description: Scanner reads a line or a whole number from the keyboard into a variable you already know how to store.
+description: Scanner reads a line or a whole number from the keyboard and stores it in a variable you already know how to use.
 tags: [scanner, input]
 template: concept
 ---
 
 ## Why it matters
 
-A greeting baked into the file cannot greet the next person, and `nextInt` followed by `nextLine` often returns an empty name because the newline was left in the stream. A command-line tool that reads an order id hits this. A web handler does not use `Scanner` at all. Interviewers expect `nextLine` versus `nextInt`, that leftover newline, and why closing a `Scanner` on `System.in` closes input for the whole process.
+A greeting baked into the file cannot greet the next person. `nextInt` followed by `nextLine` often returns an empty name, because the newline was left in the stream. The stream is the line of characters waiting to be read.
+
+A command-line tool that reads an order id hits this. A web handler does not use `Scanner` at all. A web handler is the part that reads a request from another computer, not from the keyboard.
+
+An interviewer wants `nextLine` versus `nextInt`. They want that leftover newline. They also want why closing a `Scanner` on `System.in` closes input for the whole process.
 
 ## Definition
 
-`Scanner` reads text from a source, and in this chapter the source is the keyboard, `System.in`. You ask it for the next line or the next whole number, and you store the answer in a variable. The program pauses at that ask until the person presses Enter.
+`Scanner` reads text from a source. In this chapter the source is the keyboard, `System.in`. You ask it for the next line, or for the next whole number. You store the answer in a variable.
 
-Picture the fest desk. You slide a blank card across. The student writes a name and hands it back. You did not print the name in advance. You received it. `Scanner` is the hand that takes the card. The variable is the card after you file it.
+The program pauses at that ask until the person presses Enter. You did not write the name into the file ahead of time. You read it.
 
 Tiny example: `String name = scanner.nextLine();` waits for one line and stores it in `name`.
 
@@ -23,15 +27,23 @@ Tiny example: `String name = scanner.nextLine();` waits for one line and stores 
 
 ### Constructing a Scanner
 
-`import java.util.Scanner;` tells the compiler where the class lives. `Scanner scanner = new Scanner(System.in);` builds a scanner tied to the keyboard. `new` asks for an object. You have not studied objects as a topic yet. Here it only means "make one scanner attached to input." One scanner for `System.in` is enough in `main`. Do not construct a second one on the same stream while you are learning. They share the stream and steal pieces of the line from each other.
+`import java.util.Scanner;` tells the compiler where the class lives. `Scanner scanner = new Scanner(System.in);` builds a scanner tied to the keyboard.
+
+`new` asks for an object. You have not studied objects as a topic yet. Here it only means make one scanner attached to input.
+
+One scanner for `System.in` is enough in `main`. Do not construct a second one on the same stream while you are learning. They share the stream and steal pieces of the line from each other.
 
 ### nextLine and nextInt
 
-`nextLine` reads until Enter and returns the whole line as a `String`, without the newline. `nextInt` reads a whole number and stops at the next whitespace. It does not consume the rest of the line. That leftover newline is why `nextInt` followed immediately by `nextLine` often looks like an empty name. This chapter uses one call per program so you see each method alone. When you mix them, call an extra `nextLine` to finish the leftover line, or read everything with `nextLine` and convert later.
+`nextLine` reads until Enter. It returns the whole line as a `String`, without the newline. `nextInt` reads a whole number and stops at the next whitespace. It does not consume the rest of the line.
 
-The program blocks. If nobody types, it sits there. In these examples the input is supplied as Meera or 84 so the output is fixed. On your machine you type the same text and press Enter.
+That leftover newline is why `nextInt` followed immediately by `nextLine` often looks like an empty name. This chapter uses one call per program so you see each method alone. When you mix them, call an extra `nextLine` to finish the leftover line. Or read everything with `nextLine` and convert later.
 
-Do not close a `Scanner` wrapped around `System.in` in these small programs. Closing it closes the standard input for the rest of the process. Let the program end. The operating system reclaims it. Where you'll see this in a real job: a command-line admin tool reads an order id from the operator. A web service does not use `Scanner` on a keyboard. It reads the request another way. Learn `Scanner` for the terminal, and do not drag it into a server handler.
+The program blocks. If nobody types, it sits there. In these examples the input is supplied as Meera or 84 so the output is fixed. On your machine you type the same text and press Enter. Do not blame the program for a mistyped age. First type the same digits the example names.
+
+Do not close a `Scanner` wrapped around `System.in` in these small programs. Closing it closes the standard input for the rest of the process. Let the program end. The operating system reclaims it.
+
+Where you'll see this in a real job: a command-line tool reads an order id from the operator. A web service does not use `Scanner` on a keyboard. A web service is a program that reads a request from another program. It reads that request another way. Learn `Scanner` for the terminal. Do not drag it into a server handler. A server handler is the part that reads that request. Its code is a later chapter.
 
 ### nextInt and nextLine
 
@@ -47,7 +59,7 @@ Which one should I pick? Read a name with `nextLine`. Read a lone number with `n
 
 ## Example
 
-The desk asks for a name. Guess the output if the person types Meera and presses Enter.
+The program asks for a name. Guess the output if the person types Meera and presses Enter.
 
 ```java GreetStudent.java run stdin:Meera
 import java.util.Scanner;
@@ -70,7 +82,7 @@ Hello, Meera
 
 `import` makes `Scanner` visible. `new Scanner(System.in)` attaches it to the keyboard. `nextLine` returns `Meera`. The `+` joins the fixed greeting and the name into one `String`, which `println` writes. If the person types `Arjun`, the line is `Hello, Arjun`. The class file did not change.
 
-Now the desk asks for marks. Guess the output if the person types 84.
+Now the program asks for marks. Guess the output if the person types 84.
 
 ```java ReadMarks.java run stdin:84
 import java.util.Scanner;
@@ -95,7 +107,7 @@ public class ReadMarks {
 
 ### Try it yourself
 
-You need a name and then an age, and you call `nextInt` for the age first, then `nextLine` for the name. The name comes back empty. Why?
+You need the age first and then the name, and you call `nextInt` for the age, then `nextLine` for the name. The name comes back empty. Why?
 
 :::answer
 `nextInt` leaves the newline sitting in the stream. The following `nextLine` reads that leftover empty piece and returns an empty string. Read the name with `nextLine` first, or after `nextInt` call `nextLine` once to discard the leftover line and then call `nextLine` again for the real name.
@@ -130,18 +142,18 @@ Skip the extra `nextLine` and the name comes back empty, because that call consu
 
 ## Common mistakes
 
-- Forgetting `import java.util.Scanner;`. The name `Scanner` is not in the default set of names.
-- Calling `nextInt` when the person typed a word. Parsing fails. The slot is an `int`, so the text must be digits.
-- Opening two scanners on `System.in` and losing half the line to the other one.
-- Closing the scanner and then trying to read `System.in` again later in the same process. Closing this scanner closes the standard input.
+- Forgetting `import java.util.Scanner;`. The name `Scanner` is not in the default names.
+- Calling `nextInt` when the person typed a word. The parse fails. The slot is an `int`, so the text must be digits.
+- Opening two scanners on `System.in` and handing half the line to the other one.
+- Closing the scanner and then reading `System.in` again in the same process. Closing this scanner closes standard input.
 
 ## Summary
 
-- **Wait.** `Scanner` on `System.in` pauses until the person types and presses Enter.
-- **Line.** `nextLine` returns the whole line as a `String` without the newline character.
+- **Pause.** A `Scanner` on `System.in` waits until the person types and presses Enter.
+- **Line.** `nextLine` returns the whole line as a `String`, without the newline character.
 - **Number.** `nextInt` returns a whole number and leaves the rest of the line, including the newline.
-- **Store.** Put the result in a variable of the matching type before you print or calculate.
-- **One scanner.** Use one scanner on `System.in`, and do not close it just to be tidy in a tiny program.
+- **Store.** Put the result in a variable of the matching type, then print or calculate.
+- **One scanner.** Keep one scanner on `System.in`, and do not close it in a short program just to be tidy.
 
 Next, a typed age can decide a path: vote, or not yet. Input fills the slot. A conditional chooses the line.
 
@@ -164,7 +176,7 @@ It holds 84. `nextInt` stops at the space and parses the digits. The word `marks
 :::qa
 What does Scanner read from in a terminal program?
 ---
-From the source you pass to the constructor. `new Scanner(System.in)` reads the keyboard, standard input. The program blocks on `nextLine` or `nextInt` until input arrives. A file or a network request is a different source and usually a different API.
+From the source you pass to the constructor. `new Scanner(System.in)` reads the keyboard, standard input. The program blocks on `nextLine` or `nextInt` until input arrives. A file or a network request is a different source and usually a different set of calls. You will meet those calls later.
 :::
 
 :::qa
@@ -176,7 +188,7 @@ Why does nextLine sometimes return an empty string after nextInt?
 :::qa
 Should you close a Scanner on System.in?
 ---
-Not in a short teaching program, and not if anything else in the process still needs standard input. `close` on that scanner closes `System.in`. Ending `main` is enough. Close scanners you opened on files, which is a later chapter, because those are not the process-wide keyboard.
+Not in a short teaching program, and not if anything else in the process still needs standard input. `close` on that scanner closes `System.in`. Ending `main` is enough. Close scanners you opened on files in a later chapter, because those are not the process-wide keyboard.
 :::
 
 :::qa
@@ -188,5 +200,5 @@ An input mismatch. The token is not a whole number, so it cannot be stored in an
 :::qa
 Is Scanner how a Spring service reads a JSON body?
 ---
-No. `Scanner` is a convenient reader for a stream, usually the terminal in this course. A web service reads the HTTP request through the framework. The idea is the same only at the level of "bytes come in and become a value." The class you call is not `Scanner`.
+No. `Scanner` is a convenient reader for a stream, usually the terminal in this course. A web service reads the HTTP request through the framework. HTTP is the way the request arrives. JSON is one text shape for the data. The framework is the library that reads the request for you. Spring is a later toolkit. The shared idea is only that bytes come in and become a value. The class you call is not `Scanner`.
 :::

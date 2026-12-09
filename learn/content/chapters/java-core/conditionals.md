@@ -9,13 +9,17 @@ template: concept
 
 ## Why it matters
 
-Age check `>` se likha ho `>=` ki jagah, to jo insaan exactly 18 ka hai use mana kar diya jaata hai, aur `break` ke bina `switch` agla status bhi print kar deta hai. Service ka order-status message yahi karta hai jab fall-through reh jaaye: paid customers ko cancelled ka text bhi dikhe. Interviewer `if` aur `switch`, `boolean` condition jo `int` na ho, aur fall-through ka saaf hisaab sunta hai. Ek nishaan faisla badal deta hai.
+Age check `>` se likha ho `>=` ki jagah, to jo insaan exactly 18 ka hai use mana kar diya jaata hai. `break` ke bina `switch` agla status bhi print kar deta hai.
+
+Jo program order ka status message bhejta hai, wahi karta hai jab fall-through reh jaaye. Paid customers ko cancelled ka text bhi dikhta hai.
+
+Interviewer `if` aur `switch` sunta hai. Woh `boolean` condition sunta hai, `int` nahi. Fall-through ka saaf hisaab bhi alag sawal hai. Ek nishaan faisla badal deta hai.
 
 ## Definition
 
-Conditional boolean value ke hisaab se chunta hai kaun se statements chalen. `if` apna block tab chalata hai jab condition true ho. `else` tab chalta hai jab woh condition false ho. `switch` us case pe kudta hai jo value se milta hai, aur `break` use agle case mein girne se rokta hai.
+Conditional boolean value ke hisaab se chunta hai kaun se statements chalen. `if` apna block tab chalata hai jab condition true ho. `else` tab chalta hai jab woh condition false ho.
 
-Gate pe do darwaze socho. Age chaabi hai. Ek darwaza "You can vote" hai. Doosra "Not yet" hai. Aap ek darwaze se jaate ho. Dono se nahi, aur beech mein teesra darwaza nahi banaate.
+`switch` us case pe kudta hai jo value se milta hai. `break` use agle case mein girne se rokta hai. Ek dafe ek raasta chalta hai. Dono nahi.
 
 Chhota example: `if (age >= 18)` vote wala message chunta hai. Comparison `>=` wahi boolean banata hai jo `if` maangta hai.
 
@@ -23,15 +27,25 @@ Chhota example: `if (age >= 18)` vote wala message chunta hai. Comparison `>=` w
 
 ### if aur else
 
-Condition `boolean` honi chahiye. `age >= 18` boolean hai. `age = 18` assignment hai, test nahi, aur yahan galat tool hai. Test ko alag line pe soch lo, phir block likho, taaki darwaza aur kamra mix na hon. Braces block dikhate hain. Ek line pe bhi braces rakho taaki baad ki line chupchap galat path se na jud jaaye.
+Condition `boolean` honi chahiye. `age >= 18` boolean hai. `age = 18` assignment hai, test nahi. Yahan yeh galat tool hai.
 
-`else if` tab doosra test jodta hai jab pehla false tha. Sirf ek block chalta hai. Aakhri `else` jo bacha use pakadta hai. Order matter karta hai. `age >= 18` se pehle `age >= 13` ka test 18 saal wale ko pehle block mein bhej dega aur doosre tak pahunchne nahi dega. Patla test wahan rakho jahan aapka matlab ho, aur yeh mat samjho ki computer aapki daya ko khud order karega.
+Pehle test likho. Phir block likho. Padhne wale ko pehle sawal dikhe, phir kaam. Braces block dikhate hain. Ek line pe bhi braces rakho, taaki baad ki line chupchap galat path se na jud jaaye.
+
+`else if` tab doosra test jodta hai jab pehla false tha. Sirf ek block chalta hai. Aakhri `else` jo bacha use pakadta hai.
+
+Order matter karta hai. `age >= 18` se pehle `age >= 13` ka test 18 saal wale ko pehle block mein bhej dega. Doosre tak pahunchne nahi dega. Patla test wahan rakho jahan aapka matlab ho. Computer aapke tests ka order khud nahi badalta.
 
 ### switch
 
-`switch (day)` `day` ko har `case` se compare karta hai. Match pe wahan se chalna shuru karta hai. `break` ke bina execution agle case mein girti hai aur extra lines print hoti hain. Woh fall-through sach hai aur menu mein aksar bug hai. Har case ke end pe `break` rakho jab tak switch expressions wala baad ka chapter na aaye, jo aise nahi girta. `default` tab chalta hai jab koi case na mile. Woh "board dekho" wali line hai, sajaawat nahi.
+`switch (day)` `day` ko har `case` se compare karta hai. Match pe wahan se chalna shuru karta hai. `break` ke bina execution agle case mein girti hai aur extra lines print hoti hain.
 
-`int` ya `String` pe `switch` yahan kaafi hai. "age 18 se 60" jaisi range ke liye `switch` mat use karo. Woh `if` hai. Asli job mein yeh yahan dikhega: order status code message chunta hai, aur `break` gayab ho to "paid" customers ko "cancelled" ka text bhi milta hai.
+Woh fall-through sach hai. Menu mein aksar bug hai. Har case ke end pe `break` rakho jab tak switch expressions wala baad ka chapter na aaye. Woh form aise nahi girta. Yahan use mat sikhao.
+
+`default` tab chalta hai jab koi case na mile. Program mein woh "Check the board" wali line hai. Sajaawat nahi.
+
+`int` ya `String` pe `switch` yahan kaafi hai. "age 18 se 60" jaisi range ke liye `switch` mat use karo. Woh `if` hai.
+
+Asli job mein yeh yahan dikhega. Order status code message chunta hai. `break` gayab ho to "paid" customers ko "cancelled" ka text bhi milta hai.
 
 ### if, else if, aur switch
 
@@ -102,14 +116,14 @@ public class MessMenu {
 Tuesday: paneer
 ```
 
-`day` `case 2` se milta hai, paneer ki line print hoti hai, aur `break` switch chhod deta hai. Monday ka case file mein pada rehta hai, par is run mein us tak pahunch hi nahi hoti. Monday print nahi hota. Paneer ke baad `break` hata do to program "Check the board" bhi print karega, kyunki fall-through aage badhta rehta hai. `default` doosri plate nahi hai. Woh day 3, 9, ya kisi aur number ka path hai jiska naam aapne nahi liya.
+`day` `case 2` se milta hai. Paneer ki line print hoti hai. `break` switch chhod deta hai. Monday ka case file mein pada rehta hai, par is run mein us tak pahunch hi nahi hoti. Monday print nahi hota. Paneer ke baad `break` hata do to program "Check the board" bhi print karega, kyunki fall-through aage badhta rehta hai. `default` doosri plate nahi hai. Woh day 3, 9, ya kisi aur number ka path hai jiska naam aapne nahi liya.
 
 ### Khud try karo
 
 `age` 18 hai aur pehla test `if (age > 18)` hai. Else "Not yet" kahe to kya print hoga?
 
 :::answer
-"Not yet". `>` 18 ko shamil nahi karta. Is example mein vote ki umar `>= 18` hai. Ek nishaan darwaza badal deta hai. `else` ko dosh dene se pehle operator padho.
+"Not yet". `>` 18 ko shamil nahi karta. Is example mein vote ki umar `>= 18` hai. Ek nishaan raasta badal deta hai. `else` ko dosh dene se pehle operator padho.
 :::
 
 74 kam se kam 40 hai, aur abhi 75 nahi, isliye andar wala `else` chalta hai. Ternary wahi pass sawal ek expression mein poochta hai.
@@ -141,7 +155,7 @@ pass
 pass
 ```
 
-Bahar wala test gate hai. Andar wala test sirf uske liye chalta hai jo pehle se andar hai. Ternary operators chapter ka chhota form hai, ek value ke liye, blocks ke nest ke liye nahi.
+Bahar wala test pehle chalta hai. Andar wala test sirf uske liye chalta hai jo pehle se andar hai. Ternary operators chapter ka chhota form hai, ek value ke liye, blocks ke nest ke liye nahi.
 
 ## Common mistakes
 

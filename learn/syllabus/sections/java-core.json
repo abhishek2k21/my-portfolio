@@ -2,87 +2,87 @@
   "id": "java-core",
   "title": "Java Core",
   "status": "featured",
-  "blurb": "Java zero se: pehle language aur history, phir JDK, program, variables, aur aage ka backend path. Jo chapter abhi poora nahi, uspe Coming soon hai.",
-  "blurbEn": "Java from zero: the language and its history first, then the JDK, a program, variables, and the backend path after that. A chapter that is not finished yet says Coming soon.",
+  "blurb": "Java shuru se. Pehle programming language kya hoti hai, phir ek program kaise chalta hai, phir baad ke topics.",
+  "blurbEn": "Java from the start. First what a programming language is, then how a program runs, then the later topics.",
   "chapters": [
     {
       "slug": "what-is-java",
       "title": "Java kya hai",
       "titleEn": "What Java Is",
-      "summary": "Programming language kya hoti hai, Java ka itihaas, aur backend job ke liye yeh language kyun.",
-      "summaryEn": "What a programming language is, how Java began, and why a backend job asks for it.",
+      "summary": "Programming language kya hoti hai, Java ka itihaas, aur server wala kaam yeh language kyun maangta hai.",
+      "summaryEn": "What a programming language is, how Java began, and why a job on the server asks for this language.",
       "status": "ready"
     },
     {
       "slug": "setup-hello-world",
       "title": "Setup aur Hello World",
       "titleEn": "Setup and Hello World",
-      "summary": "JDK 21 aur IDE, phir pehla program jo ek line print kare.",
-      "summaryEn": "JDK 21, an IDE, and the first program that prints one line.",
+      "summary": "JDK 21, Java ke tools, aur IDE, jahan code likhte ho. Phir pehla program jo ek line print kare.",
+      "summaryEn": "JDK 21, the Java tools, and an IDE, where you type the code. Then the first program that prints one line.",
       "status": "ready"
     },
     {
       "slug": "jdk-jre-jvm",
       "title": "JDK, JRE, aur JVM",
       "titleEn": "JDK, JRE, and the JVM",
-      "summary": "javac source ko bytecode banata hai, aur JVM us class file ko chalati hai.",
-      "summaryEn": "javac turns source into bytecode, and the JVM runs that class file.",
+      "summary": "javac tumhara code, source, ko bytecode banata hai, beech ka form. JVM, Java chalane wala, us class file ko chalata hai.",
+      "summaryEn": "javac turns your source, the code you write, into bytecode, a middle form. The JVM, the part that runs Java, runs that class file.",
       "status": "ready"
     },
     {
       "slug": "program-anatomy",
       "title": "Program ka shape",
       "titleEn": "The Shape of a Program",
-      "summary": "Class, main, aur System.out.println: pehle program ke andar kya hai.",
-      "summaryEn": "Class, main, and System.out.println: what sits inside the first program.",
+      "summary": "Class ek dabba hai, main shuruaat hai, aur System.out.println ek line print karta hai.",
+      "summaryEn": "A class is the box, main is the start, and System.out.println prints one line.",
       "status": "ready"
     },
     {
       "slug": "variables",
       "title": "Variables aur types",
       "titleEn": "Variables and Types",
-      "summary": "Naam wala slot, type, declaration, aur int, long, double, boolean, char, String.",
-      "summaryEn": "A named slot, its type, declaration, and int, long, double, boolean, char, String.",
+      "summary": "Variable naam wala slot hai. Use type ke saath declare karte ho: int, long, double, boolean, char, String.",
+      "summaryEn": "A variable is a named slot. You declare it with a type: int, long, double, boolean, char, or String.",
       "status": "ready"
     },
     {
       "slug": "operators",
       "title": "Operators",
       "titleEn": "Operators",
-      "summary": "Arithmetic, remainder, comparison, aur logical operators se naya value.",
-      "summaryEn": "Arithmetic, remainder, comparison, and logical operators that make a new value.",
+      "summary": "Operators naya value banate hain: arithmetic hisaab, remainder bacha hua, comparison tulna, logical haan ya na.",
+      "summaryEn": "Operators make a new value: arithmetic for the math, remainder for what is left over, comparison for a check, and logical for yes or no.",
       "status": "ready"
     },
     {
       "slug": "reading-input",
       "title": "Input padhna",
       "titleEn": "Reading Input",
-      "summary": "Scanner se keyboard se naam ya number lena.",
-      "summaryEn": "Scanner reads a name or a number from the keyboard.",
+      "summary": "Scanner keyboard se naam ya number padh leta hai.",
+      "summaryEn": "Scanner reads a name or a number that you type on the keyboard.",
       "status": "ready"
     },
     {
       "slug": "conditionals",
       "title": "Conditionals",
       "titleEn": "Conditionals",
-      "summary": "if, else, aur switch se program ek raasta chunta hai.",
-      "summaryEn": "if, else, and switch choose one path.",
+      "summary": "if, else, aur switch program ko ek raasta chunne dete hain.",
+      "summaryEn": "if, else, and switch let the program choose one path.",
       "status": "ready"
     },
     {
       "slug": "loops",
       "title": "Loops",
       "titleEn": "Loops",
-      "summary": "for aur while ek kaam ko count ke saath dohraate hain.",
-      "summaryEn": "for and while repeat one job with a count.",
+      "summary": "for aur while ek kaam ko ginti ke saath baar baar karte hain.",
+      "summaryEn": "for and while repeat one job, and they keep a count.",
       "status": "ready"
     },
     {
       "slug": "arrays",
       "title": "Arrays",
       "titleEn": "Arrays",
-      "summary": "Ek type ki fixed list, index zero se, aur loop se total.",
-      "summaryEn": "A fixed list of one type, index from zero, and a total from a loop.",
+      "summary": "Array ek type ki fixed list hai. Index zero se shuru hota hai, aur loop se total nikalta hai.",
+      "summaryEn": "An array is a fixed list of one type. The index starts at zero, and a loop adds up the total.",
       "status": "ready"
     },
     {
@@ -97,39 +97,39 @@
       "slug": "strings",
       "title": "Strings",
       "titleEn": "Strings",
-      "summary": "String text rakhta hai aur badalta nahi. equals letters dekhta hai, == object.",
-      "summaryEn": "A String holds text and does not change. equals compares letters, and == compares the object.",
+      "summary": "String text rakhta hai aur badalta nahi. equals letters milata hai. == wahi object milata hai.",
+      "summaryEn": "A String holds text and does not change. equals checks the letters. == checks it is the same object.",
       "status": "ready"
     },
     {
       "slug": "string-builder",
       "title": "StringBuilder",
       "titleEn": "StringBuilder",
-      "summary": "Loop mein text jodna ho to StringBuilder ek buffer mein likhta hai.",
-      "summaryEn": "StringBuilder joins text in a loop without a new String on every pass.",
+      "summary": "Loop mein text jodna ho to StringBuilder ek buffer mein likhta hai, ek hi jagah.",
+      "summaryEn": "When a loop joins text, StringBuilder writes into one buffer, so it does not make a new String on every pass.",
       "status": "ready"
     },
     {
       "slug": "methods",
       "title": "Methods",
       "titleEn": "Methods",
-      "summary": "Naam wala block, parameters, return, aur value ki copy.",
-      "summaryEn": "A named block, parameters, a return, and a copy of the value.",
+      "summary": "Method naam wala block hai. Parameters andar aate hain, return value bhejta hai, aur value ki copy jaati hai.",
+      "summaryEn": "A method is a named block. Parameters come in, return sends a value out, and that value is a copy.",
       "status": "ready"
     },
     {
       "slug": "classes-and-objects",
       "title": "Classes aur objects",
       "titleEn": "Classes and Objects",
-      "summary": "Class blueprint hai. Object us blueprint ka ek card hai, apne fields ke saath.",
-      "summaryEn": "A class is the blueprint. An object is one card made from it, with its own fields.",
+      "summary": "Class blueprint hai, naksha. Object us nakashe ka ek card hai, apne fields, apne data, ke saath.",
+      "summaryEn": "A class is the blueprint. An object is one card made from it, with its own fields, its own data.",
       "status": "ready"
     },
     {
       "slug": "constructors",
       "title": "Constructors",
       "titleEn": "Constructors",
-      "summary": "Constructor new pe chalta hai aur fields set karta hai. Return type nahi hota.",
+      "summary": "Constructor new pe chalta hai aur fields set karta hai. Iska return type nahi hota.",
       "summaryEn": "A constructor runs on new and sets the fields. It has no return type.",
       "status": "ready"
     },
@@ -138,54 +138,54 @@
       "title": "this",
       "titleEn": "The this Keyword",
       "summary": "this us object ko kehta hai jispe method chal rahi hai. this() pehli line hoti hai.",
-      "summaryEn": "this is the object the method is running on. this() is the first line.",
+      "summaryEn": "this is the object the method is running on. this() has to be the first line.",
       "status": "ready"
     },
     {
       "slug": "static-members",
       "title": "static",
       "titleEn": "Static Members",
-      "summary": "static class ka ek slot hai. User ka naam us slot mein mat rakho.",
-      "summaryEn": "static is one slot on the class. Do not keep a user's name in that slot.",
+      "summary": "static class ka ek hi slot hai, sab ke liye ek. User ka naam us slot mein mat rakho.",
+      "summaryEn": "static is one slot on the class, shared by everyone. Do not keep a user's name in that slot.",
       "status": "ready"
     },
     {
       "slug": "encapsulation",
       "title": "Encapsulation",
       "titleEn": "Encapsulation",
-      "summary": "Fields private rehte hain. Method galat value mana karti hai.",
-      "summaryEn": "Fields stay private. The method refuses a value that breaks the rule.",
+      "summary": "Fields private rehte hain, bahar se koi seedha nahi chhoo sakta. Method galat value mana karti hai.",
+      "summaryEn": "Fields stay private, so outside code cannot touch them. The method refuses a value that breaks the rule.",
       "status": "ready"
     },
     {
       "slug": "inheritance",
       "title": "Inheritance",
       "titleEn": "Inheritance",
-      "summary": "extends child ko parent ke methods deta hai. Constructors inherit nahi hote.",
-      "summaryEn": "extends gives the child the parent's methods. Constructors are not inherited.",
+      "summary": "extends child ko parent ke methods de deta hai. Constructors inherit nahi hote, copy nahi milti.",
+      "summaryEn": "extends gives the child the parent's methods. Constructors are not inherited, so the child gets no copy.",
       "status": "ready"
     },
     {
       "slug": "polymorphism",
       "title": "Polymorphism",
       "titleEn": "Polymorphism",
-      "summary": "Parent variable child object pe child ki method chalata hai. Field nahi.",
-      "summaryEn": "A parent variable runs the child method. A field does not follow the object.",
+      "summary": "Parent wala variable child object pe child ki method chalata hai. Field object ke peeche nahi jaata.",
+      "summaryEn": "A parent variable runs the child method on the child object. A field does not follow the object.",
       "status": "ready"
     },
     {
       "slug": "abstraction",
       "title": "Abstraction",
       "titleEn": "Abstraction",
-      "summary": "Caller ko action dikhe, tareeka chhupe. Encapsulation data chhupata hai.",
-      "summaryEn": "The caller sees the action and the mechanism stays hidden. Encapsulation hides the data.",
+      "summary": "Jo call kare, use action dikhe, tareeka chhupa rahe. Encapsulation data chhupata hai.",
+      "summaryEn": "The code that calls sees the action, and the way it works stays hidden. Encapsulation hides the data.",
       "status": "ready"
     },
     {
       "slug": "project-library-card",
       "title": "Project: Library card",
       "titleEn": "Project: Library Card",
-      "summary": "Naam, id, aur teen titles. Slip ek buffer mein. Id equals se milti hai.",
+      "summary": "Naam, id, aur teen titles. Slip ek buffer mein banti hai. Id equals se milti hai.",
       "summaryEn": "A name, an id, and three titles. The slip is one buffer. The id matches with equals.",
       "status": "ready"
     },
@@ -193,47 +193,47 @@
       "slug": "abstract-classes",
       "title": "Abstract classes",
       "titleEn": "Abstract Classes",
-      "summary": "Abstract class aadha parent hai. new seedha nahi hota, aur child fare bharta hai.",
-      "summaryEn": "An abstract class is a half parent. You do not call new on it, and the child fills the fare.",
+      "summary": "Abstract class aadha parent hai, poora object nahi. new seedha nahi hota, aur child fare bharta hai.",
+      "summaryEn": "An abstract class is a half parent, not a full object. You do not call new on it, and the child fills the fare.",
       "status": "ready"
     },
     {
       "slug": "interfaces",
       "title": "Interfaces",
       "titleEn": "Interfaces",
-      "summary": "Interface methods ka contract hai. Class kai contracts implement kar sakti hai.",
-      "summaryEn": "An interface is a contract of methods. A class can implement more than one.",
+      "summary": "Interface methods ka contract hai, ek vaada. Class kai contracts implement kar sakti hai.",
+      "summaryEn": "An interface is a contract of methods, a promise. A class can implement more than one.",
       "status": "ready"
     },
     {
       "slug": "packages-and-access",
       "title": "Packages aur access",
       "titleEn": "Packages and Access",
-      "summary": "Package folder hai. public, protected, package, aur private darwaze hain.",
-      "summaryEn": "A package is the folder. public, protected, package, and private are the doors.",
+      "summary": "Package folder hai. public, protected, package, aur private darwaze hain, kaun andar aa sakta hai.",
+      "summaryEn": "A package is the folder. public, protected, package, and private are the doors for who can come in.",
       "status": "ready"
     },
     {
       "slug": "exceptions",
       "title": "Exceptions",
       "titleEn": "Exceptions",
-      "summary": "try, catch, finally. Checked declare hoti hai. Unchecked nahi. Khali catch mat chhodo.",
-      "summaryEn": "try, catch, finally. Checked must be declared. Unchecked need not. Do not swallow the catch.",
+      "summary": "try, catch, finally se galti pakdo. Checked error declare karni padti hai. Unchecked nahi. Khali catch mat chhodo.",
+      "summaryEn": "try, catch, and finally handle a failure. A checked error must be declared. An unchecked one need not. Do not hide the error with an empty catch.",
       "status": "ready"
     },
     {
       "slug": "wrapper-classes",
       "title": "Wrapper classes",
       "titleEn": "Wrapper Classes",
-      "summary": "Integer object hai. 127 pe == true, 128 pe false. equals use karo.",
-      "summaryEn": "Integer is an object. == is true for 127 and false for 128. Use equals.",
+      "summary": "Integer object hai, sirf number nahi. 127 pe == true hai, 128 pe false. equals use karo.",
+      "summaryEn": "Integer is an object, not a plain number. == is true for 127 and false for 128. Use equals.",
       "status": "ready"
     },
     {
       "slug": "lists",
       "title": "Lists",
       "titleEn": "Lists",
-      "summary": "ArrayList badhti hai. LinkedList ends pe sasti hai. Iterator.remove surakshit delete hai.",
+      "summary": "ArrayList badhti hai. LinkedList dono ends pe sasti hai. Iterator.remove surakshit delete hai.",
       "summaryEn": "ArrayList grows. LinkedList is cheap at the ends. Iterator.remove is the safe delete.",
       "status": "ready"
     },
@@ -241,47 +241,47 @@
       "slug": "sets",
       "title": "Sets",
       "titleEn": "Sets",
-      "summary": "Set har value ek baar rakhta hai. equals aur hashCode saath chalte hain.",
-      "summaryEn": "A set keeps each value once. equals and hashCode travel together.",
+      "summary": "Set har value ek baar rakhta hai. equals aur hashCode, barabari aur uska number, saath chalte hain.",
+      "summaryEn": "A set keeps each value once. equals and hashCode, the match and its number, travel together.",
       "status": "ready"
     },
     {
       "slug": "maps",
       "title": "Maps",
       "titleEn": "Maps",
-      "summary": "Map key se value. Same key value badalti hai. Load factor 0.75.",
-      "summaryEn": "A map goes from key to value. The same key replaces the value. The load factor is 0.75.",
+      "summary": "Map key se value tak jaata hai. Same key value badal deti hai. Load factor 0.75 hai, itna bharne par yeh badhta hai.",
+      "summaryEn": "A map goes from key to value. The same key replaces the value. The load factor is 0.75, how full before it grows.",
       "status": "ready"
     },
     {
       "slug": "collections-class",
       "title": "Collections class",
       "titleEn": "The Collections Class",
-      "summary": "Collections list ko sort aur search karta hai. binarySearch ko sorted list chahiye.",
-      "summaryEn": "Collections sorts and searches a list. binarySearch needs that list to stay sorted.",
+      "summary": "Collections list ko sort aur search karta hai. binarySearch ko sorted list chahiye, pehle se sajji hui.",
+      "summaryEn": "Collections sorts and searches a list. binarySearch needs that list to stay sorted, already in order.",
       "status": "ready"
     },
     {
       "slug": "project-gate-register",
       "title": "Project: Gate register",
       "titleEn": "Project: Gate Register",
-      "summary": "Swipes list mein, unique naam set mein, fee map mein. Total duplicate swipe nahi jodta.",
-      "summaryEn": "Swipes in a list, unique names in a set, fees in a map. The total does not bill a second swipe.",
+      "summary": "Swipes list mein, unique naam set mein, fee map mein. Total doosri swipe ka bill nahi lagata.",
+      "summaryEn": "Swipes sit in a list, unique names in a set, and fees in a map. The total does not bill a second swipe.",
       "status": "ready"
     },
     {
       "slug": "object-class",
       "title": "Object class",
       "titleEn": "The Object Class",
-      "summary": "Har class Object hai. toString text hai. equals aur hashCode milne chahiye.",
-      "summaryEn": "Every class is an Object. toString is the text. equals and hashCode must agree.",
+      "summary": "Har class Object hai. toString uska text hai. equals aur hashCode, barabari aur uska number, milne chahiye.",
+      "summaryEn": "Every class is an Object. toString is the text. equals and hashCode, the match and its number, must agree.",
       "status": "ready"
     },
     {
       "slug": "comparable-comparator",
       "title": "Comparable aur Comparator",
       "titleEn": "Comparable and Comparator",
-      "summary": "Comparable apna order hai. Comparator doosra order hai aur class ko nahi badalta.",
+      "summary": "Comparable type ka apna order hai. Comparator doosra order hai aur class ko nahi badalta.",
       "summaryEn": "Comparable is the type's own order. A Comparator is another order and does not edit the class.",
       "status": "ready"
     },
@@ -289,8 +289,8 @@
       "slug": "generics",
       "title": "Generics",
       "titleEn": "Generics",
-      "summary": "Box of String Integer nahi hai. Run time pe type argument mit jata hai.",
-      "summaryEn": "A Box of String is not a Box of Integer. The type argument is erased at run time.",
+      "summary": "Box of String wala, Box of Integer nahi hai. Run time pe, jab program chal raha ho, type argument, String ya Integer wala hissa, mit jata hai.",
+      "summaryEn": "A Box of String is not a Box of Integer. At run time, while the program is running, the type argument, the String or Integer part, is erased.",
       "status": "ready"
     },
     {
@@ -305,7 +305,7 @@
       "slug": "enums",
       "title": "Enums",
       "titleEn": "Enums",
-      "summary": "Enum fixed naam hain. Har constant ek object hai, aur uspe field ho sakti hai.",
+      "summary": "Enum fixed naam hain, list badalti nahi. Har constant ek object hai, aur uspe field ho sakti hai.",
       "summaryEn": "An enum is a fixed set of named constants. Each one is an object, and it can hold a field.",
       "status": "ready"
     },
@@ -313,7 +313,7 @@
       "slug": "nested-classes",
       "title": "Nested classes",
       "titleEn": "Nested Classes",
-      "summary": "Inner class outer fields dekhti hai. Static nested nahi. Anonymous class bina naam hai.",
+      "summary": "Inner class outer fields dekhti hai. Static nested class nahi dekhti. Anonymous class bina naam hai.",
       "summaryEn": "An inner class sees the outer fields. A static nested class does not. An anonymous class has no name.",
       "status": "ready"
     },
@@ -321,39 +321,39 @@
       "slug": "lambdas",
       "title": "Lambdas",
       "titleEn": "Lambdas",
-      "summary": "Lambda ek method hai bina class ke. Captured local dubara assign nahi hota.",
-      "summaryEn": "A lambda is one method without a class. A captured local is not assigned again.",
+      "summary": "Lambda ek method hai bina class ke. Jo local usne pakda, captured, use dubara assign nahi karte.",
+      "summaryEn": "A lambda is one method without a class. A local it captured is not assigned again.",
       "status": "ready"
     },
     {
       "slug": "functional-interfaces",
       "title": "Functional interfaces",
       "titleEn": "Functional Interfaces",
-      "summary": "Predicate, Function, Consumer, aur Supplier: ek abstract method.",
-      "summaryEn": "Predicate, Function, Consumer, and Supplier: one abstract method each.",
+      "summary": "Predicate, Function, Consumer, aur Supplier. Har ek ka ek abstract method hai, ek kaam ka vaada.",
+      "summaryEn": "Predicate, Function, Consumer, and Supplier. Each has one abstract method, one promised job.",
       "status": "ready"
     },
     {
       "slug": "method-references",
       "title": "Method references",
       "titleEn": "Method References",
-      "summary": "String::length aur System.out::println. Extra shabd ho to lambda.",
-      "summaryEn": "String::length and System.out::println. A lambda when you need an extra word.",
+      "summary": "String::length aur System.out::println seedha method dikhate hain. Extra shabd ho to lambda likho.",
+      "summaryEn": "String::length and System.out::println point straight at a method. Use a lambda when you need an extra word.",
       "status": "ready"
     },
     {
       "slug": "streams",
       "title": "Streams",
       "titleEn": "Streams",
-      "summary": "Stream source ko nahi badalti. filter aur map lazy hain. reduce aur groupingBy terminal hain.",
-      "summaryEn": "A stream does not edit the source. filter and map are lazy. reduce and groupingBy are terminal.",
+      "summary": "Stream source ko nahi badalti. filter aur map lazy hain, baad mein chalte hain. reduce aur groupingBy terminal hain, line khatam.",
+      "summaryEn": "A stream does not edit the source. filter and map are lazy, so they wait. reduce and groupingBy are terminal, so they finish the line.",
       "status": "ready"
     },
     {
       "slug": "optional",
       "title": "Optional",
       "titleEn": "Optional",
-      "summary": "Khali naam guest ban jata hai. orElseGet tab chalta hai jab value na ho.",
+      "summary": "Khali naam guest ban jata hai. orElseGet tabhi chalta hai jab value na ho.",
       "summaryEn": "A missing name becomes guest. orElseGet runs only when the value is absent.",
       "status": "ready"
     },
@@ -361,7 +361,7 @@
       "slug": "date-time",
       "title": "Date aur time",
       "titleEn": "Date and Time",
-      "summary": "9 December 2026 Wednesday hai. January se March do mahine hain. now() test mein nahi.",
+      "summary": "9 December 2026 Wednesday hai. January se March do mahine hain. Test mein now() mat bulao.",
       "summaryEn": "9 December 2026 is a Wednesday. January to March is two months. A test does not call now().",
       "status": "ready"
     },
@@ -377,7 +377,7 @@
       "slug": "project-reading-log",
       "title": "Project: Reading log",
       "titleEn": "Project: Reading Log",
-      "summary": "Java aur Mess file mein hain. Mess milta hai. Lab nahi milta.",
+      "summary": "File mein Java aur Mess hain. Mess milta hai. Lab nahi milta.",
       "summaryEn": "Java and Mess are in the file. Mess is found. Lab is not.",
       "status": "ready"
     },
@@ -385,23 +385,23 @@
       "slug": "multithreading",
       "title": "Multithreading",
       "titleEn": "Multithreading",
-      "summary": "run main pe chalta hai. start Thread-0 hai. Do enter ek lock pe 2 banate hain.",
-      "summaryEn": "run stays on main. start is Thread-0. Two enters under one lock finish at 2.",
+      "summary": "run main thread pe chalta hai. start Thread-0 banata hai. Ek lock, ek taala, pe do enter mil kar 2 banate hain.",
+      "summaryEn": "run stays on the main thread. start makes Thread-0. Two enters under one lock, one shared lock, finish at 2.",
       "status": "ready"
     },
     {
       "slug": "concurrency",
       "title": "Concurrency basics",
       "titleEn": "Concurrency Basics",
-      "summary": "Pool 21 return karta hai. Dono threads ek order mein lock leti hain. Map ka sum 60 hai.",
-      "summaryEn": "The pool returns 21. Both threads lock in one order. The map sums to 60.",
+      "summary": "Thread pool 21 return karta hai. Dono threads ek order mein lock leti hain. Map ka sum 60 hai.",
+      "summaryEn": "The thread pool returns 21. Both threads lock in one order. The map sums to 60.",
       "status": "ready"
     },
     {
       "slug": "jvm-memory",
       "title": "JVM memory aur GC",
       "titleEn": "JVM Memory and GC",
-      "summary": "Local aur Box dono 3 hain. final 40 hai. finally chalta hai. finalize tool nahi.",
+      "summary": "Local aur Box dono 3 hain. final 40 hai. finally chalta hai. finalize koi tool nahi hai.",
       "summaryEn": "The local and the Box are both 3. final is 40. finally runs. finalize is not a tool.",
       "status": "ready"
     },
@@ -409,7 +409,7 @@
       "slug": "var-keyword",
       "title": "var",
       "titleEn": "Local var",
-      "summary": "var name String hai. var marks int hai. Field pe var nahi.",
+      "summary": "var name String hai. var marks int hai. Field pe var nahi chalega.",
       "summaryEn": "var name is a String. var marks is an int. A field cannot be var.",
       "status": "ready"
     },
@@ -425,15 +425,15 @@
       "slug": "switch-expressions",
       "title": "Switch expressions",
       "titleEn": "Switch Expressions",
-      "summary": "86 ka grade B hai. Tuesday ka khana dal hai. Arrow fall through nahi karta.",
-      "summaryEn": "86 is grade B. Tuesday's meal is dal. The arrow form does not fall through.",
+      "summary": "86 ka grade B hai. Tuesday ka khana dal hai. Arrow wala switch fall through nahi karta, neeche nahi girta.",
+      "summaryEn": "86 is grade B. Tuesday's meal is dal, a lentil dish. The arrow form does not fall through into the next case.",
       "status": "ready"
     },
     {
       "slug": "text-blocks",
       "title": "Text blocks",
       "titleEn": "Text Blocks",
-      "summary": "Query ki do lines leading space ke bina hain. JSON ek line hai.",
+      "summary": "Query ki do lines shuru ke extra space ke bina hain. JSON ek line hai.",
       "summaryEn": "The query's two lines have no leading spaces. The JSON is one line.",
       "status": "ready"
     },
@@ -441,7 +441,7 @@
       "slug": "sealed-classes",
       "title": "Sealed classes",
       "titleEn": "Sealed Classes",
-      "summary": "Student Meera hai. Staff gate hai. Fee 40 aur 0 hai.",
+      "summary": "Student Meera hai. Staff gate hai. Fees 40 aur 0 hain.",
       "summaryEn": "The student is Meera. Staff is gate. The fees are 40 and 0.",
       "status": "ready"
     },

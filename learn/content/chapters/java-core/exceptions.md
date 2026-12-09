@@ -9,25 +9,23 @@ template: concept
 
 ## Why it matters
 
-Fee method jo bure amount pe `-1` return kare, har caller ko woh magic number yaad rakhna padta hai, aur ek caller us `-1` ko total mein jod dega. Throw hui failure galti se jud nahi sakti. Caller use sambhale ya program ek naam wali jagah pe ruke. Interviewer checked aur unchecked, `throw` aur `throws`, apni chhoti type, aur `finally` ya try-with-resources chahta hai taaki gate phir bhi band ho. Asli job mein payment call negative amount ko naam wali failure se mana karti hai, aise sentinel se nahi jise agli line jod le.
+Fee method jo bure amount pe `-1` return kare, har caller ko woh magic number yaad rakhna padta hai. Ek caller us `-1` ko total mein jod dega. Throw hui failure galti se jud nahi sakti. Caller use sambhale, ya program ek naam wali jagah pe ruke. Interviewer checked aur unchecked chahta hai. Woh `throw` aur `throws` chahta hai, apni chhoti type, aur `finally` ya try-with-resources taaki resource phir bhi band ho. Asli job mein payment call negative amount ko naam wali failure se mana karti hai. Aise sentinel se nahi jise agli line jod le.
 
 ## Definition
 
-Exception woh object hai jiska matlab yeh operation fail hua. `throw` use bhejta hai. `try` block dekhta hai. `catch` ek type sambhalta hai. `finally` baad mein chalta hai, chahe try safal ho ya catch chala ho.
+Exception woh object hai jo kehta hai ki yeh operation fail hua. Is object ka English naam exception hai. `throw` use bhejta hai. `try` block dekhta hai. `catch` ek type sambhalta hai. `finally` baad mein chalta hai, chahe try safal ho ya catch chala ho.
 
-Library ki desk socho. Bhari shelf pehle `false` return karti thi. Exception clerk ka line rokna hai aur likhi hui wajah dena, woh chupka false nahi jise aap ignore kar do. Note ka kya karna hai, woh phir bhi aap faisla karte ho.
-
-Chhota example: `pay(-5)` `BadFee` throw karti hai, catch `negative` print karta hai, aur `finally` `done` print karta hai.
+Chhota example: `pay(-5)` `BadFee` throw karti hai. Catch `negative` print karta hai. `finally` `done` print karta hai.
 
 ## How it works
 
 ### throw aur do parivaar
 
-`throw new BadFee("negative")` object banata hai aur method turant chhod deta hai. Us method ki baad ki lines nahi chalti. `BadFee extends Exception`, isliye yeh checked hai. Method ko `throws BadFee` likhna padta hai, aur caller ko catch karna padta hai ya `throws` declare karna padta hai. Compiler yeh zabardasti karta hai. Bhool jao to compile nahi hota. Checked ka point yahi hai: failure jise caller chup rehkar ignore na kar sake.
+`throw new BadFee("negative")` object banata hai aur method turant chhod deta hai. Us method ki baad ki lines nahi chalti. `BadFee extends Exception`, isliye yeh checked hai. Method ko `throws BadFee` likhna padta hai. Caller ko catch karna padta hai ya `throws` declare karna padta hai. Compiler yeh zabardasti karta hai. Bhool jao to compile nahi hota. Checked ka point yahi hai: failure jise caller chup rehkar ignore na kar sake.
 
-`BadSlot extends RuntimeException`, isliye yeh unchecked hai. `at` `throws` nahi kehti. Caller catch kar sakta hai, aur compiler catch pe majboor nahi karta. Unchecked us toote hue use ke liye hai, jaise end ke baad ka index, jahan bug theek hona chahiye, har line pe handle nahi. Checked us failure ke liye hai jise sambhalne wale caller ko saamna karna hai, jaise negative fee jo galat input hai, loop ka bug nahi.
+`BadSlot extends RuntimeException`, isliye yeh unchecked hai. `at` `throws` nahi kehti. Caller catch kar sakta hai. Compiler catch pe majboor nahi karta. Unchecked us toote hue use ke liye hai, jaise end ke baad ka index. Wahan bug theek hona chahiye, har line pe handle nahi. Checked us failure ke liye hai jise sambhalne wale caller ko saamna karna hai, jaise negative fee. Woh galat input hai, loop ka bug nahi.
 
-`Exception` catch karke kuch na karna mat. Khali catch wajah nigal jata hai aur program aise chalta hai jaise fee theek ho. Programs `getMessage()` print karte hain. Yahi sabse chhota imaan daar handler hai. Asli desk message likh sakti hai. Woh message fenkti nahi.
+`Exception` catch karke kuch na karna mat. Khali catch wajah nigal jata hai. Program aise chalta hai jaise fee theek ho. Programs `getMessage()` print karte hain. Yahi sabse chhota imaan daar handler hai. Asli desk message likh sakti hai. Woh message fenkti nahi.
 
 | | checked | unchecked |
 | --- | --- | --- |
@@ -37,13 +35,13 @@ Chhota example: `pay(-5)` `BadFee` throw karti hai, catch `negative` print karta
 | Speed ya memory | Object, sirf failure pe | Object, sirf failure pe |
 | Common pitfall | Har method pe `throws Exception` | Khali catch jo use chhupa de |
 
-Kaun sa chunoon? Negative fee checked hai, kyunki caller ko faisla karna hai. Shelf ke baad ka index unchecked hai, kyunki caller poochta hi nahi. Programming mistake pe checked mat use karo, aur jab `throw` hai to return code mat use karo.
+Aap kaun sa chuno? Negative fee checked hai, kyunki caller ko faisla karna hai. Shelf ke baad ka index unchecked hai, kyunki caller poochta hi nahi. Programming mistake pe checked mat use karo. Jab `throw` hai to return code mat use karo.
 
 ### finally aur close
 
-`finally` try ke baad chalta hai, aur catch ke baad bhi agar catch chala ho. `FeeCheck` `negative` print karta hai phir `done`. Use us step ke liye jo dono taraf hona chahiye. Doosra jawab return karne ke liye mat use karo. `finally` ke andar `return` asli result chhupa deta hai. Yeh programs `finally` se return nahi karte.
+`finally` try ke baad chalta hai. Catch ke baad bhi, agar catch chala ho. `FeeCheck` `negative` print karta hai phir `done`. Use us step ke liye jo dono taraf hona chahiye. Doosra jawab return karne ke liye mat use karo. `finally` ke andar `return` asli result chhupa deta hai. Yeh programs `finally` se return nahi karte.
 
-Try-with-resources us value ke liye hai jise band hona hi hai. `try (Gate gate = new Gate())` block khatam hone pe `gate.close()` call karta hai, tab bhi jab block throw kare. `Gate implements AutoCloseable`, jo interfaces wale chapter ka interface hai, aur `close` `closed` print karta hai. Aap sirf `close` ke liye `finally` nahi likhte. Language karti hai. `AutoCloseable` ka `close` checked exception throw kar sakta hai. Yeh `close` nahi karta, isliye try ko catch nahi chahiye. Baad ka file chapter asli files aise band karega. Yeh chapter gate band karta hai taaki idea dikhe, disk ke bina.
+Try-with-resources us value ke liye hai jise band hona hi hai. `try (Gate gate = new Gate())` block khatam hone pe `gate.close()` call karta hai. Tab bhi jab block throw kare. `Gate implements AutoCloseable`. Woh interfaces wale chapter ka interface hai. `close` `closed` print karta hai. Aap sirf `close` ke liye `finally` nahi likhte. Language karti hai. `AutoCloseable` ka `close` checked exception throw kar sakta hai. Yeh `close` nahi karta, isliye try ko catch nahi chahiye. Baad ka file chapter asli files aise band karega. Yeh chapter ek gate band karta hai taaki idea dikhe, disk ke bina.
 
 Library card bhari shelf pe `false` return karti thi. Woh theek chunav hai jab na ek aam jawab ho. `throw` tab use karo jab aage badhna jhoot ho, jaise negative fee dena. Har `if` ko try mein mat lapeto. False return jise caller check kare, nigla hua exception nahi. Khali catch hai.
 
@@ -154,9 +152,9 @@ in
 closed
 ```
 
-`pass` pehle print hota hai. Block chhodte hi `close` chalti hai, isliye `closed` doosra hai. Aapne `finally` nahi likha. `try` ke baad parentheses resource hain. Agar `pass` throw karti, `close` phir bhi chalti, aur exception aage badhti. Yeh `pass` throw nahi karti. Is try ke around khali catch nigalna hota. Yahan catch nahi kyunki safalta ko handler nahi chahiye.
+`pass` pehle print hota hai. Block chhodte hi `close` chalti hai, isliye `closed` doosra hai. Aapne `finally` nahi likha. `try` ke baad parentheses resource hain. Agar `pass` throw karti, `close` phir bhi chalti, aur exception aage badhti. Yeh `pass` throw nahi karti. Is try ke around khali catch nigalna hota. Yahan catch nahi, kyunki safalta ko handler nahi chahiye.
 
-Khud try karo. `pay(40)` usi try aur catch mein hai jo `FeeCheck` ka hai. Kya print hota hai, aur kya `finally` phir bhi chalta hai?
+Khud try karo. `pay(40)` usi try aur catch mein hai jo `FeeCheck` ka hai. Kya print hota hai? Kya `finally` phir bhi chalta hai?
 
 :::answer
 pay 40 return karti hai, isliye try 40 print karta hai. BadFee throw nahi hoti, isliye catch nahi chalta. finally phir bhi done print karta hai. Dono lines 40 aur done hain. finally sirf failure ke raaste ke liye nahi hai.
@@ -179,17 +177,17 @@ pay 40 return karti hai, isliye try 40 print karta hai. BadFee throw nahi hoti, 
 - **finally.** Yeh try aur catch ke baad chalta hai. Isse return mat karo.
 - **close.** Try-with-resources block khatam hone pe `AutoCloseable` ka `close` call karta hai.
 
-Aage `int` ko object ka roop milta hai. `Integer` null ho sakta hai, aur do boxed values pe `==` do ints pe `==` jaisa sawal nahi. Woh cache wrapper chapter hai.
+Aage `int` ko object ka roop milta hai. `Integer` null ho sakta hai. Do boxed values pe `==` do ints pe `==` jaisa sawal nahi. Woh cache wrapper chapter hai.
 
 ## Practice
 
-1. `pay(-5)` message `negative` ke saath `BadFee` throw karti hai, aur caller ke paas pehle program wala try, catch, aur finally hai. Lines kya hain?
+1. `pay(-5)` message `negative` ke saath `BadFee` throw karti hai. Caller ke paas pehle program wala try, catch, aur finally hai. Lines kya hain?
 
 :::answer
 negative, phir done. pay return nahi karti, isliye -5 print nahi hota. Catch getMessage print karta hai. finally catch ke baad chalta hai. Catch hataane se compile nahi hota, kyunki BadFee checked hai. Khali catch compile ho jata aur negative shabd chhupa deta. Yahi nigalna hai.
 :::
 
-2. `at(2)` `BadSlot` throw karti hai, jo `RuntimeException` extend karti hai. `at` `throws` kyun chhod sakti hai, aur `SlotCheck` ka catch kya print karta hai?
+2. `at(2)` `BadSlot` throw karti hai, jo `RuntimeException` extend karti hai. `at` `throws` kyun chhod sakti hai? `SlotCheck` ka catch kya print karta hai?
 
 :::answer
 RuntimeException unchecked hai, isliye compiler throws ya catch pe majboor nahi karta. Catch optional hai aur yeh program use karta hai. Yeh past end print karta hai. Lambi marammat yeh hai ki at(2) us shelf pe na call karo jiska aakhri index 1 hai. Message se woh call dikhti hai.

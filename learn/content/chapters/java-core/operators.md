@@ -9,13 +9,17 @@ template: concept
 
 ## Why it matters
 
-`int` division 100 rupaye ko 3 se baante to 33 deta hai aur baaki gira deta hai, bill kam padta hai aur exception nahi aata. Order service ki discount line wahi karti hai jab `*` , `+` se pehle chale aur aapne yeh order na manga ho. Interviewer integer division, `%`, `=` aur `==` ka farak, compound assignment, aur ternary sunta hai. Crash aasaan hai. Chhupa rupaya bug hai.
+`int` division 100 rupaye ko 3 se baante to 33 deta hai. Baaki gira deta hai. Bill kam padta hai. Exception nahi aata.
+
+Jo program discount nikalta hai, wahi karta hai jab `*` , `+` se pehle chale aur aapne yeh order na manga ho.
+
+Interviewer integer division sunta hai. `%` sunta hai. `=` aur `==` ka farak sunta hai. Compound assignment aur ternary bhi alag sawal hain. Crash aasaan hai. Chhupa rupaya bug hai.
 
 ## Definition
 
-Operator woh nishaan hai jo aapke paas ki values se naya value banata hai. Values variables mein hoti hain ya number likhe hote hain. Operator un slots ka naam nahi badalta. Woh result banata hai jise aap store ya print kar sakte ho.
+Operator woh nishaan hai jo aapke paas ki values se naya value banata hai. Values variables mein hoti hain, ya number likhe hote hain. Operator un slots ka naam nahi badalta. Woh result banata hai. Aap us result ko store ya print kar sakte ho.
 
-Canteen counter ka calculator socho. Samosa ki keemat 20 hi rehti hai. Aap multiply aur add dabate ho. Display naya number dikhati hai. Deewar ka price card nahi badla. `*` aur `+` wahi keys hain.
+Purani value apni jagah rehti hai jab tak aap result wapas usi slot mein na rakho. Naya number alag hai. Purana slot alag hai.
 
 Chhota example: `int total = 20 * 2 + 15;` 55 store karta hai, kyunki guna plus se pehle hota hai.
 
@@ -23,19 +27,27 @@ Chhota example: `int total = 20 * 2 + 15;` 55 store karta hai, kyunki guna plus 
 
 ### Arithmetic
 
-`+`, `-`, `*`, aur `/` arithmetic operators hain. `int` values pe `/` poora-number wala divide hai. `100 / 3` 33 hai, 33.333 nahi. Fraction girta hai, round nahi hota. `%` remainder hai. `100 % 3` 1 hai, woh rupaya jo barabar nahi banta. Logon mein bill baantte waqt `/` aur `%` saath use karo, taaki hissa aur bacha hua dono milen.
+`+`, `-`, `*`, aur `/` arithmetic operators hain. `int` values pe `/` poora-number wala divide hai. `100 / 3` 33 hai, 33.333 nahi. Fraction girta hai. Round nahi hota.
+
+`%` remainder hai. `100 % 3` 1 hai, woh rupaya jo barabar nahi banta. Logon mein bill baantte waqt `/` aur `%` saath use karo, taaki hissa aur bacha hua dono milen.
 
 `*` aur `/` aur `%` , `+` aur `-` se pehle hote hain. `20 * 2 + 15` 55 hai, `20 * (2 + 15)` nahi. Parentheses tab lagao jab aap alag order chahte ho. Lambi line pe bharosa mat karo agar padhne wala alag samajh sake.
 
 ### Comparison aur logic, abhi bhi sirf values
 
-`==` poochta hai do values same hain ya nahi. `!=` poochta hai woh alag hain ya nahi. `<`, `>`, `<=`, aur `>=` order compare karte hain. Inme se har ek `boolean` banata hai, `true` ya `false`, jise aap store kar sakte ho. Yeh raasta nahi chunte. Raasta chunna conditionals wale chapter ka kaam hai. `&&` tab true hai jab dono side true hon. `||` tab true hai jab kam se kam ek side true ho. `!` boolean ko ulta kar deta hai.
+`==` poochta hai do values same hain ya nahi. `!=` poochta hai woh alag hain ya nahi. `<`, `>`, `<=`, aur `>=` order compare karte hain. Inme se har ek `boolean` banata hai, `true` ya `false`. Aap use store kar sakte ho.
+
+Yeh raasta nahi chunte. Raasta chunna conditionals wale chapter ka kaam hai.
+
+`&&` tab true hai jab dono side true hon. `||` tab true hai jab kam se kam ek side true ho. `!` boolean ko ulta kar deta hai.
 
 `int` pe `==` numbers compare karta hai. Paise same hain ya nahi, yeh `double` pe `==` se mat poochho. Fractions dhokha dete hain. Paise ko poore paise mein `int` ya `long` rakho jab tak library ka decimal type na ho. `String` ki equality aaj ka topic nahi. Naam ko `==` se compare karna baad ka phanda hai.
 
 ### Operator kya nahi karta
 
-Operator variable nahi badalta jab tak aap result wapas assign na karo. `cups + 1` naya number banata hai aur `cups` ko chhod deta hai. `cups = cups + 1` naya number store karta hai. Asli job mein yeh yahan dikhega: discount line `int` division se paise gira deti hai, aur invoice ka total ek rupaya kam hota hai jo kisi ne type nahi kiya.
+Operator variable nahi badalta jab tak aap result wapas assign na karo. `cups + 1` naya number banata hai aur `cups` ko chhod deta hai. `cups = cups + 1` naya number store karta hai.
+
+Asli job mein yeh yahan dikhega. Discount ki line `int` division se paise gira deti hai. Invoice ka total ek rupaya kam hota hai jo kisi ne type nahi kiya.
 
 ### = aur ==
 
@@ -59,9 +71,11 @@ Kaun sa chunoon? Store ke liye `=`. Do `int` values ko `==` se compare karo. Obj
 | Speed ya memory | Ek integer instruction | Ek remainder; percent nahi |
 | Common pitfall | Do ints se 33.333 ki ummeed | `%` ko "percent" padhna |
 
-Kaun sa chunoon? Bill baantte waqt dono print karo. Sirf `/` bacha hua chhupa deta hai. Fraction isliye girta hai kyunki `int` ke paas uske bits nahi, isliye nahi ki Java round karta hai.
+Kaun sa chunoon? Bill baantte waqt dono print karo. Sirf `/` bacha hua chhupa deta hai. Fraction isliye girta hai kyunki `int` ke paas uske bits nahi. Isliye nahi ki Java round karta hai.
 
 ### && aur &
+
+`null` ka matlab hai koi object nahi. Objects baad ka chapter hai. Table mein `null` isi liye hai: right side chal padi aur object nahi tha, to program ruk sakta hai.
 
 | | && | & |
 | --- | --- | --- |
@@ -71,7 +85,7 @@ Kaun sa chunoon? Bill baantte waqt dono print karo. Sirf `/` bacha hua chhupa de
 | Speed ya memory | Kaam chhod sakta hai, null call bhi | Right side ki keemat hamesha |
 | Common pitfall | Sochna ki dono sides hamesha chalti hain | Right pe null ho to throw ab bhi hota hai |
 
-Kaun sa chunoon? Conditions mein `&&` likho. Booleans pe `&` short-circuit nahi karta. Integers pe `&` bit operation hai, alag matlab.
+Kaun sa chunoon? Conditions mein `&&` likho. Booleans pe `&` right side nahi chhodta. Integers pe `&` bit operation hai, alag matlab. Bit mask ka matlab hai number ke bits mein se kuch bits chunna. Woh is chapter ka hisaab nahi.
 
 ### i++ aur ++i
 
@@ -108,7 +122,7 @@ public class CartTotal {
 55
 ```
 
-`samosa * count` 40 hai. `chai` jodne se 55. `samosa`, `chai`, aur `count` ab bhi 20, 15, aur 2 hain. `total` naya slot hai. Chai bhi count se guni jani chahiye to parentheses ya doosra multiply chahiye. Operator menu guess nahi karega.
+`samosa * count` 40 hai. `chai` jodne se 55. `samosa`, `chai`, aur `count` ab bhi 20, 15, aur 2 hain. `total` naya slot hai. Chai bhi count se guni jani chahiye to parentheses ya doosra multiply chahiye. Operator aapka matlab guess nahi karega.
 
 Sau rupaye teen doston mein. Dono lines guess karo: hissa, phir bacha hua.
 
@@ -194,7 +208,7 @@ false
 1
 ```
 
-Dono results false hain. Farak yeh hai ki `hits` badla ya nahi. Isliye null check `&&` ke left pe hota hai: left false ho to right side chalti hi nahi.
+Dono results false hain. Farak yeh hai ki `hits` badla ya nahi. Isliye "object hai ya nahi" wala check `&&` ke left pe hota hai. Left false ho to right side chalti hi nahi.
 
 Do strings pe `+` unhe jodta hai. Yeh character codes nahi jodta. Naam greet karte waqt yahi use hoga.
 
@@ -286,7 +300,7 @@ Aage aap keyboard se naam ya number inhi slots mein padhoge. Operators rehte hai
 2. Aapne `int bill = price * count + tax` likha aur tax bhi har item pe lagna tha. Bill kam kyun hai?
 
 :::answer
-`*` , `+` se pehle hota hai, isliye tax ek baar judta hai, har item pe nahi. `price * count + tax * count` likho, ya `(price + tax) * count` agar dono rashi har item ki hon. Parentheses ya doosra multiply menu ko operator se milata hai.
+`*` , `+` se pehle hota hai, isliye tax ek baar judta hai, har item pe nahi. `price * count + tax * count` likho, ya `(price + tax) * count` agar dono rashi har item ki hon. Parentheses ya doosra multiply hisaab ko aapke matlab se milata hai.
 :::
 
 ## Interview Q&A
@@ -300,7 +314,7 @@ Woh fraction gira deti hai. `int` math mein `100 / 3` 33 hai, na 33.333 na 34. R
 :::qa
 20 * 2 + 15 55 kyun hai, 340 kyun nahi?
 ---
-`*` , `+` se pehle bandhta hai. Pehle guna: 20 guna 2 = 40, phir 15 judta hai. Parentheses ise badal denge. Yeh precedence hai, canteen ka khaas rule nahi. Yahi order har Java method mein hai.
+`*` , `+` se pehle bandhta hai. Pehle guna: 20 guna 2 = 40, phir 15 judta hai. Parentheses ise badal denge. Yeh precedence hai. Sirf ek example ka khaas rule nahi. Yahi order har Java method mein hai.
 :::
 
 :::qa

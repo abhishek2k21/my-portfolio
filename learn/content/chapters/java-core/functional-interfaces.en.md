@@ -2,40 +2,38 @@
 title: Functional Interfaces
 slug: functional-interfaces
 section: java-core
-description: Predicate, Function, Consumer, and Supplier are the library's one-method interfaces. A lambda targets one of them instead of a class you declare.
+description: Predicate, Function, Consumer, and Supplier are the library's one-method interfaces, and a lambda targets one of them.
 tags: [predicate, function, consumer, supplier]
 template: concept
 ---
 
 ## Why it matters
 
-Every lambda so far needed an interface written in the file. The library already has the four shapes you keep reinventing: a test, a conversion, an action, and a supplier of a value. Naming them means a method can say `Predicate<Integer>` and any caller can pass `marks -> marks >= 40`. Interviewers want those four, and they want one abstract method, not a fat interface. Where you'll see this in a real job: a filter you pass into a later stream, written as a predicate today.
+Every lambda so far needed an interface written in the file. The library already has the four shapes you keep writing again. A test, a conversion, an action, and a supplier of a value. A method can say `Predicate<Integer>`, and any caller can pass `marks -> marks >= 40`. Interviewers want those four. They want one abstract method, not a fat interface. Where you'll see this in a real job: a filter you pass into a later stream, written as a predicate today.
 
 ## Definition
 
-A functional interface has exactly one abstract method. `Predicate<T>` tests a value and returns `boolean`. `Function<T, R>` turns a `T` into an `R`. `Consumer<T>` accepts a value and returns nothing. `Supplier<T>` returns a value and takes nothing.
-
-Think of four windows at the mess. One says yes or no. One converts a name into a length. One prints. One hands you a guest name when the form was blank. You do not build the window. You bring the rule.
-
-Tiny example: `marks -> marks >= 40` tested with 86 is true, and with 30 is false.
+A functional interface has exactly one abstract method. `Predicate<T>` tests a value and returns `boolean`. `Function<T, R>` turns a `T` into an `R`. `Consumer<T>` accepts a value and returns nothing. `Supplier<T>` returns a value and takes nothing. These four are called functional interfaces. Tiny example: `marks -> marks >= 40` tested with 86 is true, and with 30 is false.
 
 ## How it works
 
 ### The four
 
-`Predicate<Integer> pass = marks -> marks >= 40` matches `boolean test(T)`. `pass.test(86)` is true. `pass.test(30)` is false. The type argument is the input. There is no output type argument, because the output is always `boolean`.
+`Predicate<Integer> pass = marks -> marks >= 40` matches `boolean test(T)`. `pass.test(86)` is true. `pass.test(30)` is false. The type argument is the input. There is no output type argument. The output is always `boolean`.
 
-`Function<String, Integer> len = text -> text.length()` matches `R apply(T)`. The first argument is the input, the second is the result. `len.apply("Meera")` is 5. A function that returns the same type is still a `Function`, not a special case you must name.
+`Function<String, Integer> len = text -> text.length()` matches `R apply(T)`. The first type argument is the input. The second is the result. `len.apply("Meera")` is 5. A function that returns the same type is still a `Function`. You do not need a special name for that case.
 
 `Consumer<String> say = text -> System.out.println(text)` matches `void accept(T)`. It is an action. The sample uses it to print the guest name. A consumer that only prints is a fair use. A consumer that also returns a fee is the wrong type. That is a `Function`.
 
-`Supplier<String> guest = () -> "guest"` matches `T get()`. No input. `orElseGet` on `Optional` will take a supplier in the optional chapter so the fallback is not built when the value is present. Here `guest.get()` just returns the word.
+`Supplier<String> guest = () -> "guest"` matches `T get()`. There is no input. `orElseGet` on `Optional` will take a supplier in the optional chapter. The fallback is not built when the value is present. Here `guest.get()` just returns the word.
 
-These live in `java.util.function`. You do not write the interfaces. You write the lambdas. A default method on the interface, such as `Predicate.and`, is not a second abstract method. The single abstract method is what makes the lambda legal.
+These four live in `java.util.function`. You do not write the interfaces. You write the lambdas. A default method on the interface, such as `Predicate.and`, is not a second abstract method. The single abstract method is what makes the lambda legal. `and` joins both tests. `test` is still the abstract method. The compiler does not count the default method as a second abstract method. The lambda stays legal.
+
+You pass one method. You do not write a whole class. A shape that is not one of these four, such as two numbers becoming a third number, is your own interface. Do not hide it under the name `Function`. The name should show what the call does.
 
 ### Do not invent a fifth for a one-off
 
-If the shape is test, convert, accept, or supply, use these. If the domain name matters, `Greeting` from the lambda chapter is still right. `hello` says more than `Function<String, String>` at a call site that greets people. The library types are for passing behaviour. Your types are for the program's nouns.
+If the shape is test, convert, accept, or supply, use these four. If the domain name matters, `Greeting` from the lambda chapter is still right. `hello` says more than `Function<String, String>` at a call site that greets people. The library types are for passing behaviour. Your types are for the program's nouns.
 
 | | Predicate | Function | Consumer | Supplier |
 | --- | --- | --- | --- | --- |
@@ -45,7 +43,7 @@ If the shape is test, convert, accept, or supply, use these. If the domain name 
 | Performance or memory | One call to `test` | One call to `apply` | One call to `accept` | One call to `get` |
 | Common pitfall | Returning the value instead of a boolean | Using it when you need no result | Using it when you need a result | Building an expensive value before you know you need it |
 
-Which one should you pick? Match the shape. A boolean is a predicate. A transformed value is a function. A side effect is a consumer. A delayed value is a supplier.
+Match the shape. A boolean is a predicate. A transformed value is a function. A side effect is a consumer. A delayed value is a supplier.
 
 ## Example
 
@@ -81,7 +79,7 @@ false
 guest
 ```
 
-86 passes. 30 does not. `Meera` has five letters. The supplier builds `"guest"` only when `get` runs, and the consumer prints it. `say.accept` returns nothing, so it is not passed to `println`. The print is inside the consumer.
+`test(86)` is true. 86 is not below 40. `test(30)` is false. 30 is below the pass line. `Meera` has five letters. `apply` returns 5. The supplier builds `"guest"` only when `get` runs. The consumer prints it. `say.accept` returns nothing. That is why it is not passed to `println`. The print is inside the consumer.
 
 `and` is a default method. The result is true only when both tests pass.
 
@@ -106,7 +104,7 @@ true
 false
 ```
 
-86 clears both tests. 30 fails the first test, so `and` is false. `and` is not a second abstract method. The lambda still matches `test`.
+86 clears both tests. It is at least 40, and it is below 100. 30 fails the first test. That is why `and` is false. `and` is not a second abstract method. The lambda still matches `test`.
 
 Try it yourself. `pass.test(40)` uses `marks >= 40`. What is the boolean?
 
@@ -158,7 +156,7 @@ Exactly one abstract method. Predicate has test, Function has apply, Consumer ha
 :::qa
 When do you pick Predicate over Function?
 ---
-When the result is a boolean used as a test. marks >= 40 keeps or drops a student. Function is a conversion: a name to a length, a String to an Integer. If you need the number, Function. If you need yes or no, Predicate. Consumer is the case with no result. Supplier is the case with no input. Matching the shape is the whole choice.
+When the result is a boolean used as a test. marks >= 40 keeps or drops a student. Function is a conversion: a name to a length, a String to an Integer. If you need the number, use Function. If you need yes or no, use Predicate. Consumer is the case with no result. Supplier is the case with no input. Matching the shape is the whole choice.
 :::
 
 :::qa

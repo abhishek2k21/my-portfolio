@@ -2,38 +2,48 @@
 title: Loops
 slug: loops
 section: java-core
-description: A loop repeats a block while a condition stays true. for carries a counter. while checks a condition you update yourself.
+description: A loop repeats a block while a condition stays true. for carries its own counter. while checks a condition you update yourself.
 tags: [for, while, loops]
 template: concept
 ---
 
 ## Why it matters
 
-Three copied print lines become twenty wrong lines the day the wording changes and you fix two copies. A `while` that never updates its counter never returns, so a request thread sits on a CPU until someone kills the process. A report over unpaid invoices is that loop. Interviewers expect the three parts of `for`, why a `while` can run forever, and the difference between `<` and `<=`. The missed last row is a missing invoice, not a style nit.
+Three copied print lines become twenty wrong lines the day the wording changes and you fix only two copies.
+
+A `while` that never updates its counter never returns. A request thread sits on the processor until someone kills the process. A request thread is the running piece that handles one request. Threads are a later chapter. Here, only this: the loop does not finish.
+
+A report over unpaid invoices is that loop. An interviewer wants the three parts of `for`. Why a `while` can run forever is a separate question. The difference between `<` and `<=` is another. The missed last row is a missing invoice. It is not a style nit.
 
 ## Definition
 
-A loop repeats a block of statements while a condition is true. `for` is the loop that carries its own counter: a start, a test, and an update. `while` repeats as long as a condition you control stays true. When the condition is false, the next statement after the loop runs.
+A loop repeats a block of statements while a condition is true. `for` is the loop that carries its own counter: a start, a test, and an update. `while` repeats as long as a condition you control stays true.
 
-Picture bowling an over. You do not invent a new rule for each ball. You bowl, add one to the count, and stop when the count says the over is done. The loop is that habit. The body is one ball.
+When the condition is false, the next statement after the loop runs. The body is the lines that run each time.
 
-Tiny example: `for (int over = 1; over <= 3; over++)` runs the body three times, with `over` equal to 1, then 2, then 3.
+Tiny example: `for (int over = 1; over <= 3; over++)` runs the body three times. `over` is 1, then 2, then 3.
 
 ## How it works
 
 ### The three parts of for
 
-`for (int over = 1; over <= 3; over++)` reads as start, test, update. `int over = 1` creates the counter once, not on every pass. The test `over <= 3` is checked before each pass. The body runs only when the test is true. `over++` is the update, and it runs after the body. `over++` means `over = over + 1`. After the third pass, `over` becomes 4, the test fails, and the loop stops. The counter is not printed unless you print it.
+`for (int over = 1; over <= 3; over++)` reads as start, test, update. `int over = 1` creates the counter once, not on every pass. The test `over <= 3` is checked before each pass. The body runs only when the test is true.
 
-Use `for` when you know you are walking a count. The counter can start at 0, which you will want for array indexes in the next chapter. Starting at 1 is right for "over 1" as a human label. Do not mix those stories in one variable without deciding.
+`over++` is the update. It runs after the body. `over++` means `over = over + 1`. After the third pass, `over` becomes 4. The test fails. The loop stops. The counter is not printed unless you print it.
+
+Use `for` when you know you are walking a count. The counter can start at 0. You will want that for array indexes in the next chapter. Starting at 1 is right for a human label such as "over 1." Do not mix those stories in one variable without deciding.
 
 ### while, and the update you must not forget
 
-`while (cups <= 3)` checks the condition first. If it is false at the start, the body never runs. Inside the body you must change something the condition depends on. `cups = cups + 1` does that. Forget the update and `cups` stays 1 forever. That is an infinite loop. The program prints without end until you stop it. `do-while` runs the body once before the test. Skip it until you truly need "ask at least once."
+`while (cups <= 3)` checks the condition first. If it is false at the start, the body never runs. Inside the body you must change something the condition depends on. `cups = cups + 1` does that.
 
-A `break` leaves the loop early. A `continue` skips the rest of this pass and goes to the update. You do not need either for the overs. They are easy to hide bugs in. Prefer a clear condition.
+Forget the update and `cups` stays 1 forever. That is an infinite loop. The program prints without end until you stop it.
 
-Where you'll see this in a real job: a report walks every unpaid invoice with a loop. An infinite loop in a request thread pins a CPU until someone kills the process.
+`do-while` runs the body once before the test. Skip it until you truly need "ask at least once."
+
+A `break` leaves the loop early. A `continue` skips the rest of this pass and goes to the update. You do not need either for the overs. Bugs hide in them easily. Prefer a clear condition.
+
+Where you'll see this in a real job: a report walks every unpaid invoice with a loop. An infinite loop in a request thread keeps the processor busy until someone kills the process.
 
 ### for, while, do-while, and the enhanced for
 
@@ -70,7 +80,7 @@ Over 2
 Over 3
 ```
 
-`over` starts at 1. The body prints, then `over` becomes 2, then 3. After 3 the update makes 4, `4 <= 3` is false, and there is no "Over 4". The `+` joins the word and the number into one string for that line. Change `<=` to `<` and you lose over 3.
+`over` starts at 1. The body prints, then `over` becomes 2, then 3. After 3 the update makes 4. `4 <= 3` is false. There is no "Over 4". The `+` joins the word and the number into one string for that line. Change `<=` to `<` and you lose over 3.
 
 The chai counter uses `while`. Guess the lines.
 
@@ -95,17 +105,17 @@ public class ChaiCount {
 3
 ```
 
-`cups` is created before the loop, unlike the `for` counter which is created in the header. The body prints, then adds one. When `cups` is 4 the test fails. Move `cups = cups + 1` above the print and you would skip 1 and might print 4. Order inside the body is part of the meaning.
+`cups` is created before the loop. A `for` counter is created in the header. This one is not. The body prints, then adds one. When `cups` is 4 the test fails. Move `cups = cups + 1` above the print and you skip 1, and 4 can print. The order inside the body is part of the meaning.
 
 ### Try it yourself
 
-The `while` body prints `cups` and never adds to it. What does the program do?
+The `while` body prints `cups` and never changes it. What does the program do?
 
 :::answer
-It prints 1 forever, or until you kill it. The condition `cups <= 3` stays true because `cups` stays 1. Every `while` needs a change that can make the condition false. A `for` update in the header is harder to forget. A `while` update is your job.
+It prints 1 forever, or until you stop it. The condition `cups <= 3` stays true because `cups` stays at 1. Every `while` needs a change that can make the condition false. The `for` update is hard to forget because it sits in the header. The `while` update is your job.
 :::
 
-`cups` starts at 4, and the test asks for `<= 3`. Guess the line. The body runs before the test.
+`cups` starts at 4, and the test wants `<= 3`. Guess the line. The body runs before the test.
 
 ```java DoWhileDemo.java run
 public class DoWhileDemo {
@@ -126,9 +136,9 @@ public class DoWhileDemo {
 4
 ```
 
-A `while` with the same numbers would print nothing. `do-while` prints 4, then sees that 5 is not `<= 3`, and stops. That single extra pass is the whole reason to pick it.
+A `while` with the same numbers prints nothing. `do-while` prints 4, then sees that 5 is not `<= 3`, and stops. That one extra pass is the reason to choose it.
 
-A nested loop finishes the inner row before the outer counter moves. The line has a trailing space because each number is printed, then a space.
+A nested loop finishes the inner row, then the outer counter moves. There is a space at the end of the line because a space is printed after each number.
 
 ```java TimesTable.java run
 public class TimesTable {
@@ -152,7 +162,7 @@ public class TimesTable {
 2 4 6 
 ```
 
-Type marks until `-1`. The `-1` is the signal to stop. It is not added.
+Keep typing marks until `-1` arrives. `-1` is the signal to stop. It is not added into the sum.
 
 ```java SentinelSum.java run stdin:10|20|-1
 import java.util.Scanner;
@@ -178,7 +188,7 @@ public class SentinelSum {
 30
 ```
 
-`continue` skips 3. `break` leaves before 5 prints.
+`continue` skips 3. `break` leaves before 5 is printed.
 
 ```java BreakDemo.java run
 public class BreakDemo {
@@ -205,37 +215,37 @@ public class BreakDemo {
 4
 ```
 
-A word such as quit would need `String` comparison, which is a later chapter. `-1` uses only `int` and `while`.
+A word such as quit needs a `String` comparison, which is a later chapter. `-1` uses only `int` and `while`.
 
 ## Common mistakes
 
-- Using `over < 3` when you wanted overs 1, 2, and 3. The last value never enters.
-- Forgetting the update in `while` and hanging the terminal.
-- Declaring the counter inside the body so it resets every pass. In a `for`, the start runs once.
-- Changing the counter in the body and in the `for` update, so it jumps by two and you skip a line.
+- Wanting overs 1, 2, and 3 and writing `over < 3`. The last value is not included.
+- Forgetting the update in a `while` and freezing the terminal.
+- Declaring the counter inside the body so it resets on every pass. In a `for`, the start runs once.
+- Changing the counter in the body and also in the `for` update, so it jumps by two and skips a line.
 
 ## Summary
 
-- **Repeat.** A loop runs a block while a condition is true, then continues after the loop.
-- **for.** `for` has a start that runs once, a test before each pass, and an update after each pass.
-- **while.** `while` tests first. You update a variable yourself or the loop never ends.
-- **Bounds.** `<= 3` includes 3. `< 3` does not. Pick the bound that matches the label you want.
-- **Body order.** Printing before the update shows the current value. Update first and you skip or overshoot.
+- **Repeat.** A loop runs the block while the condition is true, then moves on after the loop.
+- **for.** The `for` start runs once, the test runs before each pass, and the update runs after each pass.
+- **while.** `while` tests first. You update the variable yourself, or the loop never ends.
+- **Bounds.** `<= 3` includes three. `< 3` does not. Pick the bound that matches your label.
+- **Body order.** A print before the update shows the current value. Update first and you skip a value or step past it.
 
-Next, several marks share one name and you walk them with the index loop you just learned. That shared name is an array.
+Next, many marks share one name and you walk them with the index loop you just learned. That shared name is an array.
 
 ## Practice
 
 1. You want lines for overs 1 through 5. You wrote `for (int over = 1; over < 5; over++)`. Which over is missing, and what do you change?
 
 :::answer
-Over 5 never runs, because the test fails when `over` is 5. Change `<` to `<=`, or write `over < 6` if you prefer an exclusive end. The update `over++` is already correct.
+Over 5 never runs, because the test fails as soon as `over` is 5. Change `<` to `<=`, or write `over < 6` if you want an exclusive end. The update `over++` is already right.
 :::
 
-2. A `while` should print 1, 2, and 3, but it prints 2, 3, and 4. Where did the update move?
+2. A `while` should print 1, 2, and 3, but it prints 2, 3, and 4. Where did the update slide?
 
 :::answer
-The update runs before the print, and the start was 1, so the first printed value is 2. After 3 the update makes 4 and the print still happens if the test was true at the top for the pass that began at 3... If the output is 2, 3, 4, the increment is before the print and the condition still allows 4. Put the print first and keep `cups = cups + 1` after it, with `while (cups <= 3)` and `cups` starting at 1.
+The update runs before the print, and the start was 1, so the first printed value is 2. On the pass that starts at 3, the update makes 4 and the print still happens because the test was true at the start of the pass. If the output is 2, 3, 4, the increment is before the print and the condition allows 4. Print first, then `cups = cups + 1`, with `while (cups <= 3)` and `cups` starting at 1.
 :::
 
 ## Interview Q&A
@@ -243,29 +253,29 @@ The update runs before the print, and the start was 1, so the first printed valu
 :::qa
 What are the three parts of a for loop?
 ---
-Initialisation, the condition, and the update. `for (int over = 1; over <= 3; over++)` creates `over` once, tests `over <= 3` before each pass, and runs `over++` after the body. The body is not one of the three header parts. It is what those parts control.
+Initialisation, condition, and update. `for (int over = 1; over <= 3; over++)` creates `over` once, tests `over <= 3` before each pass, and runs `over++` after the body. The body is not one of the three header parts. It is the thing those parts control.
 :::
 
 :::qa
-When do you pick while instead of for?
+When do you choose while, and when for?
 ---
-Pick `for` when the repetition is a count you can start, test, and update in the header. Pick `while` when the stop condition is an event you will notice inside the work, such as "the person typed quit," and the counter is not the story. Both can express the same repeats. The header should match the reason you stop.
+Choose `for` when the repeat is a count you can start, test, and update in the header. Choose `while` when the stop is an event that shows up inside the work, such as "the person typed quit," and a counter is not the story. Both can write the same repeats. The header should match the reason you stop.
 :::
 
 :::qa
-What causes an infinite loop?
+What makes an infinite loop?
 ---
-A condition that never becomes false. In `while`, the usual cause is forgetting to update the variable the test reads. In `for`, you can also update the wrong variable or reset the counter in the body. The program does not finish `main`. You stop it from outside.
+A condition that never becomes false. In a `while`, the usual cause is forgetting to update the variable the test reads. In a `for`, you can update the wrong variable or reset the counter in the body. The program does not finish `main`. You stop it from outside.
 :::
 
 :::qa
-Does the for update run if the test is false at the start?
+If the test is already false at the start, does the for update run?
 ---
-No. The update runs after a body that ran. If `over` starts at 5 and the test is `over <= 3`, the body never runs and the update never runs. The loop is skipped, which is different from an infinite loop.
+No. The update runs after a body that ran. If `over` starts at 5 and the test is `over <= 3`, the body does not run and the update does not run. The loop is skipped, which is different from an infinite loop.
 :::
 
 :::qa
 What is the difference between break and the condition becoming false?
 ---
-A false condition is the planned stop, checked at the header. `break` leaves immediately from inside the body, even if the header would still be true. Use the condition for the normal end. Use `break` only when there is an early reason, and say that reason in a comment so the next reader sees it.
+A false condition is the planned stop, checked at the header. `break` leaves immediately from inside the body, even if the header would still be true. Use the condition for a normal end. Use `break` when there is a reason to stop early, and write that reason in a comment so the next reader can see it.
 :::

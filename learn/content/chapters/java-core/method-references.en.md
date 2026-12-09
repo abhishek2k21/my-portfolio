@@ -2,40 +2,36 @@
 title: Method References
 slug: method-references
 section: java-core
-description: A method reference points at a method you already have. String::length is the function. System.out::println is the consumer. It is not a new behaviour.
+description: A method reference points at a method you already have, such as String::length, and it does not write new behaviour.
 tags: [method-reference, lambda]
 template: concept
 ---
 
 ## Why it matters
 
-`text -> text.length()` names a parameter only to call a method that already exists. `String::length` says the same thing. The reader sees which method runs, not a tiny lambda wrapped around it. Interviewers want the four forms: static, bound instance, unbound instance, and constructor. Where you'll see this in a real job: `names.forEach(System.out::println)` instead of a lambda that only prints its argument.
+`text -> text.length()` names a parameter only to call a method that already exists. `String::length` says the same thing. The reader sees which method runs. A tiny lambda is not wrapped around it. Interviewers want the four forms. Static, bound instance, unbound instance, and constructor. Where you'll see this in a real job: `names.forEach(System.out::println)` instead of a lambda that only prints its argument.
 
 ## Definition
 
-A method reference is a lambda that calls one existing method and does nothing else. `::` separates the owner from the method. The target type is still a functional interface.
-
-Think of pointing at a tool on the wall instead of describing how you would hold it. `String::length` points at `length`. You do not write the hand.
-
-Tiny example: `Function<String, Integer> len = String::length` then `apply("Meera")` is 5.
+A method reference is a lambda that calls one existing method and does nothing else. `::` separates the owner from the method. The target type is still a functional interface. This form is called a method reference. Tiny example: `Function<String, Integer> len = String::length`, then `apply("Meera")`, is 5.
 
 ## How it works
 
 ### The four forms
 
-An unbound instance reference is `String::length`. The string arrives as the argument. `len.apply("Meera")` calls `"Meera".length()`. A bound instance reference is `System.out::println`. The object is already chosen. `names.forEach(System.out::println)` calls `println` on `System.out` for each name. A static reference would be `Integer::compare` or `Integer::sum`. A constructor reference is `Card::new`, matching a functional interface whose method returns a `Card`. This chapter's program uses the unbound and the bound forms. The constructor form is the same `::` with `new`.
+An unbound instance reference is `String::length`. The string arrives as the argument. `len.apply("Meera")` calls `"Meera".length()`. A bound instance reference is `System.out::println`. The object is already chosen. `names.forEach(System.out::println)` calls `println` on `System.out` for each name. A static reference is `Integer::compare` or `Integer::sum`. A constructor reference is `Card::new`. It matches a functional interface whose method returns a `Card`. This chapter's program uses the unbound form and the bound form. The constructor form is the same `::` with `new`.
 
-The reference must match the single abstract method. `forEach` wants a `Consumer`. `System.out::println` accepts a string and returns nothing, so it fits. `String::length` returns an int, so it fits a `Function`, not a `Consumer`.
+The reference must match the single abstract method. `forEach` wants a `Consumer`. `System.out::println` accepts a string and returns nothing. That is why it fits. `String::length` returns an int. That is why it fits a `Function`. It does not fit a `Consumer`.
 
 Use a reference when the lambda would only call one method. If you add a word, a null check, or a second call, write the lambda. `name -> name.length() + 1` is not `String::length`.
 
 ### Not a string of code
 
-`String::length` is not the text `"length"` you look up later. The compiler checks that `length` exists and that the types match. A typo does not compile. That is safer than a name passed as a string.
+`String::length` is not the text `"length"` that you look up later. The compiler checks that `length` exists and that the types match. A typo does not compile. That is safer than a name passed as a string. `String::lenght` fails at compile time. A method name stored in a string and looked up later is a different failure.
 
-The list is not copied. `forEach` walks the names you added, in list order. Aman then Meera is the order of `add`, which is why the print is stable. A `HashSet` forEach would not promise that order. This program uses an `ArrayList`.
+The list is not copied. `forEach` walks the names you added, in list order. Aman then Meera is the order of `add`. That is why the print is stable. A `HashSet` forEach does not promise that order. This program uses an `ArrayList`.
 
-The mess counter shows the same split. The name on the slip is already a `String`, and you only want its length, so `String::length` names that method and nothing else. If you must append the word "letters", or turn a blank name into guest, write the lambda, because a reference has no place to hold the extra word. `Integer::sum` is the static reference the streams chapter will use to add two lengths. Do not sneak that pipeline in here. These two forms, unbound and bound, are the ones the output shows. The compiler checks that the method exists, so a typo such as `String::lenght` fails at compile time. That is a different failure from a method name stored in a string and looked up later.
+The name is already a `String`, and you only want its length. `String::length` names that method and nothing else. If you must append the word "letters", or turn a blank name into guest, write the lambda. A reference has no place to hold the extra word. `Integer::sum` is the static reference the streams chapter will use to add two lengths. Do not bring that pipeline in here. These two forms, unbound and bound, are the ones the output shows.
 
 | | method reference | lambda |
 | --- | --- | --- |
@@ -45,7 +41,7 @@ The mess counter shows the same split. The name on the slip is already a `String
 | Performance or memory | Same class generation as a lambda | The same |
 | Common pitfall | Using it when the body is not a pure call | A lambda that only forwards to one method |
 
-Which one should you pick? If you can name the method and stop, use `::`. If you would write more than the call, use a lambda.
+If you can name the method and stop, use `::`. If you would write more than the call, use a lambda.
 
 ## Example
 
@@ -76,7 +72,7 @@ Aman
 Meera
 ```
 
-`apply("Meera")` is ` "Meera".length()`, which is 5. `forEach` calls `println` once per element, in add order. The consumer is bound to `System.out`. A lambda `text -> System.out.println(text)` would print the same lines. The reference is that lambda with the parameter removed.
+`apply("Meera")` is `"Meera".length()`. The result is 5. `forEach` calls `println` once per element. The order is the order of `add`. Aman first, then Meera. The consumer is bound to `System.out`. A lambda `text -> System.out.println(text)` prints the same lines. The reference is that lambda with the parameter removed.
 
 The static form passes both numbers in as arguments. `Integer::sum` is not a longer body.
 
@@ -100,7 +96,7 @@ interface Add {
 50
 ```
 
-`Add` has one method that takes two ints and returns an int. `Integer.sum` has that shape, so the reference compiles. 40 + 10 is 50. There is no list here and no stream. It is only the method's name. The lambda `(left, right) -> Integer.sum(left, right)` returns the same number with more typing.
+`Add` has one method that takes two ints and returns an int. `Integer.sum` has that shape. That is why the reference compiles. 40 + 10 is 50. There is no list here. There is no stream. It is only the method's name. The lambda `(left, right) -> Integer.sum(left, right)` returns the same number. It takes more typing.
 
 Try it yourself. `String::length` is applied to `"Aman"`. What is the integer?
 

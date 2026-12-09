@@ -2,40 +2,36 @@
 title: Nested classes
 slug: nested-classes
 section: java-core
-description: Class doosri class ke andar reh sakti hai. Inner class outer fields dekhti hai. Static nested nahi dekhti. Anonymous class bina naam ka ek object hai.
+description: Class doosri class ke andar reh sakti hai: inner outer fields dekhti hai, static nested nahi dekhti, aur anonymous class bina naam ka ek object hai.
 tags: [nested, inner, anonymous]
 template: concept
 ---
 
 ## Why it matters
 
-Counter jo sirf ek desk pe maayne rakhe, use top-level file nahi chahiye. Agar woh same package ki alag class ho, bina desk ke ban sakti hai, aur cup count nahi rehta. Inner class ek outer object se judi hai. Anonymous class woh ek-baar ka behaviour hai jo aap jaldi lambda se likhoge. Interviewer inner versus static nested chahta hai, aur yeh ki anonymous form phir bhi class banati hai. Asli job mein slip helper desk ke private cups padhe aur campus us type ka naam na le.
+Counter sirf ek desk pe maayne rakhta hai. Use alag file nahi chahiye. Agar woh same package ki alag class ho, to bina desk ke ban sakti hai. Cup count usse judta nahi. Inner class ek outer object se judi hoti hai. Anonymous class woh ek-baar ka behaviour hai jo aap agle chapter mein lambda se likhoge. Interviewer inner aur static nested ka farak poochta hai. Woh yeh bhi poochta hai ki anonymous form phir bhi class banati hai. Asli job mein helper desk ke private cups padhta hai, aur baaki code us type ka naam nahi leta.
 
 ## Definition
 
-Nested class woh class hai jo doosri class ke andar declare ho. Inner class non-static form hai. Woh ek outer object ka chhupa reference rakhti hai. Static nested class nahi rakhti. Anonymous class bina naam ki inner class hai, `new` pe likhi.
-
-Desk aur uspe laga clicker socho. Clicker desk ke cups padhta hai. Aap bina desk ka clicker nahi dete. Drawer ka printed slip form static hai: use bina us desk pe khade hue utha sakte ho.
-
-Chhota example: desk 3 cups se banta hai, aur `counter().value()` 3 print karta hai.
+Nested class woh class hai jo doosri class ke andar declare ho. Inner class non-static form hai. Woh ek outer object ka chhupa reference rakhti hai. Static nested class woh reference nahi rakhti. Anonymous class bina naam ki inner class hai, `new` ke saath likhi. English mein in teeno ko nested classes kehte hain. Chhota example: desk 3 cups se banta hai, aur `counter().value()` 3 print karta hai.
 
 ## How it works
 
 ### Inner
 
-`Desk` ke andar `class Counter` inner class hai jab woh `static` na ho. `value` `cups` return karta hai. `cups` `Desk` pe private hai, aur inner class use padh sakti hai. Yahi point hai. Inner object `desk.new` se banta hai lambi form mein, ya desk ki method se, jo `counter()` karti hai. `Desk` ke bina `Counter` nahi. Compiler outer reference daalta hai. Isliye inner object method ke baad bhi desk dekh sakta hai, aur desk ko collect hone se rokta hai.
+`Desk` ke andar `class Counter` inner class hai jab woh `static` na ho. `value` `cups` return karta hai. `cups` `Desk` pe private hai. Inner class use padh sakti hai. Yahi point hai. Inner object lambi form mein `desk.new` se banta hai. Ya desk ki method se banta hai. `counter()` yahi karti hai. `Desk` ke bina `Counter` nahi banta. Compiler outer reference daalta hai. Isliye inner object method ke baad bhi desk dekh sakta hai. Woh desk ko collect hone se rokta hai. Memory mein desk tab tak rehta hai jab tak counter rehta hai.
 
-Inner class tab use karo jab helper akela bekaar ho. Use mat karo jis type ko doosre packages khud banayein.
+Inner class tab lo jab helper akela bekaar ho. Use mat lo jis type ko doosre packages khud banayein.
 
 ### Static nested
 
-`Desk` ke andar `static class Slip` ka outer reference nahi. `new Desk.Slip("Meera")` bina `Desk` instance ke chalta hai. Woh `cups` nahi padh sakta jab tak aap desk na do. Use tab karo jab nested type helper naam ho, `Desk` ke neeche group, lekin ek desk ka na ho. Static nested class lambi naam wali class hai.
+`Desk` ke andar `static class Slip` ka outer reference nahi hota. `new Desk.Slip("Meera")` bina `Desk` instance ke chalta hai. Woh `cups` nahi padh sakta jab tak aap desk na do. Use tab karo jab nested type sirf naam ho. Naam `Desk` ke neeche group hai. Woh ek desk ka nahi hai. Static nested class lambi naam wali class hai. Baaki rules ordinary class jaise hain.
 
 ### Anonymous
 
-`new Greeting() { public String hello(String name) { ... } }` ek object aur ek bina naam ki class banata hai. Jo methods aap likhte ho wahi body hai. Wahi body ka doosra `Greeting` nahi banate jab tak paste na karo. Variable ka type `Greeting` hai, interface. Yahi shape lambda chhota karega. Anonymous class local variable tab use kar sakti hai jab woh variable dubara assign na ho. Lambda chapter us rule ko effectively final kehta hai. Yahan sample local capture nahi karta.
+`new Greeting() { public String hello(String name) { ... } }` ek object banata hai. Saath mein ek bina naam ki class bhi banata hai. Jo methods aap likhte ho, wahi body hai. Wahi body ka doosra `Greeting` nahi banta, jab tak aap paste na karo. Variable ka type `Greeting` hai. Woh interface hai. Lambda isi shape ko chhota karega. Anonymous class local variable tab use kar sakti hai jab woh variable dubara assign na ho. Lambda chapter us rule ko effectively final kehta hai. Yahan sample local capture nahi karta.
 
-Anonymous classes tool hain, default nahi. Named class test karna aasaan hai. Anonymous tab lo jab behaviour ek expression ho ek call pe.
+Anonymous class ek tool hai. Default nahi. Named class test karna aasaan hai. Anonymous tab lo jab behaviour ek call pe ek expression ho.
 
 | | inner | static nested | anonymous |
 | --- | --- | --- | --- |
@@ -45,7 +41,7 @@ Anonymous classes tool hain, default nahi. Named class test karna aasaan hai. An
 | Speed ya memory | Outer object ka chhupa reference | Chhupa reference nahi | Class jo compiler phir bhi banaye |
 | Common pitfall | Bina desk ke banana | Ummeed ki woh `cups` dekhe | Lamba body jo named class hona chahiye |
 
-Kaun sa chunoon? Desk chahiye to inner. Sirf desk ke neeche naam hai to static nested. Ek jagah ek method hai to anonymous, aur agla chapter use lambda banayega.
+Desk chahiye to inner lo. Sirf desk ke neeche naam hai to static nested lo. Ek jagah ek method hai to anonymous lo. Agla chapter use lambda banayega.
 
 ## Example
 
@@ -85,7 +81,7 @@ class Desk {
 3
 ```
 
-`counter()` `desk` pe chalti hai, isliye jo `Counter` milta hai us desk se juda hai. `value` `cups` padhta hai, jo private hai aur phir bhi dikhta hai. Ek cup wala doosra desk is counter ko nahi badalta. Chhupa reference hi link hai.
+`new Desk(3)` `cups` ko 3 set karta hai. `counter()` usi desk pe chalti hai. Jo `Counter` milta hai, woh us desk se juda hai. `value` `cups` padhta hai. Field private hai, phir bhi dikhti hai. Kyunki `Counter` `Desk` ke andar hai. Ek cup wala doosra desk is counter ko nahi badalta. Chhupa reference hi link hai.
 
 Slip ko desk nahi chahiye. Line guess karo.
 
@@ -119,7 +115,7 @@ class Desk {
 Meera
 ```
 
-`Desk.Slip` naam hai. `new Desk.Slip` `Desk` nahi banata. `Slip` `cups` ka zikr nahi kar sakta, kyunki outer object nahi. Yahi `Counter` se farak hai.
+`Desk.Slip` poora naam hai. `new Desk.Slip` `Desk` nahi banata. `name()` `"Meera"` return karta hai. `Slip` `cups` ka zikr nahi kar sakta. Outer object hai hi nahi. Yahi `Counter` se farak hai. `Counter` ko desk chahiye. `Slip` ko nahi.
 
 Ek greeting, class ka naam nahi. Line guess karo.
 
@@ -147,7 +143,7 @@ interface Greeting {
 Hello, Meera
 ```
 
-`new Greeting()` ke baad braces class ki body hain. `hello` akeli method hai. Variable `Greeting` hai. Us anonymous class ka `new` naam se dubara nahi likh sakte, kyunki naam nahi. Lambda is block ki jagah lega jab interface ki ek method ho. Woh agla chapter hai.
+`new Greeting()` ke baad braces class ki body hain. `hello` akeli method hai. Variable `Greeting` hai. Us anonymous class ka `new` naam se dubara nahi likh sakte. Naam hai hi nahi. `hello("Meera")` string `"Hello, Meera"` return karta hai. Lambda is block ki jagah lega jab interface ki ek method ho. Woh agla chapter hai.
 
 Khud try karo. `Desk` 3 se banta hai, aur `counter().value()` print hota hai. Line kya hai, aur `cups` kiska field hai?
 
@@ -161,13 +157,13 @@ Khud try karo. `Desk` 3 se banta hai, aur `counter().value()` print hota hai. Li
 - Static nested class jo outer instance field padhne ki koshish kare.
 - Itna lamba anonymous class ki named class saaf hoti.
 - Anonymous class ka naam expect karna jise dubara use karo.
-- Local pakad kar use dubara assign karna. Agle chapter ka rule yahan bhi rooh mein hai.
+- Local pakad kar use dubara assign karna. Agle chapter ka rule yahan bhi lagta hai.
 - Har helper ko inner banana. Jo slip akeli khadi ho, static nested honi chahiye.
 
 ## Summary
 
 - **Inner.** Non-static. Ek outer object. Woh outer private fields padh sakti hai.
-- **Link.** Compiler chhupa reference rakhta hai. Desk nahi, counter nahi.
+- **Link.** Compiler chhupa reference rakhta hai. Desk nahi, to counter nahi.
 - **Static nested.** Lamba naam, outer instance nahi. `new Desk.Slip` kaafi hai.
 - **Anonymous.** `new Greeting() { ... }` ek object aur ek bina naam ki class hai.
 - **Agli shape.** Us object ki ek method wahi hai jo lambda kam jagah mein likhega.
@@ -193,13 +189,13 @@ Meera. Static nested class outer Desk nahi rakhti, isliye new Desk.Slip ko pehle
 :::qa
 Inner class aur static nested class mein farak kya hai?
 ---
-Inner class static nahi hoti. Har instance ka ek outer object se chhupa reference hota hai aur woh us object ke fields padh sakta hai, private bhi. Counter.value us Desk ke cups return karta hai jisne use banaya. Static nested class ka aisa reference nahi. Desk.Slip new Desk.Slip se banta hai aur cups nahi dekh sakta. Inner tab jab helper ek outer object ka ho. Static nested tab jab sirf naam outer type ke neeche group karna ho.
+Inner class static nahi hoti. Har instance ka ek outer object se chhupa reference hota hai. Woh us object ke fields padh sakta hai, private bhi. Counter.value us Desk ke cups return karta hai jisne use banaya. Static nested class ka aisa reference nahi hota. Desk.Slip new Desk.Slip se banta hai. Woh cups nahi dekh sakta. Inner tab lo jab helper ek outer object ka ho. Static nested tab lo jab sirf naam outer type ke neeche group karna ho.
 :::
 
 :::qa
 Inner class private field kyun padh sakti hai?
 ---
-Nested class outer class ka implementation hai. private doosri top-level types ko rokta hai, outer class ke apne nested types ko nahi. cups program ke baaki hisse ke liye private rehta hai. Counter use padh sakta hai kyunki woh Desk ke andar hai. Isse cups public nahi hota. Doosri file ki class cups nahi chhu sakti.
+Nested class outer class ka implementation hai. private doosri top-level types ko rokta hai. Outer class ke apne nested types ko nahi rokta. cups program ke baaki hisse ke liye private rehta hai. Counter use padh sakta hai kyunki woh Desk ke andar hai. Isse cups public nahi hota. Doosri file ki class cups nahi chhu sakti.
 :::
 
 :::qa
@@ -211,11 +207,11 @@ Compiler phir bhi class banata hai. Source use naam nahi deta. new Greeting() { 
 :::qa
 Chhupa outer reference problem kab hai?
 ---
-Inner object outer object ko zinda rakhta hai. Lambi list mein rakha Counter apna Desk bhi rakhta hai. Agar yeh nahi chahiye, static nested class use karo aur values pass karo. Reference yeh bhi hai ki bina outer instance ke inner class nahi banti. Compiler error yaad dilata hai. Har helper ko aadat se inner mat banao.
+Inner object outer object ko zinda rakhta hai. Lambi list mein rakha Counter apna Desk bhi rakhta hai. Agar yeh nahi chahiye, static nested class lo aur values pass karo. Reference yeh bhi hai ki bina outer instance ke inner class nahi banti. Compiler error yaad dilata hai. Har helper ko aadat se inner mat banao.
 :::
 
 :::qa
 Yeh lambda se kaise judta hai?
 ---
-AnonGreet ka Greeting ki ek method hai, hello. Anonymous class sirf woh method dene ke liye hai. Lambda woh method hai bina class ke boilerplate ke. Interface rehta hai. Captured locals ka effectively-final rule wahi idea hai. Agla chapter greeting ko name -> "Hello, " + name likhta hai. Named ya anonymous class tab rakho jab fields chahiye ya ek se zyada methods.
+AnonGreet ka Greeting ki ek method hai, hello. Anonymous class sirf woh method dene ke liye hai. Lambda woh method hai, class ke lambi boilerplate ke bina. Interface rehta hai. Captured locals ka effectively-final rule wahi idea hai. Agla chapter greeting ko name -> "Hello, " + name likhta hai. Named ya anonymous class tab rakho jab fields chahiye, ya ek se zyada methods.
 :::

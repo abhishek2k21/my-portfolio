@@ -2,38 +2,34 @@
 title: Enums
 slug: enums
 section: java-core
-description: An enum is a fixed set of named constants. Each constant is one object. You can hang a field, such as a price, on each name.
+description: An enum is a closed list of named objects, and each object can hold a field you set.
 tags: [enum, constants]
 template: concept
 ---
 
 ## Why it matters
 
-A meal type stored as the string `"lunch"` breaks when someone types `"Lunch"` or `"lnch"`. A set of `int` codes, 1 and 2, has no names in the log. An enum is the closed list: `LUNCH` and `DINNER`, and nothing else compiles. Interviewers want `valueOf`, `ordinal`, and a field on the constant. Where you'll see this in a real job: a meal on a card that can only be one of the names you listed.
+A meal stored as the string `"lunch"` still compiles when someone types `"Lunch"` or `"lnch"`. An `int` code such as 1 or 2 has no name in the log. An enum is a closed list, so only `LUNCH` and `DINNER` compile. Interviewers ask for `valueOf`, `ordinal`, and a field on the constant. Where you'll see this in a real job: the meal on a card is one of the names you listed.
 
 ## Definition
 
-An enum is a class with a fixed set of instances. You write the names. The language creates the objects. You cannot `new` another one.
-
-Think of the mess board. Lunch and dinner are painted on. A student cannot invent breakfast by passing a string. They point at one of the two names.
-
-Tiny example: `Day.TUE` prints `TUE`, and `ordinal` is 1 because `MON` is 0.
+An enum is a class whose set of objects is fixed before the program runs. You write the names, Java creates one object for each name, and you cannot add another object with `new`. This type is called an enum. Tiny example: `Day.TUE` prints `TUE`, and `ordinal` is 1 because `MON` is 0.
 
 ## How it works
 
 ### The names are the objects
 
-`enum Day { MON, TUE }` creates two objects. `Day today = Day.TUE` is one of them. `println` prints the name, because the enum's `toString` is the name. `ordinal` is the position, starting at 0. `valueOf("MON")` turns the exact name back into the constant. `"mon"` throws `IllegalArgumentException`. That call is not run. Do not use `ordinal` as a saved id. Inserting a constant at the front changes every later ordinal. Store the name, or a field you set yourself.
+`enum Day { MON, TUE }` creates two objects. `Day today = Day.TUE` is one of those objects. `println` prints the name. The enum's `toString` is that name. `ordinal` is the position in the list. Counting starts at 0. `valueOf("MON")` turns the exact name back into the constant. `"mon"` throws `IllegalArgumentException`. That call is not in the program. Do not save `ordinal` as an id. A new constant at the front changes every later ordinal. The number you stored in a file then means a different day. Store the name. Or store a field you set yourself.
 
-`==` is safe on enums. There is only one `TUE`. `equals` also works. Prefer `==` here, which is the opposite of the advice for strings and cards. The objects are the constants.
+`==` is safe on enums. There is only one `TUE`. `equals` also works. Prefer `==` here. For strings and for cards, `equals` was the safer choice. Here the objects are the constants. You do not call `new` twice.
 
 ### A field on each name
 
-`enum Meal { LUNCH(40), DINNER(50); ... }` passes a value to a constructor. The constructor is private in spirit: you cannot call it from `main`. The field `price` is `final`. `Meal.LUNCH.price()` returns 40. This is how a code carries data without a parallel array that can drift.
+`enum Meal { LUNCH(40), DINNER(50); ... }` passes a number into a constructor. The constructor is not for `main`. You cannot write `new Meal`. The field `price` is `final`. `Meal.LUNCH.price()` returns 40. This is how the constant carries its own data. You do not need a second array. A second array can fall out of date.
 
-A `switch` on an enum can use the classic form from the conditionals chapter. The arrow form that returns a value is a later chapter. Do not use it yet. If you do switch, `break` still matters in the classic form. The programs below print the constant and the price without a switch, so there is no fall-through to get wrong.
+A `switch` on an enum can use the classic form from the conditionals chapter. The arrow form that returns a value belongs in a later chapter. Do not use it yet. In the classic form, `break` still matters. The programs below print the constant and the price. They do not use `switch`. There is no fall-through to get wrong.
 
-Enums can implement an interface. They cannot extend a class, because they already extend `Enum`. That parent is why `name` and `ordinal` exist. You do not write `extends Enum` yourself.
+Enums can implement an interface. They cannot extend another class. They already extend `Enum`. That parent is why `name` and `ordinal` exist. You do not write `extends Enum` yourself. `name()` returns the same text that `print` shows. Keep that text in the log. Do not use the position as a database key. A new constant later changes what the old key meant.
 
 | | enum | int code | String |
 | --- | --- | --- | --- |
@@ -43,7 +39,7 @@ Enums can implement an interface. They cannot extend a class, because they alrea
 | Performance or memory | One object per constant | A primitive | A string that can be misspelled |
 | Common pitfall | Saving `ordinal` as the id | No name in the log | `"Lunch"` is not `"lunch"` |
 
-Which one should you pick? A closed list is an enum. A person's name stays a string. An int code is what you convert at a boundary, not what you pass around the program.
+Pick an enum for a closed list. A person's name stays a string. An int code is what you convert at a boundary. Do not pass that number around the program.
 
 ## Example
 
@@ -73,7 +69,7 @@ TUE
 MON
 ```
 
-`TUE` is the second constant, so `ordinal` is 1. `valueOf` wants the exact name. The print of the constant is the name, not a number. If you add `SUN` at the front later, `TUE`'s ordinal changes. That is why you do not store it.
+`today` is `Day.TUE`. The first line prints `TUE`. The print is the name, not a number. `toString` is the name. `TUE` is the second constant. `MON` sits at 0. That is why `ordinal` is 1. `valueOf("MON")` wants the exact spelling. The result is `MON`. If you add `SUN` at the front later, `TUE`'s ordinal changes. That is why you do not store the ordinal. Store the name.
 
 Each meal has a price. Guess both lines.
 
@@ -109,32 +105,32 @@ enum Meal {
 50
 ```
 
-The constructor runs once for each constant, when the enum class loads. `LUNCH` keeps 40. `DINNER` keeps 50. There is no third meal. A method that takes `Meal` cannot be given a string by accident. The price sits on the constant, not in a second list that can fall out of date.
+The constructor runs once for each constant. It runs when the enum class loads. It does not run again when `main` mentions `LUNCH`. `LUNCH` keeps 40. `DINNER` keeps 50. There is no third meal. A method that takes `Meal` cannot be given a string by accident. The compiler stops that. The price sits on the constant. It does not sit in a second list that can fall out of date.
 
 Try it yourself. `Day.valueOf("TUE").ordinal()` is called. What is the number?
 
 :::answer
-1. valueOf returns the TUE constant, and TUE is the second name, so ordinal is 1. MON is 0. The number is the position, not a price. Do not save it as the day's identity.
+1. valueOf returns the TUE constant. TUE is the second name, so ordinal is 1. MON is 0. The number is the position, not a price. Do not save it as the day's identity.
 :::
 
 ## Common mistakes
 
-- A string `"TUE"` where the parameter should be `Day`.
+- Passing the string `"TUE"` where the parameter should be `Day`.
 - Storing `ordinal` in a file. Reordering the constants changes the number.
-- `valueOf` with the wrong case. The name must match.
-- A public constructor you try to call with `new Meal(10)`. Enum constructors are not for `main`.
-- Comparing enum names with a hand-rolled string. Compare the constants with `==`.
+- Calling `valueOf` with the wrong case. The name must match letter for letter.
+- Calling the constructor with `new Meal(10)`. Enum constructors are not for `main`.
+- Comparing enum names with a hand-built string. Compare the constants with `==`.
 - Forgetting the semicolon when the enum has a field. The constants end, then the field.
 
 ## Summary
 
-- **Fixed objects.** You list the names. The language makes one object each.
+- **Fixed objects.** You list the names. Java makes one object for each name.
 - **Print.** `toString` is the name. `TUE` prints `TUE`.
 - **ordinal.** The position from 0. Do not use it as a saved id.
-- **valueOf.** The exact name back to the constant. Wrong text throws.
+- **valueOf.** The exact name comes back as the constant. Wrong text throws.
 - **Fields.** `LUNCH(40)` stores a price on that constant.
 
-Next, a class can sit inside another class. The inner one sees the outer fields. An anonymous class is the step just before a lambda.
+Next, a class can sit inside another class. The inner class sees the outer fields. An anonymous class is the step just before a lambda.
 
 ## Practice
 
@@ -155,29 +151,29 @@ price returns 40. The constructor stored 40 on that constant when the enum loade
 :::qa
 Why use an enum instead of a string?
 ---
-A string accepts any spelling. "Lunch" and "lunch" are different and both compile. An enum parameter accepts only the constants you listed, and a typo is a compile error. println shows the name, so the log is readable. An int code is compact and nameless. Use an enum for a closed list inside the program. Convert a wire code at the boundary if you must.
+A string accepts any spelling. "Lunch" and "lunch" are different, and both compile. An enum parameter accepts only the constants you listed. A typo is a compile error. println shows the name, so the log is readable. An int code is compact and has no name. Use an enum for a closed list inside the program. Convert a wire code at the boundary when you must.
 :::
 
 :::qa
 Is == safe on enum constants?
 ---
-Yes. Each name is one object, created by the language. Day.TUE == Day.TUE is true. Two cards with the same id were not ==, because you called new twice. You do not call new for an enum. equals also works. Prefer == for enums. Prefer equals for strings and for your own value types.
+Yes. Each name is one object. Java created it. Day.TUE == Day.TUE is true. Two cards with the same id were not ==, because you called new twice. You do not call new for an enum. equals also works. Prefer == for enums. Prefer equals for strings and for your own value types.
 :::
 
 :::qa
 Why not store ordinal?
 ---
-ordinal is the position in the source, starting at 0. Insert MON's neighbour at the front and every later ordinal changes. A file that stored 1 meaning TUE now means a different day. Store the name, or a field you assigned, such as the meal price. valueOf reads the name back. It does not read the ordinal.
+ordinal is the position in the source. Counting starts at 0. Add a new constant in front of MON and every later ordinal changes. A file that stored 1 meaning TUE can now mean a different day. Store the name. Or store a field you assigned, such as the meal price. valueOf reads the name back. It does not read the ordinal.
 :::
 
 :::qa
 How does a field on an enum work?
 ---
-The constants can pass arguments to a constructor: LUNCH(40), DINNER(50). The constructor assigns a final field. price() returns that field. The constructor runs once per constant when the class loads, not when you mention LUNCH in main. You cannot call new Meal from main to add breakfast. The semicolon after the constant list is required once fields and methods follow.
+The constants can pass arguments to a constructor. LUNCH(40) and DINNER(50) are that form. The constructor assigns a final field. price() returns that field. The constructor runs once per constant when the class loads. It does not run when you mention LUNCH in main. You cannot call new Meal from main to add breakfast. The semicolon after the constant list is required once fields and methods follow.
 :::
 
 :::qa
 What does an enum extend?
 ---
-It extends Enum, which is why name and ordinal exist. You do not write that extends yourself. An enum cannot extend another class. It can implement interfaces. A later switch chapter will return a value from an enum without fall-through. This chapter prints the constant and the price. The classic switch, if you use it, still needs break.
+It extends Enum. That is why name and ordinal exist. You do not write that extends yourself. An enum cannot extend another class. It can implement interfaces. A later switch chapter will return a value from an enum without fall-through. This chapter prints the constant and the price. The classic switch, if you use it, still needs break.
 :::

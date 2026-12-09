@@ -2,38 +2,34 @@
 title: Streams
 slug: streams
 section: java-core
-description: A stream filters, maps, and reduces without editing the source list. Nothing runs until a terminal operation. groupingBy builds a map of lists.
+description: A stream filters, maps, and reduces without editing the source list, and nothing runs until a terminal operation.
 tags: [stream, filter, map, reduce]
 template: concept
 ---
 
 ## Why it matters
 
-A loop that both filters and totals hides which lines keep a name and which lines add. A stream names the steps: filter the long names, map each one to its length, reduce the lengths to a sum. The source list stays the same size. Interviewers want lazy versus terminal, and `groupingBy`. Where you'll see this in a real job: pass marks summed without a hand-written index, and the roll still intact afterward.
+A loop that both filters and totals hides which lines keep a name and which lines add. A stream names the steps. Filter the long names. Map each one to its length. Reduce the lengths to a sum. The source list stays the same size. Interviewers want lazy versus terminal, and `groupingBy`. Where you'll see this in a real job: pass marks summed without a hand-written index, and the roll still intact afterward.
 
 ## Definition
 
-A stream is a pipeline over a source. Intermediate operations, such as `filter` and `map`, describe work. A terminal operation, such as `reduce` or `collect`, runs the pipeline. The source is not mutated.
-
-Think of a tea strainer and a counter, not a new jar of tea. The leaves stay in the pot. You count what passed the strainer. You do not throw the pot away.
-
-Tiny example: Meera, Ram, and Rahul, keep length greater than 3, add the lengths. The sum is 10. The list size stays 3.
+A stream is a pipeline over a source. Intermediate steps such as `filter` and `map` only describe the work. A terminal step such as `reduce` or `collect` runs the pipeline. The source list is not changed. This pipeline is called a stream. Tiny example: Meera, Ram, and Rahul, keep length greater than 3, add the lengths. The sum is 10. The list size stays 3.
 
 ## How it works
 
 ### Lazy until the end
 
-`names.stream()` does not walk the list. `filter` does not walk it. `map` does not walk it. `reduce` is terminal, so the walk happens there, once. If you never call a terminal operation, nothing runs. That is why a stream variable you forget to finish does no work and throws no error. Always end with `reduce`, `collect`, `count`, `forEach`, or `sum`.
+`names.stream()` does not walk the list. `filter` does not walk it. `map` does not walk it. `reduce` is terminal. The walk happens there, once. If you never call a terminal operation, nothing runs. That is why a stream variable you forget to finish does no work and throws no error. Always end with `reduce`, `collect`, `count`, `forEach`, or `sum`.
 
-`filter(name -> name.length() > 3)` drops Ram, length 3. Meera and Rahul stay. `map(String::length)` turns each survivor into an int. `reduce(0, Integer::sum)` starts at 0 and adds. 5 + 5 is 10. `Integer::sum` is the method reference from the last chapter. A lambda `(a, b) -> a + b` is the same reduce.
+`filter(name -> name.length() > 3)` drops Ram. Ram's length is 3. Meera and Rahul stay. `map(String::length)` turns each survivor into an int. `reduce(0, Integer::sum)` starts at 0 and adds. 5 + 5 is 10. `Integer::sum` is the method reference from the last chapter. A lambda `(a, b) -> a + b` is the same reduce.
 
 The source is not a copy you edit. After the pipeline, `names.size()` is still 3. Ram is still in the list. If you needed a new list of the long names, `collect` builds one. The original stays.
 
 ### groupingBy
 
-`Collectors.groupingBy(String::length)` builds a `Map` from length to the names of that length. The map is a `HashMap` unless you ask for another. Do not print the map and expect key order. Pull one key and sort that list. Length 5 is Meera and Rahul. Sorted, that is `[Meera, Rahul]`. Ram is under 3 and is not printed.
+`Collectors.groupingBy(String::length)` builds a `Map` from length to the names of that length. The map is a `HashMap` unless you ask for another. Do not print the map and expect key order. Pull one key. Sort that list. Length 5 is Meera and Rahul. Sorted, that is `[Meera, Rahul]`. Ram is under 3. He is not printed.
 
-`map` does not mean the map collection. `map` on a stream transforms elements. `groupingBy` collects into a `Map`. The two words collide. Say "transform" for `map` and "group" for `groupingBy` when you explain them out loud.
+`map` on a stream does not mean the map collection. `map` transforms elements. `groupingBy` collects into a `Map`. The two words collide. Say "transform" for `map`. Say "group" for `groupingBy`.
 
 A stream is one shot. After the terminal operation you do not reuse it. Call `names.stream()` again for a second pipeline. The list is the thing you keep.
 
@@ -45,9 +41,9 @@ A stream is one shot. After the terminal operation you do not reuse it. Call `na
 | Performance or memory | Intermediate, lazy | Intermediate, lazy | Terminal, runs the pipeline | Terminal, builds a map |
 | Common pitfall | Forgetting it is not the end | Thinking it edits the source | No terminal, so nothing runs | Printing the map and expecting key order |
 
-Which one should you pick? Describe the steps as intermediate calls. End with one terminal. Do not mix a manual loop that also removes from the list. The stream reads. It does not `remove`.
+Describe the steps as intermediate calls. End with one terminal. Do not mix a manual loop that also removes from the list. The stream reads. It does not `remove`.
 
-`Arrays.stream` on an array belongs here, not in the arrays chapter. `Arrays.stream(row)` is the same pipeline with an array as the source. The sample uses a list.
+`Arrays.stream` on an array belongs here, not in the arrays chapter. `Arrays.stream(row)` is the same pipeline. The source is an array. The sample uses a list.
 
 ## Example
 
@@ -90,7 +86,7 @@ public class MarkStream {
 [Meera, Rahul]
 ```
 
-Meera is 5 and Rahul is 5. Ram is 3 and the filter drops him. 5 + 5 is 10. `size` is still 3, so the source did not lose Ram. The second pipeline groups by length. Key 5 holds Meera and Rahul. Sort makes the print stable, because the group's list order is not a promise you should lean on for a hash map. The source order was Meera, Ram, Rahul. The grouped line is alphabetical.
+Meera is 5. Rahul is 5. Ram is 3. The filter drops him. 5 + 5 is 10. The first line is 10. `size` is still 3. The source did not lose Ram. The second pipeline groups by length. Key 5 holds Meera and Rahul. Sort makes the print stable. The group's list order is not a promise you should lock a test to on a hash map. The source order was Meera, Ram, Rahul. The grouped line is alphabetical.
 
 `count` is terminal too. It runs the pipeline and counts the long names.
 
@@ -118,7 +114,7 @@ public class LongNames {
 3
 ```
 
-Meera and Rahul pass the filter. Ram does not. `count` is 2. The list size stays 3, because the stream did not call `remove`.
+Meera and Rahul pass the filter. Ram does not. `count` is 2. The list size stays 3. The stream did not call `remove`.
 
 Try it yourself. The same three names, and the filter is `length() > 3`. What is the sum of lengths, and is Ram still in `names`?
 
@@ -182,7 +178,7 @@ reduce(0, Integer::sum) starts at 0 and adds each length. The lengths are 5 and 
 :::qa
 Why sort the grouped list before printing?
 ---
-groupingBy uses a map. A HashMap does not promise the order of values inside a bucket's list in a way you should lock a test to, and it does not promise key order. Pull key 5, copy into an ArrayList, and Collections.sort. The print is then [Meera, Rahul]. Printing the map itself would be a flaky test. The same rule applied to HashSet and HashMap earlier.
+groupingBy uses a map. A HashMap does not promise key order, and the order inside a group's list is not something you should lock a test to. Pull key 5, copy into an ArrayList, and Collections.sort. The print is then [Meera, Rahul]. Printing the map itself would be a flaky test. The same rule applied to HashSet and HashMap earlier.
 :::
 
 :::qa

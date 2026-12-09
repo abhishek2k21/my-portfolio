@@ -2,40 +2,36 @@
 title: Optional
 slug: optional
 section: java-core
-description: Optional is a box that may hold a value. orElse and orElseGet give a fallback. get on an empty box throws.
+description: An Optional may hold a value or be empty, and you handle the empty case before you use the value.
 tags: [optional, null, orelse]
 template: concept
 ---
 
 ## Why it matters
 
-A missing name used to be `null`, and the next line called a method on it. The crash arrived far from the place that lost the name. `Optional` makes the absence a value you have to open. Interviewers ask why `get` is a bad habit and why `orElseGet` waits. Where you'll see this in a real job: a gate slip with no student name, and the printer must say guest instead of throwing.
+A missing name used to be `null`. The next line called a method on it. The crash arrived far from the place that lost the name. `Optional` makes the absence a value you have to open. Interviewers ask why `get` is a bad habit, and why `orElseGet` waits. Where you'll see this in a real job: a student name is missing, and the print must say guest instead of throwing.
 
 ## Definition
 
-`Optional<T>` is a small holder. It is either empty or it contains one value. `Optional.of` refuses null. `Optional.empty` is the missing case. You read it with `orElse` or `orElseGet`, not by hoping the value is there.
-
-Think of a closed envelope on the mess counter. It may hold a name card. You do not reach inside with your eyes shut. You ask for the name, and you already decided the word to print when the envelope is empty.
-
-Tiny example: `Optional.of("Meera").orElse("guest")` prints Meera. An empty optional prints guest.
+An `Optional<T>` may hold one value, or the value may be absent. You must handle the empty case before you use what is inside. `Optional.of` refuses null. `Optional.empty` is the missing case. You read it with `orElse` or `orElseGet`. This holder is called an Optional. Tiny example: `Optional.of("Meera").orElse("guest")` prints Meera. An empty optional prints guest.
 
 ## How it works
 
 ### Present and missing
 
-`Optional.of("Meera")` holds Meera. `orElse("guest")` sees a value and returns it. The fallback string is still built, because you passed it as an argument before `orElse` ran. For a word that is cheap, that is fine. For a database lookup, it is waste. That is the next method.
+`Optional.of("Meera")` holds Meera. `orElse("guest")` sees a value and returns it. The fallback string is still built. You passed it as an argument before `orElse` ran. For a word that is cheap, that is fine. For a database lookup, it is waste. The next method fixes that.
 
-`Optional.empty()` holds nothing. `orElse("guest")` returns the fallback. `orElseGet(() -> "guest")` calls the supplier only when the box is empty. A present value never runs the lambda. The supplier is the `Supplier` from the functional-interfaces chapter. Here both paths print guest, because this box is empty.
+`Optional.empty()` holds nothing. `orElse("guest")` returns the fallback. `orElseGet(() -> "guest")` calls the supplier only when the box is empty. A present value never runs the lambda. The supplier is the `Supplier` from the functional-interfaces chapter. Here both paths print guest. This box is empty.
 
-`get` on an empty optional throws `NoSuchElementException`. The sample does not call `get`. If you already checked `isPresent`, `get` works, and you have written the null check again with extra steps. Prefer `orElse` when the fallback is a value, and `orElseGet` when the fallback is work.
+`get` on an empty optional throws `NoSuchElementException`. The sample does not call `get`. If you already checked `isPresent`, `get` works. You have written the null check again with extra steps. Prefer `orElse` when the fallback is a value. Prefer `orElseGet` when the fallback is work.
 
 ### What Optional is not
 
-`Optional` is a return type for "maybe a name." It is a poor field, because every class then carries a box, and a null field can still sneak in. It is a poor method argument, because the caller can pass null instead of `Optional.empty`, and you have two ways to say missing. Return it. Do not store it. Do not take it unless a library forces you.
+`Optional` is a return type for "maybe a name." It is a poor field. Every class then carries a box. A null field can still sneak in. It is a poor method argument. The caller can pass null instead of `Optional.empty`. You then have two ways to say missing. Return it. Do not store it. Do not take it unless a library forces you.
 
-`Optional.of(null)` throws `NullPointerException` immediately. That is useful. The bug is at the call, not ten lines later. `Optional.ofNullable(null)` becomes empty. Use `of` when null is a bug. Use `ofNullable` when null is a real missing value from older code. The sample uses `of` for a known name and `empty` for a known gap.
+`Optional.of(null)` throws `NullPointerException` immediately. That is useful. The bug is at the call, not ten lines later. `Optional.ofNullable(null)` becomes empty. Use `of` when null is a bug. Use `ofNullable` when null is a real missing value from older code. The sample uses `of` for a known name. It uses `empty` for a known gap.
 
-An optional of optional is a mess. Flatten at the boundary. A stream's `findFirst` returns `Optional` and belongs with streams. This chapter is the box itself. Do not print a stream's optional and then call `get` in a test that might be empty.
+An optional of an optional is a mess. Flatten at the boundary. A stream's `findFirst` returns `Optional`. That belongs with streams. This chapter is the box itself. Do not print a stream's optional and then call `get` in a test that might be empty.
 
 | | orElse | orElseGet | get |
 | --- | --- | --- | --- |
@@ -45,9 +41,9 @@ An optional of optional is a mess. Flatten at the boundary. A stream's `findFirs
 | Performance or memory | The argument is built first | The supplier runs only if empty | Throws if empty |
 | Common pitfall | Building an expensive fallback always | Using it for a constant you already have | Calling it on empty |
 
-Which one should you pick? A word you already have is `orElse`. Work you might skip is `orElseGet`. Leave `get` out of the happy path.
+A word you already have is `orElse`. Work you might skip is `orElseGet`. Leave `get` out of the happy path.
 
-`map` on an optional changes the value if it is present and stays empty if it is not. `filter` can turn a present value into empty. They are the same words as streams, on one element. The sample only needs `orElse` and `orElseGet`.
+`map` on an optional changes the value if it is present. If it is empty, the result stays empty. `filter` can turn a present value into empty. They are the same words as streams, on one element. The sample only needs `orElse` and `orElseGet`.
 
 ## Example
 
@@ -75,7 +71,7 @@ guest
 guest
 ```
 
-The first line has a value, so the guest fallback is ignored. The second line is empty, so `orElse` returns guest. The third line is the same empty box. The supplier runs and returns guest. If the box had held Meera, `orElseGet` would not have called the lambda. `get` is not in this program, because an empty box would throw and the build would fail.
+The first line has a value. The guest fallback is ignored. The print is Meera. The second line is empty. `orElse` returns guest. The third line is the same empty box. The supplier runs and returns guest. If the box had held Meera, `orElseGet` would not have called the lambda. `get` is not in this program. An empty box would throw, and the build would fail.
 
 A present value does not run the supplier. The result is the name inside.
 
@@ -97,7 +93,7 @@ public class PresentName {
 Meera
 ```
 
-The box holds Meera, so the lambda is not called and guest is not printed. An empty box would make `orElseGet` return guest. `get` is still not in this program.
+The box holds Meera. The lambda is not called. Guest is not printed. An empty box would make `orElseGet` return guest. `get` is still not in this program.
 
 Try it yourself. `Optional.empty().orElse("guest")` versus `Optional.of("Meera").orElse("guest")`. Which one prints guest?
 
@@ -143,7 +139,7 @@ Yes, it calls the supplier, and the print is guest. orElseGet skips the supplier
 :::qa
 Why not return null for a missing name?
 ---
-The caller can forget the null check, and the crash happens on the next method call, far from the lookup. Optional makes absence a value. The caller writes orElse or orElseGet at the point they decide the fallback. of(null) throws immediately, so a real null bug is not stored and forgotten. The type of the method tells you the name might be missing before you read the body.
+The caller can forget the null check. The crash happens on the next method call, far from the lookup. Optional makes absence a value. The caller writes orElse or orElseGet at the point they decide the fallback. of(null) throws immediately, so a real null bug is not stored and forgotten. The type of the method tells you the name might be missing before you read the body.
 :::
 
 :::qa

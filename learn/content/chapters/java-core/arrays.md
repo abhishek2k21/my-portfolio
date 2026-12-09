@@ -9,13 +9,17 @@ template: concept
 
 ## Why it matters
 
-Paanch alag variables ko ek loop se total nahi kiya ja sakta, aur `marks[marks.length]` compile ho kar crash karta hai kyunki woh index slot nahi hai. Array ko `println` se print karo to `[I@` aur hex identity dikhti hai, marks nahi, isliye batch ka log khali lagta hai jab numbers andar hain. Interviewer index 0, field `length`, default values, array of arrays wali 2D array, aur `java.util.Arrays` sunta hai: `toString`, `sort`, sorted array pe hi `binarySearch`, `fill`, `copyOf`, aur `equals` versus `==`.
+Paanch alag variables ko ek loop se total nahi kiya ja sakta. `marks[marks.length]` compile ho kar crash karta hai, kyunki woh index slot nahi hai.
+
+Array ko `println` se print karo to `[I@` aur hex identity dikhti hai, marks nahi. Hex identity ek number hai jo is array ko memory mein naam deta hai, aur har run badalta hai. Isliye batch ka log khali lagta hai jab numbers andar hain.
+
+Interviewer index 0 sunta hai. Field `length` sunta hai. Default values sunta hai. Array of arrays wali 2D array sunta hai. Aur `java.util.Arrays` sunta hai: `toString`, `sort`, sorted array pe hi `binarySearch`, `fill`, `copyOf`, aur `equals` versus `==`.
 
 ## Definition
 
-Array ek fixed-size row hai un values ki jo ek type share karti hain, ek variable ke neeche. Har value ek index pe baithti hai. Pehla index 0 hai, 1 nahi. Length batati hai kitne slots hain, aur aakhri legal index `length - 1` hai. Length tab chunte ho jab array banta hai. Ek aur slot assign karke use badhate nahi.
+Array ek fixed-size row hai. Usme jo values hain woh ek type share karti hain, ek variable ke neeche. Har value ek index pe baithti hai. Pehla index 0 hai, 1 nahi.
 
-Train ki bench socho jispe teen number paint hain: 0, 1, aur 2. Meera 0 pe, Arjun 1 pe, Neha 2 pe. Nayi bench banaye bina 3 paint nahi kar sakte. Seat 3 maangna "agla insaan" nahi hai. Woh bench se bahar hai.
+Length batati hai kitne slots hain. Aakhri legal index `length - 1` hai. Length tab chunte ho jab array banta hai. Ek aur slot assign karke use badhate nahi.
 
 Chhota example: `int[] marks = { 72, 81, 69, 90, 77 };` phir `marks[0]` 72 hai aur `marks.length` 5 hai.
 
@@ -23,17 +27,27 @@ Chhota example: `int[] marks = { 72, 81, 69, 90, 77 };` phir `marks[0]` 72 hai a
 
 ### Banana aur index
 
-`int[] marks` type hai: `int` ki array. Braces `{ 72, 81, 69, 90, 77 }` array banate hain aur bharte hain. `new int[5]` paanch slots banata hai jo 0 se shuru hote hain, aur aap baad mein `marks[0] = 72` se bharte ho. `String[] seats = new String[3]` teen slots banata hai jo `null` se shuru hote hain jab tak naam na do. Index `0` pehla slot hai. Log 1 se ginte hain. Java ki arrays nahi. Length 5 ki array mein `marks[4]` paanchva mark hai. `marks[5]` hai hi nahi. Use padhna run time pe exception deta hai, compile ke baad, kyunki compiler hamesha index nahi jaan sakta.
+`int[] marks` type hai: `int` ki array. Braces `{ 72, 81, 69, 90, 77 }` array banate hain aur bharte hain. `new int[5]` paanch slots banata hai jo 0 se shuru hote hain. Aap baad mein `marks[0] = 72` se bharte ho.
 
-`length` field hai, method nahi. Aap `marks.length` likhte ho, `marks.length()` nahi. Yeh slots ki ginti hai, aakhri index nahi, aur aisa slot nahi jisme aap store karo.
+`String[] seats = new String[3]` teen slots banata hai. Jab tak naam na do, woh `null` se shuru hote hain. `null` ka matlab hai abhi koi object nahi.
+
+Index `0` pehla slot hai. Log 1 se ginte hain. Java ki arrays nahi. Length 5 ki array mein `marks[4]` paanchva mark hai. `marks[5]` hai hi nahi. Use padhna run time pe exception deta hai, compile ke baad, kyunki compiler hamesha index nahi jaan sakta.
+
+`length` field hai, method nahi. Aap `marks.length` likhte ho, `marks.length()` nahi. Yeh slots ki ginti hai. Aakhri index nahi. Aur aisa slot nahi jisme aap store karo.
 
 ### Loop se chalna
 
-`for (int i = 0; i < marks.length; i++)` aam chaal hai. 0 se shuru. `length` se pehle ruko. Body `marks[i]` padhti hai. `<= marks.length` ek index zyada maangta hai aur aakhri pass pe crash karta hai. `total` mein jodo jo 0 se shuru hua. Array khud total nahi rakhti jab tak aap use kahin aur store na karo.
+`for (int i = 0; i < marks.length; i++)` aam chaal hai. 0 se shuru. `length` se pehle ruko. Body `marks[i]` padhti hai. `<= marks.length` ek index zyada maangta hai aur aakhri pass pe crash karta hai.
+
+`total` mein jodo jo 0 se shuru hua. Array khud total nahi rakhti jab tak aap use kahin aur store na karo.
 
 ### Fixed size point bhi hai aur limit bhi
 
-`marks[0] = 80` 72 ki jagah 80 rakh deta hai. Baaki marks ko aage nahi dhakelta. Chhe marks rakhne ke liye naya array banao aur copy karo. Woh copy fixed row ki keemat hai. Lists, baad ka chapter, copy chhupa deti hain jab row badhni ho. Array tab use karo jab ginti pata ho: paanch subjects, teen seats, chhote buffer ke bytes. Asli job mein yeh yahan dikhega: sensor readings ki batch jaani hui ginti ke saath aati hai, aur off-by-one index ya to aakhri reading gira deta hai ya job crash kar deta hai.
+`marks[0] = 80` 72 ki jagah 80 rakh deta hai. Baaki marks ko aage nahi dhakelta. Chhe marks rakhne ke liye naya array banao aur copy karo. Woh copy fixed row ki keemat hai.
+
+Lists, baad ka chapter, copy chhupa deti hain jab row badhni ho. Yahan list mat sikhao. Array tab use karo jab ginti pata ho: paanch subjects, teen seats, chhote buffer ke bytes.
+
+Asli job mein yeh yahan dikhega. Sensor readings ki batch jaani hui ginti ke saath aati hai. Off-by-one index ya to aakhri reading gira deta hai ya job crash kar deta hai.
 
 :::diagram
 title: Paanch marks, index zero se
@@ -57,7 +71,15 @@ Kaun sa chunoon? Content ke liye `Arrays.equals`. `==` tab jab matlab "yahi row"
 
 ### java.util.Arrays
 
-`length` field hai, method nahi. `Arrays` utility class hai. `toString` values dikhata hai. `sort` row ko usi jagah order karta hai, chhota pehle. `binarySearch` us sort ke baad hi valid hai. `fill` har slot mein ek value likhta hai. `copyOf` nayi row banata hai. Lambi `int` row 0 se bharti hai. `copyOfRange` slice copy karta hai aur end index exclusive hai. Nayi `int[]` 0 se shuru hoti hai, `boolean[]` false se, `String[]` null se. 2D array arrays ki array hai. `deepToString` rows print karta hai. `int[]` pe `println` numbers nahi dikhata. Woh `[I@` aur ek hex identity dikhata hai jo har run badalti hai, isliye stable line nahi hai. `marks[marks.length]` run pe `ArrayIndexOutOfBoundsException` deta hai kyunki woh index slot nahi hai. Compiler aksar galat index nahi dekh pata, isliye file compile ho sakti hai. Lists aur streams baad mein aayenge. Yahan unhe use mat karo.
+`length` field hai, method nahi. `Arrays` utility class hai. `toString` values dikhata hai. `sort` row ko usi jagah order karta hai, chhota pehle. `binarySearch` us sort ke baad hi valid hai. Bina sort ke jo index mile, woh promise nahi.
+
+`fill` har slot mein ek value likhta hai. `copyOf` nayi row banata hai. Lambi `int` row 0 se bharti hai. `copyOfRange` slice copy karta hai aur end index exclusive hai.
+
+Nayi `int[]` 0 se shuru hoti hai. `boolean[]` false se. `String[]` null se. 2D array arrays ki array hai. `deepToString` rows print karta hai.
+
+`int[]` pe `println` numbers nahi dikhata. Woh `[I@` aur ek hex identity dikhata hai jo har run badalti hai, isliye stable line nahi hai. `marks[marks.length]` run pe `ArrayIndexOutOfBoundsException` deta hai kyunki woh index slot nahi hai. Compiler aksar galat index nahi dekh pata, isliye file compile ho sakti hai.
+
+Lists aur streams baad mein aayenge. Stream values par chalne ka baad ka tarika hai. Yahan unhe use mat karo.
 
 ## Example
 
@@ -89,7 +111,7 @@ public class SubjectMarks {
 
 `marks[0]` 72 hai, pehla subject, 81 nahi. `length` 5 hai. Loop har slot jodta hai: 72 + 81 = 153, plus 69 = 222, plus 90 = 312, plus 77 = 389. `i` 0, 1, 2, 3, 4 chalta hai. Body ke andar woh 5 nahi banta.
 
-Bench pe teen naam wali seats hain. Guess karo index 1 pe kaun hai, aur length kya hai.
+Teen naam wali seats hain. Guess karo index 1 pe kaun hai, aur length kya hai.
 
 ```java SeatRow.java run
 public class SeatRow {
@@ -112,7 +134,7 @@ Arjun
 3
 ```
 
-`new String[3]` row banata hai usse pehle ki koi naam ho. Index 1 doosri seat hai, Arjun. Assignments ke baad length 3 hi rehti hai. Aapne khali slots bhare. Bench nahi badhayi.
+`new String[3]` row banata hai usse pehle ki koi naam ho. Index 1 doosri seat hai, Arjun. Assignments ke baad length 3 hi rehti hai. Aapne khali slots bhare. Row nahi badhi.
 
 ### Khud try karo
 
@@ -294,7 +316,7 @@ public class MinMaxSearch {
 - **Loop.** `for (int i = 0; i < marks.length; i++)` se chalo aur `marks[i]` padho.
 - **Fixed.** Slot badalne se length nahi badalti. Badhana naya array hai.
 
-Ab aap row rakh sakte ho aur use jod sakte ho. Baad ke chapters, jo abhi Coming soon hain, aisa text denge jo badalta nahi, aisa method jo hisaab ko naam de, aur aisi list jo badh sake. Yahan wali index aadat woh chapters maan ke chalte hain.
+Ab aap row rakh sakte ho aur use jod sakte ho. Agle project mein aap isi index se paanch marks ka report banaoge.
 
 ## Practice
 

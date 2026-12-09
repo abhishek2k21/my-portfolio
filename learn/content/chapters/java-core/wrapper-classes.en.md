@@ -9,13 +9,11 @@ template: concept
 
 ## Why it matters
 
-An `int` cannot be null, so a missing mark and a mark of 0 look the same. A fee service that must say "no amount yet" needs an object. `Integer` is that object. The trap is `==`. Two variables that both hold 127 can be the same object, and two that both hold 128 are not, with no exception. Interviewers want the cache, autoboxing, `parseInt` versus `valueOf`, and the null that crashes when you unbox it. Where you'll see this in a real job: a mark that is absent, stored as null, and then added as if it were a number.
+An `int` cannot be null, so a missing mark and a mark of 0 look the same. A fee service that must say "no amount yet" needs an object. `Integer` is that object. The trap is `==`. Two variables that both hold 127 can be the same object. Two that both hold 128 are not. No exception is thrown. Interviewers want the cache, autoboxing, `parseInt` versus `valueOf`, and the null that crashes when you unbox it. Where you'll see this in a real job: a mark that is absent is stored as null. It is then added as if it were a number.
 
 ## Definition
 
-A wrapper is an object that holds one primitive. `Integer` holds an `int`. Autoboxing is the compiler turning a bare `int` into an `Integer`, and unboxing is the reverse.
-
-Think of a coin in an envelope. The coin is the `int`. The envelope is the `Integer`. You can have no envelope, which is null. You cannot have a coin that is null. Opening a missing envelope to add the coin is the crash.
+A wrapper is an object that holds one primitive. `Integer` holds an `int`. That object is called a wrapper. Autoboxing is the compiler turning a bare `int` into an `Integer`. Unboxing is the reverse. An `Integer` can be null. An `int` cannot.
 
 Tiny example: `Integer a = 127` and `Integer b = 127` make `a == b` true. The same lines with 128 make it false.
 
@@ -23,17 +21,17 @@ Tiny example: `Integer a = 127` and `Integer b = 127` make `a == b` true. The sa
 
 ### Boxing and the cache
 
-`Integer a = 127` is not a primitive slot. The compiler writes `Integer.valueOf(127)`. `valueOf` does not always allocate. For values from -128 through 127 inclusive, it returns a cached object. Every `valueOf(127)` in the program is the same object, so `==` is true. `valueOf(128)` allocates a new object each time, so two variables that both hold 128 are two objects and `==` is false. The numbers are equal either way. `equals` walks the value and is true for both pairs.
+`Integer a = 127` is not a primitive slot. The compiler writes `Integer.valueOf(127)`. `valueOf` does not always allocate. For values from -128 through 127 inclusive, it returns a cached object. Every `valueOf(127)` in the program is the same object, so `==` is true. `valueOf(128)` allocates a new object each time. Two variables that both hold 128 are two objects, so `==` is false. The numbers are equal either way. `equals` walks the value and is true for both pairs.
 
-The cache exists so tiny numbers, the ones programs use constantly, are not a new object on every line. It is a performance choice, not a promise that `==` compares numbers. The range is part of the language for `Integer`. Do not depend on it. A future reader who changes 127 to 128 will see a test flip from true to false and no stack trace.
+The cache exists so tiny numbers, the ones programs use constantly, are not a new object on every line. It is a performance choice. It is not a promise that `==` compares numbers. The range is part of the language for `Integer`. Do not depend on it. A future reader who changes 127 to 128 will see a test flip from true to false. There is no stack trace.
 
-Unboxing is the other direction. `int sum = a + 1` opens the envelope, adds 1, and stores a primitive. `a` was 127, so `sum` is 128. If `a` is null, the open throws `NullPointerException`. That program is not run here. The fix is to test `a == null` before the arithmetic, or to keep a primitive when absence is impossible. `null == null` is true and does not throw. The throw is the unbox, not the null check.
+Unboxing is the other direction. `int sum = a + 1` takes the number out of the object, adds 1, and stores a primitive. `a` was 127, so `sum` is 128. If `a` is null, that throws `NullPointerException`. That program is not run here. The fix is to test `a == null` before the arithmetic. Or keep a primitive when absence is impossible. `null == null` is true and does not throw. The throw is the unbox, not the null check.
 
 ### parseInt and valueOf
 
-`Integer.parseInt("86")` returns the primitive `86`. It does not box. `Integer.valueOf("86")` returns an `Integer`, and 86 is inside the cache, so it is a cached object. Use `parseInt` when you need an `int` for arithmetic and the text must be present. Use `valueOf` when you need the object. Both throw `NumberFormatException` on `"8a"`. That failure is unchecked. This chapter does not run the bad text. Catch it when the text comes from a person, which is the exceptions chapter.
+`Integer.parseInt("86")` returns the primitive `86`. It does not box. `Integer.valueOf("86")` returns an `Integer`. 86 is inside the cache, so it is a cached object. Use `parseInt` when you need an `int` for arithmetic and the text must be present. Use `valueOf` when you need the object. Both throw `NumberFormatException` on `"8a"`. That failure is unchecked. This chapter does not run the bad text. Catch it when the text comes from a person. That is the exceptions chapter.
 
-`equals` on the objects compares the numbers. `==` compares the envelopes. A login-style check on two marks must use `equals`, the same lesson as `String`, for a different reason: the cache makes `==` look right until the number leaves -128 to 127.
+`equals` on the objects compares the numbers. `==` compares the objects. A check on two marks must use `equals`. That is the same lesson as `String`, for a different reason. The cache makes `==` look right until the number leaves -128 to 127.
 
 | | int | Integer |
 | --- | --- | --- |
@@ -107,7 +105,7 @@ public class UnboxSum {
 42
 ```
 
-`marks + 2` opens the envelope, adds 2, and stores an `int`. The printed value is 42, a primitive, so there is no cache question on `total`. If `marks` were null, this line would throw. The fix is the null test before the plus. This program's `marks` is 40, so it does not throw.
+`marks + 2` takes the number out of the object, adds 2, and stores an `int`. The printed value is 42, a primitive, so there is no cache question on `total`. If `marks` were null, this line would throw. The fix is the null test before the plus. This program's `marks` is 40, so it does not throw.
 
 Text to a number, two ways. Guess both lines.
 
@@ -149,23 +147,23 @@ a == b is true because 100 is inside -128 to 127 and both variables share the ca
 
 ## Summary
 
-- **The envelope.** `Integer` holds an `int` and can be null. An `int` cannot.
+- **The object.** `Integer` holds an `int` and can be null. An `int` cannot.
 - **The cache.** `valueOf` reuses one object from -128 through 127. 128 is a new object every time.
 - **equals.** It compares the number. `==` compares the object, which the cache makes look like a number check until it does not.
-- **Unbox.** Arithmetic opens the envelope. A null envelope throws.
+- **Unbox.** Arithmetic takes the number out. A null object throws.
 - **Text.** `parseInt` returns an `int`. `valueOf` returns an `Integer`.
 
-Next, a list that grows. The shelf on the library card was a fixed array. `ArrayList` is the type that adds a slot when you need one, and the element type will be written in angle brackets.
+Next, a list that grows. The shelf on the library card was a fixed array. `ArrayList` is the type that adds a slot when you need one. The element type will be written in angle brackets.
 
 ## Practice
 
-1. `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;` What do `a == b` and `c == d` print, and what does `c.equals(d)` print?
+1. `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;` What do `a == b` and `c == d` print? What does `c.equals(d)` print?
 
 :::answer
 a == b prints true. Both are the cached object for 127. c == d prints false. 128 is outside the cache, so each assignment creates a new Integer. c.equals(d) prints true because both objects hold 128. A check that used == for marks would pass the 127 case and fail the 128 case with no exception.
 :::
 
-2. `Integer marks = null;` and the next line is `int total = marks + 2;` What happens, and what is the fix if a missing mark should not crash?
+2. `Integer marks = null;` and the next line is `int total = marks + 2;` What happens? What is the fix if a missing mark should not crash?
 
 :::answer
 The line throws NullPointerException. The plus unboxes marks, and there is no int inside null. The fix is to test marks == null before the arithmetic and skip the add, or to keep an int when a mark is always present. Printing marks == null is safe and does not throw. The unbox is the crash.

@@ -9,13 +9,17 @@ template: concept
 
 ## Why it matters
 
-Five separate variables cannot be totalled by one loop, and `marks[marks.length]` compiles and then crashes because that index is not a slot. Printing the array with `println` shows `[I@` and a hex identity, not the marks, so a log of a batch looks empty when the numbers are there. Interviewers expect index 0, `length` as a field, default values, a 2D array as an array of arrays, and `java.util.Arrays`: `toString`, `sort`, `binarySearch` only on a sorted array, `fill`, `copyOf`, and `equals` versus `==`.
+Five separate variables cannot be totalled by one loop. `marks[marks.length]` compiles and then crashes, because that index is not a slot.
+
+Printing the array with `println` shows `[I@` and a hex identity, not the marks. A hex identity is a number that names this array in memory, and it changes every run. A log of a batch looks empty when the numbers are there.
+
+An interviewer wants index 0. They want `length` as a field. They want default values. They want a 2D array as an array of arrays. They also want `java.util.Arrays`: `toString`, `sort`, `binarySearch` only on a sorted array, `fill`, `copyOf`, and `equals` versus `==`.
 
 ## Definition
 
-An array is a fixed-size row of values that all share one type, stored under one variable. Each value sits at an index. The first index is 0, not 1. The length is how many slots exist, and the last legal index is `length - 1`. You choose the length when the array is created. You do not grow it by assigning one more slot.
+An array is a fixed-size row. The values in it share one type, under one variable. Each value sits at an index. The first index is 0, not 1.
 
-Picture a train bench with three painted numbers: 0, 1, and 2. Meera sits at 0, Arjun at 1, Neha at 2. You cannot paint a 3 on the bench without building a new bench. Asking for seat 3 is not "the next person." It is off the bench.
+The length is how many slots exist. The last legal index is `length - 1`. You choose the length when the array is created. You do not grow it by assigning one more slot.
 
 Tiny example: `int[] marks = { 72, 81, 69, 90, 77 };` then `marks[0]` is 72 and `marks.length` is 5.
 
@@ -23,17 +27,27 @@ Tiny example: `int[] marks = { 72, 81, 69, 90, 77 };` then `marks[0]` is 72 and 
 
 ### Creating and indexing
 
-`int[] marks` is the type: an array of `int`. The braces `{ 72, 81, 69, 90, 77 }` create the array and fill it. `new int[5]` creates five slots that start at 0, and you fill them later with `marks[0] = 72`. `String[] seats = new String[3]` creates three slots that start as `null` until you assign names. Index `0` is the first slot. People count from 1. Arrays in Java do not. `marks[4]` is the fifth mark in a length-5 array. `marks[5]` does not exist. Reading it throws an exception at run time, after compile succeeded, because the compiler cannot always know the index.
+`int[] marks` is the type: an array of `int`. The braces `{ 72, 81, 69, 90, 77 }` create the array and fill it. `new int[5]` creates five slots that start at 0. You fill them later with `marks[0] = 72`.
 
-`length` is a field, not a method. You write `marks.length`, not `marks.length()`. It is the count of slots, not the last index, and not a slot you can store into.
+`String[] seats = new String[3]` creates three slots. They start as `null` until you assign names. `null` means there is no object yet.
+
+Index `0` is the first slot. People count from 1. Arrays in Java do not. `marks[4]` is the fifth mark in a length-5 array. `marks[5]` does not exist. Reading it throws an exception at run time, after compile succeeded, because the compiler cannot always know the index.
+
+`length` is a field, not a method. You write `marks.length`, not `marks.length()`. It is the count of slots. It is not the last index, and not a slot you can store into.
 
 ### Walking with a loop
 
-`for (int i = 0; i < marks.length; i++)` is the usual walk. Start at 0. Stop before `length`. The body reads `marks[i]`. Using `<= marks.length` tries one index too far and crashes on the last pass. Add into a `total` that started at 0. The array itself does not contain the total unless you store it somewhere else.
+`for (int i = 0; i < marks.length; i++)` is the usual walk. Start at 0. Stop before `length`. The body reads `marks[i]`. Using `<= marks.length` tries one index too far and crashes on the last pass.
+
+Add into a `total` that started at 0. The array itself does not contain the total unless you store it somewhere else.
 
 ### Fixed size is the point and the limit
 
-Assigning `marks[0] = 80` replaces 72. It does not push the other marks along. To hold six marks you create a new array and copy. That copy is the cost of a fixed row. Lists, a later chapter, hide the copy when you need a row that grows. Use an array when the count is known: five subjects, three seats, the bytes of a small buffer. Where you'll see this in a real job: a batch of sensor readings arrives with a known count, and an off-by-one index either drops the last reading or crashes the job.
+Assigning `marks[0] = 80` replaces 72. It does not push the other marks along. To hold six marks you create a new array and copy. That copy is the cost of a fixed row.
+
+Lists, a later chapter, hide the copy when you need a row that grows. Do not learn lists here. Use an array when the count is known: five subjects, three seats, the bytes of a small buffer.
+
+Where you'll see this in a real job: a batch of sensor readings arrives with a known count, and an off-by-one index either drops the last reading or crashes the job.
 
 :::diagram
 title: Five marks, indexes from zero
@@ -57,7 +71,15 @@ Which one should I pick? Compare contents with `Arrays.equals`. Use `==` only wh
 
 ### java.util.Arrays
 
-`length` is a field, already. `Arrays` is the utility class. `toString` shows the values. `sort` orders the row in place, lowest first. `binarySearch` is valid only after that sort; on an unsorted row the index is not a promise. `fill` writes one value into every slot. `copyOf` makes a new row, padding with 0 if you ask for a longer `int` row. `copyOfRange` copies a slice and the end index is exclusive. A new `int[]` starts at 0, a `boolean[]` at false, and a `String[]` at null. A 2D array is an array of arrays. `deepToString` prints the rows. `println` on an `int[]` does not print the numbers. It prints `[I@` and a hex identity that changes every run, so there is no stable line to show. `marks[marks.length]` throws `ArrayIndexOutOfBoundsException` when the program runs, because that index is not a slot. The compiler often cannot see the bad index, so the file can still compile. Lists and streams come later. Do not use them here.
+`length` is a field, not a method. `Arrays` is the utility class. `toString` shows the values. `sort` orders the row in place, lowest first. `binarySearch` is valid only after that sort. On an unsorted row the index is not a promise.
+
+`fill` writes one value into every slot. `copyOf` makes a new row. A longer `int` row is padded with 0. `copyOfRange` copies a slice and the end index is exclusive.
+
+A new `int[]` starts at 0. A `boolean[]` starts at false. A `String[]` starts at null. A 2D array is an array of arrays. `deepToString` prints the rows.
+
+`println` on an `int[]` does not print the numbers. It prints `[I@` and a hex identity that changes every run, so there is no stable line to show. `marks[marks.length]` throws `ArrayIndexOutOfBoundsException` when the program runs, because that index is not a slot. The compiler often cannot see the bad index, so the file can still compile.
+
+Lists and streams come later. A stream is a later way to walk values. Do not use them here.
 
 ## Example
 
@@ -87,9 +109,9 @@ public class SubjectMarks {
 389
 ```
 
-`marks[0]` is 72, the first subject, not 81. `length` is 5. The loop adds every slot: 72 + 81 is 153, plus 69 is 222, plus 90 is 312, plus 77 is 389. `i` runs 0, 1, 2, 3, 4. It never becomes 5 inside the body.
+`marks[0]` is 72, the first subject, not 81. `length` is 5. The loop adds every slot: 72 + 81 = 153, plus 69 = 222, plus 90 = 312, plus 77 = 389. `i` runs 0, 1, 2, 3, 4. Inside the body it does not become 5.
 
-A bench has three named seats. Guess who sits at index 1, and what the length is.
+There are three named seats. Guess who is at index 1, and what the length is.
 
 ```java SeatRow.java run
 public class SeatRow {
@@ -112,17 +134,17 @@ Arjun
 3
 ```
 
-`new String[3]` makes the row before any name exists. Index 1 is the second seat, Arjun. The length stays 3 after the assignments. You replaced empty slots. You did not grow the bench.
+`new String[3]` creates the row before any name exists. Index 1 is the second seat, Arjun. After the assignments the length is still 3. You filled empty slots. You did not grow the row.
 
 ### Try it yourself
 
-What is printed by `marks[marks.length - 1]` for the five subject marks, and what goes wrong with `marks[marks.length]`?
+On five subject marks, what does `marks[marks.length - 1]` print, and what breaks with `marks[marks.length]`?
 
 :::answer
 `marks.length - 1` is 4, and `marks[4]` is 77, the last mark. `marks[marks.length]` is `marks[5]`, which is past the end. The program throws an index exception at run time. The last legal index is always length minus one.
 :::
 
-Guess the lines. The raw print keeps only the `[I@` prefix, because the hex changes every run. Then the utilities.
+Guess the lines. A raw print keeps only the `[I@` prefix, because the hex changes every run. Then the utilities.
 
 ```java ArrayTools.java run
 import java.util.Arrays;
@@ -160,9 +182,9 @@ false
 true
 ```
 
-`toString` shows 72, 81, 69 before the sort. After `sort`, 72 sits at index 1, so `binarySearch` returns 1. `copyOf` to length 5 pads with 0. `copyOfRange(marks, 0, 2)` stops before index 2. `==` is false because `again` is a different object. `equals` is true because the values match.
+`toString` shows 72, 81, 69 before the sort. After `sort`, 72 is at index 1, so `binarySearch` returns 1. `copyOf` to length 5 pads with 0. `copyOfRange(marks, 0, 2)` stops before index 2. `==` is false because `again` is a different object. `equals` is true because the values match.
 
-A new row is not empty text. It is the default for the type. Reading `nums[2]` on a length-2 array throws `ArrayIndexOutOfBoundsException` when you run it. That line is not in the program below, because the build would stop. The legal reads are the defaults.
+A new row is not empty text. It is the default for the type. On a length-2 array, `nums[2]` throws `ArrayIndexOutOfBoundsException` at run time. That line is not in the program below, because the build would stop. The legal reads are the defaults.
 
 ```java DefaultSlots.java run
 public class DefaultSlots {
@@ -208,9 +230,9 @@ public class SeatGrid {
 [[1, 2], [3, 4]]
 ```
 
-`deepToString` is the 2D form of `toString`. `println(grid)` would show another `[I@` style identity, not the numbers.
+`deepToString` is the 2D form of `toString`. `println(grid)` shows an `[I@` style identity, not the numbers.
 
-The first number says how many marks follow. Then they sit in the array.
+The first number says how many marks will follow. Then those marks sit in the array.
 
 ```java ReadMarksIn.java run stdin:3|70|80|90
 import java.util.Scanner;
@@ -239,7 +261,7 @@ public class ReadMarksIn {
 90
 ```
 
-I named this file `ReadMarksIn` so it does not collide with an earlier `ReadMarks` that only parsed one number. Highest, lowest, and a linear search are one walk plus a second walk that can stop early.
+This file is named `ReadMarksIn` so it does not clash with the earlier `ReadMarks`, which read only one number. Highest, lowest, and a linear search: one walk, then a second walk that can stop early.
 
 ```java MinMaxSearch.java run
 public class MinMaxSearch {
@@ -281,33 +303,33 @@ public class MinMaxSearch {
 
 ## Common mistakes
 
-- Treating index 1 as the first item. Index 0 is first. The second subject is `marks[1]`.
-- Looping with `i <= marks.length`. The last pass reads a slot that is not there.
-- Calling `marks.length()` with parentheses. `length` is not a method on an array.
-- Expecting `marks[5] = 88` to grow a length-5 array. It does not. Create a new array and copy.
+- Treating index 1 as the first thing. Index 0 is first. The second subject is `marks[1]`.
+- Looping with `i <= marks.length`. The last pass reads a slot that does not exist.
+- Calling `marks.length()` with parentheses. On an array, `length` is not a method.
+- Expecting `marks[5] = 88` to grow a length-5 array. It does not grow. Create a new array and copy.
 
 ## Summary
 
-- **Row.** An array is one variable holding a fixed count of values of one type.
+- **Row.** An array is one variable that holds a fixed count of values of one type.
 - **Index.** Indexes start at 0. The last legal index is `length - 1`.
-- **length.** `length` is the number of slots, written without parentheses, and it is not a stored mark.
+- **length.** `length` is the count of slots, with no parentheses, and it is not a stored mark.
 - **Loop.** Walk with `for (int i = 0; i < marks.length; i++)` and read `marks[i]`.
-- **Fixed.** Replacing a slot does not change the length. Growing means a new array.
+- **Fixed.** Changing a slot does not change the length. Growing means a new array.
 
-You can now store a row and total it. Later chapters, still marked Coming soon, give you text that does not change, methods that name a calculation, and a list that can grow. The index habit you built here is the one those chapters assume.
+You can now store a row and total it. The next project is a marks report that uses this same index.
 
 ## Practice
 
-1. `String[] seats = new String[3];` and you print `seats[0]` before any assignment. What do you see, and why is it not a blank name?
+1. `String[] seats = new String[3];` and you print `seats[0]` before any assignment. What appears, and why is it not an empty name?
 
 :::answer
-You see `null`. A new object array fills each slot with `null`, which means "no object yet," not the empty text `""`. Assign `"Meera"` before you treat the slot as a name. An `int` array would have shown 0 instead, because numeric slots start at zero.
+`null` appears. A new object array fills every slot with `null`, which means "no object yet," not the empty text `""`. Assign `"Meera"` before you treat the slot as a name. An `int` array would show 0, because numeric slots start at zero.
 :::
 
-2. The total of `{10, 20, 30}` prints 40. The loop is `for (int i = 1; i < marks.length; i++)`. What did the start index skip?
+2. The total of `{10, 20, 30}` prints as 40. The loop is `for (int i = 1; i < marks.length; i++)`. What did the start index skip?
 
 :::answer
-It skipped index 0, the 10. The loop added 20 and 30. Start at 0 if you mean every slot. Starting at 1 is correct only when you deliberately ignore the first value.
+It skipped index 0, which is 10. The loop added 20 and 30. Start at 0 when you want every slot. Starting at 1 is right only when you mean to leave the first value out.
 :::
 
 ## Interview Q&A
@@ -315,13 +337,13 @@ It skipped index 0, the 10. The loop added 20 and 30. Start at 0 if you mean eve
 :::qa
 Why do Java array indexes start at 0?
 ---
-The index is an offset from the start of the row. Offset 0 is the first value. The second value is one step along, index 1. This matches the loop `i < length`. Counting from 1 would make the last legal index equal the length and make the usual loop one step too far.
+An index is an offset from the start of the row. Offset 0 is the first value. The second value is one step on, at index 1. That matches a loop of `i < length`. Counting from 1 makes the last legal index equal to the length and walks the usual loop one step too far.
 :::
 
 :::qa
 What is stored in marks.length?
 ---
-The number of slots, fixed when the array was created. It is not the last index and not the sum of the values. Read it as `marks.length` without parentheses. The last index is `marks.length - 1`.
+The count of slots, fixed when the array was created. It is not the last index and not the sum of the values. Read it as `marks.length` with no parentheses. The last index is `marks.length - 1`.
 :::
 
 :::qa
@@ -333,11 +355,11 @@ The compiler often cannot tell. At run time the JVM throws an index-out-of-bound
 :::qa
 Can you add a sixth element to a length-5 array?
 ---
-Not in that array. The length is fixed. You allocate a new longer array and copy the old values across, then add the sixth. `ArrayList`, a later chapter, does that copy for you when you need a growing row. Use an array when the count is part of the problem.
+Not in that same array. The length is fixed. Allocate a new longer array, copy the old values, then add the sixth. `ArrayList`, a later chapter, does that copy for you when you need a row that grows. Keep an array when the count is part of the problem.
 :::
 
 :::qa
-What is the difference between int[] a = new int[3] and a list of three variables?
+What is the difference between int[] a = new int[3] and three separate variables?
 ---
-`new int[3]` is one object with three slots and one name, so a loop can visit every slot through an index. Three variables need three names and three separate lines to total. The array's slots start at 0. The variables would each need their own initialiser.
+`new int[3]` is one object with three slots and one name, so a loop can see every slot by index. Three variables need three names and three separate lines for a total. The array slots start at 0. The variables would each need their own initialiser.
 :::

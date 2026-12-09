@@ -2,40 +2,36 @@
 title: Optional
 slug: optional
 section: java-core
-description: Optional ek dabba hai jisme value ho bhi sakti hai. orElse aur orElseGet fallback dete hain. Khali dabbe pe get throw karta hai.
+description: Optional mein value ho bhi sakti hai aur nahi bhi, aur khali case handle kiye bina value use nahi karte.
 tags: [optional, null, orelse]
 template: concept
 ---
 
 ## Why it matters
 
-Gayab naam pehle `null` hota tha, aur agli line us pe method call karti thi. Crash us jagah se door aata tha jahan naam kho gaya. `Optional` absence ko ek value banata hai jise aapko kholna padta hai. Interviewer poochta hai `get` buri aadat kyun hai aur `orElseGet` intezaar kyun karta hai. Asli job mein: gate slip pe student ka naam nahi, aur printer ko guest bolna hai, throw nahi karna.
+Gayab naam pehle `null` hota tha. Agli line us pe method call karti thi. Crash us jagah se door aata tha jahan naam kho gaya. `Optional` absence ko ek value banata hai. Use kholna padta hai. Interviewer poochta hai `get` buri aadat kyun hai, aur `orElseGet` intezaar kyun karta hai. Asli job mein student ka naam nahi hota, aur print guest hona chahiye, throw nahi.
 
 ## Definition
 
-`Optional<T>` chhota holder hai. Woh ya to khali hai ya ek value rakhta hai. `Optional.of` null mana karta hai. `Optional.empty` missing case hai. Aap ise `orElse` ya `orElseGet` se padhte ho, yeh ummeed karke nahi ki value andar hai.
-
-Mess counter pe band lifafa socho. Usme naam ka card ho sakta hai. Aap andhe haath se andar nahi jaate. Aap naam maangte ho, aur pehle se decide kar chuke ho ki lifafa khali ho to kaun sa shabd print hoga.
-
-Chhota example: `Optional.of("Meera").orElse("guest")` Meera print karta hai. Khali optional guest print karta hai.
+`Optional<T>` ek value ho bhi sakti hai, aur nahi bhi. Value absent ho sakti hai. Khali case handle kiye bina aap use nahi kar sakte. `Optional.of` null mana karta hai. `Optional.empty` missing case hai. Aap ise `orElse` ya `orElseGet` se padhte ho. English mein isko Optional kehte hain. Chhota example: `Optional.of("Meera").orElse("guest")` Meera print karta hai. Khali optional guest print karta hai.
 
 ## How it works
 
 ### Maujood aur gayab
 
-`Optional.of("Meera")` Meera rakhta hai. `orElse("guest")` value dekhta hai aur use return karta hai. Fallback string phir bhi banti hai, kyunki aapne use argument mein `orElse` se pehle pass kiya. Saste shabd ke liye yeh theek hai. Database lookup ke liye yeh barbaadi hai. Agli method wahi baat theek karti hai.
+`Optional.of("Meera")` Meera rakhta hai. `orElse("guest")` value dekhta hai aur use return karta hai. Fallback string phir bhi banti hai. Aapne use argument mein `orElse` se pehle pass kiya. Saste shabd ke liye yeh theek hai. Database lookup ke liye yeh barbaadi hai. Agli method wahi baat theek karti hai.
 
-`Optional.empty()` kuch nahi rakhta. `orElse("guest")` fallback return karta hai. `orElseGet(() -> "guest")` supplier ko tab call karta hai jab dabba khali ho. Maujood value lambda nahi chalati. Supplier functional-interfaces chapter ka `Supplier` hai. Yahan dono raaste guest print karte hain, kyunki yeh dabba khali hai.
+`Optional.empty()` kuch nahi rakhta hai. `orElse("guest")` fallback return karta hai. `orElseGet(() -> "guest")` supplier ko tab call karta hai jab dabba khali ho. Maujood value lambda nahi chalati. Supplier functional-interfaces chapter ka `Supplier` hai. Yahan dono raaste guest print karte hain. Yeh dabba khali hai.
 
-Khali optional pe `get` `NoSuchElementException` throw karta hai. Sample `get` call nahi karta. Agar aap `isPresent` check kar chuke ho to `get` chalta hai, aur aapne null check ko extra steps se phir likh diya. Fallback value ho to `orElse` lo. Fallback kaam ho to `orElseGet` lo.
+Khali optional pe `get` `NoSuchElementException` throw karta hai. Sample `get` call nahi karta. Agar aap `isPresent` check kar chuke ho to `get` chalta hai. Aapne null check ko extra steps se phir likh diya. Fallback value ho to `orElse` lo. Fallback kaam ho to `orElseGet` lo.
 
 ### Optional kya nahi hai
 
-`Optional` return type hai "shayad naam." Field ke roop mein yeh kamzor hai, kyunki har class dabba uthati hai, aur null field phir bhi ghus sakti hai. Method argument ke roop mein yeh kamzor hai, kyunki caller `Optional.empty` ki jagah null pass kar sakta hai, aur missing kehne ke do tareeke ho jaate hain. Return karo. Store mat karo. Tabhi lo jab library majboor kare.
+`Optional` return type hai. Matlab "shayad naam." Field ke roop mein yeh kamzor hai. Har class dabba uthati hai. Null field phir bhi ghus sakti hai. Method argument ke roop mein yeh kamzor hai. Caller `Optional.empty` ki jagah null pass kar sakta hai. Missing kehne ke do tareeke ho jaate hain. Return karo. Store mat karo. Tabhi lo jab library majboor kare.
 
-`Optional.of(null)` turant `NullPointerException` throw karta hai. Yeh useful hai. Bug call pe hai, das line baad nahi. `Optional.ofNullable(null)` empty ban jata hai. `of` tab use karo jab null bug ho. `ofNullable` tab use karo jab purane code se null asli missing value ho. Sample jaani hui naam ke liye `of` use karta hai aur jaani hui kami ke liye `empty`.
+`Optional.of(null)` turant `NullPointerException` throw karta hai. Yeh useful hai. Bug call pe hai, das line baad nahi. `Optional.ofNullable(null)` empty ban jata hai. `of` tab use karo jab null bug ho. `ofNullable` tab use karo jab purane code se null asli missing value ho. Sample jaani hui naam ke liye `of` use karta hai. Jaani hui kami ke liye `empty` use karta hai.
 
-Optional ka optional gadbad hai. Boundary pe flat karo. Stream ka `findFirst` `Optional` return karta hai aur streams ke saath hai. Yeh chapter khud dabba hai. Stream ka optional print karke `get` mat call karo aise test mein jo khali ho sakta ho.
+Optional ka optional gadbad hai. Boundary pe flat karo. Stream ka `findFirst` `Optional` return karta hai. Woh streams ke saath hai. Yeh chapter khud dabba hai. Stream ka optional print karke `get` mat call karo aise test mein jo khali ho sakta ho.
 
 | | orElse | orElseGet | get |
 | --- | --- | --- | --- |
@@ -45,9 +41,9 @@ Optional ka optional gadbad hai. Boundary pe flat karo. Stream ka `findFirst` `O
 | Speed ya memory | Argument pehle banta hai | Supplier sirf khali pe chalta hai | Khali pe throw |
 | Common pitfall | Mehnga fallback hamesha banana | Constant ke liye use karna jo pehle se hai | Khali pe call karna |
 
-Kaun sa chunoon? Jo shabd pehle se hai, woh `orElse` hai. Jo kaam skip ho sakta hai, woh `orElseGet` hai. Happy path se `get` hata do.
+Jo shabd pehle se hai, woh `orElse` hai. Jo kaam skip ho sakta hai, woh `orElseGet` hai. Happy path se `get` hata do.
 
-Optional pe `map` value badalta hai agar maujood ho, aur khali rehta hai agar na ho. `filter` maujood value ko empty bana sakta hai. Yeh wahi shabd hain jo streams ke hain, ek element pe. Sample ko sirf `orElse` aur `orElseGet` chahiye.
+Optional pe `map` value badalta hai agar maujood ho. Khali ho to khali rehta hai. `filter` maujood value ko empty bana sakta hai. Yeh wahi shabd hain jo streams ke hain, ek element pe. Sample ko sirf `orElse` aur `orElseGet` chahiye.
 
 ## Example
 
@@ -75,7 +71,7 @@ guest
 guest
 ```
 
-Pehli line mein value hai, isliye guest fallback ignore hota hai. Doosri line khali hai, isliye `orElse` guest return karta hai. Teesri line wahi khali dabba hai. Supplier chalta hai aur guest return karta hai. Agar dabbe mein Meera hota, `orElseGet` lambda call nahi karta. `get` is program mein nahi hai, kyunki khali dabba throw karta aur build fail hoti.
+Pehli line mein value hai. Guest fallback ignore hota hai. Print Meera hai. Doosri line khali hai. `orElse` guest return karta hai. Teesri line wahi khali dabba hai. Supplier chalta hai aur guest return karta hai. Agar dabbe mein Meera hota, `orElseGet` lambda call nahi karta. `get` is program mein nahi hai. Khali dabba throw karta, aur build fail hoti.
 
 Maujood value pe supplier nahi chalta. Result andar ka naam hai.
 
@@ -97,7 +93,7 @@ public class PresentName {
 Meera
 ```
 
-Dabbe mein Meera hai, isliye lambda call nahi hoti aur guest print nahi hota. Khali dabba hota to `orElseGet` guest deta. `get` yahan bhi nahi hai.
+Dabbe mein Meera hai. Lambda call nahi hoti. Guest print nahi hota. Khali dabba hota to `orElseGet` guest deta. `get` yahan bhi nahi hai.
 
 Khud try karo. `Optional.empty().orElse("guest")` aur `Optional.of("Meera").orElse("guest")`. Kaun guest print karta hai?
 
@@ -122,7 +118,7 @@ Khali wala guest print karta hai. Jo Meera rakhta hai woh Meera print karta hai.
 - **orElseGet.** Supplier tab chalta hai jab dabba khali ho.
 - **get.** Khali dabba throw karta hai. Padhne ka tareeka `get` mat banao.
 
-Aage tareekh aur waqt `LocalDate` aur `LocalTime` hain, `of` se bane, us machine ki ghadi se nahi jo test chalati hai.
+Aage tareekh aur waqt `LocalDate` aur `LocalTime` hain. Woh `of` se bante hain, us machine ki ghadi se nahi jo test chalati hai.
 
 ## Practice
 
@@ -143,7 +139,7 @@ Haan, woh supplier call karta hai, aur print guest hai. orElseGet supplier ko ta
 :::qa
 Gayab naam ke liye null return kyun nahi?
 ---
-Caller null check bhool sakta hai, aur crash agli method call pe hota hai, lookup se door. Optional absence ko value banata hai. Caller orElse ya orElseGet us jagah likhta hai jahan woh fallback decide karta hai. of(null) turant throw karta hai, isliye asli null bug store hokar bhool nahi jata. Method ka type body padhne se pehle batata hai ki naam missing ho sakta hai.
+Caller null check bhool sakta hai. Crash agli method call pe hota hai, lookup se door. Optional absence ko value banata hai. Caller orElse ya orElseGet us jagah likhta hai jahan woh fallback decide karta hai. of(null) turant throw karta hai, isliye asli null bug store hokar bhool nahi jata. Method ka type body padhne se pehle batata hai ki naam missing ho sakta hai.
 :::
 
 :::qa

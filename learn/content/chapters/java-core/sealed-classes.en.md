@@ -2,20 +2,18 @@
 title: Sealed classes
 slug: sealed-classes
 section: java-core
-description: sealed names the types allowed to implement a type. A switch can list every permitted record and the compiler checks that the list is complete.
+description: sealed names the types allowed to extend or implement a type. A switch can list every permitted record. The compiler checks that the list is complete.
 tags: [sealed, permits, pattern]
 template: concept
 ---
 
 ## Why it matters
 
-An open interface can grow a new implementation in another file, and a switch that thought it knew every kind is wrong without a compiler error. `sealed` names the permitted types. The switch that lists them is checked. Interviewers want `permits`, why the set is closed, and a pattern arm `case Student student`. Where you'll see this in a real job: a pass is a student named Meera or a staff desk called gate, and a fee is 40 or 0, with no third kind hiding in the code.
+An open interface can grow a new implementation in another file. A switch that thought it knew every kind can be wrong without a compiler error. `sealed` names the permitted types. The switch that lists them is checked. Interviewers want `permits`. They want why the set is closed. They want a pattern arm `case Student student`. Where you'll see this in a real job: a pass is a student named Meera or a staff desk called gate. A fee is 40 or 0. No third kind is hiding in the code.
 
 ## Definition
 
-A sealed type lists the types that may extend or implement it, with `permits`. Each permitted type is `final`, `sealed`, or `non-sealed`. A record that implements the sealed interface is final already. A switch on the sealed type can name every permitted type and needs no `default`. The arm `case Student student` both tests the type and binds the value.
-
-Think of a gate list with two kinds of badge and a rule that no one may invent a third badge in another package. The clerk's switch names both badges. A new badge is a source change, not a surprise at runtime.
+A sealed type uses `permits` to list the types that may extend or implement it. Each permitted type is `final`, `sealed`, or `non-sealed`. A record that implements a sealed interface is already final. A switch on a sealed type can name every permitted type. It does not demand `default`. The arm `case Student student` tests the type and binds the value.
 
 Tiny example: a `Student` named Meera prints Meera. A `Staff` desk named gate prints gate.
 
@@ -23,21 +21,21 @@ Tiny example: a `Student` named Meera prints Meera. A `Staff` desk named gate pr
 
 ### The permitted set
 
-`sealed interface Pass permits Student, Staff {}` says those two types, and no others, may implement `Pass`. `record Student(String name) implements Pass {}` is allowed because it is named. `record Staff(String desk) implements Pass {}` is allowed. A third record in this file that says `implements Pass` does not compile. The set is the list. The records are the ones from the records chapter: `name()` and `desk()` are the accessors, and the components are final.
+`sealed interface Pass permits Student, Staff {}` says those two types, and no others, may implement `Pass`. `record Student(String name) implements Pass {}` is allowed because its name is in the list. `record Staff(String desk) implements Pass {}` is allowed too. A third record in this file that says `implements Pass` does not compile. The set is that list. The records are the records from the records chapter. `name()` and `desk()` are the accessors. The components are final.
 
-A permitted class that is not a record must say `final`, `sealed`, or `non-sealed`. `final` means no further subclass. `sealed` means it has its own `permits` list. `non-sealed` opens that branch again. These programs use records, which are final, so the word `final` is not repeated on the record. The interface is the sealed part.
+A permitted class that is not a record must say `final`, `sealed`, or `non-sealed`. `final` means no further subclass. `sealed` means it has its own `permits` list. `non-sealed` opens that branch again. These programs use records. Records are final. The word `final` is not repeated on the record. The interface is the sealed part.
 
-`permits` must be types the compiler can see. In one file, as here, they are the records below the interface. Across packages you would need them public and named. One file is enough to see the rule.
+The types in `permits` must be types the compiler can see. In one file, as here, they are the records under the interface. Across packages they must be public and named. One file is enough to see the rule.
 
 ### A switch that is complete
 
-`label` takes a `Pass` and switches on it. `case Student student -> student.name()` runs when the value is a `Student`, and `student` is that value, so `name()` is Meera. `case Staff staff -> staff.desk()` prints gate. There is no `default`. The compiler knows the permitted set is those two records. If you delete the staff arm, the switch does not compile. That is the same exhaustiveness as the enum switch, applied to types.
+`label` takes a `Pass` and switches on it. `case Student student -> student.name()` runs when the value is a `Student`. `student` is that value. `name()` is Meera. `case Staff staff -> staff.desk()` prints gate. There is no `default`. The compiler knows the permitted set is those two records. Delete the staff arm and the switch does not compile. That is the same exhaustiveness as the enum switch. Here it applies to types.
 
-This pattern arm is new here. The switch chapter used `case TUE -> "dal"` on a constant. It did not bind a variable from a type. The arrow still does not fall through. Each arm is one result. `label` returns that result. The first call prints Meera. The second prints gate.
+This pattern arm is new here. The switch chapter used `case TUE -> "dal"` on a constant. It did not bind a variable from a type. The arrow still does not fall through. Each arm is one result. `label` returns that result. The first call prints Meera. The second call prints gate.
 
-A fee method can use the same switch and ignore the name: a student is 40, staff is 0. The second program prints 40 then 0. The pattern variables are in scope only in their arm. `student` does not exist in the staff arm. You do not cast. The arm already did.
+A fee method can use the same switch and ignore the name. A student is 40. Staff is 0. The second program prints 40, then 0. A pattern variable is in scope only in its arm. `student` is not in the staff arm. You do not cast. The arm already tested the type.
 
-An open interface would need `default`, because a new implementation could appear. The default would hide that new type. Sealing makes the new type a compile error in every switch that used to be complete. That is the reason to seal a small hierarchy instead of leaving `Pass` open.
+An open interface needs `default`, because a new implementation can appear. A default hides that new type. Sealing turns a new type into a compile error in every switch that used to be complete. That is why you seal a small hierarchy instead of leaving it open.
 
 | | sealed | open interface | pattern arm |
 | --- | --- | --- | --- |
@@ -47,9 +45,9 @@ An open interface would need `default`, because a new implementation could appea
 | Performance or memory | The same objects | The same | No cast, one arm |
 | Common pitfall | Forgetting a type in permits | A switch that cannot see a new type | A default that hides a missing arm |
 
-Which one should you pick? A fixed set of cards, seal it and switch on it. A library callback anyone implements, leave it open and use `default` or a method on the interface. Do not seal a type and then `non-sealed` the only implementation unless you mean to reopen that branch.
+Which one should you pick? When the set of cards is fixed, seal it and switch on it. A callback that anyone may implement stays open. Then keep `default`, or keep a method on the interface. Do not seal a type and mark the only implementation `non-sealed` unless you mean to open that branch.
 
-The records stay immutable. `label` does not change the pass. Two calls pass two different objects. The print order is the order of the calls, Meera then gate, because both calls happen on main. There is no thread in this chapter's samples.
+The records stay immutable. `label` does not change the pass. The two calls pass two different objects. The print order is the order of the calls. Meera, then gate. Both calls happen on main. There is no thread in this chapter's samples.
 
 ## Example
 
@@ -110,7 +108,7 @@ record Staff(String desk) implements Pass {}
 0
 ```
 
-`Student` is permitted, so the first arm binds `student` and returns the name. `Staff` hits the second arm and returns the desk. The fee switch does not use the name. A student pays 40. Staff pays 0. Neither switch has `default`, because `permits` already listed both types. A third implementation would not compile against this interface.
+`Student` is permitted. The first arm binds `student` and returns the name. `Staff` goes to the second arm and returns the desk. The fee switch does not use the name. A student gives 40. Staff gives 0. Neither switch has `default`. `permits` already lists both types. A third implementation does not compile against this interface.
 
 Try it yourself. `label(new Student("Meera"))` and `label(new Staff("gate"))`. What are the two lines?
 
@@ -121,17 +119,17 @@ Meera, then gate. The first arm calls name() on the student. The second calls de
 ## Common mistakes
 
 - An implementation that is not in `permits`.
-- A permitted class that says neither `final`, `sealed`, nor `non-sealed`.
+- A permitted class that says neither `final`, nor `sealed`, nor `non-sealed`.
 - A `default` that hides a missing pattern arm.
-- Using the pattern variable outside its arm.
+- Using a pattern variable outside its arm.
 - Casting to `Student` when the switch already bound it.
 - Leaving `Pass` open and expecting the compiler to find every implementation.
 
 ## Summary
 
-- **permits.** `Pass` allows `Student` and `Staff`, and no other type.
+- **permits.** `Pass` allows `Student` and `Staff`. No other type.
 - **Records.** Each record implements `Pass`. `name()` and `desk()` are the accessors.
-- **Label.** The switch prints Meera, then gate. No `default`.
+- **Label.** The switch prints Meera, then gate. There is no `default`.
 - **Fee.** A student is 40. Staff is 0. The same closed set.
 - **Arm.** `case Student student` binds the value. It does not fall through.
 
@@ -148,37 +146,37 @@ Meera, then gate. case Student student returns name(). case Staff staff returns 
 2. `fee` returns 40 for a student and 0 for staff. What are the two lines?
 
 :::answer
-40, then 0. The switch matches the runtime type and does not read the name or the desk. Both arms are required because both types are permitted. The records are immutable, so the fee method cannot change the pass it received. The calls run on main, in the order written.
+40, then 0. The switch matches the runtime type. It does not read the name or the desk. Both arms are required because both types are permitted. The records are immutable, so the fee method cannot change the pass it was given. The calls run on main, in the order written.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does sealed change about an interface?
+What changes in a sealed interface?
 ---
-An ordinary interface can be implemented by any type in any file. A sealed interface names the permitted types. Pass permits Student and Staff, and a third record that implements Pass does not compile. Each permitted type is final, sealed, or non-sealed. A record is already final, so these programs do not write final again. The set is closed on purpose so a switch can be checked.
+An ordinary interface can be implemented by any type in any file. A sealed interface names the permitted types. Pass permits Student and Staff. A third record that implements Pass does not compile. Each permitted type is final, sealed, or non-sealed. A record is already final, so these programs do not write final a second time. The set is closed on purpose so the switch can be checked.
 :::
 
 :::qa
-Why does the switch have no default?
+Why is there no default in the switch?
 ---
-The compiler knows every permitted type. Two arms cover Student and Staff. A missing arm is a compile error, the same idea as an enum switch that lists every constant. default would compile and would also hide the fact that an arm was forgotten. For a closed set, omit default and let the missing arm fail the build. An open interface cannot do that, because a new implementation can appear later.
+The compiler knows every permitted type. Two arms cover Student and Staff. A missing arm is a compile error. That is the same idea as an enum switch that names every constant. A default would compile and would also hide the fact that an arm was forgotten. For a closed set, skip default and let a missing arm fail the build. An open interface cannot do this, because a new implementation can arrive later.
 :::
 
 :::qa
 What does case Student student mean?
 ---
-It is a pattern arm. The value matches when it is a Student, and the variable student is that Student inside the arm. student.name() is the accessor from the record, so the print is Meera. staff in the other arm is the Staff value, and desk() is gate. The variable is not in scope in the other arm. You do not cast. The arrow form still does not fall through. This pattern was not in the switch chapter, which switched on ints and enum constants.
+It is a pattern arm. The value matches when it is a Student, and the variable student is that Student inside the arm. student.name() is the accessor from the record, so the print is Meera. In the other arm staff is the Staff value, and desk() is gate. The variable is not in scope in the other arm. You do not cast. The arrow form does not fall through. This pattern was not in the switch chapter, which switched on ints and enum constants.
 :::
 
 :::qa
-Why records as the permitted types?
+Why are the permitted types records?
 ---
-A pass here is data: a name or a desk. A record carries that data, writes equals and toString, and is final, which satisfies the sealed rule. A class with setters could change a pass after a switch decided the fee. The record cannot. Staff and Student are different types so the fee can be 40 or 0 without a flag field that every caller must remember. The interface is the thing you pass around. The records are the things you construct.
+The pass here is data: a name, or a desk. A record carries that data, writes equals and toString, and is final, which satisfies the sealed rule. A class with setters could change the pass after the fee was decided. A record cannot change. Staff and Student are different types so the fee can be 40 or 0 without a flag field every caller must remember. The interface is what you pass around. The records are what you construct.
 :::
 
 :::qa
 When would you leave a type unsealed?
 ---
-When unknown code should be allowed to add an implementation, such as a plugin. Then a switch needs default, because the set is not closed. non-sealed on one permitted type reopens that branch only. These programs do not reopen anything. The gate's badges are student and staff. A new badge is a change to permits and to every switch, which is the review you want before the fee rules change.
+When unknown code should be allowed to add an implementation, such as a plugin. Then a switch needs default, because the set is not closed. non-sealed on one permitted type reopens that branch only. These programs do not reopen anything. Only student and staff are permitted. A new type is a change to permits and to every switch. That is the review you want before the fee rules change.
 :::

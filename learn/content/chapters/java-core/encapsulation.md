@@ -9,13 +9,11 @@ template: concept
 
 ## Why it matters
 
-Public balance wala mess card kisi bhi line ko `-10` likhne deta hai. Counter phir negative wallet dikhata hai, aur kisi method ko mana karne ka mauka nahi mila. `private` field band karta hai. Method `add` hi darwaza hai, aur woh negative top-up ko chhod deti hai. Interviewer setter mein woh niyam chahta hai, akela keyword nahi. Asli job mein marks 0 aur 100 ke beech rehne chahiye, chahe form 140 bheje.
+Public balance wala card kisi bhi line ko `-10` likhne deta hai. Phir balance negative dikhta hai. Kisi method ko mana karne ka mauka nahi mila. `private` field band karta hai. Method `add` hi darwaza hai. Woh negative top-up ko chhod deti hai. Interviewer setter mein woh niyam chahta hai. Akela keyword nahi. Asli job mein marks 0 aur 100 ke beech rehne chahiye, chahe form 140 bheje.
 
 ## Definition
 
-Encapsulation ka matlab object ka data andar rehta hai, aur bahar methods use karti hai. Field `private` hai. Method likhne se pehle niyam check karti hai.
-
-Phir se mess ki khidki socho. Aap cash box mein haath nahi daalte. Aap rupees clerk ko dete ho, aur clerk negative number mana kar deta hai. Balance clerk ka hai, aapka nahi.
+Object ka data andar rehta hai. Bahar methods use karti hain. Field `private` hai. Method likhne se pehle niyam check karti hai. English mein ise encapsulation kehte hain.
 
 Chhota example: wallet `100` se khulta hai, `add(40)` chalti hai, `add(-10)` kuch nahi karti, aur `getBalance()` `140` deta hai.
 
@@ -23,17 +21,17 @@ Chhota example: wallet `100` se khulta hai, `add(40)` chalti hai, `add(-10)` kuc
 
 ### private taala hai, idea nahi
 
-`private int balance` sirf `Wallet` ke andar ka code padh aur likh sakta hai. `main` doosri class hai, chahe file wahi ho, isliye `card.balance = -10` compile nahi hota. Classes wale chapter ne fields khule chhode the taaki pehle objects dikh sakein. Woh arzi darwaza tha. Yeh chapter use band karta hai.
+`private int balance` sirf `Wallet` ke andar ka code padh aur likh sakta hai. `main` doosri class hai, chahe file wahi ho. `card.balance = -10` compile nahi hota. Classes wale chapter ne fields khule chhode the taaki pehle objects dikh sakein. Woh arzi darwaza tha. Yeh chapter use band karta hai.
 
-Private field jiska setter jo bhi mile assign kar de, wahi likhai ka lamba raasta hai. Encapsulation method ke andar ka niyam hai. `add` turant return karti hai jab `rupees < 0`, isliye field nahi badalta. Constructor negative opening ko waisa hi treat karta hai: woh `0` store karta hai. Marks boolean use karte hain. `setMarks` `false` return karti hai aur purani value chhod deti hai jab number `0` se `100` ke bahar ho. Caller mana dekh sakta hai. Wallet pe chup `return` kaafi hai jab caller ko flag nahi chahiye. Woh shakal chuno jo sawal se mile.
+Private field jiska setter jo bhi mile assign kar de, wahi likhai ka lamba raasta hai. Encapsulation method ke andar ka niyam hai. `add` turant return karti hai jab `rupees < 0`. Field nahi badalta. Constructor negative opening ko waisa hi treat karta hai. Woh `0` store karta hai. Marks boolean use karte hain. `setMarks` `false` return karti hai aur purani value chhod deti hai jab number `0` se `100` ke bahar ho. Caller mana dekh sakta hai. Wallet pe chup `return` kaafi hai jab caller ko flag nahi chahiye. Woh shakal chuno jo sawal se mile.
 
-`getBalance` `int` return karti hai. Caller ko number ki copy milti hai, methods wale chapter wala pass-by-value. Call ke baad local `int` badalne se field nahi badalta. Number ke liye yeh safe hai. Getter jo mutable builder de, andar ka hissa bahar de deta hai. Yeh chapter `int` aur `String` return karta hai. `String` edit nahi hota, isliye `name` return karne se caller field ke characters nahi likh sakta.
+`getBalance` `int` return karti hai. Caller ko number ki copy milti hai. Yeh Methods chapter wala pass-by-value hai. Call ke baad local `int` badalne se field nahi badalta. Number ke liye yeh safe hai. Getter jo mutable builder de, andar ka hissa bahar de deta hai. Mutable ka matlab badal sakta hai. Yeh chapter `int` aur `String` return karta hai. `String` edit nahi hota. `name` return karne se caller field ke characters nahi likh sakta.
 
 ### Public kya rehta hai
 
 Class dikhai de sakti hai. Constructor call ho sake, warna `new Wallet(100)` nahi likh sakte. Jo methods bahar use kare, woh bina `private` rehti hain: `add`, `getBalance`, `setMarks`, `line`. `private` method woh helper hoti jo sirf class call kare. Is chapter ko uski zaroorat nahi. Field pe `private` woh hissa hai jo maayne rakhta hai.
 
-File ki doosri classes bahar hain. `MessAccount` `balance` ka naam nahi le sakti. Woh `getBalance` call karti hai. Agla chapter, inheritance, `extends` jodega. Child bhi parent ka `private` field nahi dekhta. `protected` packages ke saath seekhoge, baad mein. Yeh chapter `private` use karta hai aur `extends` nahi likhta.
+File ki doosri classes bahar hain. `MessAccount` `balance` ka naam nahi le sakti. Woh `getBalance` call karti hai. Agla chapter Inheritance hai. Woh `extends` jodega. Child bhi parent ka `private` field nahi dekhta. `protected` packages ke saath aata hai. Woh Packages aur access chapter hai. Yeh chapter `private` use karta hai aur `extends` nahi likhta.
 
 | | public field | private field aur method |
 | --- | --- | --- |
@@ -91,7 +89,7 @@ class Wallet {
 140
 ```
 
-Constructor `100` rakhta hai. `add(40)` check paar karti hai aur field `140` ho jata hai. `add(-10)` likhai se pehle return karti hai, isliye field `140` rehta hai. `main` `balance` ka naam nahi leti. `card.balance = -10` compile nahi hota. Public field ka fix yeh method hai, woh comment nahi jo kahe "negative mat likhna".
+Constructor `100` rakhta hai. `add(40)` check paar karti hai. Field `140` ho jata hai. `add(-10)` likhai se pehle return karti hai. Field `140` rehta hai. `main` `balance` ka naam nahi leti. `card.balance = -10` compile nahi hota. Public field ka fix yeh method hai. Woh comment nahi jo kahe negative mat likhna.
 
 Marks `0` aur `100` ke beech rehne chahiye. Boolean results aur line guess karo.
 
@@ -136,9 +134,9 @@ false
 Meera 86
 ```
 
-`86` range ke andar hai, isliye method use store karti hai aur `true` return karti hai. `140` bahar hai, isliye method `false` return karti hai aur assign nahi karti. `line` ab bhi `86` dikhati hai. Parameter `incoming` hai taaki woh same naam ke field ko na chhupaye. Setter jo bina test `marks = incoming` kare, `140` store kar dega aur `private` keyword aapko nahi bachayega.
+`86` range ke andar hai. Method use store karti hai aur `true` return karti hai. `140` bahar hai. Method `false` return karti hai aur assign nahi karti. `line` ab bhi `86` dikhati hai. Parameter `incoming` hai taaki woh same naam ke field ko na chhupaye. Setter jo bina test `marks = incoming` kare, `140` store kar dega. `private` keyword aapko nahi bachayega.
 
-Negative opening zero ban jati hai, phir asli top-up chalta hai.
+Negative opening zero ban jati hai. Phir asli top-up chalta hai.
 
 ```java ClosedWallet.java run
 public class ClosedWallet {
@@ -183,7 +181,7 @@ class Wallet {
 
 Constructor negative opening ko `0` kar deta hai field set hone se pehle. Object `-50` kabhi nahi rakhta. `add(20)` phir `20` store karti hai. Niyam un dono darwazon mein hai jo field likhte hain: constructor aur `add`. Teesra darwaza, public field, dono ko side se nikal jata. Teesra darwaza nahi hai.
 
-Khud try karo. `setMarks(86)` pehle hi true de chuka hai. Aap `setMarks(-1)` call karte ho aur phir `line()`. `line` kya print karti hai, aur call kya return karti hai?
+Khud try karo. `setMarks(86)` pehle hi true de chuka hai. Aap `setMarks(-1)` call karte ho aur phir `line()`. `line` kya print karti hai? Call kya return karti hai?
 
 :::answer
 Call false return karti hai. line ab bhi Meera 86 print karti hai. Number 0 se neeche ya 100 se upar ho to method assignment se pehle return karti hai, isliye stored marks 86 rehte hain. private woh hai jo main ko field mein seedha -1 likhne se rokta hai. if woh hai jo method ko likhne se rokta hai.
@@ -196,7 +194,7 @@ Call false return karti hai. line ab bhi Meera 86 print karti hai. Number 0 se n
 - Range check `main` mein rakhna aur class mein nahi, taaki agla caller check bhool jaaye.
 - Getter se mutable object return karke use safe kehna. `int` ya `String` safe hai. Builder nahi.
 - `main` se `card.balance` likhna aur hairan hona ki compile kyun nahi hota. Woh error taala kaam kar raha hai.
-- Har student ke liye ek `static` balance. Ek card ki encapsulation poori class ka ek slot nahi hai.
+- Har student ke liye ek `static` balance. Ek object ki encapsulation poori class ka ek slot nahi hai.
 
 ## Summary
 
@@ -206,17 +204,17 @@ Call false return karti hai. line ab bhi Meera 86 print karti hai. Number 0 se n
 - **private kaafi nahi.** Setter jo kuch bhi assign kare, chhed khula rehta hai.
 - **Return.** `getBalance` `int` ki copy deti hai. Caller us copy se field edit nahi kar sakta.
 
-Aage child class parent ke methods `extends` se use karegi. `private` field us child ko bhi nahi dikhega.
+Agla chapter Inheritance hai. Child class parent ke methods `extends` se use karegi. `private` field us child ko bhi nahi dikhega.
 
 ## Practice
 
-1. Wallet `100` se banta hai, phir `add(40)` aur `add(-10)`. `getBalance` kya print karta hai, aur balance `130` kyun nahi?
+1. Wallet `100` se banta hai, phir `add(40)` aur `add(-10)`. `getBalance` kya print karta hai? Balance `130` kyun nahi?
 
 :::answer
 Yeh 140 print karta hai. 100 plus 40 140 hai, aur add(-10) likhai se pehle return karti hai, isliye negative lagta hi nahi. 130 hota 100 plus 40 minus 10, jo woh bug hai jo public field allow karta. Method fix hai. card.balance = -10 compile nahi hota.
 :::
 
-2. `setMarks(86)` ne true diya aur agla `setMarks(140)` hai. Uske baad `line()` kya print karti hai, aur bina range test wala setter kya print karta?
+2. `setMarks(86)` ne true diya aur agla `setMarks(140)` hai. Uske baad `line()` kya print karti hai? Bina range test wala setter kya print karta?
 
 :::answer
 line Meera 86 print karti hai. 140 test fail karta hai, method false return karti hai, aur marks wahin rehte hain. Setter jo bina test incoming assign kare Meera 140 print karega. Field phir bhi private ho sakta tha. Jo if gayab tha, usi ne galat score andar aane diya.
@@ -239,7 +237,7 @@ add turant return karti hai jab rupees negative ho, balance = balance + rupees s
 :::qa
 Kya main card.balance padh sakti hai agar Wallet usi file mein ho?
 ---
-Nahi. private class hai, file nahi. MessAccount aur Wallet do classes hain, isliye MessAccount balance ka naam nahi le sakti. Woh getBalance call karti hai. Compile error hi keyword ka point hai. Same file ka matlab same class nahi. protected aur package access aage ka chapter hai. Is chapter ko sirf private chahiye.
+Nahi. private class hai, file nahi. MessAccount aur Wallet do classes hain, isliye MessAccount balance ka naam nahi le sakti. Woh getBalance call karti hai. Compile error hi keyword ka point hai. Same file ka matlab same class nahi. protected aur package access Packages aur access chapter ka topic hai. Is chapter ko sirf private chahiye.
 :::
 
 :::qa

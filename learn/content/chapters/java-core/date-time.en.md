@@ -2,40 +2,36 @@
 title: Date and time
 slug: date-time
 section: java-core
-description: LocalDate and LocalTime are calendar values you build with of. Period.between counts months. A test never calls now.
+description: LocalDate and LocalTime are calendar values you build with of, and Period.between counts the months between two dates.
 tags: [localdate, localtime, period]
 template: concept
 ---
 
 ## Why it matters
 
-`java.util.Date` mixed a calendar day with a millisecond instant and a time zone, and most of its methods are deprecated. `java.time` splits the ideas. A term date is a `LocalDate`. A mess opening is a `LocalTime`. The gap between two dates is a `Period`. Interviewers want `of`, not `now`, in a test. Where you'll see this in a real job: the attendance date is 9 December 2026, and the lab opens at 09:30, on every machine, with the same printed lines.
+`java.util.Date` mixed a calendar day with a millisecond instant and a time zone. Most of its methods are deprecated. `java.time` splits the ideas. A term date is a `LocalDate`. A lab time is a `LocalTime`. The gap between two dates is a `Period`. Interviewers want `of` in a test, not `now`. Where you'll see this in a real job: the attendance date is 9 December 2026, and the lab opens at 09:30, on every machine, with the same printed lines.
 
 ## Definition
 
-`LocalDate` is a year, a month, and a day, with no clock and no zone. `LocalTime` is an hour and a minute, with no date. `Period` is a length in years, months, and days. You build them with `of` or `between`. You do not read the computer's clock inside a sample that must print the same text every run.
-
-Think of a printed timetable on the hostel notice board. The date and the opening time are written on the paper. They do not change because the reader looked at a watch. `LocalDate.now()` would be the watch. This chapter does not call it.
-
-Tiny example: `LocalDate.of(2026, 12, 9)` prints `2026-12-09`. Its day of week is `WEDNESDAY`.
+`LocalDate` is a year, a month, and a day, with no clock and no zone. `LocalTime` is an hour and a minute, with no date. `Period` is a length in years, months, and days. You build them with `of` or `between`. You do not read the computer's clock inside a sample that must print the same text every run. These are the `java.time` types. Tiny example: `LocalDate.of(2026, 12, 9)` prints `2026-12-09`. Its day of week is `WEDNESDAY`.
 
 ## How it works
 
 ### A fixed day
 
-`LocalDate.of(2026, 12, 9)` is 9 December 2026. The month is 12, not 11. `java.time` months are 1 to 12. The old `Calendar` months were 0 to 11, and that off-by-one is a reason to leave `Calendar` alone. `toString` on a `LocalDate` is ISO-8601: year, month, day, with dashes. That string is stable. You can print it.
+`LocalDate.of(2026, 12, 9)` is 9 December 2026. The month is 12, not 11. `java.time` months are 1 to 12. The old `Calendar` months were 0 to 11. That off-by-one is a reason to leave `Calendar` alone. `toString` on a `LocalDate` is ISO-8601. Year, month, day, with dashes. That string is stable. You can print it.
 
-`getDayOfWeek()` returns an enum from `java.time.DayOfWeek`. Printing it prints `WEDNESDAY`. That enum is the platform's, not the `Day` enum you wrote in the enums chapter. Both are enums. The names are different types. Do not pass your `Day.TUE` where a `DayOfWeek` is required.
+`getDayOfWeek()` returns an enum from `java.time.DayOfWeek`. Printing it prints `WEDNESDAY`. That enum is the platform's. It is not the `Day` enum you wrote in the enums chapter. Both are enums. The names are different types. Do not pass your `Day.TUE` where a `DayOfWeek` is required.
 
-`LocalTime.of(9, 30)` is half past nine. `toString` is `09:30`. There is no date attached. Adding a date would be `LocalDateTime`, which this sample does not need. A zone, such as Asia/Kolkata, would be `ZonedDateTime`. A test that must not depend on the server's zone stays on `LocalDate` and `LocalTime`.
+`LocalTime.of(9, 30)` is half past nine. `toString` is `09:30`. There is no date attached. Adding a date would be `LocalDateTime`. This sample does not need that. A zone, such as Asia/Kolkata, would be `ZonedDateTime`. A test that must not depend on the server's zone stays on `LocalDate` and `LocalTime`.
 
 ### A gap
 
-`Period.between(start, end)` counts the calendar gap from the start date to the end date. From 1 January 2026 to 1 March 2026, `getMonths()` is 2. The days field is 0, because both dates are the first of the month. `getMonths()` is not the total months if years are involved. From 1 January 2025 to 1 March 2026 the period is 1 year and 2 months, and `getMonths()` is still 2. `toTotalMonths()` is the number you want when years should count. This sample stays inside one year, so `getMonths()` is 2 and that is the whole gap.
+`Period.between(start, end)` counts the calendar gap from the start date to the end date. From 1 January 2026 to 1 March 2026, `getMonths()` is 2. The days field is 0. Both dates are the first of the month. `getMonths()` is not the total months if years are involved. From 1 January 2025 to 1 March 2026 the period is 1 year and 2 months. `getMonths()` is still 2. `toTotalMonths()` is the number you want when years should count. This sample stays inside one year. So `getMonths()` is 2, and that is the whole gap.
 
-`Period` does not mean a stopwatch. A stopwatch is a `Duration` of seconds and nanos. Two hours in the lab is a `Duration`. Two months of term is a `Period`. Mixing them is a type error, which is the point of having two types.
+`Period` is not a stopwatch. A stopwatch is a `Duration` of seconds and nanos. Two hours in the lab is a `Duration`. Two months of term is a `Period`. Mixing them is a type error. That is the point of having two types.
 
-Do not call `LocalDate.now()`, `LocalTime.now()`, or `Instant.now()` in a program this site runs. The output would change every day, and the build compares exact text. Build the value with `of`. In production, `now(clock)` with a clock you can set in a test is the grown-up version of the same idea. This chapter only shows `of`.
+Do not call `LocalDate.now()`, `LocalTime.now()`, or `Instant.now()` in a program this site runs. The output would change every day. The build compares exact text. Build the value with `of`. In production, `now(clock)` with a clock you can set in a test is the grown-up version of the same idea. This chapter only shows `of`.
 
 | | LocalDate | LocalTime | Period |
 | --- | --- | --- | --- |
@@ -45,7 +41,7 @@ Do not call `LocalDate.now()`, `LocalTime.now()`, or `Instant.now()` in a progra
 | Performance or memory | A small immutable value | A small immutable value | Years, months, and days stored apart |
 | Common pitfall | Month 0, as in old Calendar | Calling now() in a test | getMonths() ignoring the years |
 
-Which one should you pick? A day on a calendar is `LocalDate`. A clock time with no day is `LocalTime`. A count of months is `Period.between`. Leave `Date` and `Calendar` for code you are reading, not code you are writing.
+A day on a calendar is `LocalDate`. A clock time with no day is `LocalTime`. A count of months is `Period.between`. Leave `Date` and `Calendar` for code you are reading. Not for code you are writing.
 
 These classes are immutable. `plusDays` returns a new date. It does not change the old one. The sample does not need `plusDays`. The date you built stays 9 December.
 
@@ -80,7 +76,7 @@ WEDNESDAY
 2
 ```
 
-`of` takes the year, then the month, then the day. December is 12. The printed date is ISO text. 9 December 2026 is a Wednesday, and the enum's `toString` is the uppercase name. `LocalTime.of(9, 30)` pads the hour. January to March is two months, and both days are the first, so the day part of the period is zero and `getMonths()` is 2.
+`of` takes the year, then the month, then the day. December is 12. The printed date is ISO text. 9 December 2026 is a Wednesday. The enum's `toString` is the uppercase name. `LocalTime.of(9, 30)` pads the hour. January to March is two months. Both days are the first. So the day part of the period is zero. `getMonths()` is 2.
 
 `plusDays` returns a new date. The old value stays.
 

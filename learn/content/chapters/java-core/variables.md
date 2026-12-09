@@ -2,34 +2,48 @@
 title: Variables aur types
 slug: variables
 section: java-core
-description: Variable ek naam wala slot hai jo ek declared type ki value rakhta hai. Type batata hai slot mein kya baith sakta hai.
+description: Variable ek naam wala slot hai jo ek declared type ki ek value rakhta hai. Type batata hai slot mein kya baith sakta hai.
 tags: [variables, types, int, string]
 template: concept
 ---
 
 ## Why it matters
 
-Population ko `int` mein daalo to line compile nahi hoti, ya `Integer.MAX_VALUE` se ek aage jodo to counter bina exception ke negative ho jaata hai. Order id jo lagbhag do arab se badi ho, ya fee jis type mein fraction ke bits na hon, service mein wahi bug hai. Interviewer har primitive ki bit width aur range sunta hai, range `-2^(n-1)` se `2^(n-1)-1` kyun hai, `L` aur `f` kyun hain, aur narrowing cast truncate karti hai. Boxed `Integer` ki equality Wrapper Classes ka topic hai.
+Population ko `int` mein daalo to line compile nahi hoti. `Integer.MAX_VALUE` se ek aage jodo to counter negative ho jaata hai. Exception nahi aata.
+
+Order id jo lagbhag do arab se badi ho, yahi bug hai. Fee jis type mein fraction ke bits na hon, wahi bug hai. Yeh us program mein hota hai jo order aur fee rakhta hai.
+
+Interviewer har primitive ki bit width aur range sunta hai. Range `-2^(n-1)` se `2^(n-1)-1` kyun hai, yeh alag sawal hai. `L` aur `f` kyun hain, yeh alag sawal hai. Narrowing cast truncate karti hai, yeh bhi alag hai. Boxed `Integer` ki equality Wrapper Classes ka topic hai. Yahan use mat kholo.
 
 ## Definition
 
-Variable ek naam wala slot hai jo ek declared type ki ek value rakhta hai. Aap pehle type chunte ho, phir naam, phir `=` se value rakh sakte ho. Type faisla karta hai slot mein kya allowed hai. Baad ki assignment value badal deti hai. Doosra slot nahi banati.
+Variable ek naam wala slot hai. Woh ek declared type ki ek value rakhta hai. Aap pehle type chunte ho. Phir naam. Phir `=` se value rakh sakte ho.
 
-Hostel almari ka labelled box socho. Label naam hai, `roll`. Box ki shape type hai, `int`, isliye sirf poora number fit hota hai. Aaj andar `17` hai. Aap 17 nikaal kar 18 rakh sakte ho. Number wale box mein "Meera" nahi rakh sakte.
+Type faisla karta hai slot mein kya allowed hai. Baad ki assignment value badal deti hai. Doosra slot nahi banati.
 
-Chhota example: `int roll = 17;` slot banata hai jiska naam `roll` hai, type `int` hai, aur andar 17 hai.
+Ise labelled dabba samjho, kyunki dabba sach mein ek value rakhta hai. Label naam hai, `roll`. Dabbe ki shape type hai, `int`, isliye sirf poora number fit hota hai. Aaj andar `17` hai. Aap 17 ki jagah 18 rakh sakte ho. Number wale dabbe mein "Meera" nahi rakh sakte.
+
+Chhota example: `int roll = 17;` slot banata hai. Naam `roll` hai. Type `int` hai. Andar 17 hai.
 
 ## How it works
 
 ### Declaration aur initialisation
 
-`int roll = 17;` ek line mein declare aur initialise karta hai. `int roll;` slot banata hai aur use khali chodta hai. Java local variable ko print nahi karne degi jab use kabhi value na mili ho. Padhne se pehle value rakho. `=` assignment hai, algebra wala barabar nahi. `roll = 18;` ka matlab hai "slot mein 18 rakho."
+`int roll = 17;` ek line mein declare aur initialise karta hai. `int roll;` slot banata hai aur use khali chodta hai.
 
-Naam letter, `_`, ya `$` se shuru hota hai. Uske baad letters, digits, `_`, aur `$` chalenge. `roll2` theek hai. `2roll` nahi. Java keywords naam nahi ban sakte. `r` se behtar `rollNumber` hai. Capitals matter karte hain: `Roll` aur `roll` do slots hain.
+Java local variable ko print nahi karne degi jab use kabhi value na mili ho. Padhne se pehle value rakho.
+
+`=` assignment hai. Algebra wala barabar nahi. `roll = 18;` ka matlab hai slot mein 18 rakho.
+
+Naam letter, `_`, ya `$` se shuru hota hai. Uske baad letters, digits, `_`, aur `$` chalenge. `roll2` theek hai. `2roll` nahi. Java keywords naam nahi ban sakte. `r` se behtar `rollNumber` hai. Capitals matter karte hain. `Roll` aur `roll` do slots hain.
 
 ### Range tedhi kyun dikhti hai
 
-Bit 0 ya 1 hota hai. Byte 8 bits hai, isliye `2^8 = 256` patterns. Signed integer two's complement use karta hai: upar wala bit negative mark karta hai. Yeh 256 patterns `-2^(n-1)` se `2^(n-1)-1` tak hain. 8 bits pe yeh -128 se 127 hai. Zero ek non-negative pattern leta hai, isliye negative side pe ek extra value hai aur +128 nahi hai. Yahi rule badhta hai. 32-bit `int` -2147483648 se 2147483647 tak hai. Top pe 1 jodo to bits neeche lapet jaate hain. Java exception nahi deta. Yahi chup wrap hai jis se production mein counter negative ho jaata hai.
+Bit 0 ya 1 hota hai. Byte 8 bits hai, isliye `2^8 = 256` patterns. Signed integer two's complement use karta hai. Upar wala bit negative mark karta hai.
+
+Yeh 256 patterns `-2^(n-1)` se `2^(n-1)-1` tak hain. 8 bits pe yeh -128 se 127 hai. Zero ek non-negative pattern leta hai. Isliye negative side pe ek extra value hai. +128 nahi hai.
+
+Yahi rule badhta hai. 32-bit `int` -2147483648 se 2147483647 tak hai. Top pe 1 jodo to bits neeche lapet jaate hain. Java exception nahi deta. Yahi chup wrap hai. Production mein counter isi se negative ho jaata hai. Production ka matlab hai woh program jo log sach mein chala rahe hain.
 
 | type | bits | range |
 | --- | --- | --- |
@@ -44,9 +58,9 @@ Bit 0 ya 1 hota hai. Byte 8 bits hai, isliye `2^8 = 256` patterns. Signed intege
 
 `char` unsigned hai kyunki woh UTF-16 code unit rakhta hai, negative count nahi. `boolean` sirf true ya false hai. Language bit width ka promise nahi karti. "boolean ek bit hai" mat kaho jaise spec ne kaha ho.
 
-Nanga number jaise `1400000000` `int` hai. Jo value fit na ho, jaise `3000000000`, use `L` chahiye warna compiler use `int` maan kar reject karta hai. `1.5` `double` hai. `float` slot ko `1.5f` chahiye. Suffix isliye hai kyunki default literal zyada chaudi type hai, aur chupchap narrowing bits fenk degi.
+Nanga number jaise `1400000000` `int` hai. Jo value fit na ho, jaise `3000000000`, use `L` chahiye. Bina `L` compiler use `int` maan kar reject karta hai. `1.5` `double` hai. `float` slot ko `1.5f` chahiye. Suffix isliye hai kyunki default literal zyada chaudi type hai. Chupchap narrowing bits fenk degi.
 
-Widening, jaise `int` se `double`, is size ki value rakhti hai aur cast nahi maangti. `86.9` ko `int` mein narrowing fraction zero ki taraf giraati hai aur cast maangti hai, kyunki aap jaan boojh kar jaankari fenk rahe ho.
+Widening, jaise `int` se `double`, is size ki value rakhti hai. Cast nahi maangti. `86.9` ko `int` mein narrowing fraction zero ki taraf giraati hai. Cast maangti hai, kyunki aap jaan boojh kar jaankari fenk rahe ho.
 
 ### int, long, double, aur float
 
@@ -74,11 +88,19 @@ Kaun sa chunoon? Naam `String` hai. Count primitive hai. Boxed `Integer` ki equa
 
 ### String primitive nahi hai
 
-`String` text rakhta hai, double quotes mein: `String name = "Meera";`. `String` object type hai. Variable us text ko refer karta hai. Baad mein use `null` diya ja sakta hai, matlab koi text nahi, jo primitive `int` kabhi nahi ho sakta. Aaj `null` ki zaroorat nahi. Yeh dekhna hai ki `"Meera"` aur `'M'` alag hain. Text banana aur badalna strings wale chapter ka kaam hai. Yahan aap use store karke print karte ho.
+`String` text rakhta hai, double quotes mein: `String name = "Meera";`. `String` object type hai. Variable us text ko refer karta hai.
+
+Baad mein use `null` diya ja sakta hai. `null` ka matlab hai koi text nahi. Primitive `int` kabhi `null` nahi ho sakta. Aaj `null` ki zaroorat nahi. Yeh dekhna hai ki `"Meera"` aur `'M'` alag hain.
+
+Text banana aur badalna strings wale chapter ka kaam hai. Yahan aap use store karke print karte ho.
 
 ### Jab type galat box ho
 
-Counts ke liye `int` use karo jinhe aap exact jodoge. `double` tab jab fraction sach ho, jaise marks ka average. `10.5` ko `int` mein mat daalo. Compiler use chupchap fraction giraane ke bajaye reject karta hai. `long` tab jab number lagbhag do arab se aage ja sake. `boolean` haan-ya-na fact ke liye, jaise "fee paid." Naam ke liye `String`. Asli job mein yeh yahan dikhega: order id jo `int` se badi ho jaye `long` ban jaati hai, aur galat type ki fee production mein ek rupaye ki ladai ban jaati hai.
+Counts ke liye `int` use karo jinhe aap exact jodoge. `double` tab jab fraction sach ho, jaise marks ka average. `10.5` ko `int` mein mat daalo. Compiler use chupchap fraction giraane ke bajaye reject karta hai.
+
+`long` tab jab number lagbhag do arab se aage ja sake. `boolean` haan-ya-na fact ke liye, jaise "fee paid." Naam ke liye `String`.
+
+Asli job mein yeh yahan dikhega. Order id jo `int` se badi ho jaye `long` ban jaati hai. Galat type ki fee production mein ek rupaye ki ladai ban jaati hai.
 
 :::diagram
 title: Ek naam wala slot
