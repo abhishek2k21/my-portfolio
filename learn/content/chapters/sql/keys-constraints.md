@@ -1,27 +1,29 @@
 ---
-title: "Keys aur Constraints"
+title: "Keys aur constraints"
 slug: keys-constraints
 section: sql
-description: "Primary key aur foreign key, aur woh sale jo dosa ki taraf point kar sakti hai."
-tags: ["sql","primary-key","foreign-key"]
+description: "Primary key ek row ko pehchanti hai. Foreign key doosri table ki row ki taraf point karti hai."
+tags: ["sql","primary-key","foreign-key","constraint"]
 code: none
 ---
 
 ## Why it matters
 
-Yeh chapter Keys aur Constraints hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. Primary key ek row ko pehchanti hai. id 1 dosa hai, aur doosri row 1 dobara use nahi kar sakti. Foreign key kehti hai sale.dish_id wahi dish.id hona chahiye jo maujood hai. CI runner SQLite foreign keys on karta hai. dish_id 9 ka insert fail hota. Yeh script woh failing insert nahi karti, kyunki failed statement build rok deti hai. Jo row safal hai woh key maanti hai. Postgres aur MySQL wahi idea enforce karte hain. Primary key foreign key nahi hai. Primary key dish hai. Foreign key woh sale hai jo dish ki taraf point karti hai.
+Jo sale aisi dish ka naam le jo maujood hi nahi, woh tooti hui row hai. Jo doosri dish id 1 phir se use kare, woh bhi tooti hai, kyunki aap nahi bata sakte 1 kaun si row hai. Constraints woh rules hain jo engine write pe check karta hai. Asli job mein sale ek dish id rakhti hai, aur database sale ko mana kar deta hai jab woh dish gayab ho. Interviewer poochta hai kaun si key row ko pehchanti hai, aur kaun si key sirf doosri row ki taraf point karti hai.
 
 ## Definition
 
-Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
+Primary key ek row ko pehchanti hai. dish mein id primary key hai. id 1 dosa hai. Doosri row 1 use nahi kar sakti. Primary key unique hoti hai, aur null nahi hoti. NOT NULL woh rule hai ki cell mein value honi chahiye. name TEXT NOT NULL ka matlab hai har dish ka naam hai. qty INTEGER NOT NULL ka matlab hai har sale ki quantity hai.
 
-MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
+Foreign key doosri table ki primary key ki taraf point karti hai. sale.dish_id REFERENCES dish(id) kehta hai ki dish_id ka number woh id hona chahiye jo dish mein maujood ho. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti. UNIQUE primary key ka cousin hai: values dohra nahi sakti, aur table ke paas ek se zyada UNIQUE rules ho sakte hain. Primary key phir bhi ek hoti hai.
 
-Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
+Build SQLite ko foreign keys on karke chalata hai. dish_id 9 ka insert fail hota, kyunki kisi dish ki id 9 nahi hai. Yeh script woh failing insert nahi karti. Failed statement build rok deta hai, isliye script woh row dikhati hai jo pass kare. Postgres foreign key enforce karta hai. MySQL InnoDB enforce karta hai. Purana MyISAM storage nahi karta tha. SQLite foreign keys off chhodta hai jab tak connection na maange, aur yeh runner PRAGMA foreign_keys = ON se maangta hai.
+
+Jab foreign key enforce ho, dosa ko delete karna mana hai agar sale uski taraf point karti ho. Yeh script delete nahi karti. Woh dosa insert karti hai, dish 1 ke liye ek sale qty 2 ke saath insert karti hai, aur unhe join karti hai taaki aap pair dekh sako.
 
 ## Example
 
-Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
+Brute force printed rows ko yaad karna hai, better step pehle input table likhta hai, aur optimal step woh query hai jo build chalati hai, output table uske neeche.
 
 dish pe primary key hai. sale.dish_id foreign key hai. Sale dosa ki taraf point karti hai.
 
@@ -44,86 +46,106 @@ id|name|qty
 1|dosa|2
 ```
 
-Keys aur Constraints ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Keys and Constraints tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
+Inserts se pehle dono CREATE statements padho. dish.id INTEGER PRIMARY KEY hai, isliye woh ek dish ko pehchanti hai. sale.id apni primary key hai, isliye woh ek sale ko pehchanti hai. sale.dish_id INTEGER NOT NULL hai aur REFERENCES dish(id). NOT NULL ka matlab hai sale ko dish ka naam lena chahiye. REFERENCES ka matlab hai woh naam pehle se maujood hona chahiye. INSERT INTO dish dosa ko id 1 likhta hai. INSERT INTO sale sale 1 likhta hai, dish_id 1 aur qty 2 ke saath. Woh dish_id match karti hai, isliye insert safal hota hai.
+
+SELECT sale ko dish se key pe join karta hai. Output ek line hai, 1|dosa|2. 1 sale.id hai, dish id ki doosri copy nahi. dosa naam dish se aata hai. 2 quantity hai. Doosri line nahi hai, kyunki ek sale hai aur ek dish hai.
+
+Agar sale insert dish_id 9 use karta, to SQLite is runner pe use reject karta, Postgres bhi reject karta, aur MySQL InnoDB bhi reject karta. Aapko pipe table ki jagah error dikhta. Chapter woh error print nahi karta, kyunki build failed statement ko tooti script maanta hai. Rule safal row se yaad rakho: foreign key ki value woh primary key hai jo pehle se maujood ho.
 
 ## Dry run
 
-Primary key ek row ko pehchanti hai. id 1 dosa hai, aur doosri row 1 dobara use nahi kar sakti. Foreign key kehti hai sale.dish_id wahi dish.id hona chahiye jo maujood hai. CI runner SQLite foreign keys on karta hai. dish_id 9 ka insert fail hota. Yeh script woh failing insert nahi karti, kyunki failed statement build rok deti hai. Jo row safal hai woh key maanti hai. Postgres aur MySQL wahi idea enforce karte hain. Primary key foreign key nahi hai. Primary key dish hai. Foreign key woh sale hai jo dish ki taraf point karti hai.
+Khaali shuru karo. dish id 1 insert karo, name dosa. Primary key 1 ab us row ko pehchanti hai. sale id 1 insert karo, dish_id 1, qty 2. Foreign key dish id 1 dhoondhti hai, dosa milta hai, aur insert allow hota hai. sale ko dish se jodo jahan ids match karein. id|name|qty print karo aur phir 1|dosa|2. id 1 wali doosri dish insert primary key pe fail hoti, sale se pehle hi. dish_id 9 wali sale insert foreign key pe fail hoti, kyunki 9 kisi row ko nahi pehchanti. Dono failures fence mein nahi hain. Fence woh ek pair hai jo dono keys se pass hua.
 
 ## Common mistakes
 
-- Output ko input grid se pehle padhna.
-- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
-- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
-- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
+- Foreign key ko woh cheez kehna jo dish ko pehchanti hai. dish.id dish ko pehchanti hai. sale.dish_id sirf uski taraf point karti hai.
+- Yeh expect karna ki script rejected insert print kare. Runner error pe ruk jaata hai, isliye dikhayi script valid dish_id insert karti hai.
+- Yeh maan lena ki har SQLite connection foreign keys check karta hai. Default off hai. Yeh build unhe on karta hai. Postgres bina extra switch ke check karta hai. MySQL InnoDB check karta hai. MyISAM nahi karta tha.
+- dish_id ko nullable chhodna aur phir bina dish ki sale pe hairaan hona. Yeh column NOT NULL hai, isliye sale ko ek naam lena hota hai.
+- Same id number ko aise use karna jaise sale.id aur dish.id ek key hon. Har table ki apni primary key hai. Yahan woh isliye milte hain kyunki dish_id ne dish.id copy kiya.
 
 ## Summary
 
-- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
-- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
-- Primary key ek row ko pehchanti hai. id 1 dosa hai, aur doosri row 1 dobara use nahi kar sakti. Foreign key kehti hai sale.dish_id wahi dish.id hona chahiye jo maujood hai.
-- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
-- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
+- **Primary key.** Woh ek row ko pehchanti hai. dish id 1 dosa hai, aur doosri row 1 use nahi kar sakti.
+- **Foreign key.** sale.dish_id dish.id ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf nahi.
+- **Pass hui row.** dish_id 1 ka insert safal hota hai, aur join 1|dosa|2 print karta hai.
+- **Reject hui row.** dish_id 9 is runner pe fail hoti. Script woh failure nahi dikhati, kyunki failed statement build rok deta hai.
+- **Engines.** Postgres aur MySQL InnoDB foreign key enforce karte hain. SQLite yahan enforce karta hai kyunki runner foreign keys on karta hai.
+
+Agle chapter woh extra structure hai jo id 2 ki lookup ko tez karti hai, aur woh plan jo jump dikhata hai.
 
 ## Practice
 
-1. Is chapter ki input table ki pehli row kya hai?
+1. Kaun sa column dish ko pehchanta hai, aur kaun sa sirf uski taraf point karta hai?
 
 :::answer
-Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. Primary key ek row ko pehchanti hai.
+dish.id primary key hai, isliye woh dosa ko pehchanti hai. sale.dish_id foreign key hai. Woh 1 rakhti hai, jo dosa ki id hai. sale.id sale ko pehchanti hai, aur output ka 1 sale id hai.
 :::
 
-2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
+2. Sale insert safal kyun hota hai?
 
 :::answer
-SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
+dish_id 1 hai, aur dish mein id 1 pehle se hai. REFERENCES dish(id) woh row dhoondh leti hai. NOT NULL bhi poora hota hai. Join phir 1|dosa|2 print karta hai.
 :::
 
-3. Is chapter ke change pe WHERE gayab ho to kya hoga?
+3. Is runner pe dish_id 9 kya karegi?
 
 :::answer
-Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
+Runner pe foreign keys on hain. Kisi dish ki id 9 nahi hai, isliye insert fail hota hai. Postgres aur MySQL InnoDB bhi use reject karte. Script woh insert nahi chalati, kyunki failure build rok deta hai.
+:::
+
+4. id 1 wali doosri dish sale se pehle bhi illegal kyun hai?
+
+:::answer
+Primary key ek row ko pehchanti hai. id 1 pehle se dosa hai. id 1 wali doosri row primary key pe fail hoti hai. Us check ko foreign key ki zaroorat nahi. Woh dish khud ka rule hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Input table aur output table ek cheez kyun nahi hain?
+Primary key kya hai?
 ---
-Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. Primary key ek row ko pehchanti hai. id 1 dosa hai, aur doosri row 1 dobara use nahi kar sakti. Foreign key kehti hai sale.dish_id wahi dish.id hona chahiye jo maujood hai. CI runner SQLite foreign keys on karta hai. dish_id 9 ka insert fail hota. Yeh script woh failing insert nahi karti, kyunki failed statement build rok deti hai. Jo row safal hai woh key maanti hai. Postgres aur MySQL wahi idea enforce karte hain. Primary key foreign key nahi hai. Primary key dish hai. Foreign key woh sale hai jo dish ki taraf point karti hai.
+Primary key ek row ko pehchanti hai. dish mein id wahi key hai. Value 1 dosa ka naam hai, null nahi ho sakti, aur doosri row use nahi kar sakti. sale ki apni primary key hai, uska naam bhi id hai, jo dish ki jagah sale ko pehchanti hai.
 :::
 
 :::qa
-Is lesson mein MySQL aur Postgres kahan alag hain?
+Foreign key kya hai?
 ---
-Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
+Foreign key doosri table ki primary key ki taraf point karti hai. sale.dish_id REFERENCES dish(id), isliye har sale ko woh dish id rakhni chahiye jo pehle se maujood ho. Sale dish ki taraf point karti hai. Dish sale ki taraf point nahi karti. Primary key khud foreign key nahi hai.
 :::
 
 :::qa
-READ COMMITTED kya mana karta hai?
+Output ek row 1|dosa|2 kyun dikhata hai?
 ---
-Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
+Script dosa ko dish 1 insert karti hai, phir ek sale dish_id 1 aur qty 2 ke saath. Join un keys ko milata hai. Printed 1 sale.id hai. dosa dish ka naam hai. 2 quantity hai. Doosri sale nahi hai, isliye doosri line nahi hai.
 :::
 
 :::qa
-Primary key kya hai, aur foreign key kya hai?
+Failing insert script mein kyun nahi hai?
 ---
-Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
+Build har statement chalata hai aur error ko toota chapter maanta hai. dish_id 9 insert fail hota, kyunki foreign keys on hain aur kisi dish ki id 9 nahi. Script woh insert dikhati hai jo pass kare, aur aap rejection ko rule ki tarah yaad rakhte ho, printed pipe table ki tarah nahi.
 :::
 
 :::qa
-LEFT JOIN mein NULL ka matlab kya hai?
+Foreign keys pe MySQL, Postgres, aur SQLite kahan alag hain?
 ---
-NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
+Postgres REFERENCES enforce karta hai. MySQL InnoDB pe enforce karta hai aur purani MyISAM tables pe nahi karta tha. SQLite REFERENCES syntax accept karta hai aur use ignore karta hai jab tak connection PRAGMA foreign_keys = ON na chalaye. Yeh build woh pragma chalata hai, isliye galat dish_id yahan fail hota hai jaise Postgres pe hota hai.
+:::
+
+:::qa
+UNIQUE primary key se alag kaise hai?
+---
+UNIQUE bhi dohraayi values mana karta hai. Table ke paas kai UNIQUE constraints ho sakte hain, aur UNIQUE column engine ke hisaab se ek NULL allow kar sakta hai. Primary key row ko pehchanti hai, NOT NULL hoti hai, aur ek hoti hai. Yeh dish table id pe primary key use karti hai aur alag UNIQUE nahi jodti.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+Ab yeh padho. Yeh primary keys, foreign keys, aur NOT NULL ke official pages hain.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
+2. [PostgreSQL CREATE TABLE](https://www.postgresql.org/docs/current/sql-createtable.html)
+3. [PostgreSQL foreign keys](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK)
+4. [MySQL foreign keys](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html)
+5. [MySQL CREATE TABLE](https://dev.mysql.com/doc/refman/8.4/en/create-table.html)
+6. [SQLite foreign keys](https://www.sqlite.org/foreignkeys.html)
+7. [SQLite CREATE TABLE](https://www.sqlite.org/lang_createtable.html)

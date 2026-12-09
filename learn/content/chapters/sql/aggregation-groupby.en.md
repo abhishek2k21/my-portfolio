@@ -2,26 +2,30 @@
 title: "Aggregation and GROUP BY"
 slug: aggregation-groupby
 section: sql
-description: "SUM and GROUP BY with HAVING, from the sale rows to one Chennai total."
+description: "GROUP BY turns two Chennai rows into one total, and HAVING drops the rest."
 tags: ["sql","group-by","having","sum"]
 code: none
 ---
 
 ## Why it matters
 
-This chapter is Aggregation and GROUP BY. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. GROUP BY city collapses the two Chennai rows into one. SUM(qty) is 5. HAVING runs after the group, so Bengaluru's 1 is dropped. WHERE would have dropped rows before the sum. The alias plates is the output column name. MySQL in ONLY_FULL_GROUP_BY mode, and Postgres always, refuse a selected column that is neither grouped nor aggregated. Selecting city here is legal because city is the group key.
+A list of sales is not yet an answer. You want one number per city. GROUP BY collapses the rows of one city into one group. SUM adds the quantities inside that group. HAVING keeps or drops the group after the add. Where you'll see this in a real job: a daily total per city, not every plate on its own line. An interviewer asks why Bengaluru disappeared, and whether WHERE would have done that job.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+An aggregate is a calculation over many rows that returns one value. SUM(qty) adds the qty column. COUNT(*) would count rows. AVG(qty) would divide the sum by the count. This query uses SUM. The three input rows are Chennai 2, Chennai 3, and Bengaluru 1.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+GROUP BY city makes one group per distinct city. Chennai's group holds 2 and 3. Bengaluru's group holds 1. After the grouping, the query has two groups, not three rows. SUM(qty) is 5 for Chennai and 1 for Bengaluru.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+HAVING filters groups. It runs after the aggregate. HAVING SUM(qty) >= 3 keeps Chennai, because 5 is at least 3. It drops Bengaluru, because 1 is not. WHERE would filter rows before the grouping. This script has no WHERE. If it had WHERE qty >= 3, the Chennai row of 2 would drop before the sum, and the Chennai total would be 3, which still passes HAVING. Bengaluru's 1 would drop too. That is a different result from the script, which sums first and then drops the small group.
+
+The alias plates is the name of the output column. The header is city|plates, not the text of the SUM expression. ORDER BY city sorts the groups that HAVING kept. Only Chennai remains, so the sort has one row.
+
+Postgres refuses a selected column that is neither in the GROUP BY nor inside an aggregate. MySQL in ONLY_FULL_GROUP_BY mode does the same. Older MySQL, with that mode off, may pick an arbitrary qty for a bare column. SQLite has often allowed the bare column and picked one value. This SELECT lists city, and city is the group key, so the query is legal on MySQL, on Postgres, and on SQLite. SUM skips NULL. None of these quantities is NULL.
 
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
 
 Three sale rows. Chennai has 2 and 3. Bengaluru has 1.
 
@@ -44,86 +48,104 @@ city|plates
 Chennai|5
 ```
 
-Say the rows out loud before you trust the pipe table. For Aggregation and GROUP BY, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Aggregation and GROUP BY is done when you can rebuild that output from the input without looking back.
+Read the input before the total. The first Chennai row contributes 2. The second contributes 3. Added, that group is 5. Bengaluru contributes 1, and that group is 1. HAVING compares those totals with 3. 5 stays. 1 goes. The output has one line, Chennai|5. The name plates comes from AS plates. There is no Bengaluru line, and there is no line that still shows the separate 2 and 3. GROUP BY erased the detail rows. A window function, in a later chapter, can keep those rows and still show a total. This query does not.
+
+The build runs this on a fresh SQLite database. CREATE and INSERT print nothing. The SELECT prints the one group that survived. If you remove HAVING, the same sums are Chennai 5 and Bengaluru 1, and ORDER BY city would print Bengaluru first because B comes before C. The fence includes HAVING, so Bengaluru is absent.
 
 ## Dry run
 
-GROUP BY city collapses the two Chennai rows into one. SUM(qty) is 5. HAVING runs after the group, so Bengaluru's 1 is dropped. WHERE would have dropped rows before the sum. The alias plates is the output column name. MySQL in ONLY_FULL_GROUP_BY mode, and Postgres always, refuse a selected column that is neither grouped nor aggregated. Selecting city here is legal because city is the group key.
+Start with three rows: Chennai 2, Chennai 3, Bengaluru 1. Group by city. The Chennai bucket receives 2, then 3. Its sum is 5. The Bengaluru bucket receives 1. Its sum is 1. HAVING asks whether the sum is at least 3. Chennai passes. Bengaluru fails and leaves. ORDER BY city has only Chennai left, so the print is city|plates and then Chennai|5. The 2 and the 3 are not separate output lines. They exist only inside the sum. If you wanted both cities, the HAVING line is the piece to remove, and the result would no longer match this fence.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Thinking HAVING runs before the add. It sees 5 and 1, not the original three rows.
+- Selecting qty next to city without SUM or GROUP BY. Postgres rejects that. MySQL rejects it when ONLY_FULL_GROUP_BY is on.
+- Reading plates as a stored column. It is the alias of SUM(qty). The table has city and qty.
+- Using WHERE SUM(qty) >= 3. WHERE cannot see the aggregate. The filter on the total is HAVING.
+- Treating COUNT and SUM as the same number. COUNT of Chennai's rows is 2. SUM of the quantities is 5.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- GROUP BY city collapses the two Chennai rows into one. SUM(qty) is 5. HAVING runs after the group, so Bengaluru's 1 is dropped. WHERE would have dropped rows before the sum.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- **Groups.** GROUP BY city makes one Chennai group and one Bengaluru group.
+- **SUM.** Chennai is 2 plus 3, which is 5. Bengaluru is 1.
+- **HAVING.** The test runs after the sum and drops Bengaluru because 1 is under 3.
+- **WHERE.** WHERE would drop rows before the sum. This script does not use it.
+- **Engines.** Postgres always rejects a bare extra column. MySQL does too when ONLY_FULL_GROUP_BY is on. city is legal because it is the group key.
+
+The next chapter brings a dish row and a sale row together when the ids match.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. What is Chennai's total, and which input rows make it?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. GROUP BY city collapses the two Chennai rows into one.
+The total is 5. The input rows are Chennai 2 and Chennai 3. SUM adds those quantities. The output name of that sum is plates, so the line is Chennai|5.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. Why is Bengaluru missing from the output?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+Bengaluru's group sums to 1. HAVING SUM(qty) >= 3 runs after the group and drops a total under 3. The row was inserted. The group failed the later test.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. What is the difference between WHERE and HAVING here?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+WHERE filters rows before GROUP BY. HAVING filters groups after SUM. This script has no WHERE, so both Chennai quantities enter the sum. HAVING then drops Bengaluru's total of 1.
+:::
+
+4. Why is selecting city legal?
+
+:::answer
+city is the GROUP BY key, so each output row has one city. A bare qty would not be legal on Postgres, or on MySQL with ONLY_FULL_GROUP_BY, because one group can hold two quantities. SUM(qty) is the legal way to turn those two into one value.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+What does GROUP BY change about the three rows?
 ---
-The input is the rows you inserted. The output is what the query returned. GROUP BY city collapses the two Chennai rows into one. SUM(qty) is 5. HAVING runs after the group, so Bengaluru's 1 is dropped. WHERE would have dropped rows before the sum. The alias plates is the output column name. MySQL in ONLY_FULL_GROUP_BY mode, and Postgres always, refuse a selected column that is neither grouped nor aggregated. Selecting city here is legal because city is the group key.
+It collapses them into one row per city. Chennai's two sales become one group. Bengaluru's one sale becomes another group. After that, SUM can return one number per group. The original three lines are not the output shape.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+Why is the output Chennai|5 and not two Chennai lines?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+SUM(qty) adds 2 and 3 inside the Chennai group and returns 5 once. AS plates names that value in the header. GROUP BY does not keep a line per sale. If you need every sale and a total beside it, that is a window, and this chapter is the collapse.
 :::
 
 :::qa
-What does READ COMMITTED refuse?
+Why does HAVING drop Bengaluru but keep Chennai?
 ---
-It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
+HAVING sees the sums, which are 5 and 1. The test is SUM(qty) >= 3. 5 passes and 1 fails. Bengaluru was a real input row. It lost after the aggregate, not because the INSERT skipped it.
 :::
 
 :::qa
-What is a primary key, and what is a foreign key?
+Where do MySQL and Postgres disagree on GROUP BY?
 ---
-A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
+Postgres rejects a selected column that is not grouped and not aggregated. MySQL does the same when ONLY_FULL_GROUP_BY is on, which is the modern default. With that mode off, older MySQL may return an arbitrary value for the bare column. This query selects city, the group key, so both engines accept it.
 :::
 
 :::qa
-What does NULL mean in a LEFT JOIN?
+How would COUNT differ from SUM on this table?
 ---
-NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
+COUNT(*) counts rows in the group. Chennai has two rows, so the count is 2. SUM(qty) adds the quantities, 2 plus 3, so the sum is 5. AVG would be 2.5. The script asks for the sum, and the printed number is 5 under the name plates.
+:::
+
+:::qa
+What would ORDER BY city do if HAVING were gone?
+---
+Both groups would remain: Bengaluru with 1 and Chennai with 5. ORDER BY city sorts names, so Bengaluru would be the first line and Chennai the second. The fence has HAVING, so that Bengaluru line is not part of the checked output.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+Read these next. They are the official pages for GROUP BY, aggregates, and HAVING.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL aggregates](https://www.postgresql.org/docs/current/tutorial-agg.html)
+2. [PostgreSQL aggregate functions](https://www.postgresql.org/docs/current/functions-aggregate.html)
+3. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)
+4. [MySQL GROUP BY](https://dev.mysql.com/doc/refman/8.4/en/group-by-handling.html)
+5. [MySQL aggregate functions](https://dev.mysql.com/doc/refman/8.4/en/aggregate-functions.html)
+6. [SQLite aggregate functions](https://www.sqlite.org/lang_aggfunc.html)
+7. [SQLite SELECT](https://www.sqlite.org/lang_select.html)

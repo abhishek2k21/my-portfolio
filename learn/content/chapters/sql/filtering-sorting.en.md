@@ -1,29 +1,33 @@
 ---
-title: "Filtering and Sorting"
+title: "Filtering and sorting"
 slug: filtering-sorting
 section: sql
-description: "WHERE, AND, ORDER BY, and LIKE, with the input menu and the rows that remain."
+description: "WHERE keeps the rows that pass, and ORDER BY sets the print order."
 tags: ["sql","where","order-by","like"]
 code: none
 ---
 
 ## Why it matters
 
-This chapter is Filtering and Sorting. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. WHERE keeps rows. AND means both tests must pass. ORDER BY price, name sorts by price and then by name. dosa at 120 is Bengaluru, so it is out. vada at 30 comes before idli at 40. Postgres would return only dosa for LIKE 'd%', because its LIKE is case-sensitive. MySQL's usual collation and this SQLite run both return Dosa and dosa.
+A table grows past the two rows you can see at once. You need the rows that pass a test, and you need them in a stable order. WHERE keeps rows. ORDER BY sorts the rows that remain. Where you'll see this in a real job: a list of dishes in one city, cheapest first, not the whole menu. An interviewer asks which row failed the test, and why Dosa and dosa are not the same on every engine.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+A filter keeps a row only when the test is true. WHERE is that test. AND means both sides must pass. OR means one side is enough. This chapter's first query uses AND. It keeps a dish only when the city is Chennai and the price is under 50.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+ORDER BY sets the print order after the filter. ORDER BY price, name sorts by price first. When two prices match, it sorts those rows by name. LIMIT would cut the list after that sort. This script does not use LIMIT. It prints every row that passed.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+The second query uses LIKE. LIKE 'd%' means the name starts with d. The % means the rest of the name can be anything. In this SQLite run, LIKE is case-insensitive for ASCII letters, so Dosa and dosa both match. idli does not match, because it does not start with d.
+
+Postgres LIKE is case-sensitive. LIKE 'd%' returns dosa and does not return Dosa. ILIKE is the Postgres form that ignores case. MySQL follows the column collation. The usual utf8mb4 collation is case-insensitive, so LIKE 'd%' matches both spellings. A binary collation does not. The pipe table under the second script is the SQLite result, not the Postgres result.
+
+Plain = on text is a different test. SQLite compares = with a binary collation, so 'Chennai' does not equal 'chennai'. Postgres = is case-sensitive too. MySQL = follows the collation, and the usual collation matches those two spellings. Do not copy a MySQL = result onto Postgres.
 
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
 
-Three dishes. The filter keeps Chennai rows whose price is under 50, cheapest first.
+Three dishes. The filter keeps the Chennai rows whose price is under 50, cheapest first.
 
 | id | name | price | city |
 | --- | --- | --- | --- |
@@ -45,7 +49,9 @@ vada|30
 idli|40
 ```
 
-LIKE 'd%' on this CI run is SQLite, so both Dosa and dosa match.
+Walk the three input rows. dosa is Bengaluru and the price is 120. The city test fails, and the price test fails too. AND needs both, so dosa is out. idli is Chennai and the price is 40. Both tests pass. vada is Chennai and the price is 30. Both tests pass. ORDER BY price puts 30 before 40, so the lines are vada|30 and then idli|40. The names are not the sort key here, because the prices differ. The SELECT prints name and price only. id and city are not in the output.
+
+On this CI run, LIKE 'd%' is SQLite, so Dosa and dosa both match.
 
 | id | name |
 | --- | --- |
@@ -67,86 +73,104 @@ Dosa
 dosa
 ```
 
-Say the rows out loud before you trust the pipe table. For Filtering and Sorting, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Filtering and Sorting is done when you can rebuild that output from the input without looking back.
+This second script is a new database. The three names are dosa, Dosa, and idli. LIKE 'd%' keeps Dosa and dosa. idli fails the pattern. ORDER BY name then sorts the two matches. In this binary order, uppercase D comes before lowercase d, so the lines are Dosa and then dosa. Postgres would keep only dosa for LIKE 'd%'. The fence matches SQLite, which keeps both.
+
+Text in the test needs quotes. city = 'Chennai' is text. price < 50 is a number, so 50 has no quotes. A missing quote is a syntax error, not a row that failed the test.
 
 ## Dry run
 
-WHERE keeps rows. AND means both tests must pass. ORDER BY price, name sorts by price and then by name. dosa at 120 is Bengaluru, so it is out. vada at 30 comes before idli at 40. Postgres would return only dosa for LIKE 'd%', because its LIKE is case-sensitive. MySQL's usual collation and this SQLite run both return Dosa and dosa.
+First query, three rows in. dosa fails the city and fails the price. idli passes both. vada passes both. Sort the survivors by price: 30 then 40. Print vada|30, then idli|40. Second query, new table. dosa matches 'd%'. Dosa matches 'd%' on SQLite. idli does not. Sort the matches by name and print Dosa, then dosa. If the LIKE had been 'D%', SQLite would still match both, because this ASCII LIKE ignores case. Postgres LIKE 'D%' would match Dosa and would not match dosa. MySQL with the usual case-insensitive collation would match both. The printed pair is the SQLite pair.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Dropping one side of AND and then wondering why dosa at 120 is still there. Both tests are required.
+- Expecting the output to include id and city. The SELECT list is name and price.
+- Treating this LIKE result as a Postgres result. Postgres LIKE 'd%' returns dosa only.
+- Sorting in your head by the input order. The first output follows price, so vada is before idli even though idli was inserted first.
+- Writing = when you meant a prefix. = 'd' matches only the exact text d. LIKE 'd%' matches a name that starts with d.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- WHERE keeps rows. AND means both tests must pass. ORDER BY price, name sorts by price and then by name. dosa at 120 is Bengaluru, so it is out. vada at 30 comes before idli at 40.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- **WHERE.** A row stays only when the test is true. dosa fails Chennai and fails price < 50.
+- **AND.** Both sides must pass. idli and vada pass. dosa does not.
+- **ORDER BY.** price, name prints vada at 30 before idli at 40.
+- **LIKE.** On this SQLite run, 'd%' keeps Dosa and dosa. Postgres LIKE keeps dosa only.
+- **Engines.** MySQL's usual collation ignores case. Postgres LIKE does not. The fence is SQLite.
+
+The next chapter adds the Chennai quantities into one total, and drops a city after the total.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. Why is dosa missing from the first output?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. WHERE keeps rows.
+dosa is in Bengaluru, and its price is 120. WHERE asks for Chennai and for a price under 50. AND needs both. dosa fails both tests, so the output has vada and idli only.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. Why is vada printed before idli?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+ORDER BY price, name sorts by price first. vada is 30 and idli is 40, so vada is the first line. The names would matter only when two prices were equal.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. Which names does LIKE 'd%' keep in this SQLite run?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+Dosa and dosa. idli does not start with d, so it is out. The output order is Dosa then dosa, because ORDER BY name puts uppercase D before lowercase d.
+:::
+
+4. What would Postgres print for that same LIKE?
+
+:::answer
+Postgres LIKE is case-sensitive, so LIKE 'd%' returns dosa and does not return Dosa. ILIKE is the case-insensitive form. The fence in this chapter is the SQLite result, which has both spellings.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is the difference between WHERE and ORDER BY?
 ---
-The input is the rows you inserted. The output is what the query returned. WHERE keeps rows. AND means both tests must pass. ORDER BY price, name sorts by price and then by name. dosa at 120 is Bengaluru, so it is out. vada at 30 comes before idli at 40. Postgres would return only dosa for LIKE 'd%', because its LIKE is case-sensitive. MySQL's usual collation and this SQLite run both return Dosa and dosa.
+WHERE decides which rows stay. ORDER BY decides the order of the rows that stayed. In the first query, WHERE removes dosa. ORDER BY price puts vada before idli. A sort does not remove a row, and a filter does not choose the print order.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+Why do both Chennai rows survive while dosa does not?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+The test is city = 'Chennai' AND price < 50. idli is Chennai at 40. vada is Chennai at 30. Both sides pass for each of them. dosa is Bengaluru at 120, so both sides fail. AND does not keep a row that passes only one side.
 :::
 
 :::qa
-What does READ COMMITTED refuse?
+Why does the second output show Dosa and dosa?
 ---
-It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
+The build runs SQLite. SQLite's ASCII LIKE is case-insensitive, so LIKE 'd%' matches Dosa and dosa. ORDER BY name then prints Dosa first, because uppercase D sorts before lowercase d in this binary order. idli never matches the pattern.
 :::
 
 :::qa
-What is a primary key, and what is a foreign key?
+Where do MySQL and Postgres disagree on this pattern?
 ---
-A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
+Postgres LIKE is case-sensitive, so LIKE 'd%' returns dosa only. ILIKE ignores case. MySQL uses the column collation. The usual utf8mb4 collation is case-insensitive and matches both spellings. A binary collation does not. Do not paste the SQLite fence into a Postgres answer.
 :::
 
 :::qa
-What does NULL mean in a LEFT JOIN?
+How is = different from LIKE?
 ---
-NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
+= asks for the whole value. city = 'Chennai' keeps only that exact city. LIKE 'd%' asks for a prefix, and % stands for the rest. = 'd' would not keep dosa, because dosa is not the one letter d. On SQLite, = is also case-sensitive, while this ASCII LIKE is not.
+:::
+
+:::qa
+What would OR change in the first query?
+---
+OR keeps a row when one side passes. city = 'Chennai' OR price < 50 would still drop nothing that is Chennai, and it would also keep a cheap dish from another city. dosa would still fail both sides. The script uses AND, so a row needs the city and the price together.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+Read these next. They are the official pages for WHERE, ORDER BY, and pattern matching on each engine.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+1. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)
+2. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
+3. [PostgreSQL sorting](https://www.postgresql.org/docs/current/queries-order.html)
+4. [MySQL pattern matching](https://dev.mysql.com/doc/refman/8.4/en/pattern-matching.html)
+5. [MySQL SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
 6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+7. [SQLite SELECT](https://www.sqlite.org/lang_select.html)

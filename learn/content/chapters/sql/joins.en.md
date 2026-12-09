@@ -2,26 +2,28 @@
 title: "Joins"
 slug: joins
 section: sql
-description: "INNER JOIN drops idli with no sale. LEFT JOIN keeps idli and prints NULL."
+description: "A join brings matching rows from two tables together."
 tags: ["sql","join","inner","left"]
 code: none
 ---
 
 ## Why it matters
 
-This chapter is Joins. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. INNER JOIN keeps a dish only when a sale points at it. LEFT JOIN keeps every dish from the left table. The missing sale is NULL, and the runner prints the word NULL. RIGHT JOIN is the same idea with the tables swapped. Postgres and MySQL both have INNER and LEFT. Write the ON condition. A missing ON is a mistake, not a style choice.
+Dishes live in one table. Sales live in another. A question about plates sold needs both. A join brings matching rows from the two tables together. Where you'll see this in a real job: each sale names a dish id, and the screen shows the dish name beside the quantity. An interviewer asks why dosa appears twice, and why idli's quantity is NULL instead of zero.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+A join builds a result row from a row in the left table and a row in the right table when the match is true. Here the match is sale.dish_id = dish.id. The dish id is the primary key, the value that identifies one dish. The sale stores that same number in dish_id.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+INNER JOIN keeps a dish only when at least one sale points at it. A dish with two sales appears twice, once per sale. A dish with no sale disappears. LEFT JOIN keeps every row of the left table. When no sale matches, the sale columns are NULL. NULL means the right-hand row was missing. It is not zero, and it is not an empty name.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+RIGHT JOIN keeps every row of the right table and fills the left side with NULL when nothing matches. You can swap the table order and write LEFT JOIN instead. These scripts use INNER JOIN and LEFT JOIN. Postgres and MySQL both have those two. Postgres also has FULL OUTER JOIN, which keeps unmatched rows from both sides. MySQL does not have FULL OUTER JOIN. The build runs SQLite, and the scripts stay with INNER and LEFT, which SQLite runs.
+
+ON is the match. It is required on these joins. A missing ON is a syntax error, not a style choice. WHERE is a filter after the join. A WHERE test on the right table can throw away the NULL rows a LEFT JOIN just kept, and the result then looks like an inner join. This script does not do that.
 
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
 
 dosa has two sales. idli has none. INNER JOIN keeps only dosa.
 
@@ -46,7 +48,9 @@ dosa|2
 dosa|1
 ```
 
-The same dishes and only one sale. LEFT JOIN keeps idli. qty is NULL.
+The dish table has dosa as id 1 and idli as id 2. The sale table has two rows, and both use dish_id 1. The first sale has qty 2. The second has qty 1. INNER JOIN walks each sale to the dish whose id equals dish_id. Both sales find dosa. idli is never found, so idli is not in the output. ORDER BY sale.id prints the qty 2 line first and the qty 1 line second. dosa is repeated because one dish matched two sales. That repeat is the join working, not a duplicated insert of the dish.
+
+The same dishes, and only one sale. LEFT JOIN keeps idli. qty is NULL.
 
 | name | qty |
 | --- | --- |
@@ -69,86 +73,102 @@ dosa|2
 idli|NULL
 ```
 
-Say the rows out loud before you trust the pipe table. For Joins, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Joins is done when you can rebuild that output from the input without looking back.
+This script is a new database. There is one sale, dish_id 1, qty 2. LEFT JOIN starts from dish, the left table. dosa finds that sale, so the first line is dosa|2. idli finds no sale, so the engine still emits idli and fills qty with NULL. The runner prints the word NULL. ORDER BY dish.id puts dosa before idli because 1 is before 2. If this were an INNER JOIN, the idli line would be gone.
 
 ## Dry run
 
-INNER JOIN keeps a dish only when a sale points at it. LEFT JOIN keeps every dish from the left table. The missing sale is NULL, and the runner prints the word NULL. RIGHT JOIN is the same idea with the tables swapped. Postgres and MySQL both have INNER and LEFT. Write the ON condition. A missing ON is a mistake, not a style choice.
+First script. Dishes: dosa 1, idli 2. Sales: sale 1 points at dish 1 with qty 2, sale 2 points at dish 1 with qty 1. Inner match keeps both sales and drops idli. Print dosa|2, then dosa|1. Second script, new database. One sale points at dosa with qty 2. Left join starts at dosa, matches, prints dosa|2. It then starts at idli, finds no sale, and prints idli|NULL. The NULL is the missing sale, not a quantity of zero. Add the two output quantities and the NULL does not become 0. SUM skips NULL. This query does not sum. It prints the word.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Expecting INNER JOIN to keep idli. No matching sale means no result row.
+- Reading dosa|2 and dosa|1 as two dishes. The dish row exists once. Two sales repeated it.
+- Replacing NULL with 0 in your head. The fence says NULL because the sale was missing.
+- Putting a right-table test in WHERE after LEFT JOIN. The NULL row fails that test and the left-only dish disappears.
+- Forgetting ON. These engines reject the join as a syntax error. They do not invent the match.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- INNER JOIN keeps a dish only when a sale points at it. LEFT JOIN keeps every dish from the left table. The missing sale is NULL, and the runner prints the word NULL.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- **Match.** A join brings rows together when sale.dish_id equals dish.id.
+- **Inner.** Two sales of dosa make two lines. idli has no sale, so the inner join drops it.
+- **Left.** Every dish stays. idli's qty is NULL, which means the sale was missing.
+- **Repeat.** One dish with two sales is two result rows. The dish was not inserted twice.
+- **Engines.** Postgres and MySQL both have INNER and LEFT. Postgres has FULL OUTER JOIN. MySQL does not. SQLite runs these two scripts.
+
+The next chapter names an inner query with WITH, and the name lives only for that statement.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. Why does the first output contain dosa twice?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. INNER JOIN keeps a dish only when a sale points at it.
+Both sales use dish_id 1, which is dosa. INNER JOIN emits one result row per match. qty 2 and qty 1 are two sales, so dosa is printed twice. idli has no sale and is absent.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. Why is idli's qty NULL in the second output?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+LEFT JOIN keeps every dish. The only sale points at dosa. idli has no match, so the sale side is missing and the runner prints NULL. That is not the number 0.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. What does ON sale.dish_id = dish.id decide?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+It is the match. A sale joins the dish whose id equals dish_id. Without ON, the statement is a syntax error on these engines. The match is not optional style.
+:::
+
+4. Why does the second script not show the second sale from the first script?
+
+:::answer
+Each script runs on a new database. The second script inserts only one sale, qty 2 for dish 1. The sale with qty 1 belongs to the first script and is not in this database.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is a join?
 ---
-The input is the rows you inserted. The output is what the query returned. INNER JOIN keeps a dish only when a sale points at it. LEFT JOIN keeps every dish from the left table. The missing sale is NULL, and the runner prints the word NULL. RIGHT JOIN is the same idea with the tables swapped. Postgres and MySQL both have INNER and LEFT. Write the ON condition. A missing ON is a mistake, not a style choice.
+A join brings matching rows from two tables together. The match in these scripts is sale.dish_id = dish.id. The result row holds the dish name and the sale quantity. Rows that do not match are kept or dropped according to the kind of join.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+How is INNER JOIN different from LEFT JOIN on this menu?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+INNER JOIN keeps dosa only, and it keeps dosa once per sale. idli disappears because no sale points at id 2. LEFT JOIN keeps idli as well and prints NULL for the missing quantity. The left table here is dish, so every dish survives the left join.
 :::
 
 :::qa
-What does READ COMMITTED refuse?
+Why is NULL not the same as zero?
 ---
-It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
+NULL means the right-hand row was not there. Zero would mean a sale whose quantity is 0. The second output prints the word NULL on idli's line. A later SUM would skip that NULL. It would not add a zero.
 :::
 
 :::qa
-What is a primary key, and what is a foreign key?
+Where do MySQL and Postgres disagree on joins?
 ---
-A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
+Both have INNER JOIN and LEFT JOIN, and both require ON for those forms. Postgres has FULL OUTER JOIN, which keeps unmatched rows from both tables. MySQL does not have FULL OUTER JOIN. These scripts use INNER and LEFT, and SQLite runs them. Do not describe a MySQL FULL OUTER JOIN as if the engine had one.
 :::
 
 :::qa
-What does NULL mean in a LEFT JOIN?
+What does a WHERE on the right table do after a LEFT JOIN?
 ---
-NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
+The left join first keeps the unmatched dish and fills the sale side with NULL. A WHERE test that requires a sale column to equal something then rejects that NULL. The unmatched dish disappears, and the result looks like an inner join. Filter the right table in the ON when you still want the left rows.
+:::
+
+:::qa
+Why does ORDER BY change between the two scripts?
+---
+The first script orders by sale.id, so the sale with qty 2 comes before the sale with qty 1. The second script orders by dish.id, so dosa comes before idli. The sort is not part of the match. ON decides the pair. ORDER BY decides the print order of the pairs.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+Read these next. They are the official pages for INNER JOIN, LEFT JOIN, and the match in ON.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL joins](https://www.postgresql.org/docs/current/tutorial-join.html)
+2. [PostgreSQL FROM](https://www.postgresql.org/docs/current/queries-table-expressions.html)
+3. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)
+4. [MySQL JOIN](https://dev.mysql.com/doc/refman/8.4/en/join.html)
+5. [MySQL SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
+6. [SQLite SELECT](https://www.sqlite.org/lang_select.html)
+7. [SQLite JOIN](https://www.sqlite.org/lang_select.html#joins)

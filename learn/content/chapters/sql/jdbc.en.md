@@ -2,26 +2,38 @@
 title: "JDBC"
 slug: jdbc
 section: sql
-description: "Java reads the student table through H2, and a prepared statement does not glue the quote."
+description: "JDBC is the Java library that sends SQL to a database. A prepared statement treats the quote as a value."
 tags: ["sql","jdbc","prepared-statement"]
 code: java
 ---
 
 ## Why it matters
 
-This chapter is JDBC. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. JDBC is the Java API that talks to the database. The SQL above is the same two rows the Java program inserts. The bad query glues a quote into the SQL text, so both names come back. The prepared statement sends the quote as a value, so the count is 0. The transfer program rolls back and prints 100 then 40. MySQL and Postgres use different driver class names and URLs. The PreparedStatement calls are the same shape.
+A Java program does not read the table by itself. It writes SQL and takes the answer from the database. Without JDBC you glue strings and hand them to the driver, and one quote changes the meaning of the whole query. Where you'll see this in a real job: login, search, and a fee update all go through this call. An interviewer asks why `?` keeps the quote out of the SQL text, and why rollback brings back 100 and 40.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+JDBC is the Java library that sends SQL to a database. You stay in Java. The database stays in SQL. JDBC is the bridge between them. Remember four objects. Connection opens the talk with the database. Statement sends one SQL string. PreparedStatement sends a query with `?`, and it binds the value separately. ResultSet brings the rows back.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+A connection is built from a URL. The URL in this chapter is an H2 memory database, `jdbc:h2:mem:...`. The database goes away when the process stops. A MySQL URL looks like `jdbc:mysql://host/db`. The driver class is `com.mysql.cj.jdbc.Driver`. A Postgres URL looks like `jdbc:postgresql://host/db`. The driver class is `org.postgresql.Driver`. The PreparedStatement calls keep the same shape. The jar and the URL change. `setString` and `executeQuery` look the same on both engines.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+`?` is a placeholder. The number starts at 1. It does not start at 0. `setString(1, name)` puts the value in the first slot. The driver does not glue the value into the SQL text with quotes. It sends the value in a separate packet. The database treats it as data.
+
+The bad query glues strings. The name is `x' OR '1'='1`. The SQL becomes `WHERE name = 'x' OR '1'='1'`. The first quote closes early. `OR '1'='1'` is true for every row. That is why Asha and Rahul both come back. The prepared statement sends that same name as a value. No student has that whole name. The count is 0.
+
+Auto-commit is on by default in Java. Each statement is its own small group. `setAutoCommit(false)` opens one longer group. The two UPDATE statements sit in that group. `rollback()` removes both. The print is 100, then 40. `commit()` would keep the group. This program rolls back.
+
+H2 can roll DDL back when it sits in the same transaction. That is why CREATE and INSERT run first, while auto-commit is still on. Then auto-commit turns off, and only the UPDATE statements enter the group. The comment in the program says this.
+
+`next()` on a ResultSet moves to the next row. `getString` and `getInt` read a column. The column number starts at 1. try-with-resources closes the connection and the statement at the end of the method. A connection left open shrinks the pool later. This lesson has no pool. One connection is enough.
+
+SQLException is a checked exception. This code says `throws Exception`, so main does not catch it. A real app catches it and does not show the SQL text to the user. A bad URL, a bad password, and a database that is down can all throw SQLException. Read the message. Do not run the query again blindly.
+
+MySQL and Postgres agree on this Java shape. They still differ on identifier case, on LIKE, and on the default isolation, as earlier chapters said. JDBC does not hide those differences. It carries the SQL. Bad SQL comes back as a driver error. Good SQL comes back as rows.
 
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force glues the name into the SQL string. The better step escapes quotes by hand, and a new character still slips through. The optimal step is a PreparedStatement, with `?`, and `setString`. The build runs the SQL script first, then two Java programs.
 
 The input table is the student list the Java program creates: Asha and Rahul.
 
@@ -44,7 +56,7 @@ id|name
 2|Rahul
 ```
 
-Say the rows out loud before you trust the pipe table. For JDBC, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. JDBC is done when you can rebuild that output from the input without looking back.
+CREATE builds student. INSERT gives Asha 1 and Rahul 2. SELECT shows both names in id order. InjectDemo inserts these same two rows. The SQL box runs on SQLite. The Java box runs on H2. The numbers match. The engines differ.
 
 ```java InjectDemo.java run
 import java.sql.Connection;
@@ -89,6 +101,8 @@ safe
 0
 ```
 
+The program builds the table and inserts two students. The `bad` section glues the name between quotes. `x' OR '1'='1` becomes part of the SQL. Both names print: Asha, then Rahul. The `safe` section uses `COUNT(*)` and `?`. `setString` makes the whole name a value. No row matches. The print is 0.
+
 ```java JdbcTx.java run
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -124,84 +138,102 @@ public class JdbcTx {
 40
 ```
 
+JdbcTx commits the table and the balances 100 and 40 first, because auto-commit is still on. Then auto-commit turns off. One UPDATE subtracts 30. The other adds 30. `rollback()` removes both. The SELECT prints 100, then 40. The group does not stay half-finished. That is the rule from the transaction chapter, now with a Java call.
+
 ## Dry run
 
-JDBC is the Java API that talks to the database. The SQL above is the same two rows the Java program inserts. The bad query glues a quote into the SQL text, so both names come back. The prepared statement sends the quote as a value, so the count is 0. The transfer program rolls back and prints 100 then 40. MySQL and Postgres use different driver class names and URLs. The PreparedStatement calls are the same shape.
+The students are id 1 Asha and id 2 Rahul. The bad string is `x' OR '1'='1`. In the glued query the quote closes early, and `OR '1'='1'` keeps every row. The output is Asha and Rahul. Inside the prepared statement those same characters are one name. The table has no such name. The count is 0.
+
+The transfer: id 1 holds 100, id 2 holds 40. Inside the group, 30 leaves 100 and 30 joins 40. Rollback removes both writes. The print is 100, then 40. CREATE was outside this group, so the table is still there after rollback. On MySQL and on Postgres, `setAutoCommit(false)` and `rollback()` run in this same shape. The URL and the driver class change.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Gluing a user's string into SQL with `+`. The quote becomes a command. `?` and `setString` keep a value.
+- Starting `setString` at index 0. JDBC counts from 1. The first `?` is index 1.
+- Putting CREATE in the same transaction you plan to roll back. H2 can roll DDL back too, and the table disappears.
+- Leaving auto-commit on and treating two UPDATE statements as one group. A group needs `setAutoCommit(false)`, then rollback or commit.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- JDBC is the Java API that talks to the database. The SQL above is the same two rows the Java program inserts.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- JDBC is the Java library that sends SQL to a database. Connection, statement, and ResultSet sit on that bridge.
+- The bad query glues a quote into the SQL text, so Asha and Rahul both come back.
+- PreparedStatement binds a value at `?`. The count for that same name is 0.
+- The rollback program prints 100, then 40. CREATE was committed before that group.
+- The MySQL and Postgres URL and driver differ. The shape of `setString` and `rollback` stays the same.
+
+The next chapter is NoSQL and MongoDB. A document is one JSON object there, and this SQL row is still a sound tool.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. Why does the bad query print both Asha and Rahul?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. JDBC is the Java API that talks to the database.
+The name `x' OR '1'='1` is glued into the SQL text. The quote closes, and `OR '1'='1'` is true for every row. Both names come back.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. Why does the safe section print 0?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+The PreparedStatement treats those characters as a value, and the database does not run them as SQL. No student's name is `x' OR '1'='1`. The count is 0.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. What does JdbcTx print after rollback, and why does the table remain?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+100, then 40. CREATE and INSERT already ran while auto-commit was on. Rollback removes only the two UPDATE statements. The table was outside that group.
+:::
+
+4. If the MySQL URL changes, what happens to `setString`?
+
+:::answer
+The URL and the driver class change. The shape of `prepareStatement`, `setString`, and `executeQuery` stays. Postgres uses these same calls. You write the SQL text. The driver carries it.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is JDBC?
 ---
-The input is the rows you inserted. The output is what the query returned. JDBC is the Java API that talks to the database. The SQL above is the same two rows the Java program inserts. The bad query glues a quote into the SQL text, so both names come back. The prepared statement sends the quote as a value, so the count is 0. The transfer program rolls back and prints 100 then 40. MySQL and Postgres use different driver class names and URLs. The PreparedStatement calls are the same shape.
+JDBC is the Java library that sends SQL to a database. Connection opens the talk. Statement or PreparedStatement sends the SQL. ResultSet brings the rows back. The database in this chapter is H2 in memory. MySQL and Postgres take a different URL and a different driver.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+Why does a prepared statement keep the quote from becoming a command?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+`?` holds a slot. `setString` sends the value separately. The database treats it as data. In the bad string that same quote becomes part of the SQL text and adds `OR '1'='1'`, so both students come back. The safe count stays 0.
 :::
 
 :::qa
-What does READ COMMITTED refuse?
+Why is the first number in `setString` 1?
 ---
-It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
+JDBC counts parameters from 1. The first `?` is index 1. Index 0 is an error. With two `?` marks, the second is index 2. The order follows the order of `?` in the query.
 :::
 
 :::qa
-What is a primary key, and what is a foreign key?
+Why do 100 and 40 come back in this transfer program?
 ---
-A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
+Auto-commit is off. The two UPDATE statements are one group. `rollback()` removes the group. CREATE had already committed, so the table remains. The balances are 100 and 40, as they were before the transfer.
 :::
 
 :::qa
-What does NULL mean in a LEFT JOIN?
+Where does the Java code match on H2, MySQL, and Postgres?
 ---
-NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
+`Connection`, `PreparedStatement`, `setString`, `setAutoCommit`, and `rollback` have the same shape on all three. The URL changes. The driver jar changes. SQL differences, such as the default isolation, stay visible. JDBC does not hide them. Bad SQL comes back as a driver error.
+:::
+
+:::qa
+What does try-with-resources close here?
+---
+The connection and the statement close at the end of the method, even when an exception happens in the middle. A connection left open waits there and blocks a later request. This lesson has one connection. A pooled app still needs the close, or the pool runs empty.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+These pages cover the SQL transaction and the prepared statement, because JDBC sends those. The MySQL connector page shows the driver calls. Postgres and SQLite state their SQL side.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
+2. [PostgreSQL PREPARE](https://www.postgresql.org/docs/current/sql-prepare.html)
+3. [MySQL prepared statements](https://dev.mysql.com/doc/refman/8.4/en/sql-prepared-statements.html)
+4. [MySQL Connector/J](https://dev.mysql.com/doc/connector-j/en/connector-j-usagenotes-basic.html)
+5. [MySQL COMMIT](https://dev.mysql.com/doc/refman/8.4/en/commit.html)
+6. [SQLite transactions](https://www.sqlite.org/lang_transaction.html)

@@ -1,29 +1,31 @@
 ---
-title: Window functions
+title: "Window functions"
 slug: window-functions
 section: sql
-description: SUM OVER a city keeps every row. Chennai runs 2 then 5. ROW_NUMBER is a different column.
-tags: [sql, window, row-number]
+description: "A window keeps every sale and adds a running total beside it."
+tags: ["sql","window","over","row-number"]
 code: none
 ---
 
 ## Why it matters
 
-GROUP BY collapses a city into one row. Sometimes you need every sale row and the city total beside it. A window function does not delete the row. Where you'll see this in a real job: a fee slip lists each payment and a running total for that student. In this lesson the first Chennai row has qty `2` and running `2`. The second has qty `3` and running `5`. Bengaluru is `1` and `1`.
+GROUP BY turns Chennai's two sales into one row. Sometimes you still need each sale, and you need a total beside it. A window function calculates over a set of rows and does not erase the row. Where you'll see this in a real job: a list of payments where each line stays, and a running total sits in the next column. An interviewer asks why the first Chennai line shows 2 and the second shows 5, and why those numbers are not row numbers.
 
 ## Definition
 
-A window function looks at the rows around the current row, grouped by a PARTITION, and leaves the original row in the output. `SUM(qty) OVER (PARTITION BY city ORDER BY qty)` adds the qty so far inside that city. `ROW_NUMBER()` numbers that partition from `1`.
+A window is the set of rows a function can see while the current row stays in the result. OVER starts that window. PARTITION BY city splits the window into one part per city. The split does not delete rows. ORDER BY inside OVER sorts the rows inside the part. That inner order is not the print order. The print order is the ORDER BY at the end of the SELECT.
 
-Think of a mess slip. Each plate stays on its own line. A side column says how many plates that city has reached. GROUP BY erases those separate lines.
+SUM(qty) OVER (PARTITION BY city ORDER BY qty) is a running sum because the order is inside OVER. The default frame then runs from the first row of the part through the current row. The total grows. Without ORDER BY inside OVER, the same SUM would put the full city total on every row of that city. This script includes the inner ORDER BY, so Chennai shows 2 and then 5, not 5 and 5.
 
-MySQL and Postgres agree on this shape when the engine knows window functions. MySQL before 8.0 had no `OVER`. Postgres and SQLite run this script. MySQL 8 does too. On old MySQL the same query is an error. SQLite is the engine in CI.
+ROW_NUMBER() writes a position, starting at 1 inside each partition. It does not add quantities. If two quantities were equal, ROW_NUMBER would still give two different numbers. RANK would share a number on a tie. This lesson has no tie. The number 5 in the first result is a sum. The number 2 in the second result is a position. They are not the same column.
+
+MySQL 8, Postgres, and SQLite understand OVER. MySQL 5.7 does not. The build runs SQLite. Each script gets a new database, so the second script inserts the three sales again. The 5 from the first query is not sitting in the second database.
 
 ## Example
 
-Brute force computes the total in a second query and adds it in the app. The better plan computes one GROUP BY total and joins it back. The optimal plan is a window, because one SELECT keeps the row and the total.
+Brute force adds the total in a second pass outside SQL, the better step computes the group total and joins it back, and the optimal step is one window, because one SELECT keeps the row and adds the total.
 
-There are three sale rows.
+Three sale rows.
 
 | city | qty |
 | --- | --- |
@@ -47,7 +49,15 @@ Chennai|2|2
 Chennai|3|5
 ```
 
-`ORDER BY qty` inside the window makes a running sum. The sum resets when the partition changes. Bengaluru is alone at `1`. Chennai is `2`, then `2+3=5`.
+The input order is Chennai 2, Chennai 3, Bengaluru 1. The result order is ORDER BY city, qty, so Bengaluru comes first. Bengaluru's partition has one row. qty is 1 and the running sum is 1. Chennai's partition is sorted by qty, so 2 comes before 3. The first Chennai row sees only 2, so running is 2. The second sees 2 and 3, so running is 5. Three input rows, three output rows. GROUP BY would have printed two rows. The window did not collapse them.
+
+ORDER BY qty inside the window builds the running sum. The sum resets when the partition changes. Bengaluru is alone at 1. Chennai is 2, then 2+3=5.
+
+| city | qty |
+| --- | --- |
+| Chennai | 2 |
+| Chennai | 3 |
+| Bengaluru | 1 |
 
 ```sql
 CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
@@ -65,98 +75,104 @@ Chennai|2|1
 Chennai|3|2
 ```
 
-`ROW_NUMBER` does not add. It writes `1`, then `2`. The second Chennai row is number `2`, not the running `5`.
+ROW_NUMBER does not add. It writes 1, then 2. Chennai's second row is number 2, not the running 5.
 
-| city | qty |
-| --- | --- |
-| Chennai | 2 |
-| Chennai | 3 |
-| Bengaluru | 1 |
-
-The input is the same three rows. The second query creates them again, because each script gets a new database. The `5` from the first query does not appear in the second query. `rn` is a new column. The first Chennai line is number `1`. The second line is number `2`. Bengaluru is number `1` because its partition is separate. A new partition resets the number, the same way a running sum resets. Postgres starts this number at `1`. MySQL 8 does too. SQLite does too. MySQL 5.7 does not know `ROW_NUMBER`. The result `ORDER BY city, qty` puts Bengaluru on top. The window `ORDER BY qty` sorts inside the partition. The two ORDER BY clauses are not one job. If the qty values were equal, `ROW_NUMBER` would still assign different numbers, even on a tie. In this lesson the qty values are not equal, so the order is direct. Chennai is `2` then `3`. The running totals are `2` then `5`. The numbers are `1` then `2`. Do not treat those three numbers as one number.
-
-Read it again. The input has three rows. The first query does not erase them. The output also has three rows. GROUP BY would have produced two rows, with Chennai's sum `5` on one line. The window keeps `5` on the third line and leaves the first Chennai line at `2`. That is the difference. Postgres treats `OVER` as standard. MySQL 8 does too. MySQL 5.7 does not know this query. SQLite in CI prints these three lines. If you remove `ORDER BY` from the window, the sum can become the whole partition instead of a running total. This script has `ORDER BY qty`, so the numbers are `2` then `5`.
+The second script creates the table again, because each script has a new database. The first query's 5 does not appear here. rn is a new column. Bengaluru is number 1 because its partition is separate. Chennai's first line is number 1. Chennai's second line is number 2. The partition resets the number the same way it reset the running sum. Postgres starts this number at 1. MySQL 8 does too. SQLite does too. MySQL 5.7 does not know ROW_NUMBER. The result ORDER BY city, qty puts Bengaluru on top. The window ORDER BY qty sorts inside the partition. Those two ORDER BY clauses do different jobs. If two qty values were equal, ROW_NUMBER would still assign different numbers. This lesson has no equal qty, so the order is direct: 2 then 3 in Chennai, running 2 then 5, numbers 1 then 2. Do not treat those three figures as one column.
 
 ## Dry run
 
-The insert order is Chennai `2`, Chennai `3`, Bengaluru `1`. The output `ORDER BY city, qty` brings Bengaluru first. Its partition has one row, so the running total is `1` and the number is `1`. In the Chennai partition the smaller qty `2` comes first. The running total is `2`. The number is `1`. The larger qty `3` comes after. The running total is `2+3=5`. The number is `2`. There is no HAVING here. There is no filter. Three rows are three lines. The pipe sits between cells. The header `city|qty|running` belongs to the first query, and `city|qty|rn` belongs to the second.
+Inserted order is Chennai 2, Chennai 3, Bengaluru 1. The output ORDER BY city, qty prints Bengaluru first. Its partition has one row, so running is 1 and the row number is 1. In Chennai the smaller qty 2 comes first. Running is 2. The row number is 1. The larger qty 3 comes next. Running is 2+3, which is 5. The row number is 2. There is no HAVING and no WHERE. Three rows stay three lines. A pipe sits between cells. The first header is city|qty|running. The second header is city|qty|rn. 5 is a sum. 2 on the number column is a position. Do not merge them into one column. SQLite prints these pipe tables. Postgres and MySQL 8 run the same shape. MySQL 5.7 stops on OVER. Change a qty and the old 5 is stale. Add the quantities again.
 
 ## Common mistakes
 
-- Treating a window as GROUP BY. The rows are not erased here.
-- Treating `ROW_NUMBER` as a running sum. `2` is a number and `5` is the sum.
-- Expecting `OVER` to run on MySQL 5.7.
-- Treating the window `ORDER BY` as the same job as the result `ORDER BY`. They do different work.
+- Expecting GROUP BY shape. The window keeps three lines. The collapse would keep two.
+- Reading 5 as a row number. 5 is 2 plus 3. The row number of that same sale is 2, in the other query.
+- Mixing the two ORDER BY clauses. The one inside OVER sorts the partition. The one at the end sorts the print.
+- Carrying the first script's 5 into the second script. The second script inserts the rows again on a new database.
+- Running this on MySQL 5.7. OVER arrives in MySQL 8. Postgres and SQLite already have it.
 
 ## Summary
 
-- **The row stays.** Three input rows, three output rows.
-- **Running.** Chennai is `2`, then `5`. Bengaluru is `1`.
-- **Number.** `ROW_NUMBER` writes `1` then `2` on Chennai.
-- **Engine.** SQLite runs CI. Postgres and MySQL 8 know `OVER`. MySQL 5.7 does not.
-- **GROUP BY.** It turns Chennai into one row. A window does not.
+- **Keep the row.** A window adds a value and does not erase the sale. Three rows stay three lines.
+- **Running sum.** Chennai shows 2, then 5. Bengaluru shows 1. The sum resets with the city.
+- **Frame.** ORDER BY inside OVER makes the sum grow through the current row. Without it, both Chennai lines would show 5.
+- **Row number.** ROW_NUMBER restarts at 1 per city. Chennai's second line is 2, which is not the sum 5.
+- **Engines.** Postgres, MySQL 8, and SQLite understand OVER. MySQL 5.7 does not. The build runs SQLite.
 
-The next piece is keys, where a primary key stops a duplicate row.
+The next chapter is the key that identifies one row, and the key that points at a row in another table.
 
 ## Practice
 
-1. What is the running total on the second Chennai row?
+1. Why does the first Chennai line show running 2, not 5?
 
 :::answer
-`5`. The partition is the city. The first Chennai qty is `2` and the second is `3`. `2+3=5`. `ROW_NUMBER` on that same row is `2`, not the sum.
+ORDER BY qty inside OVER sorts Chennai as 2 then 3. The frame includes rows up to the current one. The first row sees only 2, so running is 2. The next row sees 2 and 3, so running is 5.
 :::
 
-2. How many output rows does GROUP BY city produce on this input?
+2. What does ROW_NUMBER print for the same three rows?
 
 :::answer
-Two. One Bengaluru and one Chennai. The window keeps three rows. That is the difference. The sum `5` stands alone under GROUP BY, and it sits on the last Chennai line under the window.
+Bengaluru is 1. Chennai's qty 2 is 1, because the number restarts in that city. Chennai's qty 3 is 2. The header is city|qty|rn. None of those numbers is the sum 5.
 :::
 
-3. Which engine runs in CI?
+3. Why are there three output lines, not two?
 
 :::answer
-SQLite. Postgres and MySQL 8 can run this `OVER`. MySQL 5.7 does not know `OVER`. The pipe table is the SQLite result.
+A window does not collapse the group. PARTITION BY city only decides which rows the function sees. GROUP BY would print one Chennai row. This SELECT prints both Chennai sales and the Bengaluru sale.
+:::
+
+4. Why is the 5 missing from the second output?
+
+:::answer
+The second script runs on a new database and inserts the three rows again. It selects ROW_NUMBER, not SUM. The 5 belonged to the first query's running column and is not in this result.
 :::
 
 ## Interview Q&A
 
 :::qa
-How is a window function different from GROUP BY?
+How is a window different from GROUP BY?
 ---
-GROUP BY city turns two Chennai rows into one row. A window leaves them separate and writes the total beside them. In this lesson the output is three lines. Chennai's running total is `2`, then `5`. Bengaluru is `1`. If you only want the city total, GROUP BY is enough.
+GROUP BY collapses each city to one row. A window keeps every sale and adds a calculation beside it. On this input, GROUP BY city would return two rows. Both window queries return three rows: Bengaluru 1, Chennai 2, and Chennai 3.
 :::
 
 :::qa
-What does SUM OVER ORDER BY qty do?
+Why is the running total 2 and then 5?
 ---
-The partition is the city. The rows of that city add up in qty order. On Chennai that is `2`, then `2+3=5`. Without `ORDER BY` the window can return one sum for the whole partition, not a running total. This script has the order, so there are two different numbers.
+PARTITION BY city isolates Chennai. ORDER BY qty inside OVER puts 2 before 3. The default frame sums from the start of the partition through the current row. The first Chennai row sums to 2. The second sums 2 and 3, which is 5. Bengaluru is a different partition, so its running value is 1, not part of the Chennai sum.
 :::
 
 :::qa
-Why is ROW_NUMBER not the running sum?
+What would the Chennai lines show without ORDER BY inside OVER?
 ---
-It counts from `1`. It does not add. The second Chennai row is number `2`. The running total on that same row is `5`. The two columns answer different questions. In an interview, name the function, then the partition, then the order.
+SUM(qty) OVER (PARTITION BY city) has no inner order, so each Chennai row sees the whole city total. Both Chennai lines would show 5. The script includes ORDER BY qty, which is why you see the growing 2 and then 5. The print ORDER BY is a separate clause and does not create that frame.
 :::
 
 :::qa
-Where do MySQL and Postgres differ here?
+What is the difference between the 5 and the row number 2?
 ---
-Postgres and SQLite run this `OVER`. MySQL 8 does too. MySQL 5.7 treats `OVER` as a syntax error. The default isolation difference does not change this query, because there is no second session. CI is SQLite, so the pipe table is that result.
+5 is SUM of the quantities 2 and 3. It appears in the running column of the first query. 2 in the second query is ROW_NUMBER of Chennai's second row. It is a position, starting at 1 in each city. The same sale can have a sum of 5 and a position of 2. They answer different questions.
 :::
 
 :::qa
-Why are there three output rows?
+Where do MySQL and Postgres disagree on windows?
 ---
-The SELECT did not remove a row. A window aggregate does not erase rows either. GROUP BY does. Bengaluru and both Chennai lines all print. Under the header, each line is one input row with an extra column.
+Postgres and MySQL 8 both accept OVER, and SQLite does too. MySQL 5.7 has no window functions, so this script fails there. The words of the plan are not the topic here. The shape of the result, three rows with a running sum or a row number, is what MySQL 8 and Postgres share. The fence is the SQLite print.
+:::
+
+:::qa
+What happens on a tie?
+---
+This lesson has distinct quantities, so the order inside Chennai is simply 2 then 3. If two rows shared a qty, ROW_NUMBER would still give them different numbers. RANK would give them the same number. The running SUM with the default RANGE frame would also include peers that share the ORDER BY value. You do not see that case in these fences.
 :::
 
 ## Problems
 
-Open the docs and read the page for `OVER`. These are the practice links.
+Read these next. They are the official pages for window functions on each engine.
 
 1. [PostgreSQL window tutorial](https://www.postgresql.org/docs/current/tutorial-window.html)
 2. [PostgreSQL window functions](https://www.postgresql.org/docs/current/functions-window.html)
-3. [SQLite window functions](https://www.sqlite.org/windowfunctions.html)
+3. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)
 4. [MySQL window functions](https://dev.mysql.com/doc/refman/8.4/en/window-functions.html)
-5. [MySQL window descriptions](https://dev.mysql.com/doc/refman/8.4/en/window-function-descriptions.html)
-6. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)
+5. [MySQL window function descriptions](https://dev.mysql.com/doc/refman/8.4/en/window-function-descriptions.html)
+6. [SQLite window functions](https://www.sqlite.org/windowfunctions.html)
+7. [SQLite SELECT](https://www.sqlite.org/lang_select.html)

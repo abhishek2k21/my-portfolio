@@ -2,26 +2,38 @@
 title: "NoSQL and MongoDB"
 slug: nosql-mongodb
 section: sql
-description: "The document for dosa, and the SQL row the build actually runs."
+description: "A document is one JSON object. The build runs the SQL row for dosa: id 1, price 120."
 tags: ["sql","nosql","mongodb"]
 code: none
 ---
 
 ## Why it matters
 
-This chapter is NoSQL and MongoDB. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first. This CI run has no MongoDB server, so the query that runs is the SQL row of the same facts. The document is not a table, and a collection is not forced through a foreign key. Postgres and MySQL can store JSON too, and they still want a schema when you ask for a join. Do not throw the dosa row away because a document exists. Pick the store for the question.
+Every dish does not share one shape. One dosa has sizes. One thali holds many items. A table wants a column for each new field, or a lot of empty cells. A document keeps those fields in one object. Where you'll see this in a real job: a menu, a profile, and an event log all turn on one question. Do you read the whole object at once, or do you join the pieces? An interviewer asks when the table should stay, and when a document fits.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+NoSQL, in this chapter, means you are allowed to skip a table of fixed columns. MongoDB is a document store. A document is one JSON object. A collection is a set of those documents. Documents in one collection can carry different fields. One document can have a size. The next one can omit size.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+This CI run has no MongoDB server. The query that runs is the SQL row of the same facts. Id 1, name dosa, price 120. The build checks that row. The document story uses these numbers, so you can see both shapes on one dish.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+A document is not a table. A collection is not forced through a foreign key. MongoDB does not reject a bad id by your rule unless the application checks it. Postgres and MySQL can reject it with a foreign key. That is a large difference.
+
+Postgres can store JSON. `jsonb` is the binary form, and you can index it. MySQL's JSON type can store an object too. Both still want columns when you ask for a join and a constraint. A JSON column is a fair place for an extra field. Take the whole table back when you filter and join on the pieces.
+
+Choose a document when you read the whole object by id, and the shape changes from row to row. Embed the part you always load together. The sizes of a dosa can live inside that object. Keep a reference for a city that many menus use. Copy the city name into every document, and one rename leaves old copies behind. That is the same drift normalization showed, now inside an object.
+
+Choose a table when you filter on price, join to a city, and the price must live in one place. The dosa row in this course is that tool. A document can exist beside it. Keep the row. Pick the store for the question.
+
+A write of one document is atomic. The whole object lands, or it does not. A transaction across many documents has existed since MongoDB 4.0. It is a separate tool from the short transfer you write on Postgres every day. On MongoDB, first check whether one document is enough. If it is, one write is atomic. If you need many documents, the transaction is a different tool, and it comes with a longer lock.
+
+The output of this build is SQL. The header is `id|name|price` and the line is `1|dosa|120`. A Mongo shell does not run here. You can still read the document as JSON: name dosa, price 120, and maybe an array of sizes. The SQL row does not hold that array in a column unless you add a JSON column. Both shapes are sound, for different questions.
+
+MySQL and Postgres can store JSON in this chapter, and they still ask for a schema when you want a join. MongoDB does not ask for the schema first. The application has to catch a bad type itself. That is the freedom. That is also the risk.
 
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force writes dosa into one JSON file and scans the whole file every time. The better step makes a column for every field, even when the next document brings a new field and the column sits empty. The optimal step looks at the question. When you need the whole object by id, use a document. When you need a join and a constraint, use this SQL row. The build runs the row.
 
 The relational row for the same dish a document would store.
 
@@ -42,86 +54,102 @@ id|name|price
 1|dosa|120
 ```
 
-Say the rows out loud before you trust the pipe table. For NoSQL and MongoDB, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. NoSQL and MongoDB is done when you can rebuild that output from the input without looking back.
+CREATE TABLE builds dish. id is the primary key. name and price are required. INSERT stores one row, dosa at 120. SELECT asks for id 1. The output is one line. The same facts can sit in a document as `{ "name": "dosa", "price": 120 }`. That JSON query does not run in this file, because there is no server. The SQL row is what gets checked.
+
+The price 120 is one cell. Do not build a second row for another city that stores 120 again. The normalization chapter already covered that repeat. Inside a document, keep the price in one place too. Sizes can be embedded, because they belong to this dosa. Keep the city name, which many dishes share, somewhere else.
+
+Postgres can store this object in `jsonb`, and it can also keep price in its own column so a filter stays cheap. MySQL's JSON type can store the object too. On both, a join wants the columns back. A MongoDB collection can run without those columns. You decide how much of the constraint you need.
 
 ## Dry run
 
-A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first. This CI run has no MongoDB server, so the query that runs is the SQL row of the same facts. The document is not a table, and a collection is not forced through a foreign key. Postgres and MySQL can store JSON too, and they still want a schema when you ask for a join. Do not throw the dosa row away because a document exists. Pick the store for the question.
+The SQL row is id 1, name dosa, price 120. The SELECT keeps only id 1. There is no second row. The output is one line. A pipe sits between the cells.
+
+The same dish as a document arrives as one object. name and price come together. If sizes exist, the array is inside that object. You do not join a size table, because you embedded the sizes. If a city must change and the name is copied into ten documents, that is ten edits. A reference keeps one city document, and the menu keeps its id. Then one edit is enough.
+
+Postgres and MySQL run this SQL row with no JSON at all. Add JSON when an extra field has no fixed shape. There is no MongoDB server in this CI, so the pipe table is the SQLite result. Match the document story to the facts in this row. 120 lives in one place.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Throwing the SQL row away because a document exists. A join and a constraint still want a table. The dosa row is for that job.
+- Copying the city name into every document. A rename leaves one document behind. A reference keeps one place.
+- Treating a write across many MongoDB documents as the short Postgres transaction you use every day. One document is atomic. A multi-document transaction is a different tool.
+- Looking for a Mongo shell output in this build. There is no server. The checked result is the SQL row.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- A document is one JSON object. A collection is a set of documents. Fields do not have to match on every document.
+- The checked row in this build is dosa, id 1, price 120. A MongoDB server does not run here.
+- Embed the part you load together. Keep a reference for a value many documents share.
+- Postgres and MySQL can store JSON, and they ask for columns when you join.
+- A write of one document is atomic. A transaction across many documents is a separate tool in MongoDB.
+
+The next chapter is Redis. A key and a value live in memory there, and the table stays the source.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. What is the output line of this script?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first.
+Id 1, name dosa, price 120. The SELECT keeps only id 1. Those same facts can become one JSON object in a document. CI does not run a Mongo shell.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. Why can sizes live inside the document, while the city should not?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+Sizes load with this dosa, so embedding fits. A city is used by many menus. Copy the name, and one rename leaves documents behind. Keep the city as a reference.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. Why does Postgres still want a column when it can store JSON?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+`jsonb` can hold the object. A join and a foreign key run on columns. Keep price in a column when the filter should stay cheap. MySQL's JSON type holds an object too, and a join wants the schema back.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is the difference between a document and a row?
 ---
-The input is the rows you inserted. The output is what the query returned. A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first. This CI run has no MongoDB server, so the query that runs is the SQL row of the same facts. The document is not a table, and a collection is not forced through a foreign key. Postgres and MySQL can store JSON too, and they still want a schema when you ask for a join. Do not throw the dosa row away because a document exists. Pick the store for the question.
+A row has columns fixed ahead of time. A document is one JSON object, and the next document can carry a new field. The row in this chapter is id 1, dosa, 120. Those facts can also sit in one object. The build checks the row, because this CI has no MongoDB server.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+Why does a collection not impose a foreign key?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+MongoDB does not reject a bad id unless the application checks. Postgres and MySQL InnoDB can reject it with a foreign key. That is why a question with a join and a constraint stays on a table. A document is a weak place for a rule you want inside the engine.
 :::
 
 :::qa
-What does READ COMMITTED refuse?
+When do you embed, and when do you use a reference?
 ---
-It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
+Keep inside the document the part you always read with it, such as the sizes of a dosa. Point by id at a value many documents share, such as a city. Copy the name, and one change leaves old copies behind. Normalization shows that same drift in a table.
 :::
 
 :::qa
-What is a primary key, and what is a foreign key?
+Where is the transaction in MongoDB?
 ---
-A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
+A write of one document is atomic. The whole object lands, or it does not. A transaction across many documents has existed since MongoDB 4.0. It is not the default for every small write. A transfer between two accounts is an ordinary transaction on Postgres. First check whether one document is enough.
 :::
 
 :::qa
-What does NULL mean in a LEFT JOIN?
+What do MySQL and Postgres do with JSON?
 ---
-NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
+Postgres stores `jsonb`, and you can index it. MySQL's JSON type stores an object. Both want columns for a join and a constraint. JSON is for the extra field. Take a full reporting table when you ask questions about the pieces.
+:::
+
+:::qa
+Why does the dosa row stay in this course?
+---
+The row keeps the price in one place and gives the join a column. A document fetches the whole object by id. The two questions differ. A document can exist, and throwing the row away is the wrong choice. Pick the store for the question. The checked result in this build is the SQL row.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+These pages cover JSON and tables. A MongoDB server does not run in this build, so the links are Postgres, MySQL, and SQLite. Those engines can store JSON and still join.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL JSON types](https://www.postgresql.org/docs/current/datatype-json.html)
+2. [PostgreSQL JSON functions](https://www.postgresql.org/docs/current/functions-json.html)
+3. [MySQL JSON](https://dev.mysql.com/doc/refman/8.4/en/json.html)
+4. [MySQL JSON functions](https://dev.mysql.com/doc/refman/8.4/en/json-functions.html)
+5. [SQLite JSON](https://www.sqlite.org/json1.html)
+6. [PostgreSQL tables](https://www.postgresql.org/docs/current/ddl-basics.html)

@@ -1,92 +1,104 @@
 {
   "id": "sql",
   "title": "SQL & Databases",
-  "blurb": "Tables, SQL queries, transactions, aur thoda JDBC. Backend ke data ka hissa.",
-  "blurbEn": "Tables, SQL queries, transactions, and a little JDBC. The data side of backend work.",
+  "blurb": "Server ke data ka hissa. Tables mein rakho, SQL se sawal poocho, transaction matlab ek poora kaam, aur thoda JDBC jo Java ko database se jodta hai.",
+  "blurbEn": "The data side of server work. Keep it in tables, ask questions with SQL, treat a transaction as one whole job, and use a little JDBC so Java can talk to the database.",
   "chapters": [
     {
       "slug": "dbms-basics",
       "title": "DBMS Basics",
-      "summary": "Database, table, row, column, aur DBMS kyun chahiye.",
+      "summary": "Database data ka ghar hai. Table, row, aur column uska shape hain. DBMS woh system hai jo ise sambhalta hai.",
+      "summaryEn": "A database is where the data lives. A table, a row, and a column are its shape. A DBMS is the system that looks after it.",
       "status": "ready"
     },
     {
       "slug": "sql-crud",
       "title": "SQL CRUD",
-      "summary": "SELECT, INSERT, UPDATE, DELETE.",
+      "summary": "SELECT padhta hai, INSERT daalta hai, UPDATE badalta hai, DELETE hataata hai.",
+      "summaryEn": "SELECT reads, INSERT adds, UPDATE changes, and DELETE removes.",
       "status": "ready"
     },
     {
       "slug": "filtering-sorting",
       "title": "Filtering/Sorting",
-      "summary": "WHERE, AND, OR, LIKE, ORDER BY, LIMIT.",
+      "summary": "WHERE, AND, OR, aur LIKE rows chunte hain. ORDER BY order lagata hai. LIMIT kitni rows, yeh kaatata hai.",
+      "summaryEn": "WHERE, AND, OR, and LIKE choose the rows. ORDER BY sorts them. LIMIT cuts how many rows you get.",
       "status": "ready"
     },
     {
       "slug": "aggregation-groupby",
       "title": "Aggregation/GroupBy",
-      "summary": "COUNT, SUM, AVG, GROUP BY, HAVING.",
+      "summary": "COUNT, SUM, aur AVG hisaab karte hain. GROUP BY groups banata hai. HAVING group ko chhanta hai.",
+      "summaryEn": "COUNT, SUM, and AVG do the math. GROUP BY makes the groups. HAVING filters a group.",
       "status": "ready"
     },
     {
       "slug": "joins",
       "title": "Joins",
-      "summary": "INNER, LEFT, RIGHT, aur kab kaun sa join.",
+      "summary": "INNER sirf match rakhta hai. LEFT baayi ki saari rows rakhta hai. RIGHT daayi ki saari rows. Kab kaun sa join.",
+      "summaryEn": "INNER keeps only the matches. LEFT keeps every row on the left. RIGHT keeps every row on the right. Know when to use each join.",
       "status": "ready"
     },
     {
       "slug": "subqueries-cte",
       "title": "Subqueries/CTE",
-      "summary": "Nested queries aur WITH common table expressions.",
+      "summary": "Nested query sawal ke andar sawal hai. WITH ek common table expression deta hai, naam wala temporary result.",
+      "summaryEn": "A nested query is a question inside a question. WITH gives a common table expression, a named temporary result.",
       "status": "ready"
     },
     {
       "slug": "window-functions",
       "title": "Window functions",
-      "summary": "SUM OVER row mitata nahi. Chennai running 2 phir 5.",
-      "summaryEn": "SUM OVER does not erase the row. Chennai runs 2 then 5.",
+      "summary": "SUM OVER row ko mitata nahi, har row rehti hai. Chennai ka running total 2 phir 5 hai.",
+      "summaryEn": "SUM OVER does not erase the row. Chennai's running total is 2 then 5.",
       "status": "ready"
     },
     {
       "slug": "keys-constraints",
       "title": "Keys/Constraints",
-      "summary": "Primary key, foreign key, unique, not null.",
+      "summary": "Primary key ek row ki pehchaan hai. Foreign key doosri table ki taraf hai. Unique dohra nahi hone deta. Not null khali nahi hone deta.",
+      "summaryEn": "A primary key names one row. A foreign key points at another table. Unique cannot repeat. Not null cannot be empty.",
       "status": "ready"
     },
     {
       "slug": "indexes",
       "title": "Indexes",
-      "summary": "Index kyun query ko tez karta hai, aur kab nahi.",
+      "summary": "Index query ko tez karta hai, jaise kitaab ka index, aur kab yeh madad nahi karta.",
+      "summaryEn": "An index makes a query fast, like the index of a book, and sometimes it does not help.",
       "status": "ready"
     },
     {
       "slug": "transactions-acid",
       "title": "Transactions/ACID",
-      "summary": "BEGIN, COMMIT, ROLLBACK, aur ACID.",
+      "summary": "BEGIN shuru karta hai, COMMIT pakka karta hai, ROLLBACK wapas karta hai. ACID ka matlab poora kaam safe rehna.",
+      "summaryEn": "BEGIN starts the work, COMMIT keeps it, and ROLLBACK undoes it. ACID means the whole job stays safe.",
       "status": "ready"
     },
     {
       "slug": "normalization",
       "title": "Normalization",
-      "summary": "1NF, 2NF, 3NF simple words mein.",
+      "summary": "1NF, 2NF, aur 3NF table se dohra data hatane ke teen steps hain, simple words mein.",
+      "summaryEn": "1NF, 2NF, and 3NF are three steps that pull repeated data out of a table, in simple words.",
       "status": "ready"
     },
     {
       "slug": "views-stored-procedures",
       "title": "Views/Stored Procedures",
-      "summary": "Views aur stored procedures ka basic use.",
+      "summary": "View ek saved sawal hai. Stored procedure ek saved kaam hai. Dono ka basic use.",
+      "summaryEn": "A view is a saved query. A stored procedure is a saved piece of work. This is the basic use of each.",
       "status": "ready"
     },
     {
       "slug": "query-optimization",
       "title": "Query Optimization",
-      "summary": "Slow query ko padhna: EXPLAIN, index, aur select *.",
+      "summary": "Dheemi query kaise padhein: EXPLAIN plan dikhata hai, phir index, aur select *, saare columns.",
+      "summaryEn": "How to read a slow query: EXPLAIN shows the plan, then look at the index and at select *, every column.",
       "status": "ready"
     },
     {
       "slug": "project-college-office",
       "title": "Project: College office",
-      "summary": "Java ki 2 seats aur fee 80. Chennai running 10, 50, 90.",
+      "summary": "Java ki 2 seats hain aur fee 80 hai. Chennai ka running total 10, phir 50, phir 90 hai.",
       "summaryEn": "Java has 2 seats and fee 80. Chennai's running total is 10, then 50, then 90.",
       "status": "ready",
       "group": "Capstone"
@@ -94,19 +106,22 @@
     {
       "slug": "jdbc",
       "title": "JDBC",
-      "summary": "Java se database connect karna.",
+      "summary": "JDBC Java ko database se connect karta hai.",
+      "summaryEn": "JDBC connects Java to a database.",
       "status": "ready"
     },
     {
       "slug": "nosql-mongodb",
       "title": "NoSQL MongoDB",
-      "summary": "Documents, collections, aur SQL se farak.",
+      "summary": "Documents, ek record ek jagah, aur collections, unka group. Yeh SQL ki tables se alag hain.",
+      "summaryEn": "Documents, one record in one place, and collections, a group of them, are a different shape from SQL tables.",
       "status": "ready"
     },
     {
       "slug": "redis",
       "title": "Redis",
-      "summary": "Key-value cache, TTL, aur simple commands.",
+      "summary": "Redis key-value cache hai, naam se value. TTL batata hai value kitni der rahe. Kuch simple commands.",
+      "summaryEn": "Redis is a key-value cache, a name pointing at a value. A TTL says how long that value stays. A few simple commands.",
       "status": "ready"
     }
   ],

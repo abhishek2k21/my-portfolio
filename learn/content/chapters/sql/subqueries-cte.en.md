@@ -2,28 +2,30 @@
 title: "Subqueries and CTEs"
 slug: subqueries-cte
 section: sql
-description: "A WITH query names the costly dishes, then the outer query reads that name."
-tags: ["sql","cte","subquery","with"]
+description: "A CTE names an inner query. costly keeps dosa and drops idli."
+tags: ["sql","cte","with","subquery"]
 code: none
 ---
 
 ## Why it matters
 
-This chapter is Subqueries and CTEs. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. A subquery is a query inside a query. A common table expression, written WITH, gives that inner result a name for the rest of the statement. costly is not a stored table. It lives for this statement. idli at 40 never enters it. MySQL 8 and Postgres both accept WITH. A recursive WITH is a later tool. This one is a straight filter with a name.
+Some questions are two steps. First keep the expensive dishes. Then read that short list. You can nest the first step inside the second. A common table expression gives the inner result a name, so the outer query reads the name instead of a pile of parentheses. Where you'll see this in a real job: a report builds a filtered set once and then sorts or joins it. An interviewer asks whether that name is a real table that stays after the statement.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+A subquery is a query inside a query. The inner query produces rows. The outer query uses those rows. A common table expression, written with WITH, names the inner result for the rest of that one statement. The name in this script is costly.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+costly is not a stored table. CREATE TABLE would store a table. WITH does not. When the statement ends, costly is gone. The next statement cannot SELECT from it unless it defines the name again. MySQL 8, Postgres, and SQLite accept WITH. MySQL 5.7 does not. Recursive WITH, which walks a tree of rows, is a later tool. This CTE is one filter with a name.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+The inner query reads dish and keeps rows whose price is at least 100. dosa at 120 passes. idli at 40 fails and never enters costly. The outer query reads name and price from costly and sorts by name. One row comes back, dosa|120. The same rows would come from SELECT name, price FROM dish WHERE price >= 100. The name is there so a reader can see the step. When an inner query is used twice, the name also saves repeating it. This script uses costly once.
+
+You can put a subquery in FROM without WITH. That form has no name, or it has a name only at the end of the parentheses. WITH puts the name first, which is easier to read. A subquery in WHERE can return one value, as in price >= (SELECT MAX(price) FROM dish). This script does not do that. It filters into a named set and then reads the set.
 
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
 
-The input menu has dosa at 120 and idli at 40. The CTE keeps price at least 100.
+The input menu has dosa at 120 and idli at 40. The CTE keeps rows whose price is at least 100.
 
 | id | name | price |
 | --- | --- | --- |
@@ -44,86 +46,104 @@ name|price
 dosa|120
 ```
 
-Say the rows out loud before you trust the pipe table. For Subqueries and CTEs, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Subqueries and CTEs is done when you can rebuild that output from the input without looking back.
+Read the statement from WITH, not from the outer SELECT. costly is defined as a SELECT of id, name, and price from dish, with WHERE price >= 100. dosa has price 120, so dosa is in the set. idli has price 40, so idli is not. The outer SELECT does not look at dish again. It looks at costly. It prints name and price, ordered by name. There is one name, so the order does not swap anything. The line is dosa|120. id is in the CTE and is not in the output, because the outer list does not ask for it.
+
+The build runs this on a fresh SQLite database. dish exists only because this script creates it. costly exists only while the statement runs. If you tried to SELECT from costly in a second statement, SQLite would say the table is missing. Postgres would say the same. MySQL 8 would say the same. The name is not a table you migrate.
 
 ## Dry run
 
-A subquery is a query inside a query. A common table expression, written WITH, gives that inner result a name for the rest of the statement. costly is not a stored table. It lives for this statement. idli at 40 never enters it. MySQL 8 and Postgres both accept WITH. A recursive WITH is a later tool. This one is a straight filter with a name.
+Insert dosa at 120 and idli at 40. Open the CTE. Test dosa: 120 >= 100, keep it, with id 1, name dosa, price 120. Test idli: 40 >= 100 is false, drop it. The named set now has one row. The outer query reads that row, takes name and price, and sorts by name. Print the header name|price and the line dosa|120. Nothing in the output is idli. Nothing in the output is the id. If the cut were price >= 40, both dishes would enter costly and ORDER BY name would print dosa then idli. The script's cut is 100, so the second line does not exist.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Treating costly as a table that remains for the next query. It dies with the statement.
+- Looking for idli in the output. 40 failed price >= 100, so idli never entered the CTE.
+- Editing the outer WHERE and forgetting the filter is inside the CTE. The outer query has no WHERE.
+- Expecting MySQL 5.7 to run WITH. It cannot. MySQL 8, Postgres, and SQLite can.
+- Selecting a column the CTE did not produce. The outer query can use id, name, and price, because those are the inner list. It cannot use a column the inner SELECT dropped.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- A subquery is a query inside a query. A common table expression, written WITH, gives that inner result a name for the rest of the statement. costly is not a stored table.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- **Inner query.** A subquery is a query inside a query. This one keeps price >= 100.
+- **Name.** WITH costly names that result for the rest of the statement.
+- **Not stored.** costly is not a table. idli at 40 never enters it. dosa at 120 does.
+- **Outer read.** SELECT name, price FROM costly prints dosa|120 and does not read dish again.
+- **Engines.** MySQL 8, Postgres, and SQLite accept WITH. MySQL 5.7 does not. The build runs SQLite.
+
+The next chapter keeps every sale row and adds a running total beside it, instead of collapsing the city.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. Which input row enters costly, and which does not?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. A subquery is a query inside a query.
+dosa at 120 enters, because 120 >= 100. idli at 40 does not. The output is one line, dosa|120. The id is inside the CTE and is not printed.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. Is costly still there after the statement?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+No. WITH names the result for that statement only. A later statement that selects from costly fails, on SQLite, on Postgres, and on MySQL 8. CREATE TABLE would have stored it. This script does not.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. What does the outer query actually read?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+It reads costly, not dish. The filter already ran inside the CTE. The outer list is name and price, ordered by name. That is why the header is name|price and the only line is dosa|120.
+:::
+
+4. Which MySQL versions understand this script?
+
+:::answer
+MySQL 8 understands WITH. MySQL 5.7 does not. Postgres and SQLite understand it. The build runs the script on SQLite, so the fence is the SQLite result.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is a subquery?
 ---
-The input is the rows you inserted. The output is what the query returned. A subquery is a query inside a query. A common table expression, written WITH, gives that inner result a name for the rest of the statement. costly is not a stored table. It lives for this statement. idli at 40 never enters it. MySQL 8 and Postgres both accept WITH. A recursive WITH is a later tool. This one is a straight filter with a name.
+A subquery is a query inside a query. The inner query produces rows or one value. The outer query uses that result. In this chapter the inner query is the SELECT inside WITH, and it keeps dishes whose price is at least 100.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+What is a CTE, and why is it not a table?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+A common table expression is the named form of that inner result, written with WITH. costly lives for one statement and then disappears. It is not created with CREATE TABLE, and the next statement cannot see it. The name is for reading the step, and for using the result more than once without copying the inner text.
 :::
 
 :::qa
-What does READ COMMITTED refuse?
+Why does the output contain dosa and not idli?
 ---
-It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
+The CTE filter is price >= 100. dosa is 120, so it stays. idli is 40, so it is dropped before the outer query runs. ORDER BY name has only one row to sort. The printed line is dosa|120.
 :::
 
 :::qa
-What is a primary key, and what is a foreign key?
+How is WITH different from a subquery in FROM?
 ---
-A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
+Both can feed an outer SELECT. A subquery in FROM hides the logic in parentheses. WITH names it first: costly AS (...), then SELECT ... FROM costly. The rows are the same in this lesson. The name is the difference you read.
 :::
 
 :::qa
-What does NULL mean in a LEFT JOIN?
+Where do MySQL and Postgres disagree on WITH?
 ---
-NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
+Postgres has had WITH for a long time, including recursive WITH. MySQL added WITH in MySQL 8. MySQL 5.7 rejects this script. SQLite accepts it, and SQLite is what the build runs. Do not promise a MySQL 5.7 server that this statement will parse.
+:::
+
+:::qa
+What columns can the outer query use?
+---
+The CTE selects id, name, and price, so those three names exist on costly. The outer query asks for name and price only, which is why id is absent from the fence. A column that the inner SELECT did not list is not on costly, even if dish has it.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+Read these next. They are the official pages for WITH on Postgres, MySQL, and SQLite.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL WITH](https://www.postgresql.org/docs/current/queries-with.html)
+2. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)
+3. [PostgreSQL subqueries](https://www.postgresql.org/docs/current/functions-subquery.html)
+4. [MySQL WITH](https://dev.mysql.com/doc/refman/8.4/en/with.html)
+5. [MySQL subqueries](https://dev.mysql.com/doc/refman/8.4/en/subqueries.html)
+6. [SQLite WITH](https://www.sqlite.org/lang_with.html)
+7. [SQLite SELECT](https://www.sqlite.org/lang_select.html)

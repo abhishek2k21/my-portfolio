@@ -2,22 +2,26 @@
 title: "Redis"
 slug: redis
 section: sql
-description: "A key and a value, and the SQL table the build runs for the same lookup."
+description: "Redis is an in-memory store. The key menu:1 holds dosa. The table stays the source."
 tags: ["sql","redis","cache"]
 code: none
 ---
 
 ## Why it matters
 
-This chapter is Redis. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. Redis keeps the value in memory under a key. GET menu:1 would return dosa on a Redis server. This build has no Redis server, so the checked query is the SQL lookup of that same pair. A cache can be empty or stale. The table is the source you trust. MySQL and Postgres are the source in this course. Redis is the fast copy. A second SET on the same key replaces the value. It does not add a second row the way INSERT does.
+If every request reads the users table, the database gets tired. The same row is asked for again and again. Keep it in memory under a key, and the next request skips the table. Where you'll see this in a real job: a profile, a menu, and a session all come from this copy. An interviewer asks what happens on a cache miss, and why an old value sticks after the table changes.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+Redis is an in-memory store. The data lives in RAM. A key is a name. A value is the data under that name. The key in this lesson is `menu:1` and the value is `dosa`. GET `menu:1` returns `dosa` on a server. SET writes a new value on that same key.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+This build has no Redis server. The query that gets checked is the SQL lookup of that same pair. The `cache` table holds key and value. A primary key means one row for one key. A second SET does not add a second row. It replaces the value. INSERT adds a row. SET replaces. Keep that difference.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+A cache can be empty. That is a miss. The app asks the cache for `user:7` first. The key is absent, so the app reads the users table, stores the row in the cache, and returns that row. The cache does not take the table's place. The table is the source. In this course MySQL and Postgres are the source. Redis is the fast copy.
+
+A cache can be old. The name changed in the table, and the key still holds the old name. That is stale. After the update, DEL the key, or SET the new value. Forget that, and the next GET lies. TTL ends a key after a time. After EXPIRE, GET returns nothing. The app reads the table again.
+
+Redis can lose a memory value on a crash, unless you have saved it to disk. RDB and AOF write to disk. In this course they are not the source. The source is the table.
 
 :::diagram
 title: Cache first, table on a miss
@@ -26,9 +30,11 @@ lane: app | cache user:7 | miss
 lane: app | users table | fill cache | return row
 :::
 
+The commands are short. SET key value. GET key. DEL key. EXPIRE key seconds. The checked piece of this chapter is a lookup like GET, written in SQL. One string is enough here.
+
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force reads the users table on every request. The better step remembers the value in a variable inside one process. That variable dies with the process, and a second process cannot see it. The optimal step is a shared in-memory store: one key, one value, and the table on a miss. What the build runs is the SQL lookup, from `menu:1` to `dosa`.
 
 The cache row the SQL runner can check. The key is menu:1 and the value is dosa.
 
@@ -49,144 +55,164 @@ key|value
 menu:1|dosa
 ```
 
+CREATE TABLE builds `cache`. INSERT stores `menu:1` and `dosa`. SELECT reads that key, and the pipe table is the proof. There is no Redis server here. A second SET would replace `dosa` with `idli` in that same row. INSERT on the same key errors. On a miss the row is absent, the app reads the users table, and then it fills the cache. The diagram shows that road for `user:7`.
+
 ## Dry run
 
-Redis keeps the value in memory under a key. GET menu:1 would return dosa on a Redis server. This build has no Redis server, so the checked query is the SQL lookup of that same pair. A cache can be empty or stale. The table is the source you trust. MySQL and Postgres are the source in this course. Redis is the fast copy. A second SET on the same key replaces the value. It does not add a second row the way INSERT does.
+The key is `menu:1`. The value is `dosa`. SELECT WHERE key = 'menu:1' returns one row. The header is key|value. The line is menu:1|dosa. This script has no second key.
+
+The app asks for `user:7` and the cache is empty, so that is a miss. The app reads the users table, stores the row in the cache, and returns the row. The next GET comes straight from the cache. If the name in the table changed in between and nobody ran DEL, GET returns the old name. After EXPIRE the key is gone. The next GET is a miss, and the app goes back to the table.
+
+MySQL and Postgres are the users table you trust. Redis is their fast copy. SQLite runs the cache table in this build, because there is no Redis server here. The pipe table is the SQL result. GET is the Redis command.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Treating Redis as the only truth. The table is the source. The cache is a copy. A crash can take the copy.
+- Treating SET as INSERT. SET changes the value of that key. It does not add a second row.
+- Leaving the key after the table update. GET keeps returning the old value. You need DEL or a new SET.
+- Calling this pipe table the output of a Redis server. The build checks SQL. GET runs when a server is there.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- Redis keeps the value in memory under a key. GET menu:1 would return dosa on a Redis server.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- Redis is an in-memory store. A value lives under a key. GET `menu:1` returns dosa.
+- This build has no server. The checked query is the SQL lookup of that same pair.
+- On a miss the app reads the table, fills the cache, and returns the row. The cache does not take the table's place.
+- A second SET replaces the value. It does not add a new row the way INSERT does.
+- DEL the key after the table changes. MySQL and Postgres are the source. Redis is the fast copy.
+
+The next course is Spring. The app calls the database there, and the cache stays a separate layer.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. What is the output line of this script?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. Redis keeps the value in memory under a key.
+The key is menu:1 and the value is dosa. The SELECT reads that key. On a Redis server, GET would return this dosa. The proof here is the SQL row.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. If SET turns menu:1 into idli, how many rows remain?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+One row. The primary key blocks a second row. The value changes from dosa to idli. INSERT on the same key is an error. SET replaces.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. What does the app do when user:7 is absent from the cache?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+That is a miss. The app reads the users table, stores the row in the cache, and returns that row. The cache does not take the table's place. The next GET comes from the key.
+:::
+
+4. The name in the table changed and the key was left behind. What does GET say?
+
+:::answer
+GET says the old name. The value is stale. DEL removes the key, or SET writes the new name. Without that, the cache keeps lying.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is Redis?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+Redis is an in-memory store. The data lives in RAM under a key. In this lesson menu:1 holds dosa, and the table is still the source.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+What does GET menu:1 return?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+It returns dosa. The SQL lookup shows the same line. This build has no Redis server, so the checked result is the pipe table.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+Why does the build run SQL?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+There is no Redis server here. The pair that would live on the server lives in the cache table, and the build checks that SELECT.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is a miss on user:7?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+The app asks the cache first and the key is absent. It reads the users table, stores the row, and returns it. The cache does not replace the table.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+What does a second SET do?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+It writes a new value on the same key. menu:1 was dosa. After SET idli it is idli, still one row, because the key is primary.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is the difference between SET and INSERT?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+INSERT adds a row and errors on a duplicate primary key. SET replaces the value of that key. A cache wants the replace.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+Why does the table stay the source?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+The cache can be empty, old, or lost in a crash. MySQL and Postgres hold the row that was written first. Redis is the fast read.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+Where do MySQL and Postgres sit in this picture?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+Either one can be the source the app reads on a miss. Redis does not take their place. The cache key lives in a separate store.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+What does TTL do?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+EXPIRE gives the key a number of seconds. When the time is up, the key is gone and the next GET returns nothing. The app reads the table again.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+What happens when the table changes and the key remains?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+GET returns the old value, so the value is stale. After the update, DEL the key or SET the new name. Otherwise the screen shows the old name.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+What does DEL do?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+DEL removes the key. The next GET is a miss, and the app loads the row from the table. SET is the call that writes a new value instead.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+What can a crash lose?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+A value that lives only in memory can disappear. RDB and AOF write to disk, and in this course the source is still the table.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is a stale value?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+A stale value sits in the cache after the table has moved on. The name changed and the key still holds the old name. A miss is a key that is absent.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+Why is the SQL key a primary key?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+One key should have one row, the way one Redis key has one value. A second INSERT errors. UPDATE is the SQL form of replacing the value.
 :::
 
 :::qa
-Why is the input table not the same thing as the output table?
+What should the app do on a miss?
 ---
-The input is the rows you inserted. The output is what the query returned. The build checks the pipe table.
+Read the table, store the row in the cache, and return the row. An empty cache is not the truth. The next request can use GET until the value goes stale.
+:::
+
+:::qa
+Can Redis replace the database in this course?
+---
+Redis is the fast copy. MySQL and Postgres are the source. On a miss the table is read. The cache does not take the table's place.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+These pages cover the SQL lookup the build checks. A Redis server does not run here. The key, the primary key, and SELECT are in these docs. MySQL and Postgres are here for the source table.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [SQLite CREATE TABLE](https://www.sqlite.org/lang_createtable.html)
+2. [SQLite SELECT](https://www.sqlite.org/lang_select.html)
+3. [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
+4. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)
+5. [MySQL SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
+6. [MySQL CREATE TABLE](https://dev.mysql.com/doc/refman/8.4/en/create-table.html)

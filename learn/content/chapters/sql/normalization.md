@@ -2,28 +2,40 @@
 title: "Normalization"
 slug: normalization
 section: sql
-description: "Wahi dosa price ek baar store hoti hai, phir har city se join hoti hai."
+description: "Normalization ka matlab hai ek fact ek hi jagah rehta hai. Dosa ki 120 dish pe ek baar."
 tags: ["sql","normalization","3nf"]
 code: none
 ---
 
 ## Why it matters
 
-Yeh chapter Normalization hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. Pehli table dosa ki price do baar rakhti hai. Ek row mein 120 badlo aur doosri bhool jao, to menu jhoot bolta hai. Doosri shape price ko ek baar dish pe rakhti hai, aur city ko doosri table mein. Join wahi teen lines wapas banata hai. Third normal form ka practical point yahi hai: jo fact dish pe depend kare, city pe nahi, woh dish ke saath rehta hai. MySQL aur Postgres aapke liye normalize nahi karte. Tables aap chunte ho.
+Dosa ki price 120 hai. Menu us 120 ko do rows mein rakhta hai, Bengaluru pe ek baar aur Chennai pe ek baar. Aap ek row badalte ho aur doosri bhool jaate ho. Ab menu jhoot bolta hai. Normalization is dohraav ko hatata hai. Asli job mein price, fee, aur address isi tarah do jagah likhe jaate hain, phir reports alag number dikhati hain. Interviewer poochta hai ki fact kis column pe depend karta hai.
 
 ## Definition
 
-Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
+Normalization ka matlab hai ek fact ek hi jagah rehta hai. Yahan fact yeh hai: dosa ki price 120 hai. City alag fact hai: yeh dish is city mein banti hai. Dono facts ek hi row mein chipak jaayein, to price har city ke saath dohrati hai.
 
-MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
+Pehli table teen rows hai. Dosa Bengaluru 120. Dosa Chennai 120. Idli Chennai 40. Cells ek-ek value rakhte hain. Yahi pehli normal form ki seedhi shart hai. Problem cells ki nahi hai. Problem yeh hai ki 120 do jagah likha hai.
 
-Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
+Key (dish, city) ho to price dish pe depend karti hai. City badalne se price nahi badalti. Key ka sirf ek hissa price ko decide karta hai. Isi ko partial dependency kehte hain. Doosri normal form kehti hai: jo fact poori key pe depend na kare, use alag table mein le jao.
+
+Teesri normal form ka practical point yahi hai. Jo fact dish pe depend kare, city pe nahi, woh dish ke saath rehta hai. Price dish table mein ek baar rehti hai. City doosri table mein rehti hai, aur dish id ki taraf point karti hai.
+
+Doosri shape yeh hai. dish mein dosa ka id 1 hai aur price 120 hai. idli ka id 2 hai aur price 40 hai. served mein teen lines hain: 1 Bengaluru, 1 Chennai, 2 Chennai. Join inhe pehli table ki teen lines mein jodta hai. Output wahi hai. Badlav ki jagah ek hai.
+
+Ek aur picture, bina nayi grid ke. Student, department, aur department ka head. Head department pe depend karta hai, student pe nahi. Head ko har student row pe likhoge, to ek head badalne pe kai rows chhooni padengi. Head ko department row pe rakho. Student sirf department id rakhe. Yahi transitive dependency hai. Teesri normal form use todti hai.
+
+MySQL aur Postgres aapke liye normalize nahi karte. Tables aap chunte ho. Engine join chala deta hai. Woh yeh nahi kehta ki 120 do baar galat hai.
+
+Foreign key served.dish_id ko dish.id se baandhti hai. Postgres is reference ko enforce karta hai. MySQL InnoDB bhi enforce karta hai. SQLite REFERENCES likh leta hai, aur enforce tab karta hai jab foreign_keys pragma on ho. Is script ki ids sahi hain, isliye teeno pe output wahi teen lines hain. Galat id daaloge, to Postgres aur MySQL InnoDB error denge. SQLite pragma off ho to woh row chali jaayegi.
+
+Kab price do jagah rakhte ho? Jab aapne join ki cost naapi ho, aur report us copy ke bina time pe na aati ho. Usse pehle ek fact ek jagah. Copy purani ho jaati hai. Join purana nahi hota, kyunki woh abhi ki row padhta hai.
 
 ## Example
 
-Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
+Brute force teen lines yaad kar leta hai, aur 120 ko do rows mein alag-alag sambhalta hai. Better step dekh leta hai ki 120 do baar likha hai, phir bhi dono rows ko haath se milata hai. Optimal step price ko dish pe ek baar rakhta hai, city ko doosri table mein rakhta hai, aur join se teen lines wapas banata hai. Build yahi doosri script chalati hai.
 
-Repeat hota menu dosa ki 120 do baar rakhta hai, har city pe ek baar.
+Pehle wala menu price ko har city ke saath rakhta hai.
 
 | dish | city | price |
 | --- | --- | --- |
@@ -45,6 +57,8 @@ dosa|Bengaluru|120
 dosa|Chennai|120
 idli|Chennai|40
 ```
+
+Yeh output input ki copy hai. Query sirf order lagati hai. Dosa ki 120 do lines pe hai. Bengaluru ki line badlo aur Chennai ki line chhod do, to dono cities alag price bolengi. Table khud yeh farak nahi pakadti.
 
 Split ke baad price dish pe rehti hai. City list sirf dish id ki taraf point karti hai.
 
@@ -71,86 +85,109 @@ dosa|Chennai|120
 idli|Chennai|40
 ```
 
-Normalization ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Normalization tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
+dish pe do rows hain. served pe teen rows hain. JOIN tab row banata hai jab served.dish_id dish.id ke barabar ho. Dosa ki id 1 hai, isliye Bengaluru aur Chennai dono 120 uthate hain. Idli ki id 2 hai, isliye Chennai 40 uthata hai. ORDER BY name, phir city. Output pehli script jaisa hai: dosa Bengaluru, dosa Chennai, idli Chennai.
+
+120 ab ek cell hai. Use 130 karo. Dono cities agle join pe 130 dikhengi. Doosri copy update karne ki zaroorat nahi. Yahi is chapter ka kaam hai.
+
+Build har script ko naya database deta hai. Doosri script pehli table nahi dekhti. Woh dish aur served khud banati hai.
 
 ## Dry run
 
-Pehli table dosa ki price do baar rakhti hai. Ek row mein 120 badlo aur doosri bhool jao, to menu jhoot bolta hai. Doosri shape price ko ek baar dish pe rakhti hai, aur city ko doosri table mein. Join wahi teen lines wapas banata hai. Third normal form ka practical point yahi hai: jo fact dish pe depend kare, city pe nahi, woh dish ke saath rehta hai. MySQL aur Postgres aapke liye normalize nahi karte. Tables aap chunte ho.
+Pehli table ki rows: dosa Bengaluru 120, dosa Chennai 120, idli Chennai 40. Price column dish ke saath dohra raha hai. Bengaluru wali 120 ko 130 karo aur Chennai wali 120 ko chhod do. Ab ek hi dish ki do prices hain. Menu jhoot hai.
+
+Doosri shape mein dish id 1 ka price ek baar 120 hai. served sirf city rakhti hai. Join id 1 ko Bengaluru se milata hai aur 120 lagata hai. Phir id 1 ko Chennai se milata hai aur wahi 120 lagata hai. Phir id 2 ko Chennai se milata hai aur 40 lagata hai. Teen lines wapas aa jaati hain. 120 ko 130 karna ab ek UPDATE hai, dish id 1 pe.
+
+MySQL aur Postgres yeh split khud nahi karte. Aap tables chunte ho. Foreign key galat dish id rok sakti hai. SQLite pe woh rok tab chalti hai jab pragma on ho.
 
 ## Common mistakes
 
-- Output ko input grid se pehle padhna.
-- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
-- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
-- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
+- Price ko har city row pe chhod dena. Ek UPDATE ek city ko chhod deta hai, aur menu do prices bolne lagta hai.
+- Join ko doosri copy samajhna. Join padhte waqt lines banata hai. Woh dish ki price ko alag se store nahi karta.
+- Engine se normalize karne ki ummeed. MySQL aur Postgres tables aapke design pe chalte hain.
+- SQLite pe REFERENCES dekh kar sochna ki galat id hamesha rukegi. Pragma off ho to reference sirf likha hua hota hai.
 
 ## Summary
 
-- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
-- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
-- Pehli table dosa ki price do baar rakhti hai. Ek row mein 120 badlo aur doosri bhool jao, to menu jhoot bolta hai.
-- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
-- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
+- Normalization ka matlab hai ek fact ek hi jagah rehta hai. Dosa ki price dish pe ek baar hai.
+- Pehli table 120 ko do cities pe dohrati hai. Ek row badlo, doosri purani reh jaati hai.
+- Doosri normal form partial dependency todti hai. Price poori (dish, city) key pe depend nahi karti.
+- Teesri normal form dish wala fact dish ke saath rakhti hai. Join teen lines wapas banata hai.
+- Postgres aur MySQL InnoDB foreign key enforce karte hain. SQLite pragma on ho tab enforce karta hai.
+
+Agla chapter views aur procedures hai. Wahan ek SELECT ka naam hota hai.
 
 ## Practice
 
-1. Is chapter ki input table ki pehli row kya hai?
+1. Pehli table mein dosa ki 120 kitni baar likhi hai?
 
 :::answer
-Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. Pehli table dosa ki price do baar rakhti hai.
+Do baar. Ek baar Bengaluru ke saath, ek baar Chennai ke saath. Idli ki 40 ek baar hai, kyunki idli ek hi city mein hai.
 :::
 
-2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
+2. dish id 1 ki price 130 kar do. Join pe Bengaluru aur Chennai kya dikhenge?
 
 :::answer
-SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
+Dono cities 130 dikhengi. Price dish pe ek hi cell hai. served sirf id 1 ki taraf point karti hai, apni price nahi rakhti.
 :::
 
-3. Is chapter ke change pe WHERE gayab ho to kya hoga?
+3. (dish, city) key ho to price 2NF kyun todti hai?
 
 :::answer
-Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
+Price sirf dish pe depend karti hai. City badalne se price nahi badalti. Fact key ke ek hissa pe hai, poori key pe nahi. Use dish table mein le jaate hain.
+:::
+
+4. SQLite aur Postgres foreign key pe kya farak hai?
+
+:::answer
+Postgres REFERENCES ko enforce karta hai. MySQL InnoDB bhi. SQLite clause likh leta hai aur enforce tab karta hai jab foreign_keys pragma on ho. Is script ki ids sahi hain, isliye output teenon pe milta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Input table aur output table ek cheez kyun nahi hain?
+Normalization ka seedha matlab kya hai?
 ---
-Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. Pehli table dosa ki price do baar rakhti hai. Ek row mein 120 badlo aur doosri bhool jao, to menu jhoot bolta hai. Doosri shape price ko ek baar dish pe rakhti hai, aur city ko doosri table mein. Join wahi teen lines wapas banata hai. Third normal form ka practical point yahi hai: jo fact dish pe depend kare, city pe nahi, woh dish ke saath rehta hai. MySQL aur Postgres aapke liye normalize nahi karte. Tables aap chunte ho.
+Normalization ka matlab hai ek fact ek hi jagah rehta hai. Dosa ki price 120 dish pe ek baar rehti hai. City alag table mein rehti hai aur dish id ki taraf point karti hai. Join report ki teen lines wapas bana deta hai.
 :::
 
 :::qa
-Is lesson mein MySQL aur Postgres kahan alag hain?
+120 ko do rows mein rakhne se report kya bolti hai?
 ---
-Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
+Ek row ki 120 badal jaati hai aur doosri purani reh jaati hai. Bengaluru 130 bolta hai aur Chennai 120. Dono ek hi dish hain. Table is farak ko khud nahi pakadti, kyunki har row apni price rakhti hai.
 :::
 
 :::qa
-READ COMMITTED kya mana karta hai?
+Is menu mein 2NF aur 3NF kya kehte hain?
 ---
-Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
+Key (dish, city) ho to price sirf dish pe depend karti hai. Woh partial dependency hai, aur 2NF use alag table mein le jaati hai. 3NF kehti hai ki dish wala fact dish ke saath rahe, city ke saath nahi. Head ka example bhi yahi hai: head department pe rehta hai, har student pe nahi.
 :::
 
 :::qa
-Primary key kya hai, aur foreign key kya hai?
+Join purani copy kyun nahi banata?
 ---
-Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
+Join padhte waqt chalta hai. Woh dish ki current price uthata hai aur city ke saath chipka deta hai. Price badlo, agla join naya number dikhata hai. Koi doosri stored price update karne ko nahi bachi.
 :::
 
 :::qa
-LEFT JOIN mein NULL ka matlab kya hai?
+MySQL aur Postgres yahan kya nahi karte?
 ---
-NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
+Dono aapke liye normalize nahi karte. Aap tables chunte ho. Dono foreign key enforce karte hain jab engine InnoDB ya Postgres ho. SQLite REFERENCES tab enforce karta hai jab pragma on ho. Is lesson ka split aapka kaam hai.
+:::
+
+:::qa
+Transitive dependency is chapter mein kya hai?
+---
+Student row pe department ka head likh doge, to head student pe nahi, department pe depend karta hai. Ek head badalne pe kai student rows chhooni padengi. Head ko department row pe rakho. Student sirf department id rakhe.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+Yeh pages table, key, aur foreign key ke hain. Normalization ka faisla in rules ke upar aap karte ho. MySQL aur Postgres enforce alag tarah karte hain. SQLite ka page pragma batata hai.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL tables](https://www.postgresql.org/docs/current/ddl-basics.html)
+2. [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
+3. [PostgreSQL foreign keys](https://www.postgresql.org/docs/current/tutorial-fk.html)
+4. [MySQL CREATE TABLE](https://dev.mysql.com/doc/refman/8.4/en/create-table.html)
+5. [MySQL foreign keys](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html)
+6. [SQLite foreign keys](https://www.sqlite.org/foreignkeys.html)
+7. [SQLite CREATE TABLE](https://www.sqlite.org/lang_createtable.html)

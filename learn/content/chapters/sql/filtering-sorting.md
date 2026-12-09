@@ -1,27 +1,31 @@
 ---
-title: "Filtering aur Sorting"
+title: "Filtering aur sorting"
 slug: filtering-sorting
 section: sql
-description: "WHERE, AND, ORDER BY, aur LIKE, input menu ke saath aur jo rows bachi hain."
+description: "WHERE woh rows rakhta hai jo test pass karein, aur ORDER BY print order set karta hai."
 tags: ["sql","where","order-by","like"]
 code: none
 ---
 
 ## Why it matters
 
-Yeh chapter Filtering aur Sorting hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. WHERE rows ko rakhta hai. AND ka matlab hai dono tests pass hone chahiye. ORDER BY price, name pehle price se sort karta hai, phir name se. dosa 120 Bengaluru ka hai, isliye woh bahar hai. vada 30 idli 40 se pehle aata hai. Postgres LIKE 'd%' pe sirf dosa lautaayega, kyunki uska LIKE case-sensitive hai. MySQL ki aam collation aur yeh SQLite run dono Dosa aur dosa lautaate hain.
+Table un do rows se aage badhti hai jinhe aap ek nazar mein dekh lo. Aapko woh rows chahiye jo test pass karein, aur unka order stable hona chahiye. WHERE rows rakhta hai. ORDER BY bachi hui rows ko sort karta hai. Asli job mein ek city ki dishes chahiye, sabse sasti pehle, poora menu nahi. Interviewer poochta hai kaun si row test pe fail hui, aur Dosa aur dosa har engine pe same kyun nahi hain.
 
 ## Definition
 
-Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
+Filter row ko tabhi rakhta hai jab test true ho. WHERE wahi test hai. AND ka matlab hai dono taraf pass honi chahiye. OR ka matlab hai ek taraf kaafi hai. Is chapter ki pehli query AND use karti hai. Woh dish tabhi rakhti hai jab city Chennai ho aur price 50 se kam ho.
 
-MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
+ORDER BY filter ke baad print order set karta hai. ORDER BY price, name pehle price se sort karta hai. Jab do prices barabar hon, tab un rows ko name se sort karta hai. LIMIT us sort ke baad list kaat sakta hai. Yeh script LIMIT use nahi karti. Woh har passed row print karti hai.
 
-Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
+Doosri query LIKE use karti hai. LIKE 'd%' ka matlab hai name d se shuru hota hai. % ka matlab hai naam ka baaki hissa kuch bhi ho sakta hai. Is SQLite run mein ASCII letters ke liye LIKE case-insensitive hai, isliye Dosa aur dosa dono match hote hain. idli match nahi hota, kyunki woh d se shuru nahi hota.
+
+Postgres LIKE case-sensitive hai. LIKE 'd%' dosa lautaata hai aur Dosa nahi lautaata. ILIKE Postgres ka woh form hai jo case ignore karta hai. MySQL column collation follow karta hai. Aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' dono spellings se milta hai. Binary collation nahi milta. Doosri script ke neeche wali pipe table SQLite ka result hai, Postgres ka nahi.
+
+Text pe plain = alag test hai. SQLite = ko binary collation se compare karta hai, isliye 'Chennai' 'chennai' ke barabar nahi hai. Postgres = bhi case-sensitive hai. MySQL = collation follow karta hai, aur aam collation un do spellings ko match karti hai. MySQL wale = result ko Postgres pe copy mat karo.
 
 ## Example
 
-Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
+Brute force printed rows ko yaad karna hai, better step pehle input table likhta hai, aur optimal step woh query hai jo build chalati hai, output table uske neeche.
 
 Teen dishes hain. Filter un Chennai rows ko rakhta hai jinka price 50 se kam hai, sabse sasta pehle.
 
@@ -45,6 +49,8 @@ vada|30
 idli|40
 ```
 
+Teen input rows ko chalo. dosa Bengaluru hai aur price 120 hai. City test fail hota hai, aur price test bhi fail hota hai. AND ko dono chahiye, isliye dosa bahar hai. idli Chennai hai aur price 40 hai. Dono tests pass hote hain. vada Chennai hai aur price 30 hai. Dono tests pass hote hain. ORDER BY price 30 ko 40 se pehle rakhta hai, isliye lines vada|30 aur phir idli|40 hain. Yahan names sort key nahi hain, kyunki prices alag hain. SELECT sirf name aur price print karta hai. id aur city output mein nahi hain.
+
 Is CI run pe LIKE 'd%' SQLite hai, isliye Dosa aur dosa dono match hote hain.
 
 | id | name |
@@ -67,86 +73,104 @@ Dosa
 dosa
 ```
 
-Filtering aur Sorting ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Filtering and Sorting tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
+Yeh doosri script naya database hai. Teen names dosa, Dosa, aur idli hain. LIKE 'd%' Dosa aur dosa ko rakhta hai. idli pattern pe fail hota hai. ORDER BY name phir un do matches ko sort karta hai. Is binary order mein uppercase D lowercase d se pehle aata hai, isliye lines Dosa aur phir dosa hain. Postgres LIKE 'd%' pe sirf dosa rakhta. Fence SQLite se milta hai, jo dono rakhta hai.
+
+Test mein text ko quotes chahiye. city = 'Chennai' text hai. price < 50 number hai, isliye 50 pe quotes nahi hain. Quote gayab ho to syntax error hai, aisi row nahi jo test pe fail hui.
 
 ## Dry run
 
-WHERE rows ko rakhta hai. AND ka matlab hai dono tests pass hone chahiye. ORDER BY price, name pehle price se sort karta hai, phir name se. dosa 120 Bengaluru ka hai, isliye woh bahar hai. vada 30 idli 40 se pehle aata hai. Postgres LIKE 'd%' pe sirf dosa lautaayega, kyunki uska LIKE case-sensitive hai. MySQL ki aam collation aur yeh SQLite run dono Dosa aur dosa lautaate hain.
+Pehli query, teen rows andar. dosa city pe fail hota hai aur price pe fail hota hai. idli dono pass karta hai. vada dono pass karta hai. Bache hue ko price se sort karo: 30 phir 40. vada|30 print karo, phir idli|40. Doosri query, nayi table. dosa 'd%' se milta hai. SQLite pe Dosa bhi milta hai. idli nahi milta. Matches ko name se sort karo aur Dosa print karo, phir dosa. Agar LIKE 'D%' hota to SQLite phir bhi dono match karta, kyunki yeh ASCII LIKE case ignore karta hai. Postgres LIKE 'D%' Dosa match karta aur dosa nahi karta. MySQL aam case-insensitive collation pe dono match karta. Printed pair SQLite ka pair hai.
 
 ## Common mistakes
 
-- Output ko input grid se pehle padhna.
-- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
-- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
-- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
+- AND ki ek taraf hata dena aur phir yeh sochna ki dosa 120 ab bhi kyun hai. Dono tests zaroori hain.
+- Yeh expect karna ki output mein id aur city hon. SELECT list name aur price hai.
+- Is LIKE result ko Postgres ka result maan lena. Postgres LIKE 'd%' sirf dosa lautaata hai.
+- Dimag mein input order se sort karna. Pehla output price follow karta hai, isliye vada idli se pehle hai chahe idli pehle insert hua ho.
+- Prefix ke liye = likhna. = 'd' sirf exact text d se milta hai. LIKE 'd%' us name se milta hai jo d se shuru ho.
 
 ## Summary
 
-- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
-- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
-- WHERE rows ko rakhta hai. AND ka matlab hai dono tests pass hone chahiye. ORDER BY price, name pehle price se sort karta hai, phir name se.
-- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
-- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
+- **WHERE.** Row tab rehti hai jab test true ho. dosa Chennai pe fail hota hai aur price < 50 pe bhi.
+- **AND.** Dono taraf pass honi chahiye. idli aur vada pass hote hain. dosa nahi.
+- **ORDER BY.** price, name vada 30 ko idli 40 se pehle print karta hai.
+- **LIKE.** Is SQLite run pe 'd%' Dosa aur dosa rakhta hai. Postgres LIKE sirf dosa rakhta hai.
+- **Engines.** MySQL ki aam collation case ignore karti hai. Postgres LIKE nahi karta. Fence SQLite hai.
+
+Agle chapter mein Chennai ki quantities ek total mein judti hain, aur total ke baad ek city hat jaati hai.
 
 ## Practice
 
-1. Is chapter ki input table ki pehli row kya hai?
+1. Pehle output mein dosa kyun nahi hai?
 
 :::answer
-Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. WHERE rows ko rakhta hai.
+dosa Bengaluru mein hai, aur uski price 120 hai. WHERE Chennai maangta hai aur 50 se kam price maangta hai. AND ko dono chahiye. dosa dono tests pe fail hota hai, isliye output mein sirf vada aur idli hain.
 :::
 
-2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
+2. vada idli se pehle kyun print hota hai?
 
 :::answer
-SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
+ORDER BY price, name pehle price se sort karta hai. vada 30 hai aur idli 40 hai, isliye vada pehli line hai. Names tab matter karte jab do prices barabar hon.
 :::
 
-3. Is chapter ke change pe WHERE gayab ho to kya hoga?
+3. Is SQLite run mein LIKE 'd%' kaun se names rakhta hai?
 
 :::answer
-Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
+Dosa aur dosa. idli d se shuru nahi hota, isliye woh bahar hai. Output order Dosa phir dosa hai, kyunki ORDER BY name uppercase D ko lowercase d se pehle rakhta hai.
+:::
+
+4. Wahi LIKE pe Postgres kya print karega?
+
+:::answer
+Postgres LIKE case-sensitive hai, isliye LIKE 'd%' dosa lautaata hai aur Dosa nahi lautaata. ILIKE case-insensitive form hai. Is chapter ki fence SQLite ka result hai, jisme dono spellings hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Input table aur output table ek cheez kyun nahi hain?
+WHERE aur ORDER BY mein kya farak hai?
 ---
-Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. WHERE rows ko rakhta hai. AND ka matlab hai dono tests pass hone chahiye. ORDER BY price, name pehle price se sort karta hai, phir name se. dosa 120 Bengaluru ka hai, isliye woh bahar hai. vada 30 idli 40 se pehle aata hai. Postgres LIKE 'd%' pe sirf dosa lautaayega, kyunki uska LIKE case-sensitive hai. MySQL ki aam collation aur yeh SQLite run dono Dosa aur dosa lautaate hain.
+WHERE decide karta hai kaun si rows rehti hain. ORDER BY un rows ka order decide karta hai jo reh gayi. Pehli query mein WHERE dosa hataata hai. ORDER BY price vada ko idli se pehle rakhta hai. Sort row nahi hataata, aur filter print order nahi chunta.
 :::
 
 :::qa
-Is lesson mein MySQL aur Postgres kahan alag hain?
+Dono Chennai rows kyun rehti hain aur dosa kyun nahi?
 ---
-Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
+Test hai city = 'Chennai' AND price < 50. idli Chennai hai, 40 pe. vada Chennai hai, 30 pe. Dono taraf un dono ke liye pass hoti hain. dosa Bengaluru hai, 120 pe, isliye dono taraf fail hoti hain. AND us row ko nahi rakhta jo sirf ek taraf pass kare.
 :::
 
 :::qa
-READ COMMITTED kya mana karta hai?
+Doosra output Dosa aur dosa kyun dikhata hai?
 ---
-Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
+Build SQLite chalata hai. SQLite ka ASCII LIKE case-insensitive hai, isliye LIKE 'd%' Dosa aur dosa se milta hai. ORDER BY name phir Dosa pehle print karta hai, kyunki is binary order mein uppercase D lowercase d se pehle aata hai. idli pattern se kabhi nahi milta.
 :::
 
 :::qa
-Primary key kya hai, aur foreign key kya hai?
+Is pattern pe MySQL aur Postgres kahan alag hain?
 ---
-Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
+Postgres LIKE case-sensitive hai, isliye LIKE 'd%' sirf dosa lautaata hai. ILIKE case ignore karta hai. MySQL column collation use karta hai. Aam utf8mb4 collation case-insensitive hai aur dono spellings se milti hai. Binary collation nahi milti. SQLite fence ko Postgres ke jawab mein mat chipkao.
 :::
 
 :::qa
-LEFT JOIN mein NULL ka matlab kya hai?
+= LIKE se alag kaise hai?
 ---
-NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
+= poori value maangta hai. city = 'Chennai' sirf wahi city rakhta hai. LIKE 'd%' prefix maangta hai, aur % baaki hissa hai. = 'd' dosa nahi rakhega, kyunki dosa ek letter d nahi hai. SQLite pe = bhi case-sensitive hai, jabki yeh ASCII LIKE nahi hai.
+:::
+
+:::qa
+Pehli query mein OR kya badlega?
+---
+OR row ko rakhta hai jab ek taraf pass ho. city = 'Chennai' OR price < 50 har Chennai row rakhega, aur doosri city ki sasti dish bhi rakh lega. dosa phir bhi dono taraf fail hoga. Script AND use karti hai, isliye row ko city aur price dono chahiye.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+Ab yeh padho. Yeh WHERE, ORDER BY, aur har engine ke pattern matching ke official pages hain.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+1. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)
+2. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
+3. [PostgreSQL sorting](https://www.postgresql.org/docs/current/queries-order.html)
+4. [MySQL pattern matching](https://dev.mysql.com/doc/refman/8.4/en/pattern-matching.html)
+5. [MySQL SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
 6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+7. [SQLite SELECT](https://www.sqlite.org/lang_select.html)

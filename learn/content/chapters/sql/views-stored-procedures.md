@@ -2,26 +2,40 @@
 title: "Views aur Procedures"
 slug: views-stored-procedures
 section: sql
-description: "Costly dishes ka view CI mein chalta hai. Stored procedure engine ka farak hai."
+description: "View ek saved SELECT hai. costly dosa 120 rakhta hai. idli 40 bahar rehti hai."
 tags: ["sql","view","procedure"]
 code: none
 ---
 
 ## Why it matters
 
-Yeh chapter Views aur Procedures hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai. CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Stored procedure is CI mein nahi chalta, kyunki SQLite mein CREATE PROCEDURE nahi hai. MySQL CREATE PROCEDURE use karta hai. Postgres function use karta hai, CREATE FUNCTION se, aur language jaise plpgsql. MySQL procedure ko Postgres mein paste mat karo aur wahi header expect mat karo. View woh hissa hai jo yeh build chalati hai.
+Wahi filter baar baar likhte ho: price kam se kam 100. Har query mein WHERE dohraane se ek din koi 100 ko 80 likh deta hai. View us SELECT ko ek naam de deta hai. Asli job mein report, screen, aur doosri team isi naam se padhti hai, base table ke saare columns ke bina. Interviewer poochta hai ki view rows ki copy hai ya nahi, aur procedure MySQL aur Postgres pe same header kyun nahi hai.
 
 ## Definition
 
-Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
+View ek saved SELECT hai. Woh rows ki doosri copy nahi hai. Aap view ka naam likhte ho, engine andar wala SELECT chala deta hai, aur abhi ki rows lautaata hai. Base table badlo, agla read naya number dikhata hai. View ne purani 120 ko freeze nahi kiya.
 
-MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
+Is lesson ka view `costly` hai. Woh dish se name aur price leta hai, jahan price 100 ya usse zyada ho. Dosa 120 andar aata hai. Idli 40 bahar rehti hai, kyunki 40 chhota hai. Output ek line hai: dosa aur 120.
 
-Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
+CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Syntax ka shape teenon pe milta-julta hai: CREATE VIEW name AS SELECT .... Padhna bhi milta hai: SELECT columns FROM view_name. View FROM clause mein table ki tarah baithta hai.
+
+Stored procedure ek naam wala block hai jo engine ke andar chalta hai. Aap kai statements ek saath rakhte ho, aur app ek call karti hai. Is CI mein procedure nahi chalta. SQLite mein CREATE PROCEDURE nahi hai. Build sirf view wali script chalati hai.
+
+MySQL procedure CREATE PROCEDURE se banta hai. Body BEGIN aur END ke beech hoti hai. Call ka shabd CALL hai. Argument IN, OUT, ya INOUT ho sakta hai. OUT argument call ke baad app ko value lautaata hai.
+
+Postgres mein aam tarika CREATE FUNCTION hai. Language plpgsql hoti hai. Function ko SELECT ke andar call karte ho, jaise SELECT cheap_count(). Postgres 11 ke baad CREATE PROCEDURE bhi hai, aur uska call CALL hai. Header MySQL jaisa paste mat karo. BEGIN/END, delimiter, aur argument mode teeno jagah same nahi hain. MySQL procedure ko Postgres mein daal kar wahi pehli line expect mat karo.
+
+View aur procedure ka farak seedha hai. View ek sawal hai. Procedure ek kaam hai, jisme kai writes ho sakte hain. View padhne se table nahi badalti, jab tak aap view pe UPDATE na chalao. Procedure table badal sakta hai.
+
+Simple view, ek table se, bina GROUP BY ke, Postgres aur MySQL pe kabhi-kabhi updatable hota hai. `costly` pe WHERE hai. Aisi view mein INSERT karna galat row ko view se gayab kar sakta hai. Is course mein view se padho. Likho dish table pe. WITH CHECK OPTION kuch engines pe yeh rokta hai ki update row ko view se bahar na phenke. Yahan us clause ki zaroorat nahi, kyunki hum base table likhte hain.
+
+Kaam pe view columns chhupata hai. Team ko name aur price chahiye. Cost wala column base table mein hai. Aap view pe SELECT dete ho, table pe nahi. Procedure tab kaam aata hai jab kai statements ek transaction mein hone chahiye, aur har app ko wahi order chahiye. Chhota filter view hai. Lamba kaam procedure ya function hai. Dono ko ek mat banao.
+
+MySQL aur Postgres view pe agree karte hain. Procedure ke header pe nahi. SQLite view chalata hai aur procedure nahi. Is build ka checked hissa view hai.
 
 ## Example
 
-Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
+Brute force sirf dosa yaad kar leta hai, bina WHERE ke. Better step har query mein `price >= 100` khud likhta hai. Optimal step us SELECT ko view `costly` bana deta hai, aur view se padhta hai. Filter ek jagah rehta hai. Build yahi script chalati hai.
 
 Menu mein dosa 120 hai aur idli 40. View un rows ko rakhta hai jinka price kam se kam 100 hai.
 
@@ -44,86 +58,108 @@ name|price
 dosa|120
 ```
 
-Views aur Procedures ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Views and Procedures tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
+CREATE TABLE dish banata hai. id primary key hai. name aur price khali nahi ho sakte. INSERT dosa 120 aur idli 40 daalta hai. CREATE VIEW costly andar ka SELECT save karta hai. SELECT name, price FROM costly us saved SELECT ko chalata hai. 120 shart paar karta hai. 40 fail hota hai. Output ek row hai.
+
+View ne row copy nahi ki. dish ki price badlo, agla SELECT FROM costly naya number dikhayega. 120 ko 90 karo. costly khali ho jaayega, kyunki 90, 100 se chhota hai. Idli pehle se bahar thi.
+
+Yeh script procedure nahi banati. SQLite us statement ko nahi jaanta. MySQL pe aap CREATE PROCEDURE likhoge aur CALL karoge. Postgres pe aap CREATE FUNCTION likhoge aur SELECT se call karoge. Dono views yahan same kaam karte hain: costly dosa rakhta hai.
 
 ## Dry run
 
-View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai. CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Stored procedure is CI mein nahi chalta, kyunki SQLite mein CREATE PROCEDURE nahi hai. MySQL CREATE PROCEDURE use karta hai. Postgres function use karta hai, CREATE FUNCTION se, aur language jaise plpgsql. MySQL procedure ko Postgres mein paste mat karo aur wahi header expect mat karo. View woh hissa hai jo yeh build chalati hai.
+Rows: id 1 dosa 120, id 2 idli 40. View ka WHERE `price >= 100` hai. 120 andar. 40 bahar. SELECT name aur price maangta hai, id nahi. Output header name|price hai. Ek line: dosa|120.
+
+Ab dosa ki price 90 karo, view ko chhue bina. Agla read costly ka khali hai. View ne 120 store nahi kiya tha. Usne shart save ki thi. Idli ki 40 pehle bhi fail thi, ab bhi fail hai.
+
+MySQL aur Postgres yeh CREATE VIEW chala lete hain. SQLite bhi, aur CI ka pipe table yahi hai. Procedure is file mein nahi hai, kyunki SQLite CREATE PROCEDURE pe error deta hai. Header ka farak docs mein hai: MySQL CALL, Postgres function SELECT ke saath.
 
 ## Common mistakes
 
-- Output ko input grid se pehle padhna.
-- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
-- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
-- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
+- View ko rows ki copy samajhna. Price badalne pe purana dosa view mein atka rehta hai, yeh galat ummeed hai. Agla read naya price dekhta hai.
+- MySQL ka CREATE PROCEDURE Postgres mein paste kar dena. Header, delimiter, aur call ka shabd same nahi hai.
+- `costly` mein idli dhoondhna. 40 shart fail karta hai. View use chhupa deta hai.
+- View pe INSERT karke sochna ki har row dish mein safe hai. WHERE wali view update ke liye kamzor jagah hai. Likho base table pe.
 
 ## Summary
 
-- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
-- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
-- View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai.
-- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
-- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
+- View ek saved SELECT hai. Woh rows ki doosri copy nahi hai. Padhte waqt SELECT chalta hai.
+- `costly` price 100 ya usse zyada rakhta hai. Dosa 120 andar hai. Idli 40 bahar hai.
+- CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Yahi hissa build check karti hai.
+- Procedure kai statements ka naam hai. SQLite mein CREATE PROCEDURE nahi hai, isliye CI use nahi chalata.
+- MySQL CALL use karta hai. Postgres aam taur pe function use karta hai, plpgsql ke saath. Header copy mat karo.
+
+Agla chapter query optimization hai. Wahan plan batata hai ki lookup search hai ya scan.
 
 ## Practice
 
-1. Is chapter ki input table ki pehli row kya hai?
+1. `costly` se kaun si row aati hai, aur idli kyun nahi?
 
 :::answer
-Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. View ek stored SELECT hai.
+Dosa, price 120. Shart price >= 100 hai. Idli ki 40 is shart se chhoti hai, isliye view use nahi rakhta. Output ek line hai.
 :::
 
-2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
+2. Dosa ki price 90 kar do aur view ko mat chhedo. Agla read kya dikhata hai?
 
 :::answer
-SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
+costly khali hai. View ne 120 copy nahi kiya tha. Usne WHERE save kiya tha. 90 shart fail karta hai, isliye koi row nahi aati.
 :::
 
-3. Is chapter ke change pe WHERE gayab ho to kya hoga?
+3. Is build mein procedure kyun nahi chalta?
 
 :::answer
-Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
+CI SQLite hai. SQLite mein CREATE PROCEDURE nahi hai. Script sirf CREATE VIEW chalati hai. MySQL aur Postgres procedure alag header se banate hain, aur woh header is file mein nahi hai.
+:::
+
+4. View aur procedure mein kaun sa kaam kis ka hai?
+
+:::answer
+View ek sawal hai: costly rows kaun si hain. Procedure ek kaam hai, kai statements ke saath, jo table badal sakta hai. Chhota filter view mein rakho. Likhai dish table pe rakho.
 :::
 
 ## Interview Q&A
 
 :::qa
-Input table aur output table ek cheez kyun nahi hain?
+View copy hai ya saved SELECT?
 ---
-Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai. CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Stored procedure is CI mein nahi chalta, kyunki SQLite mein CREATE PROCEDURE nahi hai. MySQL CREATE PROCEDURE use karta hai. Postgres function use karta hai, CREATE FUNCTION se, aur language jaise plpgsql. MySQL procedure ko Postgres mein paste mat karo aur wahi header expect mat karo. View woh hissa hai jo yeh build chalati hai.
+View ek saved SELECT hai. Woh rows ki doosri copy nahi hai. SELECT FROM costly andar wala WHERE chala deta hai. dish ki price badlo, agla read naya number dikhata hai. Purani 120 view ke andar atki nahi rehti.
 :::
 
 :::qa
-Is lesson mein MySQL aur Postgres kahan alag hain?
+Is script ka output idli kyun chhodta hai?
 ---
-Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
+View ki shart price >= 100 hai. Dosa 120 paas hai. Idli 40 fail hai. SELECT name aur price maangta hai, isliye id column output mein nahi aata. Ek line bachi: dosa aur 120.
 :::
 
 :::qa
-READ COMMITTED kya mana karta hai?
+MySQL aur Postgres procedure pe kahan alag hain?
 ---
-Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
+MySQL CREATE PROCEDURE likhta hai, body BEGIN aur END ke beech, aur CALL se chalata hai. Postgres aam taur pe CREATE FUNCTION likhta hai, language plpgsql, aur SELECT se call karta hai. Postgres 11 ke baad procedure bhi hai. MySQL ka header Postgres mein paste mat karo.
 :::
 
 :::qa
-Primary key kya hai, aur foreign key kya hai?
+SQLite is chapter mein kya chala sakta hai?
 ---
-Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
+SQLite CREATE VIEW chala leta hai, isliye costly CI mein chalta hai. SQLite mein CREATE PROCEDURE nahi hai, isliye procedure wali line is build mein nahi hai. Pipe table dosa|120 SQLite ka result hai.
 :::
 
 :::qa
-LEFT JOIN mein NULL ka matlab kya hai?
+View pe INSERT kyun kamzor hai?
 ---
-NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
+`costly` pe WHERE hai. Aisi row jo shart fail kare, view mein dikhti nahi, chahe dish mein aa gayi ho. Is course mein padho view se aur likho dish pe. WITH CHECK OPTION kuch engines pe row ko view se bahar jaane se rokta hai.
+:::
+
+:::qa
+View se column kaise chhupta hai?
+---
+Base table mein extra column ho sakta hai. View sirf name aur price select karta hai. Doosri team ko view pe SELECT do, table pe nahi. Unhe woh extra column dikhta hi nahi. Filter bhi view ke andar ek jagah rehta hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+Yeh pages view aur procedure ke official syntax hain. SQLite sirf view ka page hai, kyunki usme procedure nahi hai. MySQL aur Postgres ke headers alag hain. Dono ko saath padho.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL CREATE VIEW](https://www.postgresql.org/docs/current/sql-createview.html)
+2. [PostgreSQL CREATE FUNCTION](https://www.postgresql.org/docs/current/sql-createfunction.html)
+3. [PostgreSQL PL/pgSQL](https://www.postgresql.org/docs/current/plpgsql.html)
+4. [MySQL CREATE VIEW](https://dev.mysql.com/doc/refman/8.4/en/create-view.html)
+5. [MySQL CREATE PROCEDURE](https://dev.mysql.com/doc/refman/8.4/en/create-procedure.html)
+6. [SQLite CREATE VIEW](https://www.sqlite.org/lang_createview.html)

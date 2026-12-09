@@ -1,29 +1,31 @@
 ---
-title: "Keys and Constraints"
+title: "Keys and constraints"
 slug: keys-constraints
 section: sql
-description: "A primary key and a foreign key, and the sale that is allowed to point at dosa."
-tags: ["sql","primary-key","foreign-key"]
+description: "A primary key identifies one row. A foreign key points at a row in another table."
+tags: ["sql","primary-key","foreign-key","constraint"]
 code: none
 ---
 
 ## Why it matters
 
-This chapter is Keys and Constraints. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. A primary key identifies one row. id 1 is dosa, and a second row cannot reuse 1. A foreign key says sale.dish_id must be a dish.id that exists. The CI runner turns SQLite foreign keys on. An insert of dish_id 9 would fail. This script does not do that failing insert, because a failed statement would stop the build. The successful row is the one that obeys the key. Postgres and MySQL enforce the same idea. A primary key is not a foreign key. The primary key is the dish. The foreign key is the sale pointing at the dish.
+A sale that names a dish which does not exist is a broken row. A second dish that reuses id 1 is also broken, because you can no longer tell which row 1 is. Constraints are the rules the engine checks on the write. Where you'll see this in a real job: a sale stores a dish id, and the database refuses the sale when that dish is missing. An interviewer asks which key identifies the row, and which key only points at another row.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+A primary key identifies one row. In dish, id is the primary key. id 1 is dosa. A second row cannot use 1. The primary key is unique, and it is not null. NOT NULL is the rule that a cell must have a value. name TEXT NOT NULL means every dish has a name. qty INTEGER NOT NULL means every sale has a quantity.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+A foreign key points at a primary key in another table. sale.dish_id REFERENCES dish(id) says the number in dish_id must be an id that exists in dish. The sale points at the dish. The dish does not point at itself. UNIQUE is the cousin of a primary key: the values cannot repeat, and a table can have more than one UNIQUE rule. It still has one primary key.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+The build runs SQLite with foreign keys turned on. An insert of dish_id 9 would fail, because no dish has id 9. This script does not include that failing insert. A failed statement stops the build, so the script shows the row that passes. Postgres enforces the foreign key. MySQL InnoDB enforces it. Old MyISAM storage did not. SQLite leaves foreign keys off unless the connection asks, and this runner asks with PRAGMA foreign_keys = ON.
+
+Deleting dosa while a sale points at it is refused when the foreign key is enforced. This script does not delete. It inserts dosa, inserts one sale for dish 1 with qty 2, and joins them so you can see the pair.
 
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
 
-dish has the primary key. sale.dish_id is the foreign key. The sale points at dosa.
+dish has a primary key. sale.dish_id is a foreign key. The sale points at dosa.
 
 | sale.id | dish.name | qty |
 | --- | --- | --- |
@@ -44,86 +46,106 @@ id|name|qty
 1|dosa|2
 ```
 
-Say the rows out loud before you trust the pipe table. For Keys and Constraints, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Keys and Constraints is done when you can rebuild that output from the input without looking back.
+Read the two CREATE statements before the inserts. dish.id is INTEGER PRIMARY KEY, so it identifies one dish. sale.id is its own primary key, so it identifies one sale. sale.dish_id is INTEGER NOT NULL and REFERENCES dish(id). The NOT NULL means the sale must name a dish. The REFERENCES means that name must already exist. INSERT INTO dish writes dosa as id 1. INSERT INTO sale writes sale 1 with dish_id 1 and qty 2. That dish_id matches, so the insert succeeds.
+
+The SELECT joins sale to dish on the key. The output is one line, 1|dosa|2. The 1 is sale.id, not a second copy of the dish id. The name dosa comes from dish. The 2 is the quantity. There is no second line, because there is one sale and one dish.
+
+If the sale insert used dish_id 9, SQLite would reject it on this runner, and Postgres would reject it, and MySQL InnoDB would reject it. You would see an error instead of a pipe table. The chapter does not print that error, because the build treats a failed statement as a broken script. Remember the rule from the successful row: the foreign key value is a primary key that is already there.
 
 ## Dry run
 
-A primary key identifies one row. id 1 is dosa, and a second row cannot reuse 1. A foreign key says sale.dish_id must be a dish.id that exists. The CI runner turns SQLite foreign keys on. An insert of dish_id 9 would fail. This script does not do that failing insert, because a failed statement would stop the build. The successful row is the one that obeys the key. Postgres and MySQL enforce the same idea. A primary key is not a foreign key. The primary key is the dish. The foreign key is the sale pointing at the dish.
+Start empty. Insert dish id 1, name dosa. The primary key 1 now identifies that row. Insert sale id 1, dish_id 1, qty 2. The foreign key looks up dish id 1, finds dosa, and allows the insert. Join sale to dish where the ids match. Print id|name|qty and then 1|dosa|2. A second dish insert with id 1 would fail on the primary key, before any sale is involved. A sale insert with dish_id 9 would fail on the foreign key, because 9 identifies no row. Neither failure is in the fence. The fence is the one pair that passed both keys.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Calling the foreign key the thing that identifies the dish. dish.id identifies the dish. sale.dish_id only points at it.
+- Expecting the script to print the rejected insert. The runner stops on the error, so the shown script inserts a valid dish_id.
+- Assuming every SQLite connection checks foreign keys. The default is off. This build turns them on. Postgres checks them without that extra switch. MySQL InnoDB checks them. MyISAM did not.
+- Leaving dish_id nullable and then being surprised by a sale with no dish. This column is NOT NULL, so the sale must name one.
+- Using the same id number as if sale.id and dish.id were one key. Each table has its own primary key. They match here only because dish_id copied dish.id.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- A primary key identifies one row. id 1 is dosa, and a second row cannot reuse 1. A foreign key says sale.dish_id must be a dish.id that exists.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- **Primary key.** It identifies one row. dish id 1 is dosa, and a second row cannot use 1.
+- **Foreign key.** sale.dish_id points at dish.id. The sale points at the dish. The dish does not point at itself.
+- **Passed row.** The insert of dish_id 1 succeeds, and the join prints 1|dosa|2.
+- **Rejected row.** dish_id 9 would fail on this runner. The script does not include that failure, because a failed statement stops the build.
+- **Engines.** Postgres and MySQL InnoDB enforce the foreign key. SQLite enforces it here because the runner turns foreign keys on.
+
+The next chapter is the extra structure that makes a lookup of id 2 faster, and the plan that shows the jump.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. Which column identifies the dish, and which column only points at it?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. A primary key identifies one row.
+dish.id is the primary key, so it identifies dosa. sale.dish_id is the foreign key. It stores 1, which is dosa's id. sale.id identifies the sale, and that 1 in the output is the sale id.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. Why does the sale insert succeed?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+dish_id is 1, and dish already has id 1. REFERENCES dish(id) finds that row. NOT NULL is also satisfied. The join then prints 1|dosa|2.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. What would dish_id 9 do on this runner?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+The runner has foreign keys on. No dish has id 9, so the insert fails. Postgres and MySQL InnoDB would also reject it. The script does not run that insert, because a failure stops the build.
+:::
+
+4. Why is a second dish with id 1 illegal even before the sale?
+
+:::answer
+The primary key identifies one row. id 1 is already dosa. Another row with id 1 fails the primary key. That check does not need a foreign key. It is the rule on dish itself.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is a primary key?
 ---
-The input is the rows you inserted. The output is what the query returned. A primary key identifies one row. id 1 is dosa, and a second row cannot reuse 1. A foreign key says sale.dish_id must be a dish.id that exists. The CI runner turns SQLite foreign keys on. An insert of dish_id 9 would fail. This script does not do that failing insert, because a failed statement would stop the build. The successful row is the one that obeys the key. Postgres and MySQL enforce the same idea. A primary key is not a foreign key. The primary key is the dish. The foreign key is the sale pointing at the dish.
+A primary key identifies one row. In dish, id is that key. The value 1 names dosa, it cannot be null, and a second row cannot use it. sale has its own primary key, also named id, which identifies the sale rather than the dish.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+What is a foreign key?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+A foreign key points at a primary key in another table. sale.dish_id REFERENCES dish(id), so every sale must store a dish id that already exists. The sale points at the dish. The dish does not point at the sale. A primary key is not itself a foreign key.
 :::
 
 :::qa
-What does READ COMMITTED refuse?
+Why does the output show one row, 1|dosa|2?
 ---
-It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
+The script inserts dosa as dish 1, then one sale with dish_id 1 and qty 2. The join matches those keys. The printed 1 is sale.id. dosa is the dish name. 2 is the quantity. There is no second sale, so there is no second line.
 :::
 
 :::qa
-What is a primary key, and what is a foreign key?
+Why is the failing insert not in the script?
 ---
-A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
+The build runs each statement and treats an error as a broken chapter. Inserting dish_id 9 would fail, because foreign keys are on and no dish has id 9. The script shows the insert that passes, and you remember the rejection as the rule, not as a printed pipe table.
 :::
 
 :::qa
-What does NULL mean in a LEFT JOIN?
+Where do MySQL, Postgres, and SQLite disagree on foreign keys?
 ---
-NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
+Postgres enforces REFERENCES. MySQL enforces it on InnoDB and did not enforce it on old MyISAM tables. SQLite accepts the REFERENCES syntax and ignores it until the connection runs PRAGMA foreign_keys = ON. This build runs that pragma, so a bad dish_id fails here the way it fails on Postgres.
+:::
+
+:::qa
+How is UNIQUE different from a primary key?
+---
+UNIQUE also refuses repeated values. A table can have several UNIQUE constraints, and a UNIQUE column may allow a single NULL, depending on the engine. A primary key identifies the row, it is NOT NULL, and there is one of them. This dish table uses the primary key on id and does not add a separate UNIQUE.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+Read these next. They are the official pages for primary keys, foreign keys, and NOT NULL.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
+2. [PostgreSQL CREATE TABLE](https://www.postgresql.org/docs/current/sql-createtable.html)
+3. [PostgreSQL foreign keys](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK)
+4. [MySQL foreign keys](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html)
+5. [MySQL CREATE TABLE](https://dev.mysql.com/doc/refman/8.4/en/create-table.html)
+6. [SQLite foreign keys](https://www.sqlite.org/foreignkeys.html)
+7. [SQLite CREATE TABLE](https://www.sqlite.org/lang_createtable.html)

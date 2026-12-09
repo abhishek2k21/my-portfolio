@@ -2,22 +2,32 @@
 title: "Transactions and ACID"
 slug: transactions-acid
 section: sql
-description: "ROLLBACK restores 100 and 40. H2 shows the dirty 40 that READ COMMITTED blocks."
+description: "A transaction is a group of writes that all succeed or all roll back. READ COMMITTED blocks a dirty read."
 tags: ["sql","transaction","acid","isolation"]
 code: java
 ---
 
 ## Why it matters
 
-This chapter is Transactions and ACID. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. BEGIN opens a group. COMMIT keeps it. ROLLBACK throws the group away. The transfer subtracts 30 from id 1 and adds 30 to id 2. After ROLLBACK the output is the input again: 100 and 40. That is atomicity. Both updates stay, or neither stays. The SELECT runs after the rollback, so it is not a dirty read. SQLite will not show a dirty read in this script. The H2 program does. READ UNCOMMITTED on H2 prints 40 while the writer has not committed. READ COMMITTED then shows the non-repeatable change from 100 to 70. Postgres would not print that dirty 40: its READ UNCOMMITTED behaves as READ COMMITTED. MySQL InnoDB can print a dirty read only at READ UNCOMMITTED, and its default is REPEATABLE READ.
+You move money between two accounts. One write takes 30 away. The other write adds 30. Both writes belong in one group. If the process stops in the middle, a half-finished balance should not stay in the table. That is why the database gives you a transaction. Where you'll see this in a real job: a transfer, a seat booking, and a stock decrease all stand on this group. An interviewer asks what a dirty read is, and why READ COMMITTED blocks it.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+A transaction is a group of writes that all succeed or all roll back. A half-finished result does not commit. ACID names the four promises.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+A is atomicity. The group stays whole, or the group goes away. In this script, 30 leaves id 1 and 30 arrives in id 2. ROLLBACK removes both updates.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+C is consistency. The rules on the table still hold after commit. If a check fails, the commit does not happen.
+
+I is isolation. Two transactions can run at the same time. At READ COMMITTED you do not see the other one's unfinished work. A dirty read is seeing another transaction's write that later rolls back. That number never committed.
+
+D is durability. After COMMIT the engine has recorded the change. Restart the process, and the committed row is still there.
+
+READ UNCOMMITTED can allow a dirty read. READ COMMITTED shows committed rows, and it blocks a dirty read. REPEATABLE READ can give the same transaction a snapshot, so a second read of the same row stays on the old value. SERIALIZABLE runs transactions as if they went one after another.
+
+Postgres and MySQL differ here. The Postgres default is READ COMMITTED. Postgres runs READ UNCOMMITTED as READ COMMITTED, so it does not print the uncommitted 40. It shows the last commit, 100. The MySQL InnoDB default is REPEATABLE READ. On MySQL a dirty read can happen only at READ UNCOMMITTED. H2 opens two connections, so it can show the dirty 40. Treat that 40 as an H2 result at READ UNCOMMITTED.
+
+This SQLite script has one connection. The SELECT runs after ROLLBACK. A dirty read needs a second connection in the middle. That picture is in the H2 program.
 
 :::diagram
 title: READ COMMITTED blocks a dirty read
@@ -27,11 +37,13 @@ lane: READ UNCOMMITTED | can see 40 | dirty read
 lane: READ COMMITTED | sees 100 | dirty read blocked
 :::
 
+BEGIN opens the group. COMMIT keeps the group. ROLLBACK removes the group. With auto-commit on, each statement is its own small group. In Java, auto-commit is on by default. `setAutoCommit(false)` opens one longer group. The JDBC chapter shows this rollback from Java again.
+
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force memorizes the output 100 and 40, and skips what ROLLBACK threw away. The better step writes both balances first, subtracts 30, adds 30, and then remembers that ROLLBACK removes both writes. The optimal step is the script the build runs. You can rebuild the output from the input.
 
-Two accounts before the transfer. 1 holds 100. 2 holds 40.
+Two accounts. Id 1 holds 100. Id 2 holds 40.
 
 | id | bal |
 | --- | --- |
@@ -56,7 +68,7 @@ id|bal
 2|40
 ```
 
-Say the rows out loud before you trust the pipe table. For Transactions and ACID, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Transactions and ACID is done when you can rebuild that output from the input without looking back.
+CREATE builds the table. INSERT stores 100 and 40. BEGIN opens the group. The first UPDATE turns 100 into 70. The second UPDATE turns 40 into 70. ROLLBACK removes both writes. The SELECT shows 100 and 40 again. This SELECT runs after the rollback, so it is a read of committed rows. The first line of the output is the column names. A pipe sits between cells.
 
 ```java IsoLesson.java run
 import java.sql.Connection;
@@ -142,6 +154,12 @@ lost
 90
 ```
 
+The dirty section prints 40, then 100. The writer set 40 and did not commit. The reader at READ UNCOMMITTED sees 40. After ROLLBACK, 100 remains. READ COMMITTED blocks that 40.
+
+The nonrepeatable section prints 100, then 70. Both connections use READ COMMITTED. In between, the other transaction commits 70. The phantom section prints 1, then 2, because a new row arrived in between. The lost section prints 100, then 90. Both read 100. The first writer commits 70. The second writer stores 90 from the old 100 and overwrites 70.
+
+The second program writes `bal = bal - 30`, then rolls back. It prints 100, then 40.
+
 ```java Balances.java run
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -174,82 +192,100 @@ public class Balances {
 
 ## Dry run
 
-BEGIN opens a group. COMMIT keeps it. ROLLBACK throws the group away. The transfer subtracts 30 from id 1 and adds 30 to id 2. After ROLLBACK the output is the input again: 100 and 40. That is atomicity. Both updates stay, or neither stays. The SELECT runs after the rollback, so it is not a dirty read. SQLite will not show a dirty read in this script. The H2 program does. READ UNCOMMITTED on H2 prints 40 while the writer has not committed. READ COMMITTED then shows the non-repeatable change from 100 to 70. Postgres would not print that dirty 40: its READ UNCOMMITTED behaves as READ COMMITTED. MySQL InnoDB can print a dirty read only at READ UNCOMMITTED, and its default is REPEATABLE READ.
+Id 1 holds 100. Id 2 holds 40. After BEGIN the first write turns 100 into 70. The second write turns 40 into 70. COMMIT has not happened yet. ROLLBACK arrives. Both writes go away. The SELECT shows 100 and 40. The group stays whole, or the group goes away. That is atomicity.
+
+On H2 the dirty lines are 40, then 100 after the rollback. READ UNCOMMITTED saw the unfinished write. READ COMMITTED does not return that 40. It returns the last commit, 100. Postgres runs READ UNCOMMITTED the same way, so Postgres also returns 100. MySQL InnoDB can return the dirty 40 only at READ UNCOMMITTED.
+
+The nonrepeatable lines are 100, then 70. The phantom lines are 1, then 2. The lost lines are 100, then 90. The final 90 happens because the second writer subtracts 10 from the stale 100 and overwrites the cell. The first writer's minus 30 disappears in that overwrite. The safe write is `bal = bal - 10`, so the engine applies the delta on the current row.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Calling the SELECT after ROLLBACK a dirty read. The rollback has already finished. You are looking at the committed 100 and 40.
+- Copying H2's uncommitted 40 onto Postgres. Postgres runs like READ COMMITTED and blocks that 40.
+- Reading a balance in the app and writing a new absolute number. The other transaction's delta disappears. The final 90 in this program is that mistake.
+- Leaving auto-commit on in Java and treating two UPDATE statements as one group. A group needs `setAutoCommit(false)`, then COMMIT or ROLLBACK.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- BEGIN opens a group. COMMIT keeps it. ROLLBACK throws the group away. The transfer subtracts 30 from id 1 and adds 30 to id 2.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- A transaction is a group of writes that all succeed or all roll back.
+- ACID names the four promises: atomicity, consistency, isolation, and durability.
+- A dirty read is another transaction's write that later rolls back. READ COMMITTED blocks it.
+- ROLLBACK in this script brings the balances back to 100 and 40. The SELECT runs after that.
+- The H2 lost update ends at 90 because the second writer stores a new number from the stale 100.
+
+The next chapter is normalization. One fact lives in one place there.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. After ROLLBACK, what is the balance of id 1 and id 2?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. BEGIN opens a group.
+Id 1 holds 100 and id 2 holds 40. The 30 moved after BEGIN, and ROLLBACK removed both writes. The SELECT shows the committed rows.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. In the H2 dirty section, what is the first number, and what follows the rollback?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+The first number is 40. The writer had not committed, and the reader was at READ UNCOMMITTED. After ROLLBACK the number is 100. The 40 was the value that rolled back.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. Why does the nonrepeatable section show 100 and then 70?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+Both sides use READ COMMITTED. The first read is 100. The other transaction commits 70. The second read inside the still-open transaction sees 70. The row is the same, and the committed value changed.
+:::
+
+4. Why is the lost update's final balance 90?
+
+:::answer
+Both sides read 100. The first writer commits 70. The second writer subtracts 10 from the old 100 and writes 90. The 70 is overwritten. An UPDATE that applies a delta avoids that loss.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+What is a transaction?
 ---
-The input is the rows you inserted. The output is what the query returned. BEGIN opens a group. COMMIT keeps it. ROLLBACK throws the group away. The transfer subtracts 30 from id 1 and adds 30 to id 2. After ROLLBACK the output is the input again: 100 and 40. That is atomicity. Both updates stay, or neither stays. The SELECT runs after the rollback, so it is not a dirty read. SQLite will not show a dirty read in this script. The H2 program does. READ UNCOMMITTED on H2 prints 40 while the writer has not committed. READ COMMITTED then shows the non-repeatable change from 100 to 70. Postgres would not print that dirty 40: its READ UNCOMMITTED behaves as READ COMMITTED. MySQL InnoDB can print a dirty read only at READ UNCOMMITTED, and its default is REPEATABLE READ.
+A transaction is a group of writes that all succeed or all roll back. In this script, 30 leaves one account and arrives in the other. ROLLBACK removes both writes, so the balances stay 100 and 40.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+What four promises does ACID name?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+ACID names the four promises. Atomicity keeps the group whole or removes it. Consistency keeps the rules true after commit. Isolation hides another transaction's unfinished write. Durability keeps a committed change after a restart.
 :::
 
 :::qa
-What does READ COMMITTED refuse?
+What is a dirty read, and what does READ COMMITTED do?
 ---
-It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
+A dirty read is seeing another transaction's write that later rolls back. READ COMMITTED shows the last commit. On H2 the uncommitted 40 is a dirty read. READ COMMITTED returns 100 instead. Postgres also refuses that 40.
 :::
 
 :::qa
-What is a primary key, and what is a foreign key?
+Where is the non-repeatable read in the H2 program?
 ---
-A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
+At READ COMMITTED the first read is 100. The other transaction commits 70. The second read in the same transaction is 70. Same row, new committed value. The MySQL InnoDB default is REPEATABLE READ, so a snapshot there often keeps showing the old 100.
 :::
 
 :::qa
-What does NULL mean in a LEFT JOIN?
+How does the lost update become 90?
 ---
-NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
+Both readers see 100. The first commits 70. The second subtracts 10 from the old 100, writes 90, and commits. The first delta is overwritten. `SET bal = bal - 10` applies to the current row, so it does not lose the other write that way.
+:::
+
+:::qa
+Where do MySQL and Postgres differ on isolation?
+---
+The Postgres default is READ COMMITTED, and Postgres also runs READ UNCOMMITTED as READ COMMITTED. The MySQL InnoDB default is REPEATABLE READ. Both block a dirty read at READ COMMITTED. H2's uncommitted 40 belongs to the demo where the level is READ UNCOMMITTED.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+These official pages cover transactions and isolation. SQLite is the engine this build runs. The MySQL and Postgres pages state each product's own default.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
+1. [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
 2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+3. [PostgreSQL BEGIN](https://www.postgresql.org/docs/current/sql-begin.html)
+4. [MySQL COMMIT](https://dev.mysql.com/doc/refman/8.4/en/commit.html)
+5. [MySQL isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+6. [SQLite transactions](https://www.sqlite.org/lang_transaction.html)

@@ -2,26 +2,42 @@
 title: "Query Optimization"
 slug: query-optimization
 section: sql
-description: "Primary-key lookup ka plan, aur SELECT * plan kyun nahi hai."
+description: "Id 1 ka plan SEARCH hai, integer primary key se. SELECT * plan nahi hai."
 tags: ["sql","explain","index"]
 code: none
 ---
 
 ## Why it matters
 
-Yeh chapter Query Optimization hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. Query likhne se pehle plan padho. Yeh plan integer primary key se search karta hai. name pe filter, bina index ke, scan karega. SELECT * har column kheenchta hai jab caller ko sirf name chahiye. Yeh cost hai, correctness ki bug nahi. Postgres EXPLAIN aur MySQL EXPLAIN is SQLite plan line se zyada columns print karte hain. Faisla wahi hai: primary-key lookup search hai, har row ki sair nahi.
+Query sahi rows laati hai, phir bhi slow ho sakti hai. Do rows pe farak chhupa rehta hai. Lakh rows pe wahi plan screen ko atka deta hai. Plan pehle padho, phir query badlo. Asli job mein slow report ka pehla kaam EXPLAIN hai, naya index andha jodna nahi. Interviewer poochta hai ki primary key lookup scan kyun nahi hai, aur SELECT * mehnga kyun padta hai.
 
 ## Definition
 
-Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
+Query optimization ka matlab hai engine kam kaam mein sahi rows tak pahunche. Sahi result alag sawal hai. Tez result is chapter ka sawal hai. Plan woh line hai jo batati hai engine kis raaste jayega.
 
-MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
+Is script ka plan integer primary key se search karta hai. Table mein dosa id 1 hai aur idli id 2 hai. Query id 1 ka name maangti hai. SQLite ki line hai: SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). SEARCH ka matlab seedha id 1 ki row hai. Engine pehle idli nahi padhta.
 
-Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
+SQLite mein INTEGER PRIMARY KEY rowid hota hai. Rowid table ke andar row ka pata hai. Lookup us pate pe jaata hai. Poori table ki sair nahi hoti.
+
+name pe filter, bina index ke, scan hota hai. Plan mein SCAN dish likha aata. Engine har row ka name dekhta hai, jab tak dosa na mil jaaye. Do rows pe yeh sasta hai. Lakh rows pe yeh har request pe poori table padhta hai. Is file mein woh scan wali query nahi hai. Jo query hai, woh id pe hai, isliye plan SEARCH hai.
+
+SELECT * har column kheenchta hai, chahe caller ko sirf name chahiye. Result sahi reh sakta hai. Cost badh jaati hai, kyunki extra columns disk se aate hain aur network pe jaate hain. Yeh correctness ki bug nahi hai. Yeh mehnga plan hai. Jo column chahiye, wahi SELECT mein likho.
+
+Index ek ordered side structure hai jo rows ki taraf point karta hai. Primary key pehle se index hai. Isliye id = 1 search hai. Naya index tab jodo jab aap query ka naam le sako: kaun sa WHERE, kaun sa column. Bina query ke index INSERT aur UPDATE ko bhaari karta hai, kyunki har write index ko bhi badalta hai.
+
+Column ke upar function index ko rok sakta hai. lower(name) = 'dosa' plain name index ko chhod sakta hai, kyunki stored name aur lower(name) alag expression hain. Planner expression pe index tab use karta hai jab index usi expression pe bana ho.
+
+Chhoti table pe planner scan chun sakta hai, kyunki do rows padhna index se sasta ho sakta hai. Is table mein do rows hain, phir bhi SQLite integer primary key pe SEARCH dikhata hai. Output yahi kehta hai. Feeling se plan mat badlo. Plan ki line padho.
+
+Statistics planner ko row count batati hain. Purani statistics galat raasta chunwa sakti hain. SQL ka ANALYZE command statistics taaza karta hai. EXPLAIN ANALYZE alag cheez hai: woh query chalata hai aur asli time likhta hai. Dono shabd milte-julte hain. Kaam alag hai. Is chapter ki CI line time nahi likhti. Woh sirf raasta likhti hai.
+
+Postgres EXPLAIN aur MySQL EXPLAIN is ek SQLite line se zyada columns print karte hain. Postgres Index Scan aur Seq Scan kehta hai. MySQL type ke andar const ya ref likhta hai, aur full scan ko ALL kehta hai. Shabd alag hain. Faisla wahi hai: primary-key lookup search hai, har row ki sair nahi. Postgres EXPLAIN ANALYZE query chala kar time jodta hai. MySQL 8 mein bhi EXPLAIN ANALYZE hai. CI wala plan SQLite ka hai, bina time ke.
+
+MySQL aur Postgres dono planner rakhte hain. Dono ko index ka faida tab milta hai jab WHERE us column pe ho. Dono pe SELECT * extra columns kheenchta hai. Farak report ke columns ka hai, idea ka nahi.
 
 ## Example
 
-Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
+Brute force maan leta hai ki engine dosa aur idli dono padhta hai, kyunki dono table mein hain. Better step andaaza lagata hai ki id tez hai, kyunki woh primary key hai, aur plan dekhe bina ruk jaata hai. Optimal step EXPLAIN QUERY PLAN padhta hai. Line SEARCH kehti hai. Andaza ab proof hai. Build yahi script chalati hai.
 
 Table mein dosa aur idli hain. Query id 1 ka name maangti hai.
 
@@ -43,86 +59,108 @@ plan
 SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)
 ```
 
-Query Optimization ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Query Optimization tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
+CREATE TABLE dish banata hai. id integer primary key hai. INSERT dosa ko 1 deta hai aur idli ko 2. EXPLAIN QUERY PLAN query ko chalaye bina raasta likhta hai. Is build mein output ki pehli line plan hai, phir detail. Detail kehti hai SEARCH, INTEGER PRIMARY KEY, rowid. Id 1 ka pata seedha hai. Id 2 ki row is lookup ka hissa nahi hai.
+
+Agar WHERE name = 'dosa' hota, aur name pe index na hota, to detail SCAN hoti. Woh script yahan nahi hai. Is script ka WHERE id = 1 hai, isliye SEARCH hai. SELECT name hai, star nahi. Caller ko name chahiye, price nahi. Plan correctness nahi badalta. Woh kaam ka raasta dikhata hai.
+
+Postgres pe yahi sawal EXPLAIN se poocho. MySQL pe bhi EXPLAIN. Unki table lambi hogi. Raasta dhoondo: index se id, ya poori table. SQLite ki chhoti line wahi faisla ek row mein deti hai.
 
 ## Dry run
 
-Query likhne se pehle plan padho. Yeh plan integer primary key se search karta hai. name pe filter, bina index ke, scan karega. SELECT * har column kheenchta hai jab caller ko sirf name chahiye. Yeh cost hai, correctness ki bug nahi. Postgres EXPLAIN aur MySQL EXPLAIN is SQLite plan line se zyada columns print karte hain. Faisla wahi hai: primary-key lookup search hai, har row ki sair nahi.
+Input do rows hai. Id 1 dosa. Id 2 idli. Query name maangti hai jahan id 1 ho. Planner primary key dekhta hai. Key integer hai, isliye rowid pata hai. Plan SEARCH likhta hai. Engine id 2 pe rukta nahi. Output mein dosa ka naam is EXPLAIN se nahi aata. EXPLAIN rows nahi lautaata. Woh raasta lautaata hai. Rows chahiye hon to EXPLAIN hata kar SELECT name chalao. Tab ek line aayegi: dosa.
+
+Name pe bina index ke plan SCAN hota. Har row ka name compare hota. Do rows pe farak chhota hai. Wahi SCAN jab table badi ho, har request pe mehnga hai. SELECT * us scan pe aur columns jod deta hai. Id wala SEARCH un columns ko chhod sakta hai jo SELECT mein nahi hain.
+
+Postgres isi lookup ko Index Scan keh sakta hai. MySQL ise const ya ref keh sakta hai. MySQL ka ALL poori table hai. SQLite ka SCAN bhi poori table hai. Teeno mein primary key wala id search hai. CI ki line SEARCH dish USING INTEGER PRIMARY KEY hai. Us line ko yaad rakho, time ke bina.
 
 ## Common mistakes
 
-- Output ko input grid se pehle padhna.
-- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
-- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
-- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
+- Plan dekhe bina index jod dena. Aap query ka naam nahi le paate, aur har INSERT bhaari ho jaata hai.
+- SELECT * ko correctness ka sawal samajhna. Rows sahi ho sakti hain. Extra columns cost hain.
+- EXPLAIN ANALYZE aur ANALYZE ko ek command maan lena. ANALYZE statistics taaza karta hai. EXPLAIN ANALYZE query chala kar time likhta hai.
+- lower(name) likh kar sochna ki name ka index ab bhi lagega. Expression alag hai. Index usi expression pe chahiye.
 
 ## Summary
 
-- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
-- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
-- Query likhne se pehle plan padho. Yeh plan integer primary key se search karta hai. name pe filter, bina index ke, scan karega.
-- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
-- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
+- Is plan ki line SEARCH hai, integer primary key se. Id 1 seedha milta hai. Id 2 pehli row nahi banta.
+- Bina index ke name filter SCAN hota hai. Engine har row ka name dekhta hai.
+- SELECT * extra columns kheenchta hai jab caller ko name chahiye. Yeh cost hai, galat row nahi.
+- Postgres aur MySQL EXPLAIN lambi report dete hain. Faisla wahi hai: search, ya poori table.
+- ANALYZE statistics taaza karta hai. EXPLAIN ANALYZE time napta hai. Dono alag commands hain.
+
+Agla chapter college office ka project hai. Wahan join, group, aur window ek saath chalte hain.
 
 ## Practice
 
-1. Is chapter ki input table ki pehli row kya hai?
+1. Is script ki plan line kya kehti hai?
 
 :::answer
-Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. Query likhne se pehle plan padho.
+SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). Engine id 1 ki row seedha dhoondta hai. Woh pehle idli nahi padhta. Output ki pehli line plan hai.
 :::
 
-2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
+2. WHERE name = 'dosa' bina index ke plan kyun badlega?
 
 :::answer
-SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
+name pe index nahi hai, isliye planner SCAN chunta hai. Har row ka name compare hota hai. id wala WHERE primary key use karta hai, isliye uski line SEARCH rehti hai.
 :::
 
-3. Is chapter ke change pe WHERE gayab ho to kya hoga?
+3. SELECT * is query ko galat kyun nahi karta, phir bhi kyun hataate ho?
 
 :::answer
-Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
+Star sahi rows laa sakta hai. Woh har column kheenchta hai, chahe caller ko sirf name chahiye. Extra bytes disk aur network pe jaate hain. Jo column chahiye, wahi likho.
+:::
+
+4. ANALYZE aur EXPLAIN ANALYZE mein farak kya hai?
+
+:::answer
+ANALYZE statistics ko taaza karta hai, taaki planner row count jaane. EXPLAIN ANALYZE query chalata hai aur asli time likhta hai. Is chapter ki CI line SQLite ka plan hai, bina time ke.
 :::
 
 ## Interview Q&A
 
 :::qa
-Input table aur output table ek cheez kyun nahi hain?
+Primary key lookup scan kyun nahi hai?
 ---
-Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. Query likhne se pehle plan padho. Yeh plan integer primary key se search karta hai. name pe filter, bina index ke, scan karega. SELECT * har column kheenchta hai jab caller ko sirf name chahiye. Yeh cost hai, correctness ki bug nahi. Postgres EXPLAIN aur MySQL EXPLAIN is SQLite plan line se zyada columns print karte hain. Faisla wahi hai: primary-key lookup search hai, har row ki sair nahi.
+Id integer primary key hai. SQLite use rowid maanta hai. Plan SEARCH likhta hai, poori table ki sair nahi. Id 1 ka pata seedha hai. Id 2 is lookup mein padhi nahi jaati. Do rows pe bhi output yahi SEARCH line hai.
 :::
 
 :::qa
-Is lesson mein MySQL aur Postgres kahan alag hain?
+SELECT * ko bug kyun nahi kehte?
 ---
-Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
+Result ki rows sahi ho sakti hain. Bug tab hota jab galat row aaye. Star extra columns laata hai. Disk aur network zyada kaam karte hain. Caller ko name chahiye tha. SELECT name wohi kaam kam bytes mein karta hai.
 :::
 
 :::qa
-READ COMMITTED kya mana karta hai?
+Index har column pe kyun nahi jodte?
 ---
-Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
+Index padhai tez kar sakta hai, jab WHERE us column pe ho. Har INSERT aur UPDATE index ko bhi likhta hai. Bina query ke index likhai ko bhaari karta hai. Pehle query ka naam lo, phir index.
 :::
 
 :::qa
-Primary key kya hai, aur foreign key kya hai?
+MySQL aur Postgres is plan ko kaise likhte hain?
 ---
-Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
+Dono EXPLAIN chalate hain, aur SQLite se zyada columns print karte hain. Postgres Index Scan ya Seq Scan kehta hai. MySQL const, ref, ya ALL kehta hai. ALL aur Seq Scan poori table hain. Primary key wala id teeno mein search hai.
 :::
 
 :::qa
-LEFT JOIN mein NULL ka matlab kya hai?
+Function column pe index kyun chhod deta hai?
 ---
-NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
+lower(name) = 'dosa' stored name se alag expression hai. Plain index name pe bana tha, expression pe nahi. Planner use chhod sakta hai aur scan chun sakta hai. Index tab lagta hai jab woh usi expression pe ho.
+:::
+
+:::qa
+Chhoti table pe plan padhna kyun zaroori hai?
+---
+Do rows pe scan aur search dono saste hain. Aap feeling se SCAN maan sakte ho. Is script ki line SEARCH hai. Badi table pe wahi feeling mehengi padti hai. Plan ki line chhoti table pe bhi padho, taaki aadat sahi ho.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+Yeh pages EXPLAIN aur index ke hain. SQLite ki line is chapter ka checked plan hai. Postgres aur MySQL apni lambi report in pages pe samjhate hain.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
+2. [PostgreSQL indexes](https://www.postgresql.org/docs/current/indexes.html)
+3. [MySQL EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html)
+4. [MySQL index optimization](https://dev.mysql.com/doc/refman/8.4/en/optimization-indexes.html)
+5. [SQLite query plan](https://www.sqlite.org/eqp.html)
+6. [SQLite query planner](https://www.sqlite.org/queryplanner.html)

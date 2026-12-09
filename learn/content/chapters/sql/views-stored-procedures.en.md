@@ -2,28 +2,42 @@
 title: "Views and Procedures"
 slug: views-stored-procedures
 section: sql
-description: "A view of costly dishes runs in CI. A stored procedure is the engine difference."
+description: "A view is a saved SELECT. costly keeps dosa at 120. idli at 40 stays out."
 tags: ["sql","view","procedure"]
 code: none
 ---
 
 ## Why it matters
 
-This chapter is Views and Procedures. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100. CREATE VIEW runs on SQLite, Postgres, and MySQL. A stored procedure does not run in this CI, because SQLite has no CREATE PROCEDURE. MySQL uses CREATE PROCEDURE. Postgres uses a function with CREATE FUNCTION and a language such as plpgsql. Do not paste a MySQL procedure into Postgres and expect the same header. The view is the piece this build executes.
+You write the same filter again and again: price at least 100. Repeat that WHERE in every query, and one day someone writes 80. A view gives that SELECT a name. Where you'll see this in a real job: a report, a screen, and another team all read that name, without every column of the base table. An interviewer asks whether a view is a copy of the rows, and why a procedure header is different on MySQL and Postgres.
 
 ## Definition
 
-A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
+A view is a saved SELECT. You write the view's name. The engine runs the inner SELECT and returns the current rows. Change the base table, and the next read shows the new number. The view did not freeze the old 120.
 
-MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
+The view in this lesson is `costly`. It takes name and price from dish where the price is at least 100. Dosa at 120 comes in. Idli at 40 stays out, because 40 is smaller. The output is one line: dosa and 120.
 
-Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
+CREATE VIEW runs on SQLite, Postgres, and MySQL. The shape matches on all three: CREATE VIEW name AS SELECT .... Reading matches too: SELECT columns FROM view_name. A view sits in the FROM clause the way a table sits there.
+
+A stored procedure is a named block that runs inside the engine. You keep several statements together, and the app makes one call. This CI run does not execute a procedure. SQLite has no CREATE PROCEDURE. The build runs only the view script.
+
+A MySQL procedure is created with CREATE PROCEDURE. The body sits between BEGIN and END. The call word is CALL. An argument can be IN, OUT, or INOUT. An OUT argument returns a value to the app after the call.
+
+On Postgres the usual form is CREATE FUNCTION. The language is plpgsql. You call the function inside SELECT, as in SELECT cheap_count(). From Postgres 11, CREATE PROCEDURE exists too, and its call word is CALL. Do not paste a MySQL header and expect the first line to match. BEGIN/END, the delimiter, and the argument mode are different. A MySQL procedure dropped into Postgres will not keep that header.
+
+The split is direct. A view is a question. A procedure is a piece of work, and that work can include writes. Reading a view leaves the table as it is, unless you run UPDATE through the view. A procedure can change the table.
+
+A simple view of one table, with no GROUP BY, is sometimes updatable on Postgres and on MySQL. `costly` has a WHERE. An INSERT through that kind of view can land a row the view itself will hide. In this course, read the view. Write the dish table. WITH CHECK OPTION, on some engines, stops an update from pushing a row out of the view. This script does not need that clause, because the write goes to the base table.
+
+On the job a view hides columns. The team needs name and price. A cost column lives on the base table. You grant SELECT on the view, and you withhold it on the table. A procedure earns its place when several statements must share one transaction, and every app must use the same order. A small filter is a view. A long piece of work is a procedure or a function. Keep those two tools apart.
+
+MySQL and Postgres agree on the view. They disagree on the procedure header. SQLite runs the view and has no procedure. The checked piece in this build is the view.
 
 ## Example
 
-Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
+Brute force remembers dosa and skips the WHERE. The better step writes `price >= 100` by hand on every query. The optimal step saves that SELECT as the view `costly` and reads the view. The filter lives in one place. The build runs this script.
 
-The menu is dosa at 120 and idli at 40. The view keeps price at least 100.
+The menu is dosa at 120 and idli at 40. The view keeps rows whose price is at least 100.
 
 | id | name | price |
 | --- | --- | --- |
@@ -44,86 +58,108 @@ name|price
 dosa|120
 ```
 
-Say the rows out loud before you trust the pipe table. For Views and Procedures, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Views and Procedures is done when you can rebuild that output from the input without looking back.
+CREATE TABLE builds dish. id is the primary key. name and price are required. INSERT stores dosa at 120 and idli at 40. CREATE VIEW costly saves the inner SELECT. SELECT name, price FROM costly runs that saved SELECT. 120 passes the test. 40 fails. The output is one row.
+
+The view did not copy the row. Change the price on dish, and the next SELECT FROM costly shows the new number. Set 120 to 90. costly comes back empty, because 90 is below 100. Idli was already out.
+
+This script does not create a procedure. SQLite does not know that statement. On MySQL you write CREATE PROCEDURE and CALL it. On Postgres you write CREATE FUNCTION and call it from SELECT. Both products do the same work for this view: costly keeps dosa.
 
 ## Dry run
 
-A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100. CREATE VIEW runs on SQLite, Postgres, and MySQL. A stored procedure does not run in this CI, because SQLite has no CREATE PROCEDURE. MySQL uses CREATE PROCEDURE. Postgres uses a function with CREATE FUNCTION and a language such as plpgsql. Do not paste a MySQL procedure into Postgres and expect the same header. The view is the piece this build executes.
+The rows are id 1 dosa 120 and id 2 idli 40. The view's WHERE is `price >= 100`. 120 is in. 40 is out. The SELECT asks for name and price, and it leaves id behind. The output header is name|price. One line: dosa|120.
+
+Now set the dosa price to 90, and leave the view untouched. The next read of costly is empty. The view had not stored 120. It had stored the test. Idli's 40 failed before, and it still fails.
+
+MySQL and Postgres both run this CREATE VIEW. SQLite does too, and the CI pipe table is the one above. A procedure is absent from this file, because SQLite errors on CREATE PROCEDURE. The header difference is in the docs: MySQL uses CALL, and a Postgres function is used with SELECT.
 
 ## Common mistakes
 
-- Reading the output before the input grid.
-- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
-- Expecting Postgres LIKE to match Dosa and dosa. It will not.
-- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
+- Treating the view as a copy of the rows. Expecting the old dosa to stick in the view after a price change is the wrong picture. The next read sees the new price.
+- Pasting a MySQL CREATE PROCEDURE into Postgres. The header, the delimiter, and the call word do not match.
+- Looking for idli inside `costly`. 40 fails the test. The view hides that row.
+- Inserting through the view and assuming every row is safe on dish. A view with WHERE is a weak place to write. Write the base table.
 
 ## Summary
 
-- The input table is the grid above the script. The output table is the pipe result the build checks.
-- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
-- A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100.
-- A missing WHERE or a missing join condition changes every row, not the one row in the story.
-- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
+- A view is a saved SELECT. It is not a second copy of the rows. The SELECT runs when you read it.
+- `costly` keeps a price of 100 or more. Dosa at 120 is in. Idli at 40 is out.
+- CREATE VIEW runs on SQLite, Postgres, and MySQL. That is the piece the build checks.
+- A procedure is a name for several statements. SQLite has no CREATE PROCEDURE, so CI does not run one.
+- MySQL uses CALL. Postgres usually uses a function, with plpgsql. Do not copy the header across.
+
+The next chapter is query optimization. The plan says whether a lookup is a search or a scan.
 
 ## Practice
 
-1. What is the first row of the input table in this chapter?
+1. Which row comes back from `costly`, and why is idli missing?
 
 :::answer
-The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. A view is a stored SELECT.
+Dosa, at price 120. The test is price >= 100. Idli's 40 is below that test, so the view does not keep it. The output is one line.
 :::
 
-2. Which engine runs the script in CI, and which engines are the comparison?
+2. Set the dosa price to 90 and leave the view alone. What does the next read show?
 
 :::answer
-SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
+costly is empty. The view had not copied 120. It had saved the WHERE. 90 fails the test, so no row comes back.
 :::
 
-3. What would a missing WHERE do on the change in this chapter?
+3. Why does a procedure not run in this build?
 
 :::answer
-A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
+CI is SQLite. SQLite has no CREATE PROCEDURE. The script runs CREATE VIEW only. MySQL and Postgres build a procedure with different headers, and that header is not in this file.
+:::
+
+4. Which job belongs to the view, and which job belongs to the procedure?
+
+:::answer
+The view is a question: which rows are costly. The procedure is a piece of work, with several statements, and it can change the table. Keep a small filter in the view. Keep the write on the dish table.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is the input table not the same thing as the output table?
+Is a view a copy, or a saved SELECT?
 ---
-The input is the rows you inserted. The output is what the query returned. A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100. CREATE VIEW runs on SQLite, Postgres, and MySQL. A stored procedure does not run in this CI, because SQLite has no CREATE PROCEDURE. MySQL uses CREATE PROCEDURE. Postgres uses a function with CREATE FUNCTION and a language such as plpgsql. Do not paste a MySQL procedure into Postgres and expect the same header. The view is the piece this build executes.
+A view is a saved SELECT. It is not a second copy of the rows. SELECT FROM costly runs the inner WHERE. Change the price on dish, and the next read shows the new number. The old 120 does not stick inside the view.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+Why does this script's output leave idli out?
 ---
-They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
+The view's test is price >= 100. Dosa at 120 passes. Idli at 40 fails. The SELECT asks for name and price, so the id column is absent from the output. One line remains: dosa and 120.
 :::
 
 :::qa
-What does READ COMMITTED refuse?
+Where do MySQL and Postgres differ on procedures?
 ---
-It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
+MySQL writes CREATE PROCEDURE, puts the body between BEGIN and END, and runs it with CALL. Postgres usually writes CREATE FUNCTION, sets the language to plpgsql, and calls it from SELECT. From Postgres 11 a procedure exists too. Do not paste a MySQL header into Postgres.
 :::
 
 :::qa
-What is a primary key, and what is a foreign key?
+What can SQLite run in this chapter?
 ---
-A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
+SQLite runs CREATE VIEW, so costly runs in CI. SQLite has no CREATE PROCEDURE, so a procedure line is absent from this build. The pipe table dosa|120 is the SQLite result.
 :::
 
 :::qa
-What does NULL mean in a LEFT JOIN?
+Why is INSERT through the view a weak idea?
 ---
-NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
+`costly` has a WHERE. A row that fails the test stays hidden from the view, even after it lands on dish. In this course, read from the view and write to dish. WITH CHECK OPTION, on some engines, stops a row from leaving the view.
+:::
+
+:::qa
+How does a view hide a column?
+---
+The base table can hold an extra column. The view selects only name and price. Grant the other team SELECT on the view, and withhold it on the table. They never see that extra column. The filter also lives in one place, inside the view.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+These pages are the official syntax for a view and a procedure. The SQLite page is only the view, because SQLite has no procedure. The MySQL and Postgres headers differ. Read them side by side.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL CREATE VIEW](https://www.postgresql.org/docs/current/sql-createview.html)
+2. [PostgreSQL CREATE FUNCTION](https://www.postgresql.org/docs/current/sql-createfunction.html)
+3. [PostgreSQL PL/pgSQL](https://www.postgresql.org/docs/current/plpgsql.html)
+4. [MySQL CREATE VIEW](https://dev.mysql.com/doc/refman/8.4/en/create-view.html)
+5. [MySQL CREATE PROCEDURE](https://dev.mysql.com/doc/refman/8.4/en/create-procedure.html)
+6. [SQLite CREATE VIEW](https://www.sqlite.org/lang_createview.html)

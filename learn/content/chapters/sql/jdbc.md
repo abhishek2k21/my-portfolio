@@ -2,26 +2,38 @@
 title: "JDBC"
 slug: jdbc
 section: sql
-description: "Java student table ko H2 se padhta hai, aur prepared statement quote ko SQL text mein nahi jodta."
+description: "JDBC woh Java library hai jo SQL database ko bhejti hai. Prepared statement quote ko value maanti hai."
 tags: ["sql","jdbc","prepared-statement"]
 code: java
 ---
 
 ## Why it matters
 
-Yeh chapter JDBC hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. JDBC woh Java API hai jo database se baat karti hai. Upar wala SQL wahi do rows hain jo Java program insert karta hai. Buri query quote ko SQL text mein jod deti hai, isliye dono naam wapas aate hain. Prepared statement quote ko value ki tarah bhejti hai, isliye count 0 hai. Transfer program rollback karta hai aur 100 phir 40 print karta hai. MySQL aur Postgres alag driver class names aur URLs use karte hain. PreparedStatement ke calls ki shape wahi rehti hai.
+Java program table ko khud nahi padhti. Woh SQL likhti hai aur database se jawab leti hai. Bina JDBC ke aap string jod kar driver ko bhejte ho, aur ek quote poori query ka matlab badal deta hai. Asli job mein login, search, aur fee update isi call se jaate hain. Interviewer poochta hai ki `?` quote ko SQL text se alag kyun rakhta hai, aur rollback 100 aur 40 kyun wapas laata hai.
 
 ## Definition
 
-Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
+JDBC woh Java library hai jo SQL database ko bhejti hai. Aap Java mein rehte ho. Database SQL mein rehta hai. JDBC beech ka pul hai. Char objects yaad rakho. Connection database se baat kholta hai. Statement ek SQL string bhejta hai. PreparedStatement `?` wali query bhejta hai, aur value alag se baandhta hai. ResultSet rows wapas laata hai.
 
-MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
+Connection URL se banta hai. Is chapter ka URL H2 memory database hai, `jdbc:h2:mem:...`. Process band hote hi woh database jaata hai. MySQL ka URL `jdbc:mysql://host/db` jaisa hota hai. Driver class `com.mysql.cj.jdbc.Driver` hai. Postgres ka URL `jdbc:postgresql://host/db` jaisa hota hai. Driver class `org.postgresql.Driver` hai. PreparedStatement ke calls ki shape wahi rehti hai. Badalta hai jar aur URL. `setString` aur `executeQuery` dono engines pe same dikhte hain.
 
-Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
+`?` placeholder hai. Number 1 se shuru hota hai, 0 se nahi. `setString(1, name)` pehli jagah pe value rakhta hai. Driver value ko SQL text mein quote karke nahi jodta. Woh value ko alag packet mein bhejta hai. Database use data maanta hai, command nahi.
+
+Buri query string jodti hai. Naam hai `x' OR '1'='1`. SQL ban jaata hai `WHERE name = 'x' OR '1'='1'`. Pehla quote band ho jaata hai. `OR '1'='1'` hamesha sach hai. Isliye Asha aur Rahul dono wapas aate hain. Prepared statement wahi naam value ki tarah bhejti hai. Koi student us poore naam se nahi hai. COUNT 0 hai.
+
+Auto-commit Java mein default on hota hai. Har statement apna chhota group hota hai. `setAutoCommit(false)` ek lamba group kholta hai. Do UPDATE us group mein hain. `rollback()` dono hata deta hai. Print 100 phir 40 hai. `commit()` group ko rakhta. Is program mein commit nahi hai, rollback hai.
+
+H2 DDL ko usi transaction mein roll back kar sakta hai. Isliye CREATE aur INSERT pehle chalte hain, jab auto-commit abhi on hai. Phir auto-commit band hota hai, aur sirf UPDATE group mein aate hain. Comment program mein yahi kehta hai.
+
+ResultSet pe `next()` agali row pe le jaata hai. `getString` aur `getInt` column padhte hain. Column number 1 se shuru hota hai. try-with-resources connection aur statement band karta hai, method ke end pe. Khula connection pool baad mein chhota pad jaata hai. Is lesson mein pool nahi hai. Ek connection kaafi hai.
+
+SQLException checked exception hai. Is code mein `throws Exception` hai, isliye main use pakadta nahi. Asli app use pakadti hai aur user ko SQL text nahi dikhati. Galat URL, galat password, aur band database teeno SQLException de sakte hain. Message padho. Query ko andha dobara mat chalao.
+
+MySQL aur Postgres is Java shape pe agree karte hain. Woh identifier case, LIKE, aur default isolation pe alag hain, jaise pehle chapters mein tha. JDBC un farak ko chhupata nahi. Woh sirf SQL ko safar karata hai. SQL galat ho to driver error laata hai. SQL sahi ho to rows aati hain.
 
 ## Example
 
-Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
+Brute force naam ko SQL string mein jod deta hai. Better step quote ko haath se escape karta hai, aur ek naya character chhoot jaata hai. Optimal step PreparedStatement hai, `?` ke saath, aur `setString`. Build pehle SQL script chalati hai, phir do Java programs.
 
 Input table woh student list hai jo Java program banata hai: Asha aur Rahul.
 
@@ -44,7 +56,7 @@ id|name
 2|Rahul
 ```
 
-JDBC ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. JDBC tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
+CREATE student banata hai. INSERT Asha ko 1 deta hai aur Rahul ko 2. SELECT id ke order se dono naam dikhata hai. Yahi do rows InjectDemo bhi daalta hai. SQL box SQLite pe chalta hai. Java box H2 pe chalta hai. Numbers same hain. Engine alag hai.
 
 ```java InjectDemo.java run
 import java.sql.Connection;
@@ -89,6 +101,8 @@ safe
 0
 ```
 
+Program pehle table banata hai aur do students daalta hai. `bad` wala hissa naam ko quotes ke beech jodta hai. `x' OR '1'='1` SQL ka hissa ban jaata hai. Dono naam print hote hain: Asha, phir Rahul. `safe` wala hissa `COUNT(*)` aur `?` use karta hai. `setString` poora naam value banata hai. Koi row nahi milti. Print 0 hai.
+
 ```java JdbcTx.java run
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -124,84 +138,102 @@ public class JdbcTx {
 40
 ```
 
+JdbcTx pehle table aur 100, 40 commit karta hai, kyunki auto-commit abhi on hai. Phir auto-commit band hota hai. Ek UPDATE 30 ghataata hai. Doosra 30 jodta hai. `rollback()` dono hata deta hai. SELECT 100 phir 40 print karta hai. Group adhura nahi rehta. Yahi transaction chapter wala rule hai, ab Java call ke saath.
+
 ## Dry run
 
-JDBC woh Java API hai jo database se baat karti hai. Upar wala SQL wahi do rows hain jo Java program insert karta hai. Buri query quote ko SQL text mein jod deti hai, isliye dono naam wapas aate hain. Prepared statement quote ko value ki tarah bhejti hai, isliye count 0 hai. Transfer program rollback karta hai aur 100 phir 40 print karta hai. MySQL aur Postgres alag driver class names aur URLs use karte hain. PreparedStatement ke calls ki shape wahi rehti hai.
+Students: id 1 Asha, id 2 Rahul. Buri string `x' OR '1'='1` hai. Jodi hui query mein quote jaldi band hota hai, aur `OR '1'='1'` har row ko rakh leta hai. Output Asha aur Rahul hai. Prepared statement mein wahi characters ek naam hain. Table mein woh naam nahi hai. COUNT 0 hai.
+
+Transfer: id 1 pe 100, id 2 pe 40. Group ke andar 100 se 30 ghata, 40 mein 30 joda. Rollback dono writes hataata hai. Print 100, phir 40. CREATE is group mein nahi tha, isliye table rollback ke baad bhi maujood hai. MySQL aur Postgres pe bhi `setAutoCommit(false)` aur `rollback()` isi shape mein chalenge. URL aur driver class badlenge.
 
 ## Common mistakes
 
-- Output ko input grid se pehle padhna.
-- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
-- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
-- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
+- User ki string ko SQL mein `+` se jod dena. Quote command ban jaati hai. `?` aur `setString` value rakhte hain.
+- `setString` ka index 0 se shuru karna. JDBC 1 se ginta hai. Pehla `?` index 1 hai.
+- CREATE ko usi transaction mein daal dena jise aap roll back karoge. H2 DDL ko bhi roll back kar sakta hai, aur table gayab ho jaati hai.
+- Auto-commit on chhod kar do UPDATE ko ek group samajhna. Group ke liye `setAutoCommit(false)` chahiye, phir rollback ya commit.
 
 ## Summary
 
-- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
-- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
-- JDBC woh Java API hai jo database se baat karti hai. Upar wala SQL wahi do rows hain jo Java program insert karta hai.
-- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
-- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
+- JDBC woh Java library hai jo SQL database ko bhejti hai. Connection, statement, aur ResultSet usi pul pe hain.
+- Buri query quote ko SQL text mein jodti hai, isliye Asha aur Rahul dono aate hain.
+- PreparedStatement `?` pe value baandhti hai. Wahi naam par COUNT 0 hai.
+- Rollback wala program 100 phir 40 print karta hai. CREATE us group se pehle commit ho chuka hota hai.
+- MySQL aur Postgres ka URL aur driver alag hain. `setString` aur `rollback` ki shape wahi rehti hai.
+
+Agla chapter NoSQL aur MongoDB hai. Wahan document ek JSON object hota hai, aur yeh SQL row ab bhi ek sahi tool rehti hai.
 
 ## Practice
 
-1. Is chapter ki input table ki pehli row kya hai?
+1. Buri query Asha aur Rahul dono kyun print karti hai?
 
 :::answer
-Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. JDBC woh Java API hai jo database se baat karti hai.
+Naam `x' OR '1'='1` SQL text mein jud jaata hai. Quote band hota hai aur `OR '1'='1'` har row ke liye sach ho jaata hai. Isliye dono naam wapas aate hain.
 :::
 
-2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
+2. Safe hissa 0 kyun print karta hai?
 
 :::answer
-SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
+PreparedStatement wahi characters value maanti hai, SQL command nahi. Koi student ka naam `x' OR '1'='1` nahi hai. COUNT 0 hai.
 :::
 
-3. Is chapter ke change pe WHERE gayab ho to kya hoga?
+3. JdbcTx rollback ke baad kya print karta hai, aur table kyun bachi rehti hai?
 
 :::answer
-Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
+100 phir 40. CREATE aur INSERT auto-commit on rehte hue chal chuke the. Rollback sirf do UPDATE hatata hai. Table us group ka hissa nahi thi.
+:::
+
+4. MySQL URL badlega to `setString` kya karega?
+
+:::answer
+URL aur driver class badlenge. `prepareStatement`, `setString`, aur `executeQuery` ki shape wahi rahegi. Postgres pe bhi yahi calls hain. SQL text aap likhte ho, driver use le jaata hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Input table aur output table ek cheez kyun nahi hain?
+JDBC kya hai?
 ---
-Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. JDBC woh Java API hai jo database se baat karti hai. Upar wala SQL wahi do rows hain jo Java program insert karta hai. Buri query quote ko SQL text mein jod deti hai, isliye dono naam wapas aate hain. Prepared statement quote ko value ki tarah bhejti hai, isliye count 0 hai. Transfer program rollback karta hai aur 100 phir 40 print karta hai. MySQL aur Postgres alag driver class names aur URLs use karte hain. PreparedStatement ke calls ki shape wahi rehti hai.
+JDBC woh Java library hai jo SQL database ko bhejti hai. Connection baat kholta hai. Statement ya PreparedStatement SQL bhejta hai. ResultSet rows laata hai. Is chapter mein database H2 memory hai. MySQL aur Postgres alag URL aur alag driver lete hain.
 :::
 
 :::qa
-Is lesson mein MySQL aur Postgres kahan alag hain?
+Prepared statement quote ko command kyun nahi banne deti?
 ---
-Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
+`?` jagah rakhta hai. `setString` value ko alag se bhejta hai. Database use data maanta hai. Buri string mein wahi quote SQL text ka hissa ban kar `OR '1'='1'` jod deta hai, isliye dono students aate hain. Safe count 0 rehta hai.
 :::
 
 :::qa
-READ COMMITTED kya mana karta hai?
+`setString` ka pehla number 1 kyun hai?
 ---
-Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
+JDBC parameters 1 se ginta hai. Pehla `?` index 1 hai. Index 0 error hai. Do `?` hon to doosra index 2 hai. Order query mein `?` ke order jaisa hai.
 :::
 
 :::qa
-Primary key kya hai, aur foreign key kya hai?
+Is transfer program mein 100 aur 40 kyun wapas aate hain?
 ---
-Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
+Auto-commit band hai. Do UPDATE ek group hain. `rollback()` group hata deta hai. CREATE pehle commit ho chuka tha, isliye table rehti hai. Balances 100 aur 40 hain, transfer se pehle jaise.
 :::
 
 :::qa
-LEFT JOIN mein NULL ka matlab kya hai?
+H2, MySQL, aur Postgres pe Java code kahan milta hai?
 ---
-NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
+`Connection`, `PreparedStatement`, `setString`, `setAutoCommit`, aur `rollback` teeno pe same shape ke hain. URL badalta hai. Driver ka jar badalta hai. SQL ke apne farak, jaise isolation ka default, JDBC chhupata nahi. Galat SQL pe driver error laata hai.
+:::
+
+:::qa
+try-with-resources yahan kya band karta hai?
+---
+Connection aur statement method ke end pe band hote hain, chahe beech mein exception aaye. Khula connection baad ki request ke liye ruk jaata hai. Is lesson mein ek connection hai. Pool wali app mein bhi close zaroori hai, warna pool khali ho jaata hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+Yeh pages SQL transaction aur prepared statement ke hain, kyunki JDBC unhi ko bhejta hai. MySQL connector ka page driver ke calls dikhata hai. Postgres aur SQLite apna SQL side batate hain.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
+2. [PostgreSQL PREPARE](https://www.postgresql.org/docs/current/sql-prepare.html)
+3. [MySQL prepared statements](https://dev.mysql.com/doc/refman/8.4/en/sql-prepared-statements.html)
+4. [MySQL Connector/J](https://dev.mysql.com/doc/connector-j/en/connector-j-usagenotes-basic.html)
+5. [MySQL COMMIT](https://dev.mysql.com/doc/refman/8.4/en/commit.html)
+6. [SQLite transactions](https://www.sqlite.org/lang_transaction.html)

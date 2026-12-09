@@ -2,26 +2,28 @@
 title: "Joins"
 slug: joins
 section: sql
-description: "INNER JOIN idli ko hata deta hai jab sale nahi hai. LEFT JOIN idli rakhta hai aur NULL print karta hai."
+description: "Join do tables ki matching rows ko saath lata hai."
 tags: ["sql","join","inner","left"]
 code: none
 ---
 
 ## Why it matters
 
-Yeh chapter Joins hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. INNER JOIN dish ko tabhi rakhta hai jab koi sale uski taraf point kare. LEFT JOIN left table ki har dish rakhta hai. Gayab sale NULL hai, aur runner shabd NULL print karta hai. RIGHT JOIN wahi idea hai, tables badal kar. Postgres aur MySQL dono ke paas INNER aur LEFT hain. ON condition likho. Gayab ON galti hai, style ka choice nahi.
+Dishes ek table mein rehti hain. Sales doosri table mein rehti hain. Plates sold ka sawal dono maangta hai. Join do tables ki matching rows ko saath lata hai. Asli job mein har sale ek dish id ka naam leti hai, aur screen quantity ke saath dish ka naam dikhati hai. Interviewer poochta hai dosa do baar kyun aata hai, aur idli ki quantity zero ki jagah NULL kyun hai.
 
 ## Definition
 
-Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
+Join result row banata hai left table ki row aur right table ki row se, jab match true ho. Yahan match hai sale.dish_id = dish.id. Dish id primary key hai, woh value jo ek dish ko pehchanti hai. Sale wahi number dish_id mein rakhti hai.
 
-MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
+INNER JOIN dish ko tabhi rakhta hai jab kam se kam ek sale uski taraf point kare. Do sales wali dish do baar aati hai, har sale pe ek baar. Jis dish ki koi sale nahi, woh gayab ho jaati hai. LEFT JOIN left table ki har row rakhta hai. Jab koi sale match na kare, sale columns NULL hote hain. NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai, aur khaali naam nahi hai.
 
-Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
+RIGHT JOIN right table ki har row rakhta hai aur left side NULL se bharta hai jab kuch match na kare. Aap table order badal kar LEFT JOIN likh sakte ho. Yeh scripts INNER JOIN aur LEFT JOIN use karti hain. Postgres aur MySQL dono ke paas yeh do hain. Postgres ke paas FULL OUTER JOIN bhi hai, jo dono taraf ki unmatched rows rakhta hai. MySQL ke paas FULL OUTER JOIN nahi hai. Build SQLite chalata hai, aur scripts INNER aur LEFT pe rehti hain, jinhe SQLite chalata hai.
+
+ON match hai. In joins pe woh zaroori hai. Missing ON syntax error hai, style ka choice nahi. WHERE join ke baad ka filter hai. Right table pe WHERE test un NULL rows ko phenk sakta hai jinhe LEFT JOIN ne abhi rakha, aur result phir inner join jaisa dikhta hai. Yeh script woh nahi karti.
 
 ## Example
 
-Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
+Brute force printed rows ko yaad karna hai, better step pehle input table likhta hai, aur optimal step woh query hai jo build chalati hai, output table uske neeche.
 
 dosa ki do sales hain. idli ki koi nahi. INNER JOIN sirf dosa rakhta hai.
 
@@ -46,7 +48,9 @@ dosa|2
 dosa|1
 ```
 
-Wahi dishes aur sirf ek sale. LEFT JOIN idli ko rakhta hai. qty NULL hai.
+Dish table mein dosa id 1 hai aur idli id 2 hai. Sale table mein do rows hain, aur dono dish_id 1 use karti hain. Pehli sale ki qty 2 hai. Doosri ki 1 hai. INNER JOIN har sale ko us dish tak le jaata hai jiski id dish_id ke barabar ho. Dono sales dosa dhoondhti hain. idli kabhi nahi milta, isliye idli output mein nahi hai. ORDER BY sale.id pehle qty 2 wali line print karta hai aur phir qty 1 wali. dosa isliye dohra hai kyunki ek dish do sales se mili. Woh dohrana join ka kaam hai, dish ka doosra insert nahi.
+
+Wahi dishes, aur sirf ek sale. LEFT JOIN idli ko rakhta hai. qty NULL hai.
 
 | name | qty |
 | --- | --- |
@@ -69,86 +73,102 @@ dosa|2
 idli|NULL
 ```
 
-Joins ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Joins tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
+Yeh script naya database hai. Ek sale hai, dish_id 1, qty 2. LEFT JOIN dish se shuru hota hai, jo left table hai. dosa us sale ko dhoondh leta hai, isliye pehli line dosa|2 hai. idli ko koi sale nahi milti, isliye engine phir bhi idli likhta hai aur qty ko NULL se bharta hai. Runner shabd NULL print karta hai. ORDER BY dish.id dosa ko idli se pehle rakhta hai kyunki 1, 2 se pehle hai. Agar yeh INNER JOIN hota to idli ki line gayab hoti.
 
 ## Dry run
 
-INNER JOIN dish ko tabhi rakhta hai jab koi sale uski taraf point kare. LEFT JOIN left table ki har dish rakhta hai. Gayab sale NULL hai, aur runner shabd NULL print karta hai. RIGHT JOIN wahi idea hai, tables badal kar. Postgres aur MySQL dono ke paas INNER aur LEFT hain. ON condition likho. Gayab ON galti hai, style ka choice nahi.
+Pehli script. Dishes: dosa 1, idli 2. Sales: sale 1 dish 1 pe qty 2 ke saath point karti hai, sale 2 dish 1 pe qty 1 ke saath. Inner match dono sales rakhta hai aur idli hataata hai. dosa|2 print karo, phir dosa|1. Doosri script, naya database. Ek sale dosa pe qty 2 ke saath point karti hai. Left join dosa se shuru hota hai, match karta hai, dosa|2 print karta hai. Phir idli se shuru hota hai, koi sale nahi milti, aur idli|NULL print karta hai. NULL gayab sale hai, zero quantity nahi. Do output quantities jodo to NULL 0 nahi banta. SUM NULL ko chhod deta hai. Yeh query sum nahi karti. Woh shabd print karti hai.
 
 ## Common mistakes
 
-- Output ko input grid se pehle padhna.
-- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
-- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
-- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
+- Yeh expect karna ki INNER JOIN idli rakhega. Matching sale nahi hai to result row nahi hai.
+- dosa|2 aur dosa|1 ko do dishes padhna. Dish row ek baar hai. Do sales ne use dohraya.
+- NULL ko dimag mein 0 se badalna. Fence NULL kehti hai kyunki sale gayab thi.
+- LEFT JOIN ke baad right table ka test WHERE mein rakhna. NULL row us test pe fail hoti hai aur sirf-left dish gayab ho jaati hai.
+- ON bhool jaana. Yeh engines join ko syntax error maan te hain. Woh match invent nahi karte.
 
 ## Summary
 
-- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
-- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
-- INNER JOIN dish ko tabhi rakhta hai jab koi sale uski taraf point kare. LEFT JOIN left table ki har dish rakhta hai. Gayab sale NULL hai, aur runner shabd NULL print karta hai.
-- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
-- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
+- **Match.** Join rows ko saath lata hai jab sale.dish_id dish.id ke barabar ho.
+- **Inner.** dosa ki do sales do lines banati hain. idli ki koi sale nahi, isliye inner join use hataata hai.
+- **Left.** Har dish rehti hai. idli ki qty NULL hai, matlab sale gayab thi.
+- **Dohrana.** Ek dish aur do sales ka matlab do result rows hai. Dish do baar insert nahi hui.
+- **Engines.** Postgres aur MySQL dono ke paas INNER aur LEFT hain. Postgres ke paas FULL OUTER JOIN hai. MySQL ke paas nahi. SQLite yeh do scripts chalata hai.
+
+Agle chapter mein WITH ek inner query ko naam deta hai, aur woh naam sirf us statement ke liye jeeta hai.
 
 ## Practice
 
-1. Is chapter ki input table ki pehli row kya hai?
+1. Pehle output mein dosa do baar kyun hai?
 
 :::answer
-Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. INNER JOIN dish ko tabhi rakhta hai jab koi sale uski taraf point kare.
+Dono sales dish_id 1 use karti hain, jo dosa hai. INNER JOIN har match ki ek result row likhta hai. qty 2 aur qty 1 do sales hain, isliye dosa do baar print hota hai. idli ki koi sale nahi, isliye woh gayab hai.
 :::
 
-2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
+2. Doosre output mein idli ki qty NULL kyun hai?
 
 :::answer
-SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
+LEFT JOIN har dish rakhta hai. Sirf ek sale dosa ki taraf point karti hai. idli ka koi match nahi, isliye sale side gayab hai aur runner NULL print karta hai. Yeh number 0 nahi hai.
 :::
 
-3. Is chapter ke change pe WHERE gayab ho to kya hoga?
+3. ON sale.dish_id = dish.id kya decide karta hai?
 
 :::answer
-Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
+Yeh match hai. Sale us dish se judti hai jiski id dish_id ke barabar ho. ON ke bina statement in engines pe syntax error hai. Match optional style nahi hai.
+:::
+
+4. Doosri script pehli script ki doosri sale kyun nahi dikhati?
+
+:::answer
+Har script naye database pe chalti hai. Doosri script sirf ek sale insert karti hai, dish 1 ke liye qty 2. qty 1 wali sale pehli script ki hai aur is database mein nahi hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Input table aur output table ek cheez kyun nahi hain?
+Join kya hai?
 ---
-Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. INNER JOIN dish ko tabhi rakhta hai jab koi sale uski taraf point kare. LEFT JOIN left table ki har dish rakhta hai. Gayab sale NULL hai, aur runner shabd NULL print karta hai. RIGHT JOIN wahi idea hai, tables badal kar. Postgres aur MySQL dono ke paas INNER aur LEFT hain. ON condition likho. Gayab ON galti hai, style ka choice nahi.
+Join do tables ki matching rows ko saath lata hai. In scripts mein match sale.dish_id = dish.id hai. Result row mein dish ka naam aur sale ki quantity hai. Jo rows match nahi karti, unhe join ki kisam rakhti hai ya hataati hai.
 :::
 
 :::qa
-Is lesson mein MySQL aur Postgres kahan alag hain?
+Is menu pe INNER JOIN LEFT JOIN se alag kaise hai?
 ---
-Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
+INNER JOIN sirf dosa rakhta hai, aur har sale pe dosa ek baar. idli gayab ho jaata hai kyunki koi sale id 2 pe point nahi karti. LEFT JOIN idli ko bhi rakhta hai aur gayab quantity ke liye NULL print karta hai. Yahan left table dish hai, isliye har dish left join se bachti hai.
 :::
 
 :::qa
-READ COMMITTED kya mana karta hai?
+NULL zero jaisa kyun nahi hai?
 ---
-Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
+NULL ka matlab hai right side ki row thi hi nahi. Zero ka matlab hoti ek sale jiski quantity 0 hai. Doosra output idli ki line pe shabd NULL print karta hai. Baad ka SUM us NULL ko chhod dega. Woh aapke dimag wala zero nahi jodega.
 :::
 
 :::qa
-Primary key kya hai, aur foreign key kya hai?
+Joins pe MySQL aur Postgres kahan alag hain?
 ---
-Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
+Dono ke paas INNER JOIN aur LEFT JOIN hain, aur dono un forms pe ON maangte hain. Postgres ke paas FULL OUTER JOIN hai, jo dono tables ki unmatched rows rakhta hai. MySQL ke paas FULL OUTER JOIN nahi hai. Yeh scripts INNER aur LEFT use karti hain, aur SQLite unhe chalata hai. MySQL ka FULL OUTER JOIN aise mat batana jaise engine ke paas ho.
 :::
 
 :::qa
-LEFT JOIN mein NULL ka matlab kya hai?
+LEFT JOIN ke baad right table pe WHERE kya karta hai?
 ---
-NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
+Left join pehle unmatched dish rakhta hai aur sale side NULL se bharta hai. WHERE ka test jo sale column ko kisi value ke barabar maange, us NULL ko reject kar deta hai. Unmatched dish gayab ho jaati hai, aur result inner join jaisa dikhta hai. Right table ko ON mein filter karo jab left rows ab bhi chahiye.
+:::
+
+:::qa
+Dono scripts mein ORDER BY alag kyun hai?
+---
+Pehli script sale.id se order karti hai, isliye qty 2 wali sale qty 1 wali se pehle aati hai. Doosri script dish.id se order karti hai, isliye dosa idli se pehle aata hai. Sort match ka hissa nahi hai. ON pair decide karta hai. ORDER BY pairs ka print order decide karta hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+Ab yeh padho. Yeh INNER JOIN, LEFT JOIN, aur ON ke match ke official pages hain.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL joins](https://www.postgresql.org/docs/current/tutorial-join.html)
+2. [PostgreSQL FROM](https://www.postgresql.org/docs/current/queries-table-expressions.html)
+3. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)
+4. [MySQL JOIN](https://dev.mysql.com/doc/refman/8.4/en/join.html)
+5. [MySQL SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
+6. [SQLite SELECT](https://www.sqlite.org/lang_select.html)
+7. [SQLite JOIN](https://www.sqlite.org/lang_select.html#joins)

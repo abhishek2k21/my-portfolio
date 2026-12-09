@@ -2,26 +2,30 @@
 title: "SQL CRUD"
 slug: sql-crud
 section: sql
-description: "Menu pe INSERT, UPDATE, aur DELETE, har ek ke saath input table aur output table."
+description: "INSERT row jodta hai, UPDATE ek badalta hai, aur DELETE ek hataata hai."
 tags: ["sql","insert","update","delete"]
 code: none
 ---
 
 ## Why it matters
 
-Yeh chapter SQL CRUD hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. INSERT ek row jodta hai. UPDATE us column ko badalta hai jahan WHERE match kare. DELETE matching rows hata deta hai. WHERE gayab ho to har row badal jaati hai. Yeh scripts hamesha id 2 ka naam leti hain. Postgres INSERT pe RETURNING laga sakta hai aur nayi row usi statement mein wapas bhej sakta hai. CI runner SQLite hai, jisme RETURNING bhi hai. MySQL mein RETURNING nahi hota. Change ke baad wala SELECT woh output table hai jise teenon engines pe bharosa kar sakte ho.
+Jo table kabhi nahi badalta, woh sirf ek baar padhi hui list hai. Aap dish jodte ho, price badalte ho, aur gayab dish hataate ho. Yeh teen writes INSERT, UPDATE, aur DELETE hain. SELECT woh read hai jo dikhata hai write ne kya kiya. Asli job mein counter idli ko 40 se 50 karta hai, aur agla read 50 dikhana chahiye, purana 40 nahi. Interviewer join se pehle poochta hai ki missing WHERE kya karti hai.
 
 ## Definition
 
-Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
+CRUD ek row ke chaar kaam hain. Create row jodta hai. Read rows lautaata hai. Update un rows ke columns badalta hai jo match karein. Delete un rows ko hataata hai jo match karein. SQL mein yeh shabd INSERT, SELECT, UPDATE, aur DELETE hain.
 
-MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
+Dono scripts ka input same menu hai. id 1 dosa hai, 120. id 2 idli hai, 40. Pehli script sirf idli badalti hai. Doosri script sirf idli hataati hai. Har script ko naya SQLite database milta hai, isliye delete updated price se shuru nahi hoti. Woh phir se 40 se shuru hoti hai.
 
-Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
+WHERE rows ka naam leti hai. WHERE id = 2 ka matlab hai woh row jiski primary key 2 hai. UPDATE pe missing WHERE har row badal deti hai. DELETE pe missing WHERE har row hata deti hai. WHERE ke andar = comparison hai. Change khud SET hai. SET price = 50 matched row ke price column mein 50 likhta hai.
+
+Postgres INSERT, UPDATE, ya DELETE pe RETURNING laga sakta hai aur usi statement mein chhui hui row wapas bhej sakta hai. SQLite bhi yeh kar sakta hai. MySQL nahi kar sakta. Yeh scripts RETURNING use nahi karti. Woh change ke baad SELECT chalati hain. Woh SELECT woh output hai jise aap MySQL pe, Postgres pe, aur SQLite pe bharosa kar sakte ho.
+
+Primary key ab bhi ek row ko pehchanti hai. id 1 ka doosra INSERT fail hota hai, kyunki 1 pehle se dosa ka hai. UPDATE row nahi jodta. DELETE row ko khaali price ke saath nahi chhodta. Row gayab ho jaati hai.
 
 ## Example
 
-Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
+Brute force printed rows ko yaad karna hai, better step pehle input table likhta hai, aur optimal step woh query hai jo build chalati hai, output table uske neeche.
 
 Shuruat dosa 120 aur idli 40 se hoti hai. Update sirf idli ko badalta hai.
 
@@ -45,6 +49,8 @@ id|name|price
 2|idli|50
 ```
 
+Us script ko order mein padho. CREATE khaali dish table banata hai. INSERT dono rows likhta hai. UPDATE price ko 50 karta hai sirf jahan id 2 hai. dosa 120 pe rehta hai kyunki uski id 1 hai. SELECT dono rows ko id order mein print karta hai. Doosri line 2|idli|50 hai. Pehli line ab bhi 1|dosa|120 hai.
+
 Wahi shuruati menu. DELETE id 2 hata deta hai. Output table mein sirf dosa bacha hai.
 
 | id | name | price |
@@ -66,86 +72,104 @@ id|name|price
 1|dosa|120
 ```
 
-SQL CRUD ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. SQL CRUD tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
+Yeh doosri script agla step nahi hai. Build use khaali database deta hai, isliye INSERT phir chalta hai aur DELETE se pehle idli wapas 40 pe hai. DELETE FROM dish WHERE id = 2 usi ek row ko hataata hai. SELECT phir sirf 1|dosa|120 print karta hai. Doosri line nahi hai, kyunki row gayab hai, chhupi nahi.
+
+UPDATE aur DELETE khud kuch print nahi karte. Sirf SELECT print karta hai. WHERE hat jaaye to pehla output dono rows pe 50 dikhayega, aur doosra output bilkul khaali hoga. Printed tables scripts se tab milti hain jab WHERE id = 2 maujood ho.
 
 ## Dry run
 
-INSERT ek row jodta hai. UPDATE us column ko badalta hai jahan WHERE match kare. DELETE matching rows hata deta hai. WHERE gayab ho to har row badal jaati hai. Yeh scripts hamesha id 2 ka naam leti hain. Postgres INSERT pe RETURNING laga sakta hai aur nayi row usi statement mein wapas bhej sakta hai. CI runner SQLite hai, jisme RETURNING bhi hai. MySQL mein RETURNING nahi hota. Change ke baad wala SELECT woh output table hai jise teenon engines pe bharosa kar sakte ho.
+Pehli script. INSERT ke baad rows dosa 120 aur idli 40 hain. UPDATE id 2 se match karta hai aur price 50 likhta hai. id 1 match nahi hai, isliye dosa 120 rehta hai. SELECT 1|dosa|120 print karta hai, phir 2|idli|50. Doosri script, naya database. INSERT phir 120 aur 40 likhta hai. DELETE id 2 se match karta hai aur idli hataata hai. SELECT ek line print karta hai, 1|dosa|120. Pehli script ka 50 is database mein nahi hai. Agar doosre output mein idli 50 expect kiya, to aapne do scripts jod diye jin ki rows shared nahi hain.
 
 ## Common mistakes
 
-- Output ko input grid se pehle padhna.
-- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
-- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
-- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
+- Output ko input se pehle padhna, aur yeh miss karna ki dono grids mein idli 40 se shuru hoti hai.
+- Doosri script ko pehli ka agla step maan lena. Har script ka apna khaali database hai.
+- WHERE hata dena. Update har price 50 kar dega, aur delete dosa ko bhi hata dega.
+- WHERE mein SET use karna, ya = ko column likhne wala sign maan lena. SET likhta hai. WHERE = compare karta hai.
+- Yeh expect karna ki MySQL nayi row INSERT se wapas bhejega jaise Postgres RETURNING karta hai. Yeh chapter baad wala SELECT use karta hai kyunki woh teeno pe chalta hai.
 
 ## Summary
 
-- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
-- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
-- INSERT ek row jodta hai. UPDATE us column ko badalta hai jahan WHERE match kare. DELETE matching rows hata deta hai. WHERE gayab ho to har row badal jaati hai.
-- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
-- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
+- **Chaar kaam.** INSERT row jodta hai, SELECT rows padhta hai, UPDATE matched columns badalta hai, aur DELETE matched rows hataata hai.
+- **Ek row.** WHERE id = 2 idli ka naam leta hai. dosa update mein rehta hai aur delete ke baad bhi rehta hai.
+- **Nayi script.** Delete phir se idli 40 se shuru hoti hai, updated 50 se nahi.
+- **WHERE.** Missing WHERE har row badal deti hai, ya har row mita deti hai.
+- **RETURNING.** Postgres aur SQLite row wapas bhej sakte hain. MySQL nahi. Change ke baad ka SELECT shared proof hai.
+
+Agle chapter mein WHERE kuch rows rakhta hai aur bachi hui rows sort hoti hain.
 
 ## Practice
 
-1. Is chapter ki input table ki pehli row kya hai?
+1. Input mein idli ki price kya hai, aur update ke baad kya hai?
 
 :::answer
-Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. INSERT ek row jodta hai.
+Input price 40 hai. UPDATE price ko 50 karta hai jahan id 2 hai, isliye pehla output 2|idli|50 print karta hai. dosa upar wali line pe 120 rehta hai.
 :::
 
-2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
+2. Delete script idli ko 50 pe kyun nahi dikhati?
 
 :::answer
-SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
+Har script naye database pe chalti hai. Delete script dosa 120 aur idli 40 phir se insert karti hai, phir id 2 hataati hai. Pehli script ka 50 is database mein nahi hai.
 :::
 
-3. Is chapter ke change pe WHERE gayab ho to kya hoga?
+3. Missing WHERE update pe kya karegi?
 
 :::answer
-Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
+UPDATE dish SET price = 50 bina WHERE ke har row ko 50 kar deta hai. dosa bhi 50 ho jaayega. Printed table nahi milegi, kyunki script id 2 ka naam leti hai.
+:::
+
+4. RETURNING kaun se engines maante hain, aur yeh chapter uski jagah kya print karta hai?
+
+:::answer
+Postgres aur SQLite write pe RETURNING maante hain. MySQL nahi maanta. Yeh scripts change ke baad SELECT print karti hain, aur woh result MySQL, Postgres, aur SQLite pe valid hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Input table aur output table ek cheez kyun nahi hain?
+Input table aur output table mein kya farak hai?
 ---
-Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. INSERT ek row jodta hai. UPDATE us column ko badalta hai jahan WHERE match kare. DELETE matching rows hata deta hai. WHERE gayab ho to har row badal jaati hai. Yeh scripts hamesha id 2 ka naam leti hain. Postgres INSERT pe RETURNING laga sakta hai aur nayi row usi statement mein wapas bhej sakta hai. CI runner SQLite hai, jisme RETURNING bhi hai. MySQL mein RETURNING nahi hota. Change ke baad wala SELECT woh output table hai jise teenon engines pe bharosa kar sakte ho.
+Input woh rows hain jo change se pehle INSERT ne likhi. Dono inputs dosa 120 aur idli 40 hain. Pehla output UPDATE ke baad ki table hai, isliye idli 50 hai. Doosra output DELETE ke baad ki table hai, isliye sirf dosa bacha hai.
 :::
 
 :::qa
-Is lesson mein MySQL aur Postgres kahan alag hain?
+WHERE id = 2 kya bachata hai?
 ---
-Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
+Woh write ko us row tak limit karta hai jiski primary key 2 hai. Update mein sirf idli ki price badalti hai. Delete mein sirf idli hat jaati hai. dosa ki id 1 hai, isliye dono writes dosa ko 120 pe chhodte hain.
 :::
 
 :::qa
-READ COMMITTED kya mana karta hai?
+WHERE gayab ho to kya hota hai?
 ---
-Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
+Update har price mein 50 likh deta hai. Delete har row hata deta hai, dosa bhi. SQL guess nahi karta ki aap ek dish ki baat kar rahe the. Aapko row ka naam likhna hota hai. Yeh scripts WHERE id = 2 se naam leti hain.
 :::
 
 :::qa
-Primary key kya hai, aur foreign key kya hai?
+SET comparison wale sign se alag kyun hai?
 ---
-Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
+SET price = 50 column mein 50 assign karta hai. WHERE id = 2 ke andar wala = poochta hai ki id 2 ke barabar hai ya nahi. In kaamon ko ulta karo to statement woh update nahi rehti jo yeh chapter chalata hai. SQL mein comparison = hai, aur column ki likhai SET hai.
 :::
 
 :::qa
-LEFT JOIN mein NULL ka matlab kya hai?
+Write pe MySQL aur Postgres kahan alag hain?
 ---
-NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
+Postgres RETURNING laga kar nayi ya deleted row usi statement se wapas bhej sakta hai. SQLite bhi. MySQL nahi. Identifier case aur LIKE ab bhi alag hain, aur yeh output unhe check nahi karta. Change ke baad ka SELECT woh result hai jo teeno print kar sakte hain.
+:::
+
+:::qa
+Kya DELETE row ko khaali price ke saath chhodta hai?
+---
+Nahi. DELETE matching row hata deta hai. WHERE id = 2 ke baad table mein ek row hai, 1|dosa|120. Khaali price NULL hota. Is output mein doosri line nahi hai aur NULL nahi hai. UPDATE woh statement hai jo row rakhti hai aur column badalti hai.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+Ab yeh padho. Yeh INSERT, UPDATE, DELETE, aur us SELECT ke official pages hain jo result print karta hai.
 
-1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
-2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
-4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
-5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
-6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)
+1. [PostgreSQL INSERT](https://www.postgresql.org/docs/current/sql-insert.html)
+2. [PostgreSQL UPDATE](https://www.postgresql.org/docs/current/sql-update.html)
+3. [PostgreSQL DELETE](https://www.postgresql.org/docs/current/sql-delete.html)
+4. [MySQL UPDATE](https://dev.mysql.com/doc/refman/8.4/en/update.html)
+5. [MySQL DELETE](https://dev.mysql.com/doc/refman/8.4/en/delete.html)
+6. [SQLite UPDATE](https://www.sqlite.org/lang_update.html)
+7. [SQLite DELETE](https://www.sqlite.org/lang_delete.html)
