@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Stateless aur autoscale — System Design" data-title-en="Stateless services and autoscaling — System Design" data-desc-hi="Local session ko sirf 1 machine serve karti hai, aur shared store wali session ko is lesson ki 3 machines mein se koi bhi." data-desc-en="A local session can be served by only 1 machine, and the same session in a shared store can be served by any of 3." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Stateless aur autoscale — System Design</title>
+  <meta name="description" content="Local session ko sirf 1 machine serve karti hai, aur shared store wali session ko is lesson ki 3 machines mein se koi bhi.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a><ol class="chapter-nav"><li><a href="../../../course/system-design/scalability/" data-chapter-link="system-design/scalability"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Scalability</span><span class="lang-en">Scalability</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/latency-throughput/" data-chapter-link="system-design/latency-throughput"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Latency aur throughput</span><span class="lang-en">Latency and throughput</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/estimation/" data-chapter-link="system-design/estimation"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Back-of-the-envelope estimation</span><span class="lang-en">Back-of-the-envelope estimation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/trade-offs/" data-chapter-link="system-design/trade-offs"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Trade-offs</span><span class="lang-en">Trade-offs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/api-design/" data-chapter-link="system-design/api-design"><span class="num">05</span><span class="nav-title"><span class="lang-hi">API design</span><span class="lang-en">API design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/api-styles/" data-chapter-link="system-design/api-styles"><span class="num">06</span><span class="nav-title"><span class="lang-hi">gRPC aur GraphQL</span><span class="lang-en">gRPC and GraphQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/pagination/" data-chapter-link="system-design/pagination"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Pagination</span><span class="lang-en">Pagination</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/idempotency/" data-chapter-link="system-design/idempotency"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Idempotency</span><span class="lang-en">Idempotency</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/schema-design/" data-chapter-link="system-design/schema-design"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Schema design</span><span class="lang-en">Schema design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/url-shortener/" data-chapter-link="system-design/url-shortener"><span class="num">10</span><span class="nav-title"><span class="lang-hi">URL shortener</span><span class="lang-en">URL shortener</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/caching/" data-chapter-link="system-design/caching"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Caching</span><span class="lang-en">Caching</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cdn/" data-chapter-link="system-design/cdn"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Content delivery network</span><span class="lang-en">Content delivery network</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cache-patterns/" data-chapter-link="system-design/cache-patterns"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Cache patterns</span><span class="lang-en">Cache patterns</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/sql-vs-nosql/" data-chapter-link="system-design/sql-vs-nosql"><span class="num">14</span><span class="nav-title"><span class="lang-hi">SQL aur NoSQL</span><span class="lang-en">SQL and NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/indexing/" data-chapter-link="system-design/indexing"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Indexing</span><span class="lang-en">Indexing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/databases-replication/" data-chapter-link="system-design/databases-replication"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Database replication</span><span class="lang-en">Database replication</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/sharding/" data-chapter-link="system-design/sharding"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Sharding</span><span class="lang-en">Sharding</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/consistent-hashing/" data-chapter-link="system-design/consistent-hashing"><span class="num">18</span><span class="nav-title"><span class="lang-hi">Consistent hashing</span><span class="lang-en">Consistent hashing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/load-balancers/" data-chapter-link="system-design/load-balancers"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Load balancers</span><span class="lang-en">Load balancers</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/edge-and-gateway/" data-chapter-link="system-design/edge-and-gateway"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Proxy aur gateway</span><span class="lang-en">Proxy and gateway</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/rate-limiting/" data-chapter-link="system-design/rate-limiting"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Rate limiting</span><span class="lang-en">Rate limiting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/rate-limiter-design/" data-chapter-link="system-design/rate-limiter-design"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Rate limiter design</span><span class="lang-en">Rate limiter design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/monolith-and-services/" data-chapter-link="system-design/monolith-and-services"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Monolith aur services</span><span class="lang-en">Monolith and services</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/service-discovery/" data-chapter-link="system-design/service-discovery"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Service discovery</span><span class="lang-en">Service discovery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cap/" data-chapter-link="system-design/cap"><span class="num">25</span><span class="nav-title"><span class="lang-hi">CAP</span><span class="lang-en">CAP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/consistency/" data-chapter-link="system-design/consistency"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Consistency models</span><span class="lang-en">Consistency models</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/acid-base-pacelc/" data-chapter-link="system-design/acid-base-pacelc"><span class="num">27</span><span class="nav-title"><span class="lang-hi">ACID, BASE, PACELC</span><span class="lang-en">ACID, BASE, and PACELC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/queues/" data-chapter-link="system-design/queues"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Queues</span><span class="lang-en">Queues</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/delivery-guarantees/" data-chapter-link="system-design/delivery-guarantees"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Delivery guarantees</span><span class="lang-en">Delivery guarantees</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/chat/" data-chapter-link="system-design/chat"><span class="num">30</span><span class="nav-title"><span class="lang-hi">Chat</span><span class="lang-en">Chat</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/stateless-and-autoscale/" aria-current="page" data-chapter-link="system-design/stateless-and-autoscale"><span class="num">31</span><span class="nav-title"><span class="lang-hi">Stateless aur autoscale</span><span class="lang-en">Stateless services and autoscaling</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/retries-and-backoff/" data-chapter-link="system-design/retries-and-backoff"><span class="num">32</span><span class="nav-title"><span class="lang-hi">Retry aur backoff</span><span class="lang-en">Retries and backoff</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/circuit-breaker/" data-chapter-link="system-design/circuit-breaker"><span class="num">33</span><span class="nav-title"><span class="lang-hi">Circuit breaker</span><span class="lang-en">Circuit breaker</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/bulkheads/" data-chapter-link="system-design/bulkheads"><span class="num">34</span><span class="nav-title"><span class="lang-hi">Bulkheads</span><span class="lang-en">Bulkheads</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/observability/" data-chapter-link="system-design/observability"><span class="num">35</span><span class="nav-title"><span class="lang-hi">Observability</span><span class="lang-en">Observability</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">36</span><span class="nav-title"><span class="lang-hi">News feed</span><span class="lang-en">News feed</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="nav-title"><span class="lang-hi">2PC aur saga</span><span class="lang-en">2PC and saga</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="nav-title"><span class="lang-hi">ID generation</span><span class="lang-en">ID generation</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="nav-title"><span class="lang-hi">Leader election</span><span class="lang-en">Leader election</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="nav-title"><span class="lang-hi">Bloom filters</span><span class="lang-en">Bloom filters</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="nav-title"><span class="lang-hi">CRDTs</span><span class="lang-en">CRDTs</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="nav-title"><span class="lang-hi">Interview framework</span><span class="lang-en">Interview framework</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="nav-title"><span class="lang-hi">Ride dispatch</span><span class="lang-en">Ride dispatch</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="nav-title"><span class="lang-hi">Ticket booking</span><span class="lang-en">Ticket booking</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="system-design/stateless-and-autoscale">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Stateless aur autoscale</span><span class="lang-en">Stateless services and autoscaling</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 31 of 44</p>
+      <p class="lede">Local session ko sirf 1 machine serve karti hai, aur shared store wali session ko is lesson ki 3 machines mein se koi bhi.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=stateless">stateless</a> <a class="tag" href="../../../search/?tag=session">session</a> <a class="tag" href="../../../search/?tag=autoscale">autoscale</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-local">Local</a></li><li><a href="#hi-shared">Shared</a></li><li><a href="#hi-threshold">Threshold</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Session agar ek machine ki memory mein atki ho to us user ko sirf wahi machine serve kar sakti hai. Naya box us user ki madad nahi karta. Shared store pe wahi session is lesson ki kisi bhi machine se khul sakti hai. <code>LocalSession</code> 1 print karta hai. <code>SharedSession</code> 3 print karta hai. Aap machine tab jodte ho jab likha hua threshold cross ho, isliye nahi ki chart garam lag raha ho. 1 aur 3 lesson ki ginti hain, kisi autoscaler ka naapa hua result nahi.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Stateless yahan ka matlab yeh hai ki process session ki akeli copy apne paas nahi rakhta. Cookie mein id hoti hai. Store mein row hoti hai. Is lesson ki 3 machines mein se koi bhi use padh sakti hai. Local ka matlab row ek process ke andar hai, isliye useful count 1 hai. Autoscale signal se machine jodta ya hatata hai. Is lesson ka signal ek threshold hai, woh number jo aap dubara nikaal sako, feeling nahi.</p>
+<p>Coat check socho. Local session coat usi attendant ke haath mein hai. Sirf wahi lauta sakta hai. Shared session coat numbered hook pe hai, koi bhi attendant ticket padh sakta hai. Teen attendants hon to koi bhi kaam kar sakta hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-local"><a href="#hi-local">Local</a></h3>
+<p>Map process ke andar rehta hai. Doosri machine pe agli request use nahi dekhti. Sticky routing is ko tab tak chhupata hai jab tak woh machine mare na, ya aap naya box jod do aur user phir bhi purane pe jaaye. Us session ke liye useful machines 1 hain. <code>LocalSession</code> yahi print karta hai.</p>
+<p>Nayi machine kharidi, aur session local hai, to us user ka useful count 1 rehta hai. Scale ka graph upar jaa sakta hai. Us login ka graph nahi jaata. Yahi wajah hai ki autoscale se pehle session ki jagah decide hoti hai.</p>
+<h3 id="hi-shared"><a href="#hi-shared">Shared</a></h3>
+<p>Id cookie mein hai. Row us store mein hai jise har machine padh sakti hai. Is lesson ki fleet 3 hai, isliye 3 mein se koi bhi session serve kar sakti hai. <code>SharedSession</code> 3 print karta hai. Aap lesson fleet 5 kar do to useful count 5 ho jaata hai. Program ka 3 is page ka input hai, niyam nahi. Store ab har request ke raaste pe hai. Yahi kharcha hai. Store down ho to teeno machines ke paas row nahi.</p>
+<h3 id="hi-threshold"><a href="#hi-threshold">Threshold</a></h3>
+<p>Aap machine tab jodte ho jab woh number cross ho jo aapne pehle likha. Is lesson ki do misaal hain, dono assumptions: pool ka CPU 70, ya queue depth 40. Aap machine isliye nahi jodte kyunki page dheema lag raha hai. Feeling ka koi input nahi hota jo doosra insaan dubara nikaal sake. Nayi machine user ki tab madad karti hai jab session shared ho. Local ho to useful count 1 rehta hai, chahe aap kitne box kharido.</p>
+<p>Scale-in tab safe hai jab jo box aap hata rahe ho uspe koi session akeli na rahti ho. Local session us user ko gira deti hai. Threshold ke bina aap spike pe jodte aur hatate rahoge. Line likhi ho to faisla dobara chal sakta hai.</p>
+<table><thead><tr><th></th><th>local session</th><th>shared session</th></tr></thead><tbody><tr><td>Kya hai</td><td>Login ek machine ki memory mein</td><td>Login us store mein jo har machine padhe</td></tr><tr><td>Syntax</td><td>User ko usi machine pe chipkao</td><td>Cookie mein id, row store mein</td></tr><tr><td>Kab use karo</td><td>Ek process, aur aap machines nahi jod rahe</td><td>Machine tab jodo jab lesson threshold cross ho</td></tr><tr><td>Speed ya memory</td><td>Us session ko sirf 1 machine serve karti hai</td><td>Is lesson ki 3 machines mein se koi bhi</td></tr><tr><td>Common pitfall</td><td>Naya box session dekh hi nahi sakta</td><td>Feeling pe scale karna, CPU ya queue depth ki line pe nahi</td></tr></tbody></table>
+<p>70 aur 40 company ke defaults nahi hain. Yeh lines hain jo is lesson ne likh di hain. 60 pe aap machine nahi jodte agar line 70 hai. Session ka hisaab alag hai: local 1, shared 3, jab tak aap woh inputs na badlo.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehle atki hui session. Useful machines 1 hain.</p>
+<figure class="code"><figcaption><span>LocalSession.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LocalSession {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a session stuck on one machine can be served by only that machine</span>
+        <span class="tok-k">int</span> useful = <span class="tok-n">1</span>;
+        System.out.println(useful);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p>Ab wahi session shared store mein. Is lesson ki fleet 3 hai, isliye print 3 hai.</p>
+<figure class="code"><figcaption><span>SharedSession.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SharedSession {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the same session in a shared store can be served by any of three machines</span>
+        <span class="tok-k">int</span> useful = <span class="tok-n">3</span>;
+        System.out.println(useful);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p>Queue depth ki lesson line 40 hai. Depth 40 cross kare to aap ek machine jodte ho. Session ka hisaab nahi badalta: local ab bhi 1 hai, shared ab bhi 3, jab tak aap woh inputs na badlo. CPU ki lesson line 70 hai. Pool 60 pe ho to line cross nahi hui. Feeling garam ho sakti hai. Faisla nahi banta.</p>
+<p>Khud try karo. Shared fleet is naye lesson mein 5 ho to kitni machines session serve kar sakti hain?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="5"><li>Is page ki file 3 print karti hai kyunki useful 3 hai. Nayi fleet naya input hai. Local session pe useful 1 rehta hai, chahe fleet 5 ho, kyunki row us ek process mein atki hai.</li></ol></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Local session ke saath naya box jodna aur ummeed karna ki woh user serve ho jaayega.</li><li>1 aur 3 ko kisi autoscaler ka measured result keh dena.</li><li>Chart garam lage isliye machine jod dena, bina likhi hui line ke.</li><li>70 ya 40 ko vendor ka default maan lena. Yeh is lesson ki lines hain.</li><li>Scale-in pe local session bhool jaana, phir user gir jaata hai.</li><li>Shared store ko muft samajhna. Woh har request ke raaste pe hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Local.</strong> Session ek machine pe atki hai, isliye useful count 1 hai.</li><li><strong>Shared.</strong> Wahi session store mein hai, isliye is lesson ki 3 machines mein se koi bhi serve karti hai.</li><li><strong>Threshold.</strong> Machine tab jodo jab likhi hui line cross ho, jaise CPU 70 ya queue depth 40.</li><li><strong>Feeling.</strong> Garam chart ka koi input nahi hota. Doosra insaan use dubara nahi nikaal sakta.</li><li><strong>Input.</strong> Fleet 5 ho to shared useful 5 hai. Page ka 3 us input pe galat hai.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Naye lesson mein shared fleet 5 hai. Session ko kitni machines serve kar sakti hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="5"><li>Is page ka program 3 print karta hai kyunki useful yahan 3 hai. Local session pe jawab 1 rehta hai. Fleet badalne se atki hui row nahi khulti.</li></ol></div></details>
+<ol start="2"><li>CPU garam lag raha hai, lesson ki line 70 hai, aur pool 60 pe hai. Kya aap machine jodoge?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Nahi. 60 ne 70 cross nahi kiya. Feeling signal nahi hai. Session local ho to nayi machine use serve kar hi nahi sakti. Useful count 1 rehta hai. Queue depth ki line 40 hai, woh bhi tabhi chalti hai jab depth use cross kare.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Local session autoscale ko kyun rokhti hai?</summary><div class="qa__a prose"><p>Row ek process ki memory mein hai. Doosri machine use padh nahi sakti. Is lesson mein useful count 1 hai, jo <code>LocalSession</code> print karta hai. Aap box jodte ho, us user ka count 1 rehta hai. Sticky routing is ko chhupata hai jab tak woh ek machine na mare. Shared store ke bina naya box us login ke liye kaam nahi karta.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Shared session 3 kyun print karti hai?</summary><div class="qa__a prose"><p>Cookie id rakhti hai aur row store mein hai. Is lesson ki fleet 3 machines hai, isliye koi bhi unmein se session serve kar sakti hai. <code>SharedSession</code> yahi 3 print karta hai. Yeh naapi hui company fleet nahi hai. Aap fleet 5 karo to useful 5 ho jaata hai. Kharcha yeh hai ki store har request pe up hona chahiye.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Scale ka signal feeling kyun nahi hai?</summary><div class="qa__a prose"><p>Feeling ko doosra insaan dubara nahi nikaal sakta. Threshold ek number hai jo aapne pehle likha. Is lesson mein CPU 70 hai aur queue depth 40 hai. Dono assumptions hain, vendor defaults nahi. Pool 60 pe ho to 70 cross nahi hua, machine nahi judti. Line cross ho to machine judti hai, aur woh tabhi us user ke kaam aati hai jab session shared ho.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Scale-in local session pe kya bigaadta hai?</summary><div class="qa__a prose"><p>Aap us machine ko hata dete ho jiske andar session akeli rehti hai. User ka login ussi ke saath jaata hai. Shared row ho to bachi hui machines wahi id padh leti hain. Is lesson mein shared useful 3 hai, local useful 1. Hataane se pehle poochho ki session kis machine ki memory pe atki hai. Atki ho to pehle use store mein lao.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../chat/"><span>Pichla</span><strong>Chat</strong></a><a class="pager__next" href="../retries-and-backoff/"><span>Agla</span><strong>Retry aur backoff</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 31 of 44</p>
+      <p class="lede">A local session can be served by only 1 machine, and the same session in a shared store can be served by any of 3.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=stateless">stateless</a> <a class="tag" href="../../../search/?tag=session">session</a> <a class="tag" href="../../../search/?tag=autoscale">autoscale</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-local">Local</a></li><li><a href="#en-shared">Shared</a></li><li><a href="#en-threshold">Threshold</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>If the session is stuck in one machine's memory, only that machine can serve the user. A new box does not help that user. On a shared store the same session can be opened from any machine in this lesson. <code>LocalSession</code> prints 1. <code>SharedSession</code> prints 3. You add a machine when a threshold you wrote down is crossed, not because the chart feels hot. 1 and 3 are lesson counts, not a measured result from an autoscaler.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Stateless here means the process does not keep the only copy of the session. The cookie holds an id. The store holds the row. Any of the 3 machines in this lesson can read it. Local means the row is inside one process, so the useful count is 1. Autoscale adds or removes machines from a signal. The signal in this lesson is a threshold, a number you can recompute, not a feeling.</p>
+<p>Think of a coat check. A local session is the coat still in that attendant's hands. Only that attendant can return it. A shared session is the coat on a numbered hook, and any attendant can read the ticket. With three attendants, any of them can do the job.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-local"><a href="#en-local">Local</a></h3>
+<p>The map lives inside the process. The next request on another machine does not see it. Sticky routing hides this until that machine dies, or until you add a box and the user still lands on the old one. The useful machines for that session are 1. That is what <code>LocalSession</code> prints.</p>
+<p>You bought a new machine, and the session is local, so that user's useful count stays 1. The scale graph can go up. The graph of that login does not. This is why the session's home is decided before you autoscale.</p>
+<h3 id="en-shared"><a href="#en-shared">Shared</a></h3>
+<p>The id is in the cookie. The row is in a store every machine can read. This lesson's fleet is 3, so any of the 3 can serve the session. <code>SharedSession</code> prints 3. If you set the lesson fleet to 5, the useful count becomes 5. The program's 3 is this page's input, not a law. The store is now on the path of every request. That is the cost. If the store is down, none of the three machines has the row.</p>
+<h3 id="en-threshold"><a href="#en-threshold">Threshold</a></h3>
+<p>You add a machine when a number you wrote down beforehand is crossed. This lesson has two examples of a line, and both are assumptions: pool CPU at 70, or queue depth at 40. You do not add a machine because the page feels slow. A feeling has no input another person can recompute. The new machine helps the user only when the session is shared. If it is local, the useful count stays 1 no matter how many boxes you buy.</p>
+<p>Scale-in is safe when the box you remove does not hold the only copy of a session. A local session drops that user. Without a threshold you add and remove on every spike. A written line lets the decision run again.</p>
+<table><thead><tr><th></th><th>local session</th><th>shared session</th></tr></thead><tbody><tr><td>What it is</td><td>The login lives in one machine's memory</td><td>The login lives in a store every machine reads</td></tr><tr><td>Syntax</td><td>Pin the user to that machine</td><td>An id in the cookie, the row in the store</td></tr><tr><td>When to use</td><td>One process, and you are not adding machines</td><td>Add a machine when a lesson threshold is crossed</td></tr><tr><td>Performance or memory</td><td>Only 1 machine can serve that session</td><td>Any of the 3 machines in this lesson</td></tr><tr><td>Common pitfall</td><td>A new box cannot see the session</td><td>Scaling on a feeling, not on a CPU or queue-depth line</td></tr></tbody></table>
+<p>70 and 40 are not a company's defaults. They are the lines this lesson wrote down. At 60 you do not add a machine if the line is 70. The session arithmetic is separate: local is 1, shared is 3, until you change those inputs.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>First the stuck session. The useful machines are 1.</p>
+<figure class="code"><figcaption><span>LocalSession.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LocalSession {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a session stuck on one machine can be served by only that machine</span>
+        <span class="tok-k">int</span> useful = <span class="tok-n">1</span>;
+        System.out.println(useful);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p>Now the same session in a shared store. This lesson's fleet is 3, so the print is 3.</p>
+<figure class="code"><figcaption><span>SharedSession.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SharedSession {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the same session in a shared store can be served by any of three machines</span>
+        <span class="tok-k">int</span> useful = <span class="tok-n">3</span>;
+        System.out.println(useful);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p>The lesson line for queue depth is 40. When depth crosses 40, you add one machine. The session arithmetic does not change: local is still 1, shared is still 3, until you change those inputs. The lesson line for CPU is 70. If the pool is at 60, the line was not crossed. The feeling can be hot. The decision is not made.</p>
+<p>Try it yourself. If the shared fleet in a new lesson is 5, how many machines can serve the session?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="5"><li>The file on this page prints 3 because useful is 3. A new fleet is a new input. On a local session useful stays 1 even if the fleet is 5, because the row is stuck in that one process.</li></ol></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Adding a new box beside a local session and expecting it to serve that user.</li><li>Calling 1 and 3 a measured result from an autoscaler.</li><li>Adding a machine because the chart looks hot, with no written line.</li><li>Treating 70 or 40 as a vendor default. They are the lines of this lesson.</li><li>Forgetting the local session on scale-in, so the user drops.</li><li>Treating the shared store as free. It is on the path of every request.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Local.</strong> The session is stuck on one machine, so the useful count is 1.</li><li><strong>Shared.</strong> The same session is in the store, so any of the 3 machines in this lesson can serve it.</li><li><strong>Threshold.</strong> Add a machine when a written line is crossed, such as CPU 70 or queue depth 40.</li><li><strong>Feeling.</strong> A hot chart has no input. Another person cannot recompute it.</li><li><strong>Input.</strong> A fleet of 5 makes shared useful 5. The page's 3 is wrong for that input.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>In a new lesson the shared fleet is 5. How many machines can serve the session?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="5"><li>The program on this page prints 3 because useful is 3 here. On a local session the answer stays 1. Changing the fleet does not open a row that is stuck.</li></ol></div></details>
+<ol start="2"><li>CPU feels hot, the lesson line is 70, and the pool is at 60. Do you add a machine?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>No. 60 has not crossed 70. A feeling is not the signal. If the session is local, the new machine cannot serve it anyway. The useful count stays 1. The queue-depth line is 40, and it fires only when depth crosses it.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why does a local session block autoscaling?</summary><div class="qa__a prose"><p>The row is in one process's memory. Another machine cannot read it. In this lesson the useful count is 1, which is what <code>LocalSession</code> prints. You add boxes, and that user's count stays 1. Sticky routing hides this until that one machine dies. Without a shared store, a new box does no work for that login.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why does the shared session print 3?</summary><div class="qa__a prose"><p>The cookie holds an id and the row is in the store. This lesson's fleet is 3 machines, so any of them can serve the session. <code>SharedSession</code> prints that 3. It is not a measured company fleet. If you make the fleet 5, useful becomes 5. The cost is that the store must be up on every request.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is the scale signal not a feeling?</summary><div class="qa__a prose"><p>Another person cannot recompute a feeling. A threshold is a number you wrote beforehand. In this lesson CPU is 70 and queue depth is 40. Both are assumptions, not vendor defaults. If the pool is at 60, 70 was not crossed, and no machine is added. When the line is crossed a machine is added, and it helps that user only when the session is shared.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What does scale-in break when the session is local?</summary><div class="qa__a prose"><p>You remove the machine that holds the only copy of the session. The user's login leaves with it. With a shared row, the machines that remain can read the same id. In this lesson shared useful is 3 and local useful is 1. Before you remove a box, ask which machine's memory the session is stuck in. If it is stuck, move it to the store first.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../chat/"><span>Previous</span><strong>Chat</strong></a><a class="pager__next" href="../retries-and-backoff/"><span>Next</span><strong>Retries and backoff</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

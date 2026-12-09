@@ -269,10 +269,8 @@
       "titleEn": "Stateless services and autoscaling",
       "summary": "Session local ho to naya box kaam nahi karta.",
       "summaryEn": "If the session is local, a new box cannot help.",
-      "status": "soon",
-      "group": "Scale",
-      "cover": "The signal that adds a machine. Stable machine count after a threshold. Table: CPU versus queue depth.",
-      "coverEn": "The signal that adds a machine. A stable machine count after a threshold. Table: CPU versus queue depth."
+      "status": "ready",
+      "group": "Scale"
     },
     {
       "slug": "retries-and-backoff",
@@ -280,10 +278,8 @@
       "titleEn": "Retries and backoff",
       "summary": "Turant retry thokar badhata hai. Backoff wait badhata hai.",
       "summaryEn": "An immediate retry adds collisions. Backoff lengthens the wait.",
-      "status": "soon",
-      "group": "Faults",
-      "cover": "Timeouts and exponential backoff. Java prints a stable wait sequence and the attempt that stops. No clock. Table.",
-      "coverEn": "Timeouts and exponential backoff. Java prints a stable wait sequence and the attempt that stops. No clock. A table."
+      "status": "ready",
+      "group": "Faults"
     },
     {
       "slug": "circuit-breaker",
@@ -291,10 +287,8 @@
       "titleEn": "Circuit breaker",
       "summary": "Kai failures ke baad call band. Phir ek trial.",
       "summaryEn": "After several failures the call stops. Then one trial.",
-      "status": "soon",
-      "group": "Faults",
-      "cover": "Closed, open, and half-open. Java prints open after N failures. Stable output. Table of the three states.",
-      "coverEn": "Closed, open, and half-open. Java prints open after N failures. Stable output. A table of the three states."
+      "status": "ready",
+      "group": "Faults"
     },
     {
       "slug": "bulkheads",
@@ -302,10 +296,8 @@
       "titleEn": "Bulkheads",
       "summary": "Ek dheema pool doosre pool ko nahi bharta.",
       "summaryEn": "A slow pool does not fill the other pool.",
-      "status": "soon",
-      "group": "Faults",
-      "cover": "Isolate pools. A program prints permits left in the healthy pool. Table: shared pool versus bulkhead.",
-      "coverEn": "Isolate pools. A program prints the permits left in the healthy pool. Table: a shared pool versus a bulkhead."
+      "status": "ready",
+      "group": "Faults"
     },
     {
       "slug": "observability",
@@ -313,10 +305,8 @@
       "titleEn": "Observability",
       "summary": "Log event hai. Metric number hai. Trace hops hain. SLO budget hai.",
       "summaryEn": "A log is an event. A metric is a number. A trace is hops. An SLO is a budget.",
-      "status": "soon",
-      "group": "Observability",
-      "cover": "Logging, metrics, tracing, alerting, SLI and SLO. One error-budget number from a lesson assumption. Table of the four signals.",
-      "coverEn": "Logging, metrics, tracing, alerting, SLI, and SLO. One error-budget number from a lesson assumption. A table of the four signals."
+      "status": "ready",
+      "group": "Observability"
     },
     {
       "slug": "news-feed",

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Circuit breaker — System Design" data-title-en="Circuit breaker — System Design" data-desc-hi="Teen failures breaker ko open karti hain, aur half-open pe sirf ek trial chalta hai." data-desc-en="Three failures open the breaker, and half-open allows one trial." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Circuit breaker — System Design</title>
+  <meta name="description" content="Teen failures breaker ko open karti hain, aur half-open pe sirf ek trial chalta hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a><ol class="chapter-nav"><li><a href="../../../course/system-design/scalability/" data-chapter-link="system-design/scalability"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Scalability</span><span class="lang-en">Scalability</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/latency-throughput/" data-chapter-link="system-design/latency-throughput"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Latency aur throughput</span><span class="lang-en">Latency and throughput</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/estimation/" data-chapter-link="system-design/estimation"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Back-of-the-envelope estimation</span><span class="lang-en">Back-of-the-envelope estimation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/trade-offs/" data-chapter-link="system-design/trade-offs"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Trade-offs</span><span class="lang-en">Trade-offs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/api-design/" data-chapter-link="system-design/api-design"><span class="num">05</span><span class="nav-title"><span class="lang-hi">API design</span><span class="lang-en">API design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/api-styles/" data-chapter-link="system-design/api-styles"><span class="num">06</span><span class="nav-title"><span class="lang-hi">gRPC aur GraphQL</span><span class="lang-en">gRPC and GraphQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/pagination/" data-chapter-link="system-design/pagination"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Pagination</span><span class="lang-en">Pagination</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/idempotency/" data-chapter-link="system-design/idempotency"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Idempotency</span><span class="lang-en">Idempotency</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/schema-design/" data-chapter-link="system-design/schema-design"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Schema design</span><span class="lang-en">Schema design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/url-shortener/" data-chapter-link="system-design/url-shortener"><span class="num">10</span><span class="nav-title"><span class="lang-hi">URL shortener</span><span class="lang-en">URL shortener</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/caching/" data-chapter-link="system-design/caching"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Caching</span><span class="lang-en">Caching</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cdn/" data-chapter-link="system-design/cdn"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Content delivery network</span><span class="lang-en">Content delivery network</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cache-patterns/" data-chapter-link="system-design/cache-patterns"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Cache patterns</span><span class="lang-en">Cache patterns</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/sql-vs-nosql/" data-chapter-link="system-design/sql-vs-nosql"><span class="num">14</span><span class="nav-title"><span class="lang-hi">SQL aur NoSQL</span><span class="lang-en">SQL and NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/indexing/" data-chapter-link="system-design/indexing"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Indexing</span><span class="lang-en">Indexing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/databases-replication/" data-chapter-link="system-design/databases-replication"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Database replication</span><span class="lang-en">Database replication</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/sharding/" data-chapter-link="system-design/sharding"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Sharding</span><span class="lang-en">Sharding</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/consistent-hashing/" data-chapter-link="system-design/consistent-hashing"><span class="num">18</span><span class="nav-title"><span class="lang-hi">Consistent hashing</span><span class="lang-en">Consistent hashing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/load-balancers/" data-chapter-link="system-design/load-balancers"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Load balancers</span><span class="lang-en">Load balancers</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/edge-and-gateway/" data-chapter-link="system-design/edge-and-gateway"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Proxy aur gateway</span><span class="lang-en">Proxy and gateway</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/rate-limiting/" data-chapter-link="system-design/rate-limiting"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Rate limiting</span><span class="lang-en">Rate limiting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/rate-limiter-design/" data-chapter-link="system-design/rate-limiter-design"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Rate limiter design</span><span class="lang-en">Rate limiter design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/monolith-and-services/" data-chapter-link="system-design/monolith-and-services"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Monolith aur services</span><span class="lang-en">Monolith and services</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/service-discovery/" data-chapter-link="system-design/service-discovery"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Service discovery</span><span class="lang-en">Service discovery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cap/" data-chapter-link="system-design/cap"><span class="num">25</span><span class="nav-title"><span class="lang-hi">CAP</span><span class="lang-en">CAP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/consistency/" data-chapter-link="system-design/consistency"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Consistency models</span><span class="lang-en">Consistency models</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/acid-base-pacelc/" data-chapter-link="system-design/acid-base-pacelc"><span class="num">27</span><span class="nav-title"><span class="lang-hi">ACID, BASE, PACELC</span><span class="lang-en">ACID, BASE, and PACELC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/queues/" data-chapter-link="system-design/queues"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Queues</span><span class="lang-en">Queues</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/delivery-guarantees/" data-chapter-link="system-design/delivery-guarantees"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Delivery guarantees</span><span class="lang-en">Delivery guarantees</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/chat/" data-chapter-link="system-design/chat"><span class="num">30</span><span class="nav-title"><span class="lang-hi">Chat</span><span class="lang-en">Chat</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/stateless-and-autoscale/" data-chapter-link="system-design/stateless-and-autoscale"><span class="num">31</span><span class="nav-title"><span class="lang-hi">Stateless aur autoscale</span><span class="lang-en">Stateless services and autoscaling</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/retries-and-backoff/" data-chapter-link="system-design/retries-and-backoff"><span class="num">32</span><span class="nav-title"><span class="lang-hi">Retry aur backoff</span><span class="lang-en">Retries and backoff</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/circuit-breaker/" aria-current="page" data-chapter-link="system-design/circuit-breaker"><span class="num">33</span><span class="nav-title"><span class="lang-hi">Circuit breaker</span><span class="lang-en">Circuit breaker</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/bulkheads/" data-chapter-link="system-design/bulkheads"><span class="num">34</span><span class="nav-title"><span class="lang-hi">Bulkheads</span><span class="lang-en">Bulkheads</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/observability/" data-chapter-link="system-design/observability"><span class="num">35</span><span class="nav-title"><span class="lang-hi">Observability</span><span class="lang-en">Observability</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">36</span><span class="nav-title"><span class="lang-hi">News feed</span><span class="lang-en">News feed</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="nav-title"><span class="lang-hi">2PC aur saga</span><span class="lang-en">2PC and saga</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="nav-title"><span class="lang-hi">ID generation</span><span class="lang-en">ID generation</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="nav-title"><span class="lang-hi">Leader election</span><span class="lang-en">Leader election</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="nav-title"><span class="lang-hi">Bloom filters</span><span class="lang-en">Bloom filters</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="nav-title"><span class="lang-hi">CRDTs</span><span class="lang-en">CRDTs</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="nav-title"><span class="lang-hi">Interview framework</span><span class="lang-en">Interview framework</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="nav-title"><span class="lang-hi">Ride dispatch</span><span class="lang-en">Ride dispatch</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="nav-title"><span class="lang-hi">Ticket booking</span><span class="lang-en">Ticket booking</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="system-design/circuit-breaker">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Circuit breaker</span><span class="lang-en">Circuit breaker</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 33 of 44</p>
+      <p class="lede">Teen failures breaker ko open karti hain, aur half-open pe sirf ek trial chalta hai.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=breaker">breaker</a> <a class="tag" href="../../../search/?tag=failure">failure</a> <a class="tag" href="../../../search/?tag=half-open">half-open</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-closed">Closed</a></li><li><a href="#hi-open">Open</a></li><li><a href="#hi-half-open">Half-open</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Ek dheemi dependency ko baar baar call karna baaki threads ko bhi wait mein daal deta hai. Interviewer teen states maangta hai, closed, open, aur half-open, aur yeh poochta hai ki aap failure ke baad call band kyun karte ho. Asli job mein payment client fail ho to search ko usi wait mein nahi ulajhna chahiye. Yeh lesson assumption hai: teen failures pe breaker open hota hai aur program 1 print karta hai. Half-open pe ek trial allowed hai, woh bhi 1 print karta hai. In numbers ko kisi company ka naapa hua graph mat samajhna.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Circuit breaker call ke aage ek chhota state machine hai. Closed mein call jaati hai aur failures ginte hain. Open mein aap dependency ko call nahi karte, turant fail karte ho. Half-open mein sirf ek trial jaata hai, taaki recovering service pe bheed na gire.</p>
+<p>Ghar ke fuse socho. Light theek chale to wire band nahi hoti. Teen baar trip ho to aap switch khol dete ho. Phir ek bulb jala kar dekhte ho, poora ghar nahi.</p>
+<p>Chhota example: teen failures, print 1. Half-open flag 1 ho to trials bhi 1 hain.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-closed"><a href="#hi-closed">Closed</a></h3>
+<p>Closed mein call dependency tak jaati hai. Har failure counter badhata hai. <code>OpenAfter</code> failures ko 0 se shuru karta hai aur loop teen baar badhata hai. Teen ke baad <code>failures &gt;= 3</code> sach hai, isliye program 1 print karta hai. Is lesson mein 1 ka matlab hai: breaker open ho gaya. 0 ka matlab hota: abhi closed raho. Aap threshold ko 3 isliye dekh rahe ho kyunki yahi is file ka input hai. Production SLO nahi hai.</p>
+<p>Success pe ek asli breaker count ko wapas 0 karta hai. Yeh chhota program success path nahi dikhata. Woh sirf open hone ka faisla dikhata hai. Agar aap loop ko 2 baar chalao, 2 &gt;= 3 jhoot hai, print 0 hoga. Teen poora hona chahiye.</p>
+<p>Timeout bhi failure hai, warna dheemi call kabhi return nahi karti aur thread wait mein reh jaata hai. Breaker tab kaam ka hai jab call ruk kar failure gine. Bina timeout ke closed state mein bhi pool bhar sakta hai. Yeh alag chapter ka pool hai, lekin yahan yaad rakho: open tab madad karta hai jab aap call ko chhod chuke ho.</p>
+<h3 id="hi-open"><a href="#hi-open">Open</a></h3>
+<p>Open ka matlab hai ab call mat bhejo. Aap fallback dete ho, ya seedha error, dependency ke wait ke bina. Threads wahan baith kar timeout tak nahi ruke. Yahi wajah hai breaker ki. Retry ki tight loop open ke dauran wahi nuksan hai jo aap rokna chahte the. Log mein failure likh sakte ho. Call nahi.</p>
+<p>Ek timer, jo is program mein nahi hai, baad mein state ko half-open karta hai. Timer chhota ho to aap recovering host pe jaldi laut te ho. Timer lamba ho to users ko der tak fallback dikhta hai. Dono lesson choices hain. In files mein timer nahi chalta, isliye output stable rehta hai.</p>
+<h3 id="hi-half-open"><a href="#hi-half-open">Half-open</a></h3>
+<p>Half-open pe ek trial allowed hai. <code>HalfOpenTrial</code> <code>open</code> ko 1 rakhta hai. <code>open == 1</code> sach hai, trials 1 hai, print 1 hai. Agar flag 0 hota, trials 0 hote, matlab koi trial nahi. Comment yahi kehta hai: half open ke dauran ek trial.</p>
+<p>Woh ek trial pass ho to state closed hoti hai aur count 0. Fail ho to state phir open hoti hai. Ek se zyada trial bhej doge to jo host ab utha hai, uspe wahi bheed aa jayegi jisne use giraaya tha. Isliye half-open ek darwaza hai, ek naya flood nahi.</p>
+<p>Doosre callers us ek trial ka result wait karte hain, ya fallback lete hain. Woh khud trial nahi ban te. Yahi half-open aur closed ka farq hai. Closed mein har call jaati hai. Half-open mein ginti 1 hai, is lesson ke hisaab se.</p>
+<table><thead><tr><th></th><th>closed</th><th>open</th><th>half-open</th></tr></thead><tbody><tr><td>Call</td><td>Dependency tak jaati hai</td><td>Call band, fallback ya error</td><td>Sirf ek trial</td></tr><tr><td>Failure</td><td>Count badhta hai</td><td>Nayi call count nahi badhati</td><td>Trial fail ho to phir open</td></tr><tr><td>Is lesson ka print</td><td>Teen ke baad 1, matlab open</td><td>Open ho chuka, call mat bhejo</td><td>Flag 1 pe trials 1</td></tr><tr><td>Thread</td><td>Reply ka wait ho sakta hai</td><td>Wait nahi, turant jawab</td><td>Ek caller try karta hai</td></tr><tr><td>Galati</td><td>Timeout na gino to dheema call chip jati hai</td><td>Open mein tight retry</td><td>Kai trials ek saath</td></tr></tbody></table>
+<p>Kaun sa state chunoon? Aap chunte nahi, machine chalti hai. Teen failures closed se open. Phir ek trial half-open. Pass pe closed, fail pe open. 3 aur 1 ko yaad mat rakho jaise company ne naapa ho. Threshold badlo to <code>OpenAfter</code> ka 1, 0 ban sakta hai. Half-open ka ek trial badal kar 5 kar doge to recovering host phir dabega. Yeh lesson inputs hain.</p>
+<p>Fallback ko sach mat banao. Khali cart dikhana theek hai jab payment down ho. Seat confirm dikhana theek nahi, kyunki seat mili nahi. Open state jhoot bol kar success na likhe.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehle teen failures. Phir half-open ka ek trial. Dono program 1 print karte hain, alag wajah se.</p>
+<figure class="code"><figcaption><span>OpenAfter.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpenAfter {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// three failures open the breaker</span>
+        <span class="tok-k">int</span> failures = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i++) failures++;
+        System.out.println(failures &gt;= <span class="tok-n">3</span> ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<figure class="code"><figcaption><span>HalfOpenTrial.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> HalfOpenTrial {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one trial is allowed while half open</span>
+        <span class="tok-k">int</span> open = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> trials = open == <span class="tok-n">1</span> ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        System.out.println(trials);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><code>OpenAfter</code> mein loop <code>i</code> ko 0, 1, 2 chalata hai. Har baar failures badhta hai, ant mein 3. 3 &gt;= 3 sach hai, isliye 1. Woh 1 state ka naam nahi chapta. Woh haan hai: threshold poori hui, breaker open. <code>HalfOpenTrial</code> failures nahi ginta. Woh sirf yeh kehta hai ki half-open flag 1 hai to trials 1 hain. Dono 1 ek jaise dikhte hain, matlab alag hai. Pehla open hone ka signal hai. Doosra allowed trial ki ginti hai.</p>
+<p>In dono ko mila kar padho. Pehle teen failures, print 1, ab open. Baad mein half-open, print 1, ek trial. Aap beech mein sau retries nahi jodte. Lesson itna hi hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Open state mein tight retry chala dena, breaker ka maksad hi mit jaata hai.</li><li>Teen failures ko kisi company ka measured threshold keh dena.</li><li>Half-open pe kai trials ek saath bhej dena.</li><li>Timeout ko failure na ginna, taaki dheemi call hamesha closed mein atki rahe.</li><li>Open fallback mein jhoot ka success likh dena, jaise seat mil gayi ho.</li><li>Ek hi breaker ko do alag dependencies pe share kar dena.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Closed.</strong> Call jaati hai, aur teen failures pe yeh lesson 1 print karke open kehta hai.</li><li><strong>Open.</strong> Aap dependency ko call nahi karte. Fallback ya error turant milta hai.</li><li><strong>Half-open.</strong> Ek trial allowed hai. Flag 1 pe program trials 1 print karta hai.</li><li><strong>Trial.</strong> Woh ek pass ho to closed, fail ho to phir open. Bheed nahi.</li><li><strong>Assumption.</strong> 3 aur 1 lesson inputs hain. Company ka naapa hua graph nahi.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>OpenAfter</code> teen failures pe kya print karta hai, aur 1 ka matlab kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol><li>Loop failures ko 3 tak le jaata hai, aur 3 &gt;= 3 sach hai. 1 ka matlab hai breaker open ho gaya. Yeh company ka outage count nahi hai. Loop 2 hota to print 0 hota, kyunki 2 &gt;= 3 jhoot hai.</li></ol></div></details>
+<ol start="2"><li>Half-open flag 1 ho to kitne trials allowed hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol><li><code>HalfOpenTrial</code> <code>open == 1</code> pe trials 1 rakhta hai aur 1 print karta hai. Flag 0 hota to trials 0 hote. Ek se zyada trial recovering host pe wahi bheed lautata hai.</li></ol></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Closed, open, aur half-open mein farq kya hai?</summary><div class="qa__a prose"><p>Closed mein har call dependency tak jaati hai aur failure count badhta hai. Teen failures pe is lesson ka program 1 print karta hai, matlab open. Open mein aap call nahi bhejte, turant fallback ya error dete ho, taaki threads wait mein na phansen. Half-open mein sirf ek trial jaata hai. Trial pass ho to closed, fail ho to phir open. Teen states ka kaam alag hai, naam yaad rakhne se kaam nahi chalta.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Open state mein call band kyun karte ho?</summary><div class="qa__a prose"><p>Kyunki fail ho rahi dependency pe retry threads ko rok leti hai. Jo users search ya koi aur kaam kar rahe hain, woh bhi us wait mein ulajh sakte hain agar pool shared ho. Open ka jawab turant hota hai. Aap dependency ke timeout tak nahi baithe. Tight retry open ke dauran breaker ko bekaar bana deti hai. Call tab wapas jaati hai jab half-open ka ek trial yeh dikha de ki host jawab de raha hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Half-open pe ek se zyada trial kyun nahi?</summary><div class="qa__a prose"><p>Host abhi utha hai. Sau callers ek saath gaye to wahi load laut aata hai jisne use pehle giraya. Is lesson mein flag 1 hai aur trials 1 hai, program 1 print karta hai. Doosre callers us ek result ka wait karte hain ya fallback lete hain. Woh khud trial nahi ban te. Ek trial fail ho to state open rehti hai. Pass ho to closed, aur tab normal calls wapas shuru hoti hain.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Kya teen failures ek production measurement hai?</summary><div class="qa__a prose"><p>Nahi. Yeh is file ka lesson input hai. <code>OpenAfter</code> loop teen baar badhata hai aur 1 print karta hai kyunki 3 &gt;= 3. Aap threshold 5 rakhoge to yahi program 0 print karega jab tak loop 5 na ho. Interview mein bolo: state machine closed, open, half-open hai, aur threshold ek assumption hai jo badalne pe print badalta hai. Kisi company ne teen naapa, aisa claim mat karo.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../retries-and-backoff/"><span>Pichla</span><strong>Retry aur backoff</strong></a><a class="pager__next" href="../bulkheads/"><span>Agla</span><strong>Bulkheads</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 33 of 44</p>
+      <p class="lede">Three failures open the breaker, and half-open allows one trial.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=breaker">breaker</a> <a class="tag" href="../../../search/?tag=failure">failure</a> <a class="tag" href="../../../search/?tag=half-open">half-open</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-closed">Closed</a></li><li><a href="#en-open">Open</a></li><li><a href="#en-half-open">Half-open</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>Calling a failing dependency again and again parks the rest of your threads in the same wait. An interviewer asks for the three states, closed, open, and half-open, and asks why you stop the call after the failures. Where you will see this in a real job: a payment client is failing, and search should not sit in that same wait. The lesson assumption is that three failures open the breaker and the program prints 1. While half-open, one trial is allowed, and that program also prints 1. Do not treat these numbers as a measurement from a company.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A circuit breaker is a small state machine in front of a call. Closed lets the call through and counts failures. Open means you do not call the dependency, and you fail fast. Half-open sends one trial, so a recovering service does not take a crowd.</p>
+<p>Think of the fuse at home. The wire stays closed while the light works. After three trips you open the switch. Then you try one bulb, not the whole house.</p>
+<p>A tiny example: three failures print 1. When the half-open flag is 1, the trial count is 1 too.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-closed"><a href="#en-closed">Closed</a></h3>
+<p>In the closed state the call reaches the dependency. Each failure raises a counter. <code>OpenAfter</code> starts failures at 0 and the loop adds one, three times. After that, <code>failures &gt;= 3</code> is true, so the program prints 1. In this lesson, 1 means the breaker has opened. A 0 would mean it stays closed. You are looking at 3 because that is the input in this file. It is not a production target.</p>
+<p>On success, a full breaker sends the count back to 0. This small program does not show the success path. It only shows the decision to open. If you ran the loop twice, 2 &gt;= 3 would be false and the print would be 0. The three has to be complete.</p>
+<p>A timeout is a failure too. Otherwise a slow call never returns and the thread stays in the wait. The breaker helps after you have given up on the call and counted it. Without a timeout, the pool can still fill while the state is closed. That pool belongs to a later idea, but keep this with you: open helps once you have stopped waiting.</p>
+<h3 id="en-open"><a href="#en-open">Open</a></h3>
+<p>Open means you do not send the call. You return a fallback, or a plain error, with no wait on the dependency. Threads do not sit there until a timeout. That is the reason the breaker exists. A tight retry loop during open is the damage you were trying to stop. You can write a failure in the log. You do not make the call.</p>
+<p>A timer, which is not in this program, later moves the state to half-open. A short timer sends you back to a recovering host quickly. A long timer shows users the fallback for longer. Both are lesson choices. These files do not run a timer, so the output stays stable.</p>
+<h3 id="en-half-open"><a href="#en-half-open">Half-open</a></h3>
+<p>Half-open allows one trial. <code>HalfOpenTrial</code> sets <code>open</code> to 1. <code>open == 1</code> is true, trials is 1, and the print is 1. If the flag were 0, trials would be 0, which means no trial. The comment says the same thing: one trial is allowed while half open.</p>
+<p>If that one trial passes, the state becomes closed and the count returns to 0. If it fails, the state is open again. Send more than one trial and the host that just stood up takes the same crowd that knocked it down. Half-open is one door, not a new flood.</p>
+<p>Other callers wait for that one result, or they take the fallback. They do not become trials themselves. That is the difference between half-open and closed. In closed, every call goes. In half-open, the count is 1, on this lesson's terms.</p>
+<table><thead><tr><th></th><th>closed</th><th>open</th><th>half-open</th></tr></thead><tbody><tr><td>Call</td><td>It reaches the dependency</td><td>The call stops, fallback or error</td><td>Only one trial</td></tr><tr><td>Failure</td><td>The count rises</td><td>A new call does not raise it</td><td>A failed trial opens again</td></tr><tr><td>Lesson print</td><td>1 after three, meaning open</td><td>Already open, do not call</td><td>Flag 1 means trials 1</td></tr><tr><td>Thread</td><td>It may wait for a reply</td><td>No wait, an immediate answer</td><td>One caller tries</td></tr><tr><td>Mistake</td><td>Not counting a timeout hides a slow call</td><td>A tight retry while open</td><td>Many trials at once</td></tr></tbody></table>
+<p>Which state do you pick? You do not pick it. The machine runs. Three failures move closed to open. Then one trial runs half-open. Pass goes closed, fail goes open. Do not memorize 3 and 1 as if a company measured them. Change the threshold and the 1 from <code>OpenAfter</code> can become 0. Change the one half-open trial into 5 and the recovering host is under pressure again. These are lesson inputs.</p>
+<p>Do not make the fallback lie. An empty cart is fine when payment is down. Showing a confirmed seat is not fine, because the seat was not reserved. The open state must not write a false success.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>First the three failures. Then the one half-open trial. Both programs print 1, for different reasons.</p>
+<figure class="code"><figcaption><span>OpenAfter.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpenAfter {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// three failures open the breaker</span>
+        <span class="tok-k">int</span> failures = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i++) failures++;
+        System.out.println(failures &gt;= <span class="tok-n">3</span> ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<figure class="code"><figcaption><span>HalfOpenTrial.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> HalfOpenTrial {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one trial is allowed while half open</span>
+        <span class="tok-k">int</span> open = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> trials = open == <span class="tok-n">1</span> ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        System.out.println(trials);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p>In <code>OpenAfter</code> the loop runs <code>i</code> through 0, 1, and 2. Each pass adds to failures, and the end value is 3. Because 3 &gt;= 3, the print is 1. That 1 is not the name of a state on the page. It is a yes: the threshold was met, and the breaker is open. <code>HalfOpenTrial</code> does not count failures. It only says that when the half-open flag is 1, trials is 1. The two 1s look alike, and the meaning is different. The first is the signal to open. The second is the count of the allowed trial.</p>
+<p>Read them as one story. First three failures, print 1, now open. Later half-open, print 1, one trial. You do not insert a hundred retries in the middle. The lesson stops there.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Running a tight retry while the state is open, which erases the point of the breaker.</li><li>Calling three failures a measured threshold from a company.</li><li>Sending many trials at once while half-open.</li><li>Not counting a timeout as a failure, so a slow call stays stuck in closed.</li><li>Writing a false success into the open fallback, such as a seat that was confirmed.</li><li>Sharing one breaker across two unrelated dependencies.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Closed.</strong> The call goes, and after three failures this lesson prints 1 to say open.</li><li><strong>Open.</strong> You do not call the dependency. The fallback or the error returns at once.</li><li><strong>Half-open.</strong> One trial is allowed. With the flag at 1 the program prints trials 1.</li><li><strong>Trial.</strong> Pass returns to closed, and fail returns to open. There is no crowd.</li><li><strong>Assumption.</strong> 3 and 1 are lesson inputs. They are not a graph a company measured.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>OpenAfter</code> print after three failures, and what does 1 mean?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol><li>The loop takes failures to 3, and 3 &gt;= 3 is true. 1 means the breaker has opened. This is not an outage count from a company. If the loop stopped at 2, the print would be 0, because 2 &gt;= 3 is false.</li></ol></div></details>
+<ol start="2"><li>How many trials are allowed when the half-open flag is 1?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol><li><code>HalfOpenTrial</code> sets trials to 1 when <code>open == 1</code>, and it prints 1. A flag of 0 would leave trials at 0. More than one trial brings the same crowd back onto a host that is just recovering.</li></ol></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between closed, open, and half-open?</summary><div class="qa__a prose"><p>Closed sends every call to the dependency and raises the failure count. After three failures the program in this lesson prints 1, which means open. In open you do not send the call. You return a fallback or an error at once, so threads do not sit in a wait. Half-open sends one trial. If the trial passes, the state is closed. If it fails, the state is open again. The three states do different work. Remembering the names is not enough.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why do you stop the call in the open state?</summary><div class="qa__a prose"><p>Because retries against a failing dependency hold your threads. People who are searching, or doing some other job, can get stuck in that same wait when the pool is shared. The open answer returns at once. You do not sit until the dependency times out. A tight retry during open makes the breaker useless. The call goes back only after the one half-open trial shows that the host is answering.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why not more than one trial while half-open?</summary><div class="qa__a prose"><p>The host just stood up. If a hundred callers arrive together, the same load that knocked it down comes back. In this lesson the flag is 1 and trials is 1, so the program prints 1. Other callers wait for that one result or they take the fallback. They do not become trials themselves. If the one trial fails, the state stays open. If it passes, the state is closed, and normal calls start again.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Are three failures a production measurement?</summary><div class="qa__a prose"><p>No. Three is the lesson input in this file. <code>OpenAfter</code> adds in a loop three times and prints 1 because 3 &gt;= 3. If you set the threshold to 5, this same program prints 0 until the loop reaches 5. In an interview, say the machine has the states closed, open, and half-open, and the threshold is an assumption that changes the print when you change it. Do not claim that a company measured three.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../retries-and-backoff/"><span>Previous</span><strong>Retries and backoff</strong></a><a class="pager__next" href="../bulkheads/"><span>Next</span><strong>Bulkheads</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
