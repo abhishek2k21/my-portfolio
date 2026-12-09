@@ -200,10 +200,8 @@
       "titleEn": "Monolith and services",
       "summary": "Ek process tab tak jab team ek ho. Split tab jab deploy alag chahiye.",
       "summaryEn": "One process while the team is one. Split when deploys must differ.",
-      "status": "soon",
-      "group": "Architecture",
-      "cover": "Monolith versus microservices. Cost of a hop and a separate deploy. No company claim. Table and a lesson hop count.",
-      "coverEn": "Monolith versus microservices. The cost of a hop and a separate deploy. No company claim. A table and a lesson hop count."
+      "status": "ready",
+      "group": "Architecture"
     },
     {
       "slug": "service-discovery",
@@ -211,10 +209,8 @@
       "titleEn": "Service discovery",
       "summary": "Naam se address. Health fail pe address hatao.",
       "summaryEn": "A name becomes an address. On a health failure, drop that address.",
-      "status": "soon",
-      "group": "Architecture",
-      "cover": "Client-side versus server-side discovery. Diagram. A stable count of live instances after one failure.",
-      "coverEn": "Client-side versus server-side discovery. A diagram. A stable count of live instances after one failure."
+      "status": "ready",
+      "group": "Architecture"
     },
     {
       "slug": "cap",
@@ -238,10 +234,8 @@
       "titleEn": "ACID, BASE, and PACELC",
       "summary": "ACID ek database ke andar. PACELC bina partition bhi latency maangta hai.",
       "summaryEn": "ACID is inside one database. PACELC asks about latency even with no partition.",
-      "status": "soon",
-      "group": "Consistency",
-      "cover": "PACELC as the new idea. ACID, BASE, and CAP in the table only. Do not redo the CAP program.",
-      "coverEn": "PACELC as the new idea. ACID, BASE, and CAP in the table only. Do not redo the CAP program."
+      "status": "ready",
+      "group": "Consistency"
     },
     {
       "slug": "queues",
@@ -257,10 +251,8 @@
       "titleEn": "Delivery guarantees",
       "summary": "At most once drop kar sakta hai. At least once dohra sakta hai.",
       "summaryEn": "At most once can drop. At least once can repeat.",
-      "status": "soon",
-      "group": "Messaging",
-      "cover": "Queues versus pub/sub. Kafka, RabbitMQ, and SQS as examples of three guarantees, not a product tour. A duplicate-delivery count. Link idempotency.",
-      "coverEn": "Queues versus pub/sub. Kafka, RabbitMQ, and SQS as examples of three guarantees, not a product tour. A duplicate-delivery count. Link idempotency."
+      "status": "ready",
+      "group": "Messaging"
     },
     {
       "slug": "chat",
@@ -268,10 +260,8 @@
       "titleEn": "Chat",
       "summary": "Chhote group ka fanout write hai. Bada group pull karta hai.",
       "summaryEn": "A small group fans out the write. A large group pulls.",
-      "status": "soon",
-      "group": "Cases",
-      "cover": "Chat-shaped case: fanout versus inbox pull, storage per message, receipts as another write. Diagram. Lesson bytes. Do not claim WhatsApp internals.",
-      "coverEn": "A chat-shaped case: fanout versus an inbox pull, storage per message, and receipts as another write. A diagram. Lesson bytes. Do not claim WhatsApp internals."
+      "status": "ready",
+      "group": "Cases"
     },
     {
       "slug": "stateless-and-autoscale",
