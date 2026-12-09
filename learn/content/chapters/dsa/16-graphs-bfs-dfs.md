@@ -8,7 +8,7 @@ tags: [graph, dfs, bfs]
 
 ## Why it matters
 
-Tree mein neeche se upar wapas aane wala edge nahi tha. Is chapter ke graph mein cycle hai. Chaar nodes hain, number `0`, `1`, `2`, aur `3`. Undirected edges hain: `0-1`, `0-2`, `1-3`, aur `2-3`. Road dono taraf chalti hai. Aap `0` se `1` ja sakte ho aur `1` se `0` bhi. Square ka shape hai. `0` se `3` seedha edge nahi hai. `3` tak `1` se bhi raasta hai aur `2` se bhi.
+Is graph mein cycle hai. Nodes `0`, `1`, `2`, aur `3` hain. Undirected edges `0-1`, `0-2`, `1-3`, aur `2-3` hain. Edge dono taraf chalti hai. `0` se `3` seedha edge nahi hai. `3` tak `1` se bhi raasta hai aur `2` se bhi.
 
 ```text
 0 —— 1
@@ -16,13 +16,15 @@ Tree mein neeche se upar wapas aane wala edge nahi tha. Is chapter ke graph mein
 2 —— 3
 ```
 
-Is chapter mein teen sawal hain. Adjacency list nodes aur edges ko kaise rakhti hai, aur neighbours ko sort kyun karte hain? DFS ek raaste mein gehra kyun chala jaata hai, aur `seen` cycle ko rokta kaise hai? BFS queue se paas wale nodes pehle kyun likhta hai?
+Teen sawal yeh hain. Adjacency list nodes aur edges ko kaise rakhti hai, aur neighbours sort kyun hote hain? DFS ek raaste mein gehra kyun jaata hai, aur `seen` cycle ko kaise rokta hai? BFS queue se paas wale nodes pehle kyun likhta hai?
 
-Do poori files hain. Dono same graph banati hain. `DfsDemo` ki line `0 1 3 2` hai. `BfsDemo` ki line `0 1 2 3` hai. Neighbours sort hote hain, taaki walk har baar yahi rahe. Pehle lists kagaz pe likho, phir output milao.
+`DfsDemo` ki line `0 1 3 2` hai. `BfsDemo` ki line `0 1 2 3` hai. Dono same graph banati hain. Neighbours sort hote hain, taaki walk har baar yahi rahe.
 
 ## Definition
 
-Graph vertices plus edges hai. Yeh chapter undirected graph ko adjacency list ki tarah rakhta hai: har vertex ke liye neighbours ki list. Depth-first search ek neighbour pe jitna door ja sakta hai jaata hai, phir agla try karta hai, call stack se. Breadth-first search neighbours ko us order mein milta hai jis order mein woh discover hue, queue se. Visited array cycle ko hamesha ke liye chalne se rokta hai.
+Graph vertices plus edges hai. Yeh chapter undirected graph ko adjacency list ki tarah rakhta hai. Har vertex ke liye neighbours ki list hoti hai.
+
+Depth-first search ek neighbour pe jitna door ja sakti hai jaati hai, phir agla try karti hai. Call stack us wapas aane ko rakhta hai. Breadth-first search neighbours ko us order mein milti hai jis order mein woh discover hue. Queue yeh order rakhti hai. Visited array cycle ko hamesha ke liye chalne se rokta hai.
 
 :::diagram
 title: BFS pehle padosi, phir gehra
@@ -36,7 +38,9 @@ link: C | D
 
 ## Example
 
-Brute force bina visited mark ke har vertex se search restart karta hai, aur cycle kabhi khatam nahi hoti. Better mark vertex ko tab record karta hai jab aap use pehli baar dekho. Optimal traversals DFS aur BFS hain, har ek O(n + e) n vertices aur e edges pe, kyunki har vertex aur har neighbour reference constant baar handle hota hai. BFS level by level milta hai. DFS pehle branch khatam karta hai. Sawal se chuno, aadat se nahi.
+Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
+
+Brute bina visited mark ke har vertex se search restart karta hai. Cycle kabhi khatam nahi hoti. Better vertex ko tab record karta hai jab aap use pehli baar dekho. Optimal traversals DFS aur BFS hain. Dono O(n + e) hain, n vertices aur e edges pe. Har vertex aur har neighbour reference constant baar handle hota hai. BFS level by level milta hai. DFS pehle branch khatam karta hai. Sawal se chuno.
 
 #### 1.1 Nodes and edges
 
@@ -47,21 +51,25 @@ Brute force bina visited mark ke har vertex se search restart karta hai, aur cyc
 3: 1, 2
 ```
 
+Bahar wali list ka index node hai. Andar wali list uske neighbours hain. `g.get(0)` mein `1` aur `2` hain. `g.get(3)` mein `1` aur `2` hain. `0` aur `3` ek dusre ki list mein nahi hain. Node ka alag object nahi banta. Node ka number hi uski pehchaan hai.
+
 #### 1.2 Sort the neighbours
 
-`Integer::compareTo` method reference hai. Matlab list ke integers ko unke apne compare se sort karo. Aap `Collections.sort` bhi soch sakte ho. Yahan list khud `sort` karti hai. Char chhoti lists hain. Mehnga nahi. Fayda yeh hai ki agli subsection ki trace har machine pe yahi rahe.
+Undirected edge dono lists mein likha hai. `0` ki list mein `1` hai aur `1` ki list mein `0` hai. Sirf ek taraf likhoge to wapas ka rasta toot jaata hai.
+
+`Integer::compareTo` list ke integers ko unke apne compare se sort karta hai. Chhota number pehle aata hai. Is edge array pe lists pehle se `1` phir `2` hain, isliye sort unhe badalta nahi. Doosra add order, jaise pehle `2` phir `0`, bina sort `0` ki list `2 1` bana deta. Sort use `1 2` kar deta. Walk usi order ko follow karti hai.
 
 > Yaad rakho: undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.
 
 #### 2.1 Go deep
 
-Yeh recursion chhoti hai. Char se zyada frames ek saath nahi. Cycle ke bawajood rukna `seen` ki wajah se hai, null ki wajah se nahi. Graph mein "child null hai" wala ant nahi hota. Ant tab hai jab saare neighbours seen hon.
+DFS start `0` se hoti hai. Pehli branch `1` hai, phir `3`, phir `2`. Line `0 1 3 2` hai.
+
+`seen` ek `boolean[4]` hai. Pehla kaam `seen[u] = true` hai, print se pehle. Cycle `0-1-3-2-0` hai. Bina `seen` ke stack badhta rehta hai. Ant tab hai jab saare neighbours seen hon. Null child yahan ant nahi hai.
+
+Start `3` karoge to line badlegi. Is file ko `0` pe chhod kar output milao.
 
 #### 2.2 Mark seen
-
-`seen` ek `boolean[4]` hai. Index node hai. Shuru mein sab false hain, kyunki `new boolean[4]` false se bharti hai. Method ke andar pehli kaam `seen[u] = true` hai, print se pehle. Matlab jis node pe call aa gayi, use dubara mat ghusna.
-
-Square socho. `0-1-3-2-0`. Bina seen ke `0` se `1`, `1` se `0`, aur yeh kabhi khatam nahi hota. Stack badhta rahega. `seen` us loop ko kaat deta hai. `1` jab `0` ko neighbour mein dekhta hai, `seen[0]` true hota hai, isliye call nahi hoti.
 
 ```java DfsDemo.java run
 import java.util.ArrayList;
@@ -96,11 +104,11 @@ public class DfsDemo {
 0 1 3 2
 ```
 
-Ek hi line hai. Start node `0` hai, `dfs` ki call `main` mein yahi hai. Agar start `3` karoge to line badlegi, kyunki pehli gali `3` ke chhote neighbour `1` se khulegi. Is file ko `0` pe chhod kar output milao. Compile `javac DfsDemo.java`, run `java DfsDemo`.
+Ek hi line hai. `javac DfsDemo.java` ke baad `java DfsDemo` chalao.
 
 #### 3.1 A queue
 
-BFS paas se door jaata hai. Queue wahi karti hai jo level order mein ki thi. Jo pehle line mein aaya, woh pehle nikalta hai. `ArrayDeque` hai. `add` aur `addLast` peeche lagate hain. `removeFirst` aage se nikalta hai.
+BFS paas se door jaata hai. Jo pehle line mein aaya, woh pehle nikalta hai. `add` peeche lagata hai. `removeFirst` aage se nikalta hai.
 
 | Nikla | Print | Queue mein naya |
 | --- | --- | --- |
@@ -109,7 +117,7 @@ BFS paas se door jaata hai. Queue wahi karti hai jo level order mein ki thi. Jo 
 | 2 | 2 | koi nahi |
 | 3 | 3 | koi nahi |
 
-`2` ke neighbours `0` aur `3` hain. Dono seen hain. Isliye `2` ke time koi naya number nahi lagta. `3` ke neighbours `1` aur `2` bhi seen hain. Line `0 1 2 3` hai.
+`0` nikalta hai aur `1`, phir `2` lagata hai. `1` nikalta hai aur naya `3` lagata hai. `2` ke neighbours `0` aur `3` seen hain, isliye koi naya number nahi lagta. `3` ke neighbours `1` aur `2` bhi seen hain. Line `0 1 2 3` hai. `1` aur `2` `3` se pehle aaye, kyunki woh `0` se ek edge door hain.
 
 #### 3.2 Visit near nodes first
 
@@ -156,33 +164,35 @@ public class BfsDemo {
 0 1 2 3
 ```
 
-Agla chapter isi BFS pe distance likhega. Abhi sirf visit order hai. Kitne edges door hai, woh number is output mein nahi. Order se aap andaza laga sakte ho: `1` aur `2` `3` se pehle aaye, isliye woh paas hain. Exact hop agle chapter ka `dist` array hai.
+Visit order yahin rukta hai. Kitne edges door hai, woh number is output mein nahi. Woh hop count shortest-path chapter ka `dist` array hai.
 
 ## Dry run
 
-Sample graph ke vertices 0, 1, 2, aur 3 hain, edges 0-1, 0-2, 1-3, aur 2-3. DFS 0 se 0 1 3 2 print karta hai: woh 0 se 1 se 3 jaata hai, phir doosre neighbour 2 pe backtrack karta hai. BFS 0 se 0 1 2 3 print karta hai: woh 0 ke dono neighbours khatam karta hai, phir 3 milta hai. Chaar vertices khincho aur order pencil se mark karo. 3 pe visited mark na ho to do paths use do baar mil sakte hain.
+Vertices `0`, `1`, `2`, aur `3` hain. Edges `0-1`, `0-2`, `1-3`, aur `2-3` hain. DFS `0` se `0 1 3 2` print karta hai. Woh `0` se `1` se `3` jaata hai, phir `2` pe backtrack karta hai. BFS `0 1 2 3` print karta hai. Woh `0` ke dono neighbours khatam karta hai, phir `3` milta hai. `3` pe visited mark na ho to do paths use do baar mil sakte hain.
 
 ## Common mistakes
 
 - Undirected graph mein edge sirf ek disha mein jodna. Har edge dono lists mein honi chahiye.
-- Pop karte waqt visited mark karna, jis se wahi vertex queue mein kai baar baith sakta hai.
+- Pop karte waqt visited mark karna. Wahi vertex queue mein kai baar baith sakta hai. Pehli baar dekhte hi mark karo.
 - BFS use karke gehri branch pehle expect karna. BFS pehle current level khatam karta hai.
-- Neighbour lists ko vertex number se index karna jab vertex numbers 0 se n - 1 na hon.
+- Neighbour lists ko vertex number se index karna jab vertex numbers `0` se `n - 1` na hon.
 
 ## Summary
 
-- **1. Adjacency list.** Undirected edge dono taraf likha jaata hai.
-- **2. DFS.** DFS depth-first hai, tree ke preorder ki tarah.
-- **3. BFS.** Queue wahi karti hai jo level order mein ki thi.
-- undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **List.** Har node ke neighbours ki list hoti hai. Undirected edge dono lists mein likha jaata hai.
+- **Sort.** Chhota neighbour pehle aata hai, isliye DFS aur BFS ki lines is sample pe fixed hain.
+- **DFS.** `seen` entry pe true hota hai. Line `0 1 3 2` hai, kyunki pehli branch `1` phir `3` phir `2` hai.
+- **BFS.** Queue paas wale pehle nikalta hai. Line `0 1 2 3` hai.
+- **Cycle.** Bina `seen` ke `0-1-3-2-0` kabhi nahi rukta. Null child yahan ant nahi hai.
+
+Distance shortest-path chapter mein likha jaayega. Yahan sirf visit order hai.
 
 ## Practice
 
 1. Node `0` ki neighbour list kya hai, aur node `3` ki kya hai?
 
 :::answer
-**Jawab:** node `0` ke neighbours `1 2` hain. Node `3` ke neighbours `1 2` hain. Edges `0-1`, `0-2`, `1-3`, `2-3`, sort ke baad. `0` seedha `1` aur `2` se juda hai. `3` seedha `1` aur `2` se juda hai. `0` aur `3` ek dusre ki list mein nahi.
+**Jawab:** node `0` ke neighbours `1 2` hain. Node `3` ke neighbours `1 2` hain. `0` seedha `1` aur `2` se juda hai. `3` seedha `1` aur `2` se juda hai. `0` aur `3` ek dusre ki list mein nahi.
 
 ```java Dsa16Q1.java run
 import java.util.ArrayList;
@@ -285,31 +295,31 @@ public class Dsa16Q3 {
 :::qa
 Adjacency list kya rakhti hai?
 ---
-Bahar wali list ka index node hai. Andar wali list us node ke neighbours hai. Is graph mein `g.get(0)` mein `1` aur `2` hain, `g.get(3)` mein `1` aur `2` hain. Node ka alag object nahi banta. Node ka number hi uski pehchaan hai, `0` se `3` tak.
+Bahar wali list ka index node hai. Andar wali list us node ke neighbours hai. Is graph mein `g.get(0)` mein `1` aur `2` hain, aur `g.get(3)` mein `1` aur `2` hain. Node ka alag object nahi banta. Node ka number hi uski pehchaan hai, `0` se `3` tak.
 :::
 
 :::qa
 Neighbours ko sort kyun karte hain?
 ---
-Walk neighbour list ke order ko follow karti hai. Sort chhote number ko pehle rakhata hai, isliye DFS pehle chhote unseen neighbour mein jaati hai aur BFS pehle chhote neighbour ko queue mein daalti hai. Is sample ki lines `0 1 3 2` aur `0 1 2 3` usi order se banti hain.
+Walk neighbour list ke order ko follow karti hai. Sort chhote number ko pehle rakhta hai. DFS pehle chhote unseen neighbour mein jaati hai. BFS pehle chhote neighbour ko queue mein daalti hai. Is sample ki lines `0 1 3 2` aur `0 1 2 3` usi order se banti hain.
 :::
 
 :::qa
 DFS ki line 0 1 3 2 kyun hai?
 ---
-Start `0` hai. Uske neighbours `1` phir `2` hain, isliye pehli gali `1` ki hai. `1` se naya neighbour `3` hai, kyunki `0` seen hai. `3` se naya neighbour `2` hai, kyunki `1` seen hai. `2` ke dono neighbours seen hain. Wapas `0` pe `2` bhi seen milta hai.
+Start `0` hai. Uske neighbours `1` phir `2` hain, isliye pehli branch `1` ki hai. `1` se naya neighbour `3` hai, kyunki `0` seen hai. `3` se naya neighbour `2` hai, kyunki `1` seen hai. `2` ke dono neighbours seen hain. Wapas `0` pe `2` bhi seen milta hai.
 :::
 
 :::qa
 BFS ki line 0 1 2 3 kyun hai?
 ---
-Queue pehle `0` nikalati hai aur uske neighbours `1` aur `2` ko peeche lagati hai. Dono `0` se ek edge door hain, isliye `3` se pehle aate hain. `1` nikalte waqt `3` naya hai, queue mein lagta hai. `2` nikalte waqt `3` seen hai. `3` ant mein nikalta hai. Line `0 1 2 3` hai.
+Queue pehle `0` nikalati hai aur uske neighbours `1` aur `2` ko peeche lagati hai. Dono `0` se ek edge door hain, isliye `3` se pehle aate hain. `1` nikalte waqt `3` naya hai. `2` nikalte waqt `3` seen hai. `3` ant mein nikalta hai. Line `0 1 2 3` hai.
 :::
 
 :::qa
 seen array ke bina kya bura hota hai?
 ---
-Is graph mein cycle hai: `0` se `1`, `1` se `3`, `3` se `2`, `2` se `0`. DFS bina seen ke usi cycle pe recursive call karti rahegi. Stack badhta rahega. Program visit order print karke khatam nahi hoga. BFS mein bhi `3` do raston se dikhta hai.
+Is graph mein cycle hai: `0` se `1`, `1` se `3`, `3` se `2`, `2` se `0`. DFS bina seen ke usi cycle pe recursive call karti rahegi. Stack badhta rahega. Program visit order print karke khatam nahi hoga. BFS mein bhi `3` do raston se dikhta hai, isliye pehli visit pe mark karna zaroori hai.
 :::
 
 ## Problems

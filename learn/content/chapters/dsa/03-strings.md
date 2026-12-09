@@ -2,27 +2,29 @@
 title: Strings
 slug: strings
 section: dsa
-description: Character frequency aur anagram check with a 26-slot count.
+description: Har letter ki ginti, aur 26 slots se anagram check.
 tags: [strings, anagram, frequency]
 ---
 
 ## Why it matters
 
-String ek line hai characters ki. Aap `length` aur `charAt` pehle se jaante ho. DSA mein aksar sawal yeh hota hai: har letter kitni baar aaya, aur do words mein wahi letters hain ya nahi? Sort karke compare kar sakte ho. Chhoti alphabet pe usse sasta ek array hai. Chhabbees slots. Ek slot ek letter.
+String characters ki line hai. Aap `length` aur `charAt` pehle se jaante ho. DSA mein aksar sawal yeh hota hai. Har letter kitni baar aaya? Do words mein wahi letters hain ya nahi? Sort karke compare kar sakte ho. Chhoti alphabet pe usse sasta ek array hai. Chhabbees slots. Ek slot ek letter.
 
-Is chapter mein teen sawal hain. `a` se `z` tak ko `0` se `25` tak number kyun banaya jaata hai, aur ek word us array mein kaise girta hai? Anagram ka matlab kya hai, aur ek hi array pe plus phir minus kyun kaafi hai? Yeh `26` slots kab toot te hain, aur map kab safer hai?
+Is chapter mein teen sawal hain. `a` se `z` ko `0` se `25` kyun banaya jaata hai? Ek word us array mein kaise girta hai? Anagram ka matlab kya hai? Ek hi array pe plus, phir minus, kyun kaafi hai? Yeh `26` slots kab toot te hain? Map kab safer hai?
 
-Do programs hain. Pehla word `aabbc` hai. `a` do baar, `b` do baar, `c` ek baar. Doosra `listen` aur `silent` ko same maanta hai, `rat` aur `car` ko nahi. Dono programs sirf chhote English letters maan ke chalte hain. Bada letter abhi mat bhejna. Woh limit ant mein saaf hogi.
+Do programs hain. Pehla word `aabbc` hai. `a` do baar, `b` do baar, `c` ek baar. Doosra `listen` aur `silent` ko same maanta hai. `rat` aur `car` ko nahi. Dono sirf chhote English letters maan ke chalte hain. Bada letter abhi mat bhejna. Woh limit ant mein saaf hogi.
 
-Yeh count baad mein hashing ka chhota bhai lagega. Abhi `HashMap` ki zaroorat nahi. Fixed alphabet ho to array seedha aur tez hota hai. Pehle yahi haath mein lo.
+Yeh count baad mein hashing jaisa lagega. Abhi `HashMap` ki zaroorat nahi. Fixed alphabet ho to array seedha aur tez hota hai. Pehle yahi lo.
 
 ## Definition
 
-String yahan characters ki line hai, indexes ke saath, bilkul array ki tarah. Frequency table ginti hai ki har letter kitni baar aaya. Do strings anagram hain jab unke same letters same count mein hon, order koi bhi ho. Is chapter ki table mein 26 slots hain, har lowercase English letter ke liye ek.
+String yahan characters ki line hai, indexes ke saath, array ki tarah. English term string hai. Frequency table ginti hai ki har letter kitni baar aaya. Do strings anagram hain jab same letters same count mein hon. Order koi bhi ho.
+
+Chhota example: `aab` mein `a` do baar hai aur `b` ek baar. `aba` anagram hai. `abc` nahi, kyunki `c` extra hai. Is chapter ki table mein `26` slots hain, har lowercase English letter ke liye ek.
 
 ## Example
 
-Brute force dono strings ko sort karke compare karta hai. Yeh sahi hai aur ek sort ka kharcha hai. Better count ek string jodta hai aur doosri ko 26-slot table mein ghatata hai. Yeh single pass lowercase anagrams ke liye optimal check hai: agar har slot zero pe khatam ho, letters match karte hain. Nayi sorted copy woh extra space hai jise aap chhod sakte ho.
+Brute matlab pehla slow tarika. Yahan brute dono strings ko sort karke compare karta hai. Yeh sahi hai, aur sort ka kharcha hai. Better matlab aap steps gino. Ek string jodo, doosri ko `26` slots mein ghatao. Optimal matlab tight family ka naam, jaise `O(n)` ek pass, jab har slot zero pe khatam ho. Nayi sorted copy woh extra space hai jise aap chhod sakte ho.
 
 ### 1. A count of letters
 

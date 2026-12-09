@@ -9,19 +9,35 @@ code: java
 
 ## Why it matters
 
-Sorted array pe binary search aap kar chuke ho. Interviewer agla sawal capacity, speed, ya din poochta hai, aur array sorted nahi hota. Jo sorted hota hai woh jawab ki line hai. Asli job mein mess ki trays ek din mein kitni capacity se nikalni hain, yeh wahi sawal hai. Is lesson mein weights `1, 2, 3, 4` hain aur din `3` hain. Sabse chhoti capacity `4` hai, aur us capacity pe din bhi `3` hain.
+Sorted array pe binary search aap kar chuke ho. Wahan aap ek index dhoondhte ho. Is chapter mein array sorted hona zaroori nahi. Jo sorted hota hai woh jawab ki line hai.
+
+Weights `1, 2, 3, 4` hain. Din ki limit `3` hai. Sawal yeh hai: sabse chhoti capacity kaun si hai jispe saara load teen din mein nikal jaaye. Jawab `4` hai. Usi capacity pe din bhi `3` hain.
+
+Capacity ek load hai. Din ek alag ginti hai. Dono ko ek number mat banao. Pehli printed line capacity hai. Doosri printed line din hain.
 
 ## Definition
 
-Binary search on the answer ek sorted range of answers pe search hai. Har mid pe aap ek haan ya naa function chalate ho. Yahan function yeh hai: is capacity se teen din mein saara load jaata hai ya nahi. Haan ho to aap chhoti capacity try karte ho. Naa ho to badi.
+Binary search on the answer ek sorted range of answers pe search hai. Har mid pe aap ek haan ya naa check chalate ho. Yahan check yeh hai: is capacity se teen din mein saara load jaata hai ya nahi.
 
-Mess ki line socho. Ek tray ka max weight `4` hai, isliye capacity `4` se kam ho hi nahi sakti. Poora load `10` hai, isliye `10` se zyada capacity bekaar hai.
+Haan ho to chhoti capacity abhi possible hai. Aap high ko mid kar dete ho. Naa ho to low `mid + 1` ho jaata hai.
+
+Low max item hai, `4`. Usse chhoti capacity item `4` ko rakh hi nahi sakti. High poora sum hai, `10`. Ek din mein poora load hamesha feasible hai. In dono ke bahar search bekaar hai.
 
 ## Example
 
-Brute force har capacity `4` se `10` tak din ginati hai. Better search usi line ko aadha karti hai. Optimal wahi binary search hai, kyunki haan wala side sorted hai: ek baar haan aa gaya to usse badi capacity bhi haan hai. Time O(log R) checks hain, har check O(n). Extra space O(1) hai.
+Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
 
-Poori search awaaz se chalo. Low `4` hai, high `10` hai. Mid `(4+10)/2` hai, yaani `7`. Capacity `7` pe `1+2+3` samaate hain aur `4` agle din jaata hai, isliye din `2` hain. `2` teen se kam hai, isliye high `7` ho jaata hai. Ab mid `(4+7)/2` hai, yaani `5`. Capacity `5` pe `1+2` pehle din, `3` doosre din, `4` teesre din. Din `3` hain, jo limit ke barabar hai, isliye high `5` ho jaata hai. Ab mid `(4+5)/2` hai, yaani `4`. Capacity `4` pe bhi din `3` hain, isliye high `4` ho jaata hai. Low aur high mil gaye. Print `4` hai, phir us capacity ke din `3`. Capacity `6` is search ka ant nahi hai. Woh `2` din leti hai, feasible hai, aur minimum nahi hai. Yahi monotonic rule hai: ek capacity kaam kare to usse badi bhi kaam karti hai, isliye aap left side pe chhote jawab ko dhoondhte ho. Array ka index yahan move nahi hota. Weights ki line wahi rehti hai. Jo line aadhi hoti hai woh capacity ki line hai.
+Brute har capacity `4` se `10` tak din ginati hai. Better usi line ko aadha karti hai. Optimal wahi binary search hai, kyunki haan wala side sorted hai. Ek baar haan aa gaya to usse badi capacity bhi haan hai. Checks O(log R) hain. Har check O(n) hai. Extra space O(1) hai. R yahan `10 - 4` ki range hai.
+
+`days` load jodta hai. `load + x` capacity se bada ho to naya din shuru hota hai aur load zero se phir us item se bharta hai. Item us naye din pe jaata hai.
+
+Low `4` hai. High `10` hai. Mid `(4 + 10) / 2` hai, yaani `7`. Capacity `7` pe `1 + 2 + 3` ek din mein samaate hain. `4` agle din jaata hai. Din `2` hain. `2` teen se kam hai, isliye high `7` ho jaata hai.
+
+Ab mid `(4 + 7) / 2` hai, yaani `5`. Capacity `5` pe `1 + 2` pehle din hai. `3` doosre din hai. `4` teesre din hai. Din `3` hain, jo limit ke barabar hai. High `5` ho jaata hai.
+
+Ab mid `(4 + 5) / 2` hai, yaani `4`. Capacity `4` pe bhi din `3` hain. High `4` ho jaata hai. Low aur high mil gaye. Print `4` hai, phir us capacity ke din `3`.
+
+Capacity `6` is search ka ant nahi hai. Woh `2` din leti hai. Woh feasible hai. Woh minimum nahi hai. Yahi monotonic rule hai. Ek capacity kaam kare to usse badi bhi kaam karti hai. Aap left side pe chhote jawab ko dhoondhte ho. Weights ki line wahi rehti hai. Jo line aadhi hoti hai woh capacity ki line hai.
 
 ```java ShipDays.java run
 public class ShipDays {
@@ -60,8 +76,7 @@ public class ShipDays {
 3
 ```
 
-
-`ShipDays` low `4` aur high `10` se shuru karta hai. Mid pe `days` teen se kam ya barabar ho to high mid ban jaata hai. Warna low mid+1. Ant mein low `4` hai aur `days` bhi `3` hai.
+`ShipDays` low `4` aur high `10` se shuru karta hai. `days` teen se kam ya barabar ho to high mid ban jaata hai. Warna low `mid + 1` hota hai. Ant mein low `4` hai aur `days` bhi `3` hai.
 
 ```java CheckCap.java run
 public class CheckCap {
@@ -93,36 +108,41 @@ public class CheckCap {
 1
 ```
 
-
-`CheckCap` do seedhi capacities dikhata hai. Capacity `6` pe `2` din lagte hain. Capacity `10` pe `1` din. `4` in dono ka jawaab nahi hai.
+`CheckCap` do seedhi capacities dikhata hai. Capacity `6` pe `2` din lagte hain. `1 + 2 + 3` capacity `6` mein samaate hain, aur `4` agle din jaata hai. Capacity `10` pe `1` din hai. Saara load ek din mein samaata hai. `4` in dono ka jawab nahi hai.
 
 ## Dry run
 
-Weights `1, 2, 3, 4` hain. Capacity `4` pe pehla din `1+2` leta hai, `3` nahi samaata, isliye doosra din `3` hai aur teesra din `4` hai. Kul `3` din. Capacity `3` item `4` ko rakh hi nahi sakti, isliye low `4` hai, max weight. High `10` poora sum hai. Search isi band range mein chalti hai. `6` pe din `2` hain, jo `3` se kam hai, isliye woh feasible hai lekin sabse chhoti capacity nahi. Program `4` print karta hai, phir `3`. Agar din ki limit `2` hoti to capacity `4` fail ho jaati, kyunki uspe `3` din lagte hain, aur search `6` ki taraf badhti, jahan din `2` hain. Limit badlo to purana `4` galat ho jaata hai. Input, unit, aur operation teen alag cheezein hain. Capacity time nahi hai. Din alag unit hai. Dono ko ek number mat banao. Capacity ek load hai. Din ek alag ginti hai. Interview mein pehle weights bolo, phir din ki limit, phir low aur high, phir ek mid ka days check. Purana print tab chhodo jab limit badle.
+Capacity `4` pe pehla din `1` leta hai, phir `2`. `1 + 2` `3` hai. `3` nahi samaata, kyunki `3 + 3` `4` se bada hai. Doosra din `3` hai. `3 + 4` phir bada hai, isliye teesra din `4` hai. Kul `3` din.
+
+Capacity `3` item `4` ko rakh hi nahi sakti. Isliye low `4` hai, `1` nahi. High `10` poora sum hai. Search isi band range mein chalti hai.
+
+`6` pe din `2` hain. Woh `3` se kam hai, isliye feasible hai, lekin sabse chhoti capacity nahi. Program `4` print karta hai, phir `3`.
+
+Agar din ki limit `2` hoti to capacity `4` fail ho jaati, kyunki uspe `3` din lagte hain. Search `6` ki taraf badhti, jahan din `2` hain. Limit badlo to purana `4` galat ho jaata hai. Interview mein pehle weights bolo, phir din ki limit, phir low aur high, phir ek mid ka days check.
 
 ## Common mistakes
 
 - Low ko `1` rakhna jab max item `4` hai.
 - High ko max item rakhna, jabki poora sum `10` chahiye ho sakta hai.
-- Feasible mid pe low badhana. Haan ka matlab chhoti capacity abhi baaki hai.
+- Feasible mid pe low badhana. Haan ka matlab chhoti capacity abhi baaki hai. High ko mid karo.
 - `days` ko capacity samajh lena. Pehli line capacity hai, doosri line din hain.
 
 ## Summary
 
-- **Jawab sorted hai.** Capacity ki line monotonic hai, weights ki line nahi.
-- **Band.** Low max weight `4` hai. High total `10` hai.
-- **Check.** `days <= 3` ho to high mid pe aata hai.
+- **Jawab sorted hai.** Capacity ki line monotonic hai. Weights ki line search ka index nahi hai.
+- **Band.** Low max weight `4` hai. High total `10` hai. Bahar search bekaar hai.
+- **Check.** `days <= 3` ho to high mid pe aata hai. Naa ho to low `mid + 1` hota hai.
 - **Print.** `ShipDays` pehle `4` print karta hai, phir `3`.
-- **Seedha check.** Capacity `6` pe `2` din, capacity `10` pe `1` din.
+- **Seedha check.** Capacity `6` pe `2` din hain. Capacity `10` pe `1` din hai. Minimum phir bhi `4` hai.
 
-Agla chapter two pointers hai, jahan sorted line ke do ends ek saath chalte hain.
+Agla chapter two pointers hai. Wahan sorted line ke do ends ek saath chalte hain.
 
 ## Practice
 
 1. Capacity `6` pe kitne din lagte hain?
 
 :::answer
-`2` din. `1+2+3` capacity `6` mein samaate hain, aur `4` agle din jaata hai. `CheckCap` yahi pehli line print karta hai. Yeh capacity nahi hai.
+`2` din. `1 + 2 + 3` capacity `6` mein samaate hain, aur `4` agle din jaata hai. `CheckCap` yahi pehli line print karta hai. Yeh capacity nahi hai. Yeh din ki ginti hai.
 :::
 
 2. Low `4` kyun hai, `1` kyun nahi?
@@ -142,7 +162,7 @@ Sabse bhaari item `4` hai. Capacity `3` us item ko kisi din nahi rakh sakti. Isl
 :::qa
 Binary search on the answer sorted array search se alag kaise hai?
 ---
-Sorted array search ek index dhoondhti hai. Yahan array `1, 2, 3, 4` sorted hai bhi, lekin search uske index pe nahi hai. Search capacity ki line pe hai, `4` se `10` tak. Har mid pe `days` function haan ya naa kehta hai. Haan aane ke baad chhoti capacity try hoti hai.
+Sorted array search ek index dhoondhti hai. Yahan array `1, 2, 3, 4` sorted hai bhi, lekin search uske index pe nahi hai. Search capacity ki line pe hai, `4` se `10` tak. Har mid pe `days` haan ya naa kehta hai. Haan aane ke baad chhoti capacity try hoti hai.
 :::
 
 :::qa
@@ -160,13 +180,13 @@ Low max item hai, `4`, kyunki usse chhoti capacity ek item ko rakh nahi sakti. H
 :::qa
 Feasible mid pe aap low badhate ho ya high ghatate ho?
 ---
-High ko mid karte ho, kyunki chhoti capacity abhi possible hai. Naa aaye to low mid+1 hota hai. Low badha doge jab haan aa chuka ho, to aap chhoti capacity chhod doge. `ShipDays` isi rule se `4` tak pahunchta hai.
+High ko mid karte ho, kyunki chhoti capacity abhi possible hai. Naa aaye to low `mid + 1` hota hai. Low badha doge jab haan aa chuka ho, to aap chhoti capacity chhod doge. `ShipDays` isi rule se `4` tak pahunchta hai.
 :::
 
 :::qa
 Complexity kya hai?
 ---
-Range ki lambai R hai, yahan `10 - 4`. Har step range aadhi hoti hai, isliye O(log R) checks. Har check saare weights dekhta hai, O(n). Extra space O(1) hai. Brute har capacity check karta, jo isi chhoti range pe sasta dikhta hai aur badi range pe nahi.
+Range ki lambai R hai, yahan high aur low ka farak. Har step range aadhi hoti hai, isliye O(log R) checks. Har check saare weights dekhta hai, O(n). Extra space O(1) hai. Brute har capacity check karta hai. Chhoti range pe farak chhota dikhta hai. Badi range pe nested scan mehnga hai.
 :::
 
 ## Problems

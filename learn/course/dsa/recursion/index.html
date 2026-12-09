@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Recursion — DSA in Java" data-title-en="Recursion — DSA in Java" data-desc-hi="Base case, the call stack, factorial, aur digit sum." data-desc-en="The base case, the call stack, factorial, and the sum of digits." data-chapter="true">
+<html lang="hi" data-title-hi="Recursion — DSA in Java" data-title-en="Recursion — DSA in Java" data-desc-hi="Base case pe rukna, call stack pe wait, factorial, aur digit sum." data-desc-en="Stop at a base case, wait on the call stack, then build factorial and digit sum on the way back." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Recursion — DSA in Java</title>
-  <meta name="description" content="Base case, the call stack, factorial, aur digit sum.">
+  <meta name="description" content="Base case pe rukna, call stack pe wait, factorial, aur digit sum.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,25 +88,27 @@
       <h1><span class="lang-hi">Recursion</span><span class="lang-en">Recursion</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 4 of 28</p>
-      <p class="lede">Base case, the call stack, factorial, aur digit sum.</p>
+      <p class="lede">Base case pe rukna, call stack pe wait, factorial, aur digit sum.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=recursion">recursion</a> <a class="tag" href="../../../search/?tag=base-case">base-case</a> <a class="tag" href="../../../search/?tag=stack">stack</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-base-case">1. Base case</a></li><li><a href="#hi-2-the-call-stack">2. The call stack</a></li><li><a href="#hi-3-digit-sum">3. Digit sum</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Recursion ka matlab hai ek method khud ko call kare. Aap methods bana chuke ho. Aapne ek method se doosri method ko bulaya hoga. Yahan bulane wali aur bulayi gayi method ka naam same hai. Farq sirf itna hai ki har call thoda chhota sawal leke jaati hai.</p>
-<p>Is chapter mein teen sawal hain. Base case ke bina yeh call rukti kyun nahi? Call stack har wait ko kaise yaad rakhti hai? Digit sum aakhri digit aur bache hue number ko alag kyun karta hai, aur chhote call pe bharosa kyun karte hain?</p>
-<p>Do programs hain. <code>fact(5)</code> hai <code>120</code>. <code>fact(1)</code> hai <code>1</code>. <code>123</code> ke digits ka sum <code>6</code> hai. <code>9</code> ka sum <code>9</code> hai. Yeh numbers chhote hain, taaki aap har call ko paper pe likh sako. Bada input abhi mat lena. Stack ki gehraai bhi ek limit hai. Woh baat beech mein aayegi.</p>
-<p>Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane nahi aaya. Yeh aaya hai taaki aap &quot;chhota sawal, phir jodna&quot; seekh lo. Baad ke trees isi habit pe chalenge. Number pe practice sasti hai. Tree pe wahi galti mehengi padti hai.</p>
+<p>Recursion ka matlab hai ek method khud ko call kare. Aap methods bana chuke ho. Aapne ek method se doosri method ko bulaya hoga. Yahan dono ka naam same hai. Farq yeh hai ki har call thoda chhota sawal leke jaati hai.</p>
+<p>Is chapter mein teen sawal hain. Base case ke bina yeh call rukti kyun nahi? Call stack har wait ko kaise yaad rakhti hai? Digit sum aakhri digit aur bache hue number ko alag kyun karta hai? Chhote call pe bharosa kyun karte hain?</p>
+<p>Do programs hain. <code>fact(5)</code> hai <code>120</code>. <code>fact(1)</code> hai <code>1</code>. <code>123</code> ke digits ka sum <code>6</code> hai. <code>9</code> ka sum <code>9</code> hai. Numbers chhote hain, taaki har call paper pe likh sako. Bada input abhi mat lena. Stack ki gehraai bhi ek limit hai. Woh baat beech mein aayegi.</p>
+<p>Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane nahi aaya. Yeh &quot;chhota sawal, phir jodna&quot; sikhata hai. Baad ke trees isi habit pe chalenge. Number pe practice sasti hai. Tree pe wahi galti mehengi padti hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Recursive method apne aap ko chhote input pe call karti hai aur base case pe rukti hai. Call stack har waiting call ko tab tak rakhta hai jab tak base case return na kare. n ka factorial n guna factorial of n - 1 hai, aur 1 ya 0 ka factorial 1 hai. n ka digit sum aakhri digit plus n / 10 ka digit sum hai, aur 0 ka sum 0 hai.</p>
+<p>Recursive method apne aap ko chhote input pe call karti hai. English term recursion hai. Base case pe woh rukti hai. Call stack har waiting call ko tab tak rakhta hai jab tak base case return na kare.</p>
+<p><code>n</code> ka factorial <code>n</code> guna factorial of <code>n - 1</code> hai. <code>1</code> ya <code>0</code> ka factorial <code>1</code> hai. <code>n</code> ka digit sum aakhri digit plus <code>n / 10</code> ka digit sum hai. <code>0</code> ka sum <code>0</code> hai.</p>
+<p>Chhota example: <code>fact(3)</code> hai <code>3 * fact(2)</code>. <code>fact(2)</code> hai <code>2 * fact(1)</code>. <code>fact(1)</code> seedha <code>1</code> hai. Wapas aate hue <code>2</code>, phir <code>6</code>.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Brute force ek loop likhta hai aur saath mein aisi recursion jo chhota nahi hoti, woh kabhi return nahi karti. Better version pehle base case ka naam leta hai, phir ek chhoti call. In do problems ke liye optimal form wahi ek chhoti call hai: factorial ko har n ki list nahi chahiye, aur digit sum ko loop plus stack nahi chahiye. Memoization baad ka chapter hai. Yahan jeet woh base case hai jise aap ungli se dikha sako.</p>
+<p>Brute matlab pehla slow tarika. Yahan brute ek loop bhi likh sakta hai, aur aisi recursion bhi jo chhota nahi hoti. Woh kabhi return nahi karti. Better matlab aap steps gino. Pehle base case ka naam lo, phir ek chhoti call. Optimal matlab tight family ka naam. In do problems ke liye woh ek chhoti call hai, jaise <code>O(n)</code> calls. Factorial ko har <code>n</code> ki list nahi chahiye. Digit sum ko loop plus extra stack nahi chahiye. Memoization baad ka chapter hai. Yahan jeet woh base case hai jise aap dikha sako.</p>
 <h3 id="hi-1-base-case"><a href="#hi-1-base-case">1. Base case</a></h3>
 <p>Base case woh line hai jo dubara call nahi karti. Woh ek seedha jawab deti hai. Bina is line ke recursion ek hi sawal ko hamesha ke liye poochti rehti hai.</p>
 <h4 id="hi-11-the-stop"><a href="#hi-11-the-stop">1.1 The stop</a></h4>
-<p>Jaise aap ek chhote cousin se kehte ho, &quot;yeh thoda chhota hisaab laga ke de.&quot; Woh apne aur chhote cousin se wahi kehta hai. Kisi ek ko kehna padega, &quot;ab aur chhota kuch nahi, yeh raha jawab.&quot; Woh cousin base case hai. Woh rukta hai.</p>
+<p>Har call ek number chhota sawal poochti hai. <code>fact(5)</code> <code>fact(4)</code> ko bulata hai. <code>fact(1)</code> ruk jaata hai. Woh base case hai. Bina is rukawat ke calls khatam nahi hoti.</p>
 <h4 id="hi-12-factorial"><a href="#hi-12-factorial">1.2 Factorial</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fact(5) = 5 * fact(4)
 fact(4) = 4 * fact(3)
@@ -242,21 +244,23 @@ sum(0)   = 0</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 4 of 28</p>
-      <p class="lede">The base case, the call stack, factorial, and the sum of digits.</p>
+      <p class="lede">Stop at a base case, wait on the call stack, then build factorial and digit sum on the way back.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=recursion">recursion</a> <a class="tag" href="../../../search/?tag=base-case">base-case</a> <a class="tag" href="../../../search/?tag=stack">stack</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-base-case">1. Base case</a></li><li><a href="#en-2-the-call-stack">2. The call stack</a></li><li><a href="#en-3-digit-sum">3. Digit sum</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Recursion means a method calls itself. You have already built methods. You have called one method from another. Here the caller and the method being called share a name. The only difference is that each call takes a slightly smaller question with it.</p>
-<p>This chapter asks three questions. Why does this call never stop without a base case? How does the call stack remember every wait? Why does a digit sum separate the last digit from the number that remains, and why do we trust the smaller call?</p>
-<p>There are two programs. <code>fact(5)</code> is <code>120</code>. <code>fact(1)</code> is <code>1</code>. The sum of the digits of <code>123</code> is <code>6</code>. The sum of <code>9</code> is <code>9</code>. These numbers are small so you can write every call on paper. Do not take a large input yet. The depth of the stack is also a limit. That point will arrive in the middle.</p>
-<p>A loop can also compute a factorial and a digit sum. This chapter did not come to defeat the loop. It came so you learn &quot;a smaller question, then combine.&quot; Later trees will run on this habit. Practice on a number is cheap. The same mistake on a tree is expensive.</p>
+<p>Recursion means a method calls itself. You have already built methods, and you have called one method from another. Here the caller and the called method share a name. Each call takes a slightly smaller question with it.</p>
+<p>This chapter asks three questions. Why does the call never stop without a base case? How does the call stack remember every wait? Why does a digit sum split off the last digit, and why do we trust the smaller call?</p>
+<p>There are two programs. <code>fact(5)</code> is <code>120</code>. <code>fact(1)</code> is <code>1</code>. The digits of <code>123</code> sum to <code>6</code>. The sum of <code>9</code> is <code>9</code>. The numbers are small so you can write every call on paper. Do not take a large input yet. Stack depth is also a limit. That point arrives in the middle.</p>
+<p>A loop can also compute a factorial and a digit sum. This chapter does not replace the loop. It teaches a smaller question, then a combine. Later trees use this habit. Practice on a number is cheap. The same mistake on a tree is expensive.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>A recursive method calls itself on a smaller input and stops at a base case. The call stack stores each waiting call until the base case returns. Factorial of n is n times factorial of n - 1, and factorial of 1 or 0 is 1. The digit sum of n is the last digit plus the digit sum of n / 10, and the sum of 0 is 0.</p>
+<p>A recursive method calls itself on a smaller input and stops at a base case. The call stack stores each waiting call until the base case returns.</p>
+<p>Factorial of <code>n</code> is <code>n</code> times factorial of <code>n - 1</code>. Factorial of <code>1</code> or <code>0</code> is <code>1</code>. The digit sum of <code>n</code> is the last digit plus the digit sum of <code>n / 10</code>. The sum of <code>0</code> is <code>0</code>.</p>
+<p>A tiny example: <code>fact(3)</code> is <code>3 * fact(2)</code>. <code>fact(2)</code> is <code>2 * fact(1)</code>. <code>fact(1)</code> is directly <code>1</code>. On the way back that is <code>2</code>, then <code>6</code>.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>Brute force writes a loop and also a recursion that forgets to shrink, which never returns. The better version names the base case first, then one smaller call. The optimal form for these two problems is that single smaller call: factorial does not need a stored list of every n, and the digit sum does not need a loop plus a stack. Memoization is a later chapter. Here the win is a base case you can point at.</p>
+<p>Brute means the first slow way. Here brute can be a loop, or a recursion that forgets to shrink and never returns. Better means you count the steps. Name the base case first, then one smaller call. Optimal means you name the tight family. For these two problems that is one smaller call, such as <code>O(n)</code> calls. Factorial does not need a stored list of every <code>n</code>. The digit sum does not need a loop plus an extra stack. Memoization is a later chapter. The win here is a base case you can point at.</p>
 <h3 id="en-1-base-case"><a href="#en-1-base-case">1. Base case</a></h3>
 <p>The base case is the line that does not call again. It gives a direct answer. Without this line, recursion keeps asking the same question forever.</p>
 <h4 id="en-12-factorial"><a href="#en-12-factorial">1.2 Factorial</a></h4>
@@ -284,7 +288,7 @@ fact(1) = 1</code></pre></figure>
 <h3 id="en-2-the-call-stack"><a href="#en-2-the-call-stack">2. The call stack</a></h3>
 <p>Each call is a frame. The frame remembers its own <code>n</code>, and it also remembers what to do after the answer arrives. The pile of frames is the stack.</p>
 <h4 id="en-21-each-call-waits"><a href="#en-21-each-call-waits">2.1 Each call waits</a></h4>
-<p>Each open box stays on a stack while the box inside is still open. Frame 5 waits, frame 3 waits, frame 1 returns. The nodes are those frames.</p>
+<p>Each waiting call stays on the stack while the smaller call is still open. Frame <code>5</code> waits. Frame <code>3</code> waits. Frame <code>1</code> returns.</p>
 <h4 id="en-22-a-smaller-problem"><a href="#en-22-a-smaller-problem">2.2 A smaller problem</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fact(1) returns 1
 fact(2) waits, then 2 * 1
@@ -294,7 +298,7 @@ fact(5) waits, then 5 * 24</code></pre></figure>
 <h3 id="en-3-digit-sum"><a href="#en-3-digit-sum">3. Digit sum</a></h3>
 <p>Digit sum is the same shape, with a different combine. Instead of multiply, it is the last digit plus the number that remains. The base is now <code>0</code>, because the answer of an empty sum is <code>0</code>.</p>
 <h4 id="en-31-last-digit"><a href="#en-31-last-digit">3.1 Last digit</a></h4>
-<p>The nodes <code>123 | 12 | 0</code> are that peel. Take the last digit, and hand the smaller number to an inner call. The inner call does not redo the digit you already saved.</p>
+<p><code>123</code> peels to <code>12</code>, then to <code>0</code>. Take the last digit, and hand the smaller number to the inner call. The inner call does not redo the digit you already saved.</p>
 <h4 id="en-32-trust-the-rest"><a href="#en-32-trust-the-rest">3.2 Trust the rest</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>sum(123) = 3 + sum(12)
 sum(12)  = 2 + sum(1)

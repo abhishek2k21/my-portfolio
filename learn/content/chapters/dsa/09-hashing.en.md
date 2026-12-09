@@ -2,19 +2,23 @@
 title: Hashing
 slug: hashing
 section: dsa
-description: Two sum with a map, the first unique character, and hash collisions.
+description: Two sum with a map, the first unique character, and what a hash collision is.
 tags: [hashmap, two-sum, frequency]
 ---
 
 ## Why it matters
 
-If you have to find one number in an array, you can walk from the start to the end. That walk is correct. It starts over from the beginning every time you ask a new question. A hash replaces that repetition with memory. Take the thing you saw once and make it a key. Next time, ask for the key. The map says whether the key is there, and it also gives the value that was stored with it. In Java, `HashMap` does this work. You do not write the hash function yourself. You use `put`, `get`, and `containsKey`.
+If you have to find one number in an array, you can walk from the start to the end. That walk is correct. A new question starts the same walk again. A hash replaces that repetition with memory. Make a key from the thing you saw once. Next time, ask for the key. The map says whether the key is there, and it also gives the stored value. In Java, `HashMap` does this work. You do not write the hash function yourself. You use `put`, `get`, and `containsKey`.
 
-This chapter asks three questions. In two sum, how do you remember a number by its index, and how do you ask whether the partner has already appeared? After counting the frequency of every character in a string, how do you find the first unique character? Why do you give extra memory in exchange for a fast lookup, and why do you not print the map directly?
+This chapter asks three questions. In two sum, how do you remember a number by its index, and how do you ask whether the partner has already appeared? After the counts are done, how do you find the first unique character? Why do you spend extra memory for a fast lookup, and why do you not print the map directly?
 
 ## Definition
 
-A hash map stores a value under a key and answers contains and get in expected constant time. Two sum remembers each value's index as it walks, and asks whether target minus the current value was already seen. A collision means two keys land in the same bucket. The chain still finds the right key. The load factor is how full the table is before it grows.
+A hash map stores a value under a key. `contains` and `get` answer in expected constant time. Two sum remembers each value's index as it walks. It asks whether `target - current` was already seen.
+
+A collision means two keys land in the same bucket. The chain still finds the right key. The load factor is how full the table is before it grows.
+
+A tiny example: on `{2, 7}` with target `9`, `2` is stored first. When `7` arrives, the need `2` is already there. The indexes are `0,1`.
 
 :::diagram
 title: Two keys, one bucket
@@ -27,7 +31,7 @@ lane: bucket 3 empty
 
 ## Example
 
-Brute force checks every pair for two sum, O(n²) time and O(1) extra space. The better and optimal pass stores seen values in a map, so each index does one lookup and one insert. Expected time is O(n), and the extra space is O(n) for the map. That space is the price of skipping the second loop. First unique character is the same trade: count in one pass, then scan for the first count of one.
+Brute means the first slow way. Here brute checks every pair for two sum: `O(n²)` time and `O(1)` extra space. Better means you count the steps. Store seen values in a map, so each index does one lookup and one insert. Optimal means you name the tight family, such as expected `O(n)` time. The extra space is `O(n)` for the map. That space is the price of skipping the second loop. First unique character is the same trade. Count in one pass, then scan for the first count of one.
 
 ### 1. Remember what you saw
 

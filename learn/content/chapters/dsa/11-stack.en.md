@@ -8,13 +8,23 @@ tags: [stack, parentheses, next-greater]
 
 ## Why it matters
 
-A stack is not a line where you can pull something out from anywhere. It is a pile of plates. The plate you put down last is the plate that comes off first. The name of this rule is last in, first out. `push` puts a plate down. `pop` removes the top plate. `peek` looks at the top plate without removing it. A plate in the middle does not come out directly, until the plates above it leave.
+A stack does not open from the middle. You add at one end. You remove from that same end.
 
-This chapter asks three questions. In parentheses, why is `(` pushed and why is `)` popped? Why is the next greater element scanned from the right, and why do smaller candidates fall off the stack? Why does an empty stack hold two different meanings in the two programs, and when is `-1` written?
+A pile of plates shows the same rule. Put the new plate on top. Take the plate from that same top. A plate in the middle stays until the plates above it are gone. The name of this rule is last in, first out.
+
+`push` puts a value on top. `pop` removes the top value. `peek` reads the top and does not remove it.
+
+Three questions sit in this chapter. Why does `(` push and `)` pop? Why does next greater scan from the right, and why do smaller candidates fall? Why does an empty stack mean two different things in the two programs?
+
+In `(())` every open meets a close. The stack is empty at the end, so the print is `true`. In `(()` one `(` remains, so the print is `false`. The array is `2, 1, 3`. The answers are `3`, `3`, and `-1`.
 
 ## Definition
 
-A stack is last in, first out. Push adds on top. Pop removes the top. Parentheses match when every closer meets the same kind of opener on top, and the stack is empty at the end. Next greater keeps indexes whose values are still waiting for a bigger value to their right.
+A stack is last in, first out. Push adds at the same end that pop removes from. You do not pull from the middle.
+
+Parentheses are fine when each closer finds an opener on top, and the stack is empty at the end. This file pushes only `(`. Any other character asks for a pop, like a closer.
+
+Next greater keeps the numbers that are still waiting for a bigger number on their right. When none remains, the answer is `-1`.
 
 :::diagram
 title: Last in, first out
@@ -26,15 +36,21 @@ lane: bottom 1
 
 ## Example
 
-Brute force scans backward from each index for the next greater value, which is O(n²). The better and optimal stack stores candidates in decreasing order and pops them when the current value is greater. Each index is pushed once and popped once, so the pass is O(n) time and O(n) extra space for the stack. Checking parentheses with a counter works for one bracket kind. Mixed kinds need the stack, and that stack is the optimal tool.
+There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
+
+The brute next greater scans to the right from every index. That is O(n²). The better and optimal stack keeps candidates in decreasing order. When the current value is larger, the smaller candidates pop. Each index is pushed once and popped once. The time is O(n). The extra stack space is O(n).
+
+A counter is enough for one bracket kind. Mixed kinds need the opener saved on a stack. That stack is the optimal tool for this check.
 
 ### 1. Last in first out
 
-The thing on top comes out first. Parentheses sit on this rule, because the open that came last should be the one that closes first.
+The top value leaves first. The latest `(` must meet the next `)`.
 
 #### 1.2 Parentheses
 
-The walk of `(()` starts with two pushes. Then one `)` does one pop. One `(` remains. The string ends. `isEmpty` is false, and the method returns `false`. The mistake is the plate left at the end. There was no crash in the middle. A close arrived, and an open was there too. There were more opens.
+`(())` pushes the first `(`. It pushes the second `(`. Two opens sit on the stack. The top one is the new one. The first `)` pops. One `(` remains. The second `)` pops. The stack is empty. `isEmpty` returns `true`.
+
+`(()` starts with two pushes. One `)` pops once. One `(` remains when the string ends. `isEmpty` is false. Nothing crashed in the middle, because an open was present for that close. The mistake is the value left at the end.
 
 ```java ValidParens.java run
 import java.util.ArrayDeque;
@@ -67,23 +83,25 @@ true
 false
 ```
 
-The first line is `(())`, `true`. The second line is `(()`, `false`. `(())` is valid because two opens and two closes are in the right order, and the stack is empty at the end. `(()` is not valid because one `(` remains without a close. `true` and `false` are printed without quotes.
+The first line is `(())`, and it is `true`. The second line is `(()`, and it is `false`. `true` and `false` print without quotes.
+
+An empty string never enters the loop. `isEmpty` is `true`. A lone `)` sees an empty stack and returns `false` before `pop`.
 
 ### 2. Next greater
 
-In the next question the stack holds numbers, not characters. For each index, the first strictly larger number on the right side is required. If none is found, `-1`.
+Here the stack does not store characters. It stores numbers. Each index wants the first strictly bigger number on its right. When none exists, the answer is `-1`.
 
 #### 2.1 Scan from the right
 
-The array is `2, 1, 3`. Looking from the left, the next greater of `2` is `3`, even though `1` sits in between, because `1` is not larger than `2`. The next greater of `1` is also `3`. There is no index to the right of `3`, so `-1`. These three answers are written into the `ans` array, then three `println` calls show them in order.
-
-The scan goes from right to left. `i` shrinks from `a.length - 1` down to `0`. It goes from the right because "next" means the right side. When you stand at index `i`, the numbers to the right of `i` have already been seen. The stack keeps the candidates that can still be useful to some number on the left. Start from an empty stack, because nothing sits to the right of the rightmost index.
-
-`1` was in the middle and smaller than `2`, so it could not become the next greater of `2`. `3` sat behind it and was larger. Because the scan is from the right, `3` was already on the stack when `2` and `1` were to its left. A scan from the left would not have seen the number on the right yet. A scan from the right puts those numbers on the stack first.
+The array is `2, 1, 3`. The next greater of `2` is `3`. The `1` in the middle is smaller, so it is not the answer for `2`. The next greater of `1` is also `3`. Nothing sits to the right of `3`, so the answer is `-1`. Three prints show that order.
 
 #### 2.2 Drop smaller candidates
 
-The candidates that remain have a top that is larger than the current number, and that top is the nearest such number to the right of the current one. Other large numbers can stay below, even farther to the right. `peek` gives that nearby large number. Then the current number itself is pushed, so the numbers to its left can see it as a candidate. The small ones that were already popped do not come back.
+The scan starts at the right. `3` is pushed first. Its answer is `-1`, because the stack was empty.
+
+Then `1` arrives. The top is `3`. `3` is bigger, so the answer for `1` is `3`. Then `1` itself is pushed.
+
+Then `2` arrives. The top is `1`. `1` is smaller, so it pops. The top is now `3`. `3` is bigger, so the answer for `2` is `3`. `peek` reads it without removing it. A smaller value that already popped does not come back.
 
 ```java NextGreater.java run
 import java.util.ArrayDeque;
@@ -114,33 +132,37 @@ public class NextGreater {
 -1
 ```
 
-The next greater of `2` is `3`. The next greater of `1` is `3`. `3` has no next greater, so `-1`. The three lines are `ans[0]`, `ans[1]`, and `ans[2]`. The middle `1` does not become the answer for `2`, because `1` is smaller.
+`ans[0]` is `3`. `ans[1]` is `3`. `ans[2]` is `-1`. An `int` cannot hold `null`. "Not found" is written as `-1`.
 
 ## Dry run
 
-Walk the bracket string with the stack the program builds. An opener is pushed. A closer pops and must match. The printed boolean is true only when every closer matched and nothing is left on the stack. Next greater walks left to right, pops smaller waiting indexes, and records the current value as their answer. The printed line is that answer row. An empty stack on pop is a failure, not a zero.
+Walk `(())` with the stack. An opener is pushed. A closer pops. The stack is empty at the end, so the first line is `true`. `(()` ends with one `(` left, so the second line is `false`.
+
+Next greater walks `2, 1, 3` from the right. The answer for `3` is `-1`. `1` finds `3`. Before `2` is answered, the smaller `1` falls, and then `3` becomes its answer. The printed lines are `3`, `3`, and `-1`. A pop on an empty stack is a failure, not zero.
 
 ## Common mistakes
 
-- Popping an empty stack. Check isEmpty before pop.
-- Forgetting the final empty check. A leftover opener means the brackets are not valid.
-- Storing values when the next-greater answer needs indexes, or the other way around. Match what you will look up later.
-- Using a queue here. The latest opener is the one that must close first.
+- Calling `pop` on an empty stack. Check `isEmpty` before `pop`.
+- Forgetting the final empty check. A leftover `(` means the brackets are not valid.
+- Storing a value when the later read needs that same peeked number, or storing an index when this code reads a value. Keep what you will read next.
+- Using a queue here. The newest opener is the one that must close first.
 
 ## Summary
 
-- **1. Last in first out.** Parentheses sit on this rule, because the open that came last should be the one that closes first.
-- **2. Next greater.** In the next question the stack holds numbers, not characters.
-- **3. Empty stack.** Do not join the meaning with the same word.
-- Read the trace again, including the empty input and the one-item case.
-- **5. Edge.** An empty string is `true`. One `)` is `false`, before any pop. One leftover `(` is `false`. `([)]` is `false` even though the bracket kinds could have matched in another order.
+- **Same end.** Push and pop use the same top end. You do not pull from the middle.
+- **Parentheses.** `(` is pushed. Any other character asks for a pop. The stack must be empty at the end.
+- **Next greater.** The scan runs from the right. A smaller or equal candidate pops. A bigger `peek` is the answer.
+- **Empty stack.** An empty stack on a closer means `false`. In next greater, an empty stack means `-1`.
+- **Sample.** `(())` is `true`. `(()` is `false`. The answers for `2, 1, 3` are `3`, `3`, and `-1`.
+
+The next chapter is the queue. There, the one who came first leaves first.
 
 ## Practice
 
-1. In `(())`, in what order do push and pop happen, and why is the stack empty at the end?
+1. In what order do push and pop happen for `(())`, and why is the stack empty at the end?
 
 :::answer
-**Answer:** The order is push, push, pop, pop. The stack is empty at the end, so `true`. On `(())`, index `0` pushes `(`. Index `1` pushes `(`. Two opens sit on the stack. Index `2` is `)` and pops the inner open.
+**Answer:** The order is push, push, pop, pop. The stack is empty at the end, so the result is `true`. The first `(` is pushed. The second `(` is pushed. The first `)` removes the inner open. The second `)` removes the outer open. The size is `0`.
 
 ```java Dsa11Q1.java run
 import java.util.ArrayDeque;
@@ -168,10 +190,10 @@ true
 ```
 :::
 
-2. Why is `(()` false at the end, even though one `)` did a pop?
+2. Why is `(()` false at the end, even though one `)` already popped?
 
 :::answer
-**Answer:** `false`, because one `(` remains. There was one pop and there were two pushes. On `(()` the steps are push, push, pop. The size is `1`. The close had an open available, so there is no crash in the middle.
+**Answer:** It is `false` because one `(` remains. There were two pushes and one pop. The close had an open in the middle, so nothing crashed. The mistake is the value left at the end. `isEmpty` is `false`.
 
 ```java Dsa11Q2.java run
 import java.util.ArrayDeque;
@@ -199,10 +221,10 @@ false
 ```
 :::
 
-3. When `)` arrives on an empty stack, why is `isEmpty` checked before `pop`?
+3. When `)` arrives on an empty stack, why do you check `isEmpty` before `pop`?
 
 :::answer
-**Answer:** `isEmpty` comes first because `pop` on an empty `ArrayDeque` throws. The answer for `)` is `false`, not a crash. `)` arrives and the stack is empty, so the method returns `false` at once. `pop` never runs. Without the check the result is `NoSuchElementException`.
+**Answer:** `isEmpty` comes first because `pop` on an empty `ArrayDeque` throws. The answer for `)` is `false`, not a crash. The method returns `false` at once. `pop` never runs.
 
 ```java Dsa11Q3.java run
 import java.util.ArrayDeque;
@@ -236,31 +258,31 @@ false
 :::qa
 How does a stack keep last in, first out?
 ---
-`push` puts the new thing on top. `pop` removes from the top. The thing that arrived last is the thing that leaves first. A thing in the middle does not come out until the things above it leave. Parentheses need exactly this, because the newest `(` should meet `)` first. These files use `ArrayDeque`.
+`push` puts the new value on the same end that `pop` removes from. The value that arrived last leaves first. A middle value stays until the ones above it are gone. In parentheses, the newest `(` must meet the next `)`. These files use `ArrayDeque`.
 :::
 
 :::qa
-Why is (()) valid and why is (() not?
+Why is (()) valid and (() not valid?
 ---
-`(())` pushes twice, then pops twice. At the time of each close, one `(` is sitting on the stack. At the end no `(` remains. `isEmpty` is true. The inner open closes first, because it was on top. The outer one closes later. That is last in, first out. `(()` does two pushes and one pop.
+`(())` pushes twice and then pops twice. Each close finds a `(` on the stack. Nothing is left at the end, so `isEmpty` is true. `(()` pushes twice and pops once, so one `(` remains and the result is `false`.
 :::
 
 :::qa
-Why is next greater scanned from the right?
+Why does next greater scan from the right?
 ---
-Next means the first larger number to the right of that index. Walking from the right, those right-side numbers are seen first and remain on the stack as candidates. When a number from the left arrives, the account of its right side is already sitting there. `3` is seen first.
+Next means the first bigger number to the right of that index. Scanning from the right stores those right-hand numbers as candidates first. When a left-hand number arrives, its right side is already on the stack. `3` is seen first, and its answer is `-1`.
 :::
 
 :::qa
-Why are smaller candidates removed from the stack?
+Why do smaller candidates leave the stack?
 ---
-If the top number is smaller than or equal to the current one, it cannot become the next greater of the current one. `1` was sitting in front of `2`. `1` is smaller, so it is popped. `3` is larger, so it stays. `peek` makes it the answer without removing it.
+If the top number is smaller than or equal to the current number, it cannot be the next greater. `1` sat above `3` when `2` arrived. `1` is smaller, so it pops. `3` is bigger, so it stays. `peek` turns it into the answer without removing it.
 :::
 
 :::qa
-When is -1 written?
+When do you write -1?
 ---
-After the smaller candidates are removed, if the stack is empty, no strictly larger number remains to the right of the current one. The code writes `-1`. That is what happens at `3`, because it is the start of the scan and the stack is empty.
+After the smaller candidates are gone, an empty stack means no strictly bigger number remains on the right. The code writes `-1`. That happens for `3`, because the stack is empty at the start of the scan. An `int` cannot hold `null`.
 :::
 
 ## Problems

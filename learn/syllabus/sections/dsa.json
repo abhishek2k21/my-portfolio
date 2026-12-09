@@ -1,182 +1,205 @@
 {
   "id": "dsa",
   "title": "DSA in Java",
-  "blurb": "Data structures aur algorithms Java mein. Pehle complexity, phir patterns jo interviews mein aate hain.",
-  "blurbEn": "Data structures and algorithms in Java. Complexity first, then the patterns that show up in interviews.",
+  "blurb": "Data structures aur algorithms Java mein. Matlab data kaise rakho, kaun sa tareeka tez hai aur kaun sa slow, phir interview ke sawal.",
+  "blurbEn": "Data structures and algorithms in Java. That means how you store data, which way is fast and which is slow, then the interview questions.",
   "chapters": [
     {
       "slug": "time-space-complexity",
       "title": "Time/Space Complexity",
-      "summary": "Big O, time, aur extra space ko simple examples se samajhna.",
+      "summary": "Big O time aur extra space ka rough hisaab hai. Simple examples se dekho kaun sa tez hai aur kaun sa slow.",
+      "summaryEn": "Big O is a rough count of time and extra space. Simple examples show which way is fast and which is slow.",
       "status": "ready"
     },
     {
       "slug": "arrays",
       "title": "Arrays",
-      "summary": "Prefix sums, rotation, aur array interview patterns.",
+      "summary": "Prefix sum shuru se jod hai, rotation list ko ghumana hai, aur array ke interview patterns.",
+      "summaryEn": "A prefix sum adds from the start, rotation turns the list, and then the array patterns interviews ask.",
       "status": "ready"
     },
     {
       "slug": "strings",
       "title": "Strings",
-      "summary": "Frequency, anagrams, aur string sliding problems.",
+      "summary": "Frequency, har letter kitni baar, anagrams, same letters ka naya order, aur string ki sliding problems.",
+      "summaryEn": "Frequency is how often each letter shows up, anagrams reuse the same letters, and some string problems slide a window.",
       "status": "ready"
     },
     {
       "slug": "recursion",
       "title": "Recursion",
-      "summary": "Base case, call stack, aur simple recursive problems.",
+      "summary": "Base case woh jagah hai jahan rukna hai. Call stack calls ki line hai. Phir simple recursive problems.",
+      "summaryEn": "A base case is where the calls stop. The call stack is the line of calls. Then simple recursive problems.",
       "status": "ready"
     },
     {
       "slug": "sorting",
       "title": "Sorting",
-      "summary": "Bubble, merge, quick, aur Java ke built-in sort.",
+      "summary": "Bubble, merge, aur quick, teen tarah ke sort, aur Java ka built-in sort.",
+      "summaryEn": "Bubble, merge, and quick are three kinds of sort, plus the built-in sort Java already gives you.",
       "status": "ready"
     },
     {
       "slug": "binary-search",
       "title": "Binary Search",
-      "summary": "Sorted arrays pe search aur boundary problems.",
+      "summary": "Sorted array ko beech se kaat ke dhoondho, aur boundary, kinare, wale sawal.",
+      "summaryEn": "Search a sorted array by cutting it in half, and solve problems about the boundary.",
       "status": "ready"
     },
     {
       "slug": "binary-search-on-answer",
       "title": "Binary search on the answer",
-      "summary": "Capacity ki sorted line. Weights 1, 2, 3, 4 teen din mein, sabse chhoti capacity 4.",
-      "summaryEn": "The capacity line is sorted. Weights 1, 2, 3, 4 ship in three days at capacity 4.",
+      "summary": "Capacity ki line sorted hai, isliye beech se dhoondho. Weights 1, 2, 3, 4 teen din mein chalte hain, sabse chhoti capacity 4.",
+      "summaryEn": "The line of possible capacity is sorted, so you search the middle. Weights 1, 2, 3, 4 ship in three days, and the smallest capacity is 4.",
       "status": "ready"
     },
     {
       "slug": "two-pointers",
       "title": "Two Pointers",
-      "summary": "Do index se pair aur palindrome style problems.",
+      "summary": "Do index, do jagah, se pair aur palindrome, ulta seedha same, wale sawal.",
+      "summaryEn": "Pair problems, and palindromes that read the same backward, using two indexes.",
       "status": "ready"
     },
     {
       "slug": "sliding-window",
       "title": "Sliding Window",
-      "summary": "Subarray aur substring window problems.",
+      "summary": "Array ke tukde (subarray) ya text ke tukde (substring) pe ek window aage badhao. Window ek chhoti khidki hai.",
+      "summaryEn": "Move one window, a short stretch, across a subarray, a piece of the array, or a substring, a piece of the text.",
       "status": "ready"
     },
     {
       "slug": "hashing",
       "title": "Hashing",
-      "summary": "HashMap se count, pair, aur lookup problems.",
+      "summary": "HashMap se count, pair, aur lookup, seedha dhoondhna.",
+      "summaryEn": "A HashMap does a count, a pair, and a lookup, a direct find.",
       "status": "ready"
     },
     {
       "slug": "project-mess-counter",
       "title": "Project: Mess counter",
-      "summary": "Slips 40, 20, 40, 10. Count 2, adjacent best 60, sorted pair milta hai.",
-      "summaryEn": "Slips 40, 20, 40, 10. The count is 2, the best adjacent sum is 60, and the sorted pair is found.",
+      "summary": "Slips 40, 20, 40, 10. Count 2 hai, bagal ka best sum 60 hai, aur sorted pair milta hai.",
+      "summaryEn": "Slips are 40, 20, 40, 10. The count is 2, the best adjacent sum is 60, and the sorted pair is found.",
       "status": "ready",
       "group": "Capstone"
     },
     {
       "slug": "linked-list",
       "title": "Linked List",
-      "summary": "Singly linked list, reverse, aur slow-fast pointer.",
+      "summary": "Singly linked list ek taraf ki chain hai. Use reverse karo, aur slow-fast pointer chalao, ek dheere aur ek tez.",
+      "summaryEn": "A singly linked list is a one-way chain. Reverse it, and move a slow pointer with a fast pointer.",
       "status": "ready"
     },
     {
       "slug": "stack",
       "title": "Stack",
-      "summary": "Stack, valid parentheses, aur next greater element.",
+      "summary": "Stack upar se nikalne wali line hai. Usse valid parentheses aur next greater element.",
+      "summaryEn": "A stack is a line you take from the top. Use it for valid parentheses and the next greater element.",
       "status": "ready"
     },
     {
       "slug": "queue-deque",
       "title": "Queue/Deque",
-      "summary": "Queue, deque, aur sliding window maximum idea.",
+      "summary": "Queue ek line hai. Deque dono taraf khulti hai. Sliding window maximum ka idea yahi hai.",
+      "summaryEn": "A queue is a line. A deque opens at both ends. That is the idea behind a sliding-window maximum.",
       "status": "ready"
     },
     {
       "slug": "trees",
       "title": "Trees",
-      "summary": "Binary tree traversals: preorder, inorder, postorder, level order.",
+      "summary": "Binary tree pe chaar chaal: preorder, inorder, postorder, aur level order.",
+      "summaryEn": "Four walks on a binary tree: preorder, inorder, postorder, and level order.",
       "status": "ready"
     },
     {
       "slug": "bst",
       "title": "BST",
-      "summary": "Binary search tree insert, search, aur inorder property.",
+      "summary": "Binary search tree mein left chhota hota hai aur right bada. Insert, search, aur inorder property: beech ki chaal sorted rehti hai.",
+      "summaryEn": "In a binary search tree the left side is smaller and the right side is larger. Insert, search, and the inorder property: the middle walk stays sorted.",
       "status": "ready"
     },
     {
       "slug": "heap-priority-queue",
       "title": "Heap/Priority Queue",
-      "summary": "PriorityQueue, top K, aur heap idea.",
+      "summary": "Heap upar sabse zaroori value rakhta hai. PriorityQueue yahi hai, aur top K sabse upar ke K items.",
+      "summaryEn": "A heap keeps the most important value on top. A PriorityQueue is that, and top K means the top K items.",
       "status": "ready"
     },
     {
       "slug": "graphs-bfs-dfs",
       "title": "Graphs BFS/DFS",
-      "summary": "Graph representation, BFS, aur DFS.",
+      "summary": "Graph ko kaise likhein. BFS paas wale pehle dekhta hai. DFS ek raasta gehra le jaata hai.",
+      "summaryEn": "How to write a graph down. BFS visits nearby nodes first. DFS follows one path as far as it goes.",
       "status": "ready"
     },
     {
       "slug": "topological-sort",
       "title": "Topological sort",
-      "summary": "Kahn indegree 0 se chalata hai. Is edge list pe order 0 1 2 3 hai.",
-      "summaryEn": "Kahn starts from indegree 0. On this edge list the order is 0 1 2 3.",
+      "summary": "Kahn un nodes se chalata hai jinka indegree 0 hai, koi arrow andar nahi. Is edge list pe order 0 1 2 3 hai.",
+      "summaryEn": "Kahn starts from indegree 0, no arrow pointing in. On this edge list the order is 0 1 2 3.",
       "status": "ready"
     },
     {
       "slug": "union-find",
       "title": "Union-find",
-      "summary": "Chaar desks. Teen unions ke baad ek component.",
-      "summaryEn": "Four desks. Three unions leave one component.",
+      "summary": "Chaar desks hain. Teen unions ke baad ek component bachta hai, ek juda hua group.",
+      "summaryEn": "Four desks. Three unions leave one component, one joined group.",
       "status": "ready"
     },
     {
       "slug": "shortest-path",
       "title": "Shortest Path",
-      "summary": "Unweighted BFS distance aur weighted path idea.",
+      "summary": "Jab edge ka weight na ho, BFS doori deta hai. Jab weight ho, weighted path ka idea.",
+      "summaryEn": "When an edge has no weight, BFS gives the distance. When it has a weight, that is a weighted path.",
       "status": "ready"
     },
     {
       "slug": "project-campus-paths",
       "title": "Project: Campus paths",
-      "summary": "Do unions do parts chhodte hain. Gate se lab do hop hai.",
-      "summaryEn": "Two unions leave two parts. The lab is two hops from the gate.",
+      "summary": "Do unions, do jod, do parts chhodte hain. Gate se lab do hop hai, do kadam.",
+      "summaryEn": "Two unions, two connections, leave two parts. The lab is two hops, two steps, from the gate.",
       "status": "ready",
       "group": "Capstone"
     },
     {
       "slug": "greedy",
       "title": "Greedy",
-      "summary": "Local best choice, activity selection style problems.",
+      "summary": "Greedy abhi ka sabse accha choice leta hai, jaise activity selection.",
+      "summaryEn": "Greedy takes the best choice you can see right now, as in activity selection.",
       "status": "ready"
     },
     {
       "slug": "backtracking",
       "title": "Backtracking",
-      "summary": "Choose, explore, undo. Subsets aur permutations.",
+      "summary": "Choose, explore, undo: chuno, aage jao, phir hatao. Isse subsets aur permutations bante hain.",
+      "summaryEn": "Choose, explore, then undo. That builds subsets and permutations.",
       "status": "ready"
     },
     {
       "slug": "dynamic-programming",
       "title": "Dynamic Programming",
-      "summary": "Overlapping subproblems, climbing stairs, knapsack idea.",
+      "summary": "Overlapping subproblems wohi chhote sawal baar baar hain. Climbing stairs, aur knapsack ka idea, bag mein kya samaaye.",
+      "summaryEn": "Overlapping subproblems are the same small questions showing up again. Climbing stairs, and the knapsack idea, what fits in a bag.",
       "status": "ready"
     },
     {
       "slug": "tries",
       "title": "Tries",
-      "summary": "Prefix tree for word search aur autocomplete.",
+      "summary": "Trie ek prefix tree hai, shuru ke letters ki tree. Isse word search aur autocomplete hota hai.",
+      "summaryEn": "A trie is a prefix tree, a tree of starting letters. You use it for word search and autocomplete.",
       "status": "ready"
     },
     {
       "slug": "bit-manipulation",
       "title": "Bit Manipulation",
-      "summary": "AND, OR, XOR, shifts, aur common bit tricks.",
+      "summary": "Bits, machine ke chhote switches, pe AND, OR, XOR, aur shifts, aur kuch common chhote tricks.",
+      "summaryEn": "AND, OR, XOR, and shifts on bits, the tiny on-off switches, plus a few common tricks.",
       "status": "ready"
     },
     {
       "slug": "interview-patterns",
       "title": "Interview Patterns",
-      "summary": "Pattern list: kaun si problem pe kaun sa tool.",
+      "summary": "Pattern ki list: kaun se sawal pe kaun sa tool lagta hai.",
+      "summaryEn": "A list of patterns: which tool fits which problem.",
       "status": "ready"
     }
   ],

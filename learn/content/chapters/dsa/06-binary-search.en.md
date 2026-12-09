@@ -2,21 +2,25 @@
 title: Binary Search
 slug: binary-search
 section: dsa
-description: Search a sorted array, and the first index that is not smaller than the target.
+description: Search a sorted list from the middle, and find the first index whose value is not smaller than the target.
 tags: [binary-search, lower-bound]
 ---
 
 ## Why it matters
 
-Finding a number in a sorted array can also be done by touching every slot. That is `O(n)`. Binary search asks the middle and throws away half. The same question remains on the part that is left. That is why a long list takes very few checks.
+Finding a number in a sorted array can also touch every slot. That is `O(n)`. Binary search asks the middle and throws away half. The same question remains on the part that is left. A long list therefore takes very few checks.
 
-This chapter asks three questions. Why is throwing away half true only on a sorted array, and how do `lo`, `mid`, and `hi` shrink the window? When the exact value is found, why do we return the index, and why `-1` when it is missing? Why is a lower bound different from an exact match, and why does its `hi` start at the length?
+This chapter asks three questions. Why is throwing away half true only on a sorted array? How do `lo`, `mid`, and `hi` shrink the window? When the exact value is found, why return the index, and why `-1` when it is missing? Why is a lower bound different from an exact match, and why does its `hi` start at the length?
 
-There are two programs. The array is `1, 3, 5, 7, 9`. The target `7` is at index `3`. The target `4` is not there, so `-1`. The second array is `1, 2, 2, 4`. The first index whose value is not smaller than `2` is `1`. The first index whose value is not smaller than `3` is `3`, which is `4`. Do not treat both as an exact search. The second one looks for the "first fit."
+There are two programs. The array is `1, 3, 5, 7, 9`. The target `7` is at index `3`. The target `4` is missing, so the answer is `-1`. The second array is `1, 2, 2, 4`. The first index whose value is not smaller than `2` is `1`. The first index whose value is not smaller than `3` is `3`, which holds `4`. Do not treat both as an exact search. The second one looks for the first fit.
 
 ## Definition
 
-Binary search finds a target in a sorted row by keeping a closed window from lo to hi. The middle is lo + (hi - lo) / 2, which avoids a lo + hi overflow. If the middle is too small, lo becomes mid + 1. If it is too large, hi becomes mid - 1. The search fails when lo passes hi, and this program returns -1. A lower bound is the first index whose value is not smaller than the target. Its window is half-open: lo inclusive, hi exclusive.
+Binary search finds a target in a sorted row. The list must be in order. You jump to the middle, then drop half.
+
+The exact-search window is closed, from `lo` to `hi`, with both ends included. The middle is `lo + (hi - lo) / 2`, which avoids a `lo + hi` overflow. If the middle is too small, `lo` becomes `mid + 1`. If it is too large, `hi` becomes `mid - 1`. The search fails when `lo` passes `hi`, and this program returns `-1`.
+
+A lower bound is the first index whose value is not smaller than the target. Its window is half-open: `lo` included, `hi` excluded. A tiny example: in `{1, 3, 5, 7, 9}`, `7` is at index `3`. `4` is nowhere, so the answer is `-1`.
 
 :::diagram
 title: low, mid, and high
@@ -27,7 +31,7 @@ lane: low 7 | high 9
 
 ## Example
 
-Brute force scans the sorted row from the left until it hits the target, which is O(n). The better and optimal search throws away half the window each time, so the cost is O(log n) comparisons and O(1) extra space. The lower-bound loop is the same optimal family with a different stop: it returns the insertion index, not only an exact hit.
+Brute means the first slow way. Here brute scans the sorted row from the left until it hits the target, which is `O(n)`. Better means you count the steps. Each check throws away half the window. Optimal means you name the tight family, such as `O(log n)` comparisons and `O(1)` extra space. The lower-bound loop is that same optimal family with a different stop. It returns the insertion index, not only an exact hit.
 
 ### 1. Half the array
 
@@ -35,7 +39,7 @@ Each step cuts the window about in half. The window is the indexes where the ans
 
 #### 1.1 Sorted only
 
-The nodes `Low | Mid | High` are the window. A sorted price list drops the half that cannot hold the target price. The drop is legal only because the list is sorted.
+`lo`, `mid`, and `hi` are the window. You drop the half that cannot hold the target. That drop is legal only because the list is in order.
 
 #### 1.2 lo mid hi
 
@@ -49,7 +53,7 @@ The job of an exact search is: at which index is this value? If it is nowhere, g
 
 #### 2.1 Equal
 
-The nodes `1 | 3 | 5 | 7 | 9` are the sorted price row. Walk that row from the middle and return the index of an exact price. On this sample, `7` is a hit at index `3`.
+The row is `1, 3, 5, 7, 9`. Walk it from the middle and return the index of an exact hit. On this sample, `7` is a hit at index `3`.
 
 #### 2.2 Missing
 
@@ -144,7 +148,7 @@ The row is {1, 3, 5, 7, 9} and the target is 7. The first mid is index 2, value 
 
 ## Practice
 
-1. If the array is unsorted, why can throwing away the left from the middle be wrong? Think of one small counterexample.
+1. If the array is unsorted, why can throwing away the left from the middle be wrong? Give one small counterexample.
 
 :::answer
 **Answer:** Yes, it can be wrong. Counterexample: in `7, 1, 9, 3, 5` the middle is `9`, and target `1` sits on its left. Index `2` holds `9`. Throw away the left and indexes `0` and `1` go with it, including the `1`.

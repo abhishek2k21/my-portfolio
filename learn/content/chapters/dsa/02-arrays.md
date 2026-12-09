@@ -2,21 +2,25 @@
 title: Arrays
 slug: arrays
 section: dsa
-description: Prefix sums se range sum, right rotate, aur Kadane ka best consecutive sum.
+description: Prefix se range ka sum, ek step right rotate, aur Kadane ka sabse bada lagatar sum.
 tags: [arrays, prefix-sum, rotation]
 ---
 
 ## Why it matters
 
-Array aap pehle bana chuke ho. Slot, index, aur `length` jaan liye hain. DSA mein array sirf storage nahi rehta. Usi line pe sawal pooche jaate hain. "Is range ka sum kya hai?" aur "poori line ko ek kadam right khiska do." Dono sawal naye array rules nahi maangte. Woh purane index ko tez aur surakshit banaate hain.
+Array aap pehle bana chuke ho. Slot, index, aur `length` jaan liye hain. DSA mein array sirf storage nahi rehta. Usi line pe sawal aate hain. "Is range ka sum kya hai?" "Poori line ko ek kadam right khiska do." Dono sawal naya rule nahi maangte. Woh purane index ko tez aur safe banate hain.
 
-Is chapter mein teen sawal hain. Prefix sum ek baar jod ke baad range ko subtraction kyun bana deta hai? Right rotate mein last value pehle kyun bachani padti hai, aur index kis disha mein chalna chahiye? Fixed size aur off-by-one in dono programs ko kahan kaat sakte hain?
+Is chapter mein teen sawal hain. Prefix ek baar jod ke baad range subtraction kyun ban jaati hai? Right rotate mein last value pehle kyun bachani padti hai? Index kis disha mein chalna chahiye? Fixed size aur off-by-one in programs ko kahan kaat sakte hain?
 
-Examples chhote hain, taaki aap ungli pe gino. Pehla array `2, 1, 3, 4` hai. Prefix ka ant `10` hai. Indexes `1` se `3` tak ka sum `8` hai. Doosra array `1, 2, 3, 4` hai. Right by one ke baad woh `4, 1, 2, 3` banega. Program har slot print nahi karta. Jo lines aati hain, unhe poori line se milao. Beech ka number gayab nahi hota. Woh sirf print nahi hota.
+Examples chhote hain. Pehla array `2, 1, 3, 4` hai. Prefix ka ant `10` hai. Index `1` se `3` tak ka sum `8` hai. Doosra array `1, 2, 3, 4` hai. Right by one ke baad woh `4, 1, 2, 3` banega. Program har slot print nahi karta. Jo line aaye, use poori line se milao. Beech ka number gayab nahi hota. Woh sirf print nahi hota.
 
 ## Definition
 
-Array slots ki fixed line hai. Index 0 pehli slot hai, aur aakhri legal index length minus one hai. Index i pe prefix, index 0 se i tak ka total hai, dono ends samet. Right rotation by one aakhri value ko index 0 pe laata hai aur baaki sab ek step right khiskte hain. Kadane ka running sum woh best contiguous stretch hai jo current index pe khatam hota hai.
+Array slots ki fixed line hai. English term array hai. Index `0` pehli slot hai. Aakhri legal index `length - 1` hai.
+
+Index `i` pe prefix, `0` se `i` tak ka total hai, dono ends samet. Right rotation by one aakhri value ko index `0` pe laata hai. Baaki ek step right khiskte hain. Kadane ka running sum woh best contiguous stretch hai jo isi index pe khatam hota hai.
+
+Chhota example: `{2, 1, 3}` ka prefix `{2, 3, 6}` hai. Index `1` se `2` ka sum `6 - 2` hai, yaani `4`. `2` range se pehle ka total hai.
 
 :::diagram
 title: Index 0 pehli slot hai
@@ -26,11 +30,11 @@ lane: [0] 4 | [1] 7 | [2] 3 | [3] 8 | [4] 5
 
 ## Example
 
-Brute force har range ko naye loop se jodta hai, isliye kai ranges poori line baar baar padhti hain. Better build prefix ek baar likhta hai, aur har baad ki range ek subtraction hai. Yeh subtraction optimal query hai jab array badalta nahi. Rotation ka ladder wahi hai: doosra array sahi hai aur extra space leta hai; optimal in-place walk aakhri value bacha ke end se chalta hai taaki koi original value jaldi overwrite na ho. Kadane brute wale har start aur end ke check ki jagah ek pass mein best stretch rakhta hai.
+Brute matlab pehla slow tarika. Yahan brute har range ko naye loop se jodta hai, isliye line baar baar padhti hai. Better matlab aap steps gino. Prefix ek baar likho, phir har range ek subtraction hai. Optimal matlab tight family ka naam, jaise `O(1)` query jab array badalta nahi. Build `O(n)` hai. Doosra array sahi rotate hai, par extra space leta hai. Optimal in-place walk last value bacha ke end se chalta hai. Kadane ek pass mein best stretch rakhta hai.
 
 ### 1. Prefix sums
 
-Har baar range ko shuru se jodna mehnga ho jaata hai. Prefix us jod ko pehle se rakh leta hai. Ek slot yeh yaad rakhta hai ki yahan tak ka total kya hai.
+Har baar range ko shuru se jodna mehnga ho jaata hai. Prefix us jod ko pehle se rakh leta hai. Ek slot yaad rakhta hai ki yahan tak ka total kya hai.
 
 #### 1.1 Build the prefix
 
@@ -65,7 +69,7 @@ public class PrefixSum {
 
 ### 2. Rotate
 
-Right rotate by one ka matlab hai har value ek index aage chali jaaye. Jo value aakhri slot pe thi, woh front pe aa jaaye. Array ki length nahi badalti. Sirf values ghoomti hain.
+Right rotate by one ka matlab hai har value ek index aage chali jaaye. Aakhri slot front pe aa jaati hai. Array ki length nahi badalti. Sirf values ghoomti hain.
 
 #### 2.2 Index movement
 
@@ -165,11 +169,11 @@ public class KadaneDemo {
 
 ## Summary
 
-- **1. Prefix sums.** Har baar range ko shuru se jodna mehnga ho jaata hai.
-- **2. Rotate.** Right rotate by one ka matlab hai har value ek index aage chali jaaye.
-- **3. Habits.** Yeh dono programs naye syntax nahi sikhate.
-- **4. Kadane's algorithm.** Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho.
-- index `0` se shuru hota hai. Range se pehle ka total `pre[L - 1]` hai, `pre[L]` nahi. Rotate mein last value pehle bachaao, aur shift ko end se shuru karo.
+- **Prefix.** Ek baar jodo. Range `L` se `R` ka sum `pre[R] - pre[L - 1]` hai. `L = 0` pe seedha `pre[R]` hai.
+- **Rotate.** Last value pehle bachaao. Shift end se shuru karo, taaki original value overwrite na ho.
+- **Bounds.** Index `0` pehli slot hai. Aakhri legal index `length - 1` hai. `a[length]` array ke bahar hai.
+- **Kadane.** Har index pe purana sum jodo, ya yahin se naya hissa shuru karo. `best` chhote `cur` se neeche nahi aata.
+- **Edges.** Khali array pe `a[0]` mat padhna. Sab negative ho to sabse bada number hi best hai. Akela `0` valid hai.
 
 ## Practice
 

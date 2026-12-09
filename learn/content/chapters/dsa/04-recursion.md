@@ -2,27 +2,31 @@
 title: Recursion
 slug: recursion
 section: dsa
-description: Base case, the call stack, factorial, aur digit sum.
+description: Base case pe rukna, call stack pe wait, factorial, aur digit sum.
 tags: [recursion, base-case, stack]
 ---
 
 ## Why it matters
 
-Recursion ka matlab hai ek method khud ko call kare. Aap methods bana chuke ho. Aapne ek method se doosri method ko bulaya hoga. Yahan bulane wali aur bulayi gayi method ka naam same hai. Farq sirf itna hai ki har call thoda chhota sawal leke jaati hai.
+Recursion ka matlab hai ek method khud ko call kare. Aap methods bana chuke ho. Aapne ek method se doosri method ko bulaya hoga. Yahan dono ka naam same hai. Farq yeh hai ki har call thoda chhota sawal leke jaati hai.
 
-Is chapter mein teen sawal hain. Base case ke bina yeh call rukti kyun nahi? Call stack har wait ko kaise yaad rakhti hai? Digit sum aakhri digit aur bache hue number ko alag kyun karta hai, aur chhote call pe bharosa kyun karte hain?
+Is chapter mein teen sawal hain. Base case ke bina yeh call rukti kyun nahi? Call stack har wait ko kaise yaad rakhti hai? Digit sum aakhri digit aur bache hue number ko alag kyun karta hai? Chhote call pe bharosa kyun karte hain?
 
-Do programs hain. `fact(5)` hai `120`. `fact(1)` hai `1`. `123` ke digits ka sum `6` hai. `9` ka sum `9` hai. Yeh numbers chhote hain, taaki aap har call ko paper pe likh sako. Bada input abhi mat lena. Stack ki gehraai bhi ek limit hai. Woh baat beech mein aayegi.
+Do programs hain. `fact(5)` hai `120`. `fact(1)` hai `1`. `123` ke digits ka sum `6` hai. `9` ka sum `9` hai. Numbers chhote hain, taaki har call paper pe likh sako. Bada input abhi mat lena. Stack ki gehraai bhi ek limit hai. Woh baat beech mein aayegi.
 
-Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane nahi aaya. Yeh aaya hai taaki aap "chhota sawal, phir jodna" seekh lo. Baad ke trees isi habit pe chalenge. Number pe practice sasti hai. Tree pe wahi galti mehengi padti hai.
+Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane nahi aaya. Yeh "chhota sawal, phir jodna" sikhata hai. Baad ke trees isi habit pe chalenge. Number pe practice sasti hai. Tree pe wahi galti mehengi padti hai.
 
 ## Definition
 
-Recursive method apne aap ko chhote input pe call karti hai aur base case pe rukti hai. Call stack har waiting call ko tab tak rakhta hai jab tak base case return na kare. n ka factorial n guna factorial of n - 1 hai, aur 1 ya 0 ka factorial 1 hai. n ka digit sum aakhri digit plus n / 10 ka digit sum hai, aur 0 ka sum 0 hai.
+Recursive method apne aap ko chhote input pe call karti hai. English term recursion hai. Base case pe woh rukti hai. Call stack har waiting call ko tab tak rakhta hai jab tak base case return na kare.
+
+`n` ka factorial `n` guna factorial of `n - 1` hai. `1` ya `0` ka factorial `1` hai. `n` ka digit sum aakhri digit plus `n / 10` ka digit sum hai. `0` ka sum `0` hai.
+
+Chhota example: `fact(3)` hai `3 * fact(2)`. `fact(2)` hai `2 * fact(1)`. `fact(1)` seedha `1` hai. Wapas aate hue `2`, phir `6`.
 
 ## Example
 
-Brute force ek loop likhta hai aur saath mein aisi recursion jo chhota nahi hoti, woh kabhi return nahi karti. Better version pehle base case ka naam leta hai, phir ek chhoti call. In do problems ke liye optimal form wahi ek chhoti call hai: factorial ko har n ki list nahi chahiye, aur digit sum ko loop plus stack nahi chahiye. Memoization baad ka chapter hai. Yahan jeet woh base case hai jise aap ungli se dikha sako.
+Brute matlab pehla slow tarika. Yahan brute ek loop bhi likh sakta hai, aur aisi recursion bhi jo chhota nahi hoti. Woh kabhi return nahi karti. Better matlab aap steps gino. Pehle base case ka naam lo, phir ek chhoti call. Optimal matlab tight family ka naam. In do problems ke liye woh ek chhoti call hai, jaise `O(n)` calls. Factorial ko har `n` ki list nahi chahiye. Digit sum ko loop plus extra stack nahi chahiye. Memoization baad ka chapter hai. Yahan jeet woh base case hai jise aap dikha sako.
 
 ### 1. Base case
 
@@ -30,7 +34,7 @@ Base case woh line hai jo dubara call nahi karti. Woh ek seedha jawab deti hai. 
 
 #### 1.1 The stop
 
-Jaise aap ek chhote cousin se kehte ho, "yeh thoda chhota hisaab laga ke de." Woh apne aur chhote cousin se wahi kehta hai. Kisi ek ko kehna padega, "ab aur chhota kuch nahi, yeh raha jawab." Woh cousin base case hai. Woh rukta hai.
+Har call ek number chhota sawal poochti hai. `fact(5)` `fact(4)` ko bulata hai. `fact(1)` ruk jaata hai. Woh base case hai. Bina is rukawat ke calls khatam nahi hoti.
 
 #### 1.2 Factorial
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Strings — DSA in Java" data-title-en="Strings — DSA in Java" data-desc-hi="Character frequency aur anagram check with a 26-slot count." data-desc-en="Character frequency and an anagram check with a 26-slot count." data-chapter="true">
+<html lang="hi" data-title-hi="Strings — DSA in Java" data-title-en="Strings — DSA in Java" data-desc-hi="Har letter ki ginti, aur 26 slots se anagram check." data-desc-en="Count each letter, then check an anagram with 26 slots." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Strings — DSA in Java</title>
-  <meta name="description" content="Character frequency aur anagram check with a 26-slot count.">
+  <meta name="description" content="Har letter ki ginti, aur 26 slots se anagram check.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,21 +88,22 @@
       <h1><span class="lang-hi">Strings</span><span class="lang-en">Strings</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 3 of 28</p>
-      <p class="lede">Character frequency aur anagram check with a 26-slot count.</p>
+      <p class="lede">Har letter ki ginti, aur 26 slots se anagram check.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=strings">strings</a> <a class="tag" href="../../../search/?tag=anagram">anagram</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-a-count-of-letters">1. A count of letters</a></li><li><a href="#hi-2-anagrams">2. Anagrams</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>String ek line hai characters ki. Aap <code>length</code> aur <code>charAt</code> pehle se jaante ho. DSA mein aksar sawal yeh hota hai: har letter kitni baar aaya, aur do words mein wahi letters hain ya nahi? Sort karke compare kar sakte ho. Chhoti alphabet pe usse sasta ek array hai. Chhabbees slots. Ek slot ek letter.</p>
-<p>Is chapter mein teen sawal hain. <code>a</code> se <code>z</code> tak ko <code>0</code> se <code>25</code> tak number kyun banaya jaata hai, aur ek word us array mein kaise girta hai? Anagram ka matlab kya hai, aur ek hi array pe plus phir minus kyun kaafi hai? Yeh <code>26</code> slots kab toot te hain, aur map kab safer hai?</p>
-<p>Do programs hain. Pehla word <code>aabbc</code> hai. <code>a</code> do baar, <code>b</code> do baar, <code>c</code> ek baar. Doosra <code>listen</code> aur <code>silent</code> ko same maanta hai, <code>rat</code> aur <code>car</code> ko nahi. Dono programs sirf chhote English letters maan ke chalte hain. Bada letter abhi mat bhejna. Woh limit ant mein saaf hogi.</p>
-<p>Yeh count baad mein hashing ka chhota bhai lagega. Abhi <code>HashMap</code> ki zaroorat nahi. Fixed alphabet ho to array seedha aur tez hota hai. Pehle yahi haath mein lo.</p>
+<p>String characters ki line hai. Aap <code>length</code> aur <code>charAt</code> pehle se jaante ho. DSA mein aksar sawal yeh hota hai. Har letter kitni baar aaya? Do words mein wahi letters hain ya nahi? Sort karke compare kar sakte ho. Chhoti alphabet pe usse sasta ek array hai. Chhabbees slots. Ek slot ek letter.</p>
+<p>Is chapter mein teen sawal hain. <code>a</code> se <code>z</code> ko <code>0</code> se <code>25</code> kyun banaya jaata hai? Ek word us array mein kaise girta hai? Anagram ka matlab kya hai? Ek hi array pe plus, phir minus, kyun kaafi hai? Yeh <code>26</code> slots kab toot te hain? Map kab safer hai?</p>
+<p>Do programs hain. Pehla word <code>aabbc</code> hai. <code>a</code> do baar, <code>b</code> do baar, <code>c</code> ek baar. Doosra <code>listen</code> aur <code>silent</code> ko same maanta hai. <code>rat</code> aur <code>car</code> ko nahi. Dono sirf chhote English letters maan ke chalte hain. Bada letter abhi mat bhejna. Woh limit ant mein saaf hogi.</p>
+<p>Yeh count baad mein hashing jaisa lagega. Abhi <code>HashMap</code> ki zaroorat nahi. Fixed alphabet ho to array seedha aur tez hota hai. Pehle yahi lo.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>String yahan characters ki line hai, indexes ke saath, bilkul array ki tarah. Frequency table ginti hai ki har letter kitni baar aaya. Do strings anagram hain jab unke same letters same count mein hon, order koi bhi ho. Is chapter ki table mein 26 slots hain, har lowercase English letter ke liye ek.</p>
+<p>String yahan characters ki line hai, indexes ke saath, array ki tarah. English term string hai. Frequency table ginti hai ki har letter kitni baar aaya. Do strings anagram hain jab same letters same count mein hon. Order koi bhi ho.</p>
+<p>Chhota example: <code>aab</code> mein <code>a</code> do baar hai aur <code>b</code> ek baar. <code>aba</code> anagram hai. <code>abc</code> nahi, kyunki <code>c</code> extra hai. Is chapter ki table mein <code>26</code> slots hain, har lowercase English letter ke liye ek.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Brute force dono strings ko sort karke compare karta hai. Yeh sahi hai aur ek sort ka kharcha hai. Better count ek string jodta hai aur doosri ko 26-slot table mein ghatata hai. Yeh single pass lowercase anagrams ke liye optimal check hai: agar har slot zero pe khatam ho, letters match karte hain. Nayi sorted copy woh extra space hai jise aap chhod sakte ho.</p>
+<p>Brute matlab pehla slow tarika. Yahan brute dono strings ko sort karke compare karta hai. Yeh sahi hai, aur sort ka kharcha hai. Better matlab aap steps gino. Ek string jodo, doosri ko <code>26</code> slots mein ghatao. Optimal matlab tight family ka naam, jaise <code>O(n)</code> ek pass, jab har slot zero pe khatam ho. Nayi sorted copy woh extra space hai jise aap chhod sakte ho.</p>
 <h3 id="hi-1-a-count-of-letters"><a href="#hi-1-a-count-of-letters">1. A count of letters</a></h3>
 <p>Frequency ka matlab hai ginti. Letter ka order bhool jao. Sirf yeh yaad rakho kaun kitni baar aaya. Order baad mein anagram ke liye bhi nahi chahiye.</p>
 <h4 id="hi-11-26-slots"><a href="#hi-11-26-slots">1.1 26 slots</a></h4>
@@ -234,27 +235,28 @@ s</code></pre></figure></div></details>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 3 of 28</p>
-      <p class="lede">Character frequency and an anagram check with a 26-slot count.</p>
+      <p class="lede">Count each letter, then check an anagram with 26 slots.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=strings">strings</a> <a class="tag" href="../../../search/?tag=anagram">anagram</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-a-count-of-letters">1. A count of letters</a></li><li><a href="#en-2-anagrams">2. Anagrams</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>A string is a line of characters. You already know <code>length</code> and <code>charAt</code>. In this course the question is often: how many times did each letter appear, and do two words hold the same letters? You can sort and compare. On a small alphabet there is a cheaper array. Twenty-six slots. One slot, one letter.</p>
-<p>This chapter asks three questions. Why are <code>a</code> through <code>z</code> turned into numbers <code>0</code> through <code>25</code>, and how does one word fall into that array? What does anagram mean, and why is plus then minus on one array enough? When do these <code>26</code> slots break, and when is a map safer?</p>
-<p>There are two programs. The first word is <code>aabbc</code>. <code>a</code> twice, <code>b</code> twice, <code>c</code> once. The second accepts <code>listen</code> and <code>silent</code> as the same, and rejects <code>rat</code> and <code>car</code>. Both programs assume only lowercase English letters. Do not send a capital yet. That limit will be clear at the end.</p>
-<p>This count will later feel like a small sibling of hashing. You do not need a <code>HashMap</code> yet. When the alphabet is fixed, an array is direct and fast. Take that in hand first.</p>
+<p>A string is a line of characters. You already know <code>length</code> and <code>charAt</code>. The question here is often this. How many times did each letter appear? Do two words hold the same letters? You can sort and compare. On a small alphabet a count array is cheaper. Twenty-six slots. One slot, one letter.</p>
+<p>This chapter asks three questions. Why do <code>a</code> through <code>z</code> become <code>0</code> through <code>25</code>, and how does one word land in that array? What does anagram mean, and why is plus then minus on one array enough? When do these <code>26</code> slots break, and when is a map safer?</p>
+<p>There are two programs. The first word is <code>aabbc</code>. <code>a</code> twice, <code>b</code> twice, <code>c</code> once. The second accepts <code>listen</code> and <code>silent</code>, and rejects <code>rat</code> and <code>car</code>. Both programs assume only lowercase English letters. Do not send a capital yet. That limit is clear at the end.</p>
+<p>This count will later feel close to hashing. You do not need a <code>HashMap</code> yet. When the alphabet is fixed, an array is direct and fast. Learn that first.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>A string here is a row of characters with indexes, just like an array. A frequency table counts how often each letter appears. Two strings are anagrams when they use the same letters the same number of times, in any order. The table in this chapter has 26 slots, one per lowercase English letter.</p>
+<p>A string here is a row of characters with indexes, like an array. A frequency table counts how often each letter appears. Two strings are anagrams when they use the same letters the same number of times, in any order.</p>
+<p>A tiny example: in <code>aab</code>, <code>a</code> appears twice and <code>b</code> once. <code>aba</code> is an anagram. <code>abc</code> is not, because <code>c</code> is extra. This chapter's table has <code>26</code> slots, one per lowercase English letter.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>Brute force sorts both strings and compares the results, which is correct and costs a sort. The better count adds one string and subtracts the other in a 26-slot table. That single pass is the optimal check for lowercase anagrams: if every slot ends at zero, the letters match. Building a new sorted copy is the extra space you can skip.</p>
+<p>Brute means the first slow way. Here brute sorts both strings and compares them. That is correct, and it costs a sort. Better means you count the steps. Add one string and subtract the other in a 26-slot table. Optimal means you name the tight family, such as <code>O(n)</code> for one pass, when every slot ends at zero. A new sorted copy is the extra space you can skip.</p>
 <h3 id="en-1-a-count-of-letters"><a href="#en-1-a-count-of-letters">1. A count of letters</a></h3>
 <p>Frequency means a count. Forget the order of the letters. Remember only who arrived how many times. Order is not needed later for the anagram either.</p>
 <h4 id="en-11-26-slots"><a href="#en-11-26-slots">1.1 26 slots</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>count[letter - 'a']++;</code></pre></figure>
 <p>This <code>O(1)</code> breaks when the alphabet is not fixed. The last section will say that. The promise for now is: only <code>a</code> through <code>z</code>.</p>
-<p>The nodes <code>a</code>, <code>b</code>, and <code>c</code> with captions <code>2</code>, <code>2</code>, and <code>1</code> are the used rooms of that array for the word <code>aabbc</code>. Zomato keeps a dish name in the same 26 rooms and ignore the order of the letters. The rest of the rooms stay zero.</p>
+<p>For <code>aabbc</code>, slot <code>a</code> holds <code>2</code>, slot <code>b</code> holds <code>2</code>, and slot <code>c</code> holds <code>1</code>. The other slots stay <code>0</code>. Letter order does not enter the count.</p>
 <h4 id="en-12-read-a-word"><a href="#en-12-read-a-word">1.2 Read a word</a></h4>
 <p>The word is <code>aabbc</code>. The loop runs from <code>i = 0</code> up to <code>length</code>. <code>charAt(i)</code> gives the letter at that place. A string has a <code>length()</code> method, not the field that an array has. Forgetting the parentheses is a compile error. That Java core difference is still alive here.</p>
 <p>Why three separate lines? So you can read each letter's count apart from the others. A string <code>&quot;2 2 1&quot;</code> would also be correct, but the style of this course is one value, one line. <code>println</code> does that.</p>
@@ -278,12 +280,12 @@ s</code></pre></figure></div></details>
 <p>An anagram means two strings hold the same letters, in the same counts, in any order. Places can change. An extra letter cannot arrive. A letter cannot go missing.</p>
 <h4 id="en-21-same-letters"><a href="#en-21-same-letters">2.1 Same letters</a></h4>
 <p>The same length does not mean an anagram. <code>rat</code> and <code>car</code> have the same length, and they are still different. Length is only the first sieve. The count inside is the second sieve. You need both.</p>
-<p>Zomato asks whether two dish names are anagrams of each other: same letters, same counts, any order. <code>listen</code> and <code>silent</code> pass. <code>rat</code> and <code>car</code> fail. That is the lesson, not a menu rule.</p>
+<p><code>listen</code> and <code>silent</code> pass because the letters and the counts match. <code>rat</code> and <code>car</code> fail. Same length is not enough.</p>
 <h4 id="en-22-plus-then-minus"><a href="#en-22-plus-then-minus">2.2 Plus then minus</a></h4>
 <p>One array handles both words. A letter from the first word does <code>+1</code> in its slot. The letter at the same index from the second word does <code>-1</code>. A different order does not change the end. Plus and minus look at the total, not the position.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>count[a.charAt(i) - 'a']++;
 count[b.charAt(i) - 'a']--;</code></pre></figure>
-<p>The nodes <code>l | i | s | t | e | n</code> are those letter slots. After plus and minus on an anagram, each of them is zero. A dish-name check in a system like Zomato could use the same row.</p>
+<p>After plus and minus on an anagram, every slot is zero. The letters of <code>listen</code> each return to zero. Position never enters the slot.</p>
 <p><code>println</code> writes a boolean as <code>true</code> or <code>false</code>, not as <code>1</code> or <code>0</code>. Those are the words in the output. Do not hunt for quotes as if they were strings. <code>println</code> does not add quotes.</p>
 <figure class="code"><figcaption><span>AnagramCheck.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AnagramCheck {
     <span class="tok-k">static</span> <span class="tok-k">boolean</span> isAnagram(String a, String b) {

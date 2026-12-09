@@ -2,21 +2,25 @@
 title: Binary Search
 slug: binary-search
 section: dsa
-description: Search a sorted array, and the first index that is not smaller than the target.
+description: Sorted list mein beech se dhoondho, aur pehla index jiski value target se chhoti na ho.
 tags: [binary-search, lower-bound]
 ---
 
 ## Why it matters
 
-Ek sorted array mein number dhundhna har slot ko chhukar bhi ho sakta hai. Woh `O(n)` hai. Binary search beech se poochta hai aur aadha hissa phenk deta hai. Bache hue hisse pe wahi sawal hai. Isliye badi list pe yeh bahut kam checks leta hai.
+Sorted list ko slot-slot padhna `O(n)` hai. Binary search beech se poochta hai aur aadha hissa phenk deta hai. Bacha hua hissa wahi sawal hai. Badi list pe checks bahut kam hote hain.
 
-Is chapter mein teen sawal hain. Aadha phenkna sirf sorted array pe hi sach kyun hai, aur `lo`, `mid`, `hi` window ko kaise chhota karte hain? Exact value mil jaaye to index kyun lautate hain, aur na mile to `-1` kyun? Lower bound exact match se alag kyun hai, aur uska `hi` length se kyun shuru hota hai?
+Is chapter mein teen sawal hain. Aadha phenkna sirf sorted array pe hi sach kyun hai? `lo`, `mid`, aur `hi` window ko kaise chhota karte hain? Exact value mile to index kyun laute, aur na mile to `-1` kyun? Lower bound exact match se alag kyun hai? Uska `hi` length se kyun shuru hota hai?
 
-Do programs hain. Array `1, 3, 5, 7, 9` hai. Target `7` index `3` pe hai. Target `4` hai hi nahi, isliye `-1`. Doosra array `1, 2, 2, 4` hai. Jo value `2` se chhoti na ho, uska pehla index `1` hai. Jo value `3` se chhoti na ho, uska pehla index `3` hai, yaani `4`. Dono ko exact search mat samajh lena. Doosra "pehli fit" dhundhta hai.
+Do programs hain. Array `1, 3, 5, 7, 9` hai. Target `7` index `3` pe hai. Target `4` hai hi nahi, isliye `-1`. Doosra array `1, 2, 2, 4` hai. Jo value `2` se chhoti na ho, uska pehla index `1` hai. Jo value `3` se chhoti na ho, uska pehla index `3` hai, yaani `4`. Dono ko exact search mat samajhna. Doosra pehli fit dhundhta hai.
 
 ## Definition
 
-Binary search sorted row mein target dhoondhta hai, lo se hi tak ki closed window rakh ke. Middle hai lo + (hi - lo) / 2, jo lo + hi ke overflow se bachta hai. Middle bahut chhota ho to lo, mid + 1 ban jaata hai. Bahut bada ho to hi, mid - 1 ban jaata hai. Jab lo, hi ke aage nikal jaaye tab search fail hoti hai, aur yeh program -1 lautaata hai. Lower bound pehla index hai jiski value target se chhoti nahi. Uski window half-open hai: lo samet, hi bahar.
+Binary search sorted row mein target dhoondhta hai. English term binary search hai. List order mein honi chahiye. Beech pe jao, phir aadha hissa chhod do.
+
+Window `lo` se `hi` tak band hai, dono ends samet. Middle `lo + (hi - lo) / 2` hai. Yeh `lo + hi` overflow se bachta hai. Middle chhota ho to `lo = mid + 1`. Bada ho to `hi = mid - 1`. `lo` jab `hi` ke aage nikal jaaye, search fail hoti hai aur program `-1` lautaata hai.
+
+Lower bound pehla index hai jiski value target se chhoti nahi. Window half-open hai: `lo` samet, `hi` bahar. Chhota example: `{1, 3, 5, 7, 9}` mein `7` index `3` pe hai. `4` missing hai, isliye `-1`.
 
 :::diagram
 title: low, mid, aur high
@@ -27,7 +31,7 @@ lane: low 7 | high 9
 
 ## Example
 
-Brute force sorted row ko left se tab tak padhta hai jab tak target na mile, yeh O(n) hai. Better aur optimal search har baar aadhi window phenk deti hai, isliye cost O(log n) comparisons aur O(1) extra space hai. Lower-bound loop usi optimal family mein hai, stop alag hai: woh insertion index lautaata hai, sirf exact hit nahi.
+Brute matlab pehla slow tarika. Yahan brute sorted row ko left se tab tak padhta hai jab tak target na mile. Yeh `O(n)` hai. Better matlab aap steps gino. Har check aadhi window phenkta hai. Optimal matlab tight family ka naam, jaise `O(log n)` comparisons aur `O(1)` extra space. Lower-bound loop usi optimal family mein hai. Stop alag hai. Woh insertion index lautaata hai, sirf exact hit nahi.
 
 ### 1. Half the array
 
@@ -143,7 +147,7 @@ Row {1, 3, 5, 7, 9} hai aur target 7 hai. Pehla mid index 2 hai, value 5, jo chh
 
 ## Practice
 
-1. Array unsorted ho to beech se left phenkna galat kyun ho sakta hai? Ek chhota counterexample socho.
+1. Array unsorted ho to beech se left phenkna galat kyun ho sakta hai? Ek chhota counterexample do.
 
 :::answer
 **Jawab:** haan, galat ho sakta hai. Counterexample: `7, 1, 9, 3, 5` mein beech `9` hai, aur target `1` uske left pe hai. Index `2` ki value `9` hai. Left phenk doge to indexes `0` aur `1` jaate hain, unme `1` pada hai.

@@ -8,13 +8,39 @@ tags: [trie, prefix]
 
 ## Why it matters
 
-A trie is a tree in which every step is one letter. Words that start with the same letters share that path in the tree. `cat` and `car` walk together from `c` through `a`. After that, `t` goes one way and `r` goes the other. If you stored the full strings separately, that shared part would be written twice. A trie keeps it once.
+A trie is a tree of prefixes.
+Each step is one letter.
+Words that start with the same letters share that path.
+`cat` and `car` walk together from `c` through `a`.
+After that, `t` goes one way and `r` goes the other.
+A trie keeps that shared start once.
 
-Abhishek, you have already seen trees. There a node had a left child and a right child. In this trie a node has `26` children, because the English letters in this demo run from `a` to `z`. Each node has an `end` mark. If the mark is true, a whole word ends on that node. If the mark is false, that place is only the middle of a prefix.
+In this trie a node has `26` children, from `a` to `z`.
+Each node has an `end` mark.
+If the mark is true, a whole word ends on that node.
+If the mark is false, that place is only the middle of a prefix.
+
+Two questions are separate.
+Is this whole word stored?
+Is this prefix the start of some stored word?
+`ca` is a prefix.
+`cat` and `car` sit under it.
+`ca` itself is not stored.
+`dog` is missing from the first file.
+The second file inserts `cat`, `car`, and `dog`.
+The count is `2` on `ca`, `1` on `d`, and `0` on `z`.
 
 ## Definition
 
-A trie is a tree of letters. Each node has up to 26 children, one per lowercase letter, and a boolean that says a word ends here. Insert walks or creates the path for the word and sets the end mark. Search walks the path and also requires the end mark. A prefix walk is the same path without the end mark. Counting words under a prefix walks every node below that path.
+A trie is a tree of prefixes.
+The English term is trie, or prefix tree.
+Each node has up to `26` children, one per lowercase letter.
+A boolean says a word ends here.
+Insert walks or creates the path and sets the end mark.
+Search walks the path and also requires the end mark.
+A prefix walk is the same path without the end mark.
+A tiny example is `cat` and `car`.
+They share `c` and `a`.
 
 :::diagram
 title: cat and car share a prefix
@@ -28,17 +54,40 @@ node: r | r | a
 
 ## Example
 
-Brute force scans a list of words for every query, O(words * length) per batch of checks. The better structure is the trie: insert pays the word length once, and each later search pays the query length. That is the optimal shape for many prefix questions on a fixed dictionary. A hash set of whole words answers exact search and does not answer 'what starts with ca' without scanning. The trie spends memory, one node per character along the stored paths, to make the prefix walk O(length).
+Brute force scans a list of words for every query.
+Each batch costs `O(words * length)`.
+The better structure is the trie.
+Insert pays the word length once.
+Each later search pays the query length.
+That is the optimal shape for many prefix questions on a fixed dictionary.
+A hash set of whole words answers an exact search.
+It does not answer "what starts with ca" without a scan.
+The trie spends memory, one node per character on the stored paths, so the prefix walk is `O(length)`.
 
 #### 1.2 The end mark
 
-Think of the tree as words in this shape.
-
-Under the root is `c`. Under `c` is `a`. The `end` of `a` is false. Under `a` is `t`, with `end` true, and that is `cat`. Under `a` is `r`, with `end` true, and that is `car`.
+Under the root is `c`.
+Under `c` is `a`.
+The `end` of `a` is false.
+Under `a` is `t`, with `end` true, and that is `cat`.
+Under `a` is `r`, with `end` true, and that is `car`.
+The root does not stand on a letter.
+The array index is the letter.
+`'a'` is slot `0`.
+`'c'` is slot `2`, because `'c' - 'a'` is `2`.
 
 #### 2.2 A prefix can stop early
 
-`starts(root, "dog")` is `false`. There is no child for `d` on the root. The walk stops on the first letter. `dog` is missing from this file. The letters of `cat` and `car` never built a path for `d`, `o`, or `g`.
+`search("cat")` is true, because `t` has the end mark.
+`search("ca")` is false, because `end` on `a` is false.
+Existing nodes do not by themselves make a word.
+`starts("ca")` is true.
+For a prefix, the path is enough.
+`starts("dog")` is false.
+There is no child for `d` on the root.
+The walk stops on the first letter.
+Only insert builds nodes.
+Search and starts do not build a new node.
 
 ```java TrieDemo.java run
 class TrieNode {
@@ -95,17 +144,31 @@ true
 false
 ```
 
-`TrieNode` is not public. The public class is `TrieDemo`, so the file name is `TrieDemo.java`. This is the same rule from the basics chapter: the file name matches the public class. A helper class can stay in the same file.
-
-Insert runs twice, first `cat`, then `car`. Search and starts run on that same root. If you build a new root, the tree becomes empty. The demo keeps one root and puts both words into it.
-
-#### 3.1 Walk to the prefix
-
-The second file inserts three words: `cat`, `car`, and `dog`. The tree now has two branches. The `c` branch holds `cat` and `car`. The `d` branch holds `dog`. The root has two children, `c` at index `2` and `d` at index `3`.
+`TrieNode` is not public.
+The public class is `TrieDemo`, so the file name is `TrieDemo.java`.
+Insert runs twice, first `cat`, then `car`.
+Both words go into one root.
+A new root would make the tree empty.
 
 #### 3.2 Count end marks below
 
-On `z` the count never happens. The walk has already returned `0`. The three prints are in this order: `2` for `ca`, `1` for `d`, and `0` for `z`.
+The second file inserts three words: `cat`, `car`, and `dog`.
+The `c` branch holds `cat` and `car`.
+The `d` branch holds `dog`.
+`withPrefix` first walks the letters of the prefix.
+If it meets null in the middle, it returns `0`.
+`z` does exactly that.
+If the letters are found, `countEnds` walks downward from that node.
+Its own `end` adds `1` when true, else `0`.
+Each child count is added.
+`ca` gives `2`.
+`d` gives `1`.
+`z` gives `0`.
+
+If `ca` itself were a stored word, `a.end` would be true.
+The count would start at `1`, then `cat` and `car` would be added.
+The total would be `3`.
+In this demo `ca` was not inserted, so the start is `0`.
 
 ```java PrefixCount.java run
 class TNode2 {
@@ -158,25 +221,34 @@ public class PrefixCount {
 0
 ```
 
-> Remember this: the end mark says a whole word. For a prefix, the path is enough. The count is how many end marks are true from that node downward, including that node's own end.
 ## Dry run
 
-Insert cat. Search for cat is true because the t node has the end mark. Search for ca is false because the a node was only a step on the way to cat, not an end. startsWith ca is true. startsWith dog is false, and that is the fourth printed line. The prefix counter inserts the sample words and prints 2 for ca, 1 for d, and 0 for z. Draw c-a-t and mark only t as an end before you read those booleans.
+Insert `cat`.
+Search for `cat` is true, because the `t` node has the end mark.
+Search for `ca` is false, because the `a` node was only a step on the path.
+`starts` of `ca` is true.
+`starts` of `dog` is false.
+Those are the four printed lines.
+The prefix counter prints `2` for `ca`, `1` for `d`, and `0` for `z`.
+Mark only `t` as an end on `c-a-t`, then read those booleans.
 
 ## Common mistakes
 
 - Setting the end mark on every node you pass. Then every prefix would look like a stored word.
 - Treating a successful walk as a stored word. Search still has to read the end bit.
-- Using char - 'a' for anything outside lowercase a to z. The child array has 26 slots.
-- Forgetting that two words can share a path. cat and car share c-a, then split.
+- Using `char - 'a'` outside lowercase `a` to `z`. The child array has `26` slots.
+- Forgetting that two words can share a path. `cat` and `car` share `c-a`, then they split.
 
 ## Summary
 
-- **1. A tree of letters.** `TrieNode[] next = new TrieNode[26]` and `boolean end`.
-- **2. Search versus prefix.** The walk is like insert, with this difference: a missing child does not build a new node.
-- **3. Count under a prefix.** The second file inserts three words: `cat`, `car`, and `dog`.
-- Read the trace again, including the empty input and the one-item case.
-- **5. Edge.** An empty trie has search false and startsWith of `""` true. A one-letter word sets `end` on that letter. A duplicate insert leaves `end` true. A missing letter returns false at once, with no crash.
+- **Tree of prefixes.** Each step is one letter, and `cat` and `car` share `c` and `a`.
+- **End mark.** Search requires the end mark. A prefix walk requires only the path.
+- **Index.** `'a'` is slot `0` and `'c'` is slot `2`, because the index is `char - 'a'`.
+- **Count.** There are `2` words under `ca`, `1` under `d`, and the walk for `z` returns `0`.
+- **Shared path.** A second word builds a new node only when that letter is not already there.
+
+The next chapter is bit manipulation.
+There a number is a line of `0` and `1`.
 
 ## Practice
 
@@ -230,7 +302,7 @@ true
 2. Why is the index of `'c' - 'a'` equal to `2`? What is the index of `a`?
 
 :::answer
-**Answer:** `'c' - 'a'` is index `2`. `'a' - 'a'` is index `0`. `a` is slot `0`, `b` is slot `1`, and `c` is slot `2`. The array is `26` long, so `c` is the third slot and the index is `2` when you count from zero.
+**Answer:** `'c' - 'a'` is index `2`. `'a' - 'a'` is index `0`. `a` is slot `0`, `b` is slot `1`, and `c` is slot `2`. The array is `26` long, so `c` is the third slot when you count from zero.
 
 ```java Dsa21Q2.java run
 public class Dsa21Q2 {
@@ -253,7 +325,7 @@ public class Dsa21Q2 {
 3. Why is `search("ca")` false when the nodes for both `c` and `a` exist?
 
 :::answer
-**Answer:** `search("ca")` is false because `end` on `a` is false. Existing nodes do not by themselves make a word. The walk finds `c`, finds `a`, and the loop ends. The return is `cur.end`, which is false. `ca` was never inserted. `cat` and `car` continue past that node.
+**Answer:** `search("ca")` is false because `end` on `a` is false. Existing nodes do not by themselves make a word. The walk finds `c`, finds `a`, and the loop ends. The return is `cur.end`, which is false. `ca` was never inserted.
 
 ```java Dsa21Q3.java run
 public class Dsa21Q3 {
@@ -316,19 +388,19 @@ A path means the nodes for the letters were found one after another. The path fo
 :::qa
 Why would search("dog") and starts("dog") both be false in the first file?
 ---
-The first file inserts only `cat` and `car`. The slot for `d` on the root stays null. Both methods see null on the first letter. On null they do not build a new node. Only insert builds nodes. Both return `false`, but this is not the false of `ca`.
+The first file inserts only `cat` and `car`. The slot for `d` on the root stays null. Both methods see null on the first letter. On null they do not build a new node. Only insert builds nodes. Both return false, but this is not the false of `ca`. The path for `ca` exists, and the end does not.
 :::
 
 :::qa
 How is the count under a prefix computed?
 ---
-First `withPrefix` walks the letters of the prefix. If it meets null in the middle, it returns `0`, because there is no word of that prefix. `z` does exactly that. If the letters are found, `cur` is on the last prefix node. `countEnds` recurses from that node.
+First `withPrefix` walks the letters of the prefix. If it meets null in the middle, it returns `0`, because no word has that prefix. `z` does exactly that. If the letters are found, `cur` is on the last prefix node. `countEnds` recurses from that node. Its own end adds `1` when true, else `0`, and each child count is added.
 :::
 
 :::qa
 If the prefix itself is a stored word, does it enter the count?
 ---
-Yes. On the first line, `countEnds` looks at the `end` of the same node where the walk stopped. If `a.end` were true, the count for `ca` would start from `1`, then `cat` and `car` would be added. The total would be `3`.
+Yes. On the first line, `countEnds` looks at the `end` of the node where the walk stopped. If `a.end` were true, the count for `ca` would start at `1`, then `cat` and `car` would be added. The total would be `3`. In this demo `ca` was not inserted, so the start is `0` and the children add `2`.
 :::
 
 ## Problems

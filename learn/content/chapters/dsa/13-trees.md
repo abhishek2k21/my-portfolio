@@ -8,15 +8,17 @@ tags: [tree, traversal, bfs]
 
 ## Why it matters
 
-Abhishek, ab tak aapne numbers ko line mein rakha hoga. Array ek line hai. Queue bhi ek line hai. Tree ka shape alag hai. Ek node upar hota hai. Uske neeche children hote hain. Har child khud ek chhota tree ho sakta hai. Is chapter ka tree jaan boojh kar chhota hai, taaki aap chaaron nodes ko ungli se trace kar sako.
+Array ek line hai. Queue bhi ek line hai. Tree ka shape alag hota hai. Ek node upar hota hai. Uske neeche children hote hain. Har child khud ek chhota tree ho sakta hai.
 
-Shape yeh hai. Root ki value 1 hai. 1 ka left child 2 hai aur right child 3 hai. 2 ka left child 4 hai. 2 ke right mein koi child nahi. 3 ke neeche koi child nahi. 4 ke neeche bhi koi child nahi. Chaar nodes, teen links. Koi cycle nahi. Neeche se upar wapas aane wala edge is drawing mein nahi hai.
+Is chapter ka tree chhota hai, taaki aap chaar nodes ko trace kar sako. Root ki value `1` hai. `1` ka left `2` hai aur right `3` hai. `2` ka left `4` hai. `2` ka right khali hai. `3` ke neeche koi child nahi. `4` ke neeche bhi koi child nahi. Chaar nodes hain. Teen links hain. Koi cycle nahi hai.
 
-Is chapter mein teen sawal hain. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Level order ek queue se level ko left se right kaise padhta hai?
+Teen sawal yeh hain. Root aur child ka matlab kya hai, aur null khali seat kyun hai? Preorder aur inorder ka print order alag kyun hai? Level order queue se ek level ko left se right kaise padhta hai?
 
 ## Definition
 
-Binary tree node ke paas value, left child, aur right child hota hai. Koi bhi child null ho sakta hai. Inorder pehle left, phir node, phir right jaata hai. Preorder pehle node jaata hai. Postorder ant mein node jaata hai. Level order ek depth ek baar mein jaata hai, queue se.
+Binary tree ke node ke paas value, left child, aur right child hota hai. Koi bhi child `null` ho sakta hai. `null` ka matlab koi node nahi. Zero ek number ho sakta hai. Dono ek cheez nahi hain.
+
+Inorder pehle left jaata hai, phir node, phir right. Preorder pehle node jaata hai. Postorder ant mein node jaata hai. Level order ek depth ek baar mein jaata hai, queue se.
 
 :::diagram
 title: Root, phir left, phir right
@@ -30,7 +32,9 @@ node: 5 | 5 | 2
 
 ## Example
 
-Brute force har node ke liye har node scan karke parent dhoondhta hai. Better aur optimal walks teen depth-first orders aur level order hain. Har ek har node ko ek baar milta hai, isliye time O(n) hai. Depth-first recursion O(h) stack space leti hai, jahan h height hai. Level order queue use karta hai, wide level pe O(n). Yahi optimal traversals hain. Extra parent maps alag kharcha hain.
+Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
+
+Parent dhoondhne ka brute har node ke liye har node scan karta hai. Better aur optimal walks teen depth-first orders aur level order hain. Har walk har node ko ek baar milti hai. Time O(n) hai. Depth-first recursion O(h) stack space leti hai. `h` height hai. Level order queue use karta hai. Wide level pe space O(n) ho sakta hai. Extra parent map alag kharcha hai.
 
 #### 1.1 Root and children
 
@@ -44,25 +48,23 @@ Brute force har node ke liye har node scan karke parent dhoondhta hai. Better au
 
 #### 1.2 Null means no child
 
-Socho building ka kamra. Room 2 ke right side pe koi darwaza nahi. Aap diwaar pe knock karke andar ka naam nahi poochte. Aap seedha wapas mud jaate ho. Null check wahi mudna hai. Print mein woh khaali darwaze dikhte nahi. Output mein sirf 1, 2, 3, aur 4 aate hain.
+`2` ka right `null` hai. Wahan koi child nahi. Walk `null` pe turant return karti hai. Woh `null` ko print nahi karti. Output mein sirf `1`, `2`, `3`, aur `4` aate hain.
 
-> Yaad rakho: null ka matlab koi child nahi. Zero ek number ho sakta hai. Null ek khaali reference hai. Walk null pe return karti hai, null ko print nahi karti.
+> Yaad rakho: null ka matlab koi child nahi. Zero ek number ho sakta hai. Null ek khali reference hai. Walk null pe return karti hai, null ko print nahi karti.
 
-Is baat ko abhi chhota mat samajhna. Aage BST, heap, aur graph mein bhi "yahan koi node nahi" ka signal aayega. Kabhi null, kabhi `-1`, kabhi ek bahut bada number. Signal alag hoga. Matlab same family ka hai: abhi yahan koi asli cheez nahi. Is chapter mein signal null hai.
+Aage BST, heap, aur graph mein bhi "yahan koi node nahi" ka signal aayega. Signal kabhi null hoga, kabhi `-1`. Is chapter mein signal null hai.
 
 #### 2.1 Preorder
 
-Is tree pe ungli rakh kar chalo.
+Preorder pehle current node likhta hai. Phir poora left. Phir poora right. Is tree pe line `1 2 4 3` hai. `4`, `3` se pehle aata hai kyunki left side pehle khatam hoti hai.
 
 #### 2.2 Inorder
 
-Inorder ka order badla hua hai. Pehle left ka poora hissa. Phir current node. Phir right ka poora hissa. `in` method pehle `in(n.left, sb)` call karti hai. Value uske baad append hoti hai. Phir right. Null check wahi pehli line hai. Bina uske left ke ant pe program gir jaayega.
+Inorder pehle poora left likhta hai. Phir current node. Phir poora right. `in` pehle `in(n.left, sb)` call karti hai. Value uske baad append hoti hai. Phir right. Null check pehli line hai. Bina uske left ke ant pe program gir jaayega. Is tree pe line `4 2 1 3` hai.
 
-Wahi tree, doosra order.
+Postorder pehle left, phir right, phir node likhta hai. Is file mein woh method nahi hai. Is tree pe woh line `4 2 3 1` hoti. Yahan hum preorder aur inorder pe rukte hain, kyunki wahi do methods code mein hain.
 
-Ek teesra depth-first order bhi hota hai, postorder: pehle left, phir right, phir node. Is file mein woh method nahi hai. Is tree pe woh line `4 2 3 1` hoti. Node tab likhta hai jab dono children khatam ho chuke hon. Yahan hum preorder aur inorder pe rukte hain, kyunki wahi do methods code mein hain.
-
-Neeche poori file hai. `main` tree banata hai, do alag builders banata hai, `pre` chalaata hai, `in` chalaata hai, phir do lines print karta hai. Dono walks ek dusre ka builder nahi chhedte.
+`main` do alag builders banata hai. `pre` aur `in` ek dusre ka builder nahi chhedte. Pehle `pre` chalta hai, phir `in`.
 
 ```java TreeWalks.java run
 class TreeNode {
@@ -108,17 +110,17 @@ public class TreeWalks {
 4 2 1 3
 ```
 
-Pehli line preorder hai. Doosri line inorder hai. Terminal pe `javac TreeWalks.java` ke baad `java TreeWalks` chalao. Class ka naam likho, `.java` run ke time mat likho. Agar doosri line pehle aa jaye, to `main` mein call ka order dekhna: pehle `pre`, phir `in`.
+Pehli line preorder hai. Doosri line inorder hai. `javac TreeWalks.java` ke baad `java TreeWalks` chalao. Class ka naam likho. Run ke time `.java` mat likho. Agar doosri line pehle aa jaye, to `main` mein call ka order dekho.
 
 #### 3.1 A queue
 
-Import is file mein dikhai dega. `ArrayDeque` aur `Deque` `java.util` mein hain. `StringBuilder` phir se bina import ke milta hai. `Deque` type hai, `ArrayDeque` us type ka ek implementation hai. Aap queue ko `add` aur `removeFirst` se chala rahe ho. Andar array grow ho sakta hai. Char nodes ke liye woh detail matter nahi karti.
+`ArrayDeque` aur `Deque` `java.util` mein hain. `StringBuilder` bina import ke milta hai. `Deque` type hai. `ArrayDeque` us type ka ek implementation hai. Queue `add` aur `removeFirst` se chalti hai. Chaar nodes ke liye andar ka array grow matter nahi karta.
 
 #### 3.2 Left then right
 
-Shuru mein queue mein 1 hai. Uske baad yeh trace hai.
+Shuru mein queue mein `1` hai. `1` nikalta hai aur `2`, phir `3` peeche lagte hain. `2` nikalta hai aur `4` peeche lagta hai. `3` ke children `null` hain, isliye kuch naya nahi lagta. `4` ant mein nikalta hai. Line `1 2 3 4` hai.
 
-`sb.length() > 0` wahi space rule hai jo preorder mein tha. Pehli value `1` bina space ke likhi jaati hai. Baaki values se pehle ek space. Output ki ek hi line hai.
+Pehli value bina space ke likhi jaati hai. Baaki values se pehle ek space aata hai. Output ki ek hi line hai. Null child `addLast` nahi hota.
 
 ```java LevelOrder.java run
 import java.util.ArrayDeque;
@@ -155,28 +157,33 @@ public class LevelOrder {
 ```output
 1 2 3 4
 ```
+
 ## Dry run
 
-Woh chhota tree banao jo program banata hai, phir printed walks padho. TreeWalks ek depth-first order ko line 1 2 4 3 ki tarah print karta hai. Order ka naam lene se pehle har number ko node se milao. LevelOrder 1 2 3 4 print karta hai, ek level ke baad doosra, left se right. Null child print nahi hota aur zero nahi hai. Khaali tree kuch print nahi karta aur null pe method nahi bulaana chahiye.
+Lesson tree `1` hai, left `2`, right `3`, aur `2` ka left `4`. Preorder `1 2 4 3` print karta hai. Pehle node, phir poora left, phir right. Inorder `4 2 1 3` print karta hai. Pehle left khatam hota hai, phir node.
+
+Level order `1 2 3 4` print karta hai. `1` ke dono children `3` se pehle aate hain, kyunki woh queue mein pehle lage. Null child print nahi hota aur zero nahi hai. Khali tree kuch print nahi karta. Null pe method nahi bulana chahiye.
 
 ## Common mistakes
 
-- Null check ke bina left ya right pe call. Gayab child null hai, aur call crash karti hai.
-- Level order ke liye stack ka model. Level order ko queue chahiye taaki left sibling pehle baahar aaye.
-- Null child ko node ginna. n asli nodes ki sankhya hai.
-- Yeh maan lena ki inorder sorted hai. Yeh binary search tree pe sach hai, har binary tree pe nahi.
+- Null check ke bina left ya right pe call. Gayab child `null` hai, aur call crash karti hai.
+- Level order ke liye stack. Level order ko queue chahiye, taaki left sibling pehle bahar aaye.
+- Null child ko node ginna. `n` asli nodes ki sankhya hai.
+- Yeh maan lena ki inorder hamesha sorted hai. Yeh BST pe sach hai. Har binary tree pe nahi.
 
 ## Summary
 
-- **1. A binary tree.** Binary tree mein har node ke paas ek value hoti hai, aur zyada se zyada do children: left aur right.
-- **2. Depth-first walks.** Depth-first ka matlab hai ek raaste pe neeche tak jao, ant aane ke baad hi doosra raasta shuru karo.
-- **3. Level order.** Level un nodes ki line hai jo root se same steps door hain.
-- null ka matlab koi child nahi. Zero ek number ho sakta hai. Null ek khaali reference hai. Walk null pe return karti hai, null ko print nahi karti.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **Binary tree.** Har node ke paas value, left, aur right hota hai. Koi bhi child `null` ho sakta hai.
+- **Preorder.** Pehle node, phir left, phir right. Is tree pe line `1 2 4 3` hai.
+- **Inorder.** Pehle left, phir node, phir right. Is tree pe line `4 2 1 3` hai. Yeh sorted nahi hai.
+- **Level order.** Queue left se right, paas se door chalti hai. Line `1 2 3 4` hai.
+- **Null.** Null koi node nahi hai. Zero ek asli value ho sakti hai. Walk null pe return karti hai.
+
+Agla chapter BST hai. Wahan chhota key left mein jaata hai.
 
 ## Practice
 
-1. Is tree ka root kaun hai, aur 4 ka parent kaun hai?
+1. Is tree ka root kaun hai, aur `4` ka parent kaun hai?
 
 :::answer
 **Jawab:** root `1` hai. `4` ka parent `2` hai. `1` ka left `2` hai aur right `3`. `2` ka left `4` hai. `4` ke upar seedha `2` hai. Root ka parent nahi hai.
@@ -210,10 +217,10 @@ public class Dsa13Q1 {
 ```
 :::
 
-2. 2 ka right child null hai. Null aur value 0 mein farak kya hai?
+2. `2` ka right child null hai. Null aur value `0` mein farak kya hai?
 
 :::answer
-**Jawab:** `2` ka right `null` hai, koi node nahi. Value `0` ek asli node hai, reference khali nahi. `null` ka matlab seat khali hai. `new Node(0)` ka value `0` hai aur object maujood hai. Dono ko ek mat samjho. Walk `null` pe return karti hai.
+**Jawab:** `2` ka right `null` hai. Wahan koi node nahi. Value `0` ek asli node hai. Reference khali nahi hota. Walk `null` pe return karti hai. Dono ko ek mat samjho.
 
 ```java Dsa13Q2.java run
 public class Dsa13Q2 {
@@ -242,10 +249,10 @@ false
 ```
 :::
 
-3. Preorder `1 2 4 3` kyun hai? 4, 3 se pehle kyun aata hai?
+3. Preorder `1 2 4 3` kyun hai? `4`, `3` se pehle kyun aata hai?
 
 :::answer
-**Jawab:** preorder `1 2 4 3` hai. `4` `3` se pehle aata hai kyunki poori left gali pehle khatam hoti hai. Pehle node `1`. Phir left `2`. Phir `2` ka left `4`. `4` ke bachche `null`. Tab right `3` shuru hota hai.
+**Jawab:** preorder `1 2 4 3` hai. `4`, `3` se pehle aata hai kyunki poori left side pehle khatam hoti hai. Pehle node `1`. Phir left `2`. Phir `2` ka left `4`. `4` ke children `null` hain. Tab right `3` shuru hota hai.
 
 ```java Dsa13Q3.java run
 public class Dsa13Q3 {
@@ -286,31 +293,31 @@ public class Dsa13Q3 {
 :::qa
 Binary tree aur ek simple linked list mein farak kya hai?
 ---
-Linked list mein har node ke aage ek hi agla node hota hai. Tree mein har node ke paas do seats hain, left aur right. Dono seats khali ho sakti hain. Is chapter mein 1 ke dono seats bhari hain, 2 ki sirf left seat bhari hai.
+Linked list mein har node ke aage ek hi agla node hota hai. Tree mein har node ke paas do seats hain, left aur right. Dono seats khali ho sakti hain. Is chapter mein `1` ki dono seats bhari hain. `2` ki sirf left seat bhari hai, aur usme `4` hai.
 :::
 
 :::qa
 Preorder aur inorder ka print order alag kyun hota hai?
 ---
-Dono methods same tree pe chalti hain aur same null check rakhti hain. Farak sirf value likhne ki jagah ka hai. `pre` value pehle likhti hai, phir left, phir right. `in` pehle left ko poora chalaati hai, phir value likhti hai, phir right. Isliye 1 preorder ki shuruaat hai aur inorder ke beech mein aata hai.
+Dono methods same tree pe chalti hain aur same null check rakhti hain. Farak sirf value likhne ki jagah ka hai. `pre` value pehle likhti hai, phir left, phir right. `in` pehle left ko poora chalaati hai, phir value, phir right. Isliye `1` preorder ki shuruaat hai aur inorder ke beech mein aata hai.
 :::
 
 :::qa
 Level order ke liye queue kyun use hoti hai?
 ---
-Level order ko pehle woh nodes chahiye jo root ke paas hain, baad mein woh jo door hain. Queue wahi order rakhti hai. Root pehle line mein aata hai, isliye pehle nikalta hai. Uske children peeche lagte hain, isliye agle level mein aate hain.
+Level order ko pehle woh nodes chahiye jo root ke paas hain. Baad mein woh jo door hain. Queue wahi order rakhti hai. Root pehle line mein aata hai, isliye pehle nikalta hai. Uske children peeche lagte hain, isliye agle level mein aate hain. Line `1 2 3 4` hai.
 :::
 
 :::qa
 Null child ko print kyun nahi karte?
 ---
-Null koi node nahi hai. Uske paas value nahi hai. `pre` aur `in` null pe turant return karti hain, isliye `n.value` us pe chalta hi nahi. Level order null ko `addLast` karta hi nahi. Dono tareeke output se khaali seat ko bahar rakhte hain.
+Null koi node nahi hai. Uske paas value nahi hai. `pre` aur `in` null pe turant return karti hain, isliye `n.value` us pe chalta hi nahi. Level order null ko `addLast` karta hi nahi. Dono tareeke khali seat ko output se bahar rakhte hain.
 :::
 
 :::qa
 Is tree ka inorder sorted kyun nahi hai?
 ---
-Inorder ka matlab left, phir node, phir right hai. Woh tab sorted numbers deta hai jab tree ka banne ka rule hi yeh ho ki chhota left mein gaya aur bada right mein gaya. Is chapter ke tree ne woh rule follow nahi kiya. 2, 1 se bada hai, phir bhi 1 ke left pe hai.
+Inorder ka matlab left, phir node, phir right hai. Woh tab sorted numbers deta hai jab chhota left mein gaya ho aur bada right mein gaya ho. Is tree ne woh rule follow nahi kiya. `2`, `1` se bada hai, phir bhi `1` ke left pe hai. Line `4 2 1 3` sorted nahi hai.
 :::
 
 ## Problems

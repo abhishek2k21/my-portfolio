@@ -2,25 +2,29 @@
 title: Sorting
 slug: sorting
 section: dsa
-description: Bubble sort, merge sort, quick sort, and Arrays.sort.
+description: Bubble sort swaps neighbours, merge sort splits and joins, and Arrays.sort is the everyday sort.
 tags: [sorting, bubble, merge]
 ---
 
 ## Why it matters
 
-Sorting means putting numbers into one order. Here the order is increasing. Small on the left, large on the right. You know loops and arrays. You also know the base case of recursion. A sort puts all three to work on one job.
+Sorting means putting numbers into one order. Here the order increases. Small on the left. Large on the right. You know loops and arrays, and you know the base case of recursion. A sort puts all three to work on one job.
 
-This chapter asks three questions. Why does bubble sort leave a sorted tail after swapping neighbors? Why does merge sort cut the list in half, and how does it join two sorted parts? When should you write `Arrays.sort`, and when should you write your own sort?
+This chapter asks three questions. Why does bubble sort leave a sorted tail after swapping neighbours? Why does merge sort cut the list in half, and how does it join two sorted parts? When should you write `Arrays.sort`, and when should you write your own sort?
 
-There are three programs. Bubble turns `4, 1, 3, 2` into `1, 2, 3, 4`, and prints indexes `0`, `1`, and `3`. Those lines are `1`, `2`, and `4`. Merge sorts `5, 1, 4, 2` and prints the first `1` and the last `5`. `Arrays.sort` on `9, 2, 7` prints the first `2` and the last `9`. The middle numbers are not gone. They are not printed. Write the full line on paper and run it.
+There are three programs. Bubble turns `{4, 1, 3, 2}` into `{1, 2, 3, 4}` and prints indexes `0`, `1`, and `3`. Those lines are `1`, `2`, and `4`. Merge sorts `{5, 1, 4, 2}` and prints the first `1` and the last `5`. `Arrays.sort` on `{9, 2, 7}` prints the first `2` and the last `9`. The middle numbers are not gone. They are not printed. Write the full line on paper and run it.
+
+On a short list the three sorts feel equally fast. The gap shows on a large `n`. Bubble is nested loops. Merge keeps cutting the list in half. Use the library when the job is to finish.
 
 ## Definition
 
-Sorting puts values in order. Bubble sort swaps neighbours until a pass makes no new swap. Merge sort splits the row, sorts the halves, and merges them with an extra buffer. Quick sort picks a pivot and partitions the row around it. Arrays.sort is the library sort you use when the problem does not ask you to show a particular method.
+Sorting puts values in order. Bubble sort swaps neighbours until a pass makes no new swap. Merge sort splits the row, sorts the halves, and merges them with an extra buffer. Quick sort picks a pivot and partitions the row around it.
+
+A tiny example: bubble swaps `4` and `1` in `{4, 1}` and leaves `{1, 4}`. `Arrays.sort` is the library sort you use when the problem does not ask you to show a particular method.
 
 ## Example
 
-Brute force is bubble sort: repeated neighbour swaps, O(n²) comparisons. The better classroom step is merge sort, which guarantees O(n log n) time and spends O(n) extra space on the buffer. The optimal choice in ordinary Java is Arrays.sort, a tuned O(n log n) sort, unless the interviewer asked for the partition story. Quick sort is that story: average O(n log n), and a bad pivot on an already sorted row can fall toward O(n²).
+Brute means the first slow way. Here brute is bubble sort: repeated neighbour swaps and `O(n²)` comparisons. Better means you count the steps. Merge sort promises `O(n log n)` time and spends `O(n)` extra space on the buffer. Optimal means you name the tight family, such as `O(n log n)`. In ordinary Java that choice is `Arrays.sort`, unless the interviewer asked for the partition story. Quick sort is that story. The average is `O(n log n)`. A bad pivot on an already sorted row can fall toward `O(n²)`.
 
 ### 1. Bubble sort
 
@@ -71,7 +75,7 @@ Merge sort does not keep pulling neighbors. It breaks the list until one element
 
 #### 2.1 Split
 
-Myntra splits a price list this way. The nodes `1,5 | 2,4 | 1,2,4,5` are the two sorted halves and the joined row for this sample. They are not a catalogue dump.
+One split of `{5, 1, 4, 2}` reaches the sorted halves `1, 5` and `2, 4`. The join writes `1, 2, 4, 5`.
 
 #### 2.2 Merge two halves
 

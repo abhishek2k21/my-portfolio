@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Sorting — DSA in Java" data-title-en="Sorting — DSA in Java" data-desc-hi="Bubble sort, merge sort, quick sort, aur Arrays.sort." data-desc-en="Bubble sort, merge sort, quick sort, and Arrays.sort." data-chapter="true">
+<html lang="hi" data-title-hi="Sorting — DSA in Java" data-title-en="Sorting — DSA in Java" data-desc-hi="Bubble sort padosi badalta hai, merge sort aadha karke jodta hai, aur Arrays.sort roz ka sort hai." data-desc-en="Bubble sort swaps neighbours, merge sort splits and joins, and Arrays.sort is the everyday sort." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Sorting — DSA in Java</title>
-  <meta name="description" content="Bubble sort, merge sort, quick sort, aur Arrays.sort.">
+  <meta name="description" content="Bubble sort padosi badalta hai, merge sort aadha karke jodta hai, aur Arrays.sort roz ka sort hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,21 +88,22 @@
       <h1><span class="lang-hi">Sorting</span><span class="lang-en">Sorting</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 5 of 28</p>
-      <p class="lede">Bubble sort, merge sort, quick sort, aur Arrays.sort.</p>
+      <p class="lede">Bubble sort padosi badalta hai, merge sort aadha karke jodta hai, aur Arrays.sort roz ka sort hai.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=sorting">sorting</a> <a class="tag" href="../../../search/?tag=bubble">bubble</a> <a class="tag" href="../../../search/?tag=merge">merge</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-bubble-sort">1. Bubble sort</a></li><li><a href="#hi-2-merge-sort">2. Merge sort</a></li><li><a href="#hi-3-the-library">3. The library</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Sorting ka matlab hai numbers ko ek order mein rakhna. Yahan order badhta hua hai. Chhota left mein, bada right mein. Aap loop aur array jaante ho. Aap recursion ka base case bhi jaan chuke ho. Sort un teeno ko ek kaam pe lagaata hai.</p>
-<p>Is chapter mein teen sawal hain. Bubble sort padosi ko swap karke aakhri tail ko sorted kyun chhod deta hai? Merge sort list ko aadha kyun karta hai, aur do sorted hisse ko kaise jodta hai? <code>Arrays.sort</code> kab likhna chahiye, aur apna sort kab likhna chahiye?</p>
-<p>Teen programs hain. Bubble <code>4, 1, 3, 2</code> ko <code>1, 2, 3, 4</code> banata hai, aur indexes <code>0</code>, <code>1</code>, aur <code>3</code> print karta hai. Woh lines <code>1</code>, <code>2</code>, aur <code>4</code> hain. Merge <code>5, 1, 4, 2</code> ko sort karke pehla <code>1</code> aur aakhri <code>5</code> print karta hai. <code>Arrays.sort</code> <code>9, 2, 7</code> pe pehla <code>2</code> aur aakhri <code>9</code> print karta hai. Beech ke numbers gayab nahi hote. Woh print nahi hote. Poori line paper pe likh ke chalao.</p>
-<p>Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade <code>n</code> pe dikhta hai. Bubble nested loops hai. Merge list ko baar baar aadha karta hai. Library wahi tez raasta hai jab aapko seekhna nahi, kaam khatam karna hai.</p>
+<p>Sorting ka matlab hai numbers ko ek order mein rakhna. Yahan order badhta hua hai. Chhota left mein. Bada right mein. Aap loop aur array jaante ho. Recursion ka base case bhi jaan chuke ho. Sort un teeno ko ek kaam pe lagata hai.</p>
+<p>Is chapter mein teen sawal hain. Bubble sort padosi ko swap karke sorted tail kyun chhod deta hai? Merge sort list ko aadha kyun karta hai, aur do sorted hisse kaise jodta hai? <code>Arrays.sort</code> kab likho, aur apna sort kab likho?</p>
+<p>Teen programs hain. Bubble <code>{4, 1, 3, 2}</code> ko <code>{1, 2, 3, 4}</code> banata hai. Woh index <code>0</code>, <code>1</code>, aur <code>3</code> print karta hai. Lines <code>1</code>, <code>2</code>, aur <code>4</code> hain. Merge <code>{5, 1, 4, 2}</code> sort karke pehla <code>1</code> aur aakhri <code>5</code> print karta hai. <code>Arrays.sort</code> <code>{9, 2, 7}</code> pe pehla <code>2</code> aur aakhri <code>9</code> print karta hai. Beech ke numbers gayab nahi hote. Woh print nahi hote. Poori line paper pe likh ke chalao.</p>
+<p>Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade <code>n</code> pe dikhta hai. Bubble nested loops hai. Merge list ko baar baar aadha karta hai. Library tab chuno jab seekhna nahi, kaam khatam karna hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Sorting values ko order mein rakhta hai. Bubble sort padosi ko tab tak swap karta hai jab tak ek pass mein koi naya swap na bache. Merge sort line ko todta hai, halves ko sort karta hai, aur extra buffer se merge karta hai. Quick sort ek pivot chunta hai aur line ko uske around partition karta hai. Arrays.sort woh library sort hai jab problem kisi khaas method ko dikhane ko na kahe.</p>
+<p>Sorting values ko order mein rakhta hai. English term sorting hai. Bubble sort padosi ko tab tak swap karta hai jab tak ek pass mein koi naya swap na bache. Merge sort line ko todta hai, halves ko sort karta hai, aur extra buffer se merge karta hai. Quick sort ek pivot chunta hai aur line ko uske around partition karta hai.</p>
+<p>Chhota example: <code>{4, 1}</code> pe bubble <code>4</code> aur <code>1</code> ko badal ke <code>{1, 4}</code> bana deta hai. <code>Arrays.sort</code> woh library sort hai jab problem kisi khaas method ko dikhane ko na kahe.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Brute force bubble sort hai: baar baar padosi swaps, O(n²) comparisons. Better classroom step merge sort hai, jo O(n log n) time promise karta hai aur buffer pe O(n) extra space kharch karta hai. Ordinary Java mein optimal choice Arrays.sort hai, ek tuned O(n log n) sort, jab tak interviewer partition ki kahani na maange. Quick sort wahi kahani hai: average O(n log n), aur already sorted row pe bura pivot O(n²) ki taraf gir sakta hai.</p>
+<p>Brute matlab pehla slow tarika. Yahan brute bubble sort hai: baar baar padosi swaps, <code>O(n²)</code> comparisons. Better matlab aap steps gino. Merge sort <code>O(n log n)</code> time promise karta hai aur buffer pe <code>O(n)</code> extra space kharch karta hai. Optimal matlab tight family ka naam, jaise <code>O(n log n)</code>. Ordinary Java mein woh choice <code>Arrays.sort</code> hai, jab tak interviewer partition ki kahani na maange. Quick sort wahi kahani hai. Average <code>O(n log n)</code> hai. Already sorted row pe bura pivot <code>O(n²)</code> ki taraf gir sakta hai.</p>
 <h3 id="hi-1-bubble-sort"><a href="#hi-1-bubble-sort">1. Bubble sort</a></h3>
 <p>Bubble ka rule chhota hai. Do padosi dekho. Left wala bada ho to unhe badlo. Baaki list ki chinta is <code>if</code> ko nahi hai. Loops yeh rule baar baar chalate hain.</p>
 <h4 id="hi-11-swap-neighbours"><a href="#hi-11-swap-neighbours">1.1 Swap neighbours</a></h4>
@@ -325,20 +326,22 @@ split</code></pre></figure></div></details>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 5 of 28</p>
-      <p class="lede">Bubble sort, merge sort, quick sort, and Arrays.sort.</p>
+      <p class="lede">Bubble sort swaps neighbours, merge sort splits and joins, and Arrays.sort is the everyday sort.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=sorting">sorting</a> <a class="tag" href="../../../search/?tag=bubble">bubble</a> <a class="tag" href="../../../search/?tag=merge">merge</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-bubble-sort">1. Bubble sort</a></li><li><a href="#en-2-merge-sort">2. Merge sort</a></li><li><a href="#en-3-the-library">3. The library</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Sorting means putting numbers into one order. Here the order is increasing. Small on the left, large on the right. You know loops and arrays. You also know the base case of recursion. A sort puts all three to work on one job.</p>
-<p>This chapter asks three questions. Why does bubble sort leave a sorted tail after swapping neighbors? Why does merge sort cut the list in half, and how does it join two sorted parts? When should you write <code>Arrays.sort</code>, and when should you write your own sort?</p>
-<p>There are three programs. Bubble turns <code>4, 1, 3, 2</code> into <code>1, 2, 3, 4</code>, and prints indexes <code>0</code>, <code>1</code>, and <code>3</code>. Those lines are <code>1</code>, <code>2</code>, and <code>4</code>. Merge sorts <code>5, 1, 4, 2</code> and prints the first <code>1</code> and the last <code>5</code>. <code>Arrays.sort</code> on <code>9, 2, 7</code> prints the first <code>2</code> and the last <code>9</code>. The middle numbers are not gone. They are not printed. Write the full line on paper and run it.</p>
+<p>Sorting means putting numbers into one order. Here the order increases. Small on the left. Large on the right. You know loops and arrays, and you know the base case of recursion. A sort puts all three to work on one job.</p>
+<p>This chapter asks three questions. Why does bubble sort leave a sorted tail after swapping neighbours? Why does merge sort cut the list in half, and how does it join two sorted parts? When should you write <code>Arrays.sort</code>, and when should you write your own sort?</p>
+<p>There are three programs. Bubble turns <code>{4, 1, 3, 2}</code> into <code>{1, 2, 3, 4}</code> and prints indexes <code>0</code>, <code>1</code>, and <code>3</code>. Those lines are <code>1</code>, <code>2</code>, and <code>4</code>. Merge sorts <code>{5, 1, 4, 2}</code> and prints the first <code>1</code> and the last <code>5</code>. <code>Arrays.sort</code> on <code>{9, 2, 7}</code> prints the first <code>2</code> and the last <code>9</code>. The middle numbers are not gone. They are not printed. Write the full line on paper and run it.</p>
+<p>On a short list the three sorts feel equally fast. The gap shows on a large <code>n</code>. Bubble is nested loops. Merge keeps cutting the list in half. Use the library when the job is to finish.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>Sorting puts values in order. Bubble sort swaps neighbours until a pass makes no new swap. Merge sort splits the row, sorts the halves, and merges them with an extra buffer. Quick sort picks a pivot and partitions the row around it. Arrays.sort is the library sort you use when the problem does not ask you to show a particular method.</p>
+<p>Sorting puts values in order. Bubble sort swaps neighbours until a pass makes no new swap. Merge sort splits the row, sorts the halves, and merges them with an extra buffer. Quick sort picks a pivot and partitions the row around it.</p>
+<p>A tiny example: bubble swaps <code>4</code> and <code>1</code> in <code>{4, 1}</code> and leaves <code>{1, 4}</code>. <code>Arrays.sort</code> is the library sort you use when the problem does not ask you to show a particular method.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>Brute force is bubble sort: repeated neighbour swaps, O(n²) comparisons. The better classroom step is merge sort, which guarantees O(n log n) time and spends O(n) extra space on the buffer. The optimal choice in ordinary Java is Arrays.sort, a tuned O(n log n) sort, unless the interviewer asked for the partition story. Quick sort is that story: average O(n log n), and a bad pivot on an already sorted row can fall toward O(n²).</p>
+<p>Brute means the first slow way. Here brute is bubble sort: repeated neighbour swaps and <code>O(n²)</code> comparisons. Better means you count the steps. Merge sort promises <code>O(n log n)</code> time and spends <code>O(n)</code> extra space on the buffer. Optimal means you name the tight family, such as <code>O(n log n)</code>. In ordinary Java that choice is <code>Arrays.sort</code>, unless the interviewer asked for the partition story. Quick sort is that story. The average is <code>O(n log n)</code>. A bad pivot on an already sorted row can fall toward <code>O(n²)</code>.</p>
 <h3 id="en-1-bubble-sort"><a href="#en-1-bubble-sort">1. Bubble sort</a></h3>
 <p>The rule of bubble is small. Look at two neighbors. If the left one is larger, swap them. This <code>if</code> does not worry about the rest of the list. The loops run this rule again and again.</p>
 <h4 id="en-11-swap-neighbours"><a href="#en-11-swap-neighbours">1.1 Swap neighbours</a></h4>
@@ -371,7 +374,7 @@ a[j + 1] = t</code></pre></figure>
 <h3 id="en-2-merge-sort"><a href="#en-2-merge-sort">2. Merge sort</a></h3>
 <p>Merge sort does not keep pulling neighbors. It breaks the list until one element remains. One element is already sorted. Then it joins two sorted parts.</p>
 <h4 id="en-21-split"><a href="#en-21-split">2.1 Split</a></h4>
-<p>Myntra splits a price list this way. The nodes <code>1,5 | 2,4 | 1,2,4,5</code> are the two sorted halves and the joined row for this sample. They are not a catalogue dump.</p>
+<p>One split of <code>{5, 1, 4, 2}</code> reaches the sorted halves <code>1, 5</code> and <code>2, 4</code>. The join writes <code>1, 2, 4, 5</code>.</p>
 <h4 id="en-22-merge-two-halves"><a href="#en-22-merge-two-halves">2.2 Merge two halves</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>while both halves have items, take the smaller head
 copy what is left in the other half

@@ -2,27 +2,31 @@
 title: Recursion
 slug: recursion
 section: dsa
-description: The base case, the call stack, factorial, and the sum of digits.
+description: Stop at a base case, wait on the call stack, then build factorial and digit sum on the way back.
 tags: [recursion, base-case, stack]
 ---
 
 ## Why it matters
 
-Recursion means a method calls itself. You have already built methods. You have called one method from another. Here the caller and the method being called share a name. The only difference is that each call takes a slightly smaller question with it.
+Recursion means a method calls itself. You have already built methods, and you have called one method from another. Here the caller and the called method share a name. Each call takes a slightly smaller question with it.
 
-This chapter asks three questions. Why does this call never stop without a base case? How does the call stack remember every wait? Why does a digit sum separate the last digit from the number that remains, and why do we trust the smaller call?
+This chapter asks three questions. Why does the call never stop without a base case? How does the call stack remember every wait? Why does a digit sum split off the last digit, and why do we trust the smaller call?
 
-There are two programs. `fact(5)` is `120`. `fact(1)` is `1`. The sum of the digits of `123` is `6`. The sum of `9` is `9`. These numbers are small so you can write every call on paper. Do not take a large input yet. The depth of the stack is also a limit. That point will arrive in the middle.
+There are two programs. `fact(5)` is `120`. `fact(1)` is `1`. The digits of `123` sum to `6`. The sum of `9` is `9`. The numbers are small so you can write every call on paper. Do not take a large input yet. Stack depth is also a limit. That point arrives in the middle.
 
-A loop can also compute a factorial and a digit sum. This chapter did not come to defeat the loop. It came so you learn "a smaller question, then combine." Later trees will run on this habit. Practice on a number is cheap. The same mistake on a tree is expensive.
+A loop can also compute a factorial and a digit sum. This chapter does not replace the loop. It teaches a smaller question, then a combine. Later trees use this habit. Practice on a number is cheap. The same mistake on a tree is expensive.
 
 ## Definition
 
-A recursive method calls itself on a smaller input and stops at a base case. The call stack stores each waiting call until the base case returns. Factorial of n is n times factorial of n - 1, and factorial of 1 or 0 is 1. The digit sum of n is the last digit plus the digit sum of n / 10, and the sum of 0 is 0.
+A recursive method calls itself on a smaller input and stops at a base case. The call stack stores each waiting call until the base case returns.
+
+Factorial of `n` is `n` times factorial of `n - 1`. Factorial of `1` or `0` is `1`. The digit sum of `n` is the last digit plus the digit sum of `n / 10`. The sum of `0` is `0`.
+
+A tiny example: `fact(3)` is `3 * fact(2)`. `fact(2)` is `2 * fact(1)`. `fact(1)` is directly `1`. On the way back that is `2`, then `6`.
 
 ## Example
 
-Brute force writes a loop and also a recursion that forgets to shrink, which never returns. The better version names the base case first, then one smaller call. The optimal form for these two problems is that single smaller call: factorial does not need a stored list of every n, and the digit sum does not need a loop plus a stack. Memoization is a later chapter. Here the win is a base case you can point at.
+Brute means the first slow way. Here brute can be a loop, or a recursion that forgets to shrink and never returns. Better means you count the steps. Name the base case first, then one smaller call. Optimal means you name the tight family. For these two problems that is one smaller call, such as `O(n)` calls. Factorial does not need a stored list of every `n`. The digit sum does not need a loop plus an extra stack. Memoization is a later chapter. The win here is a base case you can point at.
 
 ### 1. Base case
 
@@ -69,7 +73,7 @@ Each call is a frame. The frame remembers its own `n`, and it also remembers wha
 
 #### 2.1 Each call waits
 
-Each open box stays on a stack while the box inside is still open. Frame 5 waits, frame 3 waits, frame 1 returns. The nodes are those frames.
+Each waiting call stays on the stack while the smaller call is still open. Frame `5` waits. Frame `3` waits. Frame `1` returns.
 
 #### 2.2 A smaller problem
 
@@ -87,7 +91,7 @@ Digit sum is the same shape, with a different combine. Instead of multiply, it i
 
 #### 3.1 Last digit
 
-The nodes `123 | 12 | 0` are that peel. Take the last digit, and hand the smaller number to an inner call. The inner call does not redo the digit you already saved.
+`123` peels to `12`, then to `0`. Take the last digit, and hand the smaller number to the inner call. The inner call does not redo the digit you already saved.
 
 #### 3.2 Trust the rest
 

@@ -2,21 +2,25 @@
 title: Two Pointers
 slug: two-pointers
 section: dsa
-description: Sorted pair sum from both ends, aur palindrome check.
+description: Sorted line ke dono ends se pair sum, aur palindrome check.
 tags: [two-pointers, pair, palindrome]
 ---
 
 ## Why it matters
 
-Do numbers ek line mein baithe hain, aur woh line sorted hai: chhota left pe, bada right pe. Pair dhoondhne ka seedha tarika har number ko har doosre number se jodna hai. Woh kaam karta hai, lekin same region ko baar baar chhuta hai. Two pointers is kaam ko ek walk bana dete hain. Ek pointer left end pe khada hota hai. Doosra pointer right end pe khada hota hai. Dono beech ki taraf aate hain, aur har step pe ek index chhoot jaata hai.
+Do numbers ek line mein hain, aur woh line sorted hai. Chhota left pe. Bada right pe. Seedha tarika har number ko har doosre number se jodna hai. Woh kaam karta hai, lekin same region ko baar baar chhuta hai. Two pointers is kaam ko ek walk bana dete hain. Ek index left end pe hai. Doosra right end pe hai. Dono beech ki taraf aate hain. Har step pe ek index chhoot jaata hai.
 
-Is chapter mein teen sawal hain. Sorted array pe dono ends se pair ka sum kaise check hota hai, aur kaun sa pointer hilta hai? Palindrome pe wahi do ends characters pe kaise lagte hain? Yeh sum wala rule kab toot jaata hai, jab data sorted nahi hota?
+Is chapter mein teen sawal hain. Sorted array pe dono ends se pair ka sum kaise check hota hai? Kaun sa pointer hilta hai? Palindrome pe wahi do ends characters pe kaise lagte hain? Yeh sum wala rule kab toot jaata hai, jab data sorted nahi hota?
 
-Yahan pointer ka matlab memory address nahi hai. Yahan pointer ek index hai. `i` ek jagah dikhata hai aur `j` doosri jagah dikhata hai.
+Yahan pointer ka matlab memory address nahi hai. Yahan pointer ek index hai. `i` ek jagah dikhata hai. `j` doosri jagah dikhata hai.
 
 ## Definition
 
-Two pointers ek sorted row pe, ya ek string pe, do indexes hain. Woh aksar ulta ends se shuru hote hain aur ek doosre ki taraf badhte hain. Pair-sum pointer left index ko right karta hai jab sum chhota ho, aur right index ko left karta hai jab sum bada ho. Palindrome pointer un ends ke characters ko milata hai.
+Two pointers do indexes hain. English term two pointers hai. Woh ek sorted row pe hote hain, ya ek string pe. Aksar ulta ends se shuru hote hain aur ek doosre ki taraf badhte hain.
+
+Pair sum mein left index tab right jaata hai jab sum chhota ho. Right index tab left jaata hai jab sum bada ho. Palindrome pointer un ends ke characters ko milata hai.
+
+Chhota example: `{1, 2, 4, 7}` aur target `6`. `1 + 7` bada hai, right andar aata hai. `1 + 4` chhota hai, left aage badhta hai. `2 + 4` hit hai.
 
 :::diagram
 title: Dono siron se target 6
@@ -28,7 +32,7 @@ lane: i = 2 | 4 | j = 4
 
 ## Example
 
-Brute force har pair check karta hai, jo nested loop hai aur O(n²) sums hain. Better aur optimal walk sorted order use karta hai: har step ek aisa end phenkta hai jo jawab mein nahi ho sakta, isliye pair search O(n) time aur O(1) extra space hai. Palindrome check wahi optimal shape hai, O(n) character compares aur koi extra string nahi.
+Brute matlab pehla slow tarika. Yahan brute har pair check karta hai. Woh nested loop hai, `O(n²)` sums. Better matlab aap steps gino. Sorted order mein har step ek aisa end phenkta hai jo jawab mein nahi ho sakta. Optimal matlab tight family ka naam, jaise `O(n)` time aur `O(1)` extra space. Palindrome check wahi optimal shape hai. `O(n)` character compares, aur koi extra string nahi.
 
 ### 1. Both ends
 

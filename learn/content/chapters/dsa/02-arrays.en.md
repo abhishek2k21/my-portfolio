@@ -2,21 +2,25 @@
 title: Arrays
 slug: arrays
 section: dsa
-description: Range sums from prefix totals, a one-step rotate, and Kadane's best consecutive sum.
+description: A prefix turns a range into one subtraction, a right rotate shifts one step, and Kadane keeps the best contiguous sum.
 tags: [arrays, prefix-sum, rotation]
 ---
 
 ## Why it matters
 
-You have already built an array. You already know the slot, the index, and `length`. In this course an array does not stay a plain box of storage. Questions are asked on that same line. "What is the sum of this range?" and "shift the whole line one step to the right." Neither question asks for a new array rule. Each one makes the old index fast and safe.
+You have already built an array. You know the slot, the index, and `length`. Here the array is not only storage. Questions land on that same line. What is the sum of this range? Shift the whole line one step right. Neither question asks for a new rule. Each one makes the old index fast and safe.
 
-This chapter asks three questions. Why does a prefix sum turn a range into a subtraction after one pass of addition? In a right rotate, why must the last value be saved first, and which direction should the index walk? Where can a fixed size and an off-by-one cut these two programs?
+This chapter asks three questions. Why does one prefix pass turn a later range into a subtraction? In a right rotate, why must the last value be saved first, and which way should the index walk? Where can a fixed size and an off-by-one cut these programs?
 
-The examples are small so you can count on your fingers. The first array is `2, 1, 3, 4`. The end of the prefix is `10`. The sum from index `1` through `3` is `8`. The second array is `1, 2, 3, 4`. After a right rotate by one it becomes `4, 1, 2, 3`. The program does not print every slot. Match the lines that appear with the full line. A middle number is not gone. It is only not printed.
+The samples are small. The first array is `2, 1, 3, 4`. The prefix ends at `10`. The sum from index `1` through `3` is `8`. The second array is `1, 2, 3, 4`. A right rotate by one makes it `4, 1, 2, 3`. The program does not print every slot. A middle number is not gone. It is only not printed.
 
 ## Definition
 
-An array is a fixed row of slots. Index 0 is the first slot, and the last legal index is length minus one. A prefix at index i is the total from index 0 through i, including both ends. A right rotation by one moves the last value into index 0 and shifts every other value one step right. Kadane's running sum is the best contiguous stretch that ends at the current index.
+An array is a fixed row of slots. Index `0` is the first slot. The last legal index is `length - 1`.
+
+A prefix at index `i` is the total from `0` through `i`, both ends included. A right rotation by one puts the last value at index `0` and shifts the rest one step right. Kadane's running sum is the best contiguous stretch that ends at the current index.
+
+A tiny example: the prefix of `{2, 1, 3}` is `{2, 3, 6}`. The sum from index `1` through `2` is `6 - 2`, which is `4`. The `2` is the total before the range.
 
 :::diagram
 title: Index 0 is the first slot
@@ -26,7 +30,7 @@ lane: [0] 4 | [1] 7 | [2] 3 | [3] 8 | [4] 5
 
 ## Example
 
-Brute force adds each range with a fresh loop, so many ranges reread the whole row. The better build writes the prefix once, and every later range is one subtraction. That subtraction is the optimal query when the array does not change. Rotation has the same ladder: a second array is correct and uses extra space; the optimal in-place walk saves the last value and moves from the end so no original value is overwritten too soon. Kadane replaces the brute check of every start and end. One pass keeps the best stretch.
+Brute means the first slow way. Here brute adds each range in a fresh loop, so the row is reread. Better means you count the steps. Write the prefix once, then each range is one subtraction. Optimal means you name the tight family, such as `O(1)` per query, when the array does not change. The build is `O(n)`. A second array is a correct rotate and uses extra space. The optimal in-place walk saves the last value and moves from the end. Kadane keeps the best stretch in one pass.
 
 ### 1. Prefix sums
 
@@ -165,11 +169,11 @@ Start with 2, 1, 3, 4. Prefix slot 0 is 2. Slot 1 is 3. Slot 2 is 6. Slot 3 is 1
 
 ## Summary
 
-- **1. Prefix sums.** Adding a range from scratch every time becomes expensive.
-- **2. Rotate.** A right rotate by one means every value moves one index forward.
-- **3. Habits.** These two programs do not teach new syntax.
-- **4. Kadane's algorithm.** Kadane finds the contiguous stretch of an array whose sum is the largest.
-- an index starts at `0`. The total before a range is `pre[L - 1]`, not `pre[L]`. In a rotate, save the last value first, and start the shift from the end.
+- **Prefix.** Add once. The sum from `L` to `R` is `pre[R] - pre[L - 1]`. When `L` is `0`, the answer is `pre[R]`.
+- **Rotate.** Save the last value first. Start the shift at the end, so an original value is not overwritten.
+- **Bounds.** Index `0` is the first slot. The last legal index is `length - 1`. `a[length]` is outside the array.
+- **Kadane.** At each index, add the old sum or start a new stretch here. `best` does not fall because `cur` got smaller.
+- **Edges.** Do not read `a[0]` on an empty array. If every value is negative, the largest number is the best. A lone `0` is valid.
 
 ## Practice
 

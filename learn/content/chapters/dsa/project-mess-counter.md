@@ -9,21 +9,29 @@ code: java
 
 ## Why it matters
 
-Hashing, sliding window, aur two pointers alag chapters mein the. Mess counter unhe ek board pe maangta hai. Asli job mein ek counter teen sawal ek saath poochta hai: `40` ki slip kitni baar aayi, padosi do slips ka sabse bada sum kya hai, aur sorted line pe `60` ka pair hai ya nahi. Is lesson ki slips `40, 20, 40, 10` hain. `40` do baar aata hai. Best adjacent sum `60` hai. Sorted pair `60` milta hai, print `1`.
+Hashing, sliding window, aur two pointers alag chapters mein the. Yeh counter unhe ek slip line pe maangta hai.
+
+Slips `40, 20, 40, 10` hain. Teen sawal alag hain. `40` ki slip kitni baar aayi? Do padosi slips ka sabse bada sum kya hai? Sorted line pe `60` ka pair hai ya nahi?
+
+`40` do baar aata hai. Best adjacent sum `60` hai. Sorted pair milta hai, print `1`. Yeh teen numbers teen alag units hain. `2` count hai. `60` sum hai. `1` pair mila ya nahi ka flag hai. Inhe ek number mat banao.
 
 ## Definition
 
 Yeh capstone teen tools ko ek bill line pe jodta hai. Hash count ek value ki ginti hai. Sliding window do padosi slots ka sum hai. Two pointers sorted line ke do ends se target pair dhoondhte hain.
 
-Mess socho. Ek slip `40` ki hai. Doosri `20` ki. Teesri phir `40`. Aakhri `10`. Counter pehle `40` ginata hai, phir padosi jod dekhta hai, phir sorted copy pe pair.
+Pehli slip `40` hai. Doosri `20` hai. Teesri phir `40` hai. Aakhri `10` hai. Counter pehle `40` ginata hai. Phir padosi jod dekhta hai. Phir sorted copy pe pair dekhta hai.
 
 ## Example
 
-Brute force har value ko har value se compare karta hai, aur har pair alag loop mein. Better hash se count O(n) hai, window ek pass hai, aur sorted pair bhi ek pass hai. Optimal yahi teen passes hain, extra space hash aur sorted copy ka hai. Nested pair search O(n²) yahan zaroori nahi.
+Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
 
-Dobara, awaaz se. Pehle input bolo. Phir unit bolo. Phir operation bolo. Yeh lesson ke numbers hain, kisi company ka dashboard nahi. Input badlo to print badlega. Purana number naye input pe mat chipkao. Interview mein formula bolo, yaad kiya hua result nahi. Pehli line aur doosri line alag sawal hain. Unhe ek number mat banao. Hash count time nahi hai. Window sum time nahi hai. Hop count time nahi hai. Component count time nahi hai. Har print ka matlab alag rakho. 
+Brute har value ko har value se compare karta hai, aur har pair alag loop mein. Better hash se count O(n) hai. Window ek pass hai. Sorted pair bhi sort ke baad ek pass hai. Optimal yahi teen passes hain. Extra space hash aur sorted copy ka hai. Nested pair search O(n²) yahan zaroori nahi. Chhoti line pe woh sasta lagta hai. Lambi line pe wahi loop ruk jaata hai.
 
-Slips `40, 20, 40, 10`. Adjacent sums `60`, `60`, aur `50` hain. Best `60`. Sorted copy `10, 20, 40, 40` hai. `10+40=50`, chhota, left aage. `20+40=60`, pair mil gaya.
+Slips `40, 20, 40, 10`. Count sirf `40` ki hai. Index `0` count ko `1` karta hai. Index `1` ka `20` count nahi badalta. Index `2` count ko `2` karta hai. Index `3` ka `10` count nahi badalta. Pehli line `2` hai.
+
+Adjacent sums `40 + 20 = 60`, `20 + 40 = 60`, aur `40 + 10 = 50` hain. Best `60` rehta hai. `50` chhota hai, isliye best nahi badalta. Doosri line `60` hai.
+
+Sorted copy `10, 20, 40, 40` hai. Left `10` pe hai. Right aakhri `40` pe hai. `10 + 40 = 50`, jo `60` se chhota hai, isliye sirf left aage badhta hai. Ab `20 + 40 = 60`. Pair mil gaya. Print `1` hai. Original order pe pointers mat chalana. Right end `10` hai, jo sabse bada number nahi hai, aur rule toot jaata hai. Isliye pehle sort.
 
 ```java MessBoard.java run
 public class MessBoard {
@@ -49,7 +57,6 @@ public class MessBoard {
 2
 60
 ```
-
 
 `MessBoard` pehle `2` print karta hai, `40` ki ginti. Phir `60`, best adjacent sum.
 
@@ -78,33 +85,40 @@ public class PairSum {
 1
 ```
 
-
 `PairSum` sorted line pe target `60` dhoondhta hai. Print `1` matlab pair mila. `0` hota agar target is line pe na hota.
 
 ## Dry run
 
-Count: index 0 pe `40`, count `1`. Index 1 pe `20`, count wahi. Index 2 pe `40`, count `2`. Index 3 pe `10`, count `2`. Window: `40+20=60`, `20+40=60`, `40+10=50`. Best `60` rehta hai. Pair: `i` `10` pe, `j` aakhri `40` pe, sum `50`, `i` badhta hai. Ab `20+40=60`, loop rukta hai, found `1`. Agar target `100` hota to `40+40=80` bhi kam padta aur `i` `j` se mil kar `0` chhodta. `2` aur `60` time nahi hain. `1` milliseconds nahi hai.
-
-Counter ko interview mein is order mein kholo. Pehle slips padho: `40`, phir `20`, phir `40`, phir `10`. Phir bolo ki count sirf `40` ki hai, padosi sum alag hai, sorted pair teesra sawal hai. Count wale loop mein index `0` count ko `1` karta hai, index `2` use `2` karta hai. Beech ka `20` aur aakhri `10` count nahi badhate. Window mein pehli jodi `60` hai, doosri jodi bhi `60` hai, teesri `50` hai. Isliye best `60` pe atak jaata hai. Sorted copy banane ke baad pointers ends se chalte hain. `10` aur aakhri `40` ka sum `50` hai, target se kam, isliye sirf left badhta hai. `20` aur `40` target hain. Agar aap original order pe pointers chalaoge to right end `10` hai, jo sabse bada number nahi hai, aur rule toot jaata hai. Yahi wajah hai sort ki. Teen prints ko ek sentence mein mat jodo. `2` baar hai. `60` rupaye ka adjacent sum hai. `1` pair mila ya nahi ka flag hai. Agar slips `10, 10, 10, 10` hoti to count of `40` zero hota, adjacent best `20` hota, aur target `60` nahi milta. Purane `2`, `60`, aur `1` us input pe galat hain. Isliye interview mein pehle array bolo, phir kaun sa tool kis sawal pe hai. Hash tab jab ginti chahiye. Window tab jab padosi ka sum chahiye. Two pointers tab jab line sorted ho aur pair ka target fixed ho. Teeno ko ek naam mat do. Nested loop sirf tab dikhao jab aap brute samjha rahe ho, aur turant bolo ki optimal pass alag hai. Chhoti line pe O(n²) sasta lagta hai. Lambi mess line pe wahi loop ruk jaata hai. Isliye tool ka naam pehle bolo, phir uska print. Array badla to dubara chalao.
-
 Count, window, aur pair teen alag jawab hain. Unhe ek line pe mat likho.
+
+Count: index `0` pe `40`, count `1`. Index `1` pe `20`, count wahi. Index `2` pe `40`, count `2`. Index `3` pe `10`, count `2`.
+
+Window: `40 + 20 = 60`, `20 + 40 = 60`, `40 + 10 = 50`. Best `60` pe atak jaata hai.
+
+Pair: `i` `10` pe, `j` aakhri `40` pe, sum `50`, `i` badhta hai. Ab `20 + 40 = 60`, loop rukta hai, found `1`.
+
+Agar target `100` hota to sabse bada pair `40 + 40 = 80` bhi kam padta. `i` aur `j` mil kar `0` chhodte. Purana `1` us target pe galat hai.
+
+Agar slips `10, 10, 10, 10` hoti to `40` ki ginti zero hoti. Adjacent best `20` hota. Target `60` nahi milta. Purane `2`, `60`, aur `1` us input pe galat hain. Pehle array bolo, phir kaun sa tool kis sawal pe hai.
+
+Hash tab jab ginti chahiye. Window tab jab padosi ka sum chahiye. Two pointers tab jab line sorted ho aur pair ka target fixed ho. Nested loop sirf tab dikhao jab aap brute samjha rahe ho. Optimal pass alag hai. `2` baar hai. `60` padosi sum hai. `1` pair ka flag hai.
 
 ## Common mistakes
 
 - `40` ki ginti ko adjacent sum samajhna. `2` count hai, `60` sum hai.
 - Unsorted line pe two pointers chalana. Pair wala program sorted copy maanta hai.
-- Best adjacent `50` likh dena. `40+10` chhota hai.
+- Best adjacent `50` likh dena. `40 + 10` chhota hai.
 - Teen tools ko ek O(n²) loop mein wapas jod dena.
 
 ## Summary
 
-- **Count.** `40` do baar aata hai, pehli line `2`.
-- **Window.** Adjacent best `60` hai, doosri line.
-- **Pair.** Sorted `10, 20, 40, 40` pe target `60` milta hai, print `1`.
-- **Alag lines.** Count, sum, aur found teen alag units hain.
-- **Optimal.** Har tool ek pass hai. Nested pair search yahan nahi chahiye.
+- **Count.** `40` do baar aata hai, pehli line `2`. Index `0` aur index `2` use badhate hain.
+- **Window.** Adjacent sums `60`, `60`, aur `50` hain. Best `60` hai, doosri line.
+- **Pair.** Sorted `10, 20, 40, 40` pe `20 + 40` target `60` hai. Print `1`.
+- **Alag lines.** Count, sum, aur found teen alag units hain. Unhe ek number mat banao.
+- **Optimal.** Count aur window ek pass hain. Pair sort ke baad ek pass hai. Nested pair search yahan nahi chahiye.
 
-Agla chapter linked list hai, jahan index ki jagah next pointer hota hai.
+Agla chapter linked list hai. Wahan index ki jagah next ka address hota hai.
 
 ## Practice
 
@@ -117,13 +131,13 @@ Agla chapter linked list hai, jahan index ki jagah next pointer hota hai.
 2. Best adjacent sum kya hai?
 
 :::answer
-`60`. `40+20` aur `20+40` dono `60` hain. `40+10` sirf `50` hai. `MessBoard` ki doosri line `60` hai.
+`60`. `40 + 20` aur `20 + 40` dono `60` hain. `40 + 10` sirf `50` hai. `MessBoard` ki doosri line `60` hai.
 :::
 
 3. Sorted line pe target `60` milta hai?
 
 :::answer
-Haan, print `1`. `20` aur `40` judte hain. `10+40` pehle `50` tha, isliye left aage badha. Target `100` is line pe nahi milta.
+Haan, print `1`. `20` aur `40` judte hain. `10 + 40` pehle `50` tha, isliye left aage badha. Target `100` is line pe nahi milta, kyunki sabse bada pair `80` hai.
 :::
 
 ## Interview Q&A
@@ -131,31 +145,31 @@ Haan, print `1`. `20` aur `40` judte hain. `10+40` pehle `50` tha, isliye left a
 :::qa
 Is capstone mein teen tools kyun hain?
 ---
-Ek bill line teen sawal poochti hai. Count hashing hai. Do padosi ka best sum sliding window hai. Sorted pair two pointers hai. Brute teeno ko nested loops se karta. Optimal har sawal ko ek pass deta hai. `2`, `60`, aur `1` teen alag prints hain.
+Ek bill line teen sawal poochti hai. Count hashing hai. Do padosi ka best sum sliding window hai. Sorted pair two pointers hai. Brute teeno ko nested loops se karta hai. Optimal har sawal ko ek pass deta hai. `2`, `60`, aur `1` teen alag prints hain.
 :::
 
 :::qa
 MessBoard 2 aur 60 kyun print karta hai?
 ---
-`40` index 0 aur index 2 pe hai, isliye count `2`. Adjacent sums `60`, `60`, `50` hain, best `60`. Pehli line count hai. Doosri line sum hai. Inhe milliseconds mat kaho.
+`40` index `0` aur index `2` pe hai, isliye count `2`. Adjacent sums `60`, `60`, aur `50` hain, best `60`. Pehli line count hai. Doosri line sum hai. Inhe time ya milliseconds mat kaho. Dono alag sawal hain.
 :::
 
 :::qa
 PairSum 1 kyun hai?
 ---
-Sorted array `10, 20, 40, 40` hai. Target `60`. `10+40` chhota hai, left aage badhta hai. `20+40` barabar hai, found `1`. Unsorted original line pe yahi pointer rule galat ho sakta hai, isliye pehle sort.
+Sorted array `10, 20, 40, 40` hai. Target `60`. `10 + 40` chhota hai, isliye left aage badhta hai. `20 + 40` barabar hai, found `1`. Unsorted original line pe yahi pointer rule galat ho sakta hai, kyunki right end `10` sabse bada number nahi hai. Isliye pehle sort.
 :::
 
 :::qa
 Agar target 100 ho to print kya hoga?
 ---
-`0`. Sabse bada pair `40+40=80` hai, jo `100` se kam hai. Pointers mil kar ruk jaate hain bina found ke. Purana `1` us target pe galat hai. Input badlo to program dubara chalao.
+`0`. Sabse bada pair `40 + 40 = 80` hai, jo `100` se kam hai. Pointers mil kar ruk jaate hain bina found ke. Purana `1` us target pe galat hai. Input badlo to program dubara chalao.
 :::
 
 :::qa
 Complexity kya hai?
 ---
-Count O(n) hai. Window O(n) hai. Sort O(n log n) hai aur pair uske baad O(n). Extra space sorted copy ka hai. Brute har pair O(n²) hai. Is chhoti line pe farq chhota dikhta hai. Lambi line pe nested loop mehnga hai.
+Count O(n) hai. Window O(n) hai. Sort O(n log n) hai aur pair uske baad O(n). Extra space sorted copy ka hai. Brute har pair O(n²) hai. Is chhoti line pe farak chhota dikhta hai. Lambi line pe nested loop mehnga hai.
 :::
 
 ## Problems

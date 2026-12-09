@@ -9,21 +9,71 @@ code: java
 
 ## Why it matters
 
-Whether two desks are in one group is not an ordering question. Union-find answers it. Where you'll see this in a real job: two students join the same project group, and a third stays apart until someone connects them. In this lesson there are four desks. After the unions `0-1`, `2-3`, and `1-2` there is `1` component, and `0` and `3` share a root, so the second print is `1`.
+Whether two items are in one group is not an order question.
+Union-find groups items.
+It can also tell whether two items are in the same group.
+This lesson has four items, numbered `0`, `1`, `2`, and `3`.
+After the unions `0-1`, `2-3`, and `1-2`, one component remains.
+`0` and `3` share a root.
+The second line is `1`.
+
+Where you'll see this in a real job: two records join one group.
+A third record stays apart until something joins it.
+You do not walk the whole graph on every question.
 
 ## Definition
 
-Union-find keeps a parent for each item. Find walks the parent until the item is its own parent. Unite joins two roots. When the roots differ, the component count drops by one.
-
-Think of hostel rooms. Rooms `0` and `1` are one group. Rooms `2` and `3` are another. Then `1` and `2` meet, and all four are one group.
+Union-find groups items.
+It can tell whether two items are in the same group.
+The English term is union-find.
+Each item has a parent.
+Find walks the parent until the item is its own parent.
+That item is the root.
+Unite joins two roots.
+When the roots differ, the component count drops by one.
+When the roots match, the count does not drop.
+A tiny example is three unions, and then the parts are `1`.
 
 ## Example
 
-Brute force scans the whole graph for every pair. A better BFS on an adjacency list can count components. Union-find is the optimal choice here when you only join and ask, and you do not walk the whole graph again. This program has no path compression. Find walks the parent directly.
+Brute force scans the whole list on every question.
+A better BFS can count components from an adjacency list.
+The optimal choice here is union-find when you only join and ask.
+You do not walk the whole graph again.
+This program has no path compression.
+Find walks straight along the parent.
+There is no rank either.
+The new root always points at the root found first.
 
+At the start the parent is `[0, 1, 2, 3]`.
+The parts are `4`.
+Each item is its own root.
 
-Count it again, out loud. Say the input, then the unit, then the operation. This is a lesson assumption. It is not a company's graph. Change an input and the print changes. Do not paste the old number onto the new input. In an interview, say the formula. Name the box. Do not leave a generic step. Do not add a node count and an edge count on one line. Each printed line answers a different question. The first line and the second line are separate.
+Unite `0` and `1`.
+The roots differ.
+The parent of `1` becomes `0`.
+The parts are `3`.
 
+Unite `2` and `3`.
+The parent of `3` becomes `2`.
+The parts are `2`.
+
+Unite `1` and `2`.
+Find on `1` walks to `0`.
+Find on `2` stays at `2`.
+The roots differ.
+The parent of `2` becomes `0`.
+The parts are `1`.
+
+Find on `3` walks from `2` to `0`.
+Find on `0` is `0`.
+Both roots are `0`.
+The second line is `1`.
+`0` and `3` are in one group.
+
+A second unite of `0-1` leaves the parts at `1`.
+The root is already the same.
+Unite returns `0`.
 
 ```java UnionCount.java run
 public class UnionCount {
@@ -60,8 +110,12 @@ public class UnionCount {
 1
 ```
 
-
-After three unions the parts are `1`. The second line is `1`, so `0` and `3` share a root.
+`SameRoot` shows only `0` and `1` joined.
+The parent is `[0, 0, 2, 3]`.
+`2` is still its own root.
+`parent[0]` and `parent[2]` differ.
+The print is `0`.
+That flag means same root, not time.
 
 ```java SameRoot.java run
 public class SameRoot {
@@ -79,50 +133,73 @@ public class SameRoot {
 0
 ```
 
+Path compression could shorten the walk.
+In this file the parent stays as unite wrote it.
+The walk is `3` to `2` to `0`.
+If `3` became the parent of `2` instead, find would still meet one root.
+The array trace would change.
+The trace in this file is `3` to `2` to `0`.
 
-`SameRoot` shows only `0` and `1` joined. `2` stays apart, so the print is `0`.
+Write the parent array after each unite.
+After `0-1` the array is `[0, 0, 2, 3]`.
+After `2-3` the array is `[0, 0, 2, 2]`.
+After `1-2` the array is `[0, 0, 0, 2]`.
+The slot of `3` is still `2`.
+Find walks from that slot to `0`.
+Compression would write `3` straight to `0`.
+This file has no such line, so a second find still takes those two steps.
+`unite` calls `find` first, then compares the roots.
+If you join the items directly, without the roots, the chain can break.
+The parent of `1` is `0`.
+If you make `1` the parent of `2`, `0` falls out of that group.
+That is why the code joins roots, not the raw items.
 
 ## Dry run
 
-The parent array starts as `[0, 1, 2, 3]` and the parts are `4`. Unite `0` and `1`: the roots differ, the parent of `1` becomes `0`, and the parts are `3`. Unite `2` and `3`: the parent of `3` becomes `2`, and the parts are `2`. Unite `1` and `2`: find on `1` reaches parent `0`, and find on `2` stays at `2`. The roots differ, so the parent of `2` becomes `0` and the parts are `1`. Find on `3` walks from parent `2` to `0`. Both roots are `0`, so the second line is `1`. In SameRoot the parent array is `[0, 0, 2, 3]`, and `0` and `2` differ.
-
-Say the parent after each unite. It starts as `[0, 1, 2, 3]`. After `0-1` the parent of `1` is `0` and the parts are `3`. After `2-3` the parent of `3` is `2` and the parts are `2`. After `1-2`, find walks `1` to `0` and the parent of `2` becomes `0`, so the parts are `1`. Find on `3` now walks from `2` to `0`. The second line is that match. Joining `0-1` a second time leaves the parts at `1`, because the root is already the same. `SameRoot` shows the same stop in a short line: the parent of `2` is `2`, the parent of `0` is `0`, and the print is `0`. Picture the four desks as four mess lines. Each line starts alone. `0` and `1` meet and three lines remain. `2` and `3` meet and two lines remain. `1` and `2` meet and one line remains. Find then asks which line holds `3`. It walks through `2` and reaches `0`. That is why `0` and `3` are together. Path compression could shorten that walk, and this file leaves the parent as the unite wrote it. You can trace the array with a finger. There is no rank either, so the new root always points at the earlier root. If you made `2` the parent of `3` the other way, find would still meet at one root, and the trace of the array would change. This file's trace is `3` to `2` to `0`. Keep that trace.
+The parent starts as `[0, 1, 2, 3]`, and the parts are `4`.
+After `0-1` the parent of `1` is `0`, and the parts are `3`.
+After `2-3` the parent of `3` is `2`, and the parts are `2`.
+After `1-2`, find walks `1` to `0` and the parent of `2` becomes `0`, so the parts are `1`.
+Find on `3` now walks from `2` to `0`.
+The second line is `1`.
+`SameRoot` prints `0` on parent `[0, 0, 2, 3]`, because `2` is a different root.
 
 ## Common mistakes
 
-- Assuming unite always drops a component. A unite on the same root drops nothing.
-- Treating find as an array index. Find walks to the root.
-- Calling `1` a time. It is a component count, then a same-root flag.
-- Assuming path compression is in this program. The loop walks the parent directly.
+- Assuming every unite drops a component. A unite on the same root drops `0`.
+- Treating find as a direct index in the parent array. Find walks to the root.
+- Calling `1` a time. The first line is a component count. The second line is a same-root flag.
+- Assuming path compression in this program. The loop walks the parent as it was written.
 
 ## Summary
 
-- **Parent.** Each desk walks to its root.
-- **Parts.** After three unions the print is `1`.
-- **Same root.** `0` and `3` meet, so the second line is `1`.
-- **Apart.** If only `0-1` is joined, `2` stays apart and the print is `0`.
-- **Same-root unite.** Joining them again does not drop the parts.
+- **Groups.** Union-find groups items and uses one root to say two items share a group.
+- **Parts.** After the unions `0-1`, `2-3`, and `1-2`, the print is `1`.
+- **Same root.** Find on `0` and find on `3` both reach `0`, so the second line is `1`.
+- **Apart.** When only `0-1` is joined, `2` stays apart, and `SameRoot` prints `0`.
+- **Repeat.** A second unite on the same root does not drop the parts. It returns `0`.
 
-Graph order is a different chapter. The question here is only the group.
+The next project is campus paths.
+There the group and the hop are two different questions.
 
 ## Practice
 
 1. How many components remain after the three unions?
 
 :::answer
-`1`. Four desks start. Each different-root unite removes one component. `0-1`, `2-3`, and `1-2` remove three. `4 - 3 = 1`.
+`1`. Four items start. Each unite of different roots removes one component. `0-1`, `2-3`, and `1-2` remove three. `4 - 3 = 1`.
 :::
 
 2. If only `0` and `1` are joined, do `0` and `2` share a root?
 
 :::answer
-No. The print is `0`. `SameRoot` shows the parent array `[0, 0, 2, 3]`. `2` is still its own root.
+No. The print is `0`. `SameRoot` shows parent `[0, 0, 2, 3]`. `2` is still its own root, and the root of `0` is `0`.
 :::
 
 3. What does a second unite on the same root do?
 
 :::answer
-It returns `0` and the parts do not drop. Find sees one root for both items. The component count stays where it was.
+It returns `0` and the parts do not drop. Find meets one root for both items. The component count stays, because no new group was made.
 :::
 
 ## Interview Q&A
@@ -130,36 +207,36 @@ It returns `0` and the parts do not drop. Find sees one root for both items. The
 :::qa
 When is union-find different from BFS?
 ---
-When you walk the whole graph once, BFS is a fit. When edges arrive one by one and you keep asking whether two items are already joined, union-find is the cheaper question. In this lesson three unions leave one component. No order is required.
+When you walk the whole graph once, BFS is enough. When edges arrive one by one and each question asks whether two items are already joined, union-find is cheaper. In this lesson three unions leave one component. No order is required.
 :::
 
 :::qa
 What does UnionCount print?
 ---
-The first line is `1`, the remaining components. The second line is `1`, because find on `0` and find on `3` meet at one root. There were `4` desks. Each successful unite removes one component. This is not the size of a company's social graph.
+The first line is `1`, the remaining components. The second line is `1`, because find on `0` and find on `3` meet at one root. There were `4` items. Each successful unite removes one component. The number is a group count, not a time.
 :::
 
 :::qa
 What does find do?
 ---
-It walks the parent until `parent[x] == x`. This program has no path compression. The parent of `3` is `2` and the parent of `2` is `0`, so find on `3` returns the root `0`. Rank is not in this file either.
+It walks the parent until `parent[x] == x`. This program has no path compression. The parent of `3` is `2` and the parent of `2` is `0`, so find on `3` returns the root `0`. There is no rank in this file either.
 :::
 
 :::qa
-Why does a same-root unite not drop the parts?
+Why does a unite on the same root not drop the parts?
 ---
-The two items are already in one group. Unite returns `0`. `SameRoot` is the small form of that idea: `0` and `2` are apart, so the print is `0`, and the print would be `1` if they were joined. The count falls only on a new join.
+The two items are already in one group. Unite returns `0`. `SameRoot` is a small form of the same idea: `0` and `2` are apart, so the print is `0`. The count drops only on a new join.
 :::
 
 :::qa
 What complexity should you assume?
 ---
-With this walking find, one find can take O(n) when the chain is long. Unite is two finds. In practice, path compression and rank make it nearly constant. Those optimizations are not here, so the parent array can be traced by hand. Brute force scans the whole list on every question.
+In this looping find, one find can take `O(n)` if the chain is long. Unite is two finds. Path compression and rank make that nearly constant. This file skips that optimization so the parent array stays easy to read. Brute force scans the whole list on every question.
 :::
 
 ## Problems
 
-Solve these yourself. Open the statement, build it, then look at the tag.
+Work these next. Open the statement, solve it, then check the tag.
 
 1. [Number of Provinces](https://leetcode.com/problems/number-of-provinces/) — Medium
 2. [Redundant Connection](https://leetcode.com/problems/redundant-connection/) — Medium

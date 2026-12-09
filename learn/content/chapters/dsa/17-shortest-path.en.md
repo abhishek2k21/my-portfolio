@@ -8,15 +8,17 @@ tags: [shortest-path, bfs, dijkstra]
 
 ## Why it matters
 
-The previous chapter walked the same four nodes and wrote an order. The question in this chapter is not the order. The question is: how far is some node from `0`? In the first file every edge is one hop. There is no weight. The graph is undirected, and the edges are the same: `0-1`, `0-2`, `1-3`, `2-3`. From `0` to `3` is two hops. From `0` to `1` is one hop.
+The last chapter wrote the visit order. This chapter asks how far a node is from `0`.
 
-In the second file the edges are directed and their weights differ. The weight from `0` to `1` is `1`. The weight from `1` to `3` is `1`. The weight from `0` to `2` is `4`. The weight from `2` to `3` is `1`. There is no edge back. Dijkstra finds the cheapest path in these weights. The cost to `3` is `2`, along the path `0-1-3`. The cost to `2` is `4`, the direct edge.
+In the first file every edge is one hop. The edges are `0-1`, `0-2`, `1-3`, and `2-3`. `1` is one hop from `0`. `3` is two hops from `0`. Both paths, `0-1-3` and `0-2-3`, have two edges.
 
-This chapter asks three questions. Why does BFS write distance on an unweighted graph, and why is the first visit the shortest? When a weight arrives, how does Dijkstra relax an edge? Why should this code not be run on a negative weight, and why does a hop count lie when the weights differ?
+The second file is directed. `0` to `1` costs `1`, `1` to `3` costs `1`, `0` to `2` costs `4`, and `2` to `3` costs `1`. There is no edge back. The cheap cost to `3` is `2`, on `0-1-3`. The cost to `2` is `4`. `0-2-3` totals `5`.
 
 ## Definition
 
-On an unweighted graph, the shortest path is the fewest edges. Breadth-first search computes that, because the first time you reach a vertex is by the fewest hops. On a graph with positive weights, the shortest path is the smallest sum of weights. Dijkstra grows a frontier of the next cheapest vertex, using a priority queue. A negative weight breaks that rule.
+On an unweighted graph the shortest path is the fewest edges. Breadth-first search finds it, because the first reach is the fewest hops.
+
+On positive weights the shortest path is the smallest sum. Dijkstra grows the next cheapest vertex with a priority queue. A negative weight breaks that rule, because the best `d` should not become cheaper later.
 
 :::diagram
 title: Hops and weight are different
@@ -33,9 +35,13 @@ link: C | D | 1
 
 ## Example
 
-Brute force tries every path and keeps the smallest sum. The path count explodes. The better unweighted answer is BFS, O(n + e). The optimal weighted answer, when every weight is positive, is Dijkstra. A simple implementation is O((n + e) log n) with a binary heap. Bellman-Ford is the tool when a weight can be negative, and it costs more. Do not run Dijkstra and hope.
+There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
+
+Brute tries every path and keeps the smallest sum. The path count grows fast. The better answer on an unweighted graph is BFS, O(n + e). The optimal answer on positive weights is Dijkstra. With a simple binary heap the time is O((n + e) log n). Bellman-Ford is the tool when a weight can be negative, and it costs more. Do not run Dijkstra and hope.
 
 #### 1.2 First visit is the shortest
+
+Every slot of `dist` starts at `-1`. Only `dist[0] = 0`. `-1` means there is no path yet. `0` leaves the queue and writes `1` on `1` and on `2`. Then `1` leaves and writes `dist[1] + 1` on `3`, which is `2`. When `2` later shows `3`, `dist[3]` is no longer `-1`. The check fails. The second `+ 1` does not run. The print is `dist[3]` then `dist[1]`: `2` and `1`.
 
 ```java BfsDistance.java run
 import java.util.ArrayDeque;
@@ -82,26 +88,26 @@ public class BfsDistance {
 
 #### 2.1 Dijkstra
 
-The graph is directed. The loop puts `{e[1], e[2]}` only into `g.get(e[0])`. `e[2]` is the weight. No edge back is built. You cannot go from `3` to `0`. You cannot go from `2` to `0`.
+The graph is directed. The loop adds `{e[1], e[2]}` only into `g.get(e[0])`. `e[2]` is the weight. No edge is built back. You cannot go from `3` to `0`. You cannot go from `2` to `0`.
 
 ```text
 0 --1--> 1 --1--> 3
 0 --4--> 2 --1--> 3
 ```
 
-The priority queue holds pairs: `{distance, node}`. The comparator compares `a[0]` with `b[0]`, smaller distance first. This is the min-heap from the previous chapter, on `int[]` instead of `Integer`. At the start the queue holds `{0, 0}`: distance `0`, node `0`.
+The priority queue stores pairs: `{distance, node}`. The comparator compares `a[0]` with `b[0]`. The smaller distance leaves first. This is a min-heap, on `int[]` instead of `Integer`. The queue starts with `{0, 0}`.
 
 #### 2.2 Relax an edge
 
-The pop order of this sample is this.
+First `{0, 0}` leaves. The new cost from `0` to `1` is `1`. `dist[1] = 1`. The new cost from `0` to `2` is `4`. `dist[2] = 4`.
 
-First `{0, 0}` comes out. The new cost from `0` to `1` is `1`. `dist[1] = 1`. The new cost from `0` to `2` is `4`. `dist[2] = 4`.
+Then `{1, 1}` leaves, because `1` is smaller than `4`. The cost from `1` to `3` is `1 + 1 = 2`. `dist[3] = 2`.
 
-Then `{1, 1}` comes out, because `1` is smaller than `4`. The cost from `1` to `3` is `1 + 1 = 2`. `dist[3] = 2`.
+Then node `3` leaves, because its distance is `2` and the distance of node `2` is still the larger `4`. Node `3` has no outgoing edge. Nothing improves.
 
-Then `{2, 3}` comes out, because the distance of node `3` is `2` and the distance of node `2` is still the larger `4`. Node `3` has no outgoing edge. Nothing is improved.
+Then `{4, 2}` leaves. The candidate from `2` to `3` is `4 + 1 = 5`. `5` is not smaller than the `2` already in `dist[3]`. There is no update.
 
-Then `{4, 2}` comes out. The candidate from `2` to `3` is `4 + 1 = 5`. `5` is not smaller than the current `dist[3]`, because `2` is already better. There is no update.
+The print of `dist[3]` is `2`. The print of `dist[2]` is `4`. In this drawing there is one edge to `2`. In hops that is one hop, but the cost is `4`.
 
 ```java DijkstraDemo.java run
 import java.util.ArrayList;
@@ -145,31 +151,34 @@ public class DijkstraDemo {
 2
 4
 ```
+
 ## Dry run
 
-The same four vertices and edges as the graph chapter, each edge one hop. BFS distance from 0 to 3 is 2, through 1 or through 2, and the distance to 1 is 1. Those are the two printed lines. The weighted demo uses edges 0→1 cost 1, 1→3 cost 1, 0→2 cost 4, and 2→3 cost 1. The cheap path to 3 is 0-1-3 with total 2, not the direct-looking 0-2-3 which costs 5. The program prints 2 for vertex 3. The second printed line is the distance it records for vertex 2.
+The same four vertices are here. Each unweighted edge is one hop. The BFS distance from `0` to `3` is `2`, through `1` or through `2`. The distance to `1` is `1`. Those are the two printed lines: `2`, then `1`.
+
+The weighted edges are `0` to `1` at cost `1`, `1` to `3` at cost `1`, `0` to `2` at cost `4`, and `2` to `3` at cost `1`. The cheap path to `3` is `0-1-3`, total `2`. `0-2-3` totals `5`, so `3` does not improve. The program prints `2` for vertex `3`. The second line is the distance `4` of vertex `2`.
 
 ## Common mistakes
 
-- Using DFS for fewest hops. DFS finds a path, not the shortest hop count.
-- Running Dijkstra with a negative weight. The first time you settle a vertex is no longer final.
-- Updating a distance and forgetting to push the new distance into the priority queue.
-- Treating an unreachable vertex as distance 0. Leave it as a sentinel and print the sentinel your program chose.
+- Using DFS for the fewest hops. DFS finds a path, not the shortest hop count.
+- Using Dijkstra with a negative weight. Settling a vertex the first time is no longer final.
+- Updating a distance and forgetting to push that new distance into the priority queue.
+- Treating an unreachable vertex as distance `0`. Leave the sentinel, and print the sentinel the program chose. Here the sentinel is `-1`.
 
 ## Summary
 
-- **1. Unweighted hops.** When every edge has cost `1`, distance is a hop count.
-- **2. Weights.** From `0` to `2` there is a single hop, but the weight is `4`.
-- **3. Limits.** The weights in this graph are `1` and `4`.
-- if every edge has the same cost, BFS writes the hops, and the first visit is the shortest. If the costs differ, Dijkstra takes out the smaller distance first and relaxes an edge only when the new total is smaller. A negative weight is not a case for this code.
-- Read the trace again, including the empty input and the one-item case.
+- **Hops.** When every edge costs `1`, distance is a hop count. `3` is two hops from `0`. `1` is one hop from `0`.
+- **First visit.** BFS takes out the nodes with fewer hops first. The first value written is the smaller one. A second visit does not change `dist[3]`.
+- **Weights.** The sum of `0-1-3` is `2`. The sum of `0-2-3` is `5`. The direct cost to `2` is `4`.
+- **Relax.** Write a new total only when it is smaller than the old `dist`. The smaller distance leaves the queue first.
+- **Negative.** This Dijkstra is direct only when no weight is negative. This code is not for a negative edge.
 
 ## Practice
 
 1. In the unweighted graph, what are the two paths from `0` to `3`, and how many hops does each have?
 
 :::answer
-**Answer:** The paths are `0-1-3` and `0-2-3`. Both have `2` hops. The undirected edges are `0-1`, `0-2`, `1-3`, and `2-3`. There is no direct edge from `0` to `3`. The first path has two edges, so the hop count is `3 - 1 = 2`.
+**Answer:** The paths are `0-1-3` and `0-2-3`. Both have `2` hops. There is no direct edge. The first path has two edges, so the hop count is `2`. The second path also has two edges.
 
 ```java Dsa17Q1.java run
 public class Dsa17Q1 {
@@ -195,7 +204,7 @@ public class Dsa17Q1 {
 2. What does `-1` mean in `dist`, and from which node does `3` first become `2`?
 
 :::answer
-**Answer:** `-1` means no path yet. `3` first becomes `2` from node `1`. Every slot of `dist` starts at `-1`, except `dist[0] = 0`. Node `0` leaves the queue and writes `1` onto both `1` and `2`. Then node `1` leaves.
+**Answer:** `-1` means there is no path yet. `3` first becomes `2` from node `1`. Every slot starts at `-1`, except `dist[0] = 0`. `0` writes `1` on `1` and on `2`. Then `1` writes `2` on `3`.
 
 ```java Dsa17Q2.java run
 import java.util.ArrayDeque;
@@ -247,7 +256,7 @@ public class Dsa17Q2 {
 3. When `3` is seen a second time from `2`, why does the code not change the distance?
 
 :::answer
-**Answer:** The distance stays `2` on the second look. The code does not change it. The first visit, from `1`, has already written `dist[3] = 2`. When `2` leaves the queue, `3` is a neighbour, but `dist[3]` is no longer `-1`.
+**Answer:** The distance stays `2` the second time. The first visit from `1` already wrote `dist[3] = 2`. When `2` leaves, `dist[3]` is no longer `-1`. The check fails. The second `+ 1` does not run.
 
 ```java Dsa17Q3.java run
 import java.util.ArrayDeque;
@@ -301,31 +310,31 @@ public class Dsa17Q3 {
 :::qa
 Why is an unweighted distance a hop?
 ---
-In this graph an edge has no separate price. Crossing one edge is one hop. From `0` to `1` there is one edge, so the distance is `1`. Both paths from `0` to `3` have two edges, so the distance is `2`. The code writes that by adding `+ 1` to `dist[u]`.
+In this graph an edge has no separate price. Crossing one edge is one hop. `0` to `1` is one edge, so the distance is `1`. Both paths from `0` to `3` have two edges, so the distance is `2`. The code writes that `+ 1` onto `dist[u]`.
 :::
 
 :::qa
 Why is the first visit the shortest?
 ---
-BFS takes out the nodes that were discovered at fewer hops first. A new neighbour found from them has hop `dist[u] + 1`. A later path will have at least that many hops, because every edge adds one hop. That is why the first value written is the small one.
+BFS takes out the nodes that were discovered with fewer hops first. A new neighbour from one of them has hop `dist[u] + 1`. A later path has at least that many hops, because each edge adds one hop. The first value written is the smaller one. A later meeting of `3` from `2` does not update it.
 :::
 
 :::qa
 Why does Dijkstra write 2 for node 3?
 ---
-The weight from `0` to `1` is `1`, and the weight from `1` to `3` is `1`. The sum of the two is `2`. When node `1` comes out of the queue, it has distance `1`, and relax writes `dist[3]` as `2`. The sum from `0` through `2` to `3` is `4 + 1 = 5`.
+The weight from `0` to `1` is `1`, and the weight from `1` to `3` is `1`. The sum is `2`. When node `1` leaves the queue, its distance is `1`, and relax writes `2` into `dist[3]`. The sum from `0` to `2` to `3` is `4 + 1 = 5`, which is larger than `2`.
 :::
 
 :::qa
 Why is the distance of node 2 equal to 4?
 ---
-In this drawing there is one edge to `2`, from `0` to `2`, with weight `4`. There is no second path to `2`, because the graph is directed and there is no edge back from `3`. The first relax writes `dist[2] = 4`. Later nothing makes it smaller.
+In this drawing there is one edge to `2`, from `0` to `2`, with weight `4`. There is no second path to `2`, because the graph is directed and there is no edge back from `3`. The first relax writes `dist[2] = 4`. Nothing later makes it smaller. In hops this is one hop, and the cost is separate.
 :::
 
 :::qa
-Why should a negative weight not be run in this code?
+Why should this code not be run with a negative weight?
 ---
-This Dijkstra is straight when the weights are not negative. Taking the smaller distance out first means: the node you are taking out now with the best `d` will not become cheaper later. A negative edge can break that promise. You will already have treated the node as final, and a later path will make it cheaper.
+This Dijkstra is direct only when no weight is negative. Taking the smaller distance first means the node you remove with the best `d` will not become cheaper later. A negative edge can break that promise. Bellman-Ford is a different tool for a negative weight, and it costs more.
 :::
 
 ## Problems

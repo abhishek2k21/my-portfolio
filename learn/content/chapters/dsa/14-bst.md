@@ -8,15 +8,19 @@ tags: [bst, insert, search]
 
 ## Why it matters
 
-Pichhle chapter ka tree ek shape tha. 2, 1 se bada hote hue bhi 1 ke left pe latka tha. Walk chal gayi, lekin numbers ki line sorted nahi thi. BST us shape pe ek order rule lagata hai. Chhota key left mein jaata hai. Jo chhota nahi, woh right mein jaata hai. Is wade ke baad search poore tree ko har baar nahi ghumti. Woh ek raasta choose karti hai.
+Pichhle tree mein `2`, `1` se bada hote hue bhi left pe tha. Walk chal gayi, numbers sorted nahi the.
 
-Is chapter mein do chhote trees hain, dono insert se bante hain. Pehla tree keys `5, 2, 8, 1` se banta hai. Inorder `1 2 5 8` hai. Search `8` true deta hai. Search `3` false deta hai. Doosra tree keys `7, 3, 9, 1` se banta hai. Sabse chhota key `1` hai. Root `7` hi rehta hai.
+BST chhota key left mein bhejta hai. Jo chhota nahi, woh right mein jaata hai. Search ek raasta choose karti hai.
 
-Is chapter mein teen sawal hain. Order rule left aur right ko kaise baantta hai? Insert aur search us rule pe neeche kaise chalte hain, aur missing key pe false kahan se aata hai? Inorder sorted kyun dikhta hai, aur minimum leftmost node pe kyun milta hai?
+Pehla tree `5, 2, 8, 1` hai. Inorder `1 2 5 8` hai. Search `8` true hai. Search `3` false hai. Doosra tree `7, 3, 9, 1` hai. Minimum `1` hai. Root `7` rehta hai.
 
 ## Definition
 
-Binary search tree order rakhta hai. Left subtree ki har value node se chhoti hai, aur right subtree ki har value badi hai. Search aur insert usi comparison pe left ya right jaate hain, aur null pe rukte hain. Binary search tree ka inorder sorted order hai. Minimum leftmost node hai. Delete ke teen shape hain: leaf, ek child, ya do children. Do children wale case mein successor copy hota hai aur woh successor delete hota hai.
+Binary search tree order rakhta hai. Left subtree ki har value node se chhoti hoti hai. Right subtree ki har value badi hoti hai. Rule sirf root pe nahi, har node pe hota hai.
+
+Search aur insert usi comparison pe left ya right jaate hain. Null pe rukte hain. Inorder sorted order hai. Minimum leftmost node hai.
+
+Delete ke teen shape hain. Leaf ki jagah null aa jaata hai. Ek child upar aa jaata hai. Do children pe right ka minimum copy hota hai, phir woh successor delete hota hai.
 
 :::diagram
 title: Left chhota, right bada
@@ -31,7 +35,9 @@ node: 14 | 14 | 10
 
 ## Example
 
-Brute force order ko ignore karke har node scan karta hai, O(n). Better aur optimal search, insert, aur minimum comparisons ke peeche chalte hain, O(h) time. Balanced tree pe h lagbhag log n hota hai. Sorted insert order pe tree ek line ban jaati hai aur h, n ho jaata hai. Optimal delete wahi walk karta hai, phir ek node theek karta hai. Poora tree dubara banana brute repair hai.
+Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
+
+Order ko ignore karke har node scan karna brute hai. Time O(n) hai. Better aur optimal search, insert, aur minimum comparisons ke peeche chalte hain. Time O(h) hai. Balanced tree pe `h` lagbhag log n hota hai. Sorted insert order pe tree ek line ban jaati hai, aur `h` n ho jaata hai. Optimal delete wahi walk karta hai, phir ek node theek karta hai. Poora tree dubara banana brute repair hai.
 
 #### 1.1 Smaller goes left
 
@@ -43,6 +49,8 @@ Brute force order ko ignore karke har node scan karta hai, O(n). Better aur opti
   1
 ```
 
+`5` pehla insert hai, isliye root wahi rehta hai. `2` left jaata hai. `1` uske left jaata hai. 
+
 #### 1.2 Bigger goes right
 
 ```text
@@ -53,11 +61,13 @@ Brute force order ko ignore karke har node scan karta hai, O(n). Better aur opti
   1
 ```
 
+`8 > 5`, aur right khali tha, isliye `8` node `5` ka right child hai. Doosre tree mein `9` right jaata hai aur `1` sabse left.
+
 > Yaad rakho: chhota key left jaata hai. Jo chhota nahi, woh right jaata hai. Rule har node pe hai, sirf root pe nahi. Pehla insert root ban kar rehta hai.
 
 #### 2.2 A missing key
 
-Neeche pehli file hai. Loop `5, 2, 8, 1` insert karta hai. Phir inorder ek line mein. Phir do search.
+Search `3` `5` se left `2` pe jaati hai. `3 > 2`, isliye right. `2` ka right `null` hai. Search `false` return karti hai. `8` aur `1` is walk mein nahi aate. Search `5` root pe milta hai. Walk `1` tak nahi jaati.
 
 ```java BstDemo.java run
 class BstNode {
@@ -109,11 +119,11 @@ false
 
 #### 3.1 Inorder is sorted
 
-`StringBuilder` ka space rule wahi hai. Pehli key se pehle space nahi. Keys ke beech ek space. Isliye output `1 2 5 8` hai, `1 2 5 8 ` nahi, aur na hi alag lines. Ek walk, ek line.
+Pehli key se pehle space nahi hota. Keys ke beech ek space hota hai. Line `1 2 5 8` hai. Left chhota hai aur right bada hai, isliye line sorted hai.
 
 #### 3.2 Leftmost node
 
-Sabse bada key rightmost node pe hoga, kyunki bada right jaata hai. Is file mein woh method nahi hai. Doosre tree pe woh 9 hota. Aap `while (n.right != null) n = n.right` soch sakte ho. Yahan print sirf minimum aur root ka hai.
+Chhota key hamesha left gaya. `min` left pe jaati hai jab tak left null na ho. Doosre sample mein walk `7` se `3`, phir `1`. Print `1`, phir root `7`. Sabse bada key rightmost hota. Is file mein woh method nahi hai. Doosre tree pe woh `9` hota.
 
 ```java BstMin.java run
 class BNode {
@@ -157,7 +167,7 @@ public class BstMin {
  1  3   7  9
 ```
 
-Inorder shuru mein `1 2 3 5 7 8 9` hai. Delete ke baad bhi inorder sorted rehni chahiye. Wahi check hai ki rule toota nahi.
+Insert `5, 2, 8, 1, 3, 7, 9` ke baad line `1 2 3 5 7 8 9` hai. `1` leaf hai, uski jagah null, line `2 3 5 7 8 9`. `8` ke do children hain. Right ka minimum `9` copy hota hai, phir successor delete hota hai. Line `2 3 5 7 9`. Phir `2` ka ek child `3` upar aata hai. Line `3 5 7 9`. Missing `4` line nahi badalta. Time O(h) hai.
 
 #### 4.2 Two children, and a missing key
 
@@ -234,29 +244,31 @@ public class BstDelete {
 
 ## Dry run
 
-Sample values insert karo aur inorder line padho jo program print karta hai, 1 2 5 8. Yeh line sorted hai, yahi check hai ki order rule tikka raha. 8 ki search greater side pe jaati hai aur use dhoondh leti hai. Program ki doosri search, jo gayab value hai, nahi dhoondhti. Minimum program 1 print karta hai, leftmost value. Delete ke baad bachi inorder line 1 2 3 5 7 8 9 hai. Use delete se pehle ki line se milao taaki dikhe kaun si value gayi.
+`5, 2, 8, 1` ka inorder `1 2 5 8` sorted hai. Search `8` true hai. Search `3` false hai. Minimum `1` print karta hai, phir root `7`. Delete ki lines `1 2 3 5 7 8 9`, phir `2 3 5 7 8 9`, phir `2 3 5 7 9`, phir `3 5 7 9` do baar hain. Missing `4` aakhri line nahi badalta.
 
 ## Common mistakes
 
 - Bina rule ke duplicates allow karna. Yeh search equal ko found maanta hai. Equal ka insert ek chosen side maangta hai, aur is chapter ki search woh insert nahi hai.
 - Sirf parent comparison check karna. Valid tree ke liye poora subtree parent ki bounds ke andar hona chahiye.
 - Do children wale node ko aise delete karna ki dono children parent ki taraf point karein. Successor ko jagah leni padti hai.
-- Khaali tree pe minimum bulaana. Leftmost walk ko ek node chahiye.
+- Khali tree pe minimum bulana. Leftmost walk ko ek node chahiye.
 
 ## Summary
 
-- **1. The order rule.** Har node pe wahi rule hota hai, sirf root pe nahi.
-- **2. Insert and search.** Insert ek walk hai jo null tak jaati hai, aur null ki jagah naya node bana deti hai.
-- **3. Inorder and minimum.** Inorder wahi walk hai jo pichhle chapter mein thi: pehle left, phir node, phir right.
-- **4. Delete.** Insert aur search ke baad teesra kaam delete hai.
-- chhota key left jaata hai. Jo chhota nahi, woh right jaata hai. Rule har node pe hai, sirf root pe nahi. Pehla insert root ban kar rehta hai.
+- **Order.** Har node pe chhota left mein hai aur jo chhota nahi woh right mein hai. Pehla insert root ban kar rehta hai.
+- **Search.** Missing key null pe `false` deti hai, exception nahi. `3` `5` phir `2` ke null right pe rukta hai.
+- **Inorder.** Left, node, right sorted line deta hai. Pehle sample pe `1 2 5 8`.
+- **Minimum.** Leftmost node sabse chhota hai. Doosre sample pe `1`, aur root `7` rehta hai.
+- **Delete.** Leaf null hota hai. Ek child upar aata hai. Do children pe successor copy hota hai. Missing `4` line nahi badalta.
+
+Agla chapter heap hai. Wahan sabse chhota root pe rehta hai, left-right sorted hone ki zaroorat nahi.
 
 ## Practice
 
-1. `5, 2, 8, 1` insert ke baad 8 kis node ka child hai, aur kyun?
+1. `5, 2, 8, 1` insert ke baad `8` kis node ka child hai, aur kyun?
 
 :::answer
-**Jawab:** `8` node `5` ka right child hai. `8 > 5`, aur `5` ka right khali tha. Insert `5` root banata hai. `2 < 5`, left. `8 > 5`, right. `1 < 5`, left `2` pe, `1 < 2`, `2` ka left.
+**Jawab:** `8` node `5` ka right child hai. `8 > 5`, aur `5` ka right khali tha. Insert `5` root banata hai. `2 < 5`, left. `1 < 2`, `2` ka left.
 
 ```java Dsa14Q1.java run
 public class Dsa14Q1 {
@@ -289,10 +301,10 @@ public class Dsa14Q1 {
 ```
 :::
 
-2. Search 3 false deta hai. Walk kaun se nodes ko dekhti hai, aur kahan rukti hai?
+2. Search `3` false deta hai. Walk kaun se nodes ko dekhti hai, aur kahan rukti hai?
 
 :::answer
-**Jawab:** `false`. Walk `5` phir `2` dekhti hai, aur `2` ke right `null` pe rukti hai. `3 < 5`, left `2`. `3 > 2`, right. `2` ka right `null` hai, search `false` return karti hai. `8` aur `1` is walk mein nahi aate.
+**Jawab:** `false`. Walk `5` phir `2` dekhti hai, aur `2` ke right `null` pe rukti hai. `3 < 5`, left. `3 > 2`, right. `8` aur `1` is walk mein nahi aate.
 
 ```java Dsa14Q2.java run
 public class Dsa14Q2 {
@@ -335,10 +347,10 @@ false
 ```
 :::
 
-3. Search 5 true kis node pe milta hai? Kya walk 1 tak jaati hai?
+3. Search `5` true kis node pe milta hai? Kya walk `1` tak jaati hai?
 
 :::answer
-**Jawab:** `true` root `5` pe milta hai. Walk `1` tak nahi jaati. Pehli line `n.value == 5` match hai. Left call hoti hi nahi. `1` left ke left mein pada rehta hai.
+**Jawab:** `true` root `5` pe milta hai. Walk `1` tak nahi jaati. Pehli line `n.value == 5` match hai. Left call hoti hi nahi.
 
 ```java Dsa14Q3.java run
 public class Dsa14Q3 {
@@ -384,31 +396,31 @@ false
 :::qa
 BST ka order rule kya kehta hai?
 ---
-Har node pe, usse chhota key left ke tree mein hota hai. Jo key chhoti nahi, woh right ke tree mein hoti hai. Yahi baat root pe bhi lagi hoti hai aur har child pe bhi.
+Har node pe, usse chhota key left ke tree mein hota hai. Jo key chhoti nahi, woh right ke tree mein hoti hai. Yahi baat root pe bhi lagi hoti hai aur har child pe bhi. Pehla insert us khali tree ka root ban kar rehta hai.
 :::
 
 :::qa
 Missing key pe search exception kyun nahi deti?
 ---
-Search null tak pahunch kar false return karti hai. Null ka matlab us raaste pe aur node nahi. Key gayab hai, yeh ek normal jawab hai. `BstDemo` mein 3 isi tarah false banata hai: 5 se left, 2 se right, aur wahan null. Program `n.value` us null pe padhta hi nahi.
+Search null tak pahunch kar false return karti hai. Key gayab hai, yeh normal jawab hai. `3` `5` se left, `2` se right, aur wahan null pe rukta hai. Program us null pe `n.value` nahi padhta.
 :::
 
 :::qa
 Inorder BST pe sorted kyun hota hai?
 ---
-Inorder pehle left ka poora hissa likhta hai, phir node, phir right. BST mein left ka hissa current se chhota hota hai aur right ka hissa current se bada. Har node pe yahi order hai, isliye chhote keys pehle likhe jaate hain aur bade baad mein.
+Inorder pehle left ka poora hissa likhta hai, phir node, phir right. BST mein left ka hissa current se chhota hota hai aur right ka hissa current se bada. Har node pe yahi order hai, isliye chhote keys pehle likhe jaate hain. Pehli line `1 2 5 8` hai.
 :::
 
 :::qa
 Minimum leftmost node pe kyun milta hai?
 ---
-Chhota key hamesha left gaya. Isliye sabse chhota key us raaste ke ant pe hai jahan aur left possible nahi. `min` wahi karti hai: jab tak left null na ho, left pe jao, phir value return karo. Right child is loop mein aata hi nahi. Doosre sample mein walk 7 se 3, phir 1 pe rukti hai.
+Chhota key hamesha left gaya. Isliye sabse chhota key us raaste ke ant pe hai jahan aur left possible nahi. `min` jab tak left null na ho, left pe jaati hai, phir value return karti hai. Doosre sample mein walk `7` se `3`, phir `1` pe rukti hai. Root `7` rehta hai.
 :::
 
 :::qa
 Pehla insert root kyun bana rehta hai?
 ---
-Khaali tree pe insert null dekhta hai aur naya node return karta hai. `main` use root mein rakh leta hai. Agla insert usi node se walk shuru karta hai aur neeche kahin naya child lagata hai. Method ant mein wahi node return karti hai jis pe call aayi thi, isliye root wahi object rehta hai.
+Khali tree pe insert null dekhta hai aur naya node return karta hai. `main` use root mein rakh leta hai. Agla insert usi node se walk shuru karta hai aur neeche kahin naya child lagata hai. Method wahi node return karti hai jis pe call aayi thi, isliye root wahi object rehta hai.
 :::
 
 ## Problems

@@ -8,43 +8,104 @@ tags: [greedy, activity, coins]
 
 ## Why it matters
 
-In the previous chapters you were walking a graph. Greedy is not a walk. Greedy is a local rule. Take the choice that looks best right now by the rule, and do not go back and change it. The rule is useful only when this local choice does not spoil the best answer later. Every problem has a different rule. "Always take the largest" is not the whole meaning of greedy.
+Greedy is a local rule.
+You take the best choice right now.
+You do not go back and change that choice.
+The next step uses the same rule.
+The rule works only when this local choice does not spoil the best answer later.
+Each problem has its own rule.
+"Always take the largest" is not the whole meaning of greedy.
 
-This chapter has two problems. The first is activities, already sorted by end time: `(1,3)`, `(2,4)`, `(3,5)`, `(5,7)`. The rule is to take the one that finishes first, then take the next one that starts after that end. Three activities fit. The second problem makes the amount `16` from the coins `10`, `5`, and `1`. The largest coin comes first. Three coins are used, `10 + 5 + 1`, and the leftover is `0`.
+This chapter has two programs.
+The first program is meetings.
+The meetings are already sorted by end time.
+The pairs are `(1,3)`, `(2,4)`, `(3,5)`, and `(5,7)`.
+Take the meeting that finishes first.
+Then take the next meeting that starts at that end or after it.
+Three meetings fit.
+The print is `3`.
 
-This chapter asks three questions. Why do we take the local choice now, and what does it mean for the rule to be safe? How do we sort activities by end time and then choose the next start? Why does the largest coin come first, and why is this rule safe on `10, 5, 1`?
+The second program builds an amount from coins.
+The coins are `10`, `5`, and `1`.
+The amount is `16`.
+The largest coin comes first.
+Three coins are used.
+They are `10 + 5 + 1`.
+The leftover amount is `0`.
+
+Where you'll see this in a real job: take the job that frees a shared slot first, and do not swap that choice later.
 
 ## Definition
 
-A greedy choice takes the best local step and does not take it back. It is correct only when you can argue that the local step never blocks a better global answer. The activity pick sorts by finishing time and takes the next activity that starts at or after the previous finish. The coin pick, for coins 10, 5, and 1, takes as many of the largest coin as it can.
+Greedy picks the best local choice.
+It does not go back.
+The English term is greedy choice.
+Activity selection walks by finishing time.
+The next start may equal the previous finish, or come after it.
+On this coin set, the coin pick takes as many of the largest coin as it can.
+A tiny example is the amount `16`.
+One `10`, one `5`, and one `1` are enough.
 
 ## Example
 
-Brute force tries every subset of activities, or every combination of coins. The better activity sort is by end time, not by start time and not by length. The optimal scan then takes the first activity and every later one that does not overlap, one pass after the sort. For these coins the optimal count is the greedy count, because each larger coin is a multiple of the next. That is not true for every coin set. Greedy is a proof, not a habit.
+Brute force tries every subset.
+That means every subset of meetings, or every mix of coins.
+A large input blows up.
 
-#### 1.1 One choice now
+The better activity sort is by end time.
+It is not a sort by start time or by length.
+One scan is enough after that sort.
 
-IRCTC picks the activity that ends first, then look only at what can start after that end. It would not go back and swap the first choice. That is a public greedy idea for a shared slot. It is not a private train number.
+The optimal scan takes the first meeting.
+Then it takes each later meeting that does not overlap.
+On these coins the optimal count is the greedy count.
+Each larger coin is a multiple of the next coin.
+`10` is a multiple of `5`, and `5` is a multiple of `1`.
+That fact is not true for every coin set.
+Greedy needs a proof.
+It is not a habit.
 
 #### 1.2 The rule must be safe
 
-> Remember: greedy is a local rule that does not open a choice again. Keep a rule only when it does not spoil the best answer. A meeting that starts early, and an arbitrary coin set, are both unsafe examples. The two rules in this chapter are safe on their own data.
+> Keep this: greedy is a local rule. The choice does not open again. Keep a rule only when it does not spoil the best answer. A meeting that starts early can be unsafe. An arbitrary coin set can be unsafe too. The two rules in this chapter are safe on their own data.
 
 #### 2.1 Sort by end time
 
-The first meeting `(1,3)` is chosen because, after the sort, it finishes earliest. `(2,4)` finishes later. If you pick it first, the room is not free until `4`, and `(3,5)` collides. The choice that finishes early leaves room for the other two.
-
-IRCTC orders slots by the time they free the resource, then take the next slot that starts at or after that free time. The pairs in this file are the chapter's sample. They are not a private timetable.
+The first meeting is `(1,3)`.
+After the sort, it finishes first.
+That is why the code takes it first.
+`(2,4)` finishes later.
+If you take it first, the room stays busy until `4`.
+`(3,5)` then collides with it.
+The choice that finishes early leaves room for the other two.
+Earliest start is not safe here, because a meeting can start early and still run for a long time.
 
 #### 2.2 Next start
 
-The trace is this. `count = 1`, `end = 3`, and the first meeting `(1,3)` has already been chosen.
+The trace is this.
+`count = 1`.
+`end = 3`.
+The first meeting `(1,3)` was chosen before the loop.
 
-The start of `(2,4)` is `2`. `2 >= 3` is false. It starts inside the first meeting. Skip it. `end` stays `3`.
+The start of `(2,4)` is `2`.
+`2 >= 3` is false.
+It starts inside the first meeting.
+Skip it.
+`end` stays `3`.
 
-The start of `(3,5)` is `3`. `3 >= 3` is true. Take it. `count` is `2`. `end` is now `5`.
+The start of `(3,5)` is `3`.
+`3 >= 3` is true.
+Take it.
+`count` is now `2`.
+`end` is now `5`.
 
-The start of `(5,7)` is `5`. `5 >= 5` is true. Take it. `count` is `3`. `end` is now `7`.
+The start of `(5,7)` is `5`.
+`5 >= 5` is true.
+Take it.
+`count` is now `3`.
+`end` is now `7`.
+`>=` takes the meeting that starts on the previous end.
+With `>`, `(3,5)` would fall out.
 
 ```java ActivityPick.java run
 public class ActivityPick {
@@ -72,17 +133,35 @@ public class ActivityPick {
 
 #### 3.1 Largest coin first
 
-The trace: `used = 0`, `amount = 16`.
+`CoinGreedy` builds the amount `16` from the coins `10`, `5`, and `1`.
+The array order is the rule, and the large coin is written first.
+If you write `1` first, the loop fills the whole amount with ones.
+That uses sixteen coins.
+`10` never gets used.
+That is why the order is large to small.
 
-Coin `10`: `16 / 10 = 1`, `used = 1`, leftover `6`.
+The trace is this.
+`used = 0`.
+`amount = 16`.
 
-Coin `5`: `6 / 5 = 1`, `used = 2`, leftover `1`.
+On coin `10`, `16 / 10 = 1`.
+`used` is now `1`.
+The leftover is `6`.
 
-Coin `1`: `1 / 1 = 1`, `used = 3`, leftover `0`.
+On coin `5`, `6 / 5 = 1`.
+`used` is now `2`.
+The leftover is `1`.
 
-The print of `used` is `3`. The print of the remaining `amount` is `0`. The three coins are `10 + 5 + 1`. `16` cannot be made with two coins: `10 + 5 = 15`, and `10 + 10 = 20`. There is no combination in this set with fewer than three coins.
+On coin `1`, `1 / 1 = 1`.
+`used` is now `3`.
+The leftover is `0`.
 
-Paytm tries the largest coin that fits, then the next coin on whatever amount remains. In this chapter that rule is safe for `10`, `5`, and `1`. Those values are the chapter's sample. They are not a private Paytm denomination list.
+The print of `used` is `3`, and the remaining `amount` is `0`.
+The three coins are `10 + 5 + 1`.
+`16` cannot be made with two coins.
+`10 + 5` is `15`.
+`10 + 10` is `20`.
+This set has no mix with fewer than three coins.
 
 #### 3.2 This coin set is safe
 
@@ -109,31 +188,56 @@ public class CoinGreedy {
 3
 0
 ```
+
+In activities, the early finish is the first choice.
+In coins, the large coin is the first choice.
+The problem tells you the direction of the rule.
+
+Look at coins `4`, `3`, and `1` with amount `6`.
+Largest-first takes one `4` and two `1` coins.
+Two `3` coins are better.
+On that set the greedy count is worse.
+On `10`, `5`, and `1` this gap does not appear.
+Each larger coin is a multiple of the next.
+That is why the greedy count is the optimal count here.
+
 ## Dry run
 
-Activities are {1, 3}, {2, 4}, {3, 5}, and {5, 7}, already in end order. Take {1, 3}. {2, 4} starts before 3, so skip it. {3, 5} starts at the finish, so take it. {5, 7} starts at that finish, so take it. The count is 3. Coins {10, 5, 1} for amount 16 take one 10, one 5, and one 1. The program prints 3, then the leftover 0.
+The activities are `{1, 3}`, `{2, 4}`, `{3, 5}`, and `{5, 7}`.
+They are already in end order.
+Take `{1, 3}`.
+`{2, 4}` starts at `2`, which is before `3`, so skip it.
+`{3, 5}` starts at the finish, so take it.
+`{5, 7}` starts at that new finish, so take it.
+The count is `3`.
+Coins `{10, 5, 1}` for amount `16` take one `10`, one `5`, and one `1`.
+The program prints `3`.
+Then it prints the leftover `0`.
 
 ## Common mistakes
 
-- Sorting activities by start time or by duration. The proof uses the earliest finish.
-- Using >= versus > without reading the problem. This sample treats a start equal to the previous end as free.
-- Applying coin greedy to coins such as 4, 3, and 1 for amount 6. Two 3s beat one 4 plus two 1s, and the greedy largest-first count is worse.
-- Calling an algorithm greedy because it looks simple. Name the local rule and the reason it is safe.
+- Sorting activities by start time. The proof uses the earliest finish. A sort by length is wrong too.
+- Picking `>=` or `>` before you read the problem. This sample treats a start equal to the previous end as free.
+- Applying coin greedy to coins such as `4`, `3`, and `1` for amount `6`. Two `3` coins beat one `4` plus two `1` coins.
+- Calling code greedy because it looks simple. Name the local rule. Say why that rule is safe.
 
 ## Summary
 
-- **1. A local rule.** In greedy you do not try the whole future at once.
-- **2. Activities.** The array in the file is `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}`.
-- **3. Coins.** `CoinGreedy` makes the amount `16` from the coins `10`, `5`, and `1`.
-- greedy is a local rule that does not open a choice again. Keep a rule only when it does not spoil the best answer. A meeting that starts early, and an arbitrary coin set, are both unsafe examples. The two rules in this chapter are safe on their own data.
-- Read the trace again, including the empty input and the one-item case.
+- **Local choice.** Greedy picks the best local choice and does not go back on it.
+- **Activities.** After the end-time sort, `(1,3)`, `(3,5)`, and `(5,7)` fit, and the print is `3`.
+- **Coins.** Amount `16` is built from coins `10`, `5`, and `1` with three coins, and the leftover is `0`.
+- **Safe rule.** Earliest finish is safe for activities. The largest coin is not safe on every set.
+- **Back to back.** `>=` takes the meeting that starts exactly at the previous end.
+
+The next chapter is backtracking.
+There you try a choice, and then you undo it.
 
 ## Practice
 
 1. Why is `(2,4)` skipped when `(3,5)` is chosen?
 
 :::answer
-**Answer:** `(2,4)` is skipped because start `2` is before end `3`. `(3,5)` is chosen because `3 >= 3`. The first meeting `(1,3)` is already taken, so the end is `3`. `(2,4)` begins during that meeting, and `2 >= 3` is false.
+**Answer:** `(2,4)` is skipped because start `2` is before end `3`. `(3,5)` is chosen because `3 >= 3`. The first meeting `(1,3)` is already taken, so the end is `3`. `(2,4)` begins during that meeting.
 
 ```java Dsa18Q1.java run
 public class Dsa18Q1 {
@@ -159,7 +263,7 @@ true
 2. Why does `count` not start at `0`?
 
 :::answer
-**Answer:** `count` starts at `1` because `(1,3)` is chosen before the loop. Its end is `3`. A start of `0` would drop that first meeting, and the final print could become `2` instead of `3`.
+**Answer:** `count` starts at `1` because `(1,3)` is chosen before the loop. Its end is `3`. A start of `0` would drop that first meeting. The final print could become `2` instead of `3`.
 
 ```java Dsa18Q2.java run
 public class Dsa18Q2 {
@@ -185,7 +289,7 @@ public class Dsa18Q2 {
 3. If you replace `>=` with `>`, which meetings fall out?
 
 :::answer
-**Answer:** `(3,5)` falls out. The count drops from `3` to `2`. Under `>`, `(2,4)` is still skipped, because start `2` is smaller than end `3`. `(3,5)` starts at `3`, equal to end `3`, and `3 > 3` is false, so this is the meeting that newly falls.
+**Answer:** `(3,5)` falls out. The count drops from `3` to `2`. Under `>`, `(2,4)` is still skipped, because start `2` is smaller than end `3`. The start of `(3,5)` equals the end, and `3 > 3` is false.
 
 ```java Dsa18Q3.java run
 public class Dsa18Q3 {
@@ -222,31 +326,31 @@ public class Dsa18Q3 {
 :::qa
 Why does a greedy choice not change again?
 ---
-The whole method of greedy is that the choice now is final. In activities, once a meeting is chosen, we do not remove it and try a different first meeting. In coins, once a `10` is taken, we do not break it and try two `5` coins.
+The method of greedy is that the choice now is final. In activities, once a meeting is chosen, you do not remove it and try a different first meeting. In coins, once a `10` is taken, you do not break it into two `5` coins. Going back is the work of brute force.
 :::
 
 :::qa
 Why is earliest finish safe, and earliest start not safe?
 ---
-A meeting that finishes early frees the room early. More time remains for the other meetings. If some other first meeting finishes later, the free time moves backward. The count cannot grow. That is why sorting by end, then taking the first one, is safe for activities.
+A meeting that finishes early frees the room early. More time remains for the other meetings. If some other first meeting finishes later, the free time moves backward. The count cannot grow. That is why the sort uses end time.
 :::
 
 :::qa
 Why is (2,4) skipped?
 ---
-The first chosen meeting is `(1,3)`, and `end` is `3`. The start of `(2,4)` is `2`, which is before `3`. The room is still in the first meeting. `2 >= 3` fails, so the count does not grow and `end` does not change. The next check is still against `3`, not against `4`.
+The first chosen meeting is `(1,3)`, and `end` is `3`. The start of `(2,4)` is `2`, which is before `3`. The room is still inside the first meeting. `2 >= 3` fails, so the count does not grow. The next check is still against `3`, not against `4`.
 :::
 
 :::qa
 Why does `>=` allow a back-to-back meeting?
 ---
-`end` is the minute when the room becomes free. If the next start is on that same minute, the two are not inside the room together. One finishes, and the other starts. `(1,3)` and `(3,5)` meet at `3` this way. `(3,5)` and `(5,7)` meet at `5`. The condition `>=` accepts them.
+`end` is the minute when the room becomes free. If the next start is on that same minute, the two meetings are not inside the room together. One finishes, and the other starts. `(1,3)` and `(3,5)` meet at `3` this way. `(3,5)` and `(5,7)` meet at `5`. The condition `>=` accepts them.
 :::
 
 :::qa
 Why do three coins get used for 16?
 ---
-`16 / 10` gives one `10`, leftover `6`. `6 / 5` gives one `5`, leftover `1`. `1 / 1` gives one `1`, leftover `0`. `used` is `1 + 1 + 1`. The second line is `0`, which means the amount is finished. `16` cannot be made with two coins. `10 + 5` is `15`.
+`16 / 10` gives one `10`, and the leftover is `6`. `6 / 5` gives one `5`, and the leftover is `1`. `1 / 1` gives one `1`, and the leftover is `0`. `used` is `1 + 1 + 1`. The second line is `0`, which means the amount is finished. Two coins cannot make `16`, because `10 + 5` is `15`.
 :::
 
 ## Problems

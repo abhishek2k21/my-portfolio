@@ -8,19 +8,43 @@ tags: [patterns, interviews]
 
 ## Why it matters
 
-A pattern is the name of a shape you have already solved. In an interview a new question often sits on an old shape. The first job is not to write a loop. The first job is to read the clue, then name the tool for that clue. The tool is the chapter where this shape first became code.
+A pattern is the name of a shape you have already solved.
+In an interview a new question often sits on an old shape.
+The first job is not to write a loop.
+The first job is to read the clue.
+Then name the tool for that clue.
+The tool is the chapter where this shape first became code.
 
-Abhishek, you have already read Two Pointers, Sliding Window, Binary Search, Stack, Graphs BFS/DFS, Shortest Path, Tries, and Dynamic Programming. Backtracking is in the previous chapter now. This chapter does not bring a new data structure. There are two solved sketches, both in one file. The third file is a small map: the clue string goes in, and the name of the tool comes out.
+This chapter adds no new data structure.
+One file holds two sketches.
+A second file maps a clue string to a tool name.
+Where you'll see this in a real job: name the old shape before you write the new code.
 
 ## Definition
 
-An interview pattern is the shape of the input, not the costume of the last problem you solved. A sorted pair suggests two pointers. A fixed-size segment suggests a sliding window. A prefix of a word suggests a trie. The fewest hops on an unweighted graph suggests breadth-first search. You name the shape, then you name the cost, then you write the code.
+An interview pattern is the shape of the input.
+It is not a costume from the last problem.
+The English term is pattern.
+A sorted pair means two pointers, a fixed segment means a window, a prefix means a trie, and the fewest hops mean breadth-first search.
+Name the shape, then the cost, then the code.
+A tiny example is sorted `1, 2, 4, 7` with target `6`, stopping at indexes `1` and `2`.
 
 ## Example
 
-Brute force tries the pattern you remember first and hopes the sample passes. The better step restates the clue in one line: sorted, window, prefix, hops, overlapping subproblems. The optimal step is the tool that matches that clue, with a time and a space you can defend. PatternPick and PatternMap in this chapter are that naming, on purpose, before any longer solution.
+Brute force tries the pattern you remember and hopes the sample passes.
+The better step restates the clue in one line.
+Sorted, window, prefix, hops, or overlapping subproblems.
+The optimal step is the tool that matches that clue.
+The time and the space should be ones you can defend.
+`PatternPick` and `PatternMap` are that naming, before any longer solution.
 
 #### 2.2 Fixed window
+
+On `{1, 2, 4, 7}` with target `6`, `1+7` is too big, `1+4` is too small, and `2+4` stops at indexes `1` and `2`.
+The print `1+2` is those indexes.
+The values are `2` and `4`.
+The window on `{2, 1, 5, 1, 3}` with width `3` moves `8`, then `7`, then `9`.
+Only the new right value comes in, and the old left value leaves.
 
 ```java PatternPick.java run
 public class PatternPick {
@@ -58,6 +82,14 @@ sliding-window 9
 
 #### 3.1 Four clues
 
+`PatternMap` knows four clues.
+The tool for `sorted-pair` is two pointers.
+The tool for `k-window` is a sliding window.
+The tool for `prefix-word` is a trie.
+The tool for `shortest-hops` is bfs.
+On an unknown clue the method returns `restate the clue`.
+`main` prints three clues.
+
 ```java PatternMap.java run
 public class PatternMap {
     static String tool(String clue) {
@@ -86,32 +118,46 @@ bfs
 
 #### 3.2 What to do when the clue is new
 
-> Remember this: first the name of the clue, then the tool. Two pointers on a sorted pair. A sliding window on a fixed `k`. A trie on a prefix. BFS on the shortest hops. Dynamic programming when a smaller answer keeps coming back. Binary search when one value is in a sorted array. A stack when the last open bracket must close first.
+Name the clue before the tool.
+A sorted pair uses two pointers.
+A fixed `k` uses a window.
+A prefix uses a trie.
+The shortest hops use BFS.
+A repeated smaller answer uses dynamic programming.
+
 ## Dry run
 
-PatternPick uses {1, 2, 4, 7} and target 6. The ends move until index 1 and index 2 sum to 6, so the first line is two-pointers 1+2. The same file then runs the window sum on {2, 1, 5, 1, 3} with width 3 and prints sliding-window 9. PatternMap prints two pointers for the clue sorted-pair, trie for prefix-word, and bfs for shortest-hops. If your mouth says a different tool, stop and reread the clue.
+`PatternPick` uses `{1, 2, 4, 7}` and target `6`.
+The ends move until index `1` and index `2` sum to `6`.
+The first line is `two-pointers 1+2`.
+The same file then runs a window of width `3` on `{2, 1, 5, 1, 3}`.
+The second line is `sliding-window 9`.
+`PatternMap` prints two pointers for `sorted-pair`, trie for `prefix-word`, and bfs for `shortest-hops`.
+If your mouth names a different tool, stop and read the clue again.
 
 ## Common mistakes
 
-- Naming a pattern because the title sounds familiar. The clue is in the input, not the title.
-- Skipping the cost. A correct tool with a hidden O(n²) is not the answer they asked for.
+- Naming a pattern because the title sounds familiar. The clue is in the input, not in the title.
+- Skipping the cost. A correct tool with a hidden `O(n²)` is not the answer they asked for.
 - Mixing two pointers with a sliding window. Ends that walk toward each other are not a fixed width.
-- Starting to code before the base case, the empty input, and the single-element input have a sentence each.
+- Starting the code before the base case, the empty input, and the one-element input each have a sentence.
 
 ## Summary
 
-- **1. Name the shape first.** A clue is the small piece hidden in the sentence of the question.
-- **2. Two solved sketches.** Two indexes are needed whose values add up to `6`.
-- **3. A pocket list.** The `tool` method of PatternMap knows four clues.
-- Read the trace again, including the empty input and the one-item case.
-- **5. Edge.** An empty array stays `none`. One element cannot form a complement, so it stays `none`. Two equal values work when the target is their double, using the first index. A negative value stays in the map as itself. A sorted array can use two pointers and `O(1)` extra space.
+- **Name the shape.** The clue is the shape of the input, not the name in the title.
+- **Two pointers.** On sorted `{1, 2, 4, 7}`, target `6` is found at indexes `1` and `2`.
+- **Window.** At width `3` the sums are `8`, `7`, and `9`, and the best window is `5, 1, 3`.
+- **Map.** The tools for `sorted-pair`, `prefix-word`, and `shortest-hops` are two pointers, a trie, and bfs.
+- **Cost.** Say the time and the space with the tool, or a hidden `O(n²)` stays hidden.
+
+On the next question, name the clue first.
 
 ## Practice
 
-1. On the array `1, 2, 4, 7` and target `6`, at which indexes do `i` and `j` stop? What are the values there? In the print, is `1+2` the indexes or the values?
+1. On the array `1, 2, 4, 7` and target `6`, at which indexes do `i` and `j` stop? What are the values there? Is the print `1+2` indexes or values?
 
 :::answer
-**Answer:** `i` and `j` stop at indexes `1` and `2`. The values there are `2` and `4`. In the print, `1+2` is the indexes, not the values. First `1+7 = 8`, so `j` decreases. Then `1+4 = 5`, so `i` increases.
+**Answer:** `i` and `j` stop at indexes `1` and `2`, where the values are `2` and `4`. The print `1+2` is the indexes. `1+7` is too big, `1+4` is too small, and `2+4` matches.
 
 ```java Dsa23Q1.java run
 public class Dsa23Q1 {
@@ -146,10 +192,10 @@ public class Dsa23Q1 {
 ```
 :::
 
-2. When the first sum is `8`, why does `j` decrease, and when the second sum is `5`, why does `i` increase?
+2. Why does `j` decrease when the first sum is `8`, and why does `i` increase when the second sum is `5`?
 
 :::answer
-**Answer:** The first sum `8` is larger than target `6`, so `j` moves from `3` to `2`. The second sum `5` is smaller, so `i` moves from `0` to `1`. `a[3]` is the value `7`, which is too big, so the right side decreases.
+**Answer:** The sum `8` is above `6`, so `j` moves from `3` to `2`. The sum `5` is below `6`, so `i` moves from `0` to `1`. A large sum moves the right end, and a small sum moves the left end.
 
 ```java Dsa23Q2.java run
 public class Dsa23Q2 {
@@ -182,7 +228,7 @@ public class Dsa23Q2 {
 3. What are the sums of the windows `2, 1, 5`, then `1, 5, 1`, then `5, 1, 3`? Which window is the best `9`?
 
 :::answer
-**Answer:** The sums are `8`, `7`, and `9`. The best `9` is the window `5, 1, 3`. `2+1+5 = 8`. The slide `8+1-2 = 7` is the window `1, 5, 1`. The slide `7+3-1 = 9` is the window `5, 1, 3`.
+**Answer:** The sums are `8`, then `7`, then `9`. The best `9` is the window `5, 1, 3`. Each slide adds the new right value and drops the old left value.
 
 ```java Dsa23Q3.java run
 public class Dsa23Q3 {
@@ -216,97 +262,97 @@ public class Dsa23Q3 {
 :::qa
 What is the difference between Big O and an exact step count?
 ---
-An exact count says how many times the body ran at this `n`. In `OpCount` those numbers are `4` and `16`. Big O is the family name of that count when `n` is large.
+An exact count is how many times the body ran for this n. Big O is the family of that count as n grows. A small n can change the number. It does not change the family.
 :::
 
 :::qa
-When is a prefix sum better than a simple loop?
+When is a prefix sum better than a plain loop?
 ---
-When many ranges are asked on the same array. The build happens once in `O(n)`. Each range after that is one subtraction. Without a prefix, every range runs its own loop.
+Use it when many ranges share one array. The build is once, in O(n). Each later range is one subtraction. A single range does not need the extra array.
 :::
 
 :::qa
 How would you explain char minus 'a' in an interview?
 ---
-A `char` is a number. Lowercase letters are encoded one after another. If you treat `'a'` as zero, then `'b'` is one and `'z'` is twenty-five. That same number becomes the array index.
+A char is a number. The small letters sit in order. If a is zero, b is one and z is twenty-five. That gap is the index in a trie array.
 :::
 
 :::qa
 What is the difference between recursion and a loop when both can give the same answer?
 ---
-A loop changes the value inside one frame. Recursion builds a new frame for every smaller question and waits. Factorial and digit sum can both be done with a loop.
+A loop changes one frame. Recursion makes a new frame for each smaller question. Factorial can be a loop. Keep recursion when the problem is already split.
 :::
 
 :::qa
-Why is bubble sort called O(n^2) when the tail gets smaller on every pass?
+Why is bubble sort called O(n^2) when the tail gets shorter on every pass?
 ---
-The saving from the tail drops the constant and the smaller terms. The comparisons are still about `n + (n - 1) + ... + 1`. The large term of that sum is `n^2`.
+A shorter tail only drops the small terms. The sum n + (n - 1) + ... + 1 still has n squared as its large term. The family stays O(n squared).
 :::
 
 :::qa
 When is binary search faster than a linear scan, and when is it not?
 ---
-On a sorted array, and on a large `n`, it is faster, because each check removes half. On a million items the checks are around twenty. A linear scan looks at every slot.
+On a sorted array, each check throws away half. A linear scan looks at every slot. If the array is not sorted, binary search can be wrong.
 :::
 
 :::qa
 How does a pair sum come out of two pointers on a sorted array?
 ---
-The left pointer sits on the smallest remaining number and the right pointer sits on the largest.
+Left sits on the small end and right sits on the large end. A small sum moves left forward. A large sum moves right back. Here 2 + 4 stops on 6.
 :::
 
 :::qa
-Why is the old sum not added again in a fixed window?
+Why is the old window sum not added again in a fixed window?
 ---
-The next window differs from the old window in only two places. One new number arrives from the right. One old number leaves from the left. The middle numbers are in both windows.
+The next window changes in two places only. A new value comes in on the right. An old value leaves on the left. The middle stays, so add the new and drop the old.
 :::
 
 :::qa
 Why does the map in two sum remember a number by its index?
 ---
-The question is a sum of values, but the print asks for indexes. The sum of `2` and `7` is `9`, and the program writes `0,1`.
+The print asks for indexes, not only values. The map key is the number. The map value is its place. The 1+2 in this file is indexes too.
 :::
 
 :::qa
-Why does a linked list have no index like an array?
+Why does a linked list not have an index like an array?
 ---
-Each node knows only its own number and a reference to the next node. It does not have a line of slots, so there is no place to write `head[2]`.
+A node holds its number and the next node. There is no line of slots, so head at 2 cannot be written. Walk forward when you need a place.
 :::
 
 :::qa
 How does a stack keep last in, first out?
 ---
-`push` puts the new thing on top. `pop` removes from the top. The thing that arrived last is the thing that leaves first.
+Push puts the new item on top. Pop takes from the top. The last item in leaves first. A middle item waits until the top is clear.
 :::
 
 :::qa
 How does a queue keep first in, first out?
 ---
-A new number joins at the back with `addLast`. A number leaves from the front with `removeFirst`.
+A new number joins at the back. An old number leaves at the front. First in is first out. Breadth-first search uses this so near nodes come first.
 :::
 
 :::qa
 What is the difference between a binary tree and a simple linked list?
 ---
-In a linked list every node has one next node in front of it. In a tree every node has two seats, left and right. Both seats can be empty.
+A list node has one next node. A tree node has a left seat and a right seat. Either seat can be empty. A list is a line. A tree branches.
 :::
 
 :::qa
-What does the order rule of a binary search tree say?
+What does the order rule of a BST say?
 ---
-At every node, a key smaller than it lives in the left tree. A key that is not smaller lives in the right tree.
+A smaller key belongs on the left. A key that is not smaller belongs on the right. The rule holds at every node. An inorder walk writes sorted keys.
 :::
 
 :::qa
-Why does the smallest value come out of a min-heap first?
+Why does the smallest item come out of a min-heap first?
 ---
-In a min-heap a parent is smaller than or equal to its children. That is why the root is the smallest value in the whole heap. `poll` takes out that root.
+A parent is smaller than or equal to its children, so the root is the smallest. Poll removes that root. The new root restores the same rule.
 :::
 
 :::qa
-What does an adjacency list store?
+What does an adjacency list hold?
 ---
-The index of the outer list is the node. The inner list is the neighbours of that node. In this graph `g.get(0)` holds `1` and `2`, and `g.get(3)` holds `1` and `2`.
+The outer index is the node. The inner list holds its neighbours. The neighbours of 0 are 1 and 2. Without a direct edge, 3 is not in that list.
 :::
 
 ## Problems

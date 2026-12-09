@@ -2,19 +2,23 @@
 title: Two Pointers
 slug: two-pointers
 section: dsa
-description: Pair sum from both ends of a sorted list, and a palindrome check.
+description: Find a pair from both ends of a sorted list, and check a palindrome the same way.
 tags: [two-pointers, pair, palindrome]
 ---
 
 ## Why it matters
 
-Two numbers sit on one line, and that line is sorted: the smaller one on the left, the larger one on the right. The direct way to find a pair is to add every number to every other number. Two pointers turn the work into one walk. One pointer stands at the left end. The other pointer stands at the right end. Both move toward the middle, and each step leaves one index behind.
+Two numbers sit on a sorted line, small on the left and large on the right. Adding every pair works, and it repeats work. Two pointers walk from the two ends toward the middle. Each step leaves one index behind.
 
-This chapter asks three questions. On a sorted array, how does a pair sum get checked from both ends, and which pointer moves? On a palindrome, how do those same two ends land on characters? When does the sum rule break, once the data is no longer sorted?
+This chapter asks three questions. On a sorted array, how is a pair sum checked from both ends, and which pointer moves? On a palindrome, how do those ends land on characters? When does the sum rule break, once the data is not sorted?
+
+Here a pointer is an index, not a memory address. `i` marks one place. `j` marks the other.
 
 ## Definition
 
-Two pointers are two indexes on one sorted row, or on one string. They usually start at opposite ends and move toward each other. A pair-sum pointer moves the left index right when the sum is too small, and the right index left when the sum is too large. A palindrome pointer compares the characters at those ends.
+Two pointers are two indexes on a sorted row, or on a string. They usually start at opposite ends and move toward each other. The left index moves right when the sum is too small. The right index moves left when the sum is too large. A palindrome pointer compares the characters at the ends.
+
+A tiny example: `{1, 4}` with target `5` hits at the two ends. A short sum moves the left index. A large sum moves the right index.
 
 :::diagram
 title: Both ends, target 6
@@ -26,7 +30,7 @@ lane: i = 2 | 4 | j = 4
 
 ## Example
 
-Brute force checks every pair, which is a nested loop and O(n²) sums. The better and optimal walk uses the sorted order: each step throws away an end that cannot be in the answer, so the pair search is O(n) time and O(1) extra space. The palindrome check is the same optimal shape, O(n) character compares and no extra string.
+Brute means the first slow way. Here brute checks every pair. That is a nested loop and `O(n²)` sums. Better means you count the steps. In sorted order, each step throws away an end that cannot be in the answer. Optimal means you name the tight family, such as `O(n)` time and `O(1)` extra space. The palindrome check is that same optimal shape: `O(n)` character compares and no extra string.
 
 ### 1. Both ends
 
@@ -34,7 +38,7 @@ In a pair sum both pointers start at the two ends of the array. The middle index
 
 #### 1.2 Which side moves
 
-`4 + 2` and `1 + 4` are not checked separately in this call, and they do not need to be. `2` was already left behind because `2 + 7` was only `9`. At that moment `7` was the largest partner still available. A smaller partner does not carry the sum up to `10`. That is the gain from sorted order: a pair that falls short retires its left number completely.
+`4 + 2` and `1 + 4` are not checked on their own in this call. `2` was already left behind because `2 + 7` was only `9`, and `7` was the largest partner still available. A smaller partner cannot reach `10`. A short pair retires its left number.
 
 ```java PairSum.java run
 public class PairSum {

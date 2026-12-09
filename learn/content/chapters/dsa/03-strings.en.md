@@ -2,27 +2,29 @@
 title: Strings
 slug: strings
 section: dsa
-description: Character frequency and an anagram check with a 26-slot count.
+description: Count each letter, then check an anagram with 26 slots.
 tags: [strings, anagram, frequency]
 ---
 
 ## Why it matters
 
-A string is a line of characters. You already know `length` and `charAt`. In this course the question is often: how many times did each letter appear, and do two words hold the same letters? You can sort and compare. On a small alphabet there is a cheaper array. Twenty-six slots. One slot, one letter.
+A string is a line of characters. You already know `length` and `charAt`. The question here is often this. How many times did each letter appear? Do two words hold the same letters? You can sort and compare. On a small alphabet a count array is cheaper. Twenty-six slots. One slot, one letter.
 
-This chapter asks three questions. Why are `a` through `z` turned into numbers `0` through `25`, and how does one word fall into that array? What does anagram mean, and why is plus then minus on one array enough? When do these `26` slots break, and when is a map safer?
+This chapter asks three questions. Why do `a` through `z` become `0` through `25`, and how does one word land in that array? What does anagram mean, and why is plus then minus on one array enough? When do these `26` slots break, and when is a map safer?
 
-There are two programs. The first word is `aabbc`. `a` twice, `b` twice, `c` once. The second accepts `listen` and `silent` as the same, and rejects `rat` and `car`. Both programs assume only lowercase English letters. Do not send a capital yet. That limit will be clear at the end.
+There are two programs. The first word is `aabbc`. `a` twice, `b` twice, `c` once. The second accepts `listen` and `silent`, and rejects `rat` and `car`. Both programs assume only lowercase English letters. Do not send a capital yet. That limit is clear at the end.
 
-This count will later feel like a small sibling of hashing. You do not need a `HashMap` yet. When the alphabet is fixed, an array is direct and fast. Take that in hand first.
+This count will later feel close to hashing. You do not need a `HashMap` yet. When the alphabet is fixed, an array is direct and fast. Learn that first.
 
 ## Definition
 
-A string here is a row of characters with indexes, just like an array. A frequency table counts how often each letter appears. Two strings are anagrams when they use the same letters the same number of times, in any order. The table in this chapter has 26 slots, one per lowercase English letter.
+A string here is a row of characters with indexes, like an array. A frequency table counts how often each letter appears. Two strings are anagrams when they use the same letters the same number of times, in any order.
+
+A tiny example: in `aab`, `a` appears twice and `b` once. `aba` is an anagram. `abc` is not, because `c` is extra. This chapter's table has `26` slots, one per lowercase English letter.
 
 ## Example
 
-Brute force sorts both strings and compares the results, which is correct and costs a sort. The better count adds one string and subtracts the other in a 26-slot table. That single pass is the optimal check for lowercase anagrams: if every slot ends at zero, the letters match. Building a new sorted copy is the extra space you can skip.
+Brute means the first slow way. Here brute sorts both strings and compares them. That is correct, and it costs a sort. Better means you count the steps. Add one string and subtract the other in a 26-slot table. Optimal means you name the tight family, such as `O(n)` for one pass, when every slot ends at zero. A new sorted copy is the extra space you can skip.
 
 ### 1. A count of letters
 
@@ -36,7 +38,7 @@ count[letter - 'a']++;
 
 This `O(1)` breaks when the alphabet is not fixed. The last section will say that. The promise for now is: only `a` through `z`.
 
-The nodes `a`, `b`, and `c` with captions `2`, `2`, and `1` are the used rooms of that array for the word `aabbc`. Zomato keeps a dish name in the same 26 rooms and ignore the order of the letters. The rest of the rooms stay zero.
+For `aabbc`, slot `a` holds `2`, slot `b` holds `2`, and slot `c` holds `1`. The other slots stay `0`. Letter order does not enter the count.
 
 #### 1.2 Read a word
 
@@ -76,7 +78,7 @@ An anagram means two strings hold the same letters, in the same counts, in any o
 
 The same length does not mean an anagram. `rat` and `car` have the same length, and they are still different. Length is only the first sieve. The count inside is the second sieve. You need both.
 
-Zomato asks whether two dish names are anagrams of each other: same letters, same counts, any order. `listen` and `silent` pass. `rat` and `car` fail. That is the lesson, not a menu rule.
+`listen` and `silent` pass because the letters and the counts match. `rat` and `car` fail. Same length is not enough.
 
 #### 2.2 Plus then minus
 
@@ -87,7 +89,7 @@ count[a.charAt(i) - 'a']++;
 count[b.charAt(i) - 'a']--;
 ```
 
-The nodes `l | i | s | t | e | n` are those letter slots. After plus and minus on an anagram, each of them is zero. A dish-name check in a system like Zomato could use the same row.
+After plus and minus on an anagram, every slot is zero. The letters of `listen` each return to zero. Position never enters the slot.
 
 `println` writes a boolean as `true` or `false`, not as `1` or `0`. Those are the words in the output. Do not hunt for quotes as if they were strings. `println` does not add quotes.
 

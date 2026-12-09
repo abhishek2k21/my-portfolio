@@ -2,19 +2,21 @@
 title: Sliding Window
 slug: sliding-window
 section: dsa
-description: Fixed window maximum sum, and the longest substring without a repeated letter.
+description: The largest sum in a fixed window, and the longest substring with no repeated letter.
 tags: [sliding-window, substring]
 ---
 
 ## Why it matters
 
-There is a long line, and you have to look at a small piece of it. The piece is contiguous. You cannot pick one number from the middle and skip the one beside it. That piece is called a window. When the window sits on an array, it is a subarray. When the window sits on a string, it is a substring. Both have edges: one start, one end. The question is how to move the edges without adding the whole line again from the start every time.
+There is a long line, and you have to look at a small piece of it. The piece is contiguous. You cannot skip a number in the middle and keep the one beside it. That piece is called a window. On an array it is a subarray. On a string it is a substring. Both have edges: one start, one end. The question is how to move the edges without adding the whole line again from the start.
 
-This chapter asks three questions. On a fixed-size window, how is the first sum built, and how does the next sum slide out of the old sum? When no letter may repeat, how does the start jump forward? How are a fixed window and a grow-shrink window different from each other, and what do you keep in memory?
+This chapter asks three questions. On a fixed window, how is the first sum built, and how does the next sum slide out of the old sum? When no letter may repeat, how does the start jump forward? How do a fixed window and a grow-shrink window differ, and what do you keep in memory?
 
 ## Definition
 
-A sliding window is a contiguous segment that moves across the row. A fixed window has a constant length k. You add the new right value and subtract the value that just fell off the left. A variable window grows on the right and shrinks the left until the segment is valid again. Both are one pass.
+A sliding window is a contiguous segment that moves across the row. A fixed window has a constant length `k`. You add the new right value and subtract the value that just fell off the left. A variable window grows on the right and moves the left forward until the segment is valid again. Both are one pass.
+
+A tiny example: the sum of `{2, 1, 5}` is `8`. Slide one slot, drop `2`, and take `1`. The new sum is `7`.
 
 :::diagram
 title: A window of size 3 slides once
@@ -25,7 +27,7 @@ lane: 2 | [1 5 1] | 3
 
 ## Example
 
-Brute force recomputes every window of length k from scratch, which is about n times k additions. The better and optimal fixed window keeps a running sum and updates it in O(1) per step, so the whole pass is O(n) time and O(1) extra space. The unique-character window is the same optimal family: the left edge jumps forward to just after the previous copy of the current letter, instead of restarting at zero.
+Brute means the first slow way. Here brute adds every window of length `k` from scratch, about `n` times `k` additions. Better means you count the steps. A fixed window keeps a running sum and updates it in `O(1)` per step. Optimal means you name the tight family, such as `O(n)` time and `O(1)` extra space. The unique-character window is that same optimal family. The left edge jumps to just after the previous copy of the current letter. It does not restart at zero.
 
 ### 1. Fixed size
 

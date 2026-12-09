@@ -2,19 +2,23 @@
 title: Hashing
 slug: hashing
 section: dsa
-description: Two sum with a map, the first unique character, aur hash collisions.
+description: Map se two sum, pehla unique character, aur hash collision.
 tags: [hashmap, two-sum, frequency]
 ---
 
 ## Why it matters
 
-Array mein ek number dhoondhna ho to aap shuru se end tak chal sakte ho. Woh chalna sahi hai. Woh har baar shuru se hota hai jab aap naya sawal poochte ho. Hash is dohrane ko yaad se badal deta hai. Jo cheez ek baar dekh li, use ek key bana do. Agli baar key poocho. Map kehta hai yeh key hai ya nahi, aur uske saath jo value rakhi thi woh bhi de deta hai. Java mein yeh kaam `HashMap` karta hai. Aap hash function khud nahi likhte. Aap `put`, `get`, aur `containsKey` use karte ho.
+Array mein number dhoondhna ho to aap shuru se end tak chal sakte ho. Woh chalna sahi hai. Naya sawal aaye to wahi chalna phir shuru se hota hai. Hash is dohrane ko yaad se badal deta hai. Jo cheez ek baar dekh li, use ek key bana do. Agli baar key poocho. Map batata hai ki key hai ya nahi. Saath ki value bhi de deta hai. Java mein yeh kaam `HashMap` karta hai. Aap hash function khud nahi likhte. Aap `put`, `get`, aur `containsKey` use karte ho.
 
-Is chapter mein teen sawal hain. Two sum mein number ko index se kaise yaad rakhte hain, aur partner pehle aa chuka hai ya nahi, yeh kaise poochte hain? Ek string mein har character ki frequency ginne ke baad pehla unique character kaise milta hai? Tez lookup ke badle extra memory kyun dete hain, aur map ko seedha print kyun nahi karte?
+Is chapter mein teen sawal hain. Two sum mein number ko index se kaise yaad rakhte hain? Partner pehle aa chuka hai ya nahi, yeh kaise poochte hain? Frequency ke baad pehla unique character kaise milta hai? Tez lookup ke badle extra memory kyun dete hain? Map ko seedha print kyun nahi karte?
 
 ## Definition
 
-Hash map ek key ke neeche value rakhta hai aur contains aur get ko expected constant time mein jawab deta hai. Two sum chalte hue har value ka index yaad rakhta hai, aur poochta hai ki target minus current value pehle dikha tha ya nahi. Collision ka matlab do keys ek hi bucket mein girna. Chain phir bhi sahi key dhoondh leti hai. Load factor yeh hai ki table kitni bhari hai grow hone se pehle.
+Hash map ek key ke neeche value rakhta hai. English term hash map hai. `contains` aur `get` expected constant time mein jawab dete hain. Two sum chalte hue har value ka index yaad rakhta hai. Woh poochta hai ki `target - current` pehle dikha tha ya nahi.
+
+Collision ka matlab do keys ek hi bucket mein girna. Chain phir bhi sahi key dhoondh leti hai. Load factor yeh hai ki table kitni bhari hai, grow hone se pehle.
+
+Chhota example: `{2, 7}` aur target `9`. Pehle `2` store hota hai. `7` aate hi need `2` mil jaata hai. Indexes `0,1` hain.
 
 :::diagram
 title: Do keys, ek bucket
@@ -27,7 +31,7 @@ lane: bucket 3 empty
 
 ## Example
 
-Brute force two sum ke liye har pair check karta hai, O(n²) time aur O(1) extra space. Better aur optimal pass seen values ko map mein rakhta hai, isliye har index ek lookup aur ek insert karta hai. Expected time O(n) hai, aur extra space map ke liye O(n) hai. Yeh space doosre loop ko chhodne ki keemat hai. First unique character wahi trade hai: ek pass mein count, phir pehli count-one ke liye scan.
+Brute matlab pehla slow tarika. Yahan brute two sum ke liye har pair check karta hai. `O(n²)` time, `O(1)` extra space. Better matlab aap steps gino. Seen values map mein rakho. Har index ek lookup aur ek insert karta hai. Optimal matlab tight family ka naam, jaise expected `O(n)` time. Extra space map ke liye `O(n)` hai. Yeh space doosre loop ko chhodne ki keemat hai. First unique character wahi trade hai. Ek pass mein count, phir pehli count `1` ke liye scan.
 
 ### 1. Remember what you saw
 

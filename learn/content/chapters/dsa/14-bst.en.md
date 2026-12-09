@@ -2,21 +2,25 @@
 title: BST
 slug: bst
 section: dsa
-description: Insert, search, inorder, the minimum, and delete in a binary search tree.
+description: Insert, search, inorder, minimum, and delete in a binary search tree.
 tags: [bst, insert, search]
 ---
 
 ## Why it matters
 
-The tree in the previous chapter was only a shape. 2 was larger than 1, and it still hung on the left of 1. The walk ran, but the line of numbers was not sorted. A binary search tree puts an order rule on that shape. A smaller key goes left. A key that is not smaller goes right. After that promise, search does not walk the whole tree every time. It chooses one path.
+In the last tree, `2` was larger than `1` and still sat on the left. The walk ran, but the numbers were not sorted.
 
-This chapter has two small trees, and both are built by insert. The first tree is built from the keys `5, 2, 8, 1`. Inorder is `1 2 5 8`. Search for `8` returns true. Search for `3` returns false. The second tree is built from the keys `7, 3, 9, 1`. The smallest key is `1`. The root stays `7`.
+A BST sends a smaller key left. A key that is not smaller goes right. Search chooses one path.
 
-This chapter asks three questions. How does the order rule split left and right? How do insert and search walk down on that rule, and where does false come from on a missing key? Why does inorder look sorted, and why is the minimum found at the leftmost node?
+The first tree is `5, 2, 8, 1`. Inorder is `1 2 5 8`. Search for `8` is true. Search for `3` is false. The second tree is `7, 3, 9, 1`. The minimum is `1`. The root stays `7`.
 
 ## Definition
 
-A binary search tree keeps an order. Every value in the left subtree is smaller than the node, and every value in the right subtree is larger. Search and insert follow that comparison, left or right, and stop at null. Inorder of a binary search tree is the sorted order. The minimum is the leftmost node. Delete has three shapes: a leaf, one child, or two children, and the two-child case copies the successor in and deletes that successor.
+A binary search tree keeps an order. Every left value is smaller than the node. Every right value is larger. The rule sits on every node.
+
+Search and insert follow that comparison and stop at null. Inorder is sorted. The minimum is the leftmost node.
+
+Delete has three shapes. A leaf becomes null. One child moves up. With two children, the right minimum is copied, and then that successor is deleted.
 
 :::diagram
 title: Smaller on the left, larger on the right
@@ -31,7 +35,9 @@ node: 14 | 14 | 10
 
 ## Example
 
-Brute force ignores the order and scans every node, O(n). The better and optimal search, insert, and minimum follow the comparisons, O(h) time. On a balanced tree h is about log n. On a sorted insert order the tree becomes a line and h is n. The optimal delete still does that walk, then fixes one node. Rebuilding the whole tree is the brute repair.
+There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
+
+Scanning every node and ignoring the order is brute, O(n). The better and optimal search, insert, and minimum follow the comparisons, O(h). On a balanced tree, `h` is about log n. Sorted inserts make a line, and `h` becomes n. The optimal delete walks, then fixes one node. Rebuilding the whole tree is the brute repair.
 
 #### 1.1 Smaller goes left
 
@@ -43,6 +49,8 @@ Brute force ignores the order and scans every node, O(n). The better and optimal
   1
 ```
 
+`5` is the first insert, so it stays the root. `2` goes left. `1` goes to the left of `2`.
+
 #### 1.2 Bigger goes right
 
 ```text
@@ -53,11 +61,13 @@ Brute force ignores the order and scans every node, O(n). The better and optimal
   1
 ```
 
-> Remember: a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only on the root. The first insert becomes the root and stays the root.
+`8 > 5`, and the right was empty, so `8` is the right child of node `5`. In the second tree, `9` goes right and `1` goes furthest left.
+
+> Remember this: a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only the root. The first insert stays the root.
 
 #### 2.2 A missing key
 
-The first file is below. The loop inserts `5, 2, 8, 1`. Then inorder is one line. Then two searches.
+Search for `3` goes from `5` to `2`, then to a null right, and returns `false`. `8` and `1` are not on this walk. Search for `5` matches at the root and does not reach `1`.
 
 ```java BstDemo.java run
 class BstNode {
@@ -109,9 +119,11 @@ false
 
 #### 3.1 Inorder is sorted
 
-Zerodha reads prices with this walk and show them from small to large. The sorted line comes from the placement rule, not from a separate sort call. That is a public idea, not a private Zerodha number.
+There is no space before the first key. One space sits between keys. The line is `1 2 5 8`. The left side is smaller and the right side is larger, so the line is sorted.
 
 #### 3.2 Leftmost node
+
+A smaller key always went left. `min` moves left until left is null. On the second sample the walk goes from `7` to `3`, then stops on `1`. The print is `1`, then the root `7`. The largest key would be the rightmost node. That method is not in this file. On the second tree it would be `9`.
 
 ```java BstMin.java run
 class BNode {
@@ -155,7 +167,7 @@ public class BstMin {
  1  3   7  9
 ```
 
-The inorder line starts as `1 2 3 5 7 8 9`. After every delete the inorder line should still be sorted. That is the check that the rule did not break.
+After `5, 2, 8, 1, 3, 7, 9`, the line is `1 2 3 5 7 8 9`. `1` is a leaf, so its place becomes null and the line is `2 3 5 7 8 9`. `8` has two children. The right minimum `9` is copied, then that successor is deleted. The line is `2 3 5 7 9`. Then the one child `3` of `2` moves up. The line is `3 5 7 9`. The missing `4` does not change it. The time is O(h).
 
 #### 4.2 Two children, and a missing key
 
@@ -228,33 +240,35 @@ public class BstDelete {
 3 5 7 9
 ```
 
-> Keep this: a leaf's place becomes null. One child moves up. With two children, copy the minimum value from the right, then delete that successor. A missing key does not change the line. The time is `O(h)`.
+> Remember this: a leaf becomes null. One child moves up. With two children, the minimum value on the right is copied, and then that successor is deleted. A missing key does not change the line. The time is `O(h)`.
 
 ## Dry run
 
-Insert the sample values and read the inorder line the program prints, 1 2 5 8. That line is sorted, which is the check that the order rule held. Search for 8 follows the greater side and finds it. Search for a missing value, the program's second search, does not. The minimum program prints 1, the leftmost value. Delete then prints the inorder that remains, 1 2 3 5 7 8 9, after the removed value is gone. Compare that line with the line before the delete so you can see which value left.
+The inorder of `5, 2, 8, 1` is the sorted line `1 2 5 8`. Search for `8` is true. Search for `3` is false. The minimum prints `1`, then the root `7`. The delete lines are `1 2 3 5 7 8 9`, then `2 3 5 7 8 9`, then `2 3 5 7 9`, then `3 5 7 9` twice. The missing `4` does not change the last line.
 
 ## Common mistakes
 
-- Allowing duplicates without a rule. This search treats equal as found. An insert of an equal needs a chosen side, and this chapter's search is not that insert.
+- Allowing duplicates with no rule. This search treats equal as found. An equal insert needs one chosen side, and this search is not that insert.
 - Checking only the parent comparison. A valid tree needs the whole subtree inside the parent's bounds.
 - Deleting a two-child node by pointing both children at the parent. The successor has to take the place.
-- Calling the minimum on an empty tree. The leftmost walk needs a node.
+- Calling minimum on an empty tree. The leftmost walk needs a node.
 
 ## Summary
 
-- **1. The order rule.** The same rule holds at every node, not only at the root.
-- **2. Insert and search.** Insert is a walk that goes until null, and it builds a new node in place of that null.
-- **3. Inorder and minimum.** Inorder is the same walk as in the previous chapter: left first, then the node, then right.
-- **4. Delete.** After insert and search, the third job is delete.
-- a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only on the root. The first insert becomes the root and stays the root.
+- **Order.** On every node, a smaller key is on the left and a key that is not smaller is on the right. The first insert stays the root.
+- **Search.** A missing key returns `false` at null, not an exception. `3` stops at the null right of `2` after `5`.
+- **Inorder.** Left, node, right gives a sorted line. On the first sample it is `1 2 5 8`.
+- **Minimum.** The leftmost node is the smallest. On the second sample it is `1`, and the root stays `7`.
+- **Delete.** A leaf becomes null. One child moves up. Two children copy the successor. The missing `4` does not change the line.
+
+The next chapter is the heap. There, the smallest value stays at the root, and left and right do not have to be sorted against each other.
 
 ## Practice
 
-1. After inserting `5, 2, 8, 1`, which node's child is 8, and why?
+1. After inserting `5, 2, 8, 1`, which node is the parent of `8`, and why?
 
 :::answer
-**Answer:** `8` is the right child of node `5`. `8 > 5`, and the right of `5` was empty. Inserting `5` creates the root. `2 < 5`, so it goes left. `8 > 5`, so it goes right.
+**Answer:** `8` is the right child of node `5`. `8 > 5`, and the right of `5` was empty. Insert makes `5` the root. `2 < 5`, so it goes left. `1 < 2`, so it is the left of `2`.
 
 ```java Dsa14Q1.java run
 public class Dsa14Q1 {
@@ -287,10 +301,10 @@ public class Dsa14Q1 {
 ```
 :::
 
-2. Search for 3 returns false. Which nodes does the walk look at, and where does it stop?
+2. Search for `3` returns false. Which nodes does the walk see, and where does it stop?
 
 :::answer
-**Answer:** `false`. The walk looks at `5`, then `2`, and stops on the `null` right of `2`. `3 < 5`, so go left to `2`. `3 > 2`, so go right. The right of `2` is `null`, and search returns `false`.
+**Answer:** It is `false`. The walk sees `5` and then `2`, and it stops on the null right of `2`. `3 < 5`, so it goes left. `3 > 2`, so it goes right. `8` and `1` are not on this walk.
 
 ```java Dsa14Q2.java run
 public class Dsa14Q2 {
@@ -333,10 +347,10 @@ false
 ```
 :::
 
-3. Search for 5 returns true at which node? Does the walk reach 1?
+3. Where does search for `5` find true? Does the walk reach `1`?
 
 :::answer
-**Answer:** `true` is found at the root `5`. The walk does not reach `1`. The first comparison `n.value == 5` matches. The left call never happens. `1` stays sitting at the left of the left child.
+**Answer:** `true` is found at the root `5`. The walk does not reach `1`. The first line `n.value == 5` matches. The left call never runs.
 
 ```java Dsa14Q3.java run
 public class Dsa14Q3 {
@@ -380,33 +394,33 @@ false
 ## Interview Q&A
 
 :::qa
-What does the order rule of a binary search tree say?
+What does the BST order rule say?
 ---
-At every node, a key smaller than it lives in the left tree. A key that is not smaller lives in the right tree. The same fact is true at the root and at every child.
+On every node, a smaller key lives in the left tree. A key that is not smaller lives in the right tree. The same rule is on the root and on every child.
 :::
 
 :::qa
-Why does search not throw an exception for a missing key?
+Why does search not throw on a missing key?
 ---
-Search reaches null and returns false. Null means there is no further node on that path. The key is absent, and that is a normal answer. In `BstDemo`, 3 becomes false this way: left from 5, right from 2, and null there. The program never reads `n.value` on that null.
+Search reaches null and returns false. A missing key is a normal answer. `3` goes left from `5`, right from `2`, and stops on null. The program never reads `n.value` on that null.
 :::
 
 :::qa
-Why is inorder sorted on a binary search tree?
+Why is inorder sorted on a BST?
 ---
-Inorder writes the whole left part first, then the node, then the right. In a binary search tree the left part is smaller than the current node and the right part is larger than the current node. That order holds at every node, so smaller keys are written first and larger keys are written later.
+Inorder writes the left side, then the node, then the right side. The left side is smaller and the right side is larger, so smaller keys are written first. The first line is `1 2 5 8`.
 :::
 
 :::qa
-Why is the minimum found at the leftmost node?
+Why is the minimum at the leftmost node?
 ---
-A smaller key always went left. So the smallest key is at the end of the path where no further left is possible. `min` does exactly that: while the left is not null, go left, then return the value. The right child never enters this loop.
+A smaller key always went left, so the smallest key is where left ends. `min` moves left until left is null. On the second sample the walk goes from `7` to `3`, then stops on `1`. The root stays `7`.
 :::
 
 :::qa
-Why does the first insert remain the root?
+Why does the first insert stay the root?
 ---
-On an empty tree, insert sees null and returns a new node. `main` stores it in the root. The next insert starts the walk at that same node and attaches a new child somewhere below. At the end the method returns the same node the call arrived on, so the root stays that object.
+On an empty tree, insert sees null and returns a new node. `main` stores that node as the root. The next insert attaches a child below it and returns the same root object.
 :::
 
 ## Problems

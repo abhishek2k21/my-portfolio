@@ -2,27 +2,29 @@
 title: Sorting
 slug: sorting
 section: dsa
-description: Bubble sort, merge sort, quick sort, aur Arrays.sort.
+description: Bubble sort padosi badalta hai, merge sort aadha karke jodta hai, aur Arrays.sort roz ka sort hai.
 tags: [sorting, bubble, merge]
 ---
 
 ## Why it matters
 
-Sorting ka matlab hai numbers ko ek order mein rakhna. Yahan order badhta hua hai. Chhota left mein, bada right mein. Aap loop aur array jaante ho. Aap recursion ka base case bhi jaan chuke ho. Sort un teeno ko ek kaam pe lagaata hai.
+Sorting ka matlab hai numbers ko ek order mein rakhna. Yahan order badhta hua hai. Chhota left mein. Bada right mein. Aap loop aur array jaante ho. Recursion ka base case bhi jaan chuke ho. Sort un teeno ko ek kaam pe lagata hai.
 
-Is chapter mein teen sawal hain. Bubble sort padosi ko swap karke aakhri tail ko sorted kyun chhod deta hai? Merge sort list ko aadha kyun karta hai, aur do sorted hisse ko kaise jodta hai? `Arrays.sort` kab likhna chahiye, aur apna sort kab likhna chahiye?
+Is chapter mein teen sawal hain. Bubble sort padosi ko swap karke sorted tail kyun chhod deta hai? Merge sort list ko aadha kyun karta hai, aur do sorted hisse kaise jodta hai? `Arrays.sort` kab likho, aur apna sort kab likho?
 
-Teen programs hain. Bubble `4, 1, 3, 2` ko `1, 2, 3, 4` banata hai, aur indexes `0`, `1`, aur `3` print karta hai. Woh lines `1`, `2`, aur `4` hain. Merge `5, 1, 4, 2` ko sort karke pehla `1` aur aakhri `5` print karta hai. `Arrays.sort` `9, 2, 7` pe pehla `2` aur aakhri `9` print karta hai. Beech ke numbers gayab nahi hote. Woh print nahi hote. Poori line paper pe likh ke chalao.
+Teen programs hain. Bubble `{4, 1, 3, 2}` ko `{1, 2, 3, 4}` banata hai. Woh index `0`, `1`, aur `3` print karta hai. Lines `1`, `2`, aur `4` hain. Merge `{5, 1, 4, 2}` sort karke pehla `1` aur aakhri `5` print karta hai. `Arrays.sort` `{9, 2, 7}` pe pehla `2` aur aakhri `9` print karta hai. Beech ke numbers gayab nahi hote. Woh print nahi hote. Poori line paper pe likh ke chalao.
 
-Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade `n` pe dikhta hai. Bubble nested loops hai. Merge list ko baar baar aadha karta hai. Library wahi tez raasta hai jab aapko seekhna nahi, kaam khatam karna hai.
+Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade `n` pe dikhta hai. Bubble nested loops hai. Merge list ko baar baar aadha karta hai. Library tab chuno jab seekhna nahi, kaam khatam karna hai.
 
 ## Definition
 
-Sorting values ko order mein rakhta hai. Bubble sort padosi ko tab tak swap karta hai jab tak ek pass mein koi naya swap na bache. Merge sort line ko todta hai, halves ko sort karta hai, aur extra buffer se merge karta hai. Quick sort ek pivot chunta hai aur line ko uske around partition karta hai. Arrays.sort woh library sort hai jab problem kisi khaas method ko dikhane ko na kahe.
+Sorting values ko order mein rakhta hai. English term sorting hai. Bubble sort padosi ko tab tak swap karta hai jab tak ek pass mein koi naya swap na bache. Merge sort line ko todta hai, halves ko sort karta hai, aur extra buffer se merge karta hai. Quick sort ek pivot chunta hai aur line ko uske around partition karta hai.
+
+Chhota example: `{4, 1}` pe bubble `4` aur `1` ko badal ke `{1, 4}` bana deta hai. `Arrays.sort` woh library sort hai jab problem kisi khaas method ko dikhane ko na kahe.
 
 ## Example
 
-Brute force bubble sort hai: baar baar padosi swaps, O(n²) comparisons. Better classroom step merge sort hai, jo O(n log n) time promise karta hai aur buffer pe O(n) extra space kharch karta hai. Ordinary Java mein optimal choice Arrays.sort hai, ek tuned O(n log n) sort, jab tak interviewer partition ki kahani na maange. Quick sort wahi kahani hai: average O(n log n), aur already sorted row pe bura pivot O(n²) ki taraf gir sakta hai.
+Brute matlab pehla slow tarika. Yahan brute bubble sort hai: baar baar padosi swaps, `O(n²)` comparisons. Better matlab aap steps gino. Merge sort `O(n log n)` time promise karta hai aur buffer pe `O(n)` extra space kharch karta hai. Optimal matlab tight family ka naam, jaise `O(n log n)`. Ordinary Java mein woh choice `Arrays.sort` hai, jab tak interviewer partition ki kahani na maange. Quick sort wahi kahani hai. Average `O(n log n)` hai. Already sorted row pe bura pivot `O(n²)` ki taraf gir sakta hai.
 
 ### 1. Bubble sort
 

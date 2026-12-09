@@ -8,23 +8,62 @@ tags: [dp, knapsack, stairs]
 
 ## Why it matters
 
-Dynamic programming ka seedha matlab yeh hai: bada jawab chhote jawabon se banta hai, aur wahi chhota jawab baar baar maanga jaata hai. Aap use ek baar nikal kar rakh lete ho. Agli baar tree ko phir se nahi chalate. Rakhne ki jagah ek variable bhi ho sakti hai, ek array bhi.
+Dynamic programming chhota jawab store karta hai, taaki aap use dobara na gino.
+Bada jawab un chhote jawabon se banta hai.
+Wahi chhota jawab kai baar maanga jaata hai.
+Aap use ek baar nikal kar rakh lete ho.
+Rakhne ki jagah ek variable ho sakti hai.
+Woh ek array bhi ho sakti hai.
 
-Abhishek, aap recursion dekh chuke ho. Wahan method chhote input pe khud ko call karti thi. Stairs ke sawal mein bhi chhota input hai: `n` seedhiyon tak pahunchne ke tareeke, `n - 1` aur `n - 2` ke tareekon ka jod hain. Farq yeh hai ki is chapter ka code woh tree banata nahi. Woh do numbers ko aage sarkata hai. Doosra program ek chhota knapsack hai. Har capacity ka best value ek `int` array mein pada rehta hai.
+Aap recursion dekh chuke ho.
+Wahan method chhote input pe khud ko call karti thi.
+Stairs ka sawal bhi chhota input use karta hai.
+`n` seedhiyon ke tareeke, `n - 1` aur `n - 2` ke tareekon ka jod hain.
+Is chapter ka code woh poora tree nahi banata.
+Woh do numbers ko aage sarkata hai.
 
-Is chapter ke do numbers yaad rakhne layak hain. `ways(4)` ki value `5` hai. `ways(2)` ki value `2` hai. Knapsack mein do items hain. Pehle ka weight `2` aur value `3` hai. Doosre ka weight `3` aur value `4` hai. Capacity `5` hai. Best value `7` hai, kyunki dono items ek saath samaate hain. Output neeche hai. Pehle haath se jod kar dekho, phir print se milao.
+Doosra program ek chhota knapsack hai.
+Har capacity ka best value ek `int` array mein pada rehta hai.
+`ways(4)` ki value `5` hai.
+`ways(2)` ki value `2` hai.
+Knapsack mein weights `2` aur `3` hain, values `3` aur `4` hain.
+Capacity `5` hai.
+Best value `7` hai, kyunki dono items samaate hain.
+
+Asli job mein jo chhota hisaab baar baar aaye, use ek baar likh lo.
 
 ## Definition
 
-Dynamic programming chhota jawab bacha ke use dobara use karta hai. n tak stairs chadne ke tareeke, n - 1 ke tareeke plus n - 2 ke tareeke hain, kyunki aakhri step ek seedhi thi ya do. 0-1 knapsack har item pe skip ya take chunta hai, aur item ko do baar nahi leta. Memoization table ko recursive call se bharta hai. Tabulation use loop se bharta hai. Kadane best subarray sum ka one-pass version hai.
+Dynamic programming chhota jawab store karta hai, taaki aap use dobara compute na karo.
+English term dynamic programming yahi hai.
+Stairs pe aakhri kadam ek seedhi ka hota hai, ya do seedhi ka.
+Isliye `ways(n)` = `ways(n - 1)` + `ways(n - 2)`.
+0-1 knapsack har item pe skip ya take chunta hai.
+Item do baar nahi liya jaata.
+Memoization table ko recursive call se bharta hai.
+Tabulation use loop se bharta hai.
+Kadane best subarray sum ka one-pass version hai.
+Chhota example `ways(4)` hai, jawab `5`.
 
 ## Example
 
-Stairs ki brute force recursion wahi n baar baar jodti hai, exponential calls. Better memo har n ko pehli baar store karta hai, isliye har state ek baar solve hoti hai. Optimal stairs loop sirf aakhri do jawab rakhta hai, O(n) time aur O(1) extra space. Knapsack ka brute force har subset try karta hai. Optimal 0-1 loop capacity ko peeche chalta hai taaki item ek baar lage, O(items * capacity) time.
+Stairs ki brute force recursion wahi `n` baar baar jodti hai.
+Calls exponential ho jaati hain.
+Better memo har `n` ko pehli baar store karta hai.
+Har state ek baar solve hoti hai.
+Optimal stairs loop sirf aakhri do jawab rakhta hai.
+Time `O(n)` hai.
+Extra space `O(1)` hai.
+
+Knapsack ka brute force har subset try karta hai.
+Optimal 0-1 loop capacity ko peeche chalta hai, taaki item ek baar lage.
+Time `O(items * capacity)` hai.
 
 #### 2.1 One step or two
 
-`ways(4)` ka matlab `ways(3) + ways(2)` hai. `3 + 2 = 5`. Paanch raaste yeh hain.
+`ways(4)` ka matlab `ways(3) + ways(2)` hai.
+`3 + 2 = 5`.
+Paanch raaste yeh hain.
 
 `1+1+1+1`
 
@@ -36,11 +75,17 @@ Stairs ki brute force recursion wahi n baar baar jodti hai, exponential calls. B
 
 `2+2`
 
-Inme se koi raasta do baar nahi hai. `2+2` ek hi baar hai. `1+1+2` aur `2+1+1` alag hain kyunki double step alag jagah hai. Ginti paanch hai, isliye `ways(4)` print karega `5`.
+Koi raasta do baar nahi hai.
+`1+1+2` aur `2+1+1` alag hain, kyunki double step alag jagah hai.
+Isliye `ways(4)` print karta hai `5`.
 
 #### 2.2 Two variables
 
-`ways(2)` loop mein jaata hi nahi. `n <= 2` true hai, method turant `2` return karti hai. `main` pehle `ways(4)` print karti hai, phir `ways(2)`. Do lines `5` aur `2` hain.
+`a = 1` aur `b = 2` isliye hain kyunki yeh `ways(1)` aur `ways(2)` hain.
+Loop `i = 3` se chalti hai.
+`ways(2)` loop mein jaata hi nahi.
+`n <= 2` true hai, method turant `2` return karti hai.
+`main` pehle `ways(4)` print karti hai, phir `ways(2)`.
 
 ```java ClimbStairs.java run
 public class ClimbStairs {
@@ -71,35 +116,32 @@ public class ClimbStairs {
 
 #### 3.1 Weight and value
 
-Chaar choices haath se likh lo.
-
-Kuch na lo. Weight `0`, value `0`.
-
-Sirf pehla. Weight `2`, value `3`. Capacity `5` mein samaata hai.
-
-Sirf doosra. Weight `3`, value `4`. Yeh bhi samaata hai.
-
-Dono. Weight `2 + 3 = 5`, value `3 + 4 = 7`. Capacity ke barabar hai, isliye samaata hai.
-
-Best value `7` hai. Code yahi `dp[5]` mein rakhega. `7` se bada number is input pe possible nahi, kyunki teesra item hai hi nahi aur item do baar nahi liya ja sakta.
+Chaar choices yeh hain.
+Kuch na lo: weight `0`, value `0`.
+Sirf pehla: weight `2`, value `3`. Capacity `5` mein samaata hai.
+Sirf doosra: weight `3`, value `4`. Yeh bhi samaata hai.
+Dono: weight `5`, value `7`. Capacity ke barabar hai, isliye samaata hai.
+Best value `7` hai.
+`7` se bada number is input pe possible nahi, kyunki teesra item hai hi nahi.
 
 #### 3.2 Loop capacity from the right
 
-Pehla item, value `3`, weight `2`. Har step pe `dp[c - 2]` abhi `0` hai.
+Capacity ki loop right se left chalti hai.
+`dp[c - weight]` abhi is item se update nahi hua hota.
+Warna wahi item do baar jud jaata hai.
 
-`c = 5`: take `0 + 3 = 3`. `dp[5]` ban ke `3`.
+Pehla item, value `3`, weight `2`.
+`c = 5` se `c = 2` tak `dp` `3` ban jaata hai.
+Array ab `0, 0, 3, 3, 3, 3` hai.
 
-`c = 4`: take `3`. `dp[4]` ban ke `3`.
-
-`c = 3`: take `3`. `dp[3]` ban ke `3`.
-
-`c = 2`: take `3`. `dp[2]` ban ke `3`.
-
-Doosra item, weight `3`, value `4`. Loop `c = 5, 4, 3` chalti hai.
-
+Doosra item, weight `3`, value `4`.
+`c = 5`: `dp[2] + 4 = 7`. `dp[5]` ban ke `7`.
+`c = 4`: `dp[1] + 4 = 4`. `dp[4]` ban ke `4`.
 `c = 3`: `dp[0] + 4 = 4`. `dp[3]` ban ke `4`.
+Aakhri array `0, 0, 3, 4, 4, 7` hai.
+Print `dp[5]` hai `7`.
 
-> Yaad rakho: capacity ki loop right se left chalti hai, taaki `dp[c - weight]` abhi is item se update na hua ho. Warna wahi item do baar jud jaata hai.
+> Yaad rakho: 0-1 knapsack mein capacity peeche chalti hai. Aage chalog to wahi item do baar lag sakta hai.
 
 ```java KnapsackDemo.java run
 public class KnapsackDemo {
@@ -127,6 +169,13 @@ public class KnapsackDemo {
 ```
 
 #### 4.2 Bottom-up, and the knapsack memo
+
+`StairsMemo` wahi `5` do tarike se deta hai.
+`topDown` recursion se table bharta hai.
+`memo[n] != 0` ka matlab jawab pehle se pada hai.
+Stairs ke stored answers `1` se shuru hote hain, isliye `0` khali slot ka matlab hai.
+`bottomUp` chhote index se array bharta hai.
+`bottomUp(5)` `8` hai, kyunki `ways(5) = 5 + 3`.
 
 ```java StairsMemo.java run
 public class StairsMemo {
@@ -162,6 +211,12 @@ public class StairsMemo {
 8
 ```
 
+Knapsack memo `-1` se shuru hota hai.
+`0` yahan asli value ho sakti hai, isliye khali ka nishaan `-1` hai.
+`go` skip aur take mein se bada rakhta hai.
+Item ek baar hi try hota hai, kyunki agla call `i + 1` pe jaata hai.
+Print `7` hai.
+
 ```java KnapsackMemo.java run
 import java.util.Arrays;
 public class KnapsackMemo {
@@ -194,7 +249,16 @@ public class KnapsackMemo {
 
 #### 5.2 Why the space is O(1)
 
-Khali array pe `a[0]` crash hai. Ek element pe loop nahi chalti, wahi element best hai. Zero akela `{0}` print `0` hai.
+Kadane har index pe do choice dekhta hai.
+Is element se naya stretch shuru karo.
+Ya ise purane stretch mein jodo.
+`best` kabhi peeche nahi jaata.
+Classic row pe best sum `6` hai.
+Woh `4 + -1 + 2 + 1` hai.
+All-negative line pe best sum negative hota hai.
+`{-3, -1, -2}` pe print `-1` hai, zero nahi.
+Khali array pe `a[0]` crash hai.
+Ek element pe loop nahi chalti, wahi element best hai.
 
 ```java KadaneDemo.java run
 public class KadaneDemo {
@@ -222,33 +286,43 @@ public class KadaneDemo {
 -1
 ```
 
-> Yaad rakho: memoization recursion ko yaad dilati hai. Tabulation chhote index se table bharti hai. Stairs dono se `5` deti hai. Knapsack memo `7` deta hai, `O(nW)`. Kadane ek walk mein `6` deta hai, space `O(1)`, aur all-negative pe sabse kam bura element.
-
 ## Dry run
 
-ways(2) 2 hai. ways(3) hai ways(2) + ways(1) = 2 + 1 = 3. ways(4) hai 3 + 2 = 5. Program 5 print karta hai, phir 2. Knapsack items ka weight 2 aur 3 hai, value 3 aur 4, capacity 5. Dono lo: weight 5, value 7. Cell dp[5] 7 print karta hai. Memoized stairs calls wahi 5 print karti hain, aur 5 ka bottom-up 8 print karta hai kyunki ways(5) = ways(4) + ways(3) = 5 + 3. Kadane phir classic row pe 6 print karta hai aur jab har value negative ho to -1.
+`ways(2)` `2` hai.
+`ways(3)` hai `ways(2) + ways(1) = 3`.
+`ways(4)` hai `3 + 2 = 5`.
+Program `5` print karta hai, phir `2`.
+Knapsack items ka weight `2` aur `3` hai, value `3` aur `4`, capacity `5`.
+Dono lo: weight `5`, value `7`.
+Cell `dp[5]` `7` print karta hai.
+Memoized stairs wahi `5` print karti hain.
+`bottomUp(5)` `8` print karta hai.
+Kadane classic row pe `6` print karta hai, aur jab har value negative ho to `-1`.
 
 ## Common mistakes
 
-- Knapsack capacity ko aage bharna, jis se ek item kai baar liya ja sake. 0-1 ke liye peeche chalo.
-- Memo mein zero ko khaali bhi maan lena aur asli zero jawab bhi. Yeh stairs memo yeh tabhi kar sakta hai kyunki stored answers 1 se shuru hote hain. Knapsack memo khaali ke liye -1 use karta hai.
+- Knapsack capacity ko aage bharna. Isse ek item kai baar liya ja sakta hai. 0-1 ke liye peeche chalo.
+- Memo mein zero ko khali bhi maan lena aur asli zero jawab bhi. Stairs memo yeh tabhi kar sakta hai kyunki answers `1` se shuru hote hain. Knapsack memo khali ke liye `-1` use karta hai.
 - All-negative subarray bhoolna. Best sum negative ho sakta hai. Woh zero nahi hai.
 - Use dynamic programming kehna jab kuch reuse nahi ho raha. Ek loop bina overlapping subproblem ke sirf ek loop hai.
 
 ## Summary
 
-- **1. Reuse a smaller answer.** Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai.
-- **2. Stairs.** `1` phir `2` alag raasta hai, `2` phir `1` alag raasta hai.
-- **3. Knapsack.** Item ki value woh faayda hai jo aap rakhna chahte ho.
-- **4. Memoization and tabulation.** Upar wala stairs code pehle se bottom-up hai, do variables ke saath.
-- **5. Kadane, the third classic.** Kadane wahi DP hai jisme state chhoti hai.
+- **Store the small answer.** Jo chhota sawal baar baar aaye, use ek baar nikal kar rakh lo.
+- **Stairs.** `ways(4)` paanch raaste hain, aur do variables `ways(1)` aur `ways(2)` se aage badhte hain.
+- **Knapsack.** Capacity `5` pe dono items ka value `7` hai, aur loop peeche chalti hai.
+- **Memo and table.** Top-down aur bottom-up stairs dono `5` dete hain. `bottomUp(5)` `8` hai.
+- **Kadane.** Current stretch yahin se shuru ho sakta hai, ya purane stretch mein jud sakta hai. All-negative pe jawab `-1` hai.
+
+Agla chapter trie hai.
+Trie prefixes ka tree hai.
 
 ## Practice
 
 1. `ways(1)`, `ways(2)`, `ways(3)`, aur `ways(4)` ki values kya hain? `ways(4)` ke paanch raaste likho.
 
 :::answer
-**Jawab:** `ways(1) = 1`, `ways(2) = 2`, `ways(3) = 3`, `ways(4) = 5`. `ways(4)` ke paanch raaste: `1+1+1+1`, `1+1+2`, `1+2+1`, `2+1+1`, aur `2+2`. `ways(3)` ke teen `1+1+1`, `1+2`, `2+1` hain. `3 + 2 = 5`. Koi raasta do baar nahi hai. `1+1+2` aur `2+1+1` alag hain.
+**Jawab:** `ways(1) = 1`, `ways(2) = 2`, `ways(3) = 3`, `ways(4) = 5`. Paanch raaste `1+1+1+1`, `1+1+2`, `1+2+1`, `2+1+1`, aur `2+2` hain. `ways(3)` ke teen raaste `1+1+1`, `1+2`, aur `2+1` hain. `3 + 2 = 5`.
 
 ```java Dsa20Q1.java run
 public class Dsa20Q1 {
@@ -285,7 +359,7 @@ public class Dsa20Q1 {
 2. ClimbStairs mein `a` aur `b` shuru mein `1` aur `2` kyun hain?
 
 :::answer
-**Jawab:** `a = 1` aur `b = 2` isliye hain kyunki yeh `ways(1)` aur `ways(2)` hain. Loop `i = 3` se chalti hai. Pehle chakkar se pehle do base answers haath mein hone chahiye. `a` purana chhota hai, `b` usse ek seedhi aage.
+**Jawab:** `a = 1` aur `b = 2` isliye hain kyunki yeh `ways(1)` aur `ways(2)` hain. Loop `i = 3` se chalti hai. Pehle chakkar se pehle do base answers haath mein hone chahiye.
 
 ```java Dsa20Q2.java run
 public class Dsa20Q2 {
@@ -310,7 +384,7 @@ public class Dsa20Q2 {
 3. `ways(2)` loop mein enter kyun nahi karta?
 
 :::answer
-**Jawab:** `ways(2)` loop mein enter nahi karta kyunki `n <= 2` true hai aur method turant `2` return karti hai. Loop ki shuruaat `i = 3` hai. `3 <= 2` false hai, isliye `i = 3` wala chakkar `n = 2` pe chalta hi nahi.
+**Jawab:** `ways(2)` loop mein enter nahi karta kyunki `n <= 2` true hai aur method turant `2` return karti hai. Loop ki shuruaat `i = 3` hai, isliye `n = 2` pe woh chakkar chalta hi nahi.
 
 ```java Dsa20Q3.java run
 public class Dsa20Q3 {
@@ -336,7 +410,7 @@ false
 :::qa
 Dynamic programming mein overlap aur store ka matlab kya hai?
 ---
-Overlap ka matlab hai wahi chhota sawal kai jagah wapas aata hai. Stairs mein `ways(2)` ko `ways(4)` bhi maangta hai aur `ways(3)` bhi. Agar har baar recursion se gino, to wahi jod dohrata hai. Chhote `n` pe jawab sahi rehta hai aur kaam phir bhi badh jaata hai. Store karna us dohrane ko rokta hai.
+Overlap ka matlab hai wahi chhota sawal kai jagah wapas aata hai. Stairs mein `ways(2)` ko `ways(4)` bhi maangta hai aur `ways(3)` bhi. Agar har baar recursion se gino, to wahi jod dohrata hai. Store karna us dohrane ko rokta hai. Agla read table se hota hai, naye tree se nahi.
 :::
 
 :::qa
@@ -360,7 +434,7 @@ Do variables wala loop array se kam memory kyun leta hai?
 :::qa
 Is knapsack mein dp[5] saat kyun hai, dp[4] char kyun hai?
 ---
-Capacity `5` pe dono items aate hain. Weight `2 + 3 = 5`. Value `3 + 4 = 7`. Doosre item ki loop jab `c = 5` dekhti hai, `dp[2]` pehle item ka `3` hai. `3 + 4 = 7`, jo sirf pehle item ke `3` se bada hai. `dp[5]` ban ke `7`.
+Capacity `5` pe dono items aate hain. Weight `2 + 3 = 5`. Value `3 + 4 = 7`. Doosre item ki loop jab `c = 5` dekhti hai, `dp[2]` pehle item ka `3` hai. `3 + 4 = 7`, jo sirf pehle item ke `3` se bada hai. `dp[4]` pe sirf value `4` wala item aata hai, kyunki weight `2` wala us capacity ke saath nahi judta.
 :::
 
 ## Problems

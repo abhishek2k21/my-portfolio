@@ -2,19 +2,21 @@
 title: Sliding Window
 slug: sliding-window
 section: dsa
-description: Fixed window maximum sum, aur longest substring without a repeated letter.
+description: Fixed window ka sabse bada sum, aur sabse lambi substring bina repeat letter ke.
 tags: [sliding-window, substring]
 ---
 
 ## Why it matters
 
-Ek lambi line hai, aur aapko usme ek chhota tukda dekhna hai. Tukda lagataar hota hai. Beech mein se ek number chhod kar doosra nahi utha sakte. Is tukde ko window kehte hain. Window array pe ho to woh subarray hai. Window string pe ho to woh substring hai. Dono mein edges hain: ek start, ek end. Sawal yeh hai ki edges ko kaise hilana hai bina poori line ko har baar shuru se jode.
+Ek lambi line hai. Aapko usme ek chhota tukda dekhna hai. Tukda lagataar hota hai. Beech ka number chhod kar agla nahi utha sakte. Is tukde ka naam window hai. Array pe yeh subarray hai. String pe yeh substring hai. Edges do hain, start aur end. Unhe aise hilao ki poori line har baar shuru se na jodni pade.
 
-Is chapter mein teen sawal hain. Fixed size ki window pe pehla sum kaise banta hai, aur agla sum purane sum se kaise slide hota hai? Repeat letter na ho, to start kaise aage kudti hai? Fixed window aur grow-shrink window ek doosre se kaise alag hain, aur aap memory mein kya rakhte ho?
+Is chapter mein teen sawal hain. Fixed size ki window pe pehla sum kaise banta hai? Agla sum purane sum se kaise slide hota hai? Repeat letter na ho, to start kaise aage kudti hai? Fixed window aur grow-shrink window alag kaise hain? Memory mein kya rakhte ho?
 
 ## Definition
 
-Sliding window ek contiguous hissa hai jo line pe chalta hai. Fixed window ki length k constant hoti hai. Aap naya right value jodte ho aur woh value ghatate ho jo abhi left se gira. Variable window right pe badhti hai aur left ko tab tak chhota karti hai jab tak hissa phir valid na ho. Dono ek pass hain.
+Sliding window ek contiguous hissa hai jo line pe chalta hai. English term sliding window hai. Fixed window ki length `k` constant hoti hai. Aap naya right value jodte ho. Jo value left se giri, use ghataate ho. Variable window right pe badhti hai. Left tab tak aage jaati hai jab tak hissa phir valid na ho. Dono ek pass hain.
+
+Chhota example: `{2, 1, 5}` ka sum `8` hai. `2` niklo, `1` aao, naya sum `7` hai.
 
 :::diagram
 title: Size 3 ki window ek slot sarki
@@ -25,7 +27,7 @@ lane: 2 | [1 5 1] | 3
 
 ## Example
 
-Brute force har k-length window ko shuru se jodta hai, jo lagbhag n guna k additions hain. Better aur optimal fixed window running sum rakhta hai aur use har step pe O(1) mein update karta hai, isliye poora pass O(n) time aur O(1) extra space hai. Unique-character window usi optimal family mein hai: left edge current letter ki pichhli copy ke turant baad kudta hai, zero pe restart nahi karta.
+Brute matlab pehla slow tarika. Yahan brute har `k`-length window ko shuru se jodta hai. Yeh lagbhag `n` guna `k` additions hain. Better matlab aap steps gino. Fixed window running sum rakhta hai aur use har step pe `O(1)` mein update karta hai. Optimal matlab tight family ka naam, jaise `O(n)` time aur `O(1)` extra space. Unique-character window usi optimal family mein hai. Left edge current letter ki pichhli copy ke turant baad kudta hai. Zero pe restart nahi karta.
 
 ### 1. Fixed size
 

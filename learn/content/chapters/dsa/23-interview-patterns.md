@@ -8,19 +8,61 @@ tags: [patterns, interviews]
 
 ## Why it matters
 
-Pattern us shape ka naam hai jo aap pehle solve kar chuke ho. Interview mein naya sawal aksar purani shape pe baitha hota hai. Pehla kaam loop likhna nahi hai. Pehla kaam clue padhna hai, phir us clue ka tool naam lena hai. Tool woh chapter hai jahan yeh shape pehli baar code bani thi.
+Pattern us shape ka naam hai jo aap pehle solve kar chuke ho.
+Interview mein naya sawal aksar purani shape pe baitha hota hai.
+Pehla kaam loop likhna nahi hai.
+Pehla kaam clue padhna hai.
+Phir us clue ka tool naam lena hai.
+Tool woh chapter hai jahan yeh shape pehli baar code bani thi.
 
-Abhishek, aap Two Pointers, Sliding Window, Binary Search, Stack, Graphs BFS/DFS, Shortest Path, Tries, aur Dynamic Programming padh chuke ho. Backtracking bhi ab pichhle chapter mein hai. Is chapter mein nayi data structure nahi aati. Do solved sketches hain, dono ek hi file mein. Teesri file ek chhota map hai: clue ka string andar, tool ka naam bahar.
+Is chapter mein nayi data structure nahi aati.
+Ek file mein do sketches hain.
+Doosri file clue ko tool ke naam se map karti hai.
+Asli job mein pehle purani shape ka naam lo, phir code likho.
 
 ## Definition
 
-Interview pattern input ki shape hai, pichhle problem ka costume nahi. Sorted pair two pointers ki taraf ishaara karta hai. Fixed-size segment sliding window ki taraf. Word ka prefix trie ki taraf. Unweighted graph pe sabse kam hops breadth-first search ki taraf. Pehle shape ka naam lo, phir cost ka, phir code likho.
+Interview pattern input ki shape hai.
+Yeh pichhle problem ka costume nahi hai.
+English term pattern yahi hai.
+Sorted pair two pointers ki taraf ishaara karta hai.
+Fixed-size segment sliding window ki taraf.
+Word ka prefix trie ki taraf.
+Unweighted graph pe sabse kam hops breadth-first search ki taraf.
+Pehle shape ka naam lo.
+Phir cost ka naam lo.
+Phir code likho.
+Chhota example sorted pair `1, 2, 4, 7` aur target `6` hai.
+Indexes `1` aur `2` rukte hain.
 
 ## Example
 
-Brute force woh pattern try karta hai jo yaad hai aur ummeed karta hai ki sample pass ho jaaye. Better step clue ko ek line mein dobara kehta hai: sorted, window, prefix, hops, overlapping subproblems. Optimal step woh tool hai jo us clue se milta hai, aise time aur space ke saath jise aap defend kar sako. Is chapter ke PatternPick aur PatternMap wahi naming hain, jaan bujh kar, kisi lambi solution se pehle.
+Brute force woh pattern try karta hai jo yaad hai, aur ummeed karta hai ki sample pass ho jaaye.
+Better step clue ko ek line mein dobara kehta hai.
+Sorted, window, prefix, hops, ya overlapping subproblems.
+Optimal step woh tool hai jo us clue se milta hai.
+Time aur space aise hon jinhe aap defend kar sako.
+`PatternPick` aur `PatternMap` yahi naming hain, kisi lambi solution se pehle.
 
 #### 2.2 Fixed window
+
+Array `{1, 2, 4, 7}` hai, target `6`.
+`i` left pe hai, `j` right pe.
+Pehle `1 + 7 = 8`, jo target se bada hai, isliye `j` ghata.
+Phir `1 + 4 = 5`, jo chhota hai, isliye `i` badha.
+Phir `2 + 4 = 6`.
+Indexes `1` aur `2` hain.
+Print `1+2` indexes hai, values nahi.
+Values `2` aur `4` hain.
+
+Wahi file window bhi chalati hai.
+Array `{2, 1, 5, 1, 3}` hai, width `3`.
+Pehli window `2 + 1 + 5 = 8`.
+Slide `8 + 1 - 2 = 7`, window `1, 5, 1`.
+Slide `7 + 3 - 1 = 9`, window `5, 1, 3`.
+Best `9` hai.
+Beech ke numbers dubara nahi jodte.
+Sirf naya right aata hai aur purana left nikalta hai.
 
 ```java PatternPick.java run
 public class PatternPick {
@@ -58,6 +100,14 @@ sliding-window 9
 
 #### 3.1 Four clues
 
+`PatternMap` chaar clues jaanti hai.
+`sorted-pair` ka tool two pointers hai.
+`k-window` ka tool sliding window hai.
+`prefix-word` ka tool trie hai.
+`shortest-hops` ka tool bfs hai.
+Anjaan clue pe method `restate the clue` return karti hai.
+`main` teen clues print karti hai.
+
 ```java PatternMap.java run
 public class PatternMap {
     static String tool(String clue) {
@@ -86,32 +136,47 @@ bfs
 
 #### 3.2 What to do when the clue is new
 
-> Yaad rakho: pehle clue ka naam, phir tool. Sorted pair pe two pointers. Fixed `k` pe sliding window. Prefix pe trie. Shortest hops pe BFS. Chhota jawab baar baar aaye to dynamic programming. Ek value sorted array mein ho to binary search. Aakhri khula bracket pehle band ho to stack.
+Pehle clue ka naam lo, phir tool.
+Sorted pair pe two pointers.
+Fixed `k` pe sliding window.
+Prefix pe trie.
+Shortest hops pe BFS.
+Chhota jawab baar baar aaye to dynamic programming.
+
 ## Dry run
 
-PatternPick {1, 2, 4, 7} aur target 6 use karta hai. Ends tab tak hilte hain jab tak index 1 aur index 2 ka sum 6 na ban jaaye, isliye pehli line two-pointers 1+2 hai. Wahi file phir {2, 1, 5, 1, 3} pe width 3 ka window sum chalati hai aur sliding-window 9 print karti hai. PatternMap clue sorted-pair pe two pointers, prefix-word pe trie, aur shortest-hops pe bfs print karta hai. Agar aapka munh koi aur tool bole, ruko aur clue phir padho.
+`PatternPick` `{1, 2, 4, 7}` aur target `6` use karta hai.
+Ends tab tak hilte hain jab tak index `1` aur index `2` ka sum `6` na ban jaaye.
+Pehli line `two-pointers 1+2` hai.
+Wahi file `{2, 1, 5, 1, 3}` pe width `3` ka window sum chalati hai.
+Doosri line `sliding-window 9` hai.
+`PatternMap` `sorted-pair` pe two pointers, `prefix-word` pe trie, aur `shortest-hops` pe bfs print karta hai.
+Agar munh koi aur tool bole, ruko aur clue phir padho.
 
 ## Common mistakes
 
 - Pattern ka naam lena kyunki title jaana pehchana lagta hai. Clue input mein hai, title mein nahi.
-- Cost chhodna. Sahi tool ke saath chhupa O(n²) woh jawab nahi jo unhone maanga.
+- Cost chhodna. Sahi tool ke saath chhupa `O(n²)` woh jawab nahi jo unhone maanga.
 - Two pointers aur sliding window ko mila dena. Ends jo ek doosre ki taraf chalte hain, fixed width nahi hain.
-- Code shuru karna jab tak base case, khaali input, aur single-element input ka ek ek sentence na ho.
+- Code shuru karna jab tak base case, khali input, aur single-element input ka ek ek sentence na ho.
 
 ## Summary
 
-- **1. Name the shape first.** Clue woh chhota hissa hai jo sawal ke sentence mein chhupa hai.
-- **2. Two solved sketches.** Do indexes chahiye jinpar values ka jod `6` ho.
-- **3. A pocket list.** PatternMap ki `tool` method chaar clues jaanti hai.
-- pehle clue ka naam, phir tool. Sorted pair pe two pointers. Fixed `k` pe sliding window. Prefix pe trie. Shortest hops pe BFS. Chhota jawab baar baar aaye to dynamic programming. Ek value sorted array mein ho to binary search. Aakhri khula bracket pehle band ho to stack.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **Name the shape.** Clue input ki shape hai, title ka naam nahi.
+- **Two pointers.** Sorted `{1, 2, 4, 7}` pe target `6` indexes `1` aur `2` pe milta hai.
+- **Window.** Width `3` pe sums `8`, `7`, aur `9` hain, aur best window `5, 1, 3` hai.
+- **Map.** `sorted-pair`, `prefix-word`, aur `shortest-hops` ke tools two pointers, trie, aur bfs hain.
+- **Cost.** Tool ke saath time aur space bhi bolo, warna chhupa `O(n²)` reh jaata hai.
+
+Yeh DSA track ka aakhri pattern chapter hai.
+Agle sawal pe pehle clue ka naam lo.
 
 ## Practice
 
 1. Array `1, 2, 4, 7` aur target `6` pe `i` aur `j` kaun se indexes pe rukte hain? Wahan values kya hain? Print mein `1+2` indexes hain ya values?
 
 :::answer
-**Jawab:** `i` aur `j` indexes `1` aur `2` pe rukte hain. Wahan values `2` aur `4` hain. Print `1+2` indexes hai, values nahi. Pehle `1+7 = 8`, `j` ghata. Phir `1+4 = 5`, `i` badha. Phir `2+4 = 6`, indexes `1` aur `2`.
+**Jawab:** `i` aur `j` indexes `1` aur `2` pe rukte hain. Wahan values `2` aur `4` hain. Print `1+2` indexes hai, values nahi. Pehle `1+7 = 8`, `j` ghata. Phir `1+4 = 5`, `i` badha. Phir `2+4 = 6`.
 
 ```java Dsa23Q1.java run
 public class Dsa23Q1 {
@@ -149,7 +214,7 @@ public class Dsa23Q1 {
 2. Pehla jod `8` hone pe `j` kyun ghatta hai, aur doosra jod `5` hone pe `i` kyun badhta hai?
 
 :::answer
-**Jawab:** pehla jod `8` target `6` se bada hai, isliye `j` `3` se `2` ho jaata hai. Doosra jod `5` chhota hai, isliye `i` `0` se `1` ho jaata hai. `a[3]` value `7` badi hai, right ko ghatao.
+**Jawab:** pehla jod `8` target `6` se bada hai, isliye `j` `3` se `2` ho jaata hai. Doosra jod `5` chhota hai, isliye `i` `0` se `1` ho jaata hai. Bada sum right ko ghatata hai. Chhota sum left ko badhata hai.
 
 ```java Dsa23Q2.java run
 public class Dsa23Q2 {
@@ -182,7 +247,7 @@ public class Dsa23Q2 {
 3. Window `2, 1, 5`, phir `1, 5, 1`, phir `5, 1, 3` ke sums kya hain? Best `9` kaun si window hai?
 
 :::answer
-**Jawab:** sums `8`, `7`, aur `9` hain. Best `9` window `5, 1, 3` hai. `2+1+5 = 8`. Slide `8+1-2 = 7`, window `1, 5, 1`. Slide `7+3-1 = 9`, window `5, 1, 3`. `9` teeno mein sabse bada hai.
+**Jawab:** sums `8`, `7`, aur `9` hain. Best `9` window `5, 1, 3` hai. `2+1+5 = 8`. Slide `8+1-2 = 7`. Slide `7+3-1 = 9`. `9` teeno mein sabse bada hai.
 
 ```java Dsa23Q3.java run
 public class Dsa23Q3 {
@@ -216,97 +281,97 @@ public class Dsa23Q3 {
 :::qa
 Big O aur exact step count mein farak kya hai?
 ---
-Exact count yeh batata hai ki is `n` pe body kitni baar chali. `OpCount` mein woh numbers `4` aur `16` hain. Big O us count ki family ka naam hai jab `n` bada ho.
+Exact count is `n` pe body kitni baar chali. Big O us family ka naam hai jab `n` bada ho. Chhote `n` pe number badal sakta hai, family nahi.
 :::
 
 :::qa
 Prefix sum simple loop se behtar kab hai?
 ---
-Jab same array pe kai ranges poochi jaayein. Build ek baar `O(n)` mein ho jaati hai. Har range uske baad ek subtraction hai. Bina prefix ke har range apna loop chalati hai.
+Kai ranges ek hi array pe hon to build ek baar `O(n)` hai. Har range phir ek subtraction hai. Ek range ho to seedha loop kaafi hai.
 :::
 
 :::qa
 char minus 'a' interview mein kaise samjhaoge?
 ---
-`char` ek number hai. Chhote letters ek ke baad ek encode hote hain. `'a'` ko zero maan lo to `'b'` ek hai aur `'z'` pachees hai. Wahi number array ka index ban jaata hai.
+`char` ek number hai. `'a'` zero ho to `'b'` ek hai aur `'z'` pachees. Wahi farak trie ke array ka index ban jaata hai.
 :::
 
 :::qa
 Recursion aur loop mein farak kya hai jab dono same jawab de sakte hain?
 ---
-Loop ek hi frame mein value badalta hai. Recursion har chhote sawal ke liye naya frame banati hai aur wait karti hai. Factorial aur digit sum dono loop se ho jaate hain.
+Loop ek frame mein value badalta hai. Recursion har chhote sawal ka naya frame banati hai. Factorial loop se ho jaata hai. Tukdon wali problem recursion rakhti hai.
 :::
 
 :::qa
 Bubble sort ko O(n^2) kyun kehte hain jab tail har pass chhoti ho jaati hai?
 ---
-Tail ki bachat constant ko aur chhote terms ko chhuti hai. Comparisons phir bhi lagbhag `n + (n - 1) + ... + 1` hain. Is jod ka bada term `n^2` hai.
+Chhoti tail sirf chhote terms hatati hai. Jod `n + (n - 1) + ... + 1` ka bada term `n^2` hai. Family `O(n^2)` rehti hai.
 :::
 
 :::qa
 Binary search linear scan se tez kab hai, aur kab nahi?
 ---
-Sorted array pe bade `n` pe tez hai, kyunki har check aadha hissa hata deta hai. Dus lakh pe bees ke kareeb checks hain. Linear scan har slot ko dekhta hai. Yahi jeet hai.
+Sorted array aur bada `n` ho to har check aadha hissa hataata hai. Linear scan har slot dekhta hai. Sorted na ho to binary search galat ho sakta hai.
 :::
 
 :::qa
 Sorted array pe pair sum two pointers se kaise nikalta hai?
 ---
-Left pointer sabse chhote bache hue number pe hota hai aur right pointer sabse bade pe. Dono ka sum target se chhota ho to left aage badhta hai, kyunki naya left number bada hota hai.
+Left chhote pe hai, right bade pe. Chhota sum left ko aage karta hai. Bada sum right ko peeche karta hai. Yahan `2 + 4` target `6` pe rukta hai.
 :::
 
 :::qa
 Fixed window mein purana sum dubara kyun nahi jodte?
 ---
-Agli window purani window se sirf do jagah alag hoti hai. Ek naya number right se aata hai. Ek purana number left se nikalta hai. Beech ke numbers dono windows mein hote hain.
+Agli window sirf do jagah badalti hai. Naya number right se aata hai, purana left se jaata hai. Beech same hai, isliye `sum + new - old` kaafi hai.
 :::
 
 :::qa
 Two sum mein map number ko index se kyun yaad rakhta hai?
 ---
-Sawal values ka sum hai, lekin print indexes maangta hai. `2` aur `7` ka sum `9` hai, aur program `0,1` likhta hai. Map ki key number hai, map ki value us number ki jagah hai.
+Print indexes maangta hai, sirf values nahi. Map ki key number hai aur value uski jagah hai. Is file ka `1+2` bhi indexes hain.
 :::
 
 :::qa
 Linked list mein array jaisa index kyun nahi hota?
 ---
-Har node sirf apna number aur agle node ka reference jaanti hai. Uske paas slots ki line nahi hoti, isliye `head[2]` likhne ki jagah hi nahi hai.
+Node apna number aur agla reference rakhti hai. Slots ki line nahi hoti, isliye `head[2]` likha nahi ja sakta. Jagah chahiye to aage walk karo.
 :::
 
 :::qa
 Stack last in first out kaise rakhta hai?
 ---
-`push` nayi cheez upar rakhta hai. `pop` upar se hataata hai. Jo sabse baad aayi, woh sabse pehle jaati hai. Beech ki cheez tab tak nahi nikalta jab tak upar ki na hatt jaaye.
+`push` upar rakhta hai aur `pop` upar se hatata hai. Jo baad mein aayi, woh pehle jaati hai. Beech tab tak rukti hai jab tak upar khali na ho.
 :::
 
 :::qa
 Queue first in first out kaise rakhti hai?
 ---
-Naya number `addLast` se peeche judta hai. Number `removeFirst` se aage nikalta hai. Jo sabse pehle andar aaya, woh sabse pehle bahar jaata hai, jab tak usse pehle wala nikal na chuka ho.
+Naya number peeche judta hai aur purana aage se nikalta hai. Pehla andar, pehla bahar. BFS isi queue se paas wale nodes pehle likhti hai.
 :::
 
 :::qa
 Binary tree aur ek simple linked list mein farak kya hai?
 ---
-Linked list mein har node ke aage ek hi agla node hota hai. Tree mein har node ke paas do seats hain, left aur right. Dono seats khali ho sakti hain.
+List ka agla node ek hota hai. Tree ke paas left aur right do seats hain, dono khali ho sakti hain. List ek line hai, tree branch karti hai.
 :::
 
 :::qa
 BST ka order rule kya kehta hai?
 ---
-Har node pe, usse chhota key left ke tree mein hota hai. Jo key chhoti nahi, woh right ke tree mein hoti hai.
+Chhota key left tree mein hota hai. Bada ya barabar key right tree mein hota hai. Yahi rule har node pe lagta hai. Inorder sorted order likhti hai.
 :::
 
 :::qa
 Min-heap se sabse chhota pehle kyun nikalta hai?
 ---
-Min-heap mein parent apne children se chhota ya barabar hota hai. Isliye root poore heap ka sabse chhota hota hai. `poll` us root ko nikalta hai.
+Parent children se chhota ya barabar hota hai, isliye root sabse chhota hai. `poll` root nikalta hai. Naya root wahi rule wapas lagata hai.
 :::
 
 :::qa
 Adjacency list kya rakhti hai?
 ---
-Bahar wali list ka index node hai. Andar wali list us node ke neighbours hai. Is graph mein `g.get(0)` mein `1` aur `2` hain, `g.get(3)` mein `1` aur `2` hain.
+Bahar ka index node hai, andar ki list uske neighbours hai. `0` ke neighbours `1` aur `2` hain. Seedha edge na ho to `3` us list mein nahi aata.
 :::
 
 ## Problems
