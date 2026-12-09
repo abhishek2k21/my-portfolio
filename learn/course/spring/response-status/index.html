@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="hi" data-title-hi="ResponseEntity aur status — Spring Boot" data-title-en="ResponseEntity and status — Spring Boot" data-desc-hi="ResponseEntity status set karta hai. Text Meera ka POST 201 deta hai. Anjaan id 404 aur shabd missing deti hai. Body abhi text hai." data-desc-en="ResponseEntity sets the status. A POST of the text Meera returns 201. An unknown id returns 404 and the word missing. The body is still text." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>ResponseEntity aur status — Spring Boot</title>
+  <meta name="description" content="ResponseEntity status set karta hai. Text Meera ka POST 201 deta hai. Anjaan id 404 aur shabd missing deti hai. Body abhi text hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" aria-current="page" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="spring/response-status" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 10 of 24</p>
+      <p class="lede">ResponseEntity status set karta hai. Text Meera ka POST 201 deta hai. Anjaan id 404 aur shabd missing deti hai. Body abhi text hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=response-entity">response-entity</a> <a class="tag" href="../../../search/?tag=status">status</a> <a class="tag" href="../../../search/?tag=request-body">request-body</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-aap-status-chunte-ho">Aap status chunte ho</a></li><li><a href="#hi-jo-codes-aap-sach-mein-use-karoge">Jo codes aap sach mein use karoge</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Jo method hamesha 200 return kare woh caller ko nahi bata sakti ki card bana ya id kabhi thi hi nahi. Caller ko body se andaza lagana padta hai. Interviewer <code>ResponseEntity</code> aur aam status codes chahta hai. Asli job mein: naam Meera post karna 201 deta hai, aur card 2 poochna 404 deta hai, shabd missing ke saath.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p><code>ResponseEntity</code> status aur body saath hain. <code>status(201)</code> ka matlab bana. <code>status(404)</code> ka matlab nahi mila. <code>@RequestBody</code> posted text ko <code>String</code> mein padhta hai. In jawabon ki body abhi text hai, JSON nahi.</p>
+<p>Receipt socho. Stamp kehta hai bana ya gayab. Parchi pe phir bhi naam hai, ya shabd missing. Stamp status hai. Parchi body hai. Gayab card pe 200 ka stamp jhoot hai.</p>
+<p>Chhota example: text Meera POST karo. Lines 201 aur Meera hain.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-aap-status-chunte-ho"><a href="#hi-aap-status-chunte-ho">Aap status chunte ho</a></h3>
+<p>Aam return 200 hai. Woh pichhla chapter tha. <code>MakeCard</code> <code>ResponseEntity.status(201).body(name)</code> return karta hai. Client status print karta hai, phir body. Lines 201 aur Meera hain. Posted text request ki body hai, <code>@RequestBody String name</code> se padhi. Woh path variable nahi aur query parameter nahi. Woh headers ke baad ke bytes hain. Client unhe <code>POST</code> aur <code>BodyPublishers.ofString(&quot;Meera&quot;)</code> se bhejta hai. Raw string ke liye content type zaroori nahi. JSON ko content type chahiye, aur woh agla chapter hai.</p>
+<p><code>MissCard</code> id dhoondhta hai. Id 1, 200 aur Meera return karta. Client 2 maangta hai, jo 1 nahi hai, isliye method <code>ResponseEntity.status(404).body(&quot;missing&quot;)</code> return karti hai. Lines 404 aur missing hain. Method throw nahi karti. Woh jawab deti hai. Throw hui exception 500 ban jati, Boot ki error JSON ke saath, aur us JSON mein timestamp hota hai. Yeh programs throw nahi karti, isliye body woh shabd hai jo aapne likha.</p>
+<h3 id="hi-jo-codes-aap-sach-mein-use-karoge"><a href="#hi-jo-codes-aap-sach-mein-use-karoge">Jo codes aap sach mein use karoge</a></h3>
+<p>200 ka matlab GET ne dhoondh liya. 201 ka matlab POST ne banaya. 204 ka matlab safalta bina body, jo is chapter ko nahi chahiye. 400 ka matlab caller ne buri request bheji. 404 ka matlab id wahan nahi. 500 ka matlab server toota. Aap yahan 201 aur 404 chunte ho. Aap 500 nahi chunte. 500 dikhe to method ne throw kiya, aur sample galat hai.</p>
+<p><code>@PostMapping(&quot;/card&quot;)</code> <code>@GetMapping</code> ka POST joda hai. Path doosri method ke GET jaisa text ho sakta hai. Yeh do programs alag processes hain, isliye path share nahi karti. Baad ki class dono rakh sakti hai.</p>
+<p><code>String</code> request body poora post hai. Aap usse fee naam ka field nahi maang sakte. Woh parse Jackson hai. Tab tak raw text pe raho.</p>
+<table><thead><tr><th></th><th>200</th><th>201</th><th>404</th></tr></thead><tbody><tr><td>Kya hai</td><td>Mila, ya sadi safalta</td><td>Bana</td><td>Wahan nahi</td></tr><tr><td>Syntax</td><td>aam return, ya <code>ResponseEntity.ok</code></td><td><code>ResponseEntity.status(201).body(name)</code></td><td><code>ResponseEntity.status(404).body(&quot;missing&quot;)</code></td></tr><tr><td>Kab use karo</td><td>GET <code>/card/1</code></td><td>POST jo naam store kare</td><td>GET <code>/card/2</code> jab 2 store hui hi na ho</td></tr><tr><td>Speed ya memory</td><td>Woh body jo aap return karo</td><td>Woh body jo aap return karo</td><td>Chhota shabd, stack trace nahi</td></tr><tr><td>Common pitfall</td><td>Naye card ke liye 200</td><td>Read ke liye 201</td><td>Throw karna, jo 500 banta hai</td></tr></tbody></table>
+<p>Kaun sa chunoon? Jo POST naya naam le woh 201 aur naam return kare. Jo GET id na dhoondhe woh 404 aur missing return kare. Gayab id pe throw mat karo. Jawab dena hi fix hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Create, phir ek miss. Lines guess karo.</p>
+<figure class="code"><figcaption><span>MakeCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.http.ResponseEntity;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> MakeCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// the posted text comes back with 201</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(MakeCard.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest req = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;Meera&quot;</span>))
+                    .build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    ResponseEntity&lt;String&gt; card(<span class="tok-a">@RequestBody</span> String name) {
+        <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">201</span>).body(name);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>201
+Meera</code></pre></figure>
+<figure class="code"><figcaption><span>MissCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.http.ResponseEntity;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> MissCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// id 2 was never stored</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(MissCard.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
+                    HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card/2&quot;</span>)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/card/{id}&quot;</span>)
+    ResponseEntity&lt;String&gt; card(<span class="tok-a">@PathVariable</span>(<span class="tok-s">&quot;id&quot;</span>) <span class="tok-k">int</span> id) {
+        <span class="tok-k">if</span> (id == <span class="tok-n">1</span>) {
+            <span class="tok-k">return</span> ResponseEntity.ok(<span class="tok-s">&quot;Meera&quot;</span>);
+        }
+        <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">404</span>).body(<span class="tok-s">&quot;missing&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>404
+missing</code></pre></figure>
+<p><code>MakeCard</code> posted string padhta hai aur use 201 ke saath wapas bhejta hai. Abhi list nahi hai. Status hi lesson hai. <code>MissCard</code> sirf id 1 ko maujood maanta hai. Client 2 maangta hai, isliye body shabd missing hai aur status 404. Path ka naam <code>&quot;id&quot;</code> likha hai. <code>status(404)</code> ki jagah throw 500 aur timestamp hota. Method jawab deti hai.</p>
+<p>Khud try karo. <code>/card</code> pe text Meera POST karo. Do lines kya hain?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>201, phir Meera. ResponseEntity.status(201) status set karta hai. Body request body hai, bina badle. 200 create ke liye galat stamp hota. 404 doosra program hai, id 2 ke liye.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Create ke liye 200 return karna. Caller read aur write ko alag nahi kar sakta.</li><li>Gayab id pe throw karna. Woh 500 banta hai, aur body Boot ki error JSON hai.</li><li>Woh error JSON print karna. Usme timestamp hai.</li><li><code>@RequestBody</code> bhoolna, isliye posted text aata hi nahi.</li><li><code>@PathVariable</code> bina <code>&quot;id&quot;</code> ke. Wahi 500 jo pichhle chapter mein tha.</li><li>GET ke liye 201. Created likhne ke liye hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Create.</strong> POST Meera 201 aur Meera return karta hai.</li><li><strong>Body.</strong> <code>@RequestBody String</code> posted text hai, JSON nahi.</li><li><strong>Gayab.</strong> GET <code>/card/2</code> 404 aur missing return karta hai.</li><li><strong>Jawab.</strong> Method <code>ResponseEntity</code> return karti hai. Woh throw nahi karti.</li><li><strong>Codes.</strong> 200 mila, 201 bana, 404 wahan nahi. 500 ka matlab method tooti.</li></ul>
+<p>Aage Jackson record ko JSON banata hai, naam aur fee ke saath.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>MakeCard</code> text Meera post karta hai. Kya print hota hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>201, phir Meera. Status ResponseEntity.status(201) se aata hai. Body @RequestBody string hai. Aam return 200 hota. Yeh method 201 isliye chunti hai kyunki call create hai, bhale sample naam store abhi nahi karta.</p></div></details>
+<ol start="2"><li><code>MissCard</code> <code>/card/2</code> GET karta hai. Kya print hota hai, aur 500 kyun nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>404, phir missing. Method dekhti hai ki id 1 nahi hai aur status 404 body missing ke saath return karti hai. Woh throw nahi karti. Throw 500 hota aur error JSON jisme timestamp ho. ResponseEntity se jawab dena hi fix hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>ResponseEntity kya jodta hai?</summary><div class="qa__a prose"><p>Woh status ko body ke saath jodta hai. MakeCard 201 aur posted naam Meera return karta hai. MissCard 404 aur shabd missing return karta hai. Sadi String return method safal hone pe hamesha 200 hai. ResponseEntity se aap created ya not found kehte ho, throw kiye bina. Throw 500 banta hai, jiska matlab server fail hua, yeh nahi ki id gayab thi.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>@RequestBody String kya hai?</summary><div class="qa__a prose"><p>Woh POST ka raw text hai, headers ke baad. MakeCard Meera BodyPublishers.ofString se bhejta hai aur use argument name ki tarah wapas padhta hai. Woh path segment nahi aur query jodi nahi. Uske fields nahi. Name aur fee wala JSON object agla chapter hai. Tab tak body ek string hai, aur status wahi hai jo badla.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Yahan kaun se status codes maayne rakhte hain?</summary><div class="qa__a prose"><p>200 safal read hai, jo MissCard id 1 ke liye use karta. 201 create hai, jo MakeCard use karta hai. 404 not found hai, jo id 2 use karti hai. 400 buri request hai, jo validation ke saath aayegi. 204 bina body ki safalta hai, yahan use nahi. 500 bug hai. Aap 500 jaan boojh kar return nahi karte. Sample 500 print kare to method ne throw kiya.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>MissCard throw kyun nahi karti?</summary><div class="qa__a prose"><p>Gayab card aam jawab hai. Caller ko 404 aur shabd missing dikhna chahiye, jispe woh branch kar sake. Exception Boot ki error body banti hai, aur us body mein timestamp hota hai, isliye test use lock nahi kar sakta. Method ResponseEntity.status(404).body(&quot;missing&quot;) return karti hai. Yahi poora fix hai. Path variable ka naam &quot;id&quot; hai taaki binding compiler ke -parameters flag ke bina chale.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Kya ek class POST aur GET dono rakh sakti hai?</summary><div class="qa__a prose"><p>Haan. Yeh samples alag hain taaki har output ek kahani ho. Controller POST /card aur GET /card/{id} saath map kar sakta hai. Capstone karega. Rules nahi badalte. Text ka POST 201 aur text hai. Anjaan id ka GET 404 aur missing hai. Jaani id ka GET 200 aur naam hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../path-and-params/"><span>Pichla</span><strong>Path aur request params</strong></a><span></span></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 10 of 24</p>
+      <p class="lede">ResponseEntity sets the status. A POST of the text Meera returns 201. An unknown id returns 404 and the word missing. The body is still text.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=response-entity">response-entity</a> <a class="tag" href="../../../search/?tag=status">status</a> <a class="tag" href="../../../search/?tag=request-body">request-body</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-you-choose-the-status">You choose the status</a></li><li><a href="#en-codes-you-will-actually-use">Codes you will actually use</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A method that always returns 200 cannot tell a caller that the card was created or that the id was never there. The caller then has to guess from the body. Interviewers want <code>ResponseEntity</code> and the common status codes. Where you'll see this in a real job: posting the name Meera answers 201, and asking for card 2 answers 404 with the word missing.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p><code>ResponseEntity</code> is the status and the body together. <code>status(201)</code> means created. <code>status(404)</code> means not found. <code>@RequestBody</code> reads the posted text into a <code>String</code>. The body of these answers is still text, not JSON.</p>
+<p>Think of a receipt. The stamp says created or missing. The slip still has the name, or the word missing. The stamp is the status. The slip is the body. A stamp of 200 on a missing card is a lie.</p>
+<p>Tiny example: POST the text Meera. The lines are 201 and Meera.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-you-choose-the-status"><a href="#en-you-choose-the-status">You choose the status</a></h3>
+<p>A normal return is 200. That was the last chapter. <code>MakeCard</code> returns <code>ResponseEntity.status(201).body(name)</code>. The client prints the status, then the body. The lines are 201 and Meera. The posted text is the body of the request, read with <code>@RequestBody String name</code>. It is not a path variable and not a query parameter. It is the bytes after the headers. The client sends them with <code>POST</code> and <code>BodyPublishers.ofString(&quot;Meera&quot;)</code>. No content type is required for a raw string. JSON will need a content type, and that is the next chapter.</p>
+<p><code>MissCard</code> looks up an id. Id 1 would return 200 and Meera. The client asks for 2, which is not 1, so the method returns <code>ResponseEntity.status(404).body(&quot;missing&quot;)</code>. The lines are 404 and missing. The method does not throw. It answers. A thrown exception would become a 500 with Boot's error JSON, and that JSON contains a timestamp. These programs do not throw, so the body is the word you wrote.</p>
+<h3 id="en-codes-you-will-actually-use"><a href="#en-codes-you-will-actually-use">Codes you will actually use</a></h3>
+<p>200 means the GET found it. 201 means the POST created it. 204 means success with no body, which this chapter does not need. 400 means the caller sent a bad request. 404 means the id is not there. 500 means the server broke. You choose 201 and 404 here. You do not choose 500. If you see 500, the method threw, and the sample is wrong.</p>
+<p><code>@PostMapping(&quot;/card&quot;)</code> is the POST twin of <code>@GetMapping</code>. The path can be the same text as a GET on another method. These two programs are separate processes, so they do not share a path. A later class can hold both.</p>
+<p>The request body as a <code>String</code> is the whole post. You cannot ask it for a field named fee. That parse is Jackson. Stay with the raw text until then.</p>
+<table><thead><tr><th></th><th>200</th><th>201</th><th>404</th></tr></thead><tbody><tr><td>What it is</td><td>Found, or a plain success</td><td>Created</td><td>Not there</td></tr><tr><td>Syntax</td><td>a normal return, or <code>ResponseEntity.ok</code></td><td><code>ResponseEntity.status(201).body(name)</code></td><td><code>ResponseEntity.status(404).body(&quot;missing&quot;)</code></td></tr><tr><td>When to use</td><td>GET <code>/card/1</code></td><td>POST that stores a name</td><td>GET <code>/card/2</code> when 2 was never stored</td></tr><tr><td>Performance or memory</td><td>The body you return</td><td>The body you return</td><td>A short word, not a stack trace</td></tr><tr><td>Common pitfall</td><td>Using 200 for a brand new card</td><td>Using 201 for a read</td><td>Throwing, which becomes 500</td></tr></tbody></table>
+<p>Which one should you pick? POST that accepts a new name returns 201 and the name. GET that does not find the id returns 404 and missing. Do not throw for a missing id. Answering is the fix.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Create, then a miss. Guess the lines.</p>
+<figure class="code"><figcaption><span>MakeCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.http.ResponseEntity;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> MakeCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// the posted text comes back with 201</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(MakeCard.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest req = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;Meera&quot;</span>))
+                    .build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    ResponseEntity&lt;String&gt; card(<span class="tok-a">@RequestBody</span> String name) {
+        <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">201</span>).body(name);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>201
+Meera</code></pre></figure>
+<figure class="code"><figcaption><span>MissCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.http.ResponseEntity;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> MissCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// id 2 was never stored</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(MissCard.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
+                    HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card/2&quot;</span>)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/card/{id}&quot;</span>)
+    ResponseEntity&lt;String&gt; card(<span class="tok-a">@PathVariable</span>(<span class="tok-s">&quot;id&quot;</span>) <span class="tok-k">int</span> id) {
+        <span class="tok-k">if</span> (id == <span class="tok-n">1</span>) {
+            <span class="tok-k">return</span> ResponseEntity.ok(<span class="tok-s">&quot;Meera&quot;</span>);
+        }
+        <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">404</span>).body(<span class="tok-s">&quot;missing&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>404
+missing</code></pre></figure>
+<p><code>MakeCard</code> reads the posted string and sends it back with 201. There is no list yet. The status is the lesson. <code>MissCard</code> treats only id 1 as present. The client asks for 2, so the body is the word missing and the status is 404. The path name is written as <code>&quot;id&quot;</code>. A throw instead of <code>status(404)</code> would be a 500 and a timestamp. The method answers.</p>
+<p>Try it yourself. POST the text Meera to <code>/card</code>. What are the two lines?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>201, then Meera. ResponseEntity.status(201) sets the status. The body is the request body, unchanged. 200 would be the wrong stamp for a create. 404 is the other program, for id 2.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Returning 200 for a create. The caller cannot tell a read from a write.</li><li>Throwing for a missing id. That becomes 500, and the body is Boot's error JSON.</li><li>Printing that error JSON. It contains a timestamp.</li><li>Forgetting <code>@RequestBody</code>, so the posted text never arrives.</li><li><code>@PathVariable</code> without <code>&quot;id&quot;</code>. Same 500 as the previous chapter.</li><li>Using 201 for a GET. Created is for the write.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Create.</strong> POST Meera returns 201 and Meera.</li><li><strong>Body.</strong> <code>@RequestBody String</code> is the posted text, not JSON.</li><li><strong>Missing.</strong> GET <code>/card/2</code> returns 404 and missing.</li><li><strong>Answer.</strong> The method returns a <code>ResponseEntity</code>. It does not throw.</li><li><strong>Codes.</strong> 200 found, 201 created, 404 not there. 500 means the method broke.</li></ul>
+<p>Next, Jackson turns a record into JSON with a name and a fee.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li><code>MakeCard</code> posts the text Meera. What is printed?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>201, then Meera. The status comes from ResponseEntity.status(201). The body is the @RequestBody string. A normal return would have been 200. This method chooses 201 because the call is a create, even though the sample does not store the name yet.</p></div></details>
+<ol start="2"><li><code>MissCard</code> GETs <code>/card/2</code>. What is printed, and why not 500?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>404, then missing. The method sees that id is not 1 and returns status 404 with the body missing. It does not throw. A throw would be 500 and an error JSON that includes a timestamp. Answering with ResponseEntity is the fix.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does ResponseEntity add?</summary><div class="qa__a prose"><p>It pairs a status with a body. MakeCard returns 201 and the posted name Meera. MissCard returns 404 and the word missing. A plain String return is always 200 when the method succeeds. ResponseEntity is how you say created or not found without throwing. Throwing turns into 500, which means the server failed, not that the id was absent.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is @RequestBody String?</summary><div class="qa__a prose"><p>It is the raw text of the POST, after the headers. MakeCard sends Meera with BodyPublishers.ofString and reads it back as the argument name. It is not a path segment and not a query pair. It has no fields. A JSON object with name and fee is the next chapter. Until then the body is one string, and the status is what changed.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Which status codes matter here?</summary><div class="qa__a prose"><p>200 is a successful read, which MissCard would use for id 1. 201 is a create, which MakeCard uses. 404 is not found, which id 2 uses. 400 is a bad request, which you will meet with validation. 204 is success with an empty body, unused here. 500 is a bug. You do not return 500 on purpose. If a sample prints 500, the method threw.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does MissCard not throw?</summary><div class="qa__a prose"><p>A missing card is a normal answer. The caller should see 404 and the word missing, which they can branch on. An exception becomes Boot's error body, and that body includes a timestamp, so a test cannot lock it. The method returns ResponseEntity.status(404).body(&quot;missing&quot;). That is the whole fix. The path variable is named &quot;id&quot; so the binding works without the compiler -parameters flag.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Can one class hold POST and GET?</summary><div class="qa__a prose"><p>Yes. These samples are separate so each output is one story. A controller can map POST /card and GET /card/{id} together. The capstone will. The rules do not change. POST of text is 201 and the text. GET of an unknown id is 404 and missing. GET of a known id is 200 and the name.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../path-and-params/"><span>Previous</span><strong>Path and request params</strong></a><span></span></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

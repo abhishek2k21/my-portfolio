@@ -1,121 +1,240 @@
 ---
-title: "Config and profiles"
+title: Config and profiles
 slug: config-profiles
 section: spring
-description: "Learn config and profiles across dev and prod settings."
-tags: ["config","profiles","environment"]
-code: none
+description: A profile picks which fee bean exists. mess is 40 and lab is 50. The active profile is a setting, not a code change.
+tags: [profile, properties, config]
+template: concept
+code: java
 ---
 
 ## Why it matters
 
-The food-order API is one Spring Boot project, and this chapter is the piece named application.properties. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
+A fee hardcoded as 40 is wrong the day the lab charges 50. Recompiling to change a number is how a small library ships the mess price to the lab. Interviewers want profiles, and they want the environment to override a file. Where you'll see this in a real job: the same desk class charges 40 under the mess profile and 50 under the lab profile, with no second copy of the class.
 
 ## Definition
 
-Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. application.properties is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
+A profile is a named set of beans or settings. `spring.profiles.active` chooses the set. `@Profile("mess")` marks a bean that exists only when mess is active. A properties file holds values Boot reads at startup. An environment value can override the file.
+
+Think of two price boards at the same counter. You flip a card that says mess or lab. The desk does not change. The board does. The card is the profile.
+
+Tiny example: with mess active, the price bean answers 40. With lab active, it answers 50.
+
+## How it works
+
+### One class, two beans
+
+`Price` is a plain class with a final rupee field. It is not a `@Component`. If it were, the context would build one and also try to build the profile beans, and `getBean(Price.class)` would see more than one. `PriceConfig` is a `@Configuration`. It declares two `@Bean` methods. `mess()` is `@Profile("mess")` and returns `new Price(40)`. `lab()` is `@Profile("lab")` and returns `new Price(50)`. Only the method whose profile is active runs. The other method is skipped. One `Price` exists.
+
+`MessFee` sets `spring.profiles.active` to `mess` before `run`. The context builds the mess bean. `getBean(Price.class).rupees()` prints 40. `LabFee` sets the profile to `lab` and prints 50. The quiet properties are the same ones from the context chapter, so the banner does not join the number. `web-application-type` is `none` because this chapter does not listen on a port.
+
+The profile is a setting. You can also put `spring.profiles.active=mess` in `application.properties`. A system property, which is how these programs set it, overrides the file. An environment variable of the same name overrides both. That order is the point of config: the jar stays the same, and the machine decides mess or lab. Do not put a password in the file you commit. The sample prices are not secrets. A database password belongs in the environment.
+
+### Properties and YAML
+
+`application.properties` is lines of `key=value`. `application.yml` is the same map with indentation instead of dots. `fee.rupees=40` in properties is `fee:` then `rupees: 40` in YAML. Boot binds either file. This course's project file only turns the banner and the logs off. The prices in the programs are in `@Bean` methods so the profile difference is visible in Java, not hidden in a file you might not open. A later service can move 40 into `application-mess.properties` as `fee.rupees=40` and read it with `@Value("${fee.rupees}")`. That annotation is the same idea as the constructor: the number arrives from outside. This chapter shows the profile switch, which is the part that changes which bean exists.
+
+`@Profile` on a `@Configuration` class turns the whole class off when the profile does not match. `@Profile` on one `@Bean` method is narrower. The programs use the method form so both prices sit in one class and you can see the pair.
+
+| | application.properties | application.yml | profile |
+| --- | --- | --- | --- |
+| What it is | `key=value` lines | The same map, indented | A named set of beans or files |
+| Syntax | `fee.rupees=40` | `fee:` then `rupees: 40` | `@Profile("mess")` |
+| When to use | Short settings | Nested settings you find easier to read | Mess versus lab, or dev versus prod |
+| Performance or memory | Read once at startup | Read once at startup | Beans that do not match are not created |
+| Common pitfall | A secret committed in the file | A tab where a space was required | Two beans of one type both active |
+
+Which one should you pick? Keep the shape of the setting in properties or YAML, whichever the team already reads. Use a profile when a whole bean should exist or not. Let the environment override the file for anything you would not print in a lesson. Do not compile a different class for the lab.
 
 ## Example
 
-Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
+Mess, then lab. Guess the numbers.
 
-```properties project:src/main/resources/application.properties
-spring.application.name=food-order
-spring.datasource.url=jdbc:h2:mem:food;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
-spring.datasource.username=sa
-spring.datasource.password=
-spring.jpa.hibernate.ddl-auto=validate
-spring.jpa.open-in-view=false
-spring.flyway.enabled=true
-app.jwt.secret=food-order-lesson-secret-key-32b
+```java MessFee.java run
+package dev.learn.library;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+
+@SpringBootApplication
+public class MessFee {
+    public static void main(String[] args) {
+        // mess profile selects the 40 bean
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.web-application-type", "none");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.profiles.active", "mess");
+        try (var ctx = SpringApplication.run(MessFee.class, args)) {
+            System.out.println(ctx.getBean(Price.class).rupees());
+        }
+    }
+}
+
+class Price {
+    private final int rupees;
+
+    Price(int rupees) {
+        this.rupees = rupees;
+    }
+
+    int rupees() {
+        return rupees;
+    }
+}
+
+@Configuration
+class PriceConfig {
+    @Bean
+    @Profile("mess")
+    Price mess() {
+        return new Price(40);
+    }
+
+    @Bean
+    @Profile("lab")
+    Price lab() {
+        return new Price(50);
+    }
+}
 ```
 
-Read application.properties as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
+**Expected output**
 
-The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
+```output
+40
+```
 
-Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
+```java LabFee.java run
+package dev.learn.library;
 
-Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. application.properties is on that path even when the method you are reading is not the one that throws.
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
-## Dry run
+@SpringBootApplication
+public class LabFee {
+    public static void main(String[] args) {
+        // lab profile selects the 50 bean
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.web-application-type", "none");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.profiles.active", "lab");
+        try (var ctx = SpringApplication.run(LabFee.class, args)) {
+            System.out.println(ctx.getBean(Price.class).rupees());
+        }
+    }
+}
 
-Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
+class Price {
+    private final int rupees;
+
+    Price(int rupees) {
+        this.rupees = rupees;
+    }
+
+    int rupees() {
+        return rupees;
+    }
+}
+
+@Configuration
+class PriceConfig {
+    @Bean
+    @Profile("mess")
+    Price mess() {
+        return new Price(40);
+    }
+
+    @Bean
+    @Profile("lab")
+    Price lab() {
+        return new Price(50);
+    }
+}
+```
+
+**Expected output**
+
+```output
+50
+```
+
+The two programs are the same classes with one setting different. Mess builds `Price(40)`. Lab builds `Price(50)`. The other `@Bean` method does not run. `getBean(Price.class)` finds one bean, so it does not have to choose. If you activated both profiles, both beans would exist and the lookup would fail. These programs activate one.
+
+Try it yourself. `LabFee` sets the profile to lab. What is printed?
+
+:::answer
+50. The lab bean method returns new Price(50). The mess method is skipped because its profile does not match. The class Price is unchanged. Only the active profile changed.
+:::
 
 ## Common mistakes
 
-- Editing application.properties in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
-- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
-- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
-- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
+- Marking `Price` itself `@Component` and also declaring `@Bean` methods of that type.
+- Activating mess and lab together, then calling `getBean(Price.class)`.
+- Committing a database password in `application.properties`.
+- Editing the class to change 40 into 50 instead of switching the profile.
+- A YAML tab. YAML wants spaces.
+- Expecting the inactive bean to exist and return a default. It was not created.
 
 ## Summary
 
-- application.properties is source in the food-order Maven project, and the site build runs that project's tests.
-- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
-- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
-- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
-- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
+- **Profile.** `spring.profiles.active` is mess or lab. One is on.
+- **Bean.** `@Profile("mess")` builds `Price(40)`. Lab builds `Price(50)`.
+- **One type.** `getBean(Price.class)` works because the other bean was not created.
+- **File.** Properties and YAML are the same map. The environment overrides the file.
+- **Secret.** Prices in the sample are not secrets. A password stays out of the committed file.
+
+Next, a controller method answers an HTTP GET with the text Meera.
 
 ## Practice
 
-1. What does the food-order test prove about application.properties?
+1. `MessFee` sets `spring.profiles.active` to mess. What is printed?
 
 :::answer
-The Maven test boots the Spring context and calls the API. application.properties is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
+40. PriceConfig.mess is the bean method whose profile matches. It returns Price(40). The lab method does not run. getBean finds that one Price.
 :::
 
-2. What is the status when the token is missing, and when the dish is blank?
+2. What changes between `MessFee` and `LabFee`, and what stays the same?
 
 :::answer
-A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
-:::
-
-3. Why does the page of orders include item names?
-
-:::answer
-OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
+The active profile changes from mess to lab, and the printed number changes from 40 to 50. The Price class and the two bean methods are the same text. No second copy of the desk is required. Activating both profiles at once would make getBean fail, because two Price beans would exist.
 :::
 
 ## Interview Q&A
 
 :::qa
-Where does application.properties live?
+What is a Spring profile?
 ---
-It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
+A named set of beans or settings that exist only when that name is active. MessFee sets spring.profiles.active to mess and prints 40. LabFee sets lab and prints 50. @Profile on the bean method is what includes or skips it. The Price class does not change. Profiles are how one jar runs in the mess and in the lab without a second codebase.
 :::
 
 :::qa
-Which annotations does this project actually use?
+Why not mark Price as a component and also declare bean methods?
 ---
-OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
+@Component would ask the scan to build a Price, and the @Bean methods would build more. getBean(Price.class) then sees more than one and fails, or the no-arg component cannot even be built because Price has only a constructor that needs an int. The programs keep Price as a plain class and let PriceConfig construct it. One active profile, one bean.
 :::
 
 :::qa
-What does Flyway do here?
+What overrides application.properties?
 ---
-V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
+A system property overrides the file. An environment variable overrides the system property and the file. That is why these programs set spring.profiles.active with System.setProperty and do not rely on a committed file for the choice. A password belongs in the environment, not in the file you commit. The sample prices are teaching numbers, so they live next to the profile annotation where you can see them.
 :::
 
 :::qa
-How does the JWT filter decide?
+How do properties and YAML differ?
 ---
-It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
+They are two spellings of one map. fee.rupees=40 in a properties file is fee, then rupees, 40 in YAML. Boot reads both. YAML is picky about spaces. A tab is a parse error. Choose the spelling the team already uses. This chapter's runnable difference is the profile, not the file format. The project's application.properties only quiets the banner and the logs.
 :::
 
 :::qa
-What fails on a stale version?
+What happens if no profile matches?
 ---
-KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
+Neither bean method runs. getBean(Price.class) throws because there is no Price. The programs always set mess or lab before run, so one method runs. Forgetting the property in a real service is a startup failure, which is better than silently charging 0. Give every deployment a profile, or give one bean no profile so it exists as the default.
 :::
-
-## Problems
-
-Read these next. They are the official pages for the libraries this project uses.
-
-1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
-2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
-3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
-4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
-5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
-6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

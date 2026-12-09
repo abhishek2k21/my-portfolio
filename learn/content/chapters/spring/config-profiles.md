@@ -1,121 +1,240 @@
 ---
-title: "Config aur profiles"
+title: Config aur profiles
 slug: config-profiles
 section: spring
-description: "Config aur profiles ko ek chhota example se samjho, kyunki dev aur prod ki setting alag honi chahiye."
-tags: ["config","profiles","environment"]
-code: none
+description: Profile chunti hai kaun si fee bean hai. mess 40 hai aur lab 50. Active profile setting hai, code change nahi.
+tags: [profile, properties, config]
+template: concept
+code: java
 ---
 
 ## Why it matters
 
-food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file application.properties hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
+40 hardcoded fee us din galat hai jis din lab 50 leta hai. Number badalne ke liye dubara compile karna hi woh tareeka hai jis se chhoti library mess ki keemat lab ko bhej deti hai. Interviewer profiles chahta hai, aur yeh ki environment file ko override kare. Asli job mein: wahi desk class mess profile pe 40 leti hai aur lab profile pe 50, class ki doosri copy ke bina.
 
 ## Definition
 
-Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. application.properties usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
+Profile beans ya settings ka naam wala set hai. `spring.profiles.active` set chunta hai. `@Profile("mess")` us bean pe nishaan hai jo sirf tab hai jab mess active ho. Properties file woh values rakhti hai jo Boot startup pe padhta hai. Environment value file ko override kar sakti hai.
+
+Ek hi counter pe do price boards socho. Aap ek card palat te ho jispe mess ya lab likha hai. Desk nahi badalti. Board badalta hai. Card profile hai.
+
+Chhota example: mess active ho to price bean 40 kehti hai. Lab active ho to 50.
+
+## How it works
+
+### Ek class, do beans
+
+`Price` plain class hai jisme final rupee field hai. Woh `@Component` nahi hai. Hota to context ek banata aur profile beans bhi, aur `getBean(Price.class)` ek se zyada dekhta. `PriceConfig` `@Configuration` hai. Woh do `@Bean` methods declare karti hai. `mess()` `@Profile("mess")` hai aur `new Price(40)` return karti hai. `lab()` `@Profile("lab")` hai aur `new Price(50)` return karti hai. Sirf woh method chalti hai jiski profile active ho. Doosri method skip hoti hai. Ek `Price` maujood hai.
+
+`MessFee` `run` se pehle `spring.profiles.active` ko `mess` set karta hai. Context mess bean banata hai. `getBean(Price.class).rupees()` 40 print karta hai. `LabFee` profile `lab` set karta hai aur 50 print karta hai. Khamosh properties context chapter wahi hain, isliye banner number ke saath nahi milta. `web-application-type` `none` hai kyunki yeh chapter port pe nahi sunta.
+
+Profile setting hai. Aap `spring.profiles.active=mess` `application.properties` mein bhi rakh sakte ho. System property, jaise yeh programs set karti hain, file ko override karti hai. Usi naam ka environment variable dono ko override karta hai. Config ka yahi point hai: jar wahi rehta hai, aur machine mess ya lab decide karti hai. Jo file aap commit karte ho usme password mat rakho. Sample prices secrets nahi hain. Database password environment mein hona chahiye.
+
+### Properties aur YAML
+
+`application.properties` `key=value` ki lines hain. `application.yml` wahi map hai, dots ki jagah indentation. Properties mein `fee.rupees=40` YAML mein `fee:` phir `rupees: 40` hai. Boot dono files bind karta hai. Is course ki project file sirf banner aur logs band karti hai. Programs ki prices `@Bean` methods mein hain taaki profile ka farak Java mein dikhe, us file mein chhup na ho jo aap shayad na kholo. Baad ki service 40 ko `application-mess.properties` mein `fee.rupees=40` le ja sakti hai aur `@Value("${fee.rupees}")` se padh sakti hai. Woh annotation wahi idea hai jo constructor ka hai: number bahar se aata hai. Yeh chapter profile switch dikhata hai, woh hissa jo yeh decide karta hai kaun si bean hai.
+
+`@Configuration` class pe `@Profile` poori class ko band kar deta hai jab profile na mile. Ek `@Bean` method pe `@Profile` patla hai. Programs method form use karti hain taaki dono prices ek class mein hon aur aap jodi dekh sako.
+
+| | application.properties | application.yml | profile |
+| --- | --- | --- | --- |
+| Kya hai | `key=value` lines | Wahi map, indented | Beans ya files ka naam wala set |
+| Syntax | `fee.rupees=40` | `fee:` phir `rupees: 40` | `@Profile("mess")` |
+| Kab use karo | Chhoti settings | Nested settings jo padhna aasaan ho | Mess versus lab, ya dev versus prod |
+| Speed ya memory | Startup pe ek baar padhi | Startup pe ek baar padhi | Jo beans na milen woh banti nahi |
+| Common pitfall | File mein commit kiya secret | Jahan space chahiye wahan tab | Ek type ke do beans dono active |
+
+Kaun sa chunoon? Setting ki shape properties ya YAML mein rakho, jo team pehle se padhti ho. Profile tab use karo jab poori bean honi chahiye ya nahi. Jo cheez aap lesson mein print na karo use environment file ke upar rakhe. Lab ke liye alag class compile mat karo.
 
 ## Example
 
-Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
+Mess, phir lab. Numbers guess karo.
 
-```properties project:src/main/resources/application.properties
-spring.application.name=food-order
-spring.datasource.url=jdbc:h2:mem:food;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
-spring.datasource.username=sa
-spring.datasource.password=
-spring.jpa.hibernate.ddl-auto=validate
-spring.jpa.open-in-view=false
-spring.flyway.enabled=true
-app.jwt.secret=food-order-lesson-secret-key-32b
+```java MessFee.java run
+package dev.learn.library;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+
+@SpringBootApplication
+public class MessFee {
+    public static void main(String[] args) {
+        // mess profile selects the 40 bean
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.web-application-type", "none");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.profiles.active", "mess");
+        try (var ctx = SpringApplication.run(MessFee.class, args)) {
+            System.out.println(ctx.getBean(Price.class).rupees());
+        }
+    }
+}
+
+class Price {
+    private final int rupees;
+
+    Price(int rupees) {
+        this.rupees = rupees;
+    }
+
+    int rupees() {
+        return rupees;
+    }
+}
+
+@Configuration
+class PriceConfig {
+    @Bean
+    @Profile("mess")
+    Price mess() {
+        return new Price(40);
+    }
+
+    @Bean
+    @Profile("lab")
+    Price lab() {
+        return new Price(50);
+    }
+}
 ```
 
- application.properties ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
+**Expected output**
 
-List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
+```output
+40
+```
 
-Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
+```java LabFee.java run
+package dev.learn.library;
 
-Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. application.properties us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
-## Dry run
+@SpringBootApplication
+public class LabFee {
+    public static void main(String[] args) {
+        // lab profile selects the 50 bean
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.web-application-type", "none");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.profiles.active", "lab");
+        try (var ctx = SpringApplication.run(LabFee.class, args)) {
+            System.out.println(ctx.getBean(Price.class).rupees());
+        }
+    }
+}
 
-Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
+class Price {
+    private final int rupees;
+
+    Price(int rupees) {
+        this.rupees = rupees;
+    }
+
+    int rupees() {
+        return rupees;
+    }
+}
+
+@Configuration
+class PriceConfig {
+    @Bean
+    @Profile("mess")
+    Price mess() {
+        return new Price(40);
+    }
+
+    @Bean
+    @Profile("lab")
+    Price lab() {
+        return new Price(50);
+    }
+}
+```
+
+**Expected output**
+
+```output
+50
+```
+
+Do programs wahi classes hain, ek setting alag. Mess `Price(40)` banata hai. Lab `Price(50)` banata hai. Doosri `@Bean` method nahi chalti. `getBean(Price.class)` ek bean dhoondhta hai, isliye use chunna nahi padta. Dono profiles active karo to dono beans hongi aur lookup fail hogi. Yeh programs ek activate karti hain.
+
+Khud try karo. `LabFee` profile lab set karti hai. Kya print hota hai?
+
+:::answer
+50. Lab bean method new Price(50) return karti hai. Mess method skip hoti hai kyunki uski profile nahi milti. Class Price wahi rehti hai. Sirf active profile badli.
+:::
 
 ## Common mistakes
 
-- application.properties ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
-- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
-- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
-- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
+- `Price` ko khud `@Component` mark karna aur us type ki `@Bean` methods bhi declare karna.
+- Mess aur lab dono ek saath activate karke `getBean(Price.class)` call karna.
+- `application.properties` mein database password commit karna.
+- 40 ko 50 karne ke liye class edit karna, profile switch karne ki jagah.
+- YAML mein tab. YAML spaces chahti hai.
+- Yeh ummeed ki inactive bean maujood hai aur default degi. Woh bani hi nahi.
 
 ## Summary
 
-- application.properties food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
-- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
-- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
-- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
-- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
+- **Profile.** `spring.profiles.active` mess ya lab hai. Ek on hai.
+- **Bean.** `@Profile("mess")` `Price(40)` banati hai. Lab `Price(50)` banati hai.
+- **Ek type.** `getBean(Price.class)` isliye chalta hai kyunki doosri bean bani nahi.
+- **File.** Properties aur YAML ek hi map hain. Environment file ko override karti hai.
+- **Secret.** Sample ki prices secrets nahi. Password committed file se bahar rehta hai.
+
+Aage controller method HTTP GET ka jawab text Meera se deti hai.
 
 ## Practice
 
-1. food-order test application.properties ke baare mein kya sabit karta hai?
+1. `MessFee` `spring.profiles.active` mess set karti hai. Kya print hota hai?
 
 :::answer
-Maven test Spring context boot karta hai aur API call karta hai. application.properties us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
+40. PriceConfig.mess woh bean method hai jiski profile milti hai. Woh Price(40) return karti hai. Lab method nahi chalti. getBean usi ek Price ko dhoondhta hai.
 :::
 
-2. Token na ho to status kya hai, aur dish khaali ho to?
+2. `MessFee` aur `LabFee` ke beech kya badalta hai, aur kya wahi rehta hai?
 
 :::answer
-Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
-:::
-
-3. Order ke page pe item names kyun aate hain?
-
-:::answer
-OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
+Active profile mess se lab ho jati hai, aur printed number 40 se 50. Price class aur do bean methods wahi text hain. Desk ki doosri copy nahi chahiye. Dono profiles ek saath activate karna getBean ko fail karta, kyunki do Price beans hoti.
 :::
 
 ## Interview Q&A
 
 :::qa
-application.properties kahan rehta hai?
+Spring profile kya hai?
 ---
-Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+Beans ya settings ka naam wala set jo sirf tab hai jab woh naam active ho. MessFee spring.profiles.active ko mess set karti hai aur 40 print karti hai. LabFee lab set karti hai aur 50. Bean method pe @Profile use include ya skip karta hai. Price class nahi badalti. Profiles isliye hain taaki ek jar mess aur lab mein chale, doosre codebase ke bina.
 :::
 
 :::qa
-Yeh project kaun se annotations sach mein use karta hai?
+Price ko component kyun na mark karo jab bean methods bhi hon?
 ---
-OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
+@Component scan se Price banwata, aur @Bean methods aur banati. getBean(Price.class) phir ek se zyada dekhta hai aur fail hota hai, ya bina-arg component ban hi nahi sakta kyunki Price ka constructor int maangta hai. Programs Price ko plain class rakhte hain aur PriceConfig use banati hai. Ek active profile, ek bean.
 :::
 
 :::qa
-Flyway yahan kya karta hai?
+application.properties ko kya override karta hai?
 ---
-V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
+System property file ko override karti hai. Environment variable system property aur file dono ko override karti hai. Isliye yeh programs spring.profiles.active System.setProperty se set karti hain aur chunav ke liye committed file pe nahi tikti. Password environment mein hona chahiye, us file mein nahi jo aap commit karte ho. Sample prices padhane ke numbers hain, isliye woh profile annotation ke paas hain jahan aap unhe dekh sako.
 :::
 
 :::qa
-JWT filter faisla kaise karta hai?
+Properties aur YAML mein farak kya hai?
 ---
-Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
+Woh ek map ki do spellings hain. Properties file mein fee.rupees=40 YAML mein fee, phir rupees, 40 hai. Boot dono padhta hai. YAML spaces pe sakht hai. Tab parse error hai. Jo spelling team pehle se use karti hai woh lo. Is chapter ka chalne wala farak profile hai, file format nahi. Project ki application.properties sirf banner aur logs ko khamosh karti hai.
 :::
 
 :::qa
-Stale version pe kya fail hota hai?
+Agar koi profile na mile to kya hota hai?
 ---
-KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
+Koi bean method nahi chalti. getBean(Price.class) throw karta hai kyunki Price hai hi nahi. Programs run se pehle hamesha mess ya lab set karti hain, isliye ek method chalti hai. Asli service mein property bhoolna startup failure hai, jo chup chaap 0 lene se behtar hai. Har deployment ko profile do, ya ek bean ko bina profile ke rakho taaki woh default ke roop mein ho.
 :::
-
-## Problems
-
-Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
-
-1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
-2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
-3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
-4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
-5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
-6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

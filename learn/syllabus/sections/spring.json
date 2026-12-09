@@ -59,41 +59,33 @@
       "slug": "config-profiles",
       "title": "Config aur profiles",
       "titleEn": "Config and profiles",
-      "summary": "Properties aur profile file chunti hai. Env value override karti hai.",
-      "summaryEn": "Properties and a profile pick the file. An environment value overrides.",
-      "status": "soon",
-      "cover": "application.properties vs application.yml. @Value and a small @ConfigurationProperties. spring.profiles.active=mess prints 40, lab prints 50. Env override beats the file. Do not print secrets. Table.",
-      "coverEn": "application.properties versus application.yml. @Value and a small @ConfigurationProperties. spring.profiles.active=mess prints 40, lab prints 50. An environment value beats the file. Do not print secrets. Table."
+      "summary": "Mess profile 40 hai. Lab profile 50 hai.",
+      "summaryEn": "The mess profile is 40. The lab profile is 50.",
+      "status": "ready"
     },
     {
       "slug": "rest-controller",
       "title": "REST controller",
       "titleEn": "REST controller",
-      "summary": "@GetMapping text return karta hai. Status 200.",
-      "summaryEn": "@GetMapping returns text. The status is 200.",
-      "status": "soon",
-      "cover": "@RestController and @GetMapping. Return a String, not JSON yet. Port 0, HttpClient, print status then body. Logging off so output is stable. Table: @Controller vs @RestController.",
-      "coverEn": "@RestController and @GetMapping. Return a String, not JSON yet. Port 0, HttpClient, print status then body. Logging off so the output is stable. Table: @Controller versus @RestController."
+      "summary": "GET /desk 200 aur Meera hai. /hours open hai.",
+      "summaryEn": "GET /desk is 200 and Meera. /hours is open.",
+      "status": "ready"
     },
     {
       "slug": "path-and-params",
       "title": "Path aur request params",
       "titleEn": "Path and request params",
-      "summary": "Path variable desk ka naam hai. Request param fee hai.",
-      "summaryEn": "A path variable is the desk name. A request param is the fee.",
-      "status": "soon",
-      "cover": "@PathVariable and @RequestParam. Two programs, stable strings. Missing required param is the mistake; show the fix as a default or a present param, not a stack trace. Table.",
-      "coverEn": "@PathVariable and @RequestParam. Two programs, stable strings. A missing required param is the mistake; show the fix as a default or a present param, not a stack trace. Table."
+      "summary": "Path Meera lautata hai. Query 40 lautati hai.",
+      "summaryEn": "The path returns Meera. The query returns 40.",
+      "status": "ready"
     },
     {
       "slug": "response-status",
       "title": "ResponseEntity aur status",
       "titleEn": "ResponseEntity and status",
-      "summary": "201 create, 404 missing. Body abhi text hai.",
-      "summaryEn": "201 is create, 404 is missing. The body is still text.",
-      "status": "soon",
-      "cover": "ResponseEntity status codes. POST with @RequestBody String, not a JSON object yet. Print status and body only. 404 for an unknown id via ResponseEntity.notFound. Table of 200, 201, 204, 400, 404.",
-      "coverEn": "ResponseEntity status codes. POST with @RequestBody String, not a JSON object yet. Print status and body only. 404 for an unknown id via ResponseEntity.notFound. Table of 200, 201, 204, 400, 404."
+      "summary": "POST Meera 201 hai. Id 2 404 missing hai.",
+      "summaryEn": "POST Meera is 201. Id 2 is 404 missing.",
+      "status": "ready"
     },
     {
       "slug": "json-jackson",

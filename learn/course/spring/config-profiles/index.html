@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Config aur profiles — Spring Boot" data-title-en="Config and profiles — Spring Boot" data-desc-hi="Profile chunti hai kaun si fee bean hai. mess 40 hai aur lab 50. Active profile setting hai, code change nahi." data-desc-en="A profile picks which fee bean exists. mess is 40 and lab is 50. The active profile is a setting, not a code change." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Config aur profiles — Spring Boot</title>
+  <meta name="description" content="Profile chunti hai kaun si fee bean hai. mess 40 hai aur lab 50. Active profile setting hai, code change nahi.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" aria-current="page" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="spring/config-profiles" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 7 of 24</p>
+      <p class="lede">Profile chunti hai kaun si fee bean hai. mess 40 hai aur lab 50. Active profile setting hai, code change nahi.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=profile">profile</a> <a class="tag" href="../../../search/?tag=properties">properties</a> <a class="tag" href="../../../search/?tag=config">config</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-ek-class-do-beans">Ek class, do beans</a></li><li><a href="#hi-properties-aur-yaml">Properties aur YAML</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>40 hardcoded fee us din galat hai jis din lab 50 leta hai. Number badalne ke liye dubara compile karna hi woh tareeka hai jis se chhoti library mess ki keemat lab ko bhej deti hai. Interviewer profiles chahta hai, aur yeh ki environment file ko override kare. Asli job mein: wahi desk class mess profile pe 40 leti hai aur lab profile pe 50, class ki doosri copy ke bina.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Profile beans ya settings ka naam wala set hai. <code>spring.profiles.active</code> set chunta hai. <code>@Profile(&quot;mess&quot;)</code> us bean pe nishaan hai jo sirf tab hai jab mess active ho. Properties file woh values rakhti hai jo Boot startup pe padhta hai. Environment value file ko override kar sakti hai.</p>
+<p>Ek hi counter pe do price boards socho. Aap ek card palat te ho jispe mess ya lab likha hai. Desk nahi badalti. Board badalta hai. Card profile hai.</p>
+<p>Chhota example: mess active ho to price bean 40 kehti hai. Lab active ho to 50.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-ek-class-do-beans"><a href="#hi-ek-class-do-beans">Ek class, do beans</a></h3>
+<p><code>Price</code> plain class hai jisme final rupee field hai. Woh <code>@Component</code> nahi hai. Hota to context ek banata aur profile beans bhi, aur <code>getBean(Price.class)</code> ek se zyada dekhta. <code>PriceConfig</code> <code>@Configuration</code> hai. Woh do <code>@Bean</code> methods declare karti hai. <code>mess()</code> <code>@Profile(&quot;mess&quot;)</code> hai aur <code>new Price(40)</code> return karti hai. <code>lab()</code> <code>@Profile(&quot;lab&quot;)</code> hai aur <code>new Price(50)</code> return karti hai. Sirf woh method chalti hai jiski profile active ho. Doosri method skip hoti hai. Ek <code>Price</code> maujood hai.</p>
+<p><code>MessFee</code> <code>run</code> se pehle <code>spring.profiles.active</code> ko <code>mess</code> set karta hai. Context mess bean banata hai. <code>getBean(Price.class).rupees()</code> 40 print karta hai. <code>LabFee</code> profile <code>lab</code> set karta hai aur 50 print karta hai. Khamosh properties context chapter wahi hain, isliye banner number ke saath nahi milta. <code>web-application-type</code> <code>none</code> hai kyunki yeh chapter port pe nahi sunta.</p>
+<p>Profile setting hai. Aap <code>spring.profiles.active=mess</code> <code>application.properties</code> mein bhi rakh sakte ho. System property, jaise yeh programs set karti hain, file ko override karti hai. Usi naam ka environment variable dono ko override karta hai. Config ka yahi point hai: jar wahi rehta hai, aur machine mess ya lab decide karti hai. Jo file aap commit karte ho usme password mat rakho. Sample prices secrets nahi hain. Database password environment mein hona chahiye.</p>
+<h3 id="hi-properties-aur-yaml"><a href="#hi-properties-aur-yaml">Properties aur YAML</a></h3>
+<p><code>application.properties</code> <code>key=value</code> ki lines hain. <code>application.yml</code> wahi map hai, dots ki jagah indentation. Properties mein <code>fee.rupees=40</code> YAML mein <code>fee:</code> phir <code>rupees: 40</code> hai. Boot dono files bind karta hai. Is course ki project file sirf banner aur logs band karti hai. Programs ki prices <code>@Bean</code> methods mein hain taaki profile ka farak Java mein dikhe, us file mein chhup na ho jo aap shayad na kholo. Baad ki service 40 ko <code>application-mess.properties</code> mein <code>fee.rupees=40</code> le ja sakti hai aur <code>@Value(&quot;${fee.rupees}&quot;)</code> se padh sakti hai. Woh annotation wahi idea hai jo constructor ka hai: number bahar se aata hai. Yeh chapter profile switch dikhata hai, woh hissa jo yeh decide karta hai kaun si bean hai.</p>
+<p><code>@Configuration</code> class pe <code>@Profile</code> poori class ko band kar deta hai jab profile na mile. Ek <code>@Bean</code> method pe <code>@Profile</code> patla hai. Programs method form use karti hain taaki dono prices ek class mein hon aur aap jodi dekh sako.</p>
+<table><thead><tr><th></th><th>application.properties</th><th>application.yml</th><th>profile</th></tr></thead><tbody><tr><td>Kya hai</td><td><code>key=value</code> lines</td><td>Wahi map, indented</td><td>Beans ya files ka naam wala set</td></tr><tr><td>Syntax</td><td><code>fee.rupees=40</code></td><td><code>fee:</code> phir <code>rupees: 40</code></td><td><code>@Profile(&quot;mess&quot;)</code></td></tr><tr><td>Kab use karo</td><td>Chhoti settings</td><td>Nested settings jo padhna aasaan ho</td><td>Mess versus lab, ya dev versus prod</td></tr><tr><td>Speed ya memory</td><td>Startup pe ek baar padhi</td><td>Startup pe ek baar padhi</td><td>Jo beans na milen woh banti nahi</td></tr><tr><td>Common pitfall</td><td>File mein commit kiya secret</td><td>Jahan space chahiye wahan tab</td><td>Ek type ke do beans dono active</td></tr></tbody></table>
+<p>Kaun sa chunoon? Setting ki shape properties ya YAML mein rakho, jo team pehle se padhti ho. Profile tab use karo jab poori bean honi chahiye ya nahi. Jo cheez aap lesson mein print na karo use environment file ke upar rakhe. Lab ke liye alag class compile mat karo.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Mess, phir lab. Numbers guess karo.</p>
+<figure class="code"><figcaption><span>MessFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.context.annotation.Bean;
+<span class="tok-k">import</span> org.springframework.context.annotation.Configuration;
+<span class="tok-k">import</span> org.springframework.context.annotation.Profile;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> MessFee {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// mess profile selects the 40 bean</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.profiles.active&quot;</span>, <span class="tok-s">&quot;mess&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(MessFee.<span class="tok-k">class</span>, args)) {
+            System.out.println(ctx.getBean(Price.<span class="tok-k">class</span>).rupees());
+        }
+    }
+}
+
+<span class="tok-k">class</span> Price {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> <span class="tok-k">int</span> rupees;
+
+    Price(<span class="tok-k">int</span> rupees) {
+        <span class="tok-k">this</span>.rupees = rupees;
+    }
+
+    <span class="tok-k">int</span> rupees() {
+        <span class="tok-k">return</span> rupees;
+    }
+}
+
+<span class="tok-a">@Configuration</span>
+<span class="tok-k">class</span> PriceConfig {
+    <span class="tok-a">@Bean</span>
+    <span class="tok-a">@Profile</span>(<span class="tok-s">&quot;mess&quot;</span>)
+    Price mess() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Price(<span class="tok-n">40</span>);
+    }
+
+    <span class="tok-a">@Bean</span>
+    <span class="tok-a">@Profile</span>(<span class="tok-s">&quot;lab&quot;</span>)
+    Price lab() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Price(<span class="tok-n">50</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40</code></pre></figure>
+<figure class="code"><figcaption><span>LabFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.context.annotation.Bean;
+<span class="tok-k">import</span> org.springframework.context.annotation.Configuration;
+<span class="tok-k">import</span> org.springframework.context.annotation.Profile;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> LabFee {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lab profile selects the 50 bean</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.profiles.active&quot;</span>, <span class="tok-s">&quot;lab&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(LabFee.<span class="tok-k">class</span>, args)) {
+            System.out.println(ctx.getBean(Price.<span class="tok-k">class</span>).rupees());
+        }
+    }
+}
+
+<span class="tok-k">class</span> Price {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> <span class="tok-k">int</span> rupees;
+
+    Price(<span class="tok-k">int</span> rupees) {
+        <span class="tok-k">this</span>.rupees = rupees;
+    }
+
+    <span class="tok-k">int</span> rupees() {
+        <span class="tok-k">return</span> rupees;
+    }
+}
+
+<span class="tok-a">@Configuration</span>
+<span class="tok-k">class</span> PriceConfig {
+    <span class="tok-a">@Bean</span>
+    <span class="tok-a">@Profile</span>(<span class="tok-s">&quot;mess&quot;</span>)
+    Price mess() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Price(<span class="tok-n">40</span>);
+    }
+
+    <span class="tok-a">@Bean</span>
+    <span class="tok-a">@Profile</span>(<span class="tok-s">&quot;lab&quot;</span>)
+    Price lab() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Price(<span class="tok-n">50</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>50</code></pre></figure>
+<p>Do programs wahi classes hain, ek setting alag. Mess <code>Price(40)</code> banata hai. Lab <code>Price(50)</code> banata hai. Doosri <code>@Bean</code> method nahi chalti. <code>getBean(Price.class)</code> ek bean dhoondhta hai, isliye use chunna nahi padta. Dono profiles active karo to dono beans hongi aur lookup fail hogi. Yeh programs ek activate karti hain.</p>
+<p>Khud try karo. <code>LabFee</code> profile lab set karti hai. Kya print hota hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="50"><li>Lab bean method new Price(50) return karti hai. Mess method skip hoti hai kyunki uski profile nahi milti. Class Price wahi rehti hai. Sirf active profile badli.</li></ol></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>Price</code> ko khud <code>@Component</code> mark karna aur us type ki <code>@Bean</code> methods bhi declare karna.</li><li>Mess aur lab dono ek saath activate karke <code>getBean(Price.class)</code> call karna.</li><li><code>application.properties</code> mein database password commit karna.</li><li>40 ko 50 karne ke liye class edit karna, profile switch karne ki jagah.</li><li>YAML mein tab. YAML spaces chahti hai.</li><li>Yeh ummeed ki inactive bean maujood hai aur default degi. Woh bani hi nahi.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Profile.</strong> <code>spring.profiles.active</code> mess ya lab hai. Ek on hai.</li><li><strong>Bean.</strong> <code>@Profile(&quot;mess&quot;)</code> <code>Price(40)</code> banati hai. Lab <code>Price(50)</code> banati hai.</li><li><strong>Ek type.</strong> <code>getBean(Price.class)</code> isliye chalta hai kyunki doosri bean bani nahi.</li><li><strong>File.</strong> Properties aur YAML ek hi map hain. Environment file ko override karti hai.</li><li><strong>Secret.</strong> Sample ki prices secrets nahi. Password committed file se bahar rehta hai.</li></ul>
+<p>Aage controller method HTTP GET ka jawab text Meera se deti hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>MessFee</code> <code>spring.profiles.active</code> mess set karti hai. Kya print hota hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="40"><li>PriceConfig.mess woh bean method hai jiski profile milti hai. Woh Price(40) return karti hai. Lab method nahi chalti. getBean usi ek Price ko dhoondhta hai.</li></ol></div></details>
+<ol start="2"><li><code>MessFee</code> aur <code>LabFee</code> ke beech kya badalta hai, aur kya wahi rehta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Active profile mess se lab ho jati hai, aur printed number 40 se 50. Price class aur do bean methods wahi text hain. Desk ki doosri copy nahi chahiye. Dono profiles ek saath activate karna getBean ko fail karta, kyunki do Price beans hoti.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Spring profile kya hai?</summary><div class="qa__a prose"><p>Beans ya settings ka naam wala set jo sirf tab hai jab woh naam active ho. MessFee spring.profiles.active ko mess set karti hai aur 40 print karti hai. LabFee lab set karti hai aur 50. Bean method pe @Profile use include ya skip karta hai. Price class nahi badalti. Profiles isliye hain taaki ek jar mess aur lab mein chale, doosre codebase ke bina.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Price ko component kyun na mark karo jab bean methods bhi hon?</summary><div class="qa__a prose"><p>@Component scan se Price banwata, aur @Bean methods aur banati. getBean(Price.class) phir ek se zyada dekhta hai aur fail hota hai, ya bina-arg component ban hi nahi sakta kyunki Price ka constructor int maangta hai. Programs Price ko plain class rakhte hain aur PriceConfig use banati hai. Ek active profile, ek bean.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>application.properties ko kya override karta hai?</summary><div class="qa__a prose"><p>System property file ko override karti hai. Environment variable system property aur file dono ko override karti hai. Isliye yeh programs spring.profiles.active System.setProperty se set karti hain aur chunav ke liye committed file pe nahi tikti. Password environment mein hona chahiye, us file mein nahi jo aap commit karte ho. Sample prices padhane ke numbers hain, isliye woh profile annotation ke paas hain jahan aap unhe dekh sako.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Properties aur YAML mein farak kya hai?</summary><div class="qa__a prose"><p>Woh ek map ki do spellings hain. Properties file mein fee.rupees=40 YAML mein fee, phir rupees, 40 hai. Boot dono padhta hai. YAML spaces pe sakht hai. Tab parse error hai. Jo spelling team pehle se use karti hai woh lo. Is chapter ka chalne wala farak profile hai, file format nahi. Project ki application.properties sirf banner aur logs ko khamosh karti hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Agar koi profile na mile to kya hota hai?</summary><div class="qa__a prose"><p>Koi bean method nahi chalti. getBean(Price.class) throw karta hai kyunki Price hai hi nahi. Programs run se pehle hamesha mess ya lab set karti hain, isliye ek method chalti hai. Asli service mein property bhoolna startup failure hai, jo chup chaap 0 lene se behtar hai. Har deployment ko profile do, ya ek bean ko bina profile ke rakho taaki woh default ke roop mein ho.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../bean-scopes/"><span>Pichla</span><strong>Bean scopes</strong></a><a class="pager__next" href="../rest-controller/"><span>Agla</span><strong>REST controller</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 7 of 24</p>
+      <p class="lede">A profile picks which fee bean exists. mess is 40 and lab is 50. The active profile is a setting, not a code change.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=profile">profile</a> <a class="tag" href="../../../search/?tag=properties">properties</a> <a class="tag" href="../../../search/?tag=config">config</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-one-class-two-beans">One class, two beans</a></li><li><a href="#en-properties-and-yaml">Properties and YAML</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A fee hardcoded as 40 is wrong the day the lab charges 50. Recompiling to change a number is how a small library ships the mess price to the lab. Interviewers want profiles, and they want the environment to override a file. Where you'll see this in a real job: the same desk class charges 40 under the mess profile and 50 under the lab profile, with no second copy of the class.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A profile is a named set of beans or settings. <code>spring.profiles.active</code> chooses the set. <code>@Profile(&quot;mess&quot;)</code> marks a bean that exists only when mess is active. A properties file holds values Boot reads at startup. An environment value can override the file.</p>
+<p>Think of two price boards at the same counter. You flip a card that says mess or lab. The desk does not change. The board does. The card is the profile.</p>
+<p>Tiny example: with mess active, the price bean answers 40. With lab active, it answers 50.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-one-class-two-beans"><a href="#en-one-class-two-beans">One class, two beans</a></h3>
+<p><code>Price</code> is a plain class with a final rupee field. It is not a <code>@Component</code>. If it were, the context would build one and also try to build the profile beans, and <code>getBean(Price.class)</code> would see more than one. <code>PriceConfig</code> is a <code>@Configuration</code>. It declares two <code>@Bean</code> methods. <code>mess()</code> is <code>@Profile(&quot;mess&quot;)</code> and returns <code>new Price(40)</code>. <code>lab()</code> is <code>@Profile(&quot;lab&quot;)</code> and returns <code>new Price(50)</code>. Only the method whose profile is active runs. The other method is skipped. One <code>Price</code> exists.</p>
+<p><code>MessFee</code> sets <code>spring.profiles.active</code> to <code>mess</code> before <code>run</code>. The context builds the mess bean. <code>getBean(Price.class).rupees()</code> prints 40. <code>LabFee</code> sets the profile to <code>lab</code> and prints 50. The quiet properties are the same ones from the context chapter, so the banner does not join the number. <code>web-application-type</code> is <code>none</code> because this chapter does not listen on a port.</p>
+<p>The profile is a setting. You can also put <code>spring.profiles.active=mess</code> in <code>application.properties</code>. A system property, which is how these programs set it, overrides the file. An environment variable of the same name overrides both. That order is the point of config: the jar stays the same, and the machine decides mess or lab. Do not put a password in the file you commit. The sample prices are not secrets. A database password belongs in the environment.</p>
+<h3 id="en-properties-and-yaml"><a href="#en-properties-and-yaml">Properties and YAML</a></h3>
+<p><code>application.properties</code> is lines of <code>key=value</code>. <code>application.yml</code> is the same map with indentation instead of dots. <code>fee.rupees=40</code> in properties is <code>fee:</code> then <code>rupees: 40</code> in YAML. Boot binds either file. This course's project file only turns the banner and the logs off. The prices in the programs are in <code>@Bean</code> methods so the profile difference is visible in Java, not hidden in a file you might not open. A later service can move 40 into <code>application-mess.properties</code> as <code>fee.rupees=40</code> and read it with <code>@Value(&quot;${fee.rupees}&quot;)</code>. That annotation is the same idea as the constructor: the number arrives from outside. This chapter shows the profile switch, which is the part that changes which bean exists.</p>
+<p><code>@Profile</code> on a <code>@Configuration</code> class turns the whole class off when the profile does not match. <code>@Profile</code> on one <code>@Bean</code> method is narrower. The programs use the method form so both prices sit in one class and you can see the pair.</p>
+<table><thead><tr><th></th><th>application.properties</th><th>application.yml</th><th>profile</th></tr></thead><tbody><tr><td>What it is</td><td><code>key=value</code> lines</td><td>The same map, indented</td><td>A named set of beans or files</td></tr><tr><td>Syntax</td><td><code>fee.rupees=40</code></td><td><code>fee:</code> then <code>rupees: 40</code></td><td><code>@Profile(&quot;mess&quot;)</code></td></tr><tr><td>When to use</td><td>Short settings</td><td>Nested settings you find easier to read</td><td>Mess versus lab, or dev versus prod</td></tr><tr><td>Performance or memory</td><td>Read once at startup</td><td>Read once at startup</td><td>Beans that do not match are not created</td></tr><tr><td>Common pitfall</td><td>A secret committed in the file</td><td>A tab where a space was required</td><td>Two beans of one type both active</td></tr></tbody></table>
+<p>Which one should you pick? Keep the shape of the setting in properties or YAML, whichever the team already reads. Use a profile when a whole bean should exist or not. Let the environment override the file for anything you would not print in a lesson. Do not compile a different class for the lab.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Mess, then lab. Guess the numbers.</p>
+<figure class="code"><figcaption><span>MessFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.context.annotation.Bean;
+<span class="tok-k">import</span> org.springframework.context.annotation.Configuration;
+<span class="tok-k">import</span> org.springframework.context.annotation.Profile;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> MessFee {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// mess profile selects the 40 bean</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.profiles.active&quot;</span>, <span class="tok-s">&quot;mess&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(MessFee.<span class="tok-k">class</span>, args)) {
+            System.out.println(ctx.getBean(Price.<span class="tok-k">class</span>).rupees());
+        }
+    }
+}
+
+<span class="tok-k">class</span> Price {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> <span class="tok-k">int</span> rupees;
+
+    Price(<span class="tok-k">int</span> rupees) {
+        <span class="tok-k">this</span>.rupees = rupees;
+    }
+
+    <span class="tok-k">int</span> rupees() {
+        <span class="tok-k">return</span> rupees;
+    }
+}
+
+<span class="tok-a">@Configuration</span>
+<span class="tok-k">class</span> PriceConfig {
+    <span class="tok-a">@Bean</span>
+    <span class="tok-a">@Profile</span>(<span class="tok-s">&quot;mess&quot;</span>)
+    Price mess() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Price(<span class="tok-n">40</span>);
+    }
+
+    <span class="tok-a">@Bean</span>
+    <span class="tok-a">@Profile</span>(<span class="tok-s">&quot;lab&quot;</span>)
+    Price lab() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Price(<span class="tok-n">50</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40</code></pre></figure>
+<figure class="code"><figcaption><span>LabFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.context.annotation.Bean;
+<span class="tok-k">import</span> org.springframework.context.annotation.Configuration;
+<span class="tok-k">import</span> org.springframework.context.annotation.Profile;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> LabFee {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lab profile selects the 50 bean</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.profiles.active&quot;</span>, <span class="tok-s">&quot;lab&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(LabFee.<span class="tok-k">class</span>, args)) {
+            System.out.println(ctx.getBean(Price.<span class="tok-k">class</span>).rupees());
+        }
+    }
+}
+
+<span class="tok-k">class</span> Price {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> <span class="tok-k">int</span> rupees;
+
+    Price(<span class="tok-k">int</span> rupees) {
+        <span class="tok-k">this</span>.rupees = rupees;
+    }
+
+    <span class="tok-k">int</span> rupees() {
+        <span class="tok-k">return</span> rupees;
+    }
+}
+
+<span class="tok-a">@Configuration</span>
+<span class="tok-k">class</span> PriceConfig {
+    <span class="tok-a">@Bean</span>
+    <span class="tok-a">@Profile</span>(<span class="tok-s">&quot;mess&quot;</span>)
+    Price mess() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Price(<span class="tok-n">40</span>);
+    }
+
+    <span class="tok-a">@Bean</span>
+    <span class="tok-a">@Profile</span>(<span class="tok-s">&quot;lab&quot;</span>)
+    Price lab() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Price(<span class="tok-n">50</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>50</code></pre></figure>
+<p>The two programs are the same classes with one setting different. Mess builds <code>Price(40)</code>. Lab builds <code>Price(50)</code>. The other <code>@Bean</code> method does not run. <code>getBean(Price.class)</code> finds one bean, so it does not have to choose. If you activated both profiles, both beans would exist and the lookup would fail. These programs activate one.</p>
+<p>Try it yourself. <code>LabFee</code> sets the profile to lab. What is printed?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="50"><li>The lab bean method returns new Price(50). The mess method is skipped because its profile does not match. The class Price is unchanged. Only the active profile changed.</li></ol></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Marking <code>Price</code> itself <code>@Component</code> and also declaring <code>@Bean</code> methods of that type.</li><li>Activating mess and lab together, then calling <code>getBean(Price.class)</code>.</li><li>Committing a database password in <code>application.properties</code>.</li><li>Editing the class to change 40 into 50 instead of switching the profile.</li><li>A YAML tab. YAML wants spaces.</li><li>Expecting the inactive bean to exist and return a default. It was not created.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Profile.</strong> <code>spring.profiles.active</code> is mess or lab. One is on.</li><li><strong>Bean.</strong> <code>@Profile(&quot;mess&quot;)</code> builds <code>Price(40)</code>. Lab builds <code>Price(50)</code>.</li><li><strong>One type.</strong> <code>getBean(Price.class)</code> works because the other bean was not created.</li><li><strong>File.</strong> Properties and YAML are the same map. The environment overrides the file.</li><li><strong>Secret.</strong> Prices in the sample are not secrets. A password stays out of the committed file.</li></ul>
+<p>Next, a controller method answers an HTTP GET with the text Meera.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li><code>MessFee</code> sets <code>spring.profiles.active</code> to mess. What is printed?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="40"><li>PriceConfig.mess is the bean method whose profile matches. It returns Price(40). The lab method does not run. getBean finds that one Price.</li></ol></div></details>
+<ol start="2"><li>What changes between <code>MessFee</code> and <code>LabFee</code>, and what stays the same?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The active profile changes from mess to lab, and the printed number changes from 40 to 50. The Price class and the two bean methods are the same text. No second copy of the desk is required. Activating both profiles at once would make getBean fail, because two Price beans would exist.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is a Spring profile?</summary><div class="qa__a prose"><p>A named set of beans or settings that exist only when that name is active. MessFee sets spring.profiles.active to mess and prints 40. LabFee sets lab and prints 50. @Profile on the bean method is what includes or skips it. The Price class does not change. Profiles are how one jar runs in the mess and in the lab without a second codebase.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why not mark Price as a component and also declare bean methods?</summary><div class="qa__a prose"><p>@Component would ask the scan to build a Price, and the @Bean methods would build more. getBean(Price.class) then sees more than one and fails, or the no-arg component cannot even be built because Price has only a constructor that needs an int. The programs keep Price as a plain class and let PriceConfig construct it. One active profile, one bean.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What overrides application.properties?</summary><div class="qa__a prose"><p>A system property overrides the file. An environment variable overrides the system property and the file. That is why these programs set spring.profiles.active with System.setProperty and do not rely on a committed file for the choice. A password belongs in the environment, not in the file you commit. The sample prices are teaching numbers, so they live next to the profile annotation where you can see them.</p></div></details>
+<details class="note qa" id="en-q4"><summary>How do properties and YAML differ?</summary><div class="qa__a prose"><p>They are two spellings of one map. fee.rupees=40 in a properties file is fee, then rupees, 40 in YAML. Boot reads both. YAML is picky about spaces. A tab is a parse error. Choose the spelling the team already uses. This chapter's runnable difference is the profile, not the file format. The project's application.properties only quiets the banner and the logs.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What happens if no profile matches?</summary><div class="qa__a prose"><p>Neither bean method runs. getBean(Price.class) throws because there is no Price. The programs always set mess or lab before run, so one method runs. Forgetting the property in a real service is a startup failure, which is better than silently charging 0. Give every deployment a profile, or give one bean no profile so it exists as the default.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../bean-scopes/"><span>Previous</span><strong>Bean scopes</strong></a><a class="pager__next" href="../rest-controller/"><span>Next</span><strong>REST controller</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

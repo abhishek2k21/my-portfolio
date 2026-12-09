@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="hi" data-title-hi="REST controller — Spring Boot" data-title-en="REST controller — Spring Boot" data-desc-hi="@RestController aur @GetMapping HTTP GET ka jawab dete hain. Body text Meera hai aur status 200. JSON baad mein hai." data-desc-en="@RestController and @GetMapping answer an HTTP GET. The body is the text Meera and the status is 200. JSON comes later." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>REST controller — Spring Boot</title>
+  <meta name="description" content="@RestController aur @GetMapping HTTP GET ka jawab dete hain. Body text Meera hai aur status 200. JSON baad mein hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" aria-current="page" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="spring/rest-controller" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 8 of 24</p>
+      <p class="lede">@RestController aur @GetMapping HTTP GET ka jawab dete hain. Body text Meera hai aur status 200. JSON baad mein hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=rest">rest</a> <a class="tag" href="../../../search/?tag=getmapping">getmapping</a> <a class="tag" href="../../../search/?tag=controller">controller</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-method-jawab-hai">Method jawab hai</a></li><li><a href="#hi-abhi-json-nahi">Abhi JSON nahi</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Jo method sirf <code>main</code> ke andar chale woh browser ya doosri service ka jawab nahi de sakti. Library desk ko sunna padta hai. Interviewer <code>@RestController</code>, <code>@GetMapping</code>, aur status aur body ka farak chahta hai. Asli job mein: <code>/desk</code> pe GET naam Meera status 200 ke saath deta hai, aur <code>/hours</code> pe GET open deta hai, abhi bhi text.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Controller woh bean hai jiske methods HTTP ka jawab dete hain. <code>@RestController</code> class pe nishaan hai. <code>@GetMapping</code> us method pe nishaan hai jo us path pe GET pe chalti hai. Method ki return value body hai. Status, jab aap use set na karo, 200 hai.</p>
+<p>Khidki socho jispe number likha ho. Koi us number pe poochta hai. Aap kagaz ki parchi dete ho. Number path hai. Parchi body hai. Aap unhe Java object nahi de rahe jo woh haath mein pakad saken. Aap unhe text de rahe ho.</p>
+<p>Chhota example: GET <code>/desk</code> status 200 aur body Meera print karta hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-method-jawab-hai"><a href="#hi-method-jawab-hai">Method jawab hai</a></h3>
+<p><code>HelloDesk</code> <code>@SpringBootApplication</code> hai aur <code>@RestController</code>. Boot embedded server start karta hai kyunki yeh program web type <code>none</code> set nahi karta. <code>server.port</code> <code>0</code> hai, isliye server khali port chunta hai. <code>local.server.port</code> woh port hai jab <code>run</code> return kare. <code>HttpClient</code> us port pe <code>http://127.0.0.1</code> call karta hai. Call isi machine pe rehti hai. Sample pehle se chune hue port pe nahi tikta.</p>
+<p><code>@GetMapping(&quot;/desk&quot;)</code> GET <code>/desk</code> pe <code>desk()</code> chalata hai. Method string Meera return karti hai. Class <code>@RestController</code> hai, isliye woh string body hai, view ka naam nahi. Client status print karta hai, phir body. Lines 200 aur Meera hain.</p>
+<p><code>OpenDesk</code> wahi shape <code>/hours</code> pe hai. Method open return karti hai. Lines 200 aur open hain. Do mappings do methods hain. Path hi chunav hai. Doosri class doosri process hai, isliye do servers port share nahi karte aur takrate nahi.</p>
+<p>Khamosh properties banner aur logs band rakhti hain. Woh web type none set nahi karti. Karti to port na hota aur client fail hota. Logging band karna in programs mein 500 aap se nahi chhupata, kyunki client status print karta hai. 500, 500 dikhta, aur build 200 se nahi milta.</p>
+<h3 id="hi-abhi-json-nahi"><a href="#hi-abhi-json-nahi">Abhi JSON nahi</a></h3>
+<p>Body Java <code>String</code> hai. Agle chapters path variable, request parameter, aur status jo aap chuno jodenge. JSON, record jo braces wale text mein badle, apna chapter hai. Agar yeh method record return kare, Boot JSON likhega, aur aap aisa tool use karoge jo aapne padha nahi. Us chapter tak text return karo.</p>
+<p><code>@Controller</code> bina <code>Rest</code> page template dhoondhta hai. <code>@RestController</code> return value response mein likhta hai. Yeh course value likhta hai. Server pe bana page alag stack hai.</p>
+<table><thead><tr><th></th><th>@RestController</th><th>@Controller</th><th>main ka print</th></tr></thead><tbody><tr><td>Kya hai</td><td>Methods HTTP body likhte hain</td><td>Methods view ka naam dete hain</td><td>Process output pe line</td></tr><tr><td>Syntax</td><td><code>@GetMapping(&quot;/desk&quot;)</code></td><td>wahi mapping, aur view</td><td><code>System.out.println</code></td></tr><tr><td>Kab use karo</td><td>Service jise doosra program call kare</td><td>Template se HTML ka page</td><td>Lesson jisme client na ho</td></tr><tr><td>Speed ya memory</td><td>Ek server, ek port</td><td>Ek server, aur templates</td><td>Koi socket nahi</td></tr><tr><td>Common pitfall</td><td>Record return karna jab JSON abhi nahi</td><td>Yeh ummeed ki string body hai</td><td>Print ko HTTP response maan lena</td></tr></tbody></table>
+<p>Kaun sa chunoon? Is course ke liye <code>@RestController</code> aur <code>String</code>. <code>main</code> ka client sample ko status aur body dikhata hai, browser ke bina. Asli caller wahi HTTP hai, doosri machine se, fixed port pe jo aap config mein rakho, 0 ki jagah.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Desk, phir hours. Lines guess karo.</p>
+<figure class="code"><figcaption><span>HelloDesk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> HelloDesk {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// port 0 picks a free port; the body is text</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(HelloDesk.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest req = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/desk&quot;</span>)).build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/desk&quot;</span>)
+    String desk() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;Meera&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+Meera</code></pre></figure>
+<figure class="code"><figcaption><span>OpenDesk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> OpenDesk {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// a second path, still text, still 200</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(OpenDesk.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest req = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/hours&quot;</span>)).build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/hours&quot;</span>)
+    String hours() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;open&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+open</code></pre></figure>
+<p><code>run</code> server start karta hai. Client path GET karta hai. Status 200 default hai jab method aam taur pe return kare. Body woh string hai jo method ne return ki. <code>/desk</code> Meera hai. <code>/hours</code> open hai. Jis path pe method na ho woh 404 hota, jo yeh programs call nahi karti. Context print ke baad band hota hai, jo server rokta hai.</p>
+<p>Khud try karo. <code>HelloDesk</code> pe GET <code>/desk</code>. Do lines kya hain?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>200, phir Meera. 200 status hai. Meera body hai, desk() ki return value. Port startup pe chunta hai aur output ka hissa nahi. open doosre program ka hai, /hours pe.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Web type <code>none</code> set karke phir path GET karna.</li><li>Record return karke yeh ummeed ki body shabd Meera hogi. Woh baad mein JSON banta hai.</li><li><code>@RestController</code> bhoolna aur yeh sochna ki string body kyun nahi.</li><li>Do programs jo saath chalen unme port 8080 hardcoded karna. Port 0 usse bachata hai.</li><li>Method ke andar <code>System.out.println</code> ko HTTP body maan lena. Return value body hai.</li><li>Mapping jo client ke URL se na mile. <code>/desk</code> <code>/desk/</code> nahi hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Controller.</strong> <code>@RestController</code> return value ko body likhta hai.</li><li><strong>GET.</strong> <code>@GetMapping(&quot;/desk&quot;)</code> GET <code>/desk</code> ka jawab Meera se deta hai.</li><li><strong>Status.</strong> Aam return 200 hai. Sample status print karta hai, phir body.</li><li><strong>Hours.</strong> <code>/hours</code> open return karta hai, wahi shape, doosra path.</li><li><strong>Text.</strong> Body string hai. JSON baad ka chapter hai.</li></ul>
+<p>Aage naam path mein baith sakta hai, aur fee query parameter mein.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>GET <code>/desk</code> pe <code>HelloDesk</code> kya print karta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>200, phir Meera. Status safal method ka default hai. Body woh string hai jo desk() return karti hai. Server port random hai aur print nahi hota.</p></div></details>
+<ol start="2"><li><code>OpenDesk</code> <code>/hours</code> map karta hai. Kya print hota hai, aur woh Meera kyun nahi hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>200, phir open. Path /hours hours() call karta hai, jo open return karti hai. /desk doosre program ki doosri method hai. Status phir bhi 200 hai kyunki method aam taur pe return karti hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>@RestController kya badalta hai?</summary><div class="qa__a prose"><p>Woh controller hai jiski return value HTTP body hai. HelloDesk Meera return karta hai aur client 200 phir Meera print karta hai. Plain @Controller view ka naam dhoondhta hai, string nahi likhta. Yeh course RestController use karta hai kyunki caller ko text chahiye, HTML template nahi. Class bean bhi hai, usi scan se jo pehle components ki thi.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Port 0 kyun hai?</summary><div class="qa__a prose"><p>Port 0 operating system se khali port maangta hai. local.server.port woh number hai jab server start ho. Client use karta hai aur print nahi karta. Do samples 8080 pe ladhe bina chal sakte hain. Deployed service fixed port use karti hai, config se, 0 nahi. Sample 0 isliye use karta hai taaki output status aur body rahe.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Status aur body mein farak kya hai?</summary><div class="qa__a prose"><p>Status number hai, in programs mein 200. Body text hai, Meera ya open. Callers status pe branch karte hain aur value ke liye body padhte hain. Sirf body print karna 500 chhupa deta. Yeh programs dono print karti hain. Baad ka chapter ResponseEntity se 200 ke alawa status set karta hai. Tab tak aam return 200 hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Abhi card object kyun return na karo?</summary><div class="qa__a prose"><p>Boot us object ko JSON bana deta. JSON Jackson wala chapter hai. Is chapter ka contract text hai: Meera aur open. Abhi JSON milana aisi library use karta jo aapne nahi dekhi, aur output braces hota, shabd nahi. Jackson wale chapter tak String pe raho.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Kya logging band karna errors chhupata hai?</summary><div class="qa__a prose"><p>Woh server ki log lines chhupata hai. Client jo status print karta hai use nahi. Tooti mapping sample output mein 500 ya 404 print karti hai, aur build fail hoti hai kyunki expected lines 200 aur body hain. Khamosh properties isliye hain taaki banner 200 ke upar na aaye. Woh fail hui request nigalne ka tareeka nahi hain.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../config-profiles/"><span>Pichla</span><strong>Config aur profiles</strong></a><a class="pager__next" href="../path-and-params/"><span>Agla</span><strong>Path aur request params</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 8 of 24</p>
+      <p class="lede">@RestController and @GetMapping answer an HTTP GET. The body is the text Meera and the status is 200. JSON comes later.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=rest">rest</a> <a class="tag" href="../../../search/?tag=getmapping">getmapping</a> <a class="tag" href="../../../search/?tag=controller">controller</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-method-is-the-answer">The method is the answer</a></li><li><a href="#en-not-json-yet">Not JSON yet</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A method that only runs inside <code>main</code> cannot answer a browser or another service. The library desk has to listen. Interviewers want <code>@RestController</code>, <code>@GetMapping</code>, and the difference between the status and the body. Where you'll see this in a real job: a GET to <code>/desk</code> returns the name Meera with status 200, and a GET to <code>/hours</code> returns open, still as text.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A controller is a bean whose methods answer HTTP. <code>@RestController</code> marks the class. <code>@GetMapping</code> marks the method that runs for a GET on that path. The method's return value is the body. The status, when you do not set one, is 200.</p>
+<p>Think of a window with a number painted on it. Someone asks at that number. You answer with a slip of paper. The number is the path. The slip is the body. You are not handing them a Java object they can hold. You are handing them text.</p>
+<p>Tiny example: GET <code>/desk</code> prints status 200 and body Meera.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-method-is-the-answer"><a href="#en-the-method-is-the-answer">The method is the answer</a></h3>
+<p><code>HelloDesk</code> is <code>@SpringBootApplication</code> and <code>@RestController</code>. Boot starts an embedded server because this program does not set the web type to <code>none</code>. <code>server.port</code> is <code>0</code>, so the server picks a free port. <code>local.server.port</code> is that port after <code>run</code> returns. <code>HttpClient</code> calls <code>http://127.0.0.1</code> on that port. The call stays on this machine. Nothing in the sample depends on a port you chose in advance.</p>
+<p><code>@GetMapping(&quot;/desk&quot;)</code> runs <code>desk()</code> for GET <code>/desk</code>. The method returns the string Meera. Because the class is a <code>@RestController</code>, that string is the body, not a view name. The client prints the status, then the body. The lines are 200 and Meera.</p>
+<p><code>OpenDesk</code> is the same shape on <code>/hours</code>. The method returns open. The lines are 200 and open. Two mappings are two methods. The path is the choice. A second class is a second process, so the two servers do not share a port and do not collide.</p>
+<p>The quiet properties leave the banner and the logs off. They do not set the web type to none. If they did, there would be no port and the client would fail. Logging off does not hide a 500 from you in these programs, because the client prints the status. A 500 would show up as 500, and the build would not match 200.</p>
+<h3 id="en-not-json-yet"><a href="#en-not-json-yet">Not JSON yet</a></h3>
+<p>The body is a Java <code>String</code>. The next chapters add a path variable, a request parameter, and a status you choose. JSON, a record turned into text with braces, is its own chapter. If this method returned a record, Boot would write JSON, and you would be using a tool you have not studied. Return text until that chapter.</p>
+<p><code>@Controller</code> without <code>Rest</code> looks for a page template. <code>@RestController</code> writes the return value to the response. This course writes the value. A server-rendered page is a different stack.</p>
+<table><thead><tr><th></th><th>@RestController</th><th>@Controller</th><th>a main print</th></tr></thead><tbody><tr><td>What it is</td><td>Methods write the HTTP body</td><td>Methods name a view</td><td>A line on the process output</td></tr><tr><td>Syntax</td><td><code>@GetMapping(&quot;/desk&quot;)</code></td><td>the same mapping, plus a view</td><td><code>System.out.println</code></td></tr><tr><td>When to use</td><td>A service another program calls</td><td>A page of HTML from a template</td><td>A lesson that has no client</td></tr><tr><td>Performance or memory</td><td>One server, one port</td><td>One server, plus templates</td><td>No socket</td></tr><tr><td>Common pitfall</td><td>Returning a record before you mean JSON</td><td>Expecting the string to be the body</td><td>Thinking a print is an HTTP response</td></tr></tbody></table>
+<p>Which one should you pick? For this course, <code>@RestController</code> and a <code>String</code>. The client in <code>main</code> is how the sample shows the status and the body without a browser. A real caller is the same HTTP, from another machine, on a fixed port you set in config instead of 0.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Desk, then hours. Guess the lines.</p>
+<figure class="code"><figcaption><span>HelloDesk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> HelloDesk {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// port 0 picks a free port; the body is text</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(HelloDesk.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest req = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/desk&quot;</span>)).build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/desk&quot;</span>)
+    String desk() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;Meera&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+Meera</code></pre></figure>
+<figure class="code"><figcaption><span>OpenDesk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> OpenDesk {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// a second path, still text, still 200</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(OpenDesk.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest req = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/hours&quot;</span>)).build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/hours&quot;</span>)
+    String hours() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;open&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+open</code></pre></figure>
+<p><code>run</code> starts the server. The client GETs the path. Status 200 is the default for a method that returns normally. The body is the string the method returned. <code>/desk</code> is Meera. <code>/hours</code> is open. A path with no method would be 404, which these programs do not call. The context closes after the print, which stops the server.</p>
+<p>Try it yourself. GET <code>/desk</code> on <code>HelloDesk</code>. What are the two lines?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>200, then Meera. 200 is the status. Meera is the body, the return value of desk(). The port is chosen at startup and is not part of the output. open is the other program, on /hours.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Setting the web type to <code>none</code> and then trying to GET a path.</li><li>Returning a record and expecting the body to be the word Meera. That becomes JSON later.</li><li>Forgetting <code>@RestController</code> and wondering why the string is not the body.</li><li>Hardcoding port 8080 in two programs that run together. Port 0 avoids that.</li><li>Treating <code>System.out.println</code> inside the method as the HTTP body. The return value is the body.</li><li>A mapping that does not match the URL the client calls. <code>/desk</code> is not <code>/desk/</code>.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Controller.</strong> <code>@RestController</code> writes the return value as the body.</li><li><strong>GET.</strong> <code>@GetMapping(&quot;/desk&quot;)</code> answers GET <code>/desk</code> with Meera.</li><li><strong>Status.</strong> A normal return is 200. The sample prints the status, then the body.</li><li><strong>Hours.</strong> <code>/hours</code> returns open, the same shape, a second path.</li><li><strong>Text.</strong> The body is a string. JSON is a later chapter.</li></ul>
+<p>Next, the name can sit in the path, and the fee can sit in a query parameter.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>HelloDesk</code> print for GET <code>/desk</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>200, then Meera. The status is the default for a successful method. The body is the string desk() returns. The server port is random and is not printed.</p></div></details>
+<ol start="2"><li><code>OpenDesk</code> maps <code>/hours</code>. What is printed, and why is it not Meera?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>200, then open. The path /hours calls hours(), which returns open. /desk is a different method in a different program. The status is still 200 because the method returns normally.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does @RestController change?</summary><div class="qa__a prose"><p>It is a controller whose return value is the HTTP body. HelloDesk returns Meera and the client prints 200 then Meera. A plain @Controller looks for a view name instead of writing the string. This course uses RestController because the caller wants the text, not an HTML template. The class is also a bean, started by the same scan as the earlier components.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is the port 0?</summary><div class="qa__a prose"><p>Port 0 asks the operating system for a free port. local.server.port is that number after the server starts. The client uses it and does not print it. Two samples can run without fighting over 8080. A deployed service uses a fixed port from config, not 0. The sample uses 0 so the output stays the status and the body.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is the difference between the status and the body?</summary><div class="qa__a prose"><p>The status is the number, 200 in these programs. The body is the text, Meera or open. Callers branch on the status and read the body for the value. Printing only the body would hide a 500. These programs print both. A later chapter sets a status other than 200 with ResponseEntity. Until then, a normal return is 200.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why not return a card object yet?</summary><div class="qa__a prose"><p>Boot would turn that object into JSON. JSON is the Jackson chapter. This chapter's contract is text: Meera and open. Mixing JSON in now would use a library you have not seen, and the output would be braces instead of the word. Stay with String until the chapter that names Jackson.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Does logging off hide errors?</summary><div class="qa__a prose"><p>It hides the server's log lines. It does not hide the status the client prints. A broken mapping prints 500 or 404 in the sample output, and the build fails because the expected lines are 200 and the body. The quiet properties exist so a banner does not appear above 200. They are not a way to swallow a failed request.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../config-profiles/"><span>Previous</span><strong>Config and profiles</strong></a><a class="pager__next" href="../path-and-params/"><span>Next</span><strong>Path and request params</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
