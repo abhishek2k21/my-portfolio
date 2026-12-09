@@ -9,17 +9,21 @@ code: java
 
 ## Why it matters
 
-Ek client itni calls bhej sakta hai ki baaki sab bahar ho jaayein. Rate limit ginta hai aur overflow ko mana karta hai. Token bucket har allowed call pe ek token kharch karta hai aur bucket khaali hone pe call reject karta hai. Leaky bucket steady rate pe paani nikalta hai aur jo fit na ho use giraata hai. HTTP bahut saari requests ke liye 429 use karta hai. Lesson numbers jaan kar chhote hain taaki aap unhe dubara nikaal sako: 5 aur 7, phir capacity 4.
+Ek caller itni requests bhej sakta hai ki baaki sab bahar ho jaayein. Rate limit ek cap hai ki ek caller time ki ek khidki mein kitni requests kar sake. Cap ke baad extra calls mana ho jaati hain. Token bucket har allowed call pe ek token kharch karta hai aur bucket khaali hone pe call reject karta hai. Leaky bucket kaam ko steady rate pe nikalta hai aur jo fit na ho use giraata hai. HTTP bahut saari requests ke liye 429 use karta hai. 500 service ke bug jaisa dikhega. Asli job mein public write endpoint ko cap chahiye taaki ek caller poori service na kha jaaye.
 
 ## Definition
 
-TokenBucket 5 tokens se shuru hota hai. Saat calls paanch kharch karti hain aur do reject karti hain. Print 5 2 hai. Program refill nahi karta. Asli token bucket samay ke saath tokens jodta hai, burst tak. Yeh file sirf khaali bucket ka pal hai. LeakyBucket khaali shuru hota hai, capacity 4, har tick leak 1, arrivals 3, 3, 3. Pehla tick 3 leta hai, water 3 hai. Doosra tick 2 tak leak karta hai aur 3 mein se 2 leta hai, isliye 1 girta hai aur water 4 hai. Teesra tick 3 tak leak karta hai aur 3 mein se 1 leta hai, isliye 2 aur girte hain. Spilled 3 hai aur water 4 hai. Print 3 4 hai. 429 se mana karna client ko dheema hone ko kehta hai. Chhup kar drop limit chhupa deta hai.
+Rate limit ek cap hai ki ek caller time ki ek khidki mein kitni requests kar sake. Window wahi samay ka tukda hai jise cap cover karta hai. Is lesson ka token program refill nahi karta, taaki aap woh pal dekh sako jab bucket khaali ho. Production token bucket samay ke saath tokens jodta hai, burst size tak. Asli limiter batate waqt woh refill bolo. Yeh file sirf kharch karti hai.
 
-Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+`TokenBucket` 5 tokens se shuru hota hai aur 7 calls dekhta hai. Paanch calls token kharch karti hain. Do bucket ko khaali paati hain. Print 5 2 hai. Token walk 5, 4, 3, 2, 1, phir 0, phir 0 hai. Allowed 5 hai. Rejected 2 hai.
+
+`LeakyBucket` khaali shuru hota hai, capacity 4, har tick leak 1, arrivals 3, 3, aur 3. Pehla tick 3 leta hai, isliye water 3 hai. Doosra tick 2 tak leak karta hai aur 3 mein se 2 leta hai, isliye 1 girta hai aur water 4 hai. Teesra tick 3 tak leak karta hai aur 3 mein se 1 leta hai, isliye 2 aur girte hain. Spilled 3 hai aur water 4 hai. Print 3 4 hai.
+
+429 se mana karna caller ko dheema hone ko kehta hai. Chhup kar drop limit chhupa deta hai. Yahan dubara nikalne wale prints 5 2 aur 3 4 hain. Yaad kiya hua 7, ya 75, ya 140, kisi aur input ka hai. Jo loop paanch writes mana kare woh chhota check hai. Woh in do buckets ki kamzor picture hai.
 
 ## Example
 
-Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
+Brute ka matlab pehli seedhi koshish hai: badi service, aur ummeed ki ek caller shareef rahega. Better ka matlab yeh hai ki gino aur mana karo, aur ek kami reh jaati hai, jaise itna dhila limit ki caller phir bhi baaki ko bheed de, ya bina status ka drop. Optimal ka matlab diagram aur dono programs hain, aur ek aisa number jo aap dubara nikaal sako: 5 tokens aur 7 calls 5 2 print karte hain, aur leaky walk 3 4 print karti hai.
 
 :::diagram
 title: Two calls find an empty bucket
@@ -86,47 +90,58 @@ public class LeakyBucket {
 3 4
 ```
 
-Requirements: ek client poori service na kha jaaye, aur mana dikhai de. Estimate: 5 tokens, 7 calls, capacity 4, leak 1, arrivals 3, 3, 3. High-level design: allowed calls token kharch karti hain, khaali calls reject hoti hain. Deep dive: 5 2, phir 3 4. Trade-off: sakht reject baaki sab ko bachata hai aur client ko 429 deta hai. Reject ki jagah queue overload ko tab tak chhupati hai jab tak line bahut badi na ho.
+Design us order mein bolo jise sunne wala check kar sake. Requirement pehle aati hai. Ek caller poori service na kha jaaye, aur mana dikhai de. Estimate uske baad aata hai. 5 tokens. 7 calls. Capacity 4. Leak 1. Arrivals 3, 3, aur 3.
 
-Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
+Diagram calls 1 se 5 ko token kharch karte dikhata hai, aur calls 6 aur 7 ko bina token. Deep dive program hai. `TokenBucket` 5 2 print karta hai. `LeakyBucket` 3 4 print karta hai. Agar sunne wala token count badle, 5 2 ki hifazat se pehle dubara hisaab karo.
+
+Trade-off woh nuksan hai jo fayde ke saath aata hai. Sakht reject baaki sab ko bachata hai aur caller ko 429 deta hai. Reject ki jagah queue overload ko tab tak chhupati hai jab tak line bahut badi na ho. Sirf IP pe lagi limit kai callers ko ek bucket share karati hai jab woh ek address share karte hain. Yahin ruko.
 
 ## Dry run
 
-Tokens 5, 4, 3, 2, 1, phir 0, phir 0. Allowed 5 hai. Rejected 2 hai. 5 2 print karo. Leaky: water 3, phir 4 aur 1 gira, phir 4 aur 2 aur gire. 3 4 print karo. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+Token bucket 5 se shuru karo. Call 1 use 4 kar deti hai. Call 2 use 3 kar deti hai. Call 3 use 2 kar deti hai. Call 4 use 1 kar deti hai. Call 5 use 0 kar deti hai. Calls 6 aur 7 ko 0 milta hai aur woh reject hoti hain. Allowed 5 hai. Rejected 2 hai. 5 2 print karo. Phir leaky bucket, capacity 4, water 0, leak 1. Khaali bucket pe arrival 3 mein se 3 leta hai, isliye water 3 hai aur spill 0 hai. Agla tick 2 tak leak karta hai, room 2 hai, arrival 3 mein se 2 leta hai aur 1 girata hai, aur water 4 hai. Aakhri tick 3 tak leak karta hai, room 1 hai, arrival 3 mein se 1 leta hai aur 2 girata hai. Spilled 1 plus 2 hai, jo 3 hai. Water 4 pe khatam hota hai. 3 4 print karo. Dono prints ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
 ## Common mistakes
 
-- Is token program ko aisa bucket maan lena jo refill kare. Woh sirf kharch karta hai.
-- Extra call ko bina status ke drop karna. 429 client ko batata hai kya hua.
-- Itna dhila limit ki ek client phir bhi baaki ko bheed de.
-- Aise refill ka varnan karna jo program karta hi nahi. Yeh file sirf 5 tokens kharch karti hai.
+- Is token program ko aisa bucket maan lena jo refill kare. Yeh 7 calls pe sirf 5 tokens kharch karta hai.
+- Extra call ko bina status ke drop karna. 429 caller ko batata hai kya hua. 500 bug jaisa dikhega.
+- Itna dhila limit ki ek caller phir bhi baaki ko bheed de.
+- Aise refill ka varnan karna jo program karta hi nahi. Production bucket samay ke saath tokens jodta hai, burst tak.
+- In prints pe yaad kiya hua 75 ya 140 bol dena. Yahan prints 5 2 aur 3 4 hain.
 
 ## Summary
 
-- Token bucket har allowed call pe ek token kharch karta hai aur khaali hone pe reject karta hai.
-- Paanch tokens aur saat calls 5 allowed aur 2 rejected print karte hain.
-- Leaky bucket tick pe leak karta hai aur jo fit na ho use giraata hai. Print 3 4 hai.
-- 429 woh status hai jo client ko batata hai ki limit lagi.
-- Yeh token program refill nahi karta. Production bucket samay ke saath tokens jodta hai.
+- Rate limit ek cap hai ki ek caller time ki ek khidki mein kitni requests kar sake.
+- Token bucket har allowed call pe ek token kharch karta hai. Paanch tokens aur saat calls 5 allowed aur 2 rejected print karte hain.
+- Leaky bucket har tick 1 leak karta hai aur jo fit na ho use giraata hai. Capacity 4 aur arrivals 3, 3, 3 se print 3 4 hai.
+- 429 woh status hai jo caller ko batata hai ki limit lagi. 500 service ke bug jaisa dikhega.
+- Yeh token program refill nahi karta. Production bucket samay ke saath tokens jodta hai, burst tak.
+
+Agla chapter us cap ki jagah hai: ek counter jo har machine share kare, ya har machine pe private counter.
 
 ## Practice
 
 1. TokenBucket kya print karta hai?
 
 :::answer
-5 2. Paanch calls token kharch karti hain aur do bucket ko khaali paati hain.
+5 2. Paanch calls token kharch karti hain aur do bucket ko khaali paati hain. Walk 5, 4, 3, 2, 1, phir 0, phir 0 hai. Inputs 5 tokens aur 7 calls hain.
 :::
 
 2. LeakyBucket kya print karta hai?
 
 :::answer
-3 4. Ticks ke dauran teen units girte hain, aur bucket 4 pe bhara khatam hota hai.
+3 4. Ticks ke dauran teen units girte hain, aur bucket 4 pe bhara khatam hota hai. Capacity 4 hai, leak 1 hai, aur arrivals 3, 3, aur 3 hain.
 :::
 
 3. Rejected HTTP call kaun sa status use kare?
 
 :::answer
-429, taaki client limit ko crash se alag pahchane. Giri hui connection yeh nahi kehti.
+429, taaki caller limit ko crash se alag pahchane. Giri hui connection yeh nahi kehti. 500 service ke bug jaisa dikhega. Token print 5 2 ginti hai, aur 429 woh status hai jo aap 2 rejected calls pe lagate ho.
+:::
+
+4. Agar limit per IP ho aur kai callers ek address share karein to kya hota hai?
+
+:::answer
+Woh ek bucket share karte hain aur ek doosre ko bheed dete hain. Limit ko us cheez ki key chahiye jise aap bacha rahe ho, jaise caller id. Lesson ke 5 tokens tab ek shared cap honge, aur 2 rejects unpe lagenge jo bucket khaali hone ke baad aayein.
 :::
 
 ## Interview Q&A
@@ -134,31 +149,37 @@ Tokens 5, 4, 3, 2, 1, phir 0, phir 0. Allowed 5 hai. Rejected 2 hai. 5 2 print k
 :::qa
 Do buckets mein kya farak hai?
 ---
-Token bucket bhejne ki ijaazat ginta hai. Leaky bucket yeh smooth karta hai ki paani kitni tez nikle aur baaki giraata hai. Prints 5 2 aur 3 4 hain.
+Rate limit ek cap hai ki ek caller time ki ek khidki mein kitni requests kar sake. Token bucket bhejne ki ijaazat ginta hai: 5 tokens aur 7 calls 5 allowed aur 2 rejected print karte hain. Leaky bucket yeh smooth karta hai ki paani kitni tez nikle aur baaki giraata hai. Capacity 4, leak 1, aur arrivals 3, 3, 3 se print 3 4 hai. Token file refill nahi karti. Production token bucket samay ke saath tokens jodta hai, burst tak.
 :::
 
 :::qa
 Token program refill kyun nahi karta?
 ---
-Taaki khaali pal saaf dikhe. Asli bucket samay ke saath tokens jodta hai, burst size tak. Production limiter batate waqt yeh bolo.
+Taaki khaali pal saaf dikhe. Walk 5, 4, 3, 2, 1, phir 0, phir 0 jaati hai, aur print 5 2 hai. Asli bucket samay ke saath tokens jodta hai, burst size tak, yahi rate limit ki definition wali time ki khidki hai. Production limiter batate waqt woh refill bolo. Yeh file sirf diye gaye 5 tokens kharch karti hai.
 :::
 
 :::qa
 429 kyun?
 ---
-Yeh HTTP status hai bahut saari requests ke liye. Client peeche hat sakta hai. 500 aapki bug jaisi dikhegi.
+Yeh HTTP status hai bahut saari requests ke liye. Caller peeche hat sakta hai. 500 service ke bug jaisa dikhega. Chhup kar drop limit chhupa deta hai. Is lesson mein 7 mein se 2 rejected calls woh hain jinpe 429 hona chahiye. 5 allowed calls ne token kharch kiya aur unhe woh status nahi chahiye.
 :::
 
 :::qa
-Agar limit per IP ho aur kai users ek address share karein to kya hota hai?
+Agar limit per IP ho aur kai callers ek address share karein to kya hota hai?
 ---
-Woh ek bucket share karte hain aur ek doosre ko bheed dete hain. Limit ko us cheez ki key chahiye jise aap bacha rahe ho, jaise user id.
+Woh ek bucket share karte hain aur ek doosre ko bheed dete hain. Limit ko us cheez ki key chahiye jise aap bacha rahe ho, jaise caller id. Agar shared bucket 5 tokens se shuru ho, to un callers ki pehli 5 calls allowed hain aur bucket khaali hone ke baad agli calls 2 jaisi rejects hain. Leaky print 3 4 doosra bucket hai aur key ka alag sawal hai.
 :::
 
 :::qa
 Reject ki jagah queue kab lagayenge?
 ---
-Jab chhoti der theek ho aur mana theek na ho. Queue ka phir depth hota hai, aur rate-limit chapter ka reject queue chapter ka wait ban jata hai.
+Jab chhoti der theek ho aur mana theek na ho. Queue ka phir depth hota hai, aur rate-limit chapter ka reject wait ban jaata hai. Queue overload ko tab tak chhupa sakti hai jab tak line bahut badi na ho. Sakht reject baaki sab ko bachata hai aur 429 lautata hai. Is lesson ka token program 7 calls mein se 2 reject karta hai. Woh unhe queue mein nahi daalta.
+:::
+
+:::qa
+Agar koi in buckets ke liye 75 ya 140 bole to kya kaho?
+---
+Inputs poochho. Yeh lesson 5 tokens aur 7 calls ke liye 5 2 print karta hai, aur capacity 4 with arrivals 3, 3, aur 3 ke liye 3 4. Yaad kiya hua 7, ya 75, ya 140, kisi aur assumption ka hai. Yahan 7 call count hai, koi azaad print nahi. Jo loop paanch writes mana kare woh chhota check hai, aur yeh in buckets ki kamzor picture hai. 5 se, 7 se, aur leaky ticks se dubara hisaab karo.
 :::
 
 ## Problems

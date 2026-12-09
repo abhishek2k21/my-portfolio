@@ -2,24 +2,32 @@
 title: "Latency aur throughput"
 slug: latency-throughput
 section: system-design
-description: "Teen sequential hops ka yog 75 ms hai. Arrivals capacity se har second 220 aage hain."
+description: "Teen sequential hops ka yog 75 ms hai, aur arrivals capacity se har second 220 aage hain."
 tags: ["latency","throughput","capacity"]
 code: java
 ---
 
 ## Why it matters
 
-User ek request mehsoos karta hai. Operator ginta hai kitni requests khatam hoti hain. Yeh alag sawal hain, aur jo design ek ko behtar kare woh doosre ko nuksan de sakta hai. Latency ek request ka intezar hai. Throughput ek second mein completions hain. Queue extra arrivals rok sakti hai taaki service gir na jaaye, aur line ke aakhir ki requests zyada wait karti hain. Latency badh gayi. Throughput workers ki speed pe ruk gaya. Yeh chapter pehle sequential path jodta hai, phir arrivals se capacity ghataata hai.
+User ek request ka wait mehsoos karta hai. Operator ginta hai kitni requests ek second mein khatam hoti hain. Yeh do alag sawal hain. Jo design ek ko behtar kare, woh doosre ko nuksan de sakta hai. Queue extra arrivals rok sakti hai, taaki service gir na jaaye. Line ke aakhir ki request zyada wait karti hai. Pehla program teen hops jodta hai. Doosra program arrivals se capacity ghataata hai. Asli job mein yeh farq tab dikhta hai jab screen dheemi lage aur completions flat hon.
 
 ## Definition
 
-Sequential path pe waits judte hain. Program 20 + 40 + 15 print karta hai, jo 75 ms hai. Woh yog un hops ke liye galat hai jo ek saath chalte hain. Parallel hops mein dheema wala lagta hai, total nahi. Jodne se pehle diagram padho: yeh teen boxes ek ke baad ek hain, isliye yog sahi model hai. Throughput us 75 ms ka ulta nahi hai jab tak ek worker aur kuch na kare. Jo worker 75 ms leta hai aur ek time pe ek request karta hai, woh lagbhag 13 ek second mein khatam karta hai. Kai workers throughput badalte hain. Doosra program milliseconds convert nahi karta. Woh 500 ki capacity aur 720 arrivals leta hai aur 220 print karta hai. Yeh lesson assumptions hain. Gap yeh hai ki queue kitni tez badhegi agar aur kuch na badle.
+Latency ka matlab hai ek request kitni der wait karti hai. Throughput ka matlab hai ek second mein kitni requests khatam hoti hain.
 
-Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+Sequential path pe waits judte hain. Program 20 + 40 + 15 print karta hai. Yog 75 ms hai. Yeh yog un hops ke liye galat hai jo ek saath chalte hain. Parallel hops mein dheema wala lagta hai. Total nahi lagta. Jodne se pehle diagram padho. Yeh teen boxes ek ke baad ek hain. Isliye yog sahi model hai.
+
+Throughput us 75 ms ka ulta nahi hai, jab tak ek worker aur kuch na kare. Jo worker 75 ms leta hai aur ek time pe ek request karta hai, woh lagbhag 13 ek second mein khatam karta hai. 1000 ms ko 75 se divide karo to yahi nazdeek ka ank aata hai. Kai workers throughput badalte hain. Doosra program milliseconds convert nahi karta. Woh 500 ki capacity aur 720 arrivals leta hai. Print 220 hai. Yeh lesson assumptions hain. Gap yeh hai ki queue kitni tez badhegi agar aur kuch na badle.
+
+Requirement yeh hai. Ek request ka budget hona chahiye jise aap jod sako. Service bole jab arrivals usse aage nikal jaayein jo woh khatam karti hai. Estimate 20, 40, aur 15 ms hai, ek line mein. Arrivals 720 hain. Capacity 500 hai. Yeh kisi company ka traffic nahi hai. Inputs badlo to 75 aur 220 dono badal jaate hain.
 
 ## Example
 
-Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
+Brute ka matlab pehla seedha tarika hai. Yahan brute ek badi machine hai. Aap ummeed rakhte ho ki woh wait bhi kam karegi aur completions bhi badha degi. Ek number dono sawal ka jawab nahi hai.
+
+Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein queue extra arrivals rok leti hai. Service girti nahi. Line ke aakhir ki request ka wait badh jaata hai. Completions workers ki speed pe ruk jaate hain.
+
+Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram teen hops dikhata hai. Ek program 75 print karta hai. Doosra program 220 print karta hai.
 
 :::diagram
 title: The sum of three hops
@@ -27,7 +35,7 @@ caption: Latency of this path is 20 + 40 + 15 = 75 ms. Throughput is how many of
 lane: app 20 ms | database 40 ms | network 15 ms
 :::
 
-Path sequential hai: app mein 20 ms, database mein 40 ms, network pe 15 ms.
+Path sequential hai. App mein 20 ms hain. Database mein 40 ms hain. Network pe 15 ms hain.
 
 ```java LatencyBudget.java run
 public class LatencyBudget {
@@ -66,47 +74,61 @@ public class ThroughputGap {
 220
 ```
 
-Requirements: ek request ka budget hona chahiye jise aap jod sako, aur service bole jab arrivals usse aage nikal jaayein jo woh khatam karti hai. Estimate: 20, 40, aur 15 ms ek line mein, aur 720 against 500. High-level design: app, phir database, phir network, teen boxes. Deep dive: yog 75 hai. Gap 220 ek second hai. Trade-off: queue process ko sabko refuse karne se bachati hai, aur woh bachat un requests ki extra latency ban kar kharch hoti hai jo wait karti hain.
+LatencyBudget ka hisaab jod hai. 20 plus 40 hai 60. 60 plus 15 hai 75. Unit milliseconds hai. Yeh ek request ka wait hai. Teen hops ek ke baad ek chalte hain. Agar chaar hop ek saath chale, use is 75 mein mat jodo. Parallel kaam max leta hai. Yog nahi leta.
 
-Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
+ThroughputGap ka hisaab ghataav hai. 720 minus 500 hai 220. Unit requests per second hai. Yeh 220 latency nahi hai. Yeh woh adhoora kaam hai jo us second mein khatam nahi hota. Backlog is rate se badhta hai jab tak arrivals na girein ya capacity na badhe.
+
+Diagram padho. Pehla box app 20 ms hai. Doosra box database 40 ms hai. Teesra box network 15 ms hai. Arrow ek ke baad ek jaata hai. Isliye jod sahi hai. Ek saath chalne wale boxes is picture mein nahi hain.
+
+Trade-off yeh hai. Queue process ko sabko refuse karne se bachati hai. Woh bachat un requests ki extra latency ban kar kharch hoti hai jo wait karti hain. Throughput workers ki speed pe ruka rehta hai. Fayda stability hai. Nuksan wait hai. Dono bolo.
+
+Design is order mein bolo. Requirement pehle. Ek request ka budget jodna hai. Arrivals capacity se aage nikalen to gap dikhana hai. Phir assumptions, unit ke saath. 20 ms, 40 ms, 15 ms. 720 arrivals. 500 capacity. Phir print. 75 ek jod hai. 220 ek ghataav hai. Phir diagram. Ek box pe ungli rakho aur bolo woh kitne ms rakhta hai.
+
+Agar sunne wala 40 ko badal de, purana 75 mat bolo. Dubara jodo. Agar woh 720 badal de, purana 220 mat bolo. Dubara ghatao. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. 75 yahan sahi print hai, lekin sirf tab jab hops 20, 40, aur 15 hon. Jo dubara nikaal sake usne chapter samajh liya.
+
+Print ke saath unit likho. 75 milliseconds ka wait hai. 220 requests per second ka gap hai. In dono ko ek saath mat jodo. Vendor ka naam number ko zyada asal nahi banata. 500 benchmark nahi hai. 720 naapa hua peak nahi hai.
+
+Agar file sirf ek chhota model ho, use concept-model ka label do. Jo loop paanch writes mana kare, woh partitioned cluster nahi hai. Yahan program cluster nahi chala raha. Woh 75 aur 220 print kar raha hai.
 
 ## Dry run
 
-20 jodo, phir 40, phir 15. Line 75 hai. In teen ke saath chalne wala chaotha hop mat jodo. 720 mein se 500 ghatao. Line 220 hai. Woh 220 ek second ka adhoora kaam hai, latency nahi. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+20 jodo, phir 40. Line 60 hai. Phir 15 jodo. Line 75 hai. In teen ke saath chalne wala chaar hop mat jodo. 720 mein se 500 ghatao. Line 220 hai. Woh 220 ek second ka adhoora kaam hai. Yeh latency nahi hai. 1000 ko 75 se divide karoge to lagbhag 13 aata hai. Woh ek worker ki completions hain, service ka gap nahi. Print ko phir padho. Har digit ko is walk se milao. Diagram tab dekho jab 75 mil jaaye.
 
 ## Common mistakes
 
-- Ek saath chalne wale hops ko jodna. Parallel kaam max leta hai, yog nahi.
-- 1000 ko 75 ms se divide karke service throughput kehna jab kai workers chal rahe hon.
-- 220 ko latency kehna. Woh arrivals minus capacity hai.
-- 720 ko naapa hua peak kehna. Woh lesson assumption hai.
+- Ek saath chalne wale hops ko jodna. Parallel kaam max leta hai, yog nahi. 20 plus 40 plus 15 sirf sequence pe 75 hai.
+- 1000 ko 75 ms se divide karke service throughput kehna jab kai workers chal rahe hon. Lagbhag 13 ek worker ka ank hai.
+- 220 ko latency kehna. Woh arrivals minus capacity hai. Unit requests per second hai.
+- 720 ko naapa hua peak kehna. Woh lesson assumption hai, 500 ki tarah.
 
 ## Summary
 
-- Latency ek request ka intezar hai. Throughput hai kitni ek second mein khatam hoti hain.
-- Sequential hops judte hain. Lesson path 75 ms print karta hai.
-- Parallel hops dheeme hop ko lete hain, yog ko nahi.
-- 720 arrivals aur 500 capacity har second 220 ka gap print karte hain.
-- Queue us gap ko rok sakti hai aur wait kar rahi requests ko dheema karti hai.
+- Latency ek request ka wait hai. Throughput hai kitni requests ek second mein khatam hoti hain. Dono alag sawal hain.
+- Sequential hops judte hain. 20 plus 40 plus 15, program 75 ms print karta hai.
+- Parallel hops dheeme hop ko lete hain, yog ko nahi. Jodne se pehle diagram padho.
+- 720 arrivals aur 500 capacity har second 220 ka gap print karte hain. Yeh wait nahi hai.
+- Queue us gap ko girne se rok sakti hai aur wait kar rahi requests ko dheema karti hai. Throughput workers pe rukta hai.
+
+Agla chapter in assumptions ko multiply karke requests aur bytes nikalega.
 
 ## Practice
 
 1. LatencyBudget kya print karta hai?
 
 :::answer
-75. Hops 20, 40, aur 15 ms hain, ek ke baad ek.
+75. Hops 20, 40, aur 15 ms hain, ek ke baad ek. 20 plus 40 plus 15 hai 75. Yeh ek request ka wait hai.
 :::
 
 2. ThroughputGap kya print karta hai, aur unit kya hai?
 
 :::answer
-220. Yeh woh requests per second hain jo khatam nahi hoti, kyunki 720 aati hain aur 500 khatam hoti hain.
+220. Yeh woh requests per second hain jo khatam nahi hoti, kyunki 720 aati hain aur 500 khatam hoti hain. Yeh milliseconds nahi hain.
 :::
 
 3. Hops kab nahi jodoge?
 
 :::answer
-Jab woh ek saath chalein. Request tab dheeme hop ka wait karti hai, total ka nahi.
+Jab woh ek saath chalein. Request tab dheeme hop ka wait karti hai, total ka nahi. Is lesson ke teen boxes ek ke baad ek hain, isliye yahan jod sahi hai.
 :::
 
 ## Interview Q&A
@@ -114,31 +136,31 @@ Jab woh ek saath chalein. Request tab dheeme hop ka wait karti hai, total ka nah
 :::qa
 Latency kaise badh sakti hai jab throughput flat rahe?
 ---
-Workers ek second mein constant number khatam karte hain. Extra arrivals wait karti hain. Wait latency hai. Completion rate nahi badli.
+Workers ek second mein constant number khatam karte hain. Extra arrivals wait karti hain. Wait latency hai. Completion rate nahi badli. Queue service ko girne se bachati hai aur line ke aakhir ka wait badha deti hai.
 :::
 
 :::qa
 75 ms path ke baare mein kya maanta hai?
 ---
-Ki app, database, aur network ek ke baad ek hote hain. Parallel call isme judi nahi hoti.
+Ki app, database, aur network ek ke baad ek hote hain. Hops 20, 40, aur 15 hain. Parallel call is yog mein judi nahi hoti. Diagram teen boxes ko sequence mein dikhata hai, isliye jod sahi model hai.
 :::
 
 :::qa
 Kya 500 vendor ka benchmark hai?
 ---
-Nahi. Woh lesson assumption hai, 720 ki tarah. Useful hissa subtraction hai. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
+Nahi. Woh lesson assumption hai, 720 ki tarah. Useful hissa subtraction hai. 720 minus 500 hai 220. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho. Benchmark ka naam is print ko asal nahi banata.
 :::
 
 :::qa
 Capacity gap kya hai?
 ---
-Arrivals minus jo service usi second mein khatam karti hai. Yahan woh 220 hai. Backlog us rate se badhta hai jab tak arrivals na girein ya capacity na badhe.
+Arrivals minus jo service usi second mein khatam karti hai. Yahan woh 220 hai. Backlog us rate se badhta hai jab tak arrivals na girein ya capacity na badhe. 220 ko ek request ka wait mat kaho.
 :::
 
 :::qa
 Latency budget kaise kharch karte ho?
 ---
-Har sequential hop ko 75 ms ka hissa do aur hops jodna band karo jab yog budget paar kar jaaye. Parallel kaam max kharch karta hai, ek aur addition nahi.
+Har sequential hop ko 75 ms ka hissa do aur hops jodna band karo jab yog budget paar kar jaaye. Is lesson mein 20, 40, aur 15 milkar 75 hain. Parallel kaam max kharch karta hai, ek aur addition nahi. Naya sequential hop tab rok do jab jod 75 se aage nikal jaaye.
 :::
 
 ## Problems

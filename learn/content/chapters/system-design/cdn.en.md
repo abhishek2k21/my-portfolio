@@ -9,17 +9,23 @@ code: java
 
 ## Why it matters
 
-A user far from the origin waits on every byte of a large file. A CDN keeps a copy at an edge close to that user. A hit is served there. A miss still travels to the origin, and the edge stores the response for the next user. This is the same hit and miss idea as a cache, with the copy near the network edge instead of beside the database. Personalized HTML is a poor fit for one shared edge key. A public image is a good fit.
+A large file is slow when every byte comes from one far machine. A CDN keeps copies of files near the user so the bytes travel a shorter path. The nearby copy is called the edge. The machine that holds the original file is called the origin. A hit means the edge already has the file, so the origin sees no request. A miss means the edge does not have the file, so the request still goes to the origin, and the edge stores the response for the next user. Where you'll see this in a real job: a public image can come from the edge, and a page that prints one user's name should stay off that shared copy.
 
 ## Definition
 
-CdnOrigin walks five booleans. Two are false, so the origin count is 2. The other three are edge hits and the origin sees nothing. CdnSaved multiplies a lesson size of 200 KB by 6 edge hits and prints 1200. That 1200 is kilobytes the origin did not send in this lesson, not a bill from a vendor. The edge key must vary when the bytes vary. A cookie that changes the HTML means the edge should not reuse one object for every viewer. Invalidation at the edge is slower to roll out than a delete in one cache beside the app, because many edges hold the copy.
+A CDN is copies of files kept near the user so the bytes travel a shorter path. That is the whole idea. The English name is content delivery network, and people shorten it to CDN. The edge is one of those nearby copies. The origin is the source. A cache beside the database is the same hit and miss idea, with the copy in a different place.
 
-Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+This lesson counts the misses with five flags. The flags are true, true, false, true, false. Two of them are false, so the origin count is 2. The other three are edge hits, and the origin sees nothing for those three. `CdnOrigin` prints that 2.
+
+The saved bytes use a second pair of inputs. One file is 200 KB. The edge serves 6 of 8 requests for it. `CdnSaved` multiplies 200 by 6 and prints 1200. That 1200 counts kilobytes the origin did not send in this lesson. It is the product of those two inputs. Change the file size and the 1200 changes with it.
+
+The edge key has to change when the bytes change. A cookie that changes the HTML means one shared object would show one viewer's page to another viewer. A public image can share one key. A page that is different for every logged-in user should skip that shared key. Invalidation means telling the edges to drop an old copy. Many edges hold the file, so a delete takes longer to finish than a delete in one cache beside the app.
+
+The prints to recompute here are 2 and 1200. A memorized 7, or 75, or 140, belongs to a different input. A loop that refuses five writes is a small check. It is a poor picture of a whole cluster.
 
 ## Example
 
-Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
+Brute means the first plain try: one bigger origin, and a hope that it keeps up with every user. Better means you place a copy near the user, and a gap still remains, such as one shared key for a personal page, or a delete that has not reached every city. Optimal means the diagram plus the two programs, and a number you can recompute from the lesson inputs.
 
 :::diagram
 title: The edge answers a hit
@@ -47,7 +53,7 @@ public class CdnOrigin {
 2
 ```
 
-A lesson file is 200 KB. The edge serves 6 of them. The print is the kilobytes the origin did not send.
+A lesson file is 200 KB. The edge serves 6 of 8 of them. The print is the kilobytes the origin did not send.
 
 ```java CdnSaved.java run
 public class CdnSaved {
@@ -66,47 +72,60 @@ public class CdnSaved {
 1200
 ```
 
-Requirements: a far user should get a public file without waiting on the origin every time. Estimate: five lookups, two misses, a 200 KB file, six hits. High-level design: browser, edge, origin. Deep dive: origin prints 2. Saved kilobytes print 1200. Trade-off: the edge is fast for shared bytes and awkward for a page that is different for every logged-in user.
+Say the design in an order a listener can check. The requirement comes first. A user far from the origin should get a public file without waiting on the origin every time. A page that changes per user may wait, because a shared edge key would mix two viewers. The estimate comes next, with the unit. Five lookups. Two misses. A file of 200 KB. Six edge hits out of 8. A count of requests is a different unit from a size in kilobytes, so you multiply only after you name both factors.
 
-Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
+The diagram is the high-level shape. The browser asks. The edge answers a hit. A miss continues to the origin, and the edge then stores the response. Point at the edge box and say it holds the copy. Point at the arrow to the origin and say it carries only the miss.
+
+The deep dive is the program the build runs. `CdnOrigin` walks the five flags and prints 2. `CdnSaved` prints 1200, because 200 times 6 is 1200. If a listener changes the file to a different size, recompute before you defend the old 1200. The person who can recompute understood the chapter.
+
+The trade-off is the loss that comes with the gain. The edge is fast for shared public bytes. The same edge is awkward for a page that is different for every logged-in user. Invalidation reaches many copies, so some users can still receive the old bytes until every edge drops them. Stop there. A vendor name does not make the 2 or the 1200 more real.
 
 ## Dry run
 
-Flags true, true, false, true, false. Count the falses: 2. Print 2. Then 200 times 6 is 1200. Print 1200. The 200 and the 6 are lesson assumptions. Read the print again and check each digit against that walk before you trust the diagram.
+Read the flags in order: true, true, false, true, false. The first true is an edge hit. The second true is an edge hit. The first false is a miss, so the origin count becomes 1. The next true is an edge hit. The last false is a miss, so the origin count becomes 2. Print 2. Then multiply the lesson file by the lesson hits. 200 times 6 is 1200. Print 1200. The 200 is kilobytes. The 6 is a count of edge hits, and the comment in the file says those 6 are out of 8. Read both prints again and match each digit to this walk before you trust the diagram.
 
 ## Common mistakes
 
 - Sending a personalized page through one shared edge object.
-- Counting an edge hit as origin traffic. The origin saw the misses only.
+- Counting an edge hit as origin traffic. The origin saw the two misses only.
 - Treating 1200 as a measured bill. It is 200 times 6 in this lesson.
 - Expecting an edge delete to vanish from every city in the same instant.
+- Memorizing 7, or 75, or 140, and then quoting that print for these flags.
 
 ## Summary
 
-- A CDN is a cache at the edge. The origin is the source.
+- A CDN keeps copies of files near the user so the bytes travel a shorter path. The origin remains the source.
 - Two of five lesson lookups miss and reach the origin. The print is 2.
-- Six hits of a 200 KB file print 1200 KB the origin did not send.
-- Shared public bytes fit an edge. A page that changes per user does not.
-- Edge invalidation reaches many copies, so it is not one local delete.
+- Six hits of a 200 KB file print 1200 KB the origin did not send. Those six are 6 of 8 in the file comment.
+- Shared public bytes fit an edge. A page that changes per user needs its own key, or it should skip the shared edge.
+- Edge invalidation reaches many copies, so it takes longer than one local delete.
+
+The next chapter is cache patterns: who fills the copy, and what happens when many callers miss the same key together.
 
 ## Practice
 
 1. What does CdnOrigin print?
 
 :::answer
-2. Two of the five edge flags are false, so those requests reach the origin.
+2. Two of the five edge flags are false, so those two requests reach the origin. The three true flags are served at the edge.
 :::
 
 2. What does CdnSaved print?
 
 :::answer
-1200. The lesson file is 200 KB and the edge serves it 6 times.
+1200. The lesson file is 200 KB and the edge serves it 6 times. 200 times 6 is 1200. The file comment says those 6 are out of 8.
 :::
 
 3. What should not share one edge key?
 
 :::answer
-A response that changes with the user, such as a page that includes that user's name.
+A response that changes with the user, such as a page that includes that user's name. One key would show one viewer's bytes to another viewer.
+:::
+
+4. If the file size in the lesson becomes 100 KB and the edge still serves 6 hits, what product should you say?
+
+:::answer
+600. 100 times 6 is 600. The program on disk still prints 1200, because the file still sets 200. Recompute when the input changes.
 :::
 
 ## Interview Q&A
@@ -114,31 +133,37 @@ A response that changes with the user, such as a page that includes that user's 
 :::qa
 How is a CDN different from the app cache?
 ---
-Both are copies. The CDN copy sits near the user. The app cache sits near the database. A miss on either one still goes to its source.
+Both are copies. The CDN copy sits near the user, so the bytes travel a shorter path. The app cache sits near the database. A miss on either copy still goes to its source. In this lesson the CDN source is the origin, and two of the five flags are that miss. The print for those misses is 2.
 :::
 
 :::qa
 Why is the origin count 2?
 ---
-The boolean list has two falses. Each false is a miss. The trues are served at the edge.
+The boolean list is true, true, false, true, false. Two values are false. Each false is a miss, so the request still reaches the origin. The three true values are served at the edge, and the origin sees nothing for them. `CdnOrigin` counts the falses and prints 2.
 :::
 
 :::qa
 Where do 200 and 6 come from?
 ---
-They are lesson assumptions. The program only multiplies them. A different file size changes the 1200.
+They are lesson assumptions. One image is 200 KB, and the edge serves 6 of 8 requests for it. The program only multiplies those two inputs and prints 1200. A different file size changes the 1200. The 1200 counts kilobytes the origin did not send in this lesson.
 :::
 
 :::qa
 Why is personalized HTML a bad edge object?
 ---
-One key would show one user's page to another user. The key has to vary with whatever changes the bytes, or the page should skip the shared edge.
+One shared key would show one user's page to another user. The key has to vary with whatever changes the bytes. A cookie that changes the HTML is one such change. A public image can keep one key, because the bytes are the same for every viewer. If the page cannot share bytes, it should skip the shared edge.
 :::
 
 :::qa
 What is slow about edge invalidation?
 ---
-Many edges hold the file. A delete has to reach them. Until it does, some users still get the old bytes.
+Many edges hold the file. A delete has to reach them. Until it does, some users still get the old bytes. A delete in one cache beside the app finishes in that one place. Edge invalidation is slower to roll out because the copy exists in many cities, not because the file size of 200 KB changed.
+:::
+
+:::qa
+What should you say if someone quotes 7, or 75, or 140, for this lesson?
+---
+Ask for the inputs. This lesson prints 2 for the origin misses and 1200 for 200 times 6. A memorized 7, or 75, or 140, belongs to a different assumption. A loop that refuses five writes is a small check, and it is a poor picture of this edge and origin. Recompute from the flags and from 200 and 6.
 :::
 
 ## Problems

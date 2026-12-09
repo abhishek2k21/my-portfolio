@@ -9,17 +9,21 @@ code: java
 
 ## Why it matters
 
-Strong consistency means a read sees the latest write. Eventual consistency means copies catch up later, and a read in the gap is old. A quorum is how many copies must agree before you call the operation done. For five nodes, a majority is three. Two stale copies in a set of four are the gap you can still observe. Say which read you promise. 'Usually latest' is not a model.
+A reader sometimes sees the new write and sometimes sees the old one. Copies can catch up later, and a read in the gap can be old. An interviewer asks which promise you are making, and how many copies must agree before you call the operation done. Where you'll see this in a real job: a read of a balance cannot see an old copy, and a feed can run a moment behind. For five nodes a majority is three. Two of four copies are behind primary version 10. These are the lesson's numbers, not a measured lag from a company.
 
 ## Definition
 
-QuorumSize prints nodes / 2 + 1 for 5, which is 3. That is a majority. It is not the full overlap rule. If readers need R copies and writers wait for W, and R + W is greater than N, a read quorum overlaps a write quorum. With N = 5, R = 3 and W = 3 overlap because 6 is greater than 5. The program prints only the majority, 3. StaleCopies compares each copy with primary version 10. Versions 9 and 8 are behind, so the print is 2. A stale read is not a failed read. It returned an older value on purpose if you allowed it.
+Consistency here is whether readers see the latest write. Strong consistency means a read sees the latest write. Eventual consistency means copies catch up later, and a read in the gap is old. A quorum is how many copies must agree before you call the operation done. Usually latest is not a model.
 
-Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+QuorumSize prints nodes / 2 + 1 for 5, which is 3. That is a majority. It is not the full overlap rule. If readers need R copies and writers wait for W, and R + W is greater than N, a read quorum overlaps a write quorum. With N = 5, R = 3 and W = 3 overlap because 6 is greater than 5. The program prints only the majority, 3. StaleCopies compares each copy with primary version 10. The primary is the copy that has the new write. Versions 9 and 8 are behind, so the print is 2. A stale read is not a failed read. It returned an older value on purpose if you allowed it.
+
+The requirement is this: say whether a read can return an old version. The estimate is 5 nodes, and versions 10, 10, 9, and 8 against primary 10. That is not a company's traffic. In the diagram, write v2 is on the primary, a replica can still show v1, and then the replica reaches v2. A replica is a copy. The deep dive is quorum 3 and stale copies 2. The trade-off: a wait for 3 is slower and it overlaps. Returning the first copy is fast and can be version 8.
 
 ## Example
 
-Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
+Brute means the first rough try: one bigger box, and a hope that it keeps up. Better means you split the work and still leave a hole, such as one hot piece, one old copy, or a retry that does the work twice. Optimal means the shape you would actually run: the diagram, plus a number you can compute again from the lesson inputs.
+
+In this chapter brute calls any copy the latest write. Better waits for some copies and does not say how many, so "usually latest" is the hole. Optimal is a quorum of 3 on 5 nodes, and 2 of 4 copies are behind version 10. You can compute both prints again from the inputs.
 
 :::diagram
 title: The replica can still show v1
@@ -27,7 +31,7 @@ caption: The write v2 is on the primary. The replica can still return v1 until r
 lane: write v2 | primary | replica still v1 | replica v2
 :::
 
-Five nodes. A majority quorum is floor of n over 2, plus 1.
+Five nodes. A majority quorum is the floor of n over 2, plus 1.
 
 ```java QuorumSize.java run
 public class QuorumSize {
@@ -46,7 +50,7 @@ public class QuorumSize {
 3
 ```
 
-The primary is version 10. Copies are 10, 10, 9, and 8. Count the ones behind.
+The primary version is 10. The copies are 10, 10, 9, and 8. Count the ones that are behind.
 
 ```java StaleCopies.java run
 public class StaleCopies {
@@ -67,47 +71,48 @@ public class StaleCopies {
 2
 ```
 
-Requirements: say whether a read may return an older version. Estimate: 5 nodes, versions 10, 10, 9, 8 against primary 10. High-level design: write v2 on the primary, replica still on v1, then replica on v2. Deep dive: quorum 3, stale copies 2. Trade-off: waiting for a quorum of 3 is slower and overlaps. Returning the first copy is faster and can be the version 8.
+In QuorumSize, integer division turns 5 / 2 into 2, then plus 1 makes 3. The print is 3. That is a majority. R + W > N is a separate rule: 3 + 3 = 6, and 6 > 5, so the read set and the write set share one copy. The program does not print that overlap. StaleCopies compares 10, 10, 9, and 8 with 10. Two are smaller, 9 and 8. The print is 2. A 10 is equal, so it is not stale. A stale read is not an error. It handed back an old value, because you allowed the first copy. Version 10 is the lesson's primary, not a live metric.
 
-Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
+Say the design in this order. The requirement: the read sees the latest write, or an old copy is allowed. The estimate: 5 nodes, versions 10, 10, 9, 8. The diagram: v2 on the primary, the replica still on v1. The deep dive: quorum 3, stale 2. The trade-off: overlap is slower. The first copy is fast and can be version 8. If you make the nodes 7, the majority is 7 / 2 + 1 = 4. Do not repeat the old 3.
 
 ## Dry run
 
-5 / 2 is 2 in integer division, plus 1 is 3. Print 3. Compare 10, 10, 9, 8 with 10. Two are smaller. Print 2. Read the print again and check each digit against that walk before you trust the diagram.
+5 / 2 in integer division is 2, plus 1 is 3. Print 3. Then compare 10, 10, 9, and 8 with primary 10. The first 10 is equal. The second 10 is equal. 9 is smaller, so stale is 1. 8 is smaller, so stale is 2. Print 2. Match both prints to this walk before you trust the diagram alone. 3 is a count of copies. 2 is a count of copies that are behind.
 
 ## Common mistakes
 
-- Calling majority the same thing as R + W greater than N. The program prints only the majority.
-- Treating a stale read as an error. It is an older value you allowed.
-- Promising the latest write while reading a single replica that can lag.
-- Using version 10 as a live metric. It is the lesson's primary.
+- Calling the majority the rule R + W greater than N. The program prints only the majority.
+- Treating a stale read as an error. It is an old value you allowed.
+- Reading a replica that can lag while you promise the latest write.
+- Turning version 10 into a live metric. It is the lesson's primary.
+- Saying usually latest. That is not a model.
 
 ## Summary
 
-- A strong read sees the latest write. An eventual read can see an older copy.
-- A majority of 5 is 3. The program prints 3.
-- R + W greater than N is the overlap rule. 3 + 3 is greater than 5.
-- Two of the four copies are behind version 10. The print is 2.
-- A stale read returned an older value. It did not have to throw.
+- **Consistency.** Here it is whether a reader sees the latest write.
+- **Majority.** A majority of 5 is 3. The program prints 3.
+- **Overlap.** R + W greater than N is the overlap rule. 3 + 3 is greater than 5.
+- **Stale.** Two of four copies are behind version 10. The print is 2.
+- **Old value.** A stale read returned an old value. It did not have to throw.
 
 ## Practice
 
 1. What does QuorumSize print?
 
 :::answer
-3. Five nodes need a majority of floor(5/2)+1.
+3. Five nodes need a majority of floor(5/2)+1. 5 / 2 in integer division is 2, and plus 1 makes 3. That is the count of copies that must agree before the operation is done.
 :::
 
 2. What does StaleCopies print?
 
 :::answer
-2. Versions 9 and 8 are behind the primary at 10.
+2. Versions 9 and 8 are behind primary 10. Two copies are on 10, so they are not stale. A stale read is not a failed read. It handed back an old value on purpose.
 :::
 
-3. What extra rule makes a read overlap a write?
+3. Which extra rule makes a read overlap a write?
 
 :::answer
-R + W greater than N. With 3, 3, and 5, the quorums overlap. The program itself prints only the majority.
+R + W greater than N. With 3, 3, and 5 the quorums overlap, because 6 is greater than 5. The program itself prints only the majority, which is 3. Overlap is a separate sentence.
 :::
 
 ## Interview Q&A
@@ -115,31 +120,31 @@ R + W greater than N. With 3, 3, and 5, the quorums overlap. The program itself 
 :::qa
 What is a quorum?
 ---
-The number of copies that must take part before you accept the operation. A majority of 5 is 3.
+The copies that must take part before you accept the operation. Consistency here is whether a reader sees the latest write. A majority of 5 is 3, because floor(5/2)+1 = 3. The program prints that 3. This is not the full overlap rule. Overlap is when R + W is greater than N.
 :::
 
 :::qa
 What is the overlap rule?
 ---
-Choose R and W so R + W is greater than N. Then a read set and a write set share a copy. 3 + 3 is greater than 5.
+Choose R and W so that R + W is greater than N. Then the read set and the write set share one copy. 3 + 3 = 6, and 6 is greater than 5, so with N = 5 they overlap. The program prints only the majority. Do not read the overlap inside that print. Say it as its own sentence.
 :::
 
 :::qa
 Why can version 8 still be returned?
 ---
-That copy has not caught up. If your read does not require a quorum, the first answer can be the old one.
+That copy has not caught up. The primary is 10, and versions 9 and 8 are behind, so the stale count is 2. If your read does not require a quorum, the first answer can be the old one. In the diagram a replica can still show v1 while v2 is on the primary. That is not an error when you allowed an old copy.
 :::
 
 :::qa
 Is eventual consistency a bug?
 ---
-It is a choice. You gain speed by not waiting for every copy. You lose the promise that every read sees the latest write.
+It is a choice. Copies meet later, and a read in the gap can be old. You gain speed by not waiting for every copy. You lose the promise that every read sees the latest write. A strong read keeps that promise, and it is slower because of the quorum wait. Do not say usually latest. That is not a model.
 :::
 
 :::qa
 What should you say in an interview when you mean latest?
 ---
-Say strong, or linearizable, or read-your-writes, and say which copies you wait for. Do not say usually.
+Say strong, or linearizable, or read-your-writes, and say which copies you wait for. Consistency here is whether a reader sees the latest write. Do not say usually. On 5 nodes a majority is 3. R = 3 and W = 3 overlap because 6 is greater than 5. Version 8 shows up when you take the answer from the first copy.
 :::
 
 ## Problems

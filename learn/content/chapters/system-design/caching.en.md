@@ -2,24 +2,36 @@
 title: "Caching"
 slug: caching
 section: system-design
-description: "A menu with a TTL of 3 ticks prints 1 hit and 3 misses. Invalidation then prints 2 and 2."
+description: "A menu with a TTL of 3 ticks prints 1 hit and 3 misses, and invalidation then prints 2 and 2."
 tags: ["cache","ttl","invalidation"]
 code: java
 ---
 
 ## Why it matters
 
-The database is the source. A cache is a small fast copy with an expiry. A hit returns the copy and does not touch the source. A miss reads the source and fills the cache. If you never delete or expire the copy, the user sees yesterday's menu after the kitchen changed it. TTL is a clock. Invalidation is an explicit delete when the source changes. This chapter counts both.
+The database is the source. Computing the same menu again on every ask is slow. Keep a copy and the next ask does not compute it again. If you never delete or expire that copy, the user sees the old menu after the source has changed. A clock is one way. A direct delete is the other way, when the source changes. The first program counts the clock. The second program counts the delete. Where you'll see this in a real job is a fast screen that still shows old data.
 
 ## Definition
 
-CacheTtl uses a map from key to the last tick the entry is fresh. TTL is 3. At tick 1, menu is missing, so it is a miss and the expiry becomes 4. At tick 2, 2 is still within 4, so it is a hit. At tick 5, 5 is past 4, so menu misses again and the expiry becomes 8. Fare at tick 5 is a first sight, a miss. The print is 1 hit and 3 misses. CacheInvalidate does not use a clock. It misses, hits, deletes, misses, and hits. Two hits and two misses. A stampede is many misses at once for the same key, all reading the database. A single-flight lock or a short stale-while-revalidate policy is the usual damper. The program does not simulate a stampede. It shows expiry and delete.
+A cache is a small fast copy of an answer you just computed, so the next ask does not recompute it.
 
-Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+A hit returns the copy. A hit does not touch the source. A miss reads the source. A miss fills the cache. TTL is the clock for how long the copy stays fresh. Invalidation is a direct delete when the source changes.
+
+The first program keeps a map from a key to the last tick when the entry is fresh. The TTL is 3. At tick 1 the menu is missing. That is a miss. The expiry becomes 4. At tick 2, 2 is still inside 4. That is a hit. At tick 5, 5 is after 4. The menu misses again. The expiry becomes 8. At tick 5 the fare is seen for the first time. That is a miss. The print is 1 hit and 3 misses.
+
+The second program does not use the clock. It misses, hits, deletes, misses, and hits. Two hits and two misses. The print is 2 2. The first value is v1. The value after the delete is v2.
+
+A stampede is many misses of the same key at the same moment. All of them read the database. A single-flight lock, or a short stale-while-revalidate policy, is the usual damper. The program does not show a stampede. It shows expiry and delete.
+
+The requirement is concrete. A repeated read of a fresh menu should leave the database alone. A changed menu should not stay forever. The estimate is a TTL of 3 ticks. There are four lookups. This is not a company's traffic.
 
 ## Example
 
-Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
+Brute means the first simple try. Here the brute try is a database read on every ask. You hope the source will always stay fast. That hope fails under load.
+
+Better means a step that improves the try and still leaves a problem. The better step keeps a copy and never deletes it. The next ask is fast. The user sees the old menu after the source has changed.
+
+Optimal means the way you can recompute from the lesson numbers. The optimal step is the diagram plus the programs. One program prints 1 3. The other program prints 2 2.
 
 :::diagram
 title: A hit never touches the database
@@ -28,7 +40,7 @@ lane: request | cache hit | return
 lane: request | cache miss | database | fill cache
 :::
 
-Keys and ticks are menu, menu, menu, fare at times 1, 2, 5, 5. The TTL is 3.
+The keys are menu, menu, menu, and fare. The ticks are 1, 2, 5, and 5. The TTL is 3.
 
 ```java CacheTtl.java run
 public class CacheTtl {
@@ -60,7 +72,7 @@ public class CacheTtl {
 1 3
 ```
 
-The map stores menu, serves one hit, deletes the key, and stores it again.
+The map keeps the menu, gives one hit, deletes the key, and stores it again.
 
 ```java CacheInvalidate.java run
 public class CacheInvalidate {
@@ -85,79 +97,95 @@ public class CacheInvalidate {
 2 2
 ```
 
-Requirements: a repeated read of a fresh menu should skip the database, and a changed menu must not stay forever. Estimate: TTL of 3 ticks, four lookups. High-level design: request, cache, database on a miss. Deep dive: one hit, three misses, then two and two after a delete. Trade-off: a longer TTL saves database reads and serves staler data. Invalidation is fresher and needs a reliable signal from the writer.
+The arithmetic in CacheTtl is tick against expiry. Tick 1, the menu is missing. Miss. The expiry is 1 plus 3, which is 4. Tick 2, menu, 2 is still less than or equal to 4. Hit. Tick 5, menu, 5 is after 4. Miss. The new expiry is 5 plus 3, which is 8. Tick 5, fare, first time. Miss. Hits are 1. Misses are 3. The print is 1 3.
 
-Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
+The arithmetic in CacheInvalidate is the delete. The first read finds the menu missing. Miss. Store v1. The second read finds the key. Hit. Then remove. The third read finds it missing. Miss. Store v2. The fourth read finds the key. Hit. Hits are 2. Misses are 2. The print is 2 2.
+
+Read the diagram. The upper lane goes from request to cache hit to return. The database is not on that lane. The lower lane goes from request to cache miss to database to fill cache. A hit does not touch the source. A miss reads the source and fills the copy.
+
+The trade-off has two sides. A long TTL saves database reads. It also serves old data. Invalidation is fresh. It needs a reliable signal from the writer. If you name only the speed, the design is unfinished. Name the old menu too.
+
+Say the design in this order. The requirement comes first. A repeated fresh read leaves the database alone. A changed menu does not stay. Then the assumptions. TTL 3. Ticks 1, 2, 5, and 5. Keys menu and fare. Then the print. 1 3 is the clock. 2 2 is the delete. Then the diagram. Put a finger on the hit lane. Put a finger on the miss lane.
+
+If the listener changes the TTL of 3, do not keep the old 1 3. Run the ticks again. A person who memorizes 7, or 75, or 140, without the inputs, misses as soon as an assumption moves. A person who can recompute has understood the chapter.
+
+Write the unit beside the print. 1 and 3 are counts of hits and misses. They are not milliseconds. They are not machines. Do not add two different units. A vendor name does not make the number more real.
+
+If a file is only a small stand-in, label it concept-model. A loop that refuses five writes is not a partitioned cluster. This program is not running a cluster. It prints 1 3 and 2 2.
+
+Remember one more failure. Many requests can miss the same key at the same moment and all read the database. That is a stampede. One of them should fill the cache. Not all of them. A shared key is also wrong when two users have different menus. The key must contain whatever makes the value different.
 
 ## Dry run
 
-Tick 1 menu: miss, fresh until 4. Tick 2 menu: hit. Tick 5 menu: miss, fresh until 8. Tick 5 fare: miss. Print 1 3. Second file: miss and store, hit, delete, miss and store, hit. Print 2 2. Read the print again and check each digit against that walk before you trust the diagram.
+Tick 1, menu. Miss. Fresh until 4. Tick 2, menu. 2 is inside 4. Hit. Tick 5, menu. 5 is after 4. Miss. Fresh until 8. Tick 5, fare. Miss. Print 1 3. In the second file, miss and store v1. Then hit. Then delete. Then miss and store v2. Then hit. Print 2 2. Read the print again. Match each digit to this walk. Look at the diagram after the hit lane does not touch the database.
 
 ## Common mistakes
 
-- Treating a hit as proof the value matches the database. It matches the copy until TTL or a delete.
-- Forgetting that many misses at one expiry can stampede the database.
-- Caching a value that is different for every user under one shared key.
-- Deleting the database row and leaving the cache entry in place.
+- Treating a hit as proof that the value came from the database. It came from the copy, until the TTL or the delete. The hit at tick 2 does not touch the source.
+- Forgetting that many misses at one expiry can stampede the database. Letting all of them read is wrong.
+- Caching a different value for each user under one shared key. Two menus will overwrite each other.
+- Deleting the database row and leaving the cache entry in place. The next read serves the old copy until a delete happens.
 
 ## Summary
 
-- A hit returns the copy. A miss reads the source and fills the cache.
-- With TTL 3, the four lookups print 1 hit and 3 misses.
-- Invalidation deletes the key. The next read is a miss. The file prints 2 2.
-- A long TTL saves reads and serves older data.
-- A stampede is many misses for one key at the same moment.
+- A cache is a small fast copy. A hit returns the copy. A miss reads the source and fills the cache.
+- Four lookups with a TTL of 3 print 1 hit and 3 misses. Only the menu at tick 2 is fresh.
+- Invalidation deletes the key. The next read is a miss. The second file prints 2 2, with v2 after v1.
+- A long TTL saves reads and serves old data. A delete is fresh and needs a signal from the writer.
+- A stampede is many misses of one key at one moment. One of them should fill the copy, and the rest should not all read the database.
+
+The next chapter looks at a copy kept at the edge. Here the copy is still a map in this process.
 
 ## Practice
 
 1. What does CacheTtl print?
 
 :::answer
-1 3. Only the menu lookup at tick 2 is inside the expiry. The other three lookups miss.
+1 3. Only the menu lookup at tick 2 is inside expiry 4. Tick 1, the menu at tick 5, and the fare at tick 5 all miss. That is three misses and one hit.
 :::
 
 2. What does CacheInvalidate print?
 
 :::answer
-2 2. Two reads find the key, and two reads find it missing, one of those after the delete.
+2 2. Two reads find the key, and two reads find it missing. One miss is at the start. One miss is after the delete. The values are v1 and then v2.
 :::
 
 3. What is a cache stampede?
 
 :::answer
-Many requests miss the same key together and all read the database. One of them should fill the cache, not all of them.
+Many requests miss the same key at the same time and all read the database. One of them should fill the cache, not all of them. A single-flight lock is that damper.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why does tick 5 miss menu?
+Why does the menu at tick 5 miss?
 ---
-The entry stored at tick 1 is fresh until tick 4. Tick 5 is later, so the copy is stale and the lookup counts as a miss.
+The entry stored at tick 1 is fresh until tick 4. The TTL is 3, so 1 plus 3 is 4. Tick 5 is later. The copy is old and the lookup counts as a miss. The new expiry becomes 8, which is 5 plus 3.
 :::
 
 :::qa
-Who is allowed to delete the cache entry?
+Who can delete a cache entry?
 ---
-The writer that changed the source, or a TTL. A reader that only hits should not be the only path that learns about a change.
+The writer that changed the source, or the TTL. A reader that only hits should not be the only path that hears about a change. After remove, the next read in CacheInvalidate misses and stores v2.
 :::
 
 :::qa
 What does one shared key get wrong?
 ---
-Two users with different menus would overwrite each other. The key has to include whatever makes the value different.
+Two users with different menus will overwrite each other. The key must contain whatever makes the value different. Writing only menu is not enough when two people have different menus. A different key keeps a different copy.
 :::
 
 :::qa
-Does a cache replace the database?
+Is the cache a replacement for the database?
 ---
-No. The database remains the source. The cache is a copy you can drop. After a drop, the next read misses and fills again.
+No. The database stays the source. The cache is a copy you can drop. After the drop, the next read misses and then fills again. A hit comes from the copy, not from the source, until the TTL or a delete.
 :::
 
 :::qa
-What is the trade-off of a longer TTL?
+What is the trade-off of a long TTL?
 ---
-Fewer database reads, and a longer window where the copy disagrees with the source.
+Fewer database reads, and a longer window where the copy differs from the source. A TTL of 3 is the clock in this lesson. Make it longer and the miss at tick 5 can become a hit, and the old menu stays. This is a lesson number you can recompute from the inputs.
 :::
 
 ## Problems

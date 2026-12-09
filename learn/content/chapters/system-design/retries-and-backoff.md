@@ -2,7 +2,7 @@
 title: Retry aur backoff
 slug: retries-and-backoff
 section: system-design
-description: Waits 1, 2, 4, aur 8 ka jod 15 hai, aur budget 7 teen tries ke baad ruk jaata hai.
+description: Waits 1, 2, 4, aur 8 ka jod 15 hai. Budget 7 teen tries ke baad ruk jaata hai.
 tags: [retry, backoff, timeout]
 template: concept
 code: java
@@ -10,13 +10,13 @@ code: java
 
 ## Why it matters
 
-Turant retry wahi bheed ko ek saath wapas bhej deta hai, aur girta hua server doosri lehar sehta hai. Backoff har baar wait lamba karta hai. Is lesson ke waits 1, 2, 4, aur 8 hain. Unka jod 15 hai. Budget 7 un waits ko lega jo 1, 2, aur 4 hain. Woh 3 tries hain aur 7 used hain, aur agli wait shuru nahi hoti. Program yahi counts print karte hain. Woh clock print nahi karte.
+Fail ke turant baad wahi bheed ek saath wapas jaati hai, aur girta hua program doosri lehar sehta hai. Har agli koshish se pehle wait lamba karo to woh lehar fail se door hoti hai. Interviewer woh jod chahta hai, aur woh budget bhi jahan agli wait shuru hi na ho. Asli job mein caller ko haar maan kar lautna padta hai, warna ek dheema program threads ko rok leta hai. Is lesson ke waits 1, 2, 4, aur 8 hain. Unka jod 15 hai. Budget 7 un waits ko lega jo 1, 2, aur 4 hain. Program yahi counts print karte hain. Woh clock print nahi karte.
 
 ## Definition
 
-Exponential backoff wait ko double karta hai. `BackoffSum` char waits jodta hai aur 15 print karta hai. `TimeoutStop` budget 7 rakhta hai aur wait tab jodta hai jab used aur agli wait budget ke andar hon. Woh pehle 3 print karta hai, phir 7. Units lesson ke counts hain, timestamp nahi. Output mein clock nahi hai.
+Retry ka matlab hai fail ke baad phir se try karna. Backoff ka matlab hai har try ke beech wait lamba karna. Exponential backoff wait ko double karta hai. `BackoffSum` char waits jodta hai aur 15 print karta hai. `TimeoutStop` budget 7 rakhta hai aur wait tab jodta hai jab used aur agli wait budget ke andar hon. Woh pehle 3 print karta hai, phir 7.
 
-Darwaze pe dastak socho. Turant retry usi saans mein phir se dastak hai. Backoff har baar thoda aur wait karta hai. Budget woh wada hai ki aap agli lambi wait se pehle laut aaoge. Program ki output mein ghadi nahi hai. Usmein waits ki ginti hai.
+Units lesson ke counts hain, timestamp nahi. Output mein clock nahi hai. Chhota example: 1 plus 2 plus 4 plus 8 equals 15. Budget 7 ke andar 1, 2, aur 4 fit hote hain. Agli wait 8 shuru nahi hoti.
 
 ## How it works
 
@@ -24,7 +24,7 @@ Darwaze pe dastak socho. Turant retry usi saans mein phir se dastak hai. Backoff
 
 `BackoffSum` wait 1 se shuru karta hai aur sum 0 se. Chaar baar loop wait ko sum mein jodta hai, phir wait double hota hai. Pehli baar sum 1 hota hai aur wait 2. Doosri baar sum 3 hota hai aur wait 4. Teesri baar sum 7 hota hai aur wait 8. Chauthi baar sum 15 hota hai. Print 15 hai. Yeh 1 plus 2 plus 4 plus 8 hai. Pehla wait badlo to jod badlega. 15 ko in inputs se alag yaad mat karo.
 
-Yeh char pauses hain agar aap har wait lo. Turant retry ka wait 0 hota, aur jod bhi 0 hota, lekin server pe dastak ek saath padti. Backoff isliye fail ko fail se door karta hai. 15 us doori ka jod hai, is lesson ki units mein.
+Yeh char pauses hain agar aap har wait lo. Turant retry ka wait 0 hota, aur jod bhi 0 hota, lekin server pe dastak ek saath padti. Server yahan woh program hai jo call ka jawab deta hai. Backoff isliye fail ko fail se door karta hai. 15 us doori ka jod hai, is lesson ki units mein.
 
 ### Budget
 
@@ -38,7 +38,7 @@ Koi timestamp nahi, koi slept nahi, koi wall time nahi. Aap unit ko second kehna
 
 Ek try ka timeout alag cap hai. Woh ek attempt ko rokta hai. Yahan ka budget tries ke beech ki waits ka jod rokta hai. Dono limits hain. Program doosri wali ko model karta hai.
 
-Retry kaam dohra sakti hai. Consumer idempotent ho to doosra effect nahi hota. Delivery wale chapter ka at least once yahi warning hai. Backoff duplicate ko nahi mitata. Woh sirf attempts ko fail se door karta hai.
+Retry kaam dohra sakti hai. At least once ka matlab hai message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Backoff duplicate ko nahi mitata. Woh sirf attempts ko fail se door karta hai.
 
 | | poora backoff | budget pe rukna |
 | --- | --- | --- |
@@ -48,8 +48,7 @@ Retry kaam dohra sakti hai. Consumer idempotent ho to doosra effect nahi hota. D
 | Speed ya memory | Char waits ka jod 15 hai | 3 tries 7 use karti hain, agli wait shuru nahi hoti |
 | Common pitfall | Turant retry, waits load ko fail nahi karti | 7 ko clock time padhna. Program counts print karta hai |
 
-Jitter ek chhota farq hai jo har caller pe alag ho sakta hai, taaki ek saath fail hue log ek saath na lautain. Is lesson ke programs jitter print nahi karte. Woh base waits print karte hain. 15 aur 7 un base numbers ka hisaab hai.
-
+Kaun sa chunein? Poora jod jab aap 15 dikhana chahte ho. Budget jab caller ko lautna hai. Jitter ek chhota farq hai jo har caller pe alag ho sakta hai, taaki ek saath fail hue log ek saath na lautain. Is lesson ke programs jitter print nahi karte. Woh base waits print karte hain. 15 aur 7 un base numbers ka hisaab hai.
 
 ## Example
 
@@ -104,7 +103,7 @@ public class TimeoutStop {
 7
 ```
 
-3 woh tries hain jinme wait 1, 2, aur 4 lagi. 7 unka jod hai. Agli wait 8 isliye nahi lagi kyunki 7 plus 8 budget 7 se bahar hai. Output do lines hain. Koi time of day nahi.
+3 woh tries hain jinme wait 1, 2, aur 4 lagi. 7 unka jod hai. Agli wait 8 isliye nahi lagi kyunki 7 plus 8 budget 7 se bahar hai. Output do lines hain. Koi time of day nahi. Backoff ne attempts ko door kiya. Usne duplicate nahi mitaya.
 
 Khud try karo. Budget 6 ho to tries aur used kya hain?
 
@@ -112,22 +111,21 @@ Khud try karo. Budget 6 ho to tries aur used kya hain?
 Tries 2, used 3. Wait 1 fit hoti hai, used 1. Wait 2 fit hoti hai, used 3. Wait 4 fit nahi hoti kyunki 3 plus 4 hai 7, jo 6 se bada hai. Page ka 3 aur 7 budget 7 ke hain.
 :::
 
-
 ## Common mistakes
 
 - Turant retry karke server pe doosri lehar daal dena.
 - 15 ko din ka time keh dena. Woh 1 plus 2 plus 4 plus 8 hai.
 - 7 ko ghadi ka reading keh dena. Program tries aur used print karta hai.
 - Agli wait 8 ko shuru kar dena jab budget poora ho chuka ho.
-- Retry ko idempotent consumer ke bina chhod dena, phir kaam do baar ho jaata hai.
+- Retry ko aise chhod dena ki doosri baar naya effect ho jaye.
 - Budget 6 pe bhi 3 aur 7 bol dena. Woh jod is budget pe fit nahi hota.
 
 ## Summary
 
-- **Jod.** Waits 1, 2, 4, aur 8 milkar 15 hain. Program yahi print karta hai.
+- **Retry.** Fail ke baad phir se try karna. Turant retry bheed ko ek saath wapas bhejta hai.
+- **Backoff.** Har try ke beech wait lamba karna. 1, 2, 4, aur 8 milkar 15 hain.
 - **Budget.** 7 ke andar 1, 2, aur 4 fit hote hain. Tries 3 hain, used 7 hai.
-- **Rukna.** Agli wait 8 shuru nahi hoti, kyunki 7 plus 8 budget ke bahar hai.
-- **Clock nahi.** Output counts hain. Timestamp, slept, ya time of day nahi.
+- **Rukna.** Agli wait 8 shuru nahi hoti, kyunki 7 plus 8 budget ke bahar hai. Output clock nahi hai.
 - **Input.** Budget 6 pe tries 2 aur used 3 hain. Page ka 3 aur 7 us input pe galat hai.
 
 ## Practice
@@ -149,13 +147,13 @@ Tries 2 aur used 3. Pehli wait 1 used ko 1 karti hai. Doosri wait 2 used ko 3 ka
 :::qa
 Backoff ka jod 15 kaise banta hai?
 ---
-Wait 1 se shuru hoti hai aur har pause ke baad double hoti hai. Char waits 1, 2, 4, aur 8 hain. Unka jod 15 hai, jo `BackoffSum` print karta hai. Yeh lesson units hain. Program clock nahi chhaapta. Aap pehla wait badal doge to jod badlega, isliye 15 ko akela yaad mat rakho. Turant retry yeh jod nahi deta, woh server pe ek saath dastak deta hai.
+Retry ka matlab hai fail ke baad phir se try karna. Backoff ka matlab hai har try ke beech wait lamba karna. Wait 1 se shuru hoti hai aur har pause ke baad double hoti hai. Char waits 1, 2, 4, aur 8 hain. Unka jod 15 hai, jo `BackoffSum` print karta hai. Yeh lesson units hain. Program clock nahi chhaapta. Aap pehla wait badal doge to jod badlega, isliye 15 ko akela yaad mat rakho. Turant retry yeh jod nahi deta. Woh ek saath dastak deta hai.
 :::
 
 :::qa
 Budget 7 pe program 3 aur 7 kyun print karta hai?
 ---
-Loop wait tab jodta hai jab used plus agli wait 7 se chhota ya barabar ho. 1 fit hoti hai, phir 2, phir 4. Used 7 ho jaata hai aur tries 3. Agli wait 8 hai, aur 7 plus 8 budget ke bahar hai, isliye woh shuru nahi hoti. Pehli line tries hai, doosri used. Koi timestamp nahi hai. Budget 6 hota to teesri wait fit nahi hoti.
+Loop wait tab jodta hai jab used plus agli wait 7 se chhota ya barabar ho. 1 fit hoti hai, phir 2, phir 4. Used 7 ho jaata hai aur tries 3. Agli wait 8 hai, aur 7 plus 8 budget ke bahar hai, isliye woh shuru nahi hoti. Pehli line tries hai, doosri used. Koi timestamp nahi hai. Budget 6 hota to teesri wait fit nahi hoti, aur tries 2, used 3 rehta.
 :::
 
 :::qa
@@ -167,5 +165,5 @@ Program tries, used, aur sum print karta hai. Woh seconds ka naam nahi leta aur 
 :::qa
 Retry backoff ke baad bhi kaam do baar kyun kar sakti hai?
 ---
-Door ki dastak kaam ko ek baar nahi banati. Doosri koshish server tak pahunch sakti hai jab pehli koshish actually ho chuki ho. Consumer ko key chahiye taaki doosra effect na ho. Delivery chapter ka at least once yahi baat hai. Backoff attempts ko fail se door karta hai. Woh duplicate mitaata nahi. Jitter bheed ko alag karta hai, aur yeh programs use print nahi karte.
+Lambi wait kaam ko ek baar nahi banati. Doosri koshish pahunch sakti hai jab pehli koshish actually ho chuki ho. At least once ka matlab hai message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Backoff attempts ko fail se door karta hai. Woh duplicate mitaata nahi. Jitter bheed ko alag karta hai, aur yeh programs use print nahi karte. 15 aur 7 base waits ka hisaab hain.
 :::

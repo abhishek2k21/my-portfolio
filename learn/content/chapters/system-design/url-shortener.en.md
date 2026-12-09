@@ -10,29 +10,31 @@ code: java
 
 ## Why it matters
 
-A short link is a common first interview case, because the API is small and the numbers are plain. An interviewer asks for the short code, the redirect, and the storage arithmetic. Where you'll see this in a real job: a poster carries a short code and the click reaches a store. This chapter does not claim a company's traffic. The lesson assumption is 100 million codes. `Base62Length` prints 5. `RedirectHops` prints 1 and then 2. The first number is the length of the code. The second is a hop count.
+A short link is a first interview case. The API is small and the numbers are clear. An interviewer asks for the short code, the redirect, and the storage arithmetic. Where you'll see this in a real job is a short code on a poster. The click goes to the store. This chapter does not assume a company's traffic. The lesson assumption is 100 million codes. `Base62Length` prints 5. `RedirectHops` prints 1 and then 2. The first number is the length of the code. The second is a count of hops.
 
 ## Definition
 
-A URL shortener replaces a long URL with a short code, and a click sends the caller back to the long URL. The set of codes has to be large enough that the codes do not run out.
+A URL shortener swaps a long URL for a short code. On a click it sends the caller back to the long URL. The set of codes must be large enough that the codes do not run out.
 
-Think of a library slip number. The short number is printed on the card. The full title stays on the shelf. The number finds the title. The number is not the book.
+The alphabet is digits, small letters, and capital letters. The size is 62. The length grows until the set is no longer smaller than the need. The need in this lesson is 100 million. The program prints 5. A shorter length does not fit in the set.
 
-A tiny example: 100 million codes, an alphabet of 62, length 5. A shorter length does not fit the set.
+The small arithmetic has two parts. Length 5 is characters of the code. On the redirect a cache hit is 1 hop. A miss is 2 hops, because the store is asked too. This is not a company's traffic.
 
 ## How it works
 
-### The length
+### Length
 
-The alphabet is digits, lowercase letters, and uppercase letters. The size is 62. Length 1 has 62 codes. Length 2 has 62 times 62. The program multiplies by 62 until the space is no longer smaller than the need, and the length grows by one on each multiply. The need is `100_000_000`. At four, the space is 14,776,336, which is smaller than the need. At five, the space is 916,132,832, which is larger than the need. So the print is 5. This is not a proof that collisions cannot happen. It only says the set is larger than the need. If two writers pick the same code, the store has to reject one of them. This chapter's program does not run that race.
+At length 1 there are 62 codes. At length 2 there are 62 times 62. The program multiplies by 62 until the space is no longer smaller than the need. Each multiply adds one to the length. The need is `100_000_000`. At four the space is 14,776,336. That is smaller than 100 million. At five the space is 916,132,832. That is larger than the need. The print is 5. You can also write 14,776,336 as 14776336. It is the same number.
 
-Whether the code is random or an increment, the length arithmetic stays the same. Random shows collisions sooner as the set fills. An increment makes the length predictable, and someone can guess the next code. The trade-off: random hides the next code and requires a reject. An increment is simple and guessable.
+This is not a proof that a collision is impossible. It only says the size of the set is larger than the need. If two writers pick the same code, the store has to reject one. The program in this chapter does not run that race.
 
-### The redirect
+Whether the code is random or an increment, the length arithmetic stays the same. With random, a collision shows up sooner as the set fills. With an increment, the length is predictable. Someone can guess the next code. The trade-off is this. Random hides the next code and needs a reject. An increment is direct and can be guessed. Length 5 is enough for both at this need.
 
-`RedirectHops` prints 1 for a hit and 2 for a miss. A hit means the long URL for the code is in the cache, so there is one hop, to the cache. A miss adds a second hop, to the store. The program does not name a product. It counts. A 302 redirect sends the client to the long URL. That can be a third network hop, from the client to the destination, and this program does not count it. The hops here are inside the service: the cache, and the cache plus the store.
+### Redirect
 
-The API is two calls. `POST /links` takes the long URL in the body and returns a code. `GET /{code}` returns 302 and a `Location`. The lesson size of the code is 5 characters, part of the path. The data model is one row: code, long URL. A user id is not in this chapter. Analytics is a later column. Do not put it on the first row, or every click becomes a write and the read path gets heavy.
+`RedirectHops` prints 1 on a hit. It prints 2 on a miss. A hit means the long URL for the code is in the cache. One hop, only as far as the cache. On a miss there is a second hop to the store after the cache. The program does not know the store's name. It counts. A 302 redirect sends the client to the long URL. That can be a third network hop, from the client to the destination. This program does not count it. The hop here is inside the service. The cache, and the cache plus the store.
+
+The API is two calls. `POST /links` takes the long URL in the body and returns a code. `GET /{code}` returns 302 and `Location`. The code is the lesson size of 5 characters. It is part of the path. The data model is one row. Code, long URL. The user id is not in this chapter. Analytics is a later column. Do not add it to the first row. Otherwise every click becomes a write and the read path gets heavy.
 
 :::diagram
 title: A short code finds the long URL
@@ -49,11 +51,11 @@ lane: redirect | store
 | Speed or memory | A retry on collision | One counter, which can get hot |
 | Common pitfall | Retries rise as the set fills | The next code is guessable from the public counter |
 
-Which one should you pick? In this lesson, length 5 is enough for both, at the assumption of 100 million. Random is the better fit for a public poster, because an increment reveals the next code. An increment is fine for an internal admin link.
+Which one should you pick? In this lesson length 5 is enough for both, on the assumption of 100 million. On a public poster random is the right pick, because an increment reveals the next code. An increment is fine for an internal admin link. Change the need to 10 million and length four is enough. Four powers of 62 are about 14.8 million. That is larger than 10 million. The 5 from 100 million does not apply to that new need.
 
 ## Example
 
-The length first. Then the hops. Guess: 5, then 1 and 2.
+First the length. Then the hops. The guess is 5, then 1 and 2.
 
 ```java Base62Length.java run
 public class Base62Length {
@@ -96,9 +98,9 @@ public class RedirectHops {
 2
 ```
 
-Four powers of 62 give 14,776,336, which is smaller than 100 million, so the loop runs once more. The fifth power is larger than the need, so the length is 5. A hit is 1. A miss adds the store hop and is 2. The redirect from the client to the destination is not in this count.
+Four powers of 62 give 14,776,336. That is 14776336. It is smaller than 100 million, so the loop runs one more time. The fifth power is 916,132,832. It is larger than the need. The length is 5. The hit is 1. The miss adds the store hop. 2. The 302 from the client to the destination is not in this count. In the diagram the client, the redirect, the cache, and the store are separate boxes. Do not merge them into one box.
 
-Try it yourself. What is the length if the need is 10 million?
+Try it yourself. If the need is 10 million, what is the length?
 
 :::answer
 Four powers of 62 are about 14.8 million, which is larger than 10 million. The loop stops at four. The length is 4. The 5 from 100 million does not apply to this new need.
@@ -106,65 +108,65 @@ Four powers of 62 are about 14.8 million, which is larger than 10 million. The l
 
 ## Common mistakes
 
-- Calling a length of four enough for 100 million. The space is too small.
-- Calling 5 a product's length. It is the result of the lesson assumption.
-- Treating a hit and a miss as the same hop. A miss also reaches the store.
-- Writing every click onto the long-URL row. The read path gets heavy.
-- Treating an increment code as private. The next value is guessable.
-- Merging the client, the redirect, the cache, and the store into one box.
+- Calling length four of 62 enough for 100 million. The space 14,776,336 falls short.
+- Calling 5 the length of some product. It is the result of a lesson assumption. At a need of 10 million the length is 4.
+- Treating a hit and a miss as the same hop. The miss reaches the store. The print is 1 then 2.
+- Writing every click onto the long URL row. The read path gets heavy. Analytics should go to a separate stream.
+- Treating an increment code as private. The next value can be guessed. The public counter shows the next code.
+- Merging the client, the redirect, the cache, and the store into one box in the diagram. The hit and the miss are different paths.
 
 ## Summary
 
-- **Length 5.** For 100 million codes and an alphabet of 62, four characters are too small.
-- **Space.** At five, there are 916,132,832 codes, more than the need.
-- **Hop.** A cache hit is 1. A miss is 2, because the store is also asked.
-- **API.** POST creates a code. GET sends the caller to the long URL with a 302.
-- **Assumption.** Change the need and the length changes. Do not memorize 5.
+- Length 5, for 100 million codes and an alphabet of 62. The space at length four, 14,776,336, falls short.
+- At five there are 916,132,832 codes, more than the need. This does not make a collision impossible. It makes the set larger than the need.
+- A cache hit is 1 hop. A miss is 2 hops, because the store is asked too. The client's 302 is not in this count.
+- POST `/links` creates the code. GET `/{code}` sends the caller to the long URL with 302 and Location.
+- Change the need and the length changes. At 10 million the length is 4. Do not memorize 5.
 
-The existing cache chapter looks at hits and misses from the inside.
+The next chapter that is already written looks at hits and misses through a TTL and a delete. Here the count was hops. There the count will be ticks.
 
 ## Practice
 
 1. Why is `Base62Length` not 4?
 
 :::answer
-62 to the power 4 is 14776336, which is smaller than 100 million. The loop keeps going while the space is smaller than the need, so the length reaches 5.
+62 to the power 4 is 14776336, which is smaller than 100 million. That same space is 14,776,336. The loop runs while the space is smaller than the need, so the length goes to 5. At five, 916,132,832 is larger than the need.
 :::
 
 2. Why is the second line of `RedirectHops` 2?
 
 :::answer
-A miss reads the store after the cache. A hit is only the cache, so it is 1. A miss adds one hop. The client's final redirect is not in this count.
+A miss also reads the store after the cache. A hit is only the cache, 1. A miss adds one hop. The final 302 to the client is not in this count. That is a separate hop to the destination.
 :::
 
 ## Interview Q&A
 
 :::qa
-How do you get the length of the short code?
+How do you work out the length of a short code?
 ---
-The alphabet size is 62. The need is a lesson assumption, here 100 million. Base62Length multiplies the space by 62 while it is smaller than the need. At four, the space is about 14.8 million, which is too small. At five, it is more than 916 million. The print is 5. This does not make a collision impossible. It only makes the set larger than the need.
+The alphabet size is 62. The need is a lesson assumption, here 100 million, or `100_000_000`. Base62Length multiplies the space by 62 while it is smaller than the need. At four the space is 14,776,336, which is 14776336, and it is short. At five it is 916,132,832, more than 916 million. The print is 5. This does not make a collision impossible. It only makes the set larger than the need.
 :::
 
 :::qa
-What do you lose with a random code, and with an increment?
+What does each side lose between a random code and an increment?
 ---
-Random hides the next code and requires a reject on collision. As the set fills, retries rise. An increment is one counter, simple, and the next code is guessable from the public value. Length 5 is enough for both at this need. Use random on a public poster. An increment can serve an internal link.
+Random hides the next code and needs a reject on a collision. As the set fills, retries rise. An increment is one counter, direct, and the next code can be guessed from the public value. Length 5 is enough for both at this need. Random on a public poster. An increment can work for an internal link. The counter can get hot.
 :::
 
 :::qa
 Why is there a cache on the redirect?
 ---
-If every click reaches the store, the read path gets hot. RedirectHops counts a hit as 1 hop and a miss as 2. The cache can show an old URL if the long URL changed. The TTL is the same trade-off the previous chapter showed with the stale window. Do not write analytics on this read.
+If every click reaches the store, the read path gets hot. RedirectHops counts a hit as 1 hop and a miss as 2. The cache can show an old URL if the long URL changed. The TTL is the same trade-off the previous chapter showed with the stale window. Do not write analytics on this read. The 302 sends the client to the destination, and that hop is not in this count.
 :::
 
 :::qa
-What does the first row hold?
+What does the first row in the data model hold?
 ---
-The code and the long URL. A user id and a click count are later columns. A click count becomes a write on every GET and slows the redirect. Send that to a separate stream, not onto this row. GET returns 302 and a Location header. POST returns a new code.
+The code and the long URL. The user id and the click count are later columns. A click count becomes a write on every GET and slows the redirect. Send it on a separate stream, not in this row. GET returns 302 and a Location header. POST `/links` returns a new code. The code is the lesson size of 5 characters.
 :::
 
 :::qa
-Where did 100 million come from?
+Where does 100 million come from?
 ---
-It is a lesson assumption, written in the program comment. It is not a measured count from a company. Change the need to 10 million and four powers of 62 are enough, so the length is 4. Someone who remembers 5 without the need will be wrong on the next assumption.
+It is a lesson assumption, in the comment on the program. It is not a measured count from a company. The need is `100_000_000`. Change the need to 10 million and four powers of 62 are enough, about 14.8 million, length 4. A person who memorized 5 without the need will be wrong on the next assumption. Five applies only while the need is 100 million.
 :::

@@ -2,7 +2,7 @@
 title: ACID, BASE, PACELC
 slug: acid-base-pacelc
 section: system-design
-description: Partition na ho tab bhi aap latency aur consistency ka sauda karte ho, aur yahi PACELC ka naya hissa hai.
+description: Partition na ho tab bhi aap latency aur consistency ka sauda karte ho. Yahi PACELC ka naya hissa hai.
 tags: [pacelc, acid, base]
 template: concept
 code: none
@@ -10,29 +10,29 @@ code: none
 
 ## Why it matters
 
-CAP tab bolta hai jab network kata ho. Shaant dopahar ko bhi aap doosri copy ka wait karte ho, ya local copy se jawab de dete ho. Yeh wait latency hai. Yeh jawab purana ho sakta hai. Interviewer ACID, BASE, CAP, aur PACELC ko ek hi lafz consistency se mila deta hai. Aap unhe alag rakho. Yeh lesson assumption hai: consistent path 1 extra copy ka wait karta hai, aur tez path 0 extra wait karta hai. Yeh 1 aur 0 milliseconds nahi hain. Yeh wait counts hain, kisi company ka chart nahi.
+Network katne pe aap ek choice pehle hi dekh chuke ho. Shaant ghante mein bhi aap doosri copy ka wait karte ho, ya local copy se jawab de dete ho. Yeh wait caller ko mehsoos hota hai. Yeh jawab purana ho sakta hai. Interviewer in naam ko ek hi lafz se mila deta hai. Aap unhe alag rakho. Asli job mein paise ek database ke andar ek niyam maangte hain, aur kai copies wala store shaant ghante mein bhi ek extra wait maang sakta hai. Yeh lesson assumption hai: consistent path 1 extra copy ka wait karta hai, aur tez path 0 extra wait karta hai. Yeh 1 aur 0 milliseconds nahi hain. Yeh wait counts hain, kisi company ka chart nahi.
 
 ## Definition
 
-PACELC yeh kehta hai ki partition ho to availability aur consistency mein se ek chuno, aur partition na ho to latency aur consistency mein se ek chuno. Naya hissa else hai. Network theek ho, tab bhi sauda baaki hai.
+PACELC yeh kehta hai ki partition ho to availability aur consistency mein se ek chuno, aur partition na ho to latency aur consistency mein se ek chuno. Partition woh katna hai jab do taraf baat nahi kar sakte. Latency woh wait hai jo caller mehsoos karta hai. Naya hissa else hai. Network theek ho, tab bhi sauda baaki hai.
 
-ACID ek database ke andar ek transaction ka wada hai. BASE woh style hai jismein copies thodi der alag reh sakti hain, phir milti hain. CAP sirf partition wala hissa hai. Us ka program is chapter mein dobara nahi chalega. Table un teen ko ek jagah rakhti hai, taaki yeh chapter unka doosra poora lesson na ban jaye.
+ACID ek database ke andar ek transaction ka wada hai. BASE woh style hai jismein copies thodi der alag reh sakti hain, phir milti hain. CAP sirf partition wala hissa hai. Us ka program is chapter mein dobara nahi chalega.
 
-Register socho. ACID matlab ek desk pe hisaab poora likho. BASE matlab do desk thodi der alag total dikha sakte hain. PACELC ka else yeh hai: desk jude hone pe bhi, doosre desk ka wait dheema hai, aur local jawab tez par purana ho sakta hai. Is lesson mein woh extra wait 1 hai, aur tez jawab ka extra wait 0 hai.
+Yahan consistency ke do matlab hain. ACID mein yeh niyam hai, jaise balance negative na ho. PACELC mein yeh hai ki copies ek value dikhayein. Chhota example: consistent path 1 extra copy ka wait karta hai. Tez path 0 extra wait karta hai.
 
 ## How it works
 
 ### Do alag consistency
 
-ACID ki consistency constraints hai. Balance negative nahi ho sakta, foreign key toot nahi sakti. Yeh ek database ke andar ka niyam hai. CAP aur PACELC ki consistency ka matlab hai ki copies ek hi value dikhayein. Dono ke liye ek hi lafz hai, kaam alag hai. Aap bole "consistent" aur yeh na kaho ki niyam ki baat hai ya copies ki, to sunne wala galat branch pe chala jaata hai.
+ACID ki consistency constraints hai. Balance negative nahi ho sakta. Foreign key toot nahi sakti. Yeh ek database ke andar ka niyam hai. CAP aur PACELC ki consistency ka matlab hai ki copies ek hi value dikhayein. Dono ke liye ek hi lafz hai, kaam alag hai. Aap bole "consistent" aur yeh na kaho ki niyam ki baat hai ya copies ki, to sunne wala galat branch pe chala jaata hai.
 
-Ek database, ek transaction: ACID. Kai copies, ek network: PACELC. Ek local ACID database poori system ko ACID nahi bana deta. Do databases pe ek hi lock apne aap nahi jaata.
+Ek database, ek transaction: ACID. Kai copies, ek network: PACELC. Ek local ACID database poori system ko ACID nahi bana deta. Do databases pe ek hi lock apne aap nahi jaata. Local lafz ko network pe mat kheenchon.
 
 ### ACID, BASE, aur CAP, chhote mein
 
-ACID atomic hai, niyam pakde rehte hain, saath chalti transactions ek doosre ka aadha kaam nahi dekhtin, aur commit crash ke baad bhi rehta hai. Yeh ek database ka ilaaka hai. BASE ka matlab basically available, soft state, eventual. Read up rehti hai, value bina nayi likhai ke badal sakti hai kyunki copy pakad rahi hai, aur ant mein copies milti hain. Eventual ka matlab kabhi nahi, yeh mat samajhna. Matlab der se. BASE is chapter ka naya idea nahi hai.
+ACID atomic hai, niyam pakde rehte hain, saath chalti transactions ek doosre ka aadha kaam nahi dekhtin, aur commit crash ke baad bhi rehta hai. Yeh ek database ka ilaaka hai. BASE ka matlab basically available, soft state, eventual hai. Read up rehti hai. Value bina nayi likhai ke badal sakti hai kyunki copy pakad rahi hai. Ant mein copies milti hain. Eventual ka matlab kabhi nahi, yeh mat samajhna. Matlab der se. BASE is chapter ka naya idea nahi hai. Yeh table mein isliye hai taaki naam alag rahein.
 
-CAP partition ke dauran ka choice hai, aur PACELC ka P wahi hai. Program yahan mat dohrao.
+CAP partition ke dauran ka choice hai, aur PACELC ka P wahi hai. Program yahan mat dohrao. CAP wala refuse-writes loop is sawal ka jawab nahi hai.
 
 ### Else branch
 
@@ -48,18 +48,19 @@ Partition nahi hai. Link up hai. Phir bhi aap chunte ho. Consistent path is less
 | Speed ya memory | Locks aur log ek database mein | Read up rehti hai, copies alag ho sakti hain | Likhai rokna ya purani side dena | Sync pe 1 extra wait, tez path pe 0 |
 | Common pitfall | Poori system ko ACID keh dena | Eventual ko kabhi nahi samajhna | Bina partition CAP ka slogan | Else branch bhool kar sirf split bolna |
 
+Kaun sa chunein? Paise ek database ke andar hon to ACID. Feed thodi der purani chale to BASE. Network kata ho to CAP wala choice. Har distributed store pe, shaant ghante mein bhi, PACELC ka else bolo: 1 extra wait ya 0.
+
 ## Example
 
-Ek lesson balance likhna hai. Network theek hai. Tez path local copy pe likh kar caller ko return kar deta hai. Extra wait 0 hai. Doosri copy pe purana balance tab tak pada rehta hai jab tak woh pakad nahi leti. Koi partition nahi tha. Caller ne jaldi jawab paya, aur ek reader purana dekh sakta hai.
+Ek lesson balance likhna hai. Network theek hai. Tez path local copy pe likh kar caller ko return kar deta hai. Extra wait 0 hai. Doosri copy pe purana balance tab tak pada rehta hai jab tak woh pakad nahi leti. Koi partition nahi tha. Caller ne jaldi jawab paya, aur ek reader purana dekh sakta hai. Yeh latency ki choice hai. Yeh split ki choice nahi hai.
 
-Consistent path success tab bolta hai jab ek extra copy ke paas bhi wahi likhai ho. Extra wait 1 hai. Caller us copy ka wait karta hai. Phir bhi koi split nahi hai. Dheemapan isliye hai kyunki aapne agreement maanga, network tootne ki wajah se nahi.
+Consistent path success tab bolta hai jab ek extra copy ke paas bhi wahi likhai ho. Extra wait 1 hai. Caller us copy ka wait karta hai. Phir bhi koi split nahi hai. Dheemapan isliye hai kyunki aapne agreement maanga, network tootne ki wajah se nahi. 1 ko milliseconds mat kaho. 0 ko bhi mat kaho.
 
 Khud try karo. Lesson ka consistent path 2 extra copies ka wait kare to kya badla?
 
 :::answer
 Else branch wahi hai, latency aur consistency ka sauda. Wait 2 ho gayi kyunki do extra copies jud gayin. 1 is page ka consistent path tha, koi niyam nahi. Partition ab bhi nahi hai, isliye yeh CAP ka program nahi bana. Yeh waits ki ginti hai, time nahi.
 :::
-
 
 ## Common mistakes
 
@@ -97,19 +98,19 @@ ACID ki consistency ek database ke niyam hai, jaise balance negative na ho. PACE
 :::qa
 PACELC, CAP ke baad kya jodta hai?
 ---
-CAP partition ke dauran availability aur consistency ka sauda hai. PACELC wahi P branch rakhta hai, aur else jodta hai: partition na ho to latency aur consistency ka sauda. Network theek hone pe bhi aap local copy se jawab de sakte ho ya ek extra copy ka wait kar sakte ho. Is lesson mein tez path 0 extra wait hai aur consistent path 1 extra wait hai. Yeh naya sawal hai. Purana CAP program yahan dobara nahi chalta.
+CAP partition ke dauran availability aur consistency ka sauda hai. Partition woh katna hai jab do taraf baat nahi kar sakte. PACELC wahi P branch rakhta hai, aur else jodta hai: partition na ho to latency aur consistency ka sauda. Latency woh wait hai jo caller mehsoos karta hai. Is lesson mein tez path 0 extra wait hai aur consistent path 1 extra wait hai. Yeh naya sawal hai. Purana CAP program yahan dobara nahi chalta.
 :::
 
 :::qa
 Shaant network pe E, L, aur C ka matlab kya hai?
 ---
-E else hai, yani partition nahi hai. L latency hai, caller ko jaldi jawab. C consistency hai, copies pehle milen phir jawab. Is lesson mein L wala jawab 0 extra wait ke baad milta hai. C wala jawab 1 extra copy ke baad milta hai. Dono wait counts hain, milliseconds nahi. Aap inhe company ke chart se mat padho. Aap inhe lesson inputs ki tarah padho, aur input badlo to wait badlega.
+E else hai, yani partition nahi hai. L latency hai, caller ko jaldi jawab. C consistency hai, copies pehle milen phir jawab. Yahan consistency ka matlab copies ka ek value dikhana hai, database ka niyam nahi. Is lesson mein L wala jawab 0 extra wait ke baad milta hai. C wala jawab 1 extra copy ke baad milta hai. Dono wait counts hain, milliseconds nahi. Input badlo to wait badlega.
 :::
 
 :::qa
 Consistency ek hi lafz hone se galatfehmi kaise hoti hai?
 ---
-ACID mein consistency constraints ka naam hai. CAP aur PACELC mein consistency copies ke agreement ka naam hai. Aap sirf consistent bolo to sunne wala soch sakta hai ki ek database ka niyam poori fleet pe lag gaya. Pehle scope bolo. Ek transaction, ek database: niyam. Kai copies: agreement. BASE eventual ko is doosre matlab ke paas rakho. Do databases pe ACID maan lena yahi galti hai, kyunki lock ek store se bahar apne aap nahi jaata.
+ACID mein consistency constraints ka naam hai, jaise balance negative na ho. CAP aur PACELC mein consistency copies ke agreement ka naam hai. Aap sirf consistent bolo to sunne wala soch sakta hai ki ek database ka niyam poori fleet pe lag gaya. Pehle scope bolo. Ek transaction, ek database: niyam. Kai copies: agreement. BASE eventual ko is doosre matlab ke paas rakho. Do databases pe ACID maan lena yahi galti hai, kyunki lock ek store se bahar apne aap nahi jaata.
 :::
 
 :::qa

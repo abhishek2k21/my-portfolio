@@ -9,17 +9,21 @@ code: java
 
 ## Why it matters
 
-A single database eventually holds more rows than one machine wants. A shard is one slice, on its own machine. The shard key picks the slice. A key that sends every celebrity to the same slice creates a hot shard, and the other machines sit idle. A query that does not include the shard key has to ask every shard. That is the bill you pay for the split.
+A single database eventually holds more rows than one machine wants. Sharding means splitting rows across machines by a key. Each slice is a shard, on its own machine. The shard key picks the slice. A key that sends every popular id to the same slice creates a hot shard, and the other machines sit with less work. A query that does not include the shard key has to ask every shard. That is the cost of the split. Where you'll see this in a real job: a lookup by user id can hit one machine, and a report that has no user id has to ask all of them.
 
 ## Definition
 
-ShardIndex prints 42 modulo 4, which is 2. User 42 lives on shard 2 in this lesson. HotShard sends users 1, 2, 3, 4, 5, and 9 through the same remainder. The counts are not even. The busiest shard holds 3 of those 6 keys, and the program prints 3. A hash key spreads leftovers better than a range of sequential ids, and a hash still creates a hot shard when one key is wildly popular. Moving shards later means copying rows and a window where a key could be on two machines. The program does not move anything. It shows the index and the pile.
+Sharding is splitting rows across machines by a key. The key is the shard key. In this lesson the key is the user id, and the split uses remainder.
 
-Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+`ShardIndex` prints 42 modulo 4, which is 2. User 42 lives on shard 2. 42 divided by 4 is 10, and the remainder is 2. `HotShard` sends users 1, 2, 3, 4, 5, and 9 through the same remainder. The counts are not even. Remainders are 1, 2, 3, 0, 1, 1. Shard 1 holds three of those six keys, and the program prints 3.
+
+A hash key spreads sequential ids better than a range of them, and a hash still creates a hot shard when one key is wildly popular. Moving shards later means copying rows, and a window where a key can sit on two machines. The program does not move anything. It shows the index and the pile.
+
+The prints to recompute here are 2 and 3. A memorized 7, or 75, or 140, belongs to a different input. A loop that refuses five writes is a small check. It is a poor picture of these four shards.
 
 ## Example
 
-Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
+Brute means the first plain try: one bigger database, and a hope that it keeps every row. Better means you split the rows, and a gap remains, such as one hot shard or a query that must ask every machine. Optimal means the diagram plus the two programs, and a number you can recompute: 42 modulo 4 is 2, and the busiest of these six keys holds 3.
 
 :::diagram
 title: Id 1 and id 2 live on different shards
@@ -70,47 +74,60 @@ public class HotShard {
 3
 ```
 
-Requirements: each row lives on one slice, and a lookup by user id touches one machine. Estimate: 4 shards, user 42, six sample users. High-level design: user id 1 to shard A, user id 2 to shard B. Deep dive: 42 mod 4 is 2. The hottest count is 3. Trade-off: shards shrink each machine's rows and make a query without the key ask every shard.
+Say the design in an order a listener can check. The requirement comes first. Each row lives on one slice, and a lookup by user id touches one machine. A query without the key may wait, because it has to ask every shard. The estimate comes next. 4 shards. User 42. Six sample users: 1, 2, 3, 4, 5, and 9.
 
-Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
+The diagram shows id 1 on one shard and id 2 on another. A query for both asks both. In this remainder, 1 modulo 4 is 1 and 2 modulo 4 is 2, so they do not share a shard.
+
+The deep dive is the program. `ShardIndex` prints 2, because 42 divided by 4 is 10 remainder 2. `HotShard` prints 3. Walk the six remainders: 1, 2, 3, 0, 1, 1. Shard 0 has one key, shard 1 has three, shard 2 has one, and shard 3 has one. The max is 3. If a listener changes the shard count, recompute both prints.
+
+The trade-off is the loss that comes with the gain. Shards shrink the rows on each machine. A query without the shard key has to ask every shard. A popular id stays on one shard even under a hash. Resharding copies rows. Stop there. A vendor name does not make the 2 or the 3 more real.
 
 ## Dry run
 
-42 divided by 4 is 10 remainder 2. Print 2. Users mod 4: 1, 2, 3, 0, 1, 1. Shard 1 holds three of them. Print 3. Read the print again and check each digit against that walk before you trust the diagram.
+Divide 42 by 4. 4 times 10 is 40, so the quotient is 10 and the remainder is 2. Print 2. That 2 is the shard index for user 42 when there are 4 shards. Then take users 1, 2, 3, 4, 5, and 9 modulo 4. The remainders are 1, 2, 3, 0, 1, and 1. Shard 0 receives user 4. Shard 1 receives users 1, 5, and 9, so its count is 3. Shard 2 receives user 2. Shard 3 receives user 3. The largest pile is 3. Print 3. Read both prints again and match each digit to this walk before you trust the diagram.
 
 ## Common mistakes
 
 - Querying without the shard key and expecting one machine to answer.
 - Using a key that puts all of today's signups on one shard.
-- Assuming a hash removes hot keys. A famous id is still one shard.
-- Resharding as a free rename. Rows have to move.
+- Assuming a hash removes hot keys. A famous id is still one row on one shard.
+- Treating resharding as a free rename. Rows have to move, and during the move a key can sit on two machines.
+- Memorizing 7, or 75, or 140, and then quoting that print for user 42.
 
 ## Summary
 
-- A shard is one slice of the rows on its own machine.
-- User 42 with 4 shards prints index 2, because 42 mod 4 is 2.
-- The six sample users pile 3 keys on the hottest shard.
-- A query without the shard key has to ask every shard.
-- A popular key stays hot under hashing. Resharding copies rows.
+- Sharding splits rows across machines by a key. Each shard is one slice on its own machine.
+- User 42 with 4 shards prints index 2, because 42 divided by 4 is 10 remainder 2.
+- The six sample users, 1, 2, 3, 4, 5, and 9, pile 3 keys on the hottest shard.
+- A query without the shard key has to ask every shard. Id 1 and id 2 do not share a shard in this split.
+- A popular key stays hot under hashing. Resharding copies rows. The prints here are 2 and 3, not a memorized 75 or 140.
+
+The next chapter is consistent hashing: a way to pick which machine holds a key so adding one machine moves only a small slice.
 
 ## Practice
 
 1. What does ShardIndex print?
 
 :::answer
-2. The user id is 42 and there are 4 shards. 42 mod 4 is 2.
+2. The user id is 42 and there are 4 shards. 42 divided by 4 is 10 remainder 2, so 42 modulo 4 is 2.
 :::
 
 2. What does HotShard print?
 
 :::answer
-3. That is the largest pile when the six users are spread with the same remainder.
+3. That is the largest pile when users 1, 2, 3, 4, 5, and 9 are spread by remainder. The remainders are 1, 2, 3, 0, 1, 1, and shard 1 holds three of them.
 :::
 
 3. What query becomes expensive after you shard?
 
 :::answer
-A query that does not include the shard key. It cannot pick one machine, so it asks all of them.
+A query that does not include the shard key. It cannot pick one machine, so it asks all 4 shards. A lookup that has user 42 can go straight to shard 2.
+:::
+
+4. Where do id 1 and id 2 land with 4 shards?
+
+:::answer
+Id 1 lands on remainder 1. Id 2 lands on remainder 2. They do not share a shard, so a query for both asks both machines. The hottest count of 3 is a separate print from this pair.
 :::
 
 ## Interview Q&A
@@ -118,31 +135,37 @@ A query that does not include the shard key. It cannot pick one machine, so it a
 :::qa
 What does the shard key decide?
 ---
-Which machine holds the row. A lookup that has the key goes to one shard. A lookup without it goes to every shard.
+The shard key decides which machine holds the row. Sharding splits rows across machines by that key. A lookup that has the key goes to one shard. A lookup without it goes to every shard. In this lesson the key is the user id, there are 4 shards, and user 42 prints index 2.
 :::
 
 :::qa
 Why is shard 2 the home of user 42?
 ---
-Because the lesson uses remainder. 42 divided by 4 leaves 2. A different function would place 42 somewhere else. Say which function you mean.
+Because the lesson uses remainder. 42 divided by 4 is 10, and the remainder is 2, so 42 modulo 4 is 2. A different function would place 42 somewhere else. Say which function you mean. The six sample users are a separate walk, and their busiest shard holds 3 keys.
 :::
 
 :::qa
 What is a hot shard?
 ---
-The slice that receives more than its share. The sample's busiest slice holds 3 of 6 keys. The other machines do less work.
+The slice that receives more than its share. The sample's busiest slice holds 3 of 6 keys. Users 1, 5, and 9 all leave remainder 1, so shard 1 holds those three. The other machines do less work: remainders 0, 2, and 3 each hold one of the six. A famous id stays on one shard even when you hash.
 :::
 
 :::qa
 Does hashing guarantee balance?
 ---
-It spreads sequential ids. It does not split one very popular id. That id is still one row on one shard.
+It spreads sequential ids better than a range. It does not split one very popular id. That id is still one row on one shard. In this lesson the remainder already leaves an uneven pile: 3 keys on one shard out of users 1, 2, 3, 4, 5, and 9. Balance is something you measure on the counts, and the program prints the max, which is 3.
 :::
 
 :::qa
 Why is resharding costly?
 ---
-Rows move from one machine to another. During the move a key can be in two places, and reads have to know which place is current.
+Rows move from one machine to another. During the move a key can be in two places, and reads have to know which place is current. The program does not move the rows. It only prints 2 for user 42 and 3 for the busiest sample shard. Changing the shard count from 4 means you recompute both numbers.
+:::
+
+:::qa
+What should you say if someone quotes 75 or 140 for user 42?
+---
+Ask for the inputs. This lesson prints 2 because 42 modulo 4 is 2, and it prints 3 because that is the largest pile among six users. A memorized 7, or 75, or 140, belongs to a different assumption. A loop that refuses five writes is a small check, and it is a poor picture of these 4 shards. Recompute from 42, from 4, and from users 1, 2, 3, 4, 5, and 9.
 :::
 
 ## Problems

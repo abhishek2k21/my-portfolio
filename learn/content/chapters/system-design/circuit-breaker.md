@@ -10,15 +10,13 @@ code: java
 
 ## Why it matters
 
-Ek dheemi dependency ko baar baar call karna baaki threads ko bhi wait mein daal deta hai. Interviewer teen states maangta hai, closed, open, aur half-open, aur yeh poochta hai ki aap failure ke baad call band kyun karte ho. Asli job mein payment client fail ho to search ko usi wait mein nahi ulajhna chahiye. Yeh lesson assumption hai: teen failures pe breaker open hota hai aur program 1 print karta hai. Half-open pe ek trial allowed hai, woh bhi 1 print karta hai. In numbers ko kisi company ka naapa hua graph mat samajhna.
+Ek dheeme program ko baar baar call karna baaki threads ko bhi wait mein daal deta hai. Bahut si failures ke baad thodi der call band karo, taaki aur load na daalo. Interviewer teen states maangta hai, aur yeh poochta hai ki failure ke baad call kyun rukti hai. Asli job mein payment call fail ho to search ko usi wait mein nahi ulajhna chahiye. Yeh lesson assumption hai: teen failures pe program 1 print karta hai. Half-open pe ek trial allowed hai, woh bhi 1 print karta hai. In numbers ko kisi company ka naapa hua graph mat samajhna.
 
 ## Definition
 
-Circuit breaker call ke aage ek chhota state machine hai. Closed mein call jaati hai aur failures ginte hain. Open mein aap dependency ko call nahi karte, turant fail karte ho. Half-open mein sirf ek trial jaata hai, taaki recovering service pe bheed na gire.
+Circuit breaker ka matlab hai ki bahut si failures ke baad aap thodi der call band kar do, taaki aur load na daalo. Yeh call ke aage ek chhota state machine hai. Closed mein call jaati hai aur failures ginte hain. Open mein aap dependency ko call nahi karte, turant fail karte ho. Dependency woh doosra program hai jispe aap call karte ho. Half-open mein sirf ek trial jaata hai, taaki uthte hue program pe bheed na gire.
 
-Ghar ke fuse socho. Light theek chale to wire band nahi hoti. Teen baar trip ho to aap switch khol dete ho. Phir ek bulb jala kar dekhte ho, poora ghar nahi.
-
-Chhota example: teen failures, print 1. Half-open flag 1 ho to trials bhi 1 hain.
+Chhota example: teen failures, print 1. Half-open flag 1 ho to trials bhi 1 hain. Loop 2 hota to print 0 hota, kyunki 2, 3 se chhota hai.
 
 ## How it works
 
@@ -28,13 +26,13 @@ Closed mein call dependency tak jaati hai. Har failure counter badhata hai. `Ope
 
 Success pe ek asli breaker count ko wapas 0 karta hai. Yeh chhota program success path nahi dikhata. Woh sirf open hone ka faisla dikhata hai. Agar aap loop ko 2 baar chalao, 2 >= 3 jhoot hai, print 0 hoga. Teen poora hona chahiye.
 
-Timeout bhi failure hai, warna dheemi call kabhi return nahi karti aur thread wait mein reh jaata hai. Breaker tab kaam ka hai jab call ruk kar failure gine. Bina timeout ke closed state mein bhi pool bhar sakta hai. Yeh alag chapter ka pool hai, lekin yahan yaad rakho: open tab madad karta hai jab aap call ko chhod chuke ho.
+Timeout bhi failure hai, warna dheemi call kabhi return nahi karti aur thread wait mein reh jaata hai. Breaker tab kaam ka hai jab call ruk kar failure gine. Bina timeout ke closed state mein bhi pool bhar sakta hai. Yahan yaad rakho: open tab madad karta hai jab aap call ko chhod chuke ho.
 
 ### Open
 
-Open ka matlab hai ab call mat bhejo. Aap fallback dete ho, ya seedha error, dependency ke wait ke bina. Threads wahan baith kar timeout tak nahi ruke. Yahi wajah hai breaker ki. Retry ki tight loop open ke dauran wahi nuksan hai jo aap rokna chahte the. Log mein failure likh sakte ho. Call nahi.
+Open ka matlab hai ab call mat bhejo. Aap fallback dete ho, ya seedha error, dependency ke wait ke bina. Threads wahan baith kar timeout tak nahi ruke. Yahi wajah hai breaker ki. Retry ki tight loop open ke dauran wahi nuksan hai jo aap rokna chahte the. Retry ka matlab hai fail ke baad phir se try karna. Log mein failure likh sakte ho. Call nahi.
 
-Ek timer, jo is program mein nahi hai, baad mein state ko half-open karta hai. Timer chhota ho to aap recovering host pe jaldi laut te ho. Timer lamba ho to users ko der tak fallback dikhta hai. Dono lesson choices hain. In files mein timer nahi chalta, isliye output stable rehta hai.
+Ek timer, jo is program mein nahi hai, baad mein state ko half-open karta hai. Timer chhota ho to aap uthte hue host pe jaldi laut te ho. Timer lamba ho to users ko der tak fallback dikhta hai. Dono lesson choices hain. In files mein timer nahi chalta, isliye output stable rehta hai.
 
 ### Half-open
 
@@ -43,7 +41,6 @@ Half-open pe ek trial allowed hai. `HalfOpenTrial` `open` ko 1 rakhta hai. `open
 Woh ek trial pass ho to state closed hoti hai aur count 0. Fail ho to state phir open hoti hai. Ek se zyada trial bhej doge to jo host ab utha hai, uspe wahi bheed aa jayegi jisne use giraaya tha. Isliye half-open ek darwaza hai, ek naya flood nahi.
 
 Doosre callers us ek trial ka result wait karte hain, ya fallback lete hain. Woh khud trial nahi ban te. Yahi half-open aur closed ka farq hai. Closed mein har call jaati hai. Half-open mein ginti 1 hai, is lesson ke hisaab se.
-
 
 | | closed | open | half-open |
 | --- | --- | --- | --- |
@@ -56,7 +53,6 @@ Doosre callers us ek trial ka result wait karte hain, ya fallback lete hain. Woh
 Kaun sa state chunoon? Aap chunte nahi, machine chalti hai. Teen failures closed se open. Phir ek trial half-open. Pass pe closed, fail pe open. 3 aur 1 ko yaad mat rakho jaise company ne naapa ho. Threshold badlo to `OpenAfter` ka 1, 0 ban sakta hai. Half-open ka ek trial badal kar 5 kar doge to recovering host phir dabega. Yeh lesson inputs hain.
 
 Fallback ko sach mat banao. Khali cart dikhana theek hai jab payment down ho. Seat confirm dikhana theek nahi, kyunki seat mili nahi. Open state jhoot bol kar success na likhe.
-
 
 ## Example
 
@@ -100,7 +96,6 @@ public class HalfOpenTrial {
 
 In dono ko mila kar padho. Pehle teen failures, print 1, ab open. Baad mein half-open, print 1, ek trial. Aap beech mein sau retries nahi jodte. Lesson itna hi hai.
 
-
 ## Common mistakes
 
 - Open state mein tight retry chala dena, breaker ka maksad hi mit jaata hai.
@@ -112,11 +107,11 @@ In dono ko mila kar padho. Pehle teen failures, print 1, ab open. Baad mein half
 
 ## Summary
 
+- **Breaker.** Bahut si failures ke baad thodi der call band karo, taaki aur load na daalo.
 - **Closed.** Call jaati hai, aur teen failures pe yeh lesson 1 print karke open kehta hai.
 - **Open.** Aap dependency ko call nahi karte. Fallback ya error turant milta hai.
 - **Half-open.** Ek trial allowed hai. Flag 1 pe program trials 1 print karta hai.
-- **Trial.** Woh ek pass ho to closed, fail ho to phir open. Bheed nahi.
-- **Assumption.** 3 aur 1 lesson inputs hain. Company ka naapa hua graph nahi.
+- **Assumption.** 3 aur 1 lesson inputs hain. Company ka naapa hua graph nahi. Do failures pe print 0 hota.
 
 ## Practice
 
@@ -137,13 +132,13 @@ In dono ko mila kar padho. Pehle teen failures, print 1, ab open. Baad mein half
 :::qa
 Closed, open, aur half-open mein farq kya hai?
 ---
-Closed mein har call dependency tak jaati hai aur failure count badhta hai. Teen failures pe is lesson ka program 1 print karta hai, matlab open. Open mein aap call nahi bhejte, turant fallback ya error dete ho, taaki threads wait mein na phansen. Half-open mein sirf ek trial jaata hai. Trial pass ho to closed, fail ho to phir open. Teen states ka kaam alag hai, naam yaad rakhne se kaam nahi chalta.
+Circuit breaker bahut si failures ke baad thodi der call band karta hai, taaki aur load na daalo. Closed mein har call dependency tak jaati hai aur failure count badhta hai. Teen failures pe is lesson ka program 1 print karta hai, matlab open. Open mein aap call nahi bhejte, turant fallback ya error dete ho, taaki threads wait mein na phansen. Half-open mein sirf ek trial jaata hai. Trial pass ho to closed, fail ho to phir open. Teen states ka kaam alag hai, naam yaad rakhne se kaam nahi chalta.
 :::
 
 :::qa
 Open state mein call band kyun karte ho?
 ---
-Kyunki fail ho rahi dependency pe retry threads ko rok leti hai. Jo users search ya koi aur kaam kar rahe hain, woh bhi us wait mein ulajh sakte hain agar pool shared ho. Open ka jawab turant hota hai. Aap dependency ke timeout tak nahi baithe. Tight retry open ke dauran breaker ko bekaar bana deti hai. Call tab wapas jaati hai jab half-open ka ek trial yeh dikha de ki host jawab de raha hai.
+Kyunki fail ho raha program pe retry threads ko rok leti hai. Retry ka matlab hai fail ke baad phir se try karna. Jo users search ya koi aur kaam kar rahe hain, woh bhi us wait mein ulajh sakte hain agar pool shared ho. Open ka jawab turant hota hai. Aap dependency ke timeout tak nahi baithe. Tight retry open ke dauran breaker ko bekaar bana deti hai. Call tab wapas jaati hai jab half-open ka ek trial yeh dikha de ki host jawab de raha hai.
 :::
 
 :::qa
@@ -155,5 +150,5 @@ Host abhi utha hai. Sau callers ek saath gaye to wahi load laut aata hai jisne u
 :::qa
 Kya teen failures ek production measurement hai?
 ---
-Nahi. Yeh is file ka lesson input hai. `OpenAfter` loop teen baar badhata hai aur 1 print karta hai kyunki 3 >= 3. Aap threshold 5 rakhoge to yahi program 0 print karega jab tak loop 5 na ho. Interview mein bolo: state machine closed, open, half-open hai, aur threshold ek assumption hai jo badalne pe print badalta hai. Kisi company ne teen naapa, aisa claim mat karo.
+Nahi. Yeh is file ka lesson input hai. `OpenAfter` loop teen baar badhata hai aur 1 print karta hai kyunki 3 >= 3. Aap threshold 5 rakhoge to yahi program 0 print karega jab tak loop 5 na ho. Do baar ka loop 0 print karta hai, kyunki 2 >= 3 jhoot hai. Interview mein bolo: state machine closed, open, half-open hai, aur threshold ek assumption hai jo badalne pe print badalta hai. Kisi company ne teen naapa, aisa claim mat karo.
 :::

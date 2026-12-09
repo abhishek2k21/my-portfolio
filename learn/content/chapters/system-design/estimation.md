@@ -2,24 +2,34 @@
 title: "Back-of-the-envelope estimation"
 slug: estimation
 section: system-design
-description: "1000 users ki 20 actions 20000 requests print karti hain. 20000 rows, 500 bytes, aur 2 copies 20000000 bytes print karti hain."
+description: "1000 users ki 20 actions 20000 requests print karti hain, aur 20000 rows, 500 bytes, aur 2 copies 20000000 bytes print karti hain."
 tags: ["estimation","assumption","storage"]
 code: java
 ---
 
 ## Why it matters
 
-Bina number ke design database, cache, ya machine count nahi chun sakta. Estimation woh guna hai jo aap dikhate ho, har input ko assumption ka label dekar. Is lesson mein 1000 users guna 20 actions hai 20000 requests. Yeh measurement nahi hai. 20000 rows guna 500 bytes guna 2 copies hai 20000000 bytes. Assumption badlo aur product badal jaata hai. Yahi skill hai. Jo round number aap nikaal na sako woh unit pehna hua andaza hai.
+Bina number ke design database, copy, ya machine count nahi chun sakta. Aapko woh guna dikhana hai jise sunne wala check kar sake. Is lesson mein 1000 users guna 20 actions hai 20000 requests. Yeh measurement nahi hai. 20000 rows guna 500 bytes guna 2 copies hai 20000000 bytes. Assumption badlo aur product badal jaata hai. Yahi skill hai. Asli job mein yeh tab kaam aata hai jab koi pooche kitni disk chahiye. Jo round number aap dubara nikaal na sako, woh sirf unit laga hua andaza hai.
 
 ## Definition
 
-DailyRequests 1000 ko 20 se guna karta hai aur 20000 print karta hai. Unit bolo: us period ki requests jo aapne maani, yahan din sirf tab jab aapne kaha ho ki 20 actions roz ki hain. File per second nahi kehti. 86400 se divide mat karo jab tak aap woh step awaaz se na jodo. StorageBytes 20000 rows ko 500 bytes se aur 2 copies se guna karta hai aur 20000000 print karta hai. 2 primary plus ek replica hai. Teesri copy product badal degi. Powers of ten hisaab ko checkable rakhte hain. Multiply ke baad round karo, pehle nahi, warna aap assumption ko rounding ke andar chhupa dete ho. Pehle chapters ke 2500, 75 ms, aur 5 tokens wahi aadat the: input ka label, operation chalao, print padho.
+Estimation woh guna hai jo aap dikhate ho. Har input ko assumption ka label do.
 
-Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+DailyRequests 1000 ko 20 se guna karta hai aur 20000 print karta hai. Unit bolo. Yeh us period ki requests hain jo aapne maani. Yahan din sirf tab jab aapne kaha ho ki 20 actions roz ki hain. File per second nahi kehti. 86400 se divide mat karo jab tak aap woh step awaaz se na jodo. 86400 ek din ke seconds hain. Bina us sentence ke division galat unit bana deti hai.
+
+StorageBytes 20000 rows ko 500 bytes se aur 2 copies se guna karta hai. Print 20000000 hai. 2 primary plus ek replica hai. Teesri copy product badal degi. Replica hatao to copies 1 ho jaati hain. Bytes aadhe hokar 10000000 ho jaate hain. 20000 guna 500 pehle 10000000 hai. Phir guna 2.
+
+Powers of ten hisaab ko checkable rakhte hain. Multiply ke baad round karo. Pehle nahi. Warna aap assumption ko rounding ke andar chhupa dete ho. Pehle chapters ke 2500, 75 ms, aur 5 tokens wahi aadat the. Input ka label. Operation chalao. Print padho.
+
+Requirement yeh hai. Aap machine count ya disk size ko un inputs se bacha sako jo sunne wala badal sake. Yeh kisi company ka traffic nahi hai.
 
 ## Example
 
-Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
+Brute ka matlab pehla seedha tarika hai. Yahan brute ek gol number hai jise aapne unit pehna diya. Aap use dubara nahi nikaal sakte. Sunne wala check nahi kar sakta.
+
+Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein aap guna karte ho. Phir bhi har input ko multiply se pehle round kar dete ho. Asli product chhup jaata hai.
+
+Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram assumptions dikhata hai. Ek program 20000 print karta hai. Doosra program 20000000 print karta hai.
 
 :::diagram
 title: Lesson numbers, not a company's traffic
@@ -67,47 +77,51 @@ public class StorageBytes {
 20000000
 ```
 
-Requirements: aap machine count ya disk size ko un inputs se bacha sako jo sunne wala badal sake. Estimate: 1000, 20, 20000 rows, 500 bytes, 2 copies. High-level design: users requests bante hain, rows bytes banti hain, copies bytes ko guna karti hain. Deep dive: 20000 requests, 20000000 bytes. Trade-off: rough multiply bahas mein tez hai aur galat hai jab assumption galat ho. Baad mein naapna assumption ki jagah leta hai. Woh use likhne ki aadat ki jagah nahi leta.
+Diagram alag assumption dikhata hai. 1 million accounts. 10 percent active. 100 thousand ek din. Baaki estimate us number se shuru hota hai. Use 20000 se mat jodo. Woh do alag lessons hain.
 
-Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
+1000 guna 20 hai 20000. 20000 guna 500 hai 10000000. Guna 2 hai 20000000. Trade-off yeh hai. Rough multiply bahas mein tez hai. Woh galat hai jab assumption galat ho. Baad mein naapna assumption ki jagah leta hai. Woh likhne ki aadat ki jagah nahi leta.
+
+Agar sunne wala 20 badal de, purana 20000 mat bolo. Dubara guna karo. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jo loop paanch writes mana kare, woh partitioned cluster nahi hai. Yahan program cluster nahi chala raha. Woh guna print kar raha hai. Unit likho. 20000 requests hain. 20000000 bytes hain. Inhe machines se mat jodo.
 
 ## Dry run
 
-1000 guna 20 hai 20000. 20000 print karo. 20000 guna 500 hai 10000000. Guna 2 hai 20000000. 20000000 print karo. Agar replica gayab ho, 2 hatao aur bytes aadhe ho jaayein. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+1000 guna 20 hai 20000. 20000 print karo. 20000 guna 500 hai 10000000. Guna 2 hai 20000000. 20000000 print karo. Agar replica gayab ho, 2 hatao. Bytes aadhe hokar 10000000 ho jaate hain. 86400 se tabhi divide karo jab aap requests per second maango. Print ko phir padho. Har digit ko is walk se milao. Diagram ka 100 thousand is 20000 se alag assumption hai.
 
 ## Common mistakes
 
-- 20000 ko dekha hua traffic kehna. Program ne do assumptions guna kiye.
-- 86400 se divide karna bina yeh kahe ki aapko requests per second chahiye the.
-- Multiply se pehle har input round karna, jo asli product chhupa deta hai.
-- Byte count mein replica bhoolna. Do copies program ka 2 hain.
+- 20000 ko dekha hua traffic kehna. Program ne 1000 aur 20 guna kiye. Yeh measurement nahi hai.
+- 86400 se divide karna bina yeh kahe ki aapko requests per second chahiye the. File din ki ginti print karti hai.
+- Multiply se pehle har input round karna. Asli product chhup jaata hai. Pehle guna karo, phir round.
+- Byte count mein replica bhoolna. Do copies program ka 2 hain. Bina uske 10000000 reh jaata hai, 20000000 nahi.
 
 ## Summary
 
-- Estimate labeled multiply hai. Inputs lesson assumptions hain.
-- 1000 users guna 20 actions 20000 requests print karta hai.
-- 20000 rows guna 500 bytes guna 2 copies 20000000 bytes print karta hai.
-- Daily product ko per second mat banao jab tak aap woh division na jodo.
-- Ek assumption badlo aur naya product bolo. Yahi poori method hai.
+- Estimate labeled multiply hai. Inputs lesson assumptions hain, kisi company ka traffic nahi.
+- 1000 users guna 20 actions 20000 requests print karta hai. Yeh din ki ginti hai jab aapne roz kaha ho.
+- 20000 rows guna 500 bytes guna 2 copies 20000000 bytes print karta hai. 2 primary plus ek replica hai.
+- Daily product ko per second mat banao jab tak aap 86400 wala division na jodo. Unit awaaz se bolo.
+- Ek assumption badlo aur naya product bolo. Replica hatao to 10000000 bytes. Yahi poori method hai.
+
+Agla chapter speed aur purani value ko ek saath bolega. 960 wahan ek alag sum hai, is guna se nahi.
 
 ## Practice
 
 1. DailyRequests kya print karta hai?
 
 :::answer
-20000. Yeh 1000 guna 20 hai, requests ki lesson ginti, naapa hua peak nahi.
+20000. Yeh 1000 guna 20 hai, requests ki lesson ginti, naapa hua peak nahi. Unit us period ki hai jo aapne maani, yahan roz ki 20 actions.
 :::
 
 2. StorageBytes kya print karta hai?
 
 :::answer
-20000000. Yeh 20000 rows guna 500 bytes guna 2 copies hai.
+20000000. Yeh 20000 rows guna 500 bytes guna 2 copies hai. Beech mein 20000 guna 500 hai 10000000. Phir replica usko do guna karta hai.
 :::
 
 3. Replica hataoge to kya badlega?
 
 :::answer
-Copies input 1 ban jaata hai, aur byte product aadha hokar 10000000 ho jaata hai. Nayi assumption awaaz se bolo.
+Copies input 1 ban jaata hai, aur byte product aadha hokar 10000000 ho jaata hai. Nayi assumption awaaz se bolo. Teesri copy ulta product badha degi.
 :::
 
 ## Interview Q&A
@@ -115,97 +129,97 @@ Copies input 1 ban jaata hai, aur byte product aadha hokar 10000000 ho jaata hai
 :::qa
 Is course mein estimate kya hai?
 ---
-Un inputs ka guna jo aapne likhe. 1000 guna 20, 20000 print karta hai. Inputs lesson assumptions hain, kisi company ka traffic nahi.
+Un inputs ka guna jo aapne likhe. 1000 guna 20, 20000 print karta hai. Inputs lesson assumptions hain, kisi company ka traffic nahi. Unit bolo, phir operation, phir print.
 :::
 
 :::qa
 400 pe 2500 ko kitni machines cover karti hain?
 ---
-7. Chhe machines 2400 cover karti hain. Program upar round karta hai taaki remainder ke paas bhi machine ho.
+7. Chhe machines 2400 cover karti hain. 2500 minus 2400 hai 100, jo chhoot jaata hai. Program upar round karta hai taaki remainder ke paas bhi machine ho.
 :::
 
 :::qa
 Sequential path ki latency kya hai?
 ---
-75 ms. Hops 20, 40, aur 15 hain, ek ke baad ek. Parallel hops max lete. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
+75 ms. Hops 20, 40, aur 15 hain, ek ke baad ek. Parallel hops max lete, yog nahi. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
 :::
 
 :::qa
 10 requests aur 3 servers pe round robin kya print karta hai?
 ---
-4 3 3. Das teen se poori tarah divide nahi hota, isliye pehla server ek extra request leta hai.
+4 3 3. Das teen se poori tarah divide nahi hota, isliye pehla server ek extra request leta hai. 3 plus 3 plus 4 hai 10. Yeh lesson ka split hai.
 :::
 
 :::qa
 Least connections kaun sa server chunta hai?
 ---
-Index 1. Open jobs 2, 0, aur 1 hain, aur 0 sabse chhota hai. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
+Index 1. Open jobs 2, 0, aur 1 hain, aur 0 sabse chhota hai. Index 0 pe 2 hain. Index 2 pe 1 hai. Sabse kam load index 1 pe hai. Yeh lesson number assumption hai.
 :::
 
 :::qa
 TTL cache kya print karta hai?
 ---
-1 3. Sirf tick 2 wali menu lookup fresh hai. Baaki teen lookups miss hoti hain. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
+1 3. Sirf tick 2 wali menu lookup fresh hai. Baaki teen lookups miss hoti hain. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho. Ghadi aur key badlo to print badlega.
 :::
 
 :::qa
 Kitni lesson lookups CDN origin tak jaati hain?
 ---
-2. Paanch edge flags mein se do misses hain. 200 KB file ke chhe hits 1200 KB bachaate hain.
+2. Paanch edge flags mein se do misses hain. 200 KB file ke chhe hits 1200 KB bachaate hain. 6 guna 200 hai 1200. Miss origin tak jaata hai. Hit nahi jaata.
 :::
 
 :::qa
 Lesson mein replica lag kya hai?
 ---
-6 versions. Primary 40 pe hai aur replica 34 pe hai. Das sample reads mein se saat ka lag zero hai.
+6 versions. Primary 40 pe hai aur replica 34 pe hai. 40 minus 34 hai 6. Das sample reads mein se saat ka lag zero hai. Baaki teen peeche hain. Yeh lesson assumption hai.
 :::
 
 :::qa
 4 shards ke saath user 42 kahan rehta hai?
 ---
-Shard 2 pe, kyunki 42 mod 4 hai 2. Chhe sample users sabse garam shard pe 3 keys rakhte hain.
+Shard 2 pe, kyunki 42 mod 4 hai 2. Chhe sample users sabse garam shard pe 3 keys rakhte hain. Mod remainder hai. User id badlo to shard badlega.
 :::
 
 :::qa
 Do CAP stand-ins kya print karte hain?
 ---
-Dono 5 print karte hain. Ek 5 writes mana karta hai. Doosra 5 accept karta hai aur use divergence kehta hai. Woh concept models hain, cluster nahi.
+Dono 5 print karte hain. Ek 5 writes mana karta hai. Doosra 5 accept karta hai aur use divergence kehta hai. Woh concept models hain, cluster nahi. Paanch writes ka loop partitioned cluster nahi hai.
 :::
 
 :::qa
 5 ki majority kya hai?
 ---
-3. Yeh 5 over 2 ka floor hai, plus 1. R + W greater than N extra overlap rule hai, aur 3 + 3, 5 se bada hai.
+3. Yeh 5 over 2 ka floor hai, plus 1. R + W greater than N extra overlap rule hai, aur 3 + 3, 5 se bada hai. Floor pehle, phir plus 1. Bina iske 2 ko majority mat kaho.
 :::
 
 :::qa
 25 ek second pe 300 ka backlog drain hone mein kitna lagta hai?
 ---
-12 seconds. Queue overflow store karti hai. Woh khud zyada jobs ek second mein khatam nahi karti.
+12 seconds. 300 ko 25 se divide karo. 12 aata hai. Queue overflow store karti hai. Woh khud zyada jobs ek second mein khatam nahi karti. Workers ki speed 25 hai.
 :::
 
 :::qa
 Token bucket kya print karta hai?
 ---
-5 2. Paanch calls allowed hain aur do rejected. Leaky bucket phir 3 spilled aur 4 held print karta hai.
+5 2. Paanch calls allowed hain aur do rejected. Leaky bucket phir 3 spilled aur 4 held print karta hai. Allowed aur rejected alag ginti hai. Spill aur held bhi alag hain.
 :::
 
 :::qa
 StatusClass kya print karta hai?
 ---
-3 2 1. Teen codes safalta hain, do client errors hain, aur ek server error hai. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
+3 2 1. Teen codes safalta hain, do client errors hain, aur ek server error hai. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho. Codes badlo to ginti badlegi.
 :::
 
 :::qa
 Idempotent total 140 kyun hai?
 ---
-Doosra 100 wahi key use karta hai aur nahi judta. 100 plus 40 hai 140. Bina key ke wahi amounts 240 print karte hain.
+Doosra 100 wahi key use karta hai aur nahi judta. 100 plus 40 hai 140. Bina key ke wahi amounts 240 print karte hain. 100 plus 100 plus 40 hai 240. Key skip aur jod ka farq hai.
 :::
 
 :::qa
 Har number ke baad kya bolte ho?
 ---
-Woh assumption jisne use banaya, aur trade-off. Cache tez hai aur purana ho sakta hai. Replica zyada padhta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur queries phailata hai.
+Woh assumption jisne use banaya, aur trade-off. Copy tez hai aur purani ho sakti hai. Replica zyada padhta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur queries phailata hai. Unit ke bina number adhoora hai.
 :::
 
 ## Problems

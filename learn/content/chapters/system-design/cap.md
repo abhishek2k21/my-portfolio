@@ -2,24 +2,28 @@
 title: "CAP"
 slug: cap
 section: system-design
-description: "Partition wala stand-in jo consistency chahe 5 writes mana karta hai. Jo availability chahe woh 5 se diverge karta hai."
+description: "Partition wala stand-in jo naya data chahe 5 writes mana karta hai. Jo hamesha jawab chahe woh 5 se diverge karta hai."
 tags: ["cap","partition","availability"]
 code: java
 ---
 
 ## Why it matters
 
-CAP woh choice hai jo network split hone pe aati hai, kisi aam dopahar ka slogan nahi. Partition ke dauran dono taraf baat nahi kar sakte. Agar dono taraf writes accept karein, copies alag ho sakti hain. Agar aap us taraf writes mana kar do jo doosri ko check nahi kar sakti, jo copies jawab deti hain woh barabar rehti hain aur kuch clients ko mana milta hai. Split ke dauran aap har client ko serve aur ek hi taaza value dono nahi paate. Programs concept models hain: ek loop, ek boolean, ek count. Woh cluster nahi hain.
+Jab network beech se kat jaaye, do taraf baat nahi kar sakte. Aap ek choice karte ho: naye data ke saath jawab do, ya hamesha jawab do. Is choice ko CAP kehte hain. Yeh kisi aam dopahar ka slogan nahi hai. Interviewer split ke dauran ka faisla chahta hai, healthy network ka poster nahi. Asli job mein ek likhai do copies pe ho aur beech ki line toot jaye, to aap ya to ek taraf ko mana karte ho, ya copies ko alag hone dete ho. Is lesson mein 5 writes hain. Naya data chunoge to 5 mana hoti hain. Hamesha jawab chunoge to divergence 5 hai. Yeh programs concept models hain: ek loop, ek boolean, ek count. Woh cluster nahi hain.
 
 ## Definition
 
-CapRefuse partition aur preferConsistency set karta hai. Saari 5 writes refuse branch leti hain. Print 5 hai. CapDiverge preference band karta hai, isliye refuse wali condition false hai, saari 5 writes accept hoti hain, aur divergence 5 hai kyunki partition on hai. Yahan consistency ka matlab ek value hai, yeh nahi ki replicas aam taur pe catch up kar leti hain. Yahan availability ka matlab hai taraf jawab deti hai, yeh nahi ki vendor ka dashboard green hai. Jab partition na ho, CAP choice pe majboor nahi karta. PACELC yaad dilata hai ki tab bhi aap latency aur consistency ka sauda karte ho. Files PACELC model nahi karti. Woh sirf partition branch model karti hain.
+CAP ka matlab yeh hai: network split ke dauran aap naye data ke saath jawab dene aur hamesha jawab dene mein se ek chunte ho. Split ko partition kehte hain. Consistency yahan yeh hai ki reader latest write dekhta hai, yani naya data. Availability yahan yeh hai ki partitioned taraf phir bhi jawab deti hai. Yeh green dashboard nahi hai.
 
-Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+CapRefuse partition aur preferConsistency set karta hai. Saari 5 writes refuse branch leti hain. Print 5 hai. CapDiverge preference band karta hai, isliye refuse wali condition false hai, saari 5 writes accept hoti hain, aur divergence 5 hai kyunki partition on hai. Jab partition na ho, CAP choice pe majboor nahi karta. PACELC yaad dilata hai ki tab bhi aap latency aur consistency ka sauda karte ho. Latency woh wait hai jo caller mehsoos karta hai. Files PACELC model nahi karti. Woh sirf partition branch model karti hain.
+
+Requirement yeh hai: split ke dauran bolo ki taraf jawab de sakti hai ya nahi. Estimate 5 writes aur ek boolean hai. Yeh kisi company ka traffic nahi hai. High-level design do lanes hain: dono taraf jawab, copies alag ho sakti hain; ek taraf roko, jo copies jawab deti hain woh barabar rehti hain. Deep dive woh do program hain. Trade-off number ke baad hai. Mana karna ek value bachata hai aur clients ko hataata hai. Jawab dena clients ko serve karta hai aur copies ko alag rehne deta hai jab tak woh phir baat na kar sakein. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
 
 ## Example
 
-Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
+Brute ka matlab pehli seedhi koshish hai: ek bada box, aur ummeed ki woh load sambhal lega. Better ka matlab yeh hai ki aap kaam baantte ho, phir bhi ek ched chhodte ho, jaise ek garam hissa, ek purani copy, ya ek retry jo kaam do baar kare. Optimal ka matlab woh shape hai jo aap chalaoge: diagram, aur ek number jo aap lesson ke inputs se dubara nikaal sako.
+
+Is chapter mein brute yeh ummeed hai ki split ke dauran bhi har client ko naya data mile. Better ek taraf rokta hai ya dono taraf jawab deta hai, par print nahi batata, isliye choice slogan reh jaati hai. Optimal woh do program hain. Refuse 5 print karta hai. Diverge 5 print karta hai. Dono aap 5 writes se dubara nikaal sakte ho.
 
 :::diagram
 title: One choice during a partition
@@ -77,13 +81,13 @@ public class CapDiverge {
 5
 ```
 
-Requirements: split ke dauran bolo ki taraf jawab de sakti hai ya nahi. Estimate: 5 writes, ek boolean. High-level design: partition, dono taraf jawab, ya ek taraf roko. Deep dive: refuse 5 print karta hai. Diverge 5 print karta hai. Trade-off: mana karna ek value bachata hai aur clients ko hataata hai. Jawab dena clients ko serve karta hai aur copies ko alag rehne deta hai jab tak woh phir baat na kar sakein.
+CapRefuse mein `partition` true hai aur `preferConsistency` true hai. Loop `i` ko 0 se 4 tak chalata hai. Har pass `refused` badhta hai. Ant mein 5 hai, aur print 5 hai. Yeh 5 machines nahi hain. Yeh 5 mana hui writes hain. CapDiverge mein preference false hai, isliye `partition && preferConsistency` false hai, aur uska ulta true hai. Saari 5 writes accept hoti hain. Partition on hai, isliye divergence accepted count hai, aur print phir 5 hai. Partition false hota to divergence 0 hota, kyunki line `partition ? accepted : 0` hai. File woh case print nahi karti. Comment kehta hai concept-model. Loop ko cluster mat kaho.
 
-Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
+Design is order mein bolo. Requirement: split ke dauran naya data chahiye ya hamesha jawab. Estimate: 5 writes, ek boolean. Diagram: partition, dono taraf jawab, ya ek taraf roko. Deep dive: refuse 5, diverge 5. Trade-off: mana karna clients ko hataata hai. Jawab dena copies ko alag rehne deta hai. Vendor ka naam number ko zyada asal nahi banata. Sunne wala writes 7 kar de to purana 5 mat dohrao. 7 mana hongi ya divergence 7 hoga, usi boolean ke saath.
 
 ## Dry run
 
-Partition true, prefer consistency true, paanch passes, har pass refused badhata hai. 5 print karo. Phir prefer consistency false, paanch passes, har pass accept, divergence accepted count ke barabar hai kyunki partition on hai. 5 print karo. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+Partition true hai, prefer consistency true hai, aur loop 5 baar chalta hai. Har pass refused mein 1 jodta hai. 0 ke baad 1, 2, 3, 4, phir 5. Print 5 hai. Phir prefer consistency false hai. Wahi 5 passes accept hoti hain, kyunki refuse wali condition false hai. Divergence accepted count ke barabar hai, kyunki partition on hai. Print phir 5 hai. Dono prints ko is walk se milao, diagram pe bharosa karne se pehle. Unit writes hai, machines nahi.
 
 ## Common mistakes
 
@@ -91,33 +95,34 @@ Partition true, prefer consistency true, paanch passes, har pass refused badhata
 - Availability shabd ko green dashboard ke liye use karna. Yahan uska matlab hai partitioned taraf jawab deti hai.
 - Loop ko asli cluster maan lena. Comment kehta hai concept-model.
 - Split ke dauran bina mana ki service aur same copies dono ka promise karna.
+- 5 ko company ki naapi hui outage ginti keh dena. Yeh lesson ki writes hain.
 
 ## Summary
 
-- CAP partition ki choice hai: dono taraf jawab do, ya ek value rakho.
-- Consistency wala stand-in 5 writes mana karta hai aur 5 print karta hai.
-- Availability wala stand-in 5 writes accept karta hai aur divergence 5 print karta hai.
-- Yeh files concept models hain. Woh chalta hua cluster nahi hain.
-- Bina partition ke CAP woh choice nahi thopta. Latency aur consistency ka sauda rehta hai.
+- **CAP.** Network split pe aap naya data dekar jawab dene aur hamesha jawab dene mein se ek chunte ho.
+- **Refuse.** Consistency wala stand-in 5 writes mana karta hai aur 5 print karta hai.
+- **Diverge.** Availability wala stand-in 5 writes accept karta hai aur divergence 5 print karta hai.
+- **Model.** Yeh files concept models hain. Woh chalta hua cluster nahi hain.
+- **Bina partition.** CAP woh choice nahi thopta. Latency aur consistency ka sauda rehta hai, aur yeh files use compute nahi karti.
 
 ## Practice
 
 1. CapRefuse kya print karta hai?
 
 :::answer
-5. Saari paanch writes mana ho jaati hain kyunki stand-in partitioned hai aur consistency chahta hai.
+5. Saari paanch writes mana ho jaati hain kyunki stand-in partitioned hai aur naya data chahta hai. Consistency yahan yeh hai ki reader latest write dekhe. Loop har pass refused badhata hai, 0 se 5 tak.
 :::
 
 2. CapDiverge kya print karta hai?
 
 :::answer
-5. Saari paanch writes accept hoti hain, aur woh count divergence hai jab partition on ho.
+5. Saari paanch writes accept hoti hain, aur woh count divergence hai jab partition on ho. Preference false hai, isliye refuse wali condition nahi chalti. Hamesha jawab dene ki choice copies ko alag rehne deti hai.
 :::
 
 3. Yeh programs concept-model kyun hain?
 
 :::answer
-Ek loop aur ek boolean cluster ki jagah khade hain. Build unhe chalati hai. Woh sockets nahi kholte aur packets nahi khote.
+Ek loop aur ek boolean cluster ki jagah khade hain. Build unhe chalati hai. Woh sockets nahi kholte aur packets nahi khote. Comment khud concept-model kehta hai. 5 ko chalti hui fleet mat kaho.
 :::
 
 ## Interview Q&A
@@ -125,31 +130,31 @@ Ek loop aur ek boolean cluster ki jagah khade hain. Build unhe chalati hai. Woh 
 :::qa
 CAP kab lagta hai?
 ---
-Jab partition taraf ko baat karne se roke. Sehatmand network pe bhi aap latency aur consistency chunte ho, aur us choice ka doosra naam hai.
+Jab partition do taraf ko baat karne se roke. CAP ka matlab yeh hai ki us split pe aap naya data dekar jawab dene aur hamesha jawab dene mein se ek chunte ho. Sehatmand network pe bhi aap latency aur consistency chunte ho, aur us choice ka naam PACELC hai. Yeh files us else case ko compute nahi karti. Woh sirf partition branch dikhati hain, 5 writes ke saath.
 :::
 
 :::qa
 Refuse path kya bachata hai?
 ---
-Un copies mein ek value jo ab bhi jawab deti hain. Refused taraf ke clients ko write nahi milta.
+Un copies mein ek value jo ab bhi jawab deti hain. Reader latest write dekhta hai, kyunki mana hui taraf likhti hi nahi. Refused taraf ke clients ko write nahi milta. Is lesson mein saari 5 writes mana hoti hain, aur print 5 hai. Yeh 5 machines nahi hain. Yeh 5 mana hui likhai hain. Nuksan yeh hai ki kuch clients ko mana milta hai.
 :::
 
 :::qa
 Diverge path kya allow karta hai?
 ---
-Dono taraf jawab deti hain. Copies alag writes rakh sakti hain jab tak partition theek na ho. Print un accepted writes ki ginti hai.
+Dono taraf jawab deti hain. Copies alag writes rakh sakti hain jab tak partition theek na ho. Print un accepted writes ki ginti hai. Is file mein preference false hai, saari 5 accept hoti hain, aur divergence 5 hai kyunki partition on hai. Hamesha jawab milta hai. Naya data dono taraf pe ek saath nahi milta.
 :::
 
 :::qa
 Ise cluster test kyun nahi kehte?
 ---
-Kuch bhi do processes ko nahi jodta. Boolean hi partition hai. Page ko concept model kehna chahiye, aur woh kehta hai.
+Kuch bhi do processes ko nahi jodta. Boolean hi partition hai. Page ko concept model kehna chahiye, aur comment wahi kehta hai. Loop paanch writes mana karta hai, woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Print ke saath unit likho: yeh writes hain.
 :::
 
 :::qa
 Jab network theek ho to kya bachta hai?
 ---
-Latency ka sauda is baat se ki read write ko kitni jaldi dekhe. PACELC us else case ka naam hai. Yeh files use compute nahi karti.
+Latency ka sauda is baat se ki read write ko kitni jaldi dekhe. Latency woh wait hai jo caller mehsoos karta hai. PACELC us else case ka naam hai. Yeh files use compute nahi karti. CAP tab majboor nahi karta jab partition na ho. Partition false hota to CapDiverge ki divergence 0 hoti, kyunki line partition ko check karti hai. File woh case print nahi karti.
 :::
 
 ## Problems

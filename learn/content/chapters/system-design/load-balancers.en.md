@@ -9,17 +9,21 @@ code: java
 
 ## Why it matters
 
-Horizontal scaling is useless if every client memorizes one machine. A load balancer is the shared front door. It must spread work, and it must stop sending work to a machine that failed its health check. Round robin is the simple spread: request i goes to server i mod 3. Least connections is the spread that looks at current work. A machine with zero open jobs should take the next request even if round robin would have skipped it. This chapter prints both decisions.
+Adding machines does little if every caller memorizes one of them. A load balancer is a front door that spreads requests across machines. It also has to stop sending work to a machine that failed its health check. Round robin is the simple spread: request i goes to server i modulo 3. Least connections looks at current work. A machine with zero open jobs should take the next request even when round robin would have skipped it. Where you'll see this in a real job: callers use one address, and a machine that stops answering leaves the pool.
 
 ## Definition
 
-Round robin with 10 requests and 3 servers gives counts 4, 3, and 3. The first server gets one extra because 10 is not divisible by 3. The program stores that in counts[i % servers]. Least connections scans open jobs 2, 0, 1 and keeps the index of the minimum, which is 1. A health check is a separate question: a server that does not answer is removed from the list before either algorithm runs. Sending to a dead server is not balancing. A layer-4 balancer sees the connection. A layer-7 balancer can see the HTTP path and send /health somewhere else. Sticky sessions pin a client to one machine. That helps a memory-only session and hurts the promise that any machine can die.
+A load balancer is a front door that spreads requests across machines. The machines behind it are the pool. A health check asks whether a machine is answering. A machine that fails the check leaves the list before either spread runs. Sending work to a dead machine is a miss of the front door.
 
-Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+Round robin with 10 requests and 3 servers gives counts 4, 3, and 3. The first server gets one extra because 10 is not divisible by 3. The program stores that in counts[i % servers]. Requests 0 through 9 are the ten. Indexes 0, 3, 6, and 9 hit server 0, so that count is 4. Least connections scans open jobs 2, 0, and 1 and keeps the index of the minimum, which is 1.
+
+A layer-4 balancer sees the connection. A layer-7 balancer can see the HTTP path and send /health somewhere else. Sticky sessions pin a caller to one machine. That helps a session that lives only in that machine's memory, and it weakens the chance to remove any machine. The balancer adds one hop. The gain is that callers stop binding to one machine.
+
+The prints here are 4 3 3 and 1. A memorized 7, or 75, or 140, belongs to a different input. A loop that refuses five writes is a small check. It is a poor picture of this front door.
 
 ## Example
 
-Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
+Brute means the first plain try: one bigger machine, and a hope that every caller can find it. Better means you spread the requests, and a gap remains, such as a slow machine that still receives an equal share, or a pin that traps a caller on one box. Optimal means the diagram plus the two programs, and a number you can recompute: 10 requests across 3 servers print 4 3 3, and open jobs 2, 0, 1 pick index 1.
 
 :::diagram
 title: Request 1 to A, request 2 to B
@@ -71,47 +75,58 @@ public class LeastConn {
 1
 ```
 
-Requirements: any live machine can take the next request, and a dead one must leave the rotation. Estimate: 10 requests, 3 servers, open jobs 2, 0, 1. High-level design: request, balancer, app A, app B. Deep dive: remainders land 4, 3, 3. The minimum open count is at index 1. Trade-off: round robin is easy and can pile onto a slow server. Least connections reacts to pileups and needs a fresh count of open work.
+Say the design in an order a listener can check. The requirement comes first. Any live machine can take the next request, and a dead one leaves the rotation. The estimate comes next. 10 requests. 3 servers. Open jobs 2, 0, and 1.
 
-Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
+The diagram sends request 1 to app A and request 2 to app B. A failed health check takes B out of the rotation. The deep dive is the program. Remainders of 0 through 9 modulo 3 land 4, 3, and 3. The minimum of 2, 0, and 1 is at index 1, where the open count is 0. If a listener changes the request count, recompute the 4 3 3.
+
+The trade-off is the loss that comes with the gain. Round robin is easy to explain and can keep feeding a slow server. Least connections reacts to the pile and needs a fresh count of open work. Sticky sessions protect memory sessions and make it harder to remove the pinned machine. The front door itself is one extra hop. Stop there.
 
 ## Dry run
 
-Requests 0 through 9. Server index is the remainder mod 3. Indexes 0, 3, 6, 9 hit server 0, so that count is 4. The others are 3 and 3. Open jobs: index 0 has 2, index 1 has 0, index 2 has 1. The smallest is index 1. Print 1. Read the print again and check each digit against that walk before you trust the diagram.
+Take requests 0 through 9 and three servers. The server index is the remainder modulo 3. Request 0 goes to server 0. Request 1 goes to server 1. Request 2 goes to server 2. Then the cycle repeats. Indexes 0, 3, 6, and 9 hit server 0, so that count is 4. Servers 1 and 2 each receive 3. Print 4 3 3. Then read the open jobs. Index 0 has 2. Index 1 has 0. Index 2 has 1. The smallest is 0, at index 1. Print 1. A health check that fails removes a server before this choice. Read both prints again and match each digit to this walk before you trust the diagram.
 
 ## Common mistakes
 
-- Balancing onto a server that failed its health check.
-- Expecting exactly equal counts when the request count is not divisible by the servers.
-- Using sticky sessions and still claiming any machine can be killed safely.
-- Confusing least connections with round robin. One looks at open work. The other does not.
+- Sending work to a server that failed its health check.
+- Expecting exactly equal counts when 10 is not divisible by 3. The print is 4 3 3.
+- Using sticky sessions and still claiming any machine can be removed safely.
+- Confusing least connections with round robin. One looks at open jobs 2, 0, and 1. The other walks request numbers.
+- Quoting a memorized 75 or 140 for these ten requests.
 
 ## Summary
 
-- A load balancer chooses a live machine so clients do not memorize one address.
-- Ten requests and three servers print 4 3 3 under round robin.
-- Least connections on open jobs 2, 0, 1 prints index 1.
-- A failed health check removes a server before the choice runs.
-- Sticky sessions protect memory sessions and weaken the chance to kill any machine.
+- A load balancer is a front door that spreads requests across machines so callers keep one address.
+- Ten requests and three servers print 4 3 3 under round robin, because indexes 0, 3, 6, and 9 hit server 0.
+- Least connections on open jobs 2, 0, and 1 prints index 1, the server whose open count is 0.
+- A failed health check removes a server before the choice runs. A layer-7 door can read the path. A layer-4 door sees the connection.
+- Sticky sessions protect a memory session and weaken the chance to remove any machine. The door adds one hop.
+
+The next chapter is the proxy and the gateway: what each hop is allowed to read, the connection or the path.
 
 ## Practice
 
 1. What does RoundRobin print?
 
 :::answer
-4 3 3. Ten requests across three servers leave one extra on the first server.
+4 3 3. Ten requests across three servers leave one extra on the first server, because 10 is not divisible by 3. Indexes 0, 3, 6, and 9 are the four that hit server 0.
 :::
 
 2. What does LeastConn print?
 
 :::answer
-1. The open counts are 2, 0, and 1, and 0 is the smallest.
+1. The open counts are 2, 0, and 1, and 0 is the smallest. That 0 sits at index 1, so the chooser prints 1.
 :::
 
 3. What happens to a server that fails the health check?
 
 :::answer
-It leaves the rotation. Neither algorithm should send it the next request.
+It leaves the rotation. Neither round robin nor least connections should send it the next request. The diagram takes app B out when the check fails.
+:::
+
+4. What does a layer-7 balancer see that a layer-4 balancer does not?
+
+:::answer
+The HTTP path and the headers. It can send /health on a different route from a checkout call. A layer-4 balancer sees the connection, the addresses and the ports, and it does not read the URL. The counts 4 3 3 stay a separate print.
 :::
 
 ## Interview Q&A
@@ -119,31 +134,37 @@ It leaves the rotation. Neither algorithm should send it the next request.
 :::qa
 Why is the first server's count 4?
 ---
-Ten is not a multiple of three. The remainder cycle visits server 0 one more time than the others.
+Ten is not a multiple of three. Requests run from 0 through 9, and the remainder cycle visits server 0 at indexes 0, 3, 6, and 9. That is one more visit than the other two servers, so the print is 4 3 3. Change the request count and you recompute. The open-job choice is a different program and prints 1.
 :::
 
 :::qa
 When is least connections worth the extra count?
 ---
-When servers run at different speeds. Round robin will keep feeding a slow server. Least connections waits until that server's open work drops.
+When servers run at different speeds. Round robin will keep feeding a slow server an equal share of the 10 requests. Least connections waits until that server's open work drops. In this lesson the open jobs are 2, 0, and 1, so index 1 is chosen because its open count is 0. The cost is that you need a fresh count of open work.
 :::
 
 :::qa
 What does a layer-7 balancer see that layer-4 does not?
 ---
-The HTTP path and headers. It can route /health differently from a checkout call. Layer-4 sees the connection, not the URL.
+The HTTP path and the headers. It can route /health differently from a checkout call. Layer-4 sees the connection, not the URL. Both still sit at the front door that spreads requests across machines. The round-robin print 4 3 3 does not depend on the path. A failed health check still removes a machine before the spread runs.
 :::
 
 :::qa
 Why are sticky sessions a trade-off?
 ---
-They keep a client on the machine that holds its session memory. Killing that machine loses the session. A shared store removes the need for the pin.
+They keep a caller on the machine that holds its session memory. Removing that machine loses the session. A shared store removes the need for the pin, so any live machine can take the next request. The lesson still prints 4 3 3 for round robin and 1 for the quietest open count. The pin is a separate choice from those two prints.
 :::
 
 :::qa
 Does the balancer add latency?
 ---
-Yes, one hop. The gain is that clients stop binding to one machine and a dead machine can leave the pool.
+Yes, one hop. The gain is that callers stop binding to one machine and a dead machine can leave the pool. The hop is the price of the front door. It does not change the arithmetic: 10 requests and 3 servers still print 4 3 3, and open jobs 2, 0, and 1 still pick index 1.
+:::
+
+:::qa
+What should you say if someone quotes 75 or 140 for this pool?
+---
+Ask for the inputs. This lesson prints 4 3 3 for 10 requests on 3 servers, and 1 for open jobs 2, 0, and 1. A memorized 7, or 75, or 140, belongs to a different assumption. A loop that refuses five writes is a small check, and it is a poor picture of this front door. Recompute from 10, from 3, and from the open array.
 :::
 
 ## Problems

@@ -2,24 +2,32 @@
 title: "Latency and throughput"
 slug: latency-throughput
 section: system-design
-description: "Three sequential hops add to 75 ms. Arrivals exceed capacity by 220 each second."
+description: "Three sequential hops add to 75 ms, and arrivals exceed capacity by 220 each second."
 tags: ["latency","throughput","capacity"]
 code: java
 ---
 
 ## Why it matters
 
-A user feels one request. The operator counts how many requests finish. Those are different questions, and a design that improves one can hurt the other. Latency is the wait for a single request. Throughput is completions per second. A queue can hold the extra arrivals so the service does not fall over, and the requests at the back of the queue wait longer. Latency went up. Throughput stayed at the speed of the workers. This chapter adds a sequential path, then subtracts capacity from arrivals.
+A user feels the wait of one request. An operator counts how many requests finish in one second. Those are two different questions. A design that improves one can hurt the other. A queue can hold extra arrivals so the service does not fall over. The request at the end of the line waits longer. The first program adds three hops. The second program subtracts capacity from arrivals. Where you'll see this in a real job is a slow screen while the completion count stays flat.
 
 ## Definition
 
-On a sequential path, the waits add. The program prints 20 + 40 + 15, which is 75 ms. That sum is wrong for hops that run at the same time. Parallel hops take the slower one, not the total. Read the diagram before you add: these three boxes are one after another, so the sum is the right model. Throughput is not the inverse of that 75 ms unless one worker does nothing else. A worker that takes 75 ms and does one request at a time finishes about 13 a second. Many workers change the throughput. The second program does not convert milliseconds. It takes a stated capacity of 500 and arrivals of 720 and prints 220. Those are lesson assumptions. The gap is how fast a queue would grow if nothing else changed.
+Latency is how long one request waits. Throughput is how many requests finish per second.
 
-Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+On a sequential path the waits add. The program prints 20 + 40 + 15. The sum is 75 ms. That sum is wrong for hops that run at the same time. Parallel hops take the slow one. They do not take the total. Read the diagram before you add. These three boxes stand one after another. The sum is the right model here.
+
+Throughput is not the inverse of that 75 ms unless one worker does nothing else. A worker that takes 75 ms and handles one request at a time finishes about 13 in one second. Divide 1000 ms by 75 and you land near that count. Many workers change the throughput. The second program does not convert milliseconds. It takes a capacity of 500 and arrivals of 720. The print is 220. These are lesson assumptions. The gap is how fast a queue grows if nothing else changes.
+
+The requirement is concrete. One request needs a budget you can add. The service must say when arrivals run ahead of what it finishes. The estimate is 20, 40, and 15 ms on one line. Arrivals are 720. Capacity is 500. This is not a company's traffic. Change the inputs and both 75 and 220 change.
 
 ## Example
 
-Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
+Brute means the first simple try. Here the brute try is one bigger machine. You hope it will cut the wait and also raise the completions. One number is not the answer to both questions.
+
+Better means a step that improves the try and still leaves a problem. The better step lets a queue hold extra arrivals. The service does not fall over. The request at the end of the line waits longer. Completions stay at the speed of the workers.
+
+Optimal means the way you can recompute from the lesson numbers. The optimal step is the diagram plus the programs. One program prints 75. The other program prints 220.
 
 :::diagram
 title: The sum of three hops
@@ -27,7 +35,7 @@ caption: Latency of this path is 20 + 40 + 15 = 75 ms. Throughput is how many of
 lane: app 20 ms | database 40 ms | network 15 ms
 :::
 
-The path is sequential: 20 ms in the app, 40 ms in the database, 15 ms on the network.
+The path is sequential. The app takes 20 ms. The database takes 40 ms. The network takes 15 ms.
 
 ```java LatencyBudget.java run
 public class LatencyBudget {
@@ -47,7 +55,7 @@ public class LatencyBudget {
 75
 ```
 
-Capacity is 500 finished requests a second. Arrivals are 720. The print is the gap.
+Capacity is 500 finished requests in one second. Arrivals are 720. The print is the gap.
 
 ```java ThroughputGap.java run
 public class ThroughputGap {
@@ -66,79 +74,93 @@ public class ThroughputGap {
 220
 ```
 
-Requirements: one request should have a budget you can add up, and the service should say when arrivals exceed what it finishes. Estimate: 20, 40, and 15 ms in a line, and 720 against 500. High-level design: app, then database, then network, as three boxes. Deep dive: the sum is 75. The gap is 220 a second. Trade-off: adding a queue saves the process from refusing everyone, and it spends that saving as extra latency for the requests that wait.
+The arithmetic in LatencyBudget is a sum. 20 plus 40 is 60. 60 plus 15 is 75. The unit is milliseconds. That is the wait of one request. The three hops run one after another. If a fourth hop runs beside them, do not add it into this 75. Parallel work takes the max. It does not take the sum.
 
-Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
+The arithmetic in ThroughputGap is a subtraction. 720 minus 500 is 220. The unit is requests per second. That 220 is not latency. It is the unfinished work of that second. The backlog grows at this rate until arrivals fall or capacity rises.
+
+Read the diagram. The first box is the app at 20 ms. The second box is the database at 40 ms. The third box is the network at 15 ms. The arrow moves one after another. The sum is right. Boxes that run at the same time are not in this picture.
+
+The trade-off has two sides. A queue saves the process from refusing everyone. That saving is spent as extra latency on the requests that wait. Throughput stays at the speed of the workers. The gain is stability. The cost is wait. Name both.
+
+Say the design in this order. The requirement comes first. Add a budget for one request. Show the gap when arrivals run ahead of capacity. Then say the assumptions with units. 20 ms, 40 ms, and 15 ms. 720 arrivals. 500 capacity. Then say the print. 75 is a sum. 220 is a subtraction. Then use the diagram. Put a finger on one box and say how many ms it holds.
+
+If the listener changes 40, do not keep the old 75. Add again. If the listener changes 720, do not keep the old 220. Subtract again. A person who memorizes 7, or 75, or 140, without the inputs, misses as soon as an assumption moves. 75 is the right print here only while the hops are 20, 40, and 15. A person who can recompute has understood the chapter.
+
+Write the unit beside the print. 75 is a wait in milliseconds. 220 is a gap in requests per second. Do not add those two into one total. A vendor name does not make the number more real. 500 is not a benchmark. 720 is not a measured peak.
+
+If a file is only a small stand-in, label it concept-model. A loop that refuses five writes is not a partitioned cluster. This program is not running a cluster. It prints 75 and 220.
 
 ## Dry run
 
-Add 20, then 40, then 15. The line is 75. Do not add a fourth hop that runs beside these three. Subtract 500 from 720. The line is 220. That 220 is unfinished work per second, not a latency. Read the print again and check each digit against that walk before you trust the diagram.
+Add 20, then 40. The line is 60. Then add 15. The line is 75. Do not add a fourth hop that runs beside these three. Subtract 500 from 720. The line is 220. That 220 is unfinished work for one second. It is not latency. Divide 1000 by 75 and you get about 13. That is one worker's completions, not the service gap. Read the print again. Match each digit to this walk. Look at the diagram after 75 matches.
 
 ## Common mistakes
 
-- Adding hops that run at the same time. Parallel work takes the max, not the sum.
-- Treating 1000 divided by 75 ms as the service throughput when many workers run.
-- Calling the 220 a latency. It is arrivals minus capacity.
-- Using 720 as a measured peak. It is a lesson assumption.
+- Adding hops that run at the same time. Parallel work takes the max, not the sum. 20 plus 40 plus 15 is 75 only on a sequence.
+- Dividing 1000 by 75 ms and calling that the service throughput while many workers run. About 13 is one worker's count.
+- Calling 220 latency. It is arrivals minus capacity. The unit is requests per second.
+- Calling 720 a measured peak. It is a lesson assumption, and so is 500.
 
 ## Summary
 
-- Latency is the wait for one request. Throughput is how many finish per second.
-- Sequential hops add. The lesson path prints 75 ms.
-- Parallel hops take the slower hop, not the sum.
-- 720 arrivals and 500 capacity print a gap of 220 each second.
-- A queue can absorb that gap and makes the waiting requests slower.
+- Latency is the wait of one request. Throughput is how many requests finish in one second. They are different questions.
+- Sequential hops add. 20 plus 40 plus 15, and the program prints 75 ms.
+- Parallel hops take the slow hop, not the sum. Read the diagram before you add.
+- 720 arrivals and a capacity of 500 print a gap of 220 each second. That gap is not a wait.
+- A queue can keep that gap from taking the service down, and it slows the requests that wait. Throughput stays with the workers.
+
+The next chapter multiplies assumptions into requests and into bytes.
 
 ## Practice
 
 1. What does LatencyBudget print?
 
 :::answer
-75. The hops are 20, 40, and 15 ms, one after another.
+75. The hops are 20, 40, and 15 ms, one after another. 20 plus 40 plus 15 is 75. That is the wait of one request.
 :::
 
-2. What does ThroughputGap print, and what unit is it?
+2. What does ThroughputGap print, and what is the unit?
 
 :::answer
-220. It is requests per second that do not finish, because 720 arrive and 500 finish.
+220. Those are the requests per second that do not finish, because 720 arrive and 500 finish. They are not milliseconds.
 :::
 
-3. When would you not add the hops?
+3. When do you not add the hops?
 
 :::answer
-When they run at the same time. The request then waits for the slower hop, not for the total.
+When they run at the same time. The request then waits for the slow hop, not for the total. The three boxes in this lesson stand one after another, so the sum is right here.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why can latency rise while throughput stays flat?
+How can latency rise while throughput stays flat?
 ---
-The workers finish a constant number per second. Extra arrivals wait. Waiting is latency. The completion rate did not change.
+Workers finish a constant number each second. Extra arrivals wait. The wait is latency. The completion rate did not change. A queue keeps the service from falling over and makes the request at the end of the line wait longer.
 :::
 
 :::qa
-What does the 75 ms assume about the path?
+What does the 75 ms path assume?
 ---
-That the app, the database, and the network happen one after another. A parallel call would not be added in.
+That the app, the database, and the network happen one after another. The hops are 20, 40, and 15. A parallel call is not inside this sum. The diagram shows three boxes in sequence, so the sum is the right model.
 :::
 
 :::qa
-Is 500 a benchmark from a vendor?
+Is 500 a vendor benchmark?
 ---
-No. It is a lesson assumption, like 720. The useful part is the subtraction. The lesson number is an assumption you can recompute from the inputs.
+No. It is a lesson assumption, like 720. The useful part is the subtraction. 720 minus 500 is 220. This is a lesson number you can recompute from the inputs. A benchmark name does not make the print more real.
 :::
 
 :::qa
 What is a capacity gap?
 ---
-Arrivals minus what the service finishes in the same second. Here that is 220. A backlog grows at that rate until arrivals fall or capacity rises.
+Arrivals minus what the service finishes in that same second. Here that is 220. The backlog grows at that rate until arrivals fall or capacity rises. Do not call 220 the wait of one request.
 :::
 
 :::qa
 How do you spend a latency budget?
 ---
-Give each sequential hop a share of the 75 ms and stop adding hops when the sum would pass the budget. Parallel work spends the max, not another addition.
+Give each sequential hop a share of the 75 ms and stop adding hops when the sum passes the budget. In this lesson 20, 40, and 15 already make 75. Parallel work spends the max, not one more addition. Stop a new sequential hop when the sum would pass 75.
 :::
 
 ## Problems

@@ -9,17 +9,23 @@ code: java
 
 ## Why it matters
 
-Jo producer dheeme consumer ka wait kare woh user ko bhi wait karwata hai. Queue producer ko tab khatam hone deti hai jab message store ho, aur consumer baad mein kaam karta hai. Queue lambi hoti hai jab arrivals completions se aage hon. Depth woh lambai hai. Drain time depth ko usse divide karta hai jitni consumer har second khatam karta hai. Queue kaam ko tez nahi karti. Woh wait ko request se line pe le jaati hai.
+Jo kaam karta hai agar dheeme worker ka wait kare, to user bhi wait karta hai. Kaam ek jagah pada rahe, aur worker use baad mein uthaye. Line tab lambi hoti hai jab aane wala kaam khatam hone wale kaam se aage ho. Interviewer us lambai ko aur uske khatam hone ka time chahta hai. Asli job mein HTTP call tab laut sakti hai jab kaam accept ho, jab woh khatam ho tab nahi. Is lesson ki sabse gehari lambai 3 hai. 300 ka backlog, 25 ek second pe, 12 seconds mein khatam hota hai. Yeh numbers assumption hain, kisi company ka traffic nahi.
 
 ## Definition
 
-QueueDepth 1 se enqueue karta hai aur -1 se dequeue. Sequence 1, 1, 1, -1, 1, -1 size 3 tak jaati hai aur usse upar nahi. Print 3 hai. DrainTime 300 ka lesson backlog aur ek second mein 25 completions leta hai. 300 / 25 bilkul 12 hai, aur ceiling division phir bhi 12 print karti hai. Jo consumer same message do baar dekh sake, jo at-least-once delivery allow karti hai, use idempotent hona chahiye warna woh kaam do baar karega. Queue chapter card charge nahi karta. Idempotency chapter karta hai. Poison message jo hamesha fail ho use retries ke baad ek jagah chahiye, warna woh line rok deta hai.
+Queue ek buffer hai jo kaam tab tak rok kar rakhta hai jab tak koi worker use na le. Producer tab khatam hota hai jab buffer message accept kar le. Consumer baad mein kaam karta hai. Depth us buffer ki lambai hai. Drain time depth ko usse divide karta hai jitna consumer har second khatam karta hai. Queue kaam ko tez nahi karti. Woh wait ko request se line pe le jaati hai.
 
-Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+QueueDepth 1 se enqueue karta hai aur -1 se dequeue. Enqueue ka matlab buffer mein daalna hai. Dequeue ka matlab buffer se nikalna hai. Sequence 1, 1, 1, -1, 1, -1 size 3 tak jaati hai aur usse upar nahi. Print 3 hai. DrainTime 300 ka lesson backlog aur ek second mein 25 completions leta hai. 300 / 25 bilkul 12 hai, aur ceiling division phir bhi 12 print karti hai.
+
+At-least-once ka matlab hai message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Warna woh kaam do baar karega. Queue chapter card charge nahi karta. Idempotency baad ka chapter hai: doosri baar chale to naya asar na ho. Poison message jo hamesha fail ho use retries ke baad ek jagah chahiye, warna woh line rok deta hai. Retry ka matlab hai fail ke baad phir se try karna.
+
+Requirement yeh hai: HTTP call tab return ho jab kaam accept ho, jab woh khatam ho tab nahi. Estimate sample events hain, phir 300 jobs aur ek second mein 25. Diagram producer, queue, consumer hai. Deep dive max depth 3 hai aur drain 12 seconds hai. Trade-off: producer tez hai, aur user result tab tak nahi dekhta jab tak consumer na chale. Line bina bound ke badh sakti hai agar arrivals aage rahein.
 
 ## Example
 
-Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
+Brute ka matlab pehli seedhi koshish hai: ek bada box, aur ummeed ki woh load sambhal lega. Better ka matlab yeh hai ki aap kaam baantte ho, phir bhi ek ched chhodte ho, jaise ek garam hissa, ek purani copy, ya ek retry jo kaam do baar kare. Optimal ka matlab woh shape hai jo aap chalaoge: diagram, aur ek number jo aap lesson ke inputs se dubara nikaal sako.
+
+Is chapter mein brute caller ko worker ke khatam hone tak rokta hai. Better kaam buffer mein daalta hai aur depth ya drain time nahi batata, isliye badhti hui line dikhti nahi. Optimal diagram hai, QueueDepth ka 3, aur DrainTime ka 12. Dono aap events aur 300 / 25 se dubara nikaal sakte ho.
 
 :::diagram
 title: The producer finishes at the queue
@@ -72,47 +78,46 @@ public class DrainTime {
 12
 ```
 
-Requirements: HTTP call tab return ho jab kaam accept ho, jab woh khatam ho tab nahi. Estimate: sample events, phir 300 jobs aur ek second mein 25. High-level design: producer, queue, consumer. Deep dive: max depth 3, drain 12 seconds. Trade-off: producer tez hai aur user result tab tak na dekhe jab tak consumer na chale. Line bina bound ke badh sakti hai agar arrivals aage rahein.
-
-Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
+Pehle teen events size ko 1, 2, 3 karte hain. Max 3 ho jaata hai. Phir -1 size ko 2 karta hai. Phir 1 size ko 3 karta hai, max 3 rehta hai. Aakhri -1 size ko 2 karta hai. Print 3 hai, ant ka size nahi. DrainTime `(300 + 25 - 1) / 25` karta hai. 324 / 25 integer division mein 12 hai. 300 / 25 bhi 12 hai, isliye ceiling yahan wahi number hai. Consumer 20 ho to `(300 + 20 - 1) / 20 = 15`. Purana 12 mat dohrao. User ko mat kaho ki kaam khatam hai. Buffer ne use accept kiya hai.
 
 ## Dry run
 
-Teen baar enqueue: size 1, 2, 3. Dequeue: size 2. Enqueue: size 3. Dequeue: size 2. Sabse gehra 3 tha. 3 print karo. Phir 300 ko 25 se divide 12 hai. 12 print karo. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+Teen baar enqueue: size 1, phir 2, phir 3. Max 3 hai. Dequeue: size 2. Max 3 rehta hai. Enqueue: size 3. Max 3 rehta hai. Dequeue: size 2. Sabse gehra 3 tha, isliye print 3 hai. Phir 300 ko 25 se divide karo. 25 times 12 = 300, remainder 0, isliye seconds 12 hain. Ceiling formula bhi 12 deta hai. Dono prints ko is walk se milao, diagram pe bharosa karne se pehle. 3 jobs ki ginti hai. 12 seconds hain.
 
 ## Common mistakes
 
 - User ko kehna ki kaam khatam hai jab sirf queue ne use accept kiya.
-- Us consumer ko ignore karna jo message do baar dekhe.
+- Us handler ko ignore karna jo message do baar dekhe. At least once doosri delivery laa sakta hai.
 - Poison message ko line ke sir pe hamesha chhod dena.
 - Yeh expect karna ki queue throughput badhayegi. Woh overflow store karti hai.
+- 12 ko company ka naapa hua drain time keh dena. Yeh 300 / 25 hai.
 
 ## Summary
 
-- Queue producer ko consumer ke kaam se pehle khatam hone deti hai.
-- Sample events depth 3 tak jaate hain aur 3 print karte hain.
-- 25 ek second pe 300 jobs 12 seconds mein drain hoti hain.
-- At-least-once delivery kaam do baar chala sakti hai jab tak consumer idempotent na ho.
-- Queue wait ko hilati hai. Woh khud zyada jobs ek second mein khatam nahi karti.
+- **Queue.** Buffer kaam tab tak rokta hai jab tak worker use na le. Producer accept pe khatam hota hai.
+- **Depth.** Sample events size 3 tak jaate hain aur 3 print karte hain.
+- **Drain.** 25 ek second pe 300 jobs 12 seconds mein khatam hoti hain.
+- **Do baar.** At least once message do baar laa sakta hai, isliye handler do baar chalne pe safe ho.
+- **Throughput.** Queue wait ko hilati hai. Woh khud zyada jobs ek second mein khatam nahi karti.
 
 ## Practice
 
 1. QueueDepth kya print karta hai?
 
 :::answer
-3. Yahi sabse bada size hai jab chhe events chalte hain.
+3. Yahi sabse bada size hai jab chhe events chalte hain: teen enqueue, ek dequeue, ek enqueue, ek dequeue. Ant ka size 2 hai. Print max hai, ant nahi.
 :::
 
 2. DrainTime kya print karta hai?
 
 :::answer
-12. 300 ko 25 se divide is lesson mein 12 seconds hai.
+12. 300 ko 25 se divide is lesson mein 12 seconds hai. Ceiling formula `(300 + 25 - 1) / 25` bhi 12 deta hai, kyunki remainder 0 hai. Consumer dheema ho to 12 badal jaata hai.
 :::
 
-3. Consumer ko dohraya message kyun sehna chahiye?
+3. Handler ko dohraya message kyun sehna chahiye?
 
 :::answer
-At-least-once delivery wahi message phir de sakti hai. Doosra run side effect do baar nahi kare.
+At least once wahi message phir de sakti hai. Matlab message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Doosra run side effect do baar nahi kare. Yeh chapter card charge nahi karta. Woh kaam baad ki idempotency key ka hai.
 :::
 
 ## Interview Q&A
@@ -120,31 +125,31 @@ At-least-once delivery wahi message phir de sakti hai. Doosra run side effect do
 :::qa
 Producer kis ka wait karta hai?
 ---
-Queue ke message accept karne ka, consumer ke job khatam karne ka nahi. Isliye HTTP call jaldi return ho sakti hai.
+Queue ke message accept karne ka, consumer ke job khatam karne ka nahi. Queue ek buffer hai jo kaam tab tak rokta hai jab tak worker use na le. Isliye HTTP call jaldi return ho sakti hai. User ko tab bhi result nahi milta jab tak consumer chale. Accept aur done alag hain. Diagram mein producer queue pe rukta hai, consumer pe nahi.
 :::
 
 :::qa
 12 seconds kaise aate hain?
 ---
-300 jobs ko 25 jobs ek second se divide. Numbers lesson assumptions hain. Dheema consumer 12 ko badal deta hai.
+300 jobs ko 25 jobs ek second se divide. 25 times 12 = 300, isliye seconds 12 hain. Ceiling division `(depth + perSecond - 1) / perSecond` yahan bhi 12 deti hai. Numbers lesson assumptions hain, kisi company ka traffic nahi. Dheema consumer 12 ko badal deta hai. 20 completions pe formula 15 deta hai. Purana 12 mat dohrao.
 :::
 
 :::qa
 Poison message kya hai?
 ---
-Jo har baar fail ho. Retries use wapas rakhte hain. Bina dead-letter jagah ke woh sir pe baithta hai aur peeche sabko rokta hai.
+Jo har baar fail ho. Retry ka matlab hai fail ke baad phir se try karna. Retries use wapas rakhte hain. Bina alag jagah ke woh sir pe baithta hai aur peeche sabko rokta hai. Queue us message ko tez nahi karti. Woh use line mein rakhti hai. Usko hatao, warna depth girti nahi.
 :::
 
 :::qa
 At-least-once ka matlab kya hai?
 ---
-Consumer message ek se zyada baar dekh sakta hai. Iska matlab yeh nahi ki card ek se zyada baar charge ho. Isliye baad wala chapter idempotency key rakhta hai.
+Message do baar aa sakta hai, isliye handler do baar chalne pe safe ho. Iska matlab yeh nahi ki card ek se zyada baar charge ho. Isliye baad wala chapter idempotency key rakhta hai: doosri baar chale to naya asar na ho. Queue chapter woh charge nahi karta. Woh sirf depth 3 aur drain 12 dikhata hai.
 :::
 
 :::qa
 Kya queue hamesha badh sakti hai?
 ---
-Haan, agar arrivals drain rate se upar rahein. Depth signal hai consumers jodne ka ya producer dheema karne ka, ignore karne ki jagah nahi.
+Haan, agar arrivals drain rate se upar rahein. Depth signal hai consumers jodne ka ya producer dheema karne ka, ignore karne ki jagah nahi. 300 jobs aur 25 ek second pe 12 seconds hain. Arrivals 25 se upar rahein to woh 12 badhta jaata hai. Queue throughput nahi badhati. Woh wait ko request se line pe le jaati hai.
 :::
 
 ## Problems

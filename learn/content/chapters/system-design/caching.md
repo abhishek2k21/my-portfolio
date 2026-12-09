@@ -2,24 +2,36 @@
 title: "Caching"
 slug: caching
 section: system-design
-description: "TTL 3 ticks wala menu 1 hit aur 3 misses print karta hai. Invalidation phir 2 aur 2 print karta hai."
+description: "TTL 3 ticks wala menu 1 hit aur 3 misses print karta hai, aur invalidation phir 2 aur 2 print karta hai."
 tags: ["cache","ttl","invalidation"]
 code: java
 ---
 
 ## Why it matters
 
-Database source hai. Cache chhoti tez copy hai jiski expiry hai. Hit copy return karta hai aur source ko nahi chhuta. Miss source padhta hai aur cache bharta hai. Agar aap copy ko delete ya expire na karo, user kal ka menu dekhta hai jab kitchen badal chuka ho. TTL ghadi hai. Invalidation seedha delete hai jab source badle. Yeh chapter dono ginta hai.
+Database source hai. Wahi menu har sawal pe dubara nikalna dheema hai. Ek copy rakho to agla sawal dubara nahi nikalta. Copy ko delete ya expire na karo to user purana menu dekhta hai jab source badal chuka ho. Ghadi ek raasta hai. Seedha delete doosra raasta hai, jab source badle. Pehla program ghadi ginta hai. Doosra program delete ginta hai. Asli job mein yeh farq tab dikhta hai jab screen tez ho aur purana data dikhe.
 
 ## Definition
 
-CacheTtl key se us last tick tak ka map hai jab entry fresh hai. TTL 3 hai. Tick 1 pe menu missing hai, isliye miss hai aur expiry 4 banti hai. Tick 2 pe 2 ab bhi 4 ke andar hai, isliye hit hai. Tick 5 pe 5, 4 ke baad hai, isliye menu phir miss hota hai aur expiry 8 banti hai. Tick 5 pe fare pehli baar hai, ek miss. Print 1 hit aur 3 misses hai. CacheInvalidate ghadi use nahi karta. Woh miss, hit, delete, miss, aur hit karta hai. Do hits aur do misses. Stampede ek hi key ke kai misses ek saath hain, sab database padhte hue. Single-flight lock ya chhoti stale-while-revalidate policy aam damper hai. Program stampede nahi dikhata. Woh expiry aur delete dikhata hai.
+Cache ek chhoti tez copy hai us jawab ki jo aap abhi nikaal chuke ho, taaki agla sawal use dubara na nikale.
 
-Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+Hit copy return karta hai. Hit source ko nahi chhuta. Miss source padhta hai. Miss cache bharta hai. TTL woh ghadi hai jab tak copy fresh hai. Invalidation seedha delete hai jab source badle.
+
+Pehla program key se us last tick tak ka map rakhta hai jab entry fresh hai. TTL 3 hai. Tick 1 pe menu missing hai. Woh miss hai. Expiry 4 banti hai. Tick 2 pe 2 ab bhi 4 ke andar hai. Woh hit hai. Tick 5 pe 5, 4 ke baad hai. Menu phir miss hota hai. Expiry 8 banti hai. Tick 5 pe fare pehli baar hai. Ek miss. Print 1 hit aur 3 misses hai.
+
+Doosra program ghadi use nahi karta. Woh miss karta hai, hit karta hai, delete karta hai, phir miss, phir hit. Do hits aur do misses. Print 2 2 hai. Pehli value v1 hai. Delete ke baad value v2 hai.
+
+Stampede ek hi key ke kai misses ek saath hain. Sab database padhte hain. Single-flight lock ya chhoti stale-while-revalidate policy aam damper hai. Program stampede nahi dikhata. Woh expiry aur delete dikhata hai.
+
+Requirement yeh hai. Fresh menu ki dohrayi read database ko chhode. Badla hua menu hamesha na reh jaaye. Estimate TTL 3 ticks hai. Chaar lookups hain. Yeh kisi company ka traffic nahi hai.
 
 ## Example
 
-Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
+Brute ka matlab pehla seedha tarika hai. Yahan brute har sawal pe database padhna hai. Aap ummeed rakhte ho ki source hamesha tez rahega. Woh ummeed load pe galat padti hai.
+
+Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein aap copy rakhte ho aur use kabhi delete nahi karte. Agla sawal tez hai. User purana menu dekhta hai jab source badal chuka ho.
+
+Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram hit aur miss alag dikhata hai. Ek program 1 3 print karta hai. Doosra program 2 2 print karta hai.
 
 :::diagram
 title: A hit never touches the database
@@ -28,7 +40,7 @@ lane: request | cache hit | return
 lane: request | cache miss | database | fill cache
 :::
 
-Keys aur ticks menu, menu, menu, fare hain, times 1, 2, 5, 5. TTL 3 hai.
+Keys menu, menu, menu, fare hain. Ticks 1, 2, 5, 5 hain. TTL 3 hai.
 
 ```java CacheTtl.java run
 public class CacheTtl {
@@ -85,47 +97,63 @@ public class CacheInvalidate {
 2 2
 ```
 
-Requirements: fresh menu ki dohrayi read database ko chhode, aur badla hua menu hamesha na reh jaaye. Estimate: 3 ticks ka TTL, chaar lookups. High-level design: request, cache, miss pe database. Deep dive: ek hit, teen misses, phir delete ke baad do aur do. Trade-off: lamba TTL database reads bachata hai aur purana data deta hai. Invalidation tazaa hai aur writer se bharosemand signal maangta hai.
+CacheTtl ka hisaab tick aur expiry ka hai. Tick 1, menu missing hai. Miss. Expiry 1 plus 3 hai, yaani 4. Tick 2, menu, 2 ab bhi 4 se chhota ya barabar hai. Hit. Tick 5, menu, 5, 4 ke baad hai. Miss. Nayi expiry 5 plus 3 hai, yaani 8. Tick 5, fare, pehli baar. Miss. Hits 1. Misses 3. Print 1 3 hai.
 
-Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
+CacheInvalidate ka hisaab delete ka hai. Pehli read menu missing paati hai. Miss. Store v1. Doosri read key dhoondhti hai. Hit. Phir remove. Teesri read missing paati hai. Miss. Store v2. Chauthi read key dhoondhti hai. Hit. Hits 2. Misses 2. Print 2 2 hai.
+
+Diagram padho. Upar wali lane request se cache hit se return tak jaati hai. Database is lane mein nahi hai. Neeche wali lane request se cache miss se database se fill cache tak jaati hai. Hit source ko nahi chhuta. Miss source padhta hai aur copy bharta hai.
+
+Trade-off yeh hai. Lamba TTL database reads bachata hai. Woh purana data deta hai. Invalidation tazaa hai. Woh writer se bharosemand signal maangta hai. Sirf speed bolo to design adhoora hai. Purane menu ka nuksan bhi bolo.
+
+Design is order mein bolo. Requirement pehle. Dohraya fresh read database ko chhode. Badla hua menu reh na jaaye. Phir assumptions. TTL 3. Ticks 1, 2, 5, 5. Keys menu aur fare. Phir print. 1 3 ghadi ka hai. 2 2 delete ka hai. Phir diagram. Hit wali lane pe ungli rakho. Miss wali lane pe ungli rakho.
+
+Agar sunne wala TTL 3 badal de, purana 1 3 mat bolo. Dubara ticks chalao. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jo dubara nikaal sake usne chapter samajh liya.
+
+Print ke saath unit likho. 1 aur 3 hits aur misses ki ginti hai. Yeh milliseconds nahi hain. Yeh machines nahi hain. Do alag units mat jodo. Vendor ka naam number ko zyada asal nahi banata.
+
+Agar file sirf ek chhota model ho, use concept-model ka label do. Jo loop paanch writes mana kare, woh partitioned cluster nahi hai. Yahan program cluster nahi chala raha. Woh 1 3 aur 2 2 print kar raha hai.
+
+Ek aur kharabi yaad rakho. Kai requests ek hi key ek saath miss karein to sab database padhti hain. Isse stampede kehte hain. Unmein se ek ko cache bharna chahiye. Sabko nahi. Shared key bhi galat hai jab do users ka menu alag ho. Key mein woh hona chahiye jo value ko alag banata hai.
 
 ## Dry run
 
-Tick 1 menu: miss, 4 tak fresh. Tick 2 menu: hit. Tick 5 menu: miss, 8 tak fresh. Tick 5 fare: miss. 1 3 print karo. Doosri file: miss aur store, hit, delete, miss aur store, hit. 2 2 print karo. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+Tick 1, menu. Miss. 4 tak fresh. Tick 2, menu. 2, 4 ke andar hai. Hit. Tick 5, menu. 5, 4 ke baad hai. Miss. 8 tak fresh. Tick 5, fare. Miss. 1 3 print karo. Doosri file mein pehle miss aur v1 store karo. Phir hit. Phir delete. Phir miss aur v2 store karo. Phir hit. 2 2 print karo. Print ko phir padho. Har digit ko is walk se milao. Diagram tab dekho jab hit wali lane database ko na chhue.
 
 ## Common mistakes
 
-- Hit ko yeh proof maan lena ki value database se milti hai. Woh copy se milti hai, TTL ya delete tak.
-- Yeh bhoolna ki ek expiry pe kai misses database pe stampede kar sakte hain.
-- Har user ke liye alag value ko ek shared key ke neeche cache karna.
-- Database row delete karke cache entry ko waise hi chhod dena.
+- Hit ko yeh proof maan lena ki value database se milti hai. Woh copy se milti hai, TTL ya delete tak. Tick 2 wali hit source ko nahi chhuti.
+- Yeh bhoolna ki ek expiry pe kai misses database pe stampede kar sakte hain. Sab ko padhne dena galat hai.
+- Har user ke liye alag value ko ek shared key ke neeche cache karna. Do menu ek doosre ko overwrite karenge.
+- Database row delete karke cache entry ko waise hi chhod dena. Agla read purani copy dega jab tak delete na ho.
 
 ## Summary
 
-- Hit copy return karta hai. Miss source padhta hai aur cache bharta hai.
-- TTL 3 ke saath chaar lookups 1 hit aur 3 misses print karte hain.
-- Invalidation key delete karti hai. Aagli read miss hai. File 2 2 print karti hai.
-- Lamba TTL reads bachata hai aur purana data deta hai.
-- Stampede ek hi key ke kai misses ek hi pal mein hain.
+- Cache ek chhoti tez copy hai. Hit copy return karta hai. Miss source padhta hai aur cache bharta hai.
+- TTL 3 ke saath chaar lookups 1 hit aur 3 misses print karte hain. Sirf tick 2 wali menu fresh hai.
+- Invalidation key delete karti hai. Aagli read miss hai. Doosri file 2 2 print karti hai, v1 ke baad v2.
+- Lamba TTL reads bachata hai aur purana data deta hai. Delete tazaa hai aur writer ka signal maangta hai.
+- Stampede ek hi key ke kai misses ek hi pal mein hain. Unmein se ek copy bhare, sab database na padhein.
+
+Agla chapter edge pe rakhi copy ko alag se dekhega. Yahan copy abhi isi process ke map mein hai.
 
 ## Practice
 
 1. CacheTtl kya print karta hai?
 
 :::answer
-1 3. Sirf tick 2 wali menu lookup expiry ke andar hai. Baaki teen lookups miss hoti hain.
+1 3. Sirf tick 2 wali menu lookup expiry 4 ke andar hai. Tick 1, tick 5 wali menu, aur tick 5 wali fare miss hoti hain. Teen misses aur ek hit.
 :::
 
 2. CacheInvalidate kya print karta hai?
 
 :::answer
-2 2. Do reads key dhoondhti hain, aur do reads use missing paati hain, unmein se ek delete ke baad.
+2 2. Do reads key dhoondhti hain, aur do reads use missing paati hain. Ek missing shuru mein hai. Ek missing delete ke baad hai. Values v1 phir v2 hain.
 :::
 
 3. Cache stampede kya hai?
 
 :::answer
-Kai requests ek hi key ek saath miss karti hain aur sab database padhti hain. Unmein se ek ko cache bharna chahiye, sabko nahi.
+Kai requests ek hi key ek saath miss karti hain aur sab database padhti hain. Unmein se ek ko cache bharna chahiye, sabko nahi. Single-flight lock yahi damper hai.
 :::
 
 ## Interview Q&A
@@ -133,31 +161,31 @@ Kai requests ek hi key ek saath miss karti hain aur sab database padhti hain. Un
 :::qa
 Tick 5 menu ko miss kyun karta hai?
 ---
-Tick 1 pe store hui entry tick 4 tak fresh hai. Tick 5 baad mein hai, isliye copy purani hai aur lookup miss gini jaati hai.
+Tick 1 pe store hui entry tick 4 tak fresh hai. TTL 3 hai, isliye 1 plus 3 hai 4. Tick 5 baad mein hai. Copy purani hai aur lookup miss gini jaati hai. Nayi expiry 8 banti hai, 5 plus 3.
 :::
 
 :::qa
 Cache entry kaun delete kar sakta hai?
 ---
-Woh writer jisne source badla, ya TTL. Jo reader sirf hit kare woh akela raasta nahi hona chahiye jo change jaane.
+Woh writer jisne source badla, ya TTL. Jo reader sirf hit kare woh akela raasta nahi hona chahiye jo change jaane. CacheInvalidate remove ke baad agla read miss hota hai aur v2 store karta hai.
 :::
 
 :::qa
 Ek shared key kya galat karti hai?
 ---
-Do users jin ke menu alag hon ek doosre ko overwrite karenge. Key mein woh hona chahiye jo value ko alag banata hai.
+Do users jin ke menu alag hon ek doosre ko overwrite karenge. Key mein woh hona chahiye jo value ko alag banata hai. Sirf menu likhna kaafi nahi jab do logon ka menu alag ho. Alag key alag copy rakhti hai.
 :::
 
 :::qa
 Kya cache database ki jagah hai?
 ---
-Nahi. Database source rehta hai. Cache copy hai jise aap gira sakte ho. Girane ke baad agali read miss hoti hai aur phir bharti hai.
+Nahi. Database source rehta hai. Cache copy hai jise aap gira sakte ho. Girane ke baad agli read miss hoti hai aur phir bharti hai. Hit copy se aata hai, source se nahi, jab tak TTL ya delete na aaye.
 :::
 
 :::qa
 Lambe TTL ka trade-off kya hai?
 ---
-Kam database reads, aur lambi khidki jisme copy source se alag ho. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
+Kam database reads, aur lambi khidki jisme copy source se alag ho. TTL 3 is lesson ki ghadi hai. Use lamba karo to tick 5 wali miss hit ban sakti hai, aur purana menu reh jaata hai. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
 :::
 
 ## Problems

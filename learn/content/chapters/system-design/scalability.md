@@ -2,24 +2,34 @@
 title: "Scalability"
 slug: scalability
 section: system-design
-description: "Ek machine 1700 se chhoti padti hai. 400 wali saat machines lesson load 2500 cover karti hain."
+description: "Ek machine 1700 se chhoti padti hai, aur 400 wali saat machines lesson load 2500 cover karti hain."
 tags: ["scalability","vertical","horizontal"]
 code: java
 ---
 
 ## Why it matters
 
-Ek kitchen tez cook rakh sakti hai ya doosri kitchen khol sakti hai. Tez cook vertical scaling hai: badi machine, wahi program, sakht ceiling. Doosri kitchen horizontal scaling hai: zyada machines, aur aage kuch ek ko chunega. Interviewer poochta hai aap kaun sa matlab rakhte ho, kyunki bada box ek saath fail hota hai, aur zyada boxes ek ek karke fail hote hain. Yeh lesson maan ke chalta hai ki ek machine 800 orders ek second mein karti hai aur load 2500 hai. Pehla program gap print karta hai. Doosra print karta hai kitni 400 wali machines us load ko cover karti hain.
+Zyada users aate hain to ek machine ruk jaati hai. Is lesson mein ek machine 800 orders ek second mein karti hai. Load 2500 hai. 800 se 2500 nahi banta. Interviewer yeh sunna chahta hai ki aap ek machine badhaoge ya machines jodoge. Asli job mein yeh choice tab aati hai jab ek computer ki limit aa jaaye. Pehla program gap print karta hai. Doosra program batata hai kitni 400 wali machines us load ko cover karti hain.
 
 ## Definition
 
-Vertical scaling ek machine mein CPU, memory, ya disk jodta hai. Request path nahi badalta. Aap us size pe pahunchte ho jo vendor bechta nahi, aur crash poori service le jata hai. Horizontal scaling wahi program chalaane wali machines jodta hai. Application stateless honi chahiye, ya state us store mein honi chahiye jahan har machine pahunch sake. Warna doosri machine woh order nahi dekhegi jo pehli ne accept kiya. Load balancer aam darwaza hai. Machines ki ginti ehsaas nahi hai. Agar har machine P units karti hai aur aapko N chahiye, to ceil(N / P) chahiye. Jo integer division neeche round kare woh kam padta hai, isliye program divide se pehle P - 1 jodta hai.
+Scalability ka matlab hai system tab bhi chalta hai jab zyada users aa jaayein. Vertical ka matlab ek badi machine hai. Horizontal ka matlab zyada machines hain.
 
-Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+Vertical mein aap usi machine mein CPU, memory, ya disk jodte ho. Request ka rasta nahi badalta. Aap us size pe pahunch jaate ho jo vendor bechta nahi. Phir vertical ruk jaata hai. Ek crash poori service le jaata hai. Kyunki failure ek hi machine pe hai. Doosri machine hai hi nahi jo kaam sambhale.
+
+Horizontal mein wahi program kai machines pe chalta hai. Doosri machine tabhi madad karti hai jab use pehli ki private memory ki zaroorat na ho. Is tarah ko stateless kehte hain. Matlab jawab us store se aata hai jahan har machine pahunch sake. Agar state sirf pehli machine pe hai, doosri machine woh order nahi dekhegi jo pehli ne accept kiya.
+
+Load balancer woh darwaza hai jo request ko ek zinda machine chunta hai. Client ko machines ki ginti pata nahi hoti. Har machine P units karti hai. Aapko N units chahiye. Machines ki ginti ceil(N / P) hai. Matlab N ko P se divide karo. Agar tukda bache, ek aur machine jodo. Integer division neeche round karti hai. Isliye woh kam padti hai. Program divide se pehle P - 1 jodta hai. Formula (N + P - 1) / P upar ka poora number deta hai.
+
+Is lesson ki requirement yeh hai. Service ko 2500 orders ek second mein khatam karne hain. Ek machine fail ho sakti hai. Doosri uska hissa le sake. Yeh wait kar sakta hai ki har order usi machine pe rahe. Estimate teen assumptions hain. Load 2500 hai. Ek akeli machine 800 karti hai. Har jodi hui machine 400 karti hai. Yeh kisi company ka traffic nahi hai. In numbers ko multiply aur subtract ke saath likho. Padhne wala ek input badal kar hisaab phir chala sake.
 
 ## Example
 
-Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
+Brute ka matlab pehla seedha tarika hai. Yahan brute ek badi machine hai. Aap ummeed rakhte ho ki woh load sambhal legi. Woh ummeed galat hai. Ek machine 800 pe rukti hai. Load 2500 hai.
+
+Better ka matlab usse behtar kadam hai, jo ab bhi ek kharabi chhodta hai. Better mein aap kaam kai machines pe rakhte ho. Phir bhi chhe machines sirf 2400 karti hain. 100 orders chhoot jaate hain. Neeche round karna yahi kharabi hai.
+
+Optimal ka matlab woh tarika hai jise aap lesson ke numbers se dubara nikaal sako. Optimal mein diagram boxes dikhata hai. Program 7 print karta hai. 7 machines 2500 cover karti hain.
 
 :::diagram
 title: A second machine beside the first
@@ -28,7 +38,7 @@ lane: clients | load balancer | app A
 lane: load balancer | app B
 :::
 
-Ek machine 800 pe rukti hai. Is lesson ki zarurat 2500 hai. Print shortfall hai.
+Ek machine 800 pe rukti hai. Is lesson ki zarurat 2500 hai. Print shortfall hai. Shortfall ka matlab woh gap hai jo ek machine nahi karti.
 
 ```java VerticalLimit.java run
 public class VerticalLimit {
@@ -48,7 +58,7 @@ public class VerticalLimit {
 1700
 ```
 
-Har jodi hui machine 400 karti hai. Print batata hai 2500 ke liye kitni machines chahiye, upar round karke.
+Har jodi hui machine 400 karti hai. Print batata hai 2500 ke liye kitni machines chahiye. Program upar round karta hai.
 
 ```java HorizontalCount.java run
 public class HorizontalCount {
@@ -68,41 +78,55 @@ public class HorizontalCount {
 7
 ```
 
-Requirements: service ko lesson load khatam karna hai, aur ek machine tabhi fail ho sakti hai jab doosri uska hissa le. Estimate: 2500 chahiye, ek box pe 800, har jodi hui box pe 400. Yeh teen numbers assumptions hain. High-level design: clients, balancer, app A, aur app B. Deep dive: 2500 - 800 = 1700, isliye akeli box kaafi nahi. 2500 + 400 - 1 ko 400 se divide karo, woh 6.25 upar round hota hai, yaani 7. Trade-off: saat machines chalane mein mehengi hain aur balancer maangti hain, aur unmein se ek mar sakti hai bina baaki chhe ko le jaaye.
+VerticalLimit ka hisaab seedha hai. 2500 minus 800 hai 1700. Isliye akeli machine 1700 se chhoti padti hai. HorizontalCount ka hisaab upar round hai. 2500 ko 400 se divide karo. 6.25 aata hai. Neeche round 6 hai. 6 guna 400 hai 2400. 2500 minus 2400 hai 100. Woh 100 kahin nahi chalte. Isliye saat machines chahiye.
 
-Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
+Program wahi 7 is tarah nikalta hai. 400 mein se 1 ghatao. 399 banta hai. 2500 plus 399 hai 2899. 2899 ko 400 se divide karo. Ank 7 hai. Integer division ab upar wale poore number pe pahunchti hai. Yaad rakho. P - 1 jodna hi ceiling hai.
+
+Diagram padho. Clients ek box hai. Load balancer doosra box hai. App A teesra box hai. App B chautha box hai. Arrow balancer se A tak jaata hai. Doosra arrow balancer se B tak jaata hai. Vertical mein app B nahi judti. Wahi ek machine badi hoti hai. Horizontal mein app B judti hai. Balancer chunta hai kaun si machine zinda hai.
+
+Trade-off yeh hai. Saat machines chalane mein mehengi hain. Unhe balancer chahiye. Fayda yeh hai ki ek machine mar sakti hai. Baaki chhe chalti rehti hain. Akeli badi machine sasti dikhti hai. Ek crash poori service rok deta hai. Dono side bolo. Sirf machines ki ginti mat bolo.
+
+Design is order mein bolo. Pehle requirement. 2500 khatam hone chahiye. Ek machine ka fail wait kar sakta hai, agar doosri hissa le. Phir assumptions, unit ke saath. 2500 orders ek second. 800 ek machine pe. 400 har nayi machine pe. Phir print. 1700 ek subtraction hai. 7 ek ceiling division hai. Phir diagram. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai.
+
+Agar sunne wala 800 badal de, purana 1700 mat bolo. Dubara subtract karo. Agar woh 400 badal de, purana 7 mat bolo. Dubara divide karo. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jo dubara nikaal sake usne chapter samajh liya.
+
+Print ke saath unit likho. 7 machines ki ginti hai. 1700 orders per second ka gap hai. Yeh seconds ki duration nahi hai. Yeh bytes ka size nahi hai. Do alag units ek saath mat jodo. Vendor ka naam number ko zyada asal nahi banata.
+
+Agar file sirf ek chhota model ho, use concept-model ka label do. Jo loop paanch writes mana kare, woh partitioned cluster nahi hai. Use cluster kehna galat hai. Yahan program cluster nahi chala raha. Woh sirf 1700 aur 7 print kar raha hai.
 
 ## Dry run
 
-Vertical: 2500 se shuru karo, 800 ghatao, 1700 print karo. Horizontal: 2500 plus 399 hai 2899, 400 se divide 7 hai. 7 print karo. Chhe machines 2400 cover karti hain aur lesson load ke 100 chhoot jaate hain, isliye upar round karna hi point hai. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
+VerticalLimit mein 2500 se shuru karo. Usme se 800 ghatao. Bacha hua 1700 hai. Yahi print hai. HorizontalCount mein pehle 400 mein se 1 ghatao. 399 banta hai. 2500 plus 399 hai 2899. 2899 ko 400 se divide karo. Ank 7 hai. 7 print karo. Chhe machines 6 guna 400 karti hain. Woh 2400 hai. Lesson load 2500 hai. 100 orders chhoot jaate hain. Isliye neeche round karna galat hai. Print ko phir padho. Har digit ko is walk se milao. Diagram tab dekho jab number mil jaaye.
 
 ## Common mistakes
 
-- Badi machine ko horizontal scaling kehna. Horizontal ka matlab zyada machines hai.
-- 2500 ko 400 se divide karke 6 rakhna. Remainder ko bhi ek machine chahiye.
-- Machines jodna jab session state sirf pehli machine ki memory mein ho.
-- 2500 ko naapa hua traffic kehna. Woh lesson assumption hai.
+- Badi machine ko horizontal kehna. Horizontal ka matlab zyada machines hai. Ek badi machine vertical hai.
+- 2500 ko 400 se divide karke 6 rakhna. 6.25 ka tukda bhi ek machine maangta hai. 100 orders reh jaate hain.
+- Machines jodna jab session state sirf pehli machine ki memory mein ho. Doosri machine woh order nahi dekhti.
+- 2500 ko naapa hua traffic kehna. Woh lesson assumption hai. Input badlo to print badlega.
 
 ## Summary
 
-- Vertical scaling ek machine ko bada karta hai. Failure domain ek hi rehta hai.
-- Horizontal scaling machines jodta hai aur unmein se chunne ka tarika maangta hai.
-- Lesson shortfall 2500 minus 800 hai, jo 1700 print hota hai.
-- 400 wali saat machines 2500 cover karti hain. Chhe 2400 cover karti hain aur gap chhodti hain.
-- Inputs lesson assumptions hain. Unhe badlo aur division phir chalao.
+- Vertical scaling ek machine ko bada karta hai. Failure ek hi machine pe rehta hai. Crash poori service le jaata hai.
+- Horizontal scaling machines jodta hai. Load balancer unmein se ek zinda machine chunta hai.
+- Lesson shortfall 2500 minus 800 hai. Program 1700 print karta hai. Akeli machine itni se chhoti padti hai.
+- 400 wali saat machines 2500 cover karti hain. Chhe machines 2400 cover karti hain aur 100 chhodti hain.
+- 2500, 800, aur 400 lesson assumptions hain. Unhe badlo aur division phir chalao. 7 ko akela yaad mat rakho.
+
+Agla chapter ek request ka wait aur ek second ki completions alag karega.
 
 ## Practice
 
 1. VerticalLimit kya print karta hai?
 
 :::answer
-1700. Lesson load 2500 hai aur ek machine 800 karti hai, isliye gap 1700 hai.
+1700. Lesson load 2500 hai aur ek machine 800 karti hai. Gap 2500 minus 800 hai. Yeh orders per second ka shortfall hai, machines ki ginti nahi.
 :::
 
 2. HorizontalCount 7 kyun hai, 6 kyun nahi?
 
 :::answer
-2500 ko 400 se divide karo to 6.25 aata hai. Program upar round karta hai. Chhe machines 2400 karti hain aur baaki chhoot jata hai.
+2500 ko 400 se divide karo to 6.25 aata hai. Program upar round karta hai. Chhe machines 2400 karti hain. 100 orders chhoot jaate hain. Isliye print 7 hai.
 :::
 
 3. Doosri machine madad karne se pehle kya sach hona chahiye?
@@ -116,31 +140,31 @@ Doosri machine request ko bina us private memory ke serve kar sake jo sirf pehli
 :::qa
 Vertical scaling ki ceiling kya hai?
 ---
-Sabse badi machine jo aap kharid sako, aur yeh baat ki ek crash service rok deta hai. Zyada CPU doosra failure domain nahi jodta.
+Sabse badi machine jo aap kharid sako, wahi ceiling hai. Uske baad vendor badi machine nahi bechta. Ek crash poori service rok deta hai. Zyada CPU doosra failure domain nahi jodta. Horizontal mein machines alag alag fail hoti hain.
 :::
 
 :::qa
 Horizontal count upar kyun round hota hai?
 ---
-Kaam ka tukda phir bhi kahin chalna hai. Floor division remainder gira deta hai aur load fit nahi hota.
+Kaam ka tukda phir bhi kahin chalna hai. 2500 ko 400 se divide karo to 6.25 aata hai. Floor 6 machines ko 2400 pe rok deta hai. 100 orders reh jaate hain. Program P - 1 jod kar upar round karta hai, isliye 7 aata hai.
 :::
 
 :::qa
 Yahan stateless ka matlab kya hai?
 ---
-Machine mar sakti hai aur doosri machine agali request shared store se jawab de sakti hai. Request us memory pe depend nahi karti jo sirf mari hui machine pe thi.
+Machine mar sakti hai aur doosri machine agali request shared store se jawab de sakti hai. Request us memory pe depend nahi karti jo sirf mari hui machine pe thi. Bina iske horizontal machines bekaar hain.
 :::
 
 :::qa
 2500 kahan se aaya?
 ---
-Woh lesson assumption hai jo program ke saath likhi hai. Woh live service ka measurement nahi hai.
+Woh lesson assumption hai jo program ke saath likhi hai. Woh live service ka measurement nahi hai. 800 aur 400 bhi assumptions hain. Input badlo to 1700 aur 7 dono badal jaate hain. Yaad ki hui print kaafi nahi hai.
 :::
 
 :::qa
 Machines ke aage kya jodte ho?
 ---
-Load balancer, ya koi aur chunne wala, taaki client ko pata na ho kaun si machine zinda hai. Agla chapter us choice ke baare mein hai.
+Load balancer, ya koi aur chunne wala, taaki client ko pata na ho kaun si machine zinda hai. Balancer request ko app A ya app B pe bhejta hai. Agla chapter batayega ki ek request kitni der wait karti hai, aur ek second mein kitni khatam hoti hain.
 :::
 
 ## Problems
