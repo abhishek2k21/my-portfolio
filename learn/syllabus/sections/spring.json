@@ -155,11 +155,9 @@
       "slug": "project-crud-api",
       "title": "Project: CRUD API",
       "titleEn": "Project: CRUD API",
-      "summary": "Student CRUD H2 pe. Validation, advice, transaction.",
-      "summaryEn": "Student CRUD on H2. Validation, advice, and a transaction.",
-      "status": "soon",
-      "cover": "Second capstone. CRUD with Spring Data, DTOs, validation, advice, one transactional method. H2. Stable responses. No security yet.",
-      "coverEn": "Second capstone. CRUD with Spring Data, DTOs, validation, advice, and one transactional method. H2. Stable responses. No security yet."
+      "summary": "POST Meera 201 hai. PUT fee 50 hai. Delete ke baad 404 hai. Rollback count 0 hai.",
+      "summaryEn": "POST Meera is 201. PUT fee is 50. After delete, GET is 404. The rollback count is 0.",
+      "status": "ready"
     },
     {
       "slug": "testing-spring",
