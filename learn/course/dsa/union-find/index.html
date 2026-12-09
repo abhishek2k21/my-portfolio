@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Union-find — DSA in Java" data-title-en="Union-find — DSA in Java" data-desc-hi="Chaar desks. Teen unions ke baad ek component bachta hai." data-desc-en="Four desks. Three unions leave one component." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Union-find — DSA in Java</title>
+  <meta name="description" content="Chaar desks. Teen unions ke baad ek component bachta hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/" data-chapter-link="dsa/time-space-complexity"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Time/Space Complexity</span><span class="lang-en">Time/Space Complexity</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/arrays/" data-chapter-link="dsa/arrays"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/strings/" data-chapter-link="dsa/strings"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Strings</span><span class="lang-en">Strings</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/recursion/" data-chapter-link="dsa/recursion"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Recursion</span><span class="lang-en">Recursion</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/sorting/" data-chapter-link="dsa/sorting"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Sorting</span><span class="lang-en">Sorting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/binary-search/" data-chapter-link="dsa/binary-search"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Binary Search</span><span class="lang-en">Binary Search</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/binary-search-on-answer/" data-chapter-link="dsa/binary-search-on-answer"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Binary search on the answer</span><span class="lang-en">Binary search on the answer</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/two-pointers/" data-chapter-link="dsa/two-pointers"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Two Pointers</span><span class="lang-en">Two Pointers</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/sliding-window/" data-chapter-link="dsa/sliding-window"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Sliding Window</span><span class="lang-en">Sliding Window</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/hashing/" data-chapter-link="dsa/hashing"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Hashing</span><span class="lang-en">Hashing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/linked-list/" data-chapter-link="dsa/linked-list"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Linked List</span><span class="lang-en">Linked List</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/stack/" data-chapter-link="dsa/stack"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Stack</span><span class="lang-en">Stack</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/queue-deque/" data-chapter-link="dsa/queue-deque"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Queue/Deque</span><span class="lang-en">Queue/Deque</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/trees/" data-chapter-link="dsa/trees"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Trees</span><span class="lang-en">Trees</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/bst/" data-chapter-link="dsa/bst"><span class="num">15</span><span class="nav-title"><span class="lang-hi">BST</span><span class="lang-en">BST</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/heap-priority-queue/" data-chapter-link="dsa/heap-priority-queue"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Heap/Priority Queue</span><span class="lang-en">Heap/Priority Queue</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/" data-chapter-link="dsa/graphs-bfs-dfs"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Graphs BFS/DFS</span><span class="lang-en">Graphs BFS/DFS</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/topological-sort/" data-chapter-link="dsa/topological-sort"><span class="num">18</span><span class="nav-title"><span class="lang-hi">Topological sort</span><span class="lang-en">Topological sort</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/union-find/" aria-current="page" data-chapter-link="dsa/union-find"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Union-find</span><span class="lang-en">Union-find</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/shortest-path/" data-chapter-link="dsa/shortest-path"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Shortest Path</span><span class="lang-en">Shortest Path</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/greedy/" data-chapter-link="dsa/greedy"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Greedy</span><span class="lang-en">Greedy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/backtracking/" data-chapter-link="dsa/backtracking"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Backtracking</span><span class="lang-en">Backtracking</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/dynamic-programming/" data-chapter-link="dsa/dynamic-programming"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Dynamic Programming</span><span class="lang-en">Dynamic Programming</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/tries/" data-chapter-link="dsa/tries"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Tries</span><span class="lang-en">Tries</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/bit-manipulation/" data-chapter-link="dsa/bit-manipulation"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Bit Manipulation</span><span class="lang-en">Bit Manipulation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/interview-patterns/" data-chapter-link="dsa/interview-patterns"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Interview Patterns</span><span class="lang-en">Interview Patterns</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="dsa/union-find">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Union-find</span><span class="lang-en">Union-find</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 19 of 26</p>
+      <p class="lede">Chaar desks. Teen unions ke baad ek component bachta hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=union-find">union-find</a> <a class="tag" href="../../../search/?tag=components">components</a> <a class="tag" href="../../../search/?tag=parent">parent</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Do desks ek group mein hain ya nahi, yeh order ka sawal nahi hai. Union-find yahi kehta hai. Asli job mein do students ek hi project group mein judte hain, aur teesra alag rehta hai jab tak koi use na jode. Is lesson mein chaar desks hain. Unions <code>0-1</code>, <code>2-3</code>, aur <code>1-2</code> ke baad component <code>1</code> hai, aur <code>0</code> aur <code>3</code> ka root same hai, print <code>1</code>.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Union-find har item ka parent rakhta hai. Find parent ke peeche chalta hai jab tak item khud apna parent na ho. Unite do roots ko jodta hai. Roots alag hon to component ek kam ho jaata hai.</p>
+<p>Hostel rooms socho. Room <code>0</code> aur <code>1</code> ek group. Room <code>2</code> aur <code>3</code> doosra group. Phir <code>1</code> aur <code>2</code> milte hain, to charon ek group.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force har pair ke beech poora graph scan karta hai. Better adjacency list se BFS components gin sakta hai. Optimal yahan union-find hai jab sirf judna aur poochna ho, poora graph baar baar na ghoomna pade. Is program mein path compression nahi hai. Find seedha parent ke peeche chalta hai.</p>
+<p>Dobara gino, awaaz se. Pehle input bolo, phir unit, phir operation. Yeh lesson assumption hai. Kisi company ka graph nahi hai. Input badlo to print badlega. Purana number us naye input pe chipkao mat. Interview mein formula bolo. Box ka naam rakho. Generic step mat chhodo. Capacity aur din, ya node aur edge, ek line pe mat jodo. Har print ka matlab alag hai. Pehli line aur doosri line alag sawal hain.</p>
+<figure class="code"><figcaption><span>UnionCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> UnionCount {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// four desks. unions 0-1, 2-3, 1-2 leave one component</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span>[] parent = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) parent[i] = i;
+        <span class="tok-k">int</span> parts = n;
+        parts -= unite(parent, <span class="tok-n">0</span>, <span class="tok-n">1</span>);
+        parts -= unite(parent, <span class="tok-n">2</span>, <span class="tok-n">3</span>);
+        parts -= unite(parent, <span class="tok-n">1</span>, <span class="tok-n">2</span>);
+        System.out.println(parts);
+        System.out.println(find(parent, <span class="tok-n">0</span>) == find(parent, <span class="tok-n">3</span>) ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span> x) {
+        <span class="tok-k">while</span> (parent[x] != x) x = parent[x];
+        <span class="tok-k">return</span> x;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> unite(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span> a, <span class="tok-k">int</span> b) {
+        <span class="tok-k">int</span> ra = find(parent, a);
+        <span class="tok-k">int</span> rb = find(parent, b);
+        <span class="tok-k">if</span> (ra == rb) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        parent[rb] = ra;
+        <span class="tok-k">return</span> <span class="tok-n">1</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+1</code></pre></figure>
+<p>Teen unions ke baad parts <code>1</code> hai. Doosri line <code>1</code> hai, matlab <code>0</code> aur <code>3</code> ek hi root pe hain.</p>
+<figure class="code"><figcaption><span>SameRoot.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SameRoot {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// only 0 and 1 are joined. desk 2 stays apart</span>
+        <span class="tok-k">int</span>[] parent = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        System.out.println(parent[<span class="tok-n">0</span>] == parent[<span class="tok-n">2</span>] ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
+<p><code>SameRoot</code> sirf <code>0</code> aur <code>1</code> ko jod kar dikhata hai. <code>2</code> alag rehta hai, isliye print <code>0</code> hai.</p>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>Shuru mein parent <code>[0, 1, 2, 3]</code> hai aur parts <code>4</code> hain. Unite <code>0</code> aur <code>1</code>: roots alag hain, <code>1</code> ka parent <code>0</code> ho jaata hai, parts <code>3</code>. Unite <code>2</code> aur <code>3</code>: <code>3</code> ka parent <code>2</code> hota hai, parts <code>2</code>. Unite <code>1</code> aur <code>2</code>: find <code>1</code> parent <code>0</code> pe jaata hai, find <code>2</code> khud <code>2</code> hai. Roots alag hain, isliye <code>2</code> ka parent <code>0</code> ho jaata hai aur parts <code>1</code>. Find <code>3</code> parent <code>2</code> se <code>0</code> tak jaata hai. Dono roots <code>0</code> hain, isliye doosri line <code>1</code> hai. SameRoot mein parent <code>[0, 0, 2, 3]</code> hai, aur <code>0</code> aur <code>2</code> alag hain.</p>
+<p>Har unite ke baad parent bolo. Pehle <code>[0, 1, 2, 3]</code>. <code>0-1</code> ke baad <code>1</code> ka parent <code>0</code> hai, parts <code>3</code>. <code>2-3</code> ke baad <code>3</code> ka parent <code>2</code> hai, parts <code>2</code>. <code>1-2</code> ke baad find <code>1</code> ko <code>0</code> pe le jaata hai aur <code>2</code> ka parent <code>0</code> ban jaata hai, parts <code>1</code>. Find <code>3</code> ab <code>2</code> se <code>0</code> tak chalta hai. Doosri line isi match ki hai. Agar <code>0-1</code> doosri baar jodo to parts <code>1</code> hi rehte hain, kyunki root pehle se same hai. <code>SameRoot</code> wahi rukawat chhoti line mein dikhata hai: <code>2</code> ka parent <code>2</code> hai, <code>0</code> ka parent <code>0</code> hai, print <code>0</code>. Chaar desks ko mess ki chaar lines samjho. Pehle har line alag hai. <code>0</code> aur <code>1</code> milte hain to teen lines. <code>2</code> aur <code>3</code> milte hain to do lines. <code>1</code> aur <code>2</code> milte hain to ek line. Find tab poochta hai ki <code>3</code> kis line mein hai. Woh <code>2</code> se hote hue <code>0</code> pe pahunchta hai. Isliye <code>0</code> aur <code>3</code> ek hain. Path compression is walk ko chhota kar sakti hai, lekin is file mein parent waisa hi rehta hai jaise unite ne likha. Aap array ungli se trace kar sakte ho. Rank bhi nahi hai, isliye naya root hamesha pehle wale root ki taraf jaata hai. Agar <code>2</code> ko <code>3</code> ka parent bana dete, ulta, to find phir bhi ek root pe milta, lekin array ka trace badal jaata. Is file ka trace <code>3</code> se <code>2</code> se <code>0</code> hai. Use yaad rakho. Parent array badlo to find ka rasta badlega, aur purana <code>0</code> tab galat ho sakta hai jab <code>2</code> jud chuka ho. Parts ginti hai, time nahi. Root match alag line hai. Input badlo to dubara chalao, purana 1 mat chipkao.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Unite ko hamesha component ghatana. Same root pe unite <code>0</code> ghatata hai.</li><li>Find ko parent array ka index samajhna. Find root tak chalta hai.</li><li><code>1</code> ko milliseconds kehna. Woh component count hai, phir same-root flag.</li><li>Path compression is program mein maan lena. Yahan loop seedha parent pe jaata hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Parent.</strong> Har desk apne root tak chalti hai.</li><li><strong>Parts.</strong> Teen unions ke baad print <code>1</code> hai.</li><li><strong>Same root.</strong> <code>0</code> aur <code>3</code> milte hain, doosri line <code>1</code>.</li><li><strong>Alag.</strong> Sirf <code>0-1</code> jode to <code>2</code> alag rehta hai, print <code>0</code>.</li><li><strong>Same root unite.</strong> Dobara jodne pe parts nahi ghatte.</li></ul>
+<p>Graph order alag chapter hai. Yahan sirf group ka sawal hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Teen unions ke baad components kitne hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>1</code>. Chaar desks shuru hoti hain. Har alag-root unite ek component hataata hai. <code>0-1</code>, <code>2-3</code>, aur <code>1-2</code> teen hatate hain. <code>4 - 3 = 1</code>.</p></div></details>
+<ol start="2"><li>Sirf <code>0</code> aur <code>1</code> jude hon to <code>0</code> aur <code>2</code> same root hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Nahi. Print <code>0</code> hai. <code>SameRoot</code> parent <code>[0, 0, 2, 3]</code> dikhata hai. <code>2</code> ab bhi apna root hai.</p></div></details>
+<ol start="3"><li>Same root pe dubara unite kya karta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>0</code> return karta hai aur parts nahi ghatta. Find dono ko ek hi root pe paata hai. Component count wahi rehta hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Union-find BFS se alag kab hai?</summary><div class="qa__a prose"><p>Jab aapko poora graph ek baar ghoomna hai, BFS theek hai. Jab edges ek ek karke aati hain aur har baar poochna hai ki do items jud chuke hain ya nahi, union-find sasta hai. Is lesson mein teen unions ke baad ek component bachta hai. Order ki zaroorat nahi hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>UnionCount kya print karta hai?</summary><div class="qa__a prose"><p>Pehli line <code>1</code> hai, bache hue components. Doosri line <code>1</code> hai, kyunki find <code>0</code> aur find <code>3</code> ek hi root pe milte hain. Desks <code>4</code> thi. Har successful unite ek component hataata hai. Yeh company ke social graph ka size nahi hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Find kya karta hai?</summary><div class="qa__a prose"><p>Parent ke peeche chalta hai jab tak <code>parent[x] == x</code> na ho. Is program mein path compression nahi hai. <code>3</code> ka parent <code>2</code> hai aur <code>2</code> ka parent <code>0</code> hai, isliye find <code>3</code> root <code>0</code> deta hai. Rank bhi is file mein nahi hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Same root pe unite kyun parts nahi ghatata?</summary><div class="qa__a prose"><p>Dono items pehle se ek group mein hain. Unite <code>0</code> return karta hai. <code>SameRoot</code> isi idea ka chhota roop hai: <code>0</code> aur <code>2</code> alag hain to print <code>0</code>, aur agar woh jude hote to print <code>1</code> hota. Count sirf naye jod pe girta hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Complexity kya maano?</summary><div class="qa__a prose"><p>Is loop wale find mein ek find O(n) tak ja sakta hai agar chain lambi ho. Unite do finds hai. Practice mein path compression aur rank isko lagbhag constant bana dete hain. Yahan woh optimization nahi hai, taaki parent array ungli se dikhe. Brute har sawal pe poori list scan karta hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho.</p>
+<ol><li><a href="https://leetcode.com/problems/number-of-provinces/" rel="noopener noreferrer" target="_blank">Number of Provinces</a> — Medium</li><li><a href="https://leetcode.com/problems/redundant-connection/" rel="noopener noreferrer" target="_blank">Redundant Connection</a> — Medium</li><li><a href="https://leetcode.com/problems/accounts-merge/" rel="noopener noreferrer" target="_blank">Accounts Merge</a> — Medium</li><li><a href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/" rel="noopener noreferrer" target="_blank">Number of Operations to Make Network Connected</a> — Medium</li><li><a href="https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/" rel="noopener noreferrer" target="_blank">Most Stones Removed with Same Row or Column</a> — Medium</li><li><a href="https://www.geeksforgeeks.org/problems/number-of-provinces/1" rel="noopener noreferrer" target="_blank">Number of Provinces</a> — Medium</li></ol></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../topological-sort/"><span>Pichla</span><strong>Topological sort</strong></a><a class="pager__next" href="../shortest-path/"><span>Agla</span><strong>Shortest Path</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 19 of 26</p>
+      <p class="lede">Four desks. Three unions leave one component.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=union-find">union-find</a> <a class="tag" href="../../../search/?tag=components">components</a> <a class="tag" href="../../../search/?tag=parent">parent</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>Whether two desks are in one group is not an ordering question. Union-find answers it. Where you'll see this in a real job: two students join the same project group, and a third stays apart until someone connects them. In this lesson there are four desks. After the unions <code>0-1</code>, <code>2-3</code>, and <code>1-2</code> there is <code>1</code> component, and <code>0</code> and <code>3</code> share a root, so the second print is <code>1</code>.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Union-find keeps a parent for each item. Find walks the parent until the item is its own parent. Unite joins two roots. When the roots differ, the component count drops by one.</p>
+<p>Think of hostel rooms. Rooms <code>0</code> and <code>1</code> are one group. Rooms <code>2</code> and <code>3</code> are another. Then <code>1</code> and <code>2</code> meet, and all four are one group.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force scans the whole graph for every pair. A better BFS on an adjacency list can count components. Union-find is the optimal choice here when you only join and ask, and you do not walk the whole graph again. This program has no path compression. Find walks the parent directly.</p>
+<p>Count it again, out loud. Say the input, then the unit, then the operation. This is a lesson assumption. It is not a company's graph. Change an input and the print changes. Do not paste the old number onto the new input. In an interview, say the formula. Name the box. Do not leave a generic step. Do not add a node count and an edge count on one line. Each printed line answers a different question. The first line and the second line are separate.</p>
+<figure class="code"><figcaption><span>UnionCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> UnionCount {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// four desks. unions 0-1, 2-3, 1-2 leave one component</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span>[] parent = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) parent[i] = i;
+        <span class="tok-k">int</span> parts = n;
+        parts -= unite(parent, <span class="tok-n">0</span>, <span class="tok-n">1</span>);
+        parts -= unite(parent, <span class="tok-n">2</span>, <span class="tok-n">3</span>);
+        parts -= unite(parent, <span class="tok-n">1</span>, <span class="tok-n">2</span>);
+        System.out.println(parts);
+        System.out.println(find(parent, <span class="tok-n">0</span>) == find(parent, <span class="tok-n">3</span>) ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span> x) {
+        <span class="tok-k">while</span> (parent[x] != x) x = parent[x];
+        <span class="tok-k">return</span> x;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> unite(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span> a, <span class="tok-k">int</span> b) {
+        <span class="tok-k">int</span> ra = find(parent, a);
+        <span class="tok-k">int</span> rb = find(parent, b);
+        <span class="tok-k">if</span> (ra == rb) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        parent[rb] = ra;
+        <span class="tok-k">return</span> <span class="tok-n">1</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+1</code></pre></figure>
+<p>After three unions the parts are <code>1</code>. The second line is <code>1</code>, so <code>0</code> and <code>3</code> share a root.</p>
+<figure class="code"><figcaption><span>SameRoot.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SameRoot {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// only 0 and 1 are joined. desk 2 stays apart</span>
+        <span class="tok-k">int</span>[] parent = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        System.out.println(parent[<span class="tok-n">0</span>] == parent[<span class="tok-n">2</span>] ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
+<p><code>SameRoot</code> shows only <code>0</code> and <code>1</code> joined. <code>2</code> stays apart, so the print is <code>0</code>.</p>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>The parent array starts as <code>[0, 1, 2, 3]</code> and the parts are <code>4</code>. Unite <code>0</code> and <code>1</code>: the roots differ, the parent of <code>1</code> becomes <code>0</code>, and the parts are <code>3</code>. Unite <code>2</code> and <code>3</code>: the parent of <code>3</code> becomes <code>2</code>, and the parts are <code>2</code>. Unite <code>1</code> and <code>2</code>: find on <code>1</code> reaches parent <code>0</code>, and find on <code>2</code> stays at <code>2</code>. The roots differ, so the parent of <code>2</code> becomes <code>0</code> and the parts are <code>1</code>. Find on <code>3</code> walks from parent <code>2</code> to <code>0</code>. Both roots are <code>0</code>, so the second line is <code>1</code>. In SameRoot the parent array is <code>[0, 0, 2, 3]</code>, and <code>0</code> and <code>2</code> differ.</p>
+<p>Say the parent after each unite. It starts as <code>[0, 1, 2, 3]</code>. After <code>0-1</code> the parent of <code>1</code> is <code>0</code> and the parts are <code>3</code>. After <code>2-3</code> the parent of <code>3</code> is <code>2</code> and the parts are <code>2</code>. After <code>1-2</code>, find walks <code>1</code> to <code>0</code> and the parent of <code>2</code> becomes <code>0</code>, so the parts are <code>1</code>. Find on <code>3</code> now walks from <code>2</code> to <code>0</code>. The second line is that match. Joining <code>0-1</code> a second time leaves the parts at <code>1</code>, because the root is already the same. <code>SameRoot</code> shows the same stop in a short line: the parent of <code>2</code> is <code>2</code>, the parent of <code>0</code> is <code>0</code>, and the print is <code>0</code>. Picture the four desks as four mess lines. Each line starts alone. <code>0</code> and <code>1</code> meet and three lines remain. <code>2</code> and <code>3</code> meet and two lines remain. <code>1</code> and <code>2</code> meet and one line remains. Find then asks which line holds <code>3</code>. It walks through <code>2</code> and reaches <code>0</code>. That is why <code>0</code> and <code>3</code> are together. Path compression could shorten that walk, and this file leaves the parent as the unite wrote it. You can trace the array with a finger. There is no rank either, so the new root always points at the earlier root. If you made <code>2</code> the parent of <code>3</code> the other way, find would still meet at one root, and the trace of the array would change. This file's trace is <code>3</code> to <code>2</code> to <code>0</code>. Keep that trace.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Assuming unite always drops a component. A unite on the same root drops nothing.</li><li>Treating find as an array index. Find walks to the root.</li><li>Calling <code>1</code> a time. It is a component count, then a same-root flag.</li><li>Assuming path compression is in this program. The loop walks the parent directly.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Parent.</strong> Each desk walks to its root.</li><li><strong>Parts.</strong> After three unions the print is <code>1</code>.</li><li><strong>Same root.</strong> <code>0</code> and <code>3</code> meet, so the second line is <code>1</code>.</li><li><strong>Apart.</strong> If only <code>0-1</code> is joined, <code>2</code> stays apart and the print is <code>0</code>.</li><li><strong>Same-root unite.</strong> Joining them again does not drop the parts.</li></ul>
+<p>Graph order is a different chapter. The question here is only the group.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>How many components remain after the three unions?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>1</code>. Four desks start. Each different-root unite removes one component. <code>0-1</code>, <code>2-3</code>, and <code>1-2</code> remove three. <code>4 - 3 = 1</code>.</p></div></details>
+<ol start="2"><li>If only <code>0</code> and <code>1</code> are joined, do <code>0</code> and <code>2</code> share a root?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>No. The print is <code>0</code>. <code>SameRoot</code> shows the parent array <code>[0, 0, 2, 3]</code>. <code>2</code> is still its own root.</p></div></details>
+<ol start="3"><li>What does a second unite on the same root do?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It returns <code>0</code> and the parts do not drop. Find sees one root for both items. The component count stays where it was.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>When is union-find different from BFS?</summary><div class="qa__a prose"><p>When you walk the whole graph once, BFS is a fit. When edges arrive one by one and you keep asking whether two items are already joined, union-find is the cheaper question. In this lesson three unions leave one component. No order is required.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What does UnionCount print?</summary><div class="qa__a prose"><p>The first line is <code>1</code>, the remaining components. The second line is <code>1</code>, because find on <code>0</code> and find on <code>3</code> meet at one root. There were <code>4</code> desks. Each successful unite removes one component. This is not the size of a company's social graph.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does find do?</summary><div class="qa__a prose"><p>It walks the parent until <code>parent[x] == x</code>. This program has no path compression. The parent of <code>3</code> is <code>2</code> and the parent of <code>2</code> is <code>0</code>, so find on <code>3</code> returns the root <code>0</code>. Rank is not in this file either.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does a same-root unite not drop the parts?</summary><div class="qa__a prose"><p>The two items are already in one group. Unite returns <code>0</code>. <code>SameRoot</code> is the small form of that idea: <code>0</code> and <code>2</code> are apart, so the print is <code>0</code>, and the print would be <code>1</code> if they were joined. The count falls only on a new join.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What complexity should you assume?</summary><div class="qa__a prose"><p>With this walking find, one find can take O(n) when the chain is long. Unite is two finds. In practice, path compression and rank make it nearly constant. Those optimizations are not here, so the parent array can be traced by hand. Brute force scans the whole list on every question.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Solve these yourself. Open the statement, build it, then look at the tag.</p>
+<ol><li><a href="https://leetcode.com/problems/number-of-provinces/" rel="noopener noreferrer" target="_blank">Number of Provinces</a> — Medium</li><li><a href="https://leetcode.com/problems/redundant-connection/" rel="noopener noreferrer" target="_blank">Redundant Connection</a> — Medium</li><li><a href="https://leetcode.com/problems/accounts-merge/" rel="noopener noreferrer" target="_blank">Accounts Merge</a> — Medium</li><li><a href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/" rel="noopener noreferrer" target="_blank">Number of Operations to Make Network Connected</a> — Medium</li><li><a href="https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/" rel="noopener noreferrer" target="_blank">Most Stones Removed with Same Row or Column</a> — Medium</li><li><a href="https://www.geeksforgeeks.org/problems/number-of-provinces/1" rel="noopener noreferrer" target="_blank">Number of Provinces</a> — Medium</li></ol></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../topological-sort/"><span>Previous</span><strong>Topological sort</strong></a><a class="pager__next" href="../shortest-path/"><span>Next</span><strong>Shortest Path</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

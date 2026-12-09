@@ -41,6 +41,13 @@
       "status": "ready"
     },
     {
+      "slug": "binary-search-on-answer",
+      "title": "Binary search on the answer",
+      "summary": "Capacity ki sorted line. Weights 1, 2, 3, 4 teen din mein, sabse chhoti capacity 4.",
+      "summaryEn": "The capacity line is sorted. Weights 1, 2, 3, 4 ship in three days at capacity 4.",
+      "status": "ready"
+    },
+    {
       "slug": "two-pointers",
       "title": "Two Pointers",
       "summary": "Do index se pair aur palindrome style problems.",
@@ -98,6 +105,20 @@
       "slug": "graphs-bfs-dfs",
       "title": "Graphs BFS/DFS",
       "summary": "Graph representation, BFS, aur DFS.",
+      "status": "ready"
+    },
+    {
+      "slug": "topological-sort",
+      "title": "Topological sort",
+      "summary": "Kahn indegree 0 se chalata hai. Is edge list pe order 0 1 2 3 hai.",
+      "summaryEn": "Kahn starts from indegree 0. On this edge list the order is 0 1 2 3.",
+      "status": "ready"
+    },
+    {
+      "slug": "union-find",
+      "title": "Union-find",
+      "summary": "Chaar desks. Teen unions ke baad ek component.",
+      "summaryEn": "Four desks. Three unions leave one component.",
       "status": "ready"
     },
     {

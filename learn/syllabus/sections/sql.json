@@ -41,6 +41,13 @@
       "status": "ready"
     },
     {
+      "slug": "window-functions",
+      "title": "Window functions",
+      "summary": "SUM OVER row mitata nahi. Chennai running 2 phir 5.",
+      "summaryEn": "SUM OVER does not erase the row. Chennai runs 2 then 5.",
+      "status": "ready"
+    },
+    {
       "slug": "keys-constraints",
       "title": "Keys/Constraints",
       "summary": "Primary key, foreign key, unique, not null.",
