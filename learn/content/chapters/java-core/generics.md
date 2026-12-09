@@ -2,43 +2,68 @@
 title: Generics
 slug: generics
 section: java-core
-description: Type-safe Box, generic methods, aur a simple bound.
-tags: [generics, type-safety]
+description: String ka Box Integer ka Box nahi hai. Compiler element type check karta hai. Run time pe type argument mit jata hai. Raw Box mat likho.
+tags: [generics, erasure, bounds]
+template: concept
 ---
 
 ## Why it matters
 
-Generics compiler se type ka wada karwate hain. Abhishek, ek dabba jo kabhi naam rakhe aur kabhi score, bina bataye, woh dabba aage jaake galat cast pe girta hai. `Box<String>` keh deta hai: is dabbe mein `String` hai. `get` usi type ko lautata hai. Aap `(String)` khud nahi likhte. Compiler galat type ko compile se pehle rok deta hai.
-
-Is chapter mein teen hisse hain. Pehle yeh, ki bina generics ke type kho jaata hai aur compiler check kya karta hai. Phir ek generic class, `Box<T>`, aur yeh baat ki `new T()` aasaan nahi hai. Ant mein bound: `T extends Comparable<T>`, jisse `bigger` number bhi le sake aur text bhi. Wildcards ka ek chhota note ant mein hai. Unhe lamba nahi karna.
-
-Backend mein list of orders, list of payments, aur ek helper jo do amounts mein se bada chune, sab generics pe tikte hain. `List<String>` aur `List<Integer>` alag wade hain. UPI ka id text hai. Card ka fee number hai. Dono ko ek hi raw list mein daaloge to baad mein cast ki bhet mein milenge. Generic list woh bhet compile time pe rok deti hai.
+`ArrayList<String>` galat `add` pehle se mana kar chuka hai. Woh check generics hai. Bina uske naam ki list integer chhupa sakti hai jab tak cast desk pe na phate. `Box<String>` 86 nahi rakh sakta. Interviewer compiler check, erasure, aur simple bound jaise `T extends Comparable<T>` chahta hai. Asli job mein ek method do marks ya do naam ka chhota return kare, har type ki copy ke bina.
 
 ## Definition
 
-Generic class ya method type parameter leta hai, angle brackets mein, jaise Box<String>. Compiler check karta hai ki aap String andar rakho aur String baahar lo. Run time pe parameter erase ho jaata hai: box objects rakhta hai, aur compiler ke daale casts check karte hain. Bound jaise T extends Number kehta hai type Number hona chahiye ya Number ka child.
+Generic type ka type parameter hota hai. `Box<T>` ka matlab box ek `T` rakhta hai. `Box<String>` strings ka box hai. Compiler us use ko mana karta hai jo value ko galat type maane.
+
+Label wali tin socho. Label kehta hai cheeni. Aap namak nahi daalte is ummeed pe ki cook raat ko dekh lega. Label type argument hai. Dukaan pack karne ke baad label andar doosri cheez nahi hai. Yahi erasure hai.
+
+Chhota example: `new Box<String>("Meera")` phir `get` `Meera` print karta hai.
+
+## How it works
+
+### Parameter
+
+`class Box<T>` `T` lata hai. Field `T value` hai. `get` `T` return karta hai. `Box<String> box = new Box<String>("Meera")` is variable ke liye `T` ko `String` fix karta hai. `box.get()` `String` hai. Cast nahi. `ArrayList<String>` aur `HashMap<String, Integer>` wahi mechanism hai jo aap use kar chuke ho. Yeh chapter uska naam hai.
+
+Bina argument wala raw `Box` check band kar deta hai. `get` `Object` ban kar aata hai, aur galat value cast tak intezaar karti hai. Raw type mat likho. Lists wale chapter ne bina brackets wali `ArrayList` ke liye yahi kaha tha. Fix argument hai.
+
+Pichhle chapter ka `Comparable<Card>` yahi idea hai. `compareTo` `Card` leta hai, `Object` nahi jise cast karna pade. Interface generic hai taaki method specific ho.
+
+### Erasure
+
+Run time pe `T` nahi rehta. `Box<String>` aur `Box<Integer>` bytecode mein dono `Box` hain. Check tab hua jab file compile hui. Yahi erasure hai. `box instanceof Box<String>` nahi likh sakte. Runtime argument nahi rakhta. `new T()` nahi likh sakte. Construct karne ko `T` class nahi hai. Value constructor se andar do, jo `NameBox` karta hai.
+
+Erasure yeh bhi hai ki do methods jo sirf type argument se alag hon, asli overload nahi. Erasure ke baad woh ek method hain. Ek `get` rakho. Compiler galat call source mein rokta hai, program chalne se pehle.
+
+### Bound
+
+`static <T extends Comparable<T>> T smaller(T a, T b)` ka matlab is method ka apna `T` hai, aur us `T` ke paas `compareTo` hona chahiye. `Integer` aur `String` dono ke paas hai. `smaller(80, 55)` 55 hai. `smaller("Meera", "Aman")` `Aman` hai, kyunki `A` `M` se pehle aata hai. Jis class ka `compareTo` nahi, woh argument nahi ban sakti. Bound vaada hai. Yeh poore program ka parent nahi.
+
+Wildcards baad ke liye chhodo. `?` generics ka doosra padhna hai. Yeh chapter naam wala `T` aur ek bound use karta hai.
+
+| | generic | raw |
+| --- | --- | --- |
+| Kya hai | Type argument jo compiler check kare | Wahi class, check band |
+| Syntax | `Box<String>` | `Box` |
+| Kab use karo | Har nayi collection aur box | Kabhi nahi |
+| Speed ya memory | Check compile time pe. Run time pe ek Box | Cast, aur galat guess pe crash |
+| Common pitfall | `new T()`, jo erasure nahi kar sakta | Naam ki list mein chhupa Integer |
+
+Kaun sa chunoon? Type argument likho. Raw box purani galti hai, chhota style nahi.
 
 ## Example
 
-Brute force Object ki raw list use karta hai aur har read pe cast. Cast run time pe fail hoti hai agar kisi ne galat type rakha. Better aur optimal declaration List<String> ya Box<String> hai, taaki galti compile time pe fail ho. Bound optimal hai jab method ko Number ka method chahiye jaise intValue. Unbounded T intValue nahi bula sakta.
+Box mein ek string. Line guess karo.
 
-#### 1.1 Raw types lose the type
+```java NameBox.java run
+public class NameBox {
+    public static void main(String[] args) {
+        // the box holds a String and only a String
+        Box<String> box = new Box<String>("Meera");
+        System.out.println(box.get());
+    }
+}
 
-Generics se pehle collections `Object` rakhte the. Aap `String` daalte, `Object` nikalte, aur khud cast karte. Cast sahi ho to chalta. Cast galat ho to `ClassCastException` runtime pe aati. Program compile ho chuka hota tha. Customer ke request pe girta tha.
-
-Raw type woh purani likhai hai jisme aap `Box` likhte ho aur `<String>` nahi likhte.
-
-```text
-Box name = new Box("Abhishek");
-```
-
-Raw type isliye ab bhi compiler mein hai kyunki purana code chalta rehna chahiye. Aapka naya `Box` us raste se na guzre. Agar koi library raw type return kare, to use seedha apni list mein mat bikhrao. Ek boundary pe type lagao, phir andar generic use karo.
-
-#### 2.1 Box of T
-
-`T` type parameter hai. Class ke naam ke baad `<T>` likhte hi class ke andar `T` ek type ki tarah chalta hai. `Box` use store karti hai, return karti hai, aur yeh nahi jaanti ki `T` `String` hai ya `Integer`. Jo `new` karega, woh batayega.
-
-```java BoxDemo.java run
 class Box<T> {
     private final T value;
 
@@ -50,253 +75,111 @@ class Box<T> {
         return value;
     }
 }
-
-public class BoxDemo {
-    public static void main(String[] args) {
-        // same Box class, two different type arguments
-        Box<String> name = new Box<>("Abhishek");
-        Box<Integer> score = new Box<>(10);
-        System.out.println(name.get());
-        System.out.println(score.get());
-    }
-}
 ```
 
 **Expected output**
 
 ```output
-Abhishek
-10
+Meera
 ```
 
-`name` ek `Box<String>` hai. Constructor ko `"Abhishek"` milta hai. `get` wahi text lautata hai. `score` ek `Box<Integer>` hai. `10` pehle autobox hoke `Integer` banta hai, phir dabbe mein jaata hai. `println` us `Integer` ko `10` dikhata hai. Do lines yahi hain.
+Is variable pe `T` `String` hai. `get` ko cast nahi chahiye. 86 wala constructor compile nahi hota. Woh line yahan nahi hai. Do alag values ko do box chahiye, ya ek type jo sach mein ek cheez ho.
 
-`new Box<>("Abhishek")` mein dahine side brackets khaali hain. Ise diamond kehte hain. Compiler baayi side se `String` padh leta hai. Aap `new Box<String>("Abhishek")` bhi likh sakte ho. Diamond us dohraane ko hata deta hai. Baayi side pe brackets khaali nahi chhod sakte. `Box name` raw ho jayega.
+Ek method, marks aur naam. Dono lines guess karo.
 
-#### 2.2 You cannot new T easily
+```java SmallerMark.java run
+public class SmallerMark {
+    public static void main(String[] args) {
+        // one method, two types that already compare
+        System.out.println(smaller(80, 55));
+        System.out.println(smaller("Meera", "Aman"));
+    }
 
-```text
-T item = new T();
-```
-
-Array bhi `new T[10]` se nahi banta. Erasure ko array ka runtime component type chahiye hota hai, jo `T` ke paas nahi hai. Is chapter ko array ki yeh limit ek line mein kaafi hai. `Box` ek value rakhta hai, array of `T` nahi.
-
-`private final T value` isliye theek hai kyunki `T` yahan ek field ka type hai, ek naya instance nahi. Field reference rakhti hai. `new` reference banane ki koshish hai. Dono ko ek mat samajhna. Store karna erasure ke baad bhi chal jaata hai. `new T()` nahi chalta.
-
-#### 3.1 extends Comparable
-
-`compareTo` negative deta hai jab baaya chhota ho, zero jab barabar ho, positive jab baaya bada ho. `bigger` tab `a` return karta hai jab `a.compareTo(b) >= 0`. Warna `b` return karta hai. Barabar pe baaya wala rehta hai, kyunki `>=` hai.
-
-```java MaxNumber.java run
-public class MaxNumber {
-    static <T extends Comparable<T>> T bigger(T a, T b) {
-        if (a.compareTo(b) >= 0) {
+    static <T extends Comparable<T>> T smaller(T a, T b) {
+        if (a.compareTo(b) <= 0) {
             return a;
         }
         return b;
     }
-
-    public static void main(String[] args) {
-        // the bound lets us call compareTo
-        System.out.println(bigger(3, 8));
-        System.out.println(bigger("java", "jdk"));
-    }
 }
 ```
 
 **Expected output**
 
 ```output
-8
-jdk
+55
+Aman
 ```
 
-#### 3.2 A one-line note on wildcards
+`80` aur `55` integers hain, aur 55 chhota hai. `"Meera"` aur `"Aman"` strings hain, aur `Aman` pehle aata hai. Method ek baar likhi hai. Bound isliye hai ki bina `compareTo` wali type pass na ho. `compareTo` `<= 0` ho to `a` chunta hai. Warna `b`.
 
-Wildcard `?` ka matlab hai "koi type, jiska naam main nahi le raha". `List<?>` ek aisi list hai jisme item ka type anjaan hai. Aap size poochh sakte ho. Aap `String` andar nahi daal sakte, kyunki compiler ko nahi pata us jagah `String` legal hai ya nahi.
+Khud try karo. `smaller(10, 10)` wahi method use karta hai. Result kya hai?
 
-> Yaad rakho: Box<T> type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.
-
-## Dry run
-
-BoxDemo Abhishek print karta hai. Box text ke liye bana, naam andar gaya, aur wahi type baahar aaya. Agar box raw hota, galat put compile ho jaata aur get baad mein fail hota. MaxNumber 8 print karta hai. Method ne Numbers compare kiye aur bada wala lautaaya. Do arguments chalo aur return dekhne se pehle bolo kaun sa 8 hai.
+:::answer
+10. compareTo 0 deta hai, aur test <= 0 hai, isliye method a return karti hai, jo bhi 10 hai. Barabar pe pehla argument milta hai. Types phir bhi Integer hain. Call pe cast nahi hai.
+:::
 
 ## Common mistakes
 
-- Compiler ko chup karane ke liye raw type. Aapne bug ko run time pe taal diya.
-- new T() ya new T[n]. Erasure ka matlab type construction ke liye maujood nahi.
-- Bahut chauda bound, phir andar cast. Bound ko cast ki zaroorat khatam karni chahiye.
-- Generic boxes ko == se compare karna. Yeh box objects compare karta hai, andar ki values nahi.
+- Raw `Box` ya `ArrayList` taaki compiler element na dekhe.
+- `get` ka result cast karna kyunki raw list ne majboor kiya.
+- `Box` ke andar `new T()`. Erasure ke paas class nahi.
+- `instanceof Box<String>`. Argument run time pe nahi rehta.
+- Do methods jo sirf `T` aur `String` se alag hon. Erasure ke baad woh takraate hain.
+- Bound jiski zaroorat na ho. `T extends Comparable<T>` `smaller` pe hai, har box pe nahi.
 
 ## Summary
 
-- **1. Why generics.** Generics se pehle collections `Object` rakhte the.
-- **2. A generic class.** Class ke naam ke baad `<T>` likhte hi class ke andar `T` ek type ki tarah chalta hai.
-- **3. Bounds.** `<T extends Comparable<T>>` ka matlab hai: `T` aisa type ho jo apne jaise type se compare ho sake.
-- Box<T> type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **Argument.** `Box<String>` string rakhta hai. Compiler mismatch mana karta hai.
+- **Raw nahi.** Nanga `Box` check band karta hai. Mat likho.
+- **Erasure.** Run time pe argument nahi rehta. Check ho chuka hai.
+- **new T nahi.** Value bahar banao aur andar do.
+- **Bound.** `<T extends Comparable<T>>` se ek method marks aur naam dono karta hai.
+
+Aage order book hai: orders ki list, id se sort, aur total. Woh generic list aur `Comparable` use karti hai jo aapke paas hain.
 
 ## Practice
 
-1. Raw `Box` type ke saath `get` ka type kyun kho jaata hai? Galat cast runtime pe kya exception deti hai?
+1. `Box<String>` `"Meera"` se banta hai. `get` kya print karta hai, aur `new Box<String>(86)` illegal kyun hai?
 
 :::answer
-**Jawab:** Raw `Box` pe `get` ka type kho jaata hai kyunki aap `<String>` likhte hi nahi. Compiler andar `String` ka wada nahi rakhta. `get` erasure ke baad `Object` jaisa loose result deta hai. Galat cast, jaise us text ko `Integer` banana, runtime pe `ClassCastException` deti hai. 1.
-
-```java RawCastAnswer.java run
-class LooseBox<T> {
-    private final T value;
-
-    LooseBox(T value) {
-        this.value = value;
-    }
-
-    T get() {
-        return value;
-    }
-}
-
-public class RawCastAnswer {
-    public static void main(String[] args) {
-        // a raw box forgets the type, so a wrong cast fails at runtime
-        LooseBox raw = new LooseBox("Abhishek");
-        System.out.println((String) raw.get());
-        try {
-            Integer score = (Integer) raw.get();
-            System.out.println(score);
-        } catch (ClassCastException ex) {
-            System.out.println(ex.getClass().getSimpleName());
-        }
-        LooseBox rawNull = new LooseBox(null);
-        System.out.println(String.valueOf((Integer) rawNull.get()));
-    }
-}
-```
-
-**Expected output**
-
-```output
-Abhishek
-ClassCastException
-null
-```
+get Meera print karta hai. T String hai, isliye get bina cast String deta hai. 86 int hai, String nahi, isliye constructor compile nahi hota. Failure compile time pe hai, yahi type argument ka point hai. Raw Box int le leta aur baad mein fail hota.
 :::
 
-2. `Box<String>` ko `Box<Object>` ki jagah pass karna compiler kyun rokta hai?
+2. `smaller(80, 55)` aur `smaller("Meera", "Aman")`. Do results kya hain?
 
 :::answer
-**Jawab:** Compiler `Box<String>` ko `Box<Object>` ki jagah pass nahi karne deta, kyunki generic type invariant hota hai. `String` `Object` ka subtype hai. `Box<String>` `Box<Object>` ka subtype nahi hai.
-
-```java BoxInvarianceAnswer.java run
-class Slot<T> {
-    private final T value;
-
-    Slot(T value) {
-        this.value = value;
-    }
-
-    T get() {
-        return value;
-    }
-}
-
-public class BoxInvarianceAnswer {
-    public static void main(String[] args) {
-        // Box<String> and Box<Object> stay separate types
-        Slot<String> name = new Slot<>("Abhishek");
-        Slot<Object> slot = new Slot<>(Integer.valueOf(10));
-        System.out.println(name.get());
-        System.out.println(slot.get());
-    }
-}
-```
-
-**Expected output**
-
-```output
-Abhishek
-10
-```
-:::
-
-3. `BoxDemo` mein `name.get()` `Abhishek` kyun deta hai, aur `score` ke `10` ko `Integer` kaun banata hai?
-
-:::answer
-**Jawab:** `name.get()` `Abhishek` isliye deta hai kyunki constructor ne wahi `String` store kiya aur `get` use lautata hai. `score` ke `10` ko `Integer` autobox banata hai. Constructor `T` maangta hai, `T` yahan `Integer` hai, aur `int` seedha type argument nahi ban sakta. Compiler `Integer.valueOf(10)` laga deta hai.
-
-```java TypedBoxAnswer.java run
-class NameBox<T> {
-    private final T value;
-
-    NameBox(T value) {
-        this.value = value;
-    }
-
-    T get() {
-        return value;
-    }
-}
-
-public class TypedBoxAnswer {
-    public static void main(String[] args) {
-        // 10 is autoboxed to Integer before the box stores it
-        NameBox<String> name = new NameBox<>("Abhishek");
-        NameBox<Integer> score = new NameBox<>(10);
-        System.out.println(name.get());
-        System.out.println(score.get());
-        System.out.println(score.get().getClass().getSimpleName());
-    }
-}
-```
-
-**Expected output**
-
-```output
-Abhishek
-10
-Integer
-```
+55 aur Aman. Integer aur String dono Comparable implement karte hain, isliye bound poora hota hai. 55, 80 se chhota hai. Aman string order mein Meera se pehle aata hai. Ek method body dono calls karti hai. Bina compareTo wali class argument nahi banegi.
 :::
 
 ## Interview Q&A
 
 :::qa
-Generics se type safe kaise rehti hai?
+Generics kis problem ko suljhate hain?
 ---
-`Box<String>` compiler se kehta hai ki andar text hai. `get` `String` deta hai, `Object` nahi, aur aap khud cast nahi likhte. `Box<Integer>` mein text daalne ki koshish compile pe rukti hai. Galat cast ka `ClassCastException` us request tak pahunchta hi nahi. Raw `Box` yeh wada hata deta hai. `get` loose ho jaata hai aur warning aati hai.
+Woh type ki galti ko run time se compile time pe le jaate hain. ArrayList<String> int mana karta hai. Box<String> 86 mana karta hai. Bina argument get Object deta hai aur cast user ke saamne ClassCastException throw kar sakti hai. Jo lists aap likh chuke ho woh generic thin. Yeh chapter us check ka naam hai, aur aapki apni class aur method.
 :::
 
 :::qa
-Type erasure ka Box pe kya asar hai?
+Erasure kya hai?
 ---
-Compiler brackets se check karta hai, phir bytecode mein `Box<String>` aur `Box<Integer>` aksar ek hi `Box` ban jaate hain. Runtime pe asli type parameter mita hua hota hai. Isliye check compile ka hai, JVM ke har `get` pe alag se nahi. Erasure ki wajah se `new T()` nahi chalta.
+Type argument compile hote waqt check hota hai aur phir hatt jata hai. Box<String> aur Box<Integer> program chalte waqt dono Box hain. Isliye instanceof Box<String> illegal hai aur new T() illegal hai. Run time pe T class nahi hai. Asli value constructor mein do. Safety woh compiler error hai jo program shuru hone se pehle milta hai, box ke andar doosri cheez nahi.
 :::
 
 :::qa
-Box<String> Box<Object> kyun nahi hai?
+Raw types kyun mana hain?
 ---
-`String` ek `Object` hai, par `Box<String>` ek `Box<Object>` nahi hai. Agar hota, to koi us box mein `Integer` daal sakta, aur jo code `String` expect kar raha tha woh cast pe girta. Compiler yeh conversion band karta hai. Ise invariance kehte hain. `name` ko `score` mein nahi daal sakte. Dono `Box` hain, type parameter alag hai.
+Raw Box ya ArrayList koi bhi element le leta hai aur Object return karta hai. Agla cast andaza hai. Andaza galat ho to program throw karta hai. Generics isliye hain ki andaza na chahiye. Warning ko brackets hata kar chup mat karao. Box<String> ya List<Order> likho. Fix argument hai, cast nahi.
 :::
 
 :::qa
-new T() kyun nahi likh sakte?
+Bound kya karta hai?
 ---
-`T item = new T();` compile nahi hota. Erasure `T` ka class naam hata deti hai, aur language yeh nahi maan sakti ki har type ka khali constructor hai. `Integer` us andaze mein nahi banta. Array `new T[10]` bhi isi family ki limit hai. `Box` isliye constructor mein value leta hai. `"Abhishek"` caller banata hai.
+T extends Comparable<T> ka matlab method compareTo call kar sakti hai. smaller use karta hai taaki compareTo <= 0 ho to pehla argument, warna doosra. Integer aur String dono qualify karte hain, isliye ek method 80 versus 55 aur Meera versus Aman dono karta hai. Jo type Comparable nahi, woh call pe compile nahi hoti. Bound method ka hai. Box ka bound nahi, kyunki box sort nahi karta.
 :::
 
 :::qa
-Comparable bound pe extends kyun hai, implements kyun nahi?
+Comparable<Card> generic kaise hai?
 ---
-Type parameter ki seema `extends` se likhi jaati hai, chahe seema class ho ya interface. `T extends Comparable<T>` sahi hai. `T implements Comparable<T>` generic bound mein nahi chalega. `Comparable` interface hi hai. Likhai ka keyword phir bhi `extends` hai. Bound ke baad `compareTo` call legal hai.
+Comparable type parameter wala interface hai. Comparable<Card> ka matlab compareTo Card leta hai. Aap argument cast nahi karte. Yahi mechanism Box<String> ka hai. Pichhle chapter ne use isliye kiya taaki sort cards ko id se order kar sake. Yeh chapter batata hai brackets wahan kyun the. Raw Comparable phir Object leta aur cast wapas aa jati.
 :::
-
-## Problems
-
-Ab yeh padho. Yeh is chapter ke official pages hain.
-
-1. [Generics](https://docs.oracle.com/javase/tutorial/java/generics/index.html)
-2. [Generic types](https://docs.oracle.com/javase/tutorial/java/generics/types.html)
-3. [Generic methods](https://docs.oracle.com/javase/tutorial/java/generics/methods.html)
-4. [Bounded type parameters](https://docs.oracle.com/javase/tutorial/java/generics/bounded.html)
-5. [Type erasure](https://docs.oracle.com/javase/tutorial/java/generics/erasure.html)
-6. [Wildcards](https://docs.oracle.com/javase/tutorial/java/generics/wildcards.html)

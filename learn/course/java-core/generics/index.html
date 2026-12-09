@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Generics — Java Core" data-title-en="Generics — Java Core" data-desc-hi="String ka Box Integer ka Box nahi hai. Compiler element type check karta hai. Run time pe type argument mit jata hai. Raw Box mat likho." data-desc-en="A Box of String is not a Box of Integer. The compiler checks the element type. At run time the type argument is erased. Do not use a raw Box." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Generics — Java Core</title>
+  <meta name="description" content="String ka Box Integer ka Box nahi hai. Compiler element type check karta hai. Run time pe type argument mit jata hai. Raw Box mat likho.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/" data-chapter-link="java-core/what-is-java"><span class="num">01</span><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/setup-hello-world/" data-chapter-link="java-core/setup-hello-world"><span class="num">02</span><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/" data-chapter-link="java-core/jdk-jre-jvm"><span class="num">03</span><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/program-anatomy/" data-chapter-link="java-core/program-anatomy"><span class="num">04</span><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/variables/" data-chapter-link="java-core/variables"><span class="num">05</span><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/operators/" data-chapter-link="java-core/operators"><span class="num">06</span><span class="lang-hi">Operators</span><span class="lang-en">Operators</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/reading-input/" data-chapter-link="java-core/reading-input"><span class="num">07</span><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/conditionals/" data-chapter-link="java-core/conditionals"><span class="num">08</span><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/loops/" data-chapter-link="java-core/loops"><span class="num">09</span><span class="lang-hi">Loops</span><span class="lang-en">Loops</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/arrays/" data-chapter-link="java-core/arrays"><span class="num">10</span><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/marks-report/" data-chapter-link="java-core/marks-report"><span class="num">11</span><span class="lang-hi">Project Marks Report</span><span class="lang-en">Project Marks Report</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/strings/" data-chapter-link="java-core/strings"><span class="num">12</span><span class="lang-hi">Strings</span><span class="lang-en">Strings</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/string-builder/" data-chapter-link="java-core/string-builder"><span class="num">13</span><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/methods/" data-chapter-link="java-core/methods"><span class="num">14</span><span class="lang-hi">Methods</span><span class="lang-en">Methods</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/classes-and-objects/" data-chapter-link="java-core/classes-and-objects"><span class="num">15</span><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/constructors/" data-chapter-link="java-core/constructors"><span class="num">16</span><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/this-keyword/" data-chapter-link="java-core/this-keyword"><span class="num">17</span><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/static-members/" data-chapter-link="java-core/static-members"><span class="num">18</span><span class="lang-hi">static</span><span class="lang-en">Static Members</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/encapsulation/" data-chapter-link="java-core/encapsulation"><span class="num">19</span><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/inheritance/" data-chapter-link="java-core/inheritance"><span class="num">20</span><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/polymorphism/" data-chapter-link="java-core/polymorphism"><span class="num">21</span><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstraction/" data-chapter-link="java-core/abstraction"><span class="num">22</span><span class="lang-hi">Abstraction</span><span class="lang-en">Abstraction</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-library-card/" data-chapter-link="java-core/project-library-card"><span class="num">23</span><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstract-classes/" data-chapter-link="java-core/abstract-classes"><span class="num">24</span><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/interfaces/" data-chapter-link="java-core/interfaces"><span class="num">25</span><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/packages-and-access/" data-chapter-link="java-core/packages-and-access"><span class="num">26</span><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/exceptions/" data-chapter-link="java-core/exceptions"><span class="num">27</span><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/wrapper-classes/" data-chapter-link="java-core/wrapper-classes"><span class="num">28</span><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/lists/" data-chapter-link="java-core/lists"><span class="num">29</span><span class="lang-hi">Lists</span><span class="lang-en">Lists</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/sets/" data-chapter-link="java-core/sets"><span class="num">30</span><span class="lang-hi">Sets</span><span class="lang-en">Sets</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/maps/" data-chapter-link="java-core/maps"><span class="num">31</span><span class="lang-hi">Maps</span><span class="lang-en">Maps</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/collections-class/" data-chapter-link="java-core/collections-class"><span class="num">32</span><span class="lang-hi">Collections class</span><span class="lang-en">The Collections Class</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-gate-register/" data-chapter-link="java-core/project-gate-register"><span class="num">33</span><span class="lang-hi">Project: Gate register</span><span class="lang-en">Project: Gate Register</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/object-class/" data-chapter-link="java-core/object-class"><span class="num">34</span><span class="lang-hi">Object class</span><span class="lang-en">The Object Class</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/comparable-comparator/" data-chapter-link="java-core/comparable-comparator"><span class="num">35</span><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable and Comparator</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/generics/" aria-current="page" data-chapter-link="java-core/generics"><span class="num">36</span><span class="lang-hi">Generics</span><span class="lang-en">Generics</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-order-book/" data-chapter-link="java-core/project-order-book"><span class="num">37</span><span class="lang-hi">Project: Order book</span><span class="lang-en">Project: Order Book</span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">38</span><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="lang-hi">Streams</span><span class="lang-en">Streams</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="lang-hi">Optional</span><span class="lang-en">Optional</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">45</span><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM Memory and GC</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">46</span><span class="lang-hi">var</span><span class="lang-en">Local var</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">47</span><span class="lang-hi">Records</span><span class="lang-en">Records</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">48</span><span class="lang-hi">Project: Service notes</span><span class="lang-en">Project: Service Notes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">49</span><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch Expressions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">50</span><span class="lang-hi">Text blocks</span><span class="lang-en">Text Blocks</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">51</span><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><span class="soon">Spring Boot <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Basics <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Case Studies <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Low Level Design &amp; Design Patterns <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Java Concurrency &amp; Multithreading <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">NoSQL, Redis &amp; Kafka <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">CS Fundamentals for Interviews <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="java-core/generics" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Generics</span><span class="lang-en">Generics</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 36 of 51</p>
+      <p class="lede">String ka Box Integer ka Box nahi hai. Compiler element type check karta hai. Run time pe type argument mit jata hai. Raw Box mat likho.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=generics">generics</a> <a class="tag" href="../../../search/?tag=erasure">erasure</a> <a class="tag" href="../../../search/?tag=bounds">bounds</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-parameter">Parameter</a></li><li><a href="#hi-erasure">Erasure</a></li><li><a href="#hi-bound">Bound</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p><code>ArrayList&lt;String&gt;</code> galat <code>add</code> pehle se mana kar chuka hai. Woh check generics hai. Bina uske naam ki list integer chhupa sakti hai jab tak cast desk pe na phate. <code>Box&lt;String&gt;</code> 86 nahi rakh sakta. Interviewer compiler check, erasure, aur simple bound jaise <code>T extends Comparable&lt;T&gt;</code> chahta hai. Asli job mein ek method do marks ya do naam ka chhota return kare, har type ki copy ke bina.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Generic type ka type parameter hota hai. <code>Box&lt;T&gt;</code> ka matlab box ek <code>T</code> rakhta hai. <code>Box&lt;String&gt;</code> strings ka box hai. Compiler us use ko mana karta hai jo value ko galat type maane.</p>
+<p>Label wali tin socho. Label kehta hai cheeni. Aap namak nahi daalte is ummeed pe ki cook raat ko dekh lega. Label type argument hai. Dukaan pack karne ke baad label andar doosri cheez nahi hai. Yahi erasure hai.</p>
+<p>Chhota example: <code>new Box&lt;String&gt;(&quot;Meera&quot;)</code> phir <code>get</code> <code>Meera</code> print karta hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-parameter"><a href="#hi-parameter">Parameter</a></h3>
+<p><code>class Box&lt;T&gt;</code> <code>T</code> lata hai. Field <code>T value</code> hai. <code>get</code> <code>T</code> return karta hai. <code>Box&lt;String&gt; box = new Box&lt;String&gt;(&quot;Meera&quot;)</code> is variable ke liye <code>T</code> ko <code>String</code> fix karta hai. <code>box.get()</code> <code>String</code> hai. Cast nahi. <code>ArrayList&lt;String&gt;</code> aur <code>HashMap&lt;String, Integer&gt;</code> wahi mechanism hai jo aap use kar chuke ho. Yeh chapter uska naam hai.</p>
+<p>Bina argument wala raw <code>Box</code> check band kar deta hai. <code>get</code> <code>Object</code> ban kar aata hai, aur galat value cast tak intezaar karti hai. Raw type mat likho. Lists wale chapter ne bina brackets wali <code>ArrayList</code> ke liye yahi kaha tha. Fix argument hai.</p>
+<p>Pichhle chapter ka <code>Comparable&lt;Card&gt;</code> yahi idea hai. <code>compareTo</code> <code>Card</code> leta hai, <code>Object</code> nahi jise cast karna pade. Interface generic hai taaki method specific ho.</p>
+<h3 id="hi-erasure"><a href="#hi-erasure">Erasure</a></h3>
+<p>Run time pe <code>T</code> nahi rehta. <code>Box&lt;String&gt;</code> aur <code>Box&lt;Integer&gt;</code> bytecode mein dono <code>Box</code> hain. Check tab hua jab file compile hui. Yahi erasure hai. <code>box instanceof Box&lt;String&gt;</code> nahi likh sakte. Runtime argument nahi rakhta. <code>new T()</code> nahi likh sakte. Construct karne ko <code>T</code> class nahi hai. Value constructor se andar do, jo <code>NameBox</code> karta hai.</p>
+<p>Erasure yeh bhi hai ki do methods jo sirf type argument se alag hon, asli overload nahi. Erasure ke baad woh ek method hain. Ek <code>get</code> rakho. Compiler galat call source mein rokta hai, program chalne se pehle.</p>
+<h3 id="hi-bound"><a href="#hi-bound">Bound</a></h3>
+<p><code>static &lt;T extends Comparable&lt;T&gt;&gt; T smaller(T a, T b)</code> ka matlab is method ka apna <code>T</code> hai, aur us <code>T</code> ke paas <code>compareTo</code> hona chahiye. <code>Integer</code> aur <code>String</code> dono ke paas hai. <code>smaller(80, 55)</code> 55 hai. <code>smaller(&quot;Meera&quot;, &quot;Aman&quot;)</code> <code>Aman</code> hai, kyunki <code>A</code> <code>M</code> se pehle aata hai. Jis class ka <code>compareTo</code> nahi, woh argument nahi ban sakti. Bound vaada hai. Yeh poore program ka parent nahi.</p>
+<p>Wildcards baad ke liye chhodo. <code>?</code> generics ka doosra padhna hai. Yeh chapter naam wala <code>T</code> aur ek bound use karta hai.</p>
+<table><thead><tr><th></th><th>generic</th><th>raw</th></tr></thead><tbody><tr><td>Kya hai</td><td>Type argument jo compiler check kare</td><td>Wahi class, check band</td></tr><tr><td>Syntax</td><td><code>Box&lt;String&gt;</code></td><td><code>Box</code></td></tr><tr><td>Kab use karo</td><td>Har nayi collection aur box</td><td>Kabhi nahi</td></tr><tr><td>Speed ya memory</td><td>Check compile time pe. Run time pe ek Box</td><td>Cast, aur galat guess pe crash</td></tr><tr><td>Common pitfall</td><td><code>new T()</code>, jo erasure nahi kar sakta</td><td>Naam ki list mein chhupa Integer</td></tr></tbody></table>
+<p>Kaun sa chunoon? Type argument likho. Raw box purani galti hai, chhota style nahi.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Box mein ek string. Line guess karo.</p>
+<figure class="code"><figcaption><span>NameBox.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NameBox {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the box holds a String and only a String</span>
+        Box&lt;String&gt; box = <span class="tok-k">new</span> Box&lt;String&gt;(<span class="tok-s">&quot;Meera&quot;</span>);
+        System.out.println(box.get());
+    }
+}
+
+<span class="tok-k">class</span> Box&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    Box(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera</code></pre></figure>
+<p>Is variable pe <code>T</code> <code>String</code> hai. <code>get</code> ko cast nahi chahiye. 86 wala constructor compile nahi hota. Woh line yahan nahi hai. Do alag values ko do box chahiye, ya ek type jo sach mein ek cheez ho.</p>
+<p>Ek method, marks aur naam. Dono lines guess karo.</p>
+<figure class="code"><figcaption><span>SmallerMark.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SmallerMark {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one method, two types that already compare</span>
+        System.out.println(smaller(<span class="tok-n">80</span>, <span class="tok-n">55</span>));
+        System.out.println(smaller(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;Aman&quot;</span>));
+    }
+
+    <span class="tok-k">static</span> &lt;T <span class="tok-k">extends</span> Comparable&lt;T&gt;&gt; T smaller(T a, T b) {
+        <span class="tok-k">if</span> (a.compareTo(b) &lt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> a;
+        }
+        <span class="tok-k">return</span> b;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>55
+Aman</code></pre></figure>
+<p><code>80</code> aur <code>55</code> integers hain, aur 55 chhota hai. <code>&quot;Meera&quot;</code> aur <code>&quot;Aman&quot;</code> strings hain, aur <code>Aman</code> pehle aata hai. Method ek baar likhi hai. Bound isliye hai ki bina <code>compareTo</code> wali type pass na ho. <code>compareTo</code> <code>&lt;= 0</code> ho to <code>a</code> chunta hai. Warna <code>b</code>.</p>
+<p>Khud try karo. <code>smaller(10, 10)</code> wahi method use karta hai. Result kya hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="10"><li>compareTo 0 deta hai, aur test &lt;= 0 hai, isliye method a return karti hai, jo bhi 10 hai. Barabar pe pehla argument milta hai. Types phir bhi Integer hain. Call pe cast nahi hai.</li></ol></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Raw <code>Box</code> ya <code>ArrayList</code> taaki compiler element na dekhe.</li><li><code>get</code> ka result cast karna kyunki raw list ne majboor kiya.</li><li><code>Box</code> ke andar <code>new T()</code>. Erasure ke paas class nahi.</li><li><code>instanceof Box&lt;String&gt;</code>. Argument run time pe nahi rehta.</li><li>Do methods jo sirf <code>T</code> aur <code>String</code> se alag hon. Erasure ke baad woh takraate hain.</li><li>Bound jiski zaroorat na ho. <code>T extends Comparable&lt;T&gt;</code> <code>smaller</code> pe hai, har box pe nahi.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Argument.</strong> <code>Box&lt;String&gt;</code> string rakhta hai. Compiler mismatch mana karta hai.</li><li><strong>Raw nahi.</strong> Nanga <code>Box</code> check band karta hai. Mat likho.</li><li><strong>Erasure.</strong> Run time pe argument nahi rehta. Check ho chuka hai.</li><li><strong>new T nahi.</strong> Value bahar banao aur andar do.</li><li><strong>Bound.</strong> <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> se ek method marks aur naam dono karta hai.</li></ul>
+<p>Aage order book hai: orders ki list, id se sort, aur total. Woh generic list aur <code>Comparable</code> use karti hai jo aapke paas hain.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>Box&lt;String&gt;</code> <code>&quot;Meera&quot;</code> se banta hai. <code>get</code> kya print karta hai, aur <code>new Box&lt;String&gt;(86)</code> illegal kyun hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>get Meera print karta hai. T String hai, isliye get bina cast String deta hai. 86 int hai, String nahi, isliye constructor compile nahi hota. Failure compile time pe hai, yahi type argument ka point hai. Raw Box int le leta aur baad mein fail hota.</p></div></details>
+<ol start="2"><li><code>smaller(80, 55)</code> aur <code>smaller(&quot;Meera&quot;, &quot;Aman&quot;)</code>. Do results kya hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>55 aur Aman. Integer aur String dono Comparable implement karte hain, isliye bound poora hota hai. 55, 80 se chhota hai. Aman string order mein Meera se pehle aata hai. Ek method body dono calls karti hai. Bina compareTo wali class argument nahi banegi.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Generics kis problem ko suljhate hain?</summary><div class="qa__a prose"><p>Woh type ki galti ko run time se compile time pe le jaate hain. ArrayList&lt;String&gt; int mana karta hai. Box&lt;String&gt; 86 mana karta hai. Bina argument get Object deta hai aur cast user ke saamne ClassCastException throw kar sakti hai. Jo lists aap likh chuke ho woh generic thin. Yeh chapter us check ka naam hai, aur aapki apni class aur method.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Erasure kya hai?</summary><div class="qa__a prose"><p>Type argument compile hote waqt check hota hai aur phir hatt jata hai. Box&lt;String&gt; aur Box&lt;Integer&gt; program chalte waqt dono Box hain. Isliye instanceof Box&lt;String&gt; illegal hai aur new T() illegal hai. Run time pe T class nahi hai. Asli value constructor mein do. Safety woh compiler error hai jo program shuru hone se pehle milta hai, box ke andar doosri cheez nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Raw types kyun mana hain?</summary><div class="qa__a prose"><p>Raw Box ya ArrayList koi bhi element le leta hai aur Object return karta hai. Agla cast andaza hai. Andaza galat ho to program throw karta hai. Generics isliye hain ki andaza na chahiye. Warning ko brackets hata kar chup mat karao. Box&lt;String&gt; ya List&lt;Order&gt; likho. Fix argument hai, cast nahi.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Bound kya karta hai?</summary><div class="qa__a prose"><p>T extends Comparable&lt;T&gt; ka matlab method compareTo call kar sakti hai. smaller use karta hai taaki compareTo &lt;= 0 ho to pehla argument, warna doosra. Integer aur String dono qualify karte hain, isliye ek method 80 versus 55 aur Meera versus Aman dono karta hai. Jo type Comparable nahi, woh call pe compile nahi hoti. Bound method ka hai. Box ka bound nahi, kyunki box sort nahi karta.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Comparable&lt;Card&gt; generic kaise hai?</summary><div class="qa__a prose"><p>Comparable type parameter wala interface hai. Comparable&lt;Card&gt; ka matlab compareTo Card leta hai. Aap argument cast nahi karte. Yahi mechanism Box&lt;String&gt; ka hai. Pichhle chapter ne use isliye kiya taaki sort cards ko id se order kar sake. Yeh chapter batata hai brackets wahan kyun the. Raw Comparable phir Object leta aur cast wapas aa jati.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../comparable-comparator/"><span>Pichla</span><strong>Comparable aur Comparator</strong></a><a class="pager__next" href="../project-order-book/"><span>Agla</span><strong>Project: Order book</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 36 of 51</p>
+      <p class="lede">A Box of String is not a Box of Integer. The compiler checks the element type. At run time the type argument is erased. Do not use a raw Box.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=generics">generics</a> <a class="tag" href="../../../search/?tag=erasure">erasure</a> <a class="tag" href="../../../search/?tag=bounds">bounds</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-parameter">The parameter</a></li><li><a href="#en-erasure">Erasure</a></li><li><a href="#en-a-bound">A bound</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p><code>ArrayList&lt;String&gt;</code> already refused a wrong <code>add</code>. That check is generics. Without it, a list of names can hide an integer until a cast blows up at the desk. A box that says <code>Box&lt;String&gt;</code> cannot hold 86. Interviewers want the compiler check, erasure, and a simple bound such as <code>T extends Comparable&lt;T&gt;</code>. Where you'll see this in a real job: one method that returns the smaller of two marks or two names, instead of a copy of the method for each type.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A generic type has a type parameter. <code>Box&lt;T&gt;</code> means the box holds one <code>T</code>. <code>Box&lt;String&gt;</code> is a box of strings. The compiler rejects a use that treats the value as the wrong type.</p>
+<p>Think of a labelled tin. The label says sugar. You do not put salt in and hope the cook notices at dinner. The label is the type argument. After the shop packs the tin, the label is not a second object inside, which is erasure.</p>
+<p>Tiny example: <code>new Box&lt;String&gt;(&quot;Meera&quot;)</code> then <code>get</code> prints <code>Meera</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-parameter"><a href="#en-the-parameter">The parameter</a></h3>
+<p><code>class Box&lt;T&gt;</code> introduces <code>T</code>. The field is <code>T value</code>. <code>get</code> returns <code>T</code>. <code>Box&lt;String&gt; box = new Box&lt;String&gt;(&quot;Meera&quot;)</code> fixes <code>T</code> as <code>String</code> for that variable. <code>box.get()</code> is a <code>String</code>. You do not cast. <code>ArrayList&lt;String&gt;</code> and <code>HashMap&lt;String, Integer&gt;</code> are the same mechanism you have already been using. This chapter names it.</p>
+<p>A raw <code>Box</code> with no argument turns the check off. <code>get</code> comes back as <code>Object</code>, and a wrong value waits until a cast. Do not write a raw type. The lists chapter said the same about <code>ArrayList</code> with no brackets. The fix is the argument.</p>
+<p><code>Comparable&lt;Card&gt;</code> from the last chapter is this idea. <code>compareTo</code> takes a <code>Card</code>, not an <code>Object</code> you must cast. The interface is generic so the method is specific.</p>
+<h3 id="en-erasure"><a href="#en-erasure">Erasure</a></h3>
+<p>At run time the <code>T</code> is gone. <code>Box&lt;String&gt;</code> and <code>Box&lt;Integer&gt;</code> are both just <code>Box</code> in the bytecode. The check happened when the file compiled. That is erasure. You cannot write <code>box instanceof Box&lt;String&gt;</code>. The runtime does not keep the argument. You cannot write <code>new T()</code>. There is no <code>T</code> class to construct. Pass the value in through the constructor, which <code>NameBox</code> does.</p>
+<p>Erasure is also why two methods that differ only by a type argument are not a real overload. After erasure they are the same method. Keep one <code>get</code>. The compiler still stops the wrong call in the source, before the program runs.</p>
+<h3 id="en-a-bound"><a href="#en-a-bound">A bound</a></h3>
+<p><code>static &lt;T extends Comparable&lt;T&gt;&gt; T smaller(T a, T b)</code> means this method has its own <code>T</code>, and that <code>T</code> must have <code>compareTo</code>. <code>Integer</code> and <code>String</code> both do. <code>smaller(80, 55)</code> is 55. <code>smaller(&quot;Meera&quot;, &quot;Aman&quot;)</code> is <code>Aman</code>, because <code>A</code> comes before <code>M</code>. A class with no <code>compareTo</code> does not compile as an argument. The bound is the promise. It is not a parent you extend for the whole program.</p>
+<p>Leave wildcards for later. <code>?</code> is another reading of generics. This chapter uses a named <code>T</code> and one bound.</p>
+<table><thead><tr><th></th><th>generic</th><th>raw</th></tr></thead><tbody><tr><td>What it is</td><td>A type argument the compiler checks</td><td>The same class with the check off</td></tr><tr><td>Syntax</td><td><code>Box&lt;String&gt;</code></td><td><code>Box</code></td></tr><tr><td>When to use</td><td>Every new collection and box</td><td>Never</td></tr><tr><td>Performance or memory</td><td>The check is compile time. Run time is one Box</td><td>A cast, and a crash if the guess is wrong</td></tr><tr><td>Common pitfall</td><td><code>new T()</code>, which erasure cannot do</td><td>An Integer hiding in a list of names</td></tr></tbody></table>
+<p>Which one should you pick? Write the type argument. A raw box is the old mistake, not a shorter style.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>One string in a box. Guess the line.</p>
+<figure class="code"><figcaption><span>NameBox.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NameBox {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the box holds a String and only a String</span>
+        Box&lt;String&gt; box = <span class="tok-k">new</span> Box&lt;String&gt;(<span class="tok-s">&quot;Meera&quot;</span>);
+        System.out.println(box.get());
+    }
+}
+
+<span class="tok-k">class</span> Box&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    Box(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera</code></pre></figure>
+<p><code>T</code> is <code>String</code> on this variable. <code>get</code> needs no cast. A constructor call with 86 does not compile. That line is not here. Two different values need two boxes, or a type that is honestly one thing.</p>
+<p>One method, marks and names. Guess both lines.</p>
+<figure class="code"><figcaption><span>SmallerMark.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SmallerMark {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one method, two types that already compare</span>
+        System.out.println(smaller(<span class="tok-n">80</span>, <span class="tok-n">55</span>));
+        System.out.println(smaller(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;Aman&quot;</span>));
+    }
+
+    <span class="tok-k">static</span> &lt;T <span class="tok-k">extends</span> Comparable&lt;T&gt;&gt; T smaller(T a, T b) {
+        <span class="tok-k">if</span> (a.compareTo(b) &lt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> a;
+        }
+        <span class="tok-k">return</span> b;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>55
+Aman</code></pre></figure>
+<p><code>80</code> and <code>55</code> are integers, and 55 is smaller. <code>&quot;Meera&quot;</code> and <code>&quot;Aman&quot;</code> are strings, and <code>Aman</code> comes first. The method is written once. The bound is why a type with no <code>compareTo</code> cannot be passed. <code>compareTo</code> returning <code>&lt;= 0</code> picks <code>a</code>. Otherwise it picks <code>b</code>.</p>
+<p>Try it yourself. <code>smaller(10, 10)</code> uses the same method. What is the result?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="10"><li>compareTo returns 0, and the test is &lt;= 0, so the method returns a, which is also 10. A tie returns the first argument. The types are still Integer. No cast appears at the call.</li></ol></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>A raw <code>Box</code> or <code>ArrayList</code> so the compiler stops watching the element.</li><li>Casting the result of <code>get</code> because a raw list forced you to.</li><li><code>new T()</code> inside <code>Box</code>. Erasure has no class to construct.</li><li><code>instanceof Box&lt;String&gt;</code>. The argument is not kept at run time.</li><li>Two methods that differ only by <code>T</code> and <code>String</code>. After erasure they collide.</li><li>A bound you do not need. <code>T extends Comparable&lt;T&gt;</code> belongs on <code>smaller</code>, not on every box.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>The argument.</strong> <code>Box&lt;String&gt;</code> holds a string. The compiler rejects a mismatch.</li><li><strong>No raw types.</strong> A bare <code>Box</code> turns the check off. Do not write one.</li><li><strong>Erasure.</strong> At run time the argument is gone. The check already happened.</li><li><strong>No new T.</strong> Construct the value outside and pass it in.</li><li><strong>A bound.</strong> <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> is how one method serves marks and names.</li></ul>
+<p>Next is an order book: a list of orders, sorted by id, with a total. It uses the generic list and <code>Comparable</code> you already have.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li><code>Box&lt;String&gt;</code> is constructed with <code>&quot;Meera&quot;</code>. What does <code>get</code> print, and why is <code>new Box&lt;String&gt;(86)</code> illegal?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>get prints Meera. T is String, so get returns a String with no cast. 86 is an int, not a String, so the constructor call does not compile. The failure is at compile time, which is the point of the type argument. A raw Box would have accepted the int and failed later.</p></div></details>
+<ol start="2"><li><code>smaller(80, 55)</code> and <code>smaller(&quot;Meera&quot;, &quot;Aman&quot;)</code>. What are the two results?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>55 and Aman. Integer and String both implement Comparable, so the bound is satisfied. 55 is less than 80. Aman comes before Meera in string order. One method body serves both calls. A class with no compareTo would not compile as an argument.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What problem do generics solve?</summary><div class="qa__a prose"><p>They move a type mistake from run time to compile time. ArrayList&lt;String&gt; rejects an int. Box&lt;String&gt; rejects 86. Without the argument, get returns Object and a cast can throw ClassCastException in front of a user. The lists you have already written were generic. This chapter is the name of that check, plus a class and a method of your own.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is erasure?</summary><div class="qa__a prose"><p>The type argument is checked while compiling and then removed. Box&lt;String&gt; and Box&lt;Integer&gt; are both Box when the program runs. That is why instanceof Box&lt;String&gt; is illegal and new T() is illegal. There is no T class at run time. Pass a real value into the constructor. The safety is the compiler error you get before the program starts, not a second object stored in the box.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why are raw types rejected?</summary><div class="qa__a prose"><p>A raw Box or ArrayList accepts any element and returns Object. The next cast is a guess. If the guess is wrong, the program throws. Generics exist so that guess is unnecessary. Do not silence a warning by dropping the brackets. Write Box&lt;String&gt; or List&lt;Order&gt;. The fix is the argument, not a cast.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What does a bound do?</summary><div class="qa__a prose"><p>T extends Comparable&lt;T&gt; means the method may call compareTo. smaller uses that to return the first argument when compareTo is &lt;= 0, otherwise the second. Integer and String both qualify, so one method handles 80 versus 55 and Meera versus Aman. A type that is not Comparable does not compile at the call. The bound is local to the method. Box itself has no bound, because a box does not sort.</p></div></details>
+<details class="note qa" id="en-q5"><summary>How is Comparable&lt;Card&gt; generic?</summary><div class="qa__a prose"><p>Comparable is an interface with a type parameter. Comparable&lt;Card&gt; means compareTo takes a Card. You do not cast the argument. That is the same mechanism as Box&lt;String&gt;. The last chapter used it so sort could order cards by id. This chapter is why the brackets were there. A raw Comparable would take Object again and give the cast back.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../comparable-comparator/"><span>Previous</span><strong>Comparable and Comparator</strong></a><a class="pager__next" href="../project-order-book/"><span>Next</span><strong>Project: Order Book</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

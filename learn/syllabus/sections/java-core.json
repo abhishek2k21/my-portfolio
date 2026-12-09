@@ -289,21 +289,17 @@
       "slug": "generics",
       "title": "Generics",
       "titleEn": "Generics",
-      "summary": "List of String compiler ko galat type pe rokta hai.",
-      "summaryEn": "A List of String lets the compiler stop a wrong type.",
-      "status": "soon",
-      "cover": "Type erasure, raw types mat use karo, simple bounds.",
-      "coverEn": "Type erasure, do not use raw types, simple bounds."
+      "summary": "Box of String Integer nahi hai. Run time pe type argument mit jata hai.",
+      "summaryEn": "A Box of String is not a Box of Integer. The type argument is erased at run time.",
+      "status": "ready"
     },
     {
       "slug": "project-order-book",
       "title": "Project: Order book",
       "titleEn": "Project: Order Book",
-      "summary": "Lists aur maps se orders. Abhi Coming soon.",
-      "summaryEn": "Orders with lists and maps. Coming soon.",
-      "status": "soon",
-      "cover": "ArrayList vs LinkedList, HashMap vs TreeMap vs LinkedHashMap vs Hashtable vs ConcurrentHashMap. asList fixed size. ConcurrentModificationException.",
-      "coverEn": "ArrayList vs LinkedList. HashMap vs TreeMap vs LinkedHashMap vs Hashtable vs ConcurrentHashMap. asList fixed-size caveat. ConcurrentModificationException."
+      "summary": "Orders id se sort hote hain. Total har order ek baar jodta hai.",
+      "summaryEn": "Orders sort by id. The total adds each order once.",
+      "status": "ready"
     },
     {
       "slug": "file-io",
