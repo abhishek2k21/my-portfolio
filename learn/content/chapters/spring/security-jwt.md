@@ -2,7 +2,7 @@
 title: Security aur JWT
 slug: security-jwt
 section: spring
-description: Bina token ke desk 401 hai. Galat password aur kharab token bhi 401 hain. Sahi login ke baad subject Meera hai.
+description: JWT woh signed token hai jo client wapas bhejta hai, taaki server jaan sake ki yeh kaun hai.
 tags: [security, jwt, authentication]
 template: concept
 code: java
@@ -10,13 +10,15 @@ code: java
 
 ## Why it matters
 
-Library API ab tak khuli hai. Koi bhi POST kar sakta hai. Job mein likhne se pehle pata hona chahiye kaun ho, aur us ke baad kya karne ki ijaazat hai. Interviewer authentication aur authorization alag maangta hai, phir ek signed token, aur missing token pe 401. Asli job mein desk Meera ko pehchanti hai, phir card likhne deti hai. Password aur signing key page pe print nahi hote. `JwtMiss` teen baar `401` deta hai. `JwtPass` pehle `401`, phir login `200`, phir desk `200` aur subject `Meera`.
+Library API ab tak khuli hai. Koi bhi POST kar sakta hai. Likhne se pehle pata hona chahiye kaun hai, aur uske baad kya karne ki ijaazat hai. Bina is check ke har caller row badal sakta hai.
+
+Interviewer authentication aur authorization alag maangta hai, phir ek signed token, aur missing token pe `401`. Authentication ka matlab kaun ho. Authorization ka matlab yeh kaam kar sakte ho ya nahi.
+
+Asli job mein pehle login hota hai, phir likhne wali call chalti hai. Password aur signing key page pe print nahi hote. `JwtMiss` teen baar `401` deta hai. `JwtPass` pehle `401`, phir login `200`, phir `/desk` `200` aur subject `Meera`.
 
 ## Definition
 
-Authentication yeh sawal hai: tum kaun ho. Authorization yeh sawal hai: tum yeh kaam kar sakte ho ya nahi. JWT ek signed text hai jo server baad mein check karta hai, bina session store kiye.
-
-Gate ka pass socho. Naam gate pe likha hai. Sign clerk ka hai. Andar ka rule alag hai: padh sakte ho, likh nahi, jab tak pass valid na ho.
+JWT woh signed token hai jo client wapas bhejta hai, taaki server jaan sake ki yeh kaun hai. Signed ka matlab token pe ek signature hai jo key se banta hai. Server us signature ko check karta hai. Woh login ki yaad apne paas nahi rakhta.
 
 Chhota example: bina header ke GET `/desk` `401` hai. Sahi login ke baad wahi GET subject `Meera` lautata hai.
 
@@ -24,17 +26,19 @@ Chhota example: bina header ke GET `/desk` `401` hai. Sahi login ke baad wahi GE
 
 ### Do sawal
 
-Login pe naam `Meera` aur password `desk-40` milte hain to server token banata hai. Yeh authentication hai. Galat password pe method `401` deti hai aur token nahi banta. `JwtMiss` yeh doosri line hai. Token milne ke baad `/desk` tabhi chalta hai jab signature sahi ho. Yeh authorization hai: anonymous request andar nahi aati. Role abhi ek hi hai, logged-in. Alag role, jaise sirf admin fee badle, baad ka rule hai. Is chapter ka contract status aur subject hai.
+Login pe naam `Meera` aur password `desk-40` milte hain to server token banata hai. Yeh authentication hai. Galat password pe method `401` deti hai aur token nahi banta. `401` ka matlab pehchaan nahi bani. `JwtMiss` ki doosri line yahi hai. Token milne ke baad `/desk` tabhi chalta hai jab signature sahi ho. Yeh authorization hai: bina token wali request andar nahi aati. Role abhi ek hi hai, logged-in. Alag role, jaise sirf ek user fee badle, baad ka rule hai. Is chapter ka contract status aur subject hai.
 
-`SecurityFilterChain` bean hai. CSRF band hai, kyunki yeh browser form nahi hai, JSON API hai. Session `STATELESS` hai. Server login ke baad koi HttpSession nahi rakhta. Har request apna token laati hai. `/login` `permitAll` hai. Baaki `authenticated` hain. `oauth2ResourceServer` JWT ko padhta hai. Decoder wahi key use karta hai jo encoder use karta hai.
+`SecurityFilterChain` bean hai. Bean woh object hai jo Spring banata hai. CSRF band hai, kyunki yeh browser form nahi hai, JSON API hai. CSRF woh check hai jo doosri site ke form ko aapke login se rokta hai. Session `STATELESS` hai. Session ka matlab server login ke baad yaad rakhe. `STATELESS` ka matlab woh yaad nahi rakhta. Har request apna token laati hai. `/login` `permitAll` hai, matlab bina token ke chal sakta hai. Baaki `authenticated` hain. `oauth2ResourceServer` JWT ko padhta hai. Decoder wahi key use karta hai jo encoder use karta hai.
 
 ### Token
 
-Key sample string hai, `HmacSHA256` ke liye kaafi lambi. Woh `System.out` pe nahi jaati. `JwtGateTest` assert karta hai ki login body mein key ka text nahi hai, aur token mein do dots hain, matlab teen hisson. Header, payload, signature. `JwtPass` token print nahi karta, kyunki `iat` har run badalta hai. Woh subject print karta hai. `@AuthenticationPrincipal Jwt` se `getSubject()` `Meera` hai, wahi naam jo login ne claim mein rakha.
+Key sample string hai, `HmacSHA256` ke liye kaafi lambi. `HmacSHA256` woh tarika hai jis se key signature banati hai. Key `System.out` pe nahi jaati. `JwtGateTest` assert karta hai ki login body mein key ka text nahi hai, aur token mein do dots hain. Do dots ka matlab teen hisse: header, payload, signature. Header type batata hai. Payload claims rakhta hai, jaise subject. Signature check hai.
 
-Bina `Authorization` ke filter `401` deta hai, controller chalne se pehle. `Bearer not-a-token` bhi `401` hai, kyunki signature verify nahi hoti. `JwtMiss` teeno cases status print karta hai, body nahi, taaki Boot ka error text contract na bane.
+`JwtPass` token print nahi karta, kyunki `iat` har run badalta hai. `iat` woh time hai jab token bana. Woh subject print karta hai. `@AuthenticationPrincipal Jwt` se `getSubject()` `Meera` hai, wahi naam jo login ne claim mein rakha.
 
-Resource-server starter classpath pe hai, isliye Boot khud ek random user password generate karke stdout pe nahi likhta. Sample khud user check karta hai. Database is file mein isliye hai kyunki yahi module JPA rakhta hai. Is chapter ki koi row nahi padhi jaati. H2 properties context ko start karne deti hain.
+Bina `Authorization` ke filter `401` deta hai, controller chalne se pehle. `Bearer not-a-token` bhi `401` hai, kyunki signature verify nahi hoti. `Bearer` woh shabd hai jo header mein token se pehle aata hai. `JwtMiss` teeno cases status print karta hai, body nahi, taaki Boot ka error text contract na bane.
+
+Resource-server starter classpath pe hai, isliye Boot khud ek random user password generate karke stdout pe nahi likhta. Sample khud user check karta hai. Database is file mein isliye hai kyunki yahi module JPA rakhta hai. Is chapter ki koi row nahi padhi jaati. H2 properties context ko start karne deti hain. H2 memory ka chhota database hai.
 
 Maven `JwtGateTest` yahi do raste chalata hai: teen `401`, aur signed token se subject `Meera`. Test secret print nahi karta.
 
@@ -292,7 +296,9 @@ public class JwtPass {
 Meera
 ```
 
-`JwtMiss` pehli line bina header ke `/desk` hai. Doosri galat password ka login hai. Teesri `Bearer not-a-token` hai. `JwtPass` pehle wahi bina header wala `401` hai. Login `200` hai, token variable mein rehta hai. Agli GET us header ke saath `200` hai aur body subject `Meera` hai. Password source mein hai taaki sample chale. Output mein password aur key nahi hain.
+`JwtMiss` ki pehli line bina header ke `/desk` hai. Doosri galat password ka login hai. Teesri `Bearer not-a-token` hai. `JwtPass` pehle wahi bina header wala `401` hai. Login `200` hai, token variable mein rehta hai. Agli GET us header ke saath `200` hai aur body subject `Meera` hai. Password source mein hai taaki sample chale. Output mein password aur key nahi hain.
+
+Line by line, `JwtMiss` teen requests bhejta hai aur sirf status print karta hai. `JwtPass` pehle wahi missing header check karta hai, phir sahi password se login karta hai, token variable mein rakhta hai, aur `/desk` pe subject padhta hai. Poora token stdout pe nahi aata.
 
 Khud try karo. `JwtPass` ki aakhri line token kyun nahi hai?
 
@@ -302,12 +308,12 @@ Token mein time hota hai, isliye poora text har run badalta hai. Program subject
 
 ## Common mistakes
 
-- Authentication aur authorization ko ek hi shabd samajhna. Login kaun hai. Desk kya kar sakta hai.
-- Token ko expected output mein chipka dena. `iat` badalta hai.
+- Authentication aur authorization ko ek hi shabd samajhna. Login kaun hai. `/desk` kya kar sakta hai.
+- Token ko expected output mein chipka dena. `iat` badalta hai, isliye poora text lock nahi hota.
 - Signing key ko `println` kar dena. Sample key bhi stdout pe nahi hai.
-- CSRF on rakhna JSON API pe, phir har POST `403` ho jata hai.
-- `/login` ko authenticated rakh dena, phir token lene ka rasta hi band ho jata hai.
-- Bina naam wale `@PathVariable` ki tarah header ko optional samajhna. Missing bearer `401` hai.
+- CSRF on rakhna JSON API pe, phir har POST `403` ho jata hai. `403` ka matlab pehchaan ho chuki hai aur kaam mana hai.
+- `/login` ko authenticated rakh dena, phir token lene ka rasta hi band ho jaata hai.
+- Missing bearer ko optional samajhna. Bina token ke `/desk` `401` hai.
 
 ## Summary
 
@@ -344,7 +350,7 @@ Authentication naam check karti hai. JwtPass login pe Meera aur password match k
 :::qa
 Session ki jagah JWT kyun?
 ---
-Session server ki memory mein rehti hai. Doosri instance us cookie ko nahi jaanti. JWT client ke paas rehta hai aur koi bhi instance wahi key se signature check karti hai. Is sample mein session STATELESS hai. Trade-off yeh hai ki token lamba hai aur expire alag se sochna padta hai. Yahan expire print nahi hota, kyunki hum token ka text lock nahi karte.
+Session server ki memory mein rehti hai. Doosri instance us cookie ko nahi jaanti. JWT client ke paas rehta hai aur koi bhi instance wahi key se signature check karti hai. JWT woh signed token hai jo client wapas bhejta hai. Is sample mein session STATELESS hai. Trade-off yeh hai ki token lamba hai aur expire alag se sochna padta hai. Yahan expire print nahi hota, kyunki hum token ka text lock nahi karte.
 :::
 
 :::qa
@@ -356,7 +362,7 @@ Encoder time rakhta hai, isliye string har run badalti hai. JwtPass subject prin
 :::qa
 401 kab aata hai, 403 kab?
 ---
-Is chapter mein missing token, galat password, aur kharab bearer teeno 401 hain. 401 ka matlab pehchaan nahi bani, ya token reject hua. 403 tab hota jab pehchaan ho chuki ho aur phir bhi kaam mana ho, jaise koi aur user ka card. Yahan woh rule nahi hai. Filter authenticated maangta hai. Login permitAll hai, warna token ka rasta hi 401 pe atak jaata.
+Is chapter mein missing token, galat password, aur kharab bearer teeno 401 hain. 401 ka matlab pehchaan nahi bani, ya token reject hua. 403 tab hota jab pehchaan ho chuki ho aur phir bhi kaam mana ho, jaise koi aur user ki row badalna. Yahan woh rule nahi hai. Filter authenticated maangta hai. Login permitAll hai, warna token ka rasta hi 401 pe atak jaata.
 :::
 
 :::qa

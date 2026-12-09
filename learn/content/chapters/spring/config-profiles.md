@@ -2,7 +2,7 @@
 title: Config aur profiles
 slug: config-profiles
 section: spring
-description: Profile chunti hai kaun si fee bean hai. mess 40 hai aur lab 50. Active profile setting hai, code change nahi.
+description: "Profile yeh chunti hai kaun si fee bean bane, isliye mess 40 hai aur lab 50, class edit kiye bina."
 tags: [profile, properties, config]
 template: concept
 code: java
@@ -10,31 +10,29 @@ code: java
 
 ## Why it matters
 
-40 hardcoded fee us din galat hai jis din lab 50 leta hai. Number badalne ke liye dubara compile karna hi woh tareeka hai jis se chhoti library mess ki keemat lab ko bhej deti hai. Interviewer profiles chahta hai, aur yeh ki environment file ko override kare. Asli job mein: wahi desk class mess profile pe 40 leti hai aur lab profile pe 50, class ki doosri copy ke bina.
+40 hardcoded fee us din galat hai jis din lab 50 leta hai. Number badalne ke liye dubara compile karna chhoti library ko galat price ship karwa deta hai. Interviewer profiles chahta hai, aur yeh ki environment file ko override kare. Asli job mein wahi desk class profile `mess` pe 40 leti hai aur profile `lab` pe 50. Class ki doosri copy nahi chahiye.
 
 ## Definition
 
-Profile beans ya settings ka naam wala set hai. `spring.profiles.active` set chunta hai. `@Profile("mess")` us bean pe nishaan hai jo sirf tab hai jab mess active ho. Properties file woh values rakhti hai jo Boot startup pe padhta hai. Environment value file ko override kar sakti hai.
+Profile beans ya settings ka naam wala set hai. `spring.profiles.active` set chunta hai. `@Profile("mess")` us bean pe nishaan hai jo sirf tab banti hai jab `mess` active ho. Bean woh ek object hai jise framework sambhalta hai. Properties file woh values rakhti hai jo Boot startup pe padhta hai. Environment value file ko override kar sakti hai. Override ka matlab baad wali value pehli ko hata deti hai.
 
-Ek hi counter pe do price boards socho. Aap ek card palat te ho jispe mess ya lab likha hai. Desk nahi badalti. Board badalta hai. Card profile hai.
-
-Chhota example: mess active ho to price bean 40 kehti hai. Lab active ho to 50.
+Chhota example: `mess` active ho to price bean 40 kehti hai. `lab` active ho to 50.
 
 ## How it works
 
 ### Ek class, do beans
 
-`Price` plain class hai jisme final rupee field hai. Woh `@Component` nahi hai. Hota to context ek banata aur profile beans bhi, aur `getBean(Price.class)` ek se zyada dekhta. `PriceConfig` `@Configuration` hai. Woh do `@Bean` methods declare karti hai. `mess()` `@Profile("mess")` hai aur `new Price(40)` return karti hai. `lab()` `@Profile("lab")` hai aur `new Price(50)` return karti hai. Sirf woh method chalti hai jiski profile active ho. Doosri method skip hoti hai. Ek `Price` maujood hai.
+`Price` plain class hai jisme final rupee field hai. Woh `@Component` nahi hai. Hota to context scan se ek `Price` banata, aur profile methods aur banati. `getBean(Price.class)` ek se zyada dekhta, aur call fail hoti. `Price` ka constructor `int` maangta hai, isliye bina-argument component ban bhi nahi sakta. `PriceConfig` `@Configuration` hai. Configuration class woh class hai jisme aap methods se beans declare karte ho. Woh do `@Bean` methods rakhti hai. `@Bean` ka matlab method jo object return kare, context use store karta hai. `mess()` `@Profile("mess")` hai aur `new Price(40)` return karti hai. `lab()` `@Profile("lab")` hai aur `new Price(50)` return karti hai. Sirf woh method chalti hai jiski profile active ho. Doosri method skip hoti hai. Ek `Price` maujood hoti hai.
 
 `MessFee` `run` se pehle `spring.profiles.active` ko `mess` set karta hai. Context mess bean banata hai. `getBean(Price.class).rupees()` 40 print karta hai. `LabFee` profile `lab` set karta hai aur 50 print karta hai. Khamosh properties context chapter wahi hain, isliye banner number ke saath nahi milta. `web-application-type` `none` hai kyunki yeh chapter port pe nahi sunta.
 
-Profile setting hai. Aap `spring.profiles.active=mess` `application.properties` mein bhi rakh sakte ho. System property, jaise yeh programs set karti hain, file ko override karti hai. Usi naam ka environment variable dono ko override karta hai. Config ka yahi point hai: jar wahi rehta hai, aur machine mess ya lab decide karti hai. Jo file aap commit karte ho usme password mat rakho. Sample prices secrets nahi hain. Database password environment mein hona chahiye.
+Profile setting hai. Aap `spring.profiles.active=mess` `application.properties` mein bhi rakh sakte ho. System property, jaise yeh programs `System.setProperty` se set karti hain, file ko override karti hai. Usi naam ka environment variable dono ko override karta hai. Environment variable process ke bahar ki setting hai, machine pe. Config ka yahi point hai. Jar wahi rehta hai. Machine `mess` ya `lab` decide karti hai. Jo file aap commit karte ho usme password mat rakho. Sample prices secrets nahi hain. Database password environment mein hona chahiye.
 
 ### Properties aur YAML
 
-`application.properties` `key=value` ki lines hain. `application.yml` wahi map hai, dots ki jagah indentation. Properties mein `fee.rupees=40` YAML mein `fee:` phir `rupees: 40` hai. Boot dono files bind karta hai. Is course ki project file sirf banner aur logs band karti hai. Programs ki prices `@Bean` methods mein hain taaki profile ka farak Java mein dikhe, us file mein chhup na ho jo aap shayad na kholo. Baad ki service 40 ko `application-mess.properties` mein `fee.rupees=40` le ja sakti hai aur `@Value("${fee.rupees}")` se padh sakti hai. Woh annotation wahi idea hai jo constructor ka hai: number bahar se aata hai. Yeh chapter profile switch dikhata hai, woh hissa jo yeh decide karta hai kaun si bean hai.
+`application.properties` `key=value` ki lines hain. `application.yml` wahi map hai. Map ka matlab naam se value. Properties dots use karti hain. YAML indentation use karti hai, matlab line ki shuruaat ke spaces. Properties mein `fee.rupees=40` YAML mein `fee:` phir `rupees: 40` hai. Boot dono files bind karta hai. Bind ka matlab file ki value ko program ki setting se jodna. Is course ki project file sirf banner aur logs band karti hai. Programs ki prices `@Bean` methods mein hain taaki profile ka farak Java mein dikhe. File mein chhupa number aap shayad na kholo. Baad ki service 40 ko `application-mess.properties` mein `fee.rupees=40` le ja sakti hai aur `@Value("${fee.rupees}")` se padh sakti hai. Woh annotation wahi idea hai jo constructor ka hai. Number bahar se aata hai. Yeh chapter profile switch dikhata hai. Wahi hissa decide karta hai kaun si bean hai.
 
-`@Configuration` class pe `@Profile` poori class ko band kar deta hai jab profile na mile. Ek `@Bean` method pe `@Profile` patla hai. Programs method form use karti hain taaki dono prices ek class mein hon aur aap jodi dekh sako.
+`@Configuration` class pe `@Profile` poori class ko band kar deta hai jab profile na mile. Ek `@Bean` method pe `@Profile` patla hai. Sirf woh method skip hoti hai. Programs method form use karti hain taaki dono prices ek class mein hon aur aap jodi dekh sako. Dono profiles ek saath active karo to dono beans banti hain. `getBean(Price.class)` phir chun nahi pata, aur lookup fail hoti hai. Yeh programs ek profile activate karti hain.
 
 | | application.properties | application.yml | profile |
 | --- | --- | --- | --- |
@@ -44,7 +42,7 @@ Profile setting hai. Aap `spring.profiles.active=mess` `application.properties` 
 | Speed ya memory | Startup pe ek baar padhi | Startup pe ek baar padhi | Jo beans na milen woh banti nahi |
 | Common pitfall | File mein commit kiya secret | Jahan space chahiye wahan tab | Ek type ke do beans dono active |
 
-Kaun sa chunoon? Setting ki shape properties ya YAML mein rakho, jo team pehle se padhti ho. Profile tab use karo jab poori bean honi chahiye ya nahi. Jo cheez aap lesson mein print na karo use environment file ke upar rakhe. Lab ke liye alag class compile mat karo.
+Kaun sa chunoon? Setting ki shape properties ya YAML mein rakho, jo team pehle se padhti ho. Profile tab use karo jab poori bean honi chahiye ya nahi. Jo cheez aap lesson mein print na karo, use environment mein rakho, file ke upar. Lab ke liye alag class compile mat karo. Wahi `Price` class, alag active profile.
 
 ## Example
 
@@ -204,7 +202,7 @@ Aage controller method HTTP GET ka jawab text Meera se deti hai.
 2. `MessFee` aur `LabFee` ke beech kya badalta hai, aur kya wahi rehta hai?
 
 :::answer
-Active profile mess se lab ho jati hai, aur printed number 40 se 50. Price class aur do bean methods wahi text hain. Desk ki doosri copy nahi chahiye. Dono profiles ek saath activate karna getBean ko fail karta, kyunki do Price beans hoti.
+Active profile mess se lab ho jati hai, aur printed number 40 se 50. Price class aur do bean methods wahi text hain. Class ki doosri copy nahi chahiye. Dono profiles ek saath activate karna getBean ko fail karta, kyunki do Price beans hoti.
 :::
 
 ## Interview Q&A
@@ -212,13 +210,13 @@ Active profile mess se lab ho jati hai, aur printed number 40 se 50. Price class
 :::qa
 Spring profile kya hai?
 ---
-Beans ya settings ka naam wala set jo sirf tab hai jab woh naam active ho. MessFee spring.profiles.active ko mess set karti hai aur 40 print karti hai. LabFee lab set karti hai aur 50. Bean method pe @Profile use include ya skip karta hai. Price class nahi badalti. Profiles isliye hain taaki ek jar mess aur lab mein chale, doosre codebase ke bina.
+Beans ya settings ka naam wala set jo sirf tab hai jab woh naam active ho. MessFee spring.profiles.active ko mess set karti hai aur 40 print karti hai. LabFee lab set karti hai aur 50. Bean method pe @Profile use include ya skip karta hai. Price class wahi rehti hai. Profiles isliye hain taaki ek jar dono jagah chale, doosre codebase ke bina.
 :::
 
 :::qa
 Price ko component kyun na mark karo jab bean methods bhi hon?
 ---
-@Component scan se Price banwata, aur @Bean methods aur banati. getBean(Price.class) phir ek se zyada dekhta hai aur fail hota hai, ya bina-arg component ban hi nahi sakta kyunki Price ka constructor int maangta hai. Programs Price ko plain class rakhte hain aur PriceConfig use banati hai. Ek active profile, ek bean.
+@Component scan se Price banwata, aur @Bean methods aur banati. getBean(Price.class) phir ek se zyada dekhta hai aur fail hota hai. Bina-arg component ban bhi nahi sakta, kyunki Price ka constructor int maangta hai. Programs Price ko plain class rakhte hain aur PriceConfig use banati hai. Ek active profile, ek bean.
 :::
 
 :::qa
@@ -230,11 +228,11 @@ System property file ko override karti hai. Environment variable system property
 :::qa
 Properties aur YAML mein farak kya hai?
 ---
-Woh ek map ki do spellings hain. Properties file mein fee.rupees=40 YAML mein fee, phir rupees, 40 hai. Boot dono padhta hai. YAML spaces pe sakht hai. Tab parse error hai. Jo spelling team pehle se use karti hai woh lo. Is chapter ka chalne wala farak profile hai, file format nahi. Project ki application.properties sirf banner aur logs ko khamosh karti hai.
+Woh ek map ki do likhawat hain. Properties file mein fee.rupees=40 YAML mein fee, phir rupees, 40 hai. Boot dono padhta hai. YAML spaces pe sakht hai. Tab parse error hai. Jo spelling team pehle se use karti hai woh lo. Is chapter ka chalne wala farak profile hai, file format nahi. Project ki application.properties sirf banner aur logs ko khamosh karti hai.
 :::
 
 :::qa
 Agar koi profile na mile to kya hota hai?
 ---
-Koi bean method nahi chalti. getBean(Price.class) throw karta hai kyunki Price hai hi nahi. Programs run se pehle hamesha mess ya lab set karti hain, isliye ek method chalti hai. Asli service mein property bhoolna startup failure hai, jo chup chaap 0 lene se behtar hai. Har deployment ko profile do, ya ek bean ko bina profile ke rakho taaki woh default ke roop mein ho.
+Koi bean method nahi chalti. getBean(Price.class) throw karta hai kyunki Price hai hi nahi. Programs run se pehle hamesha mess ya lab set karti hain, isliye ek method chalti hai. Asli service mein property bhoolna startup failure hai. Chup chaap 0 lena us se ganda hai, kyunki galat price nikal jaati hai. Har deployment ko profile do, ya ek bean ko bina profile ke rakho taaki woh default ke roop mein ho.
 :::

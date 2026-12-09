@@ -10,13 +10,13 @@ code: java
 
 ## Why it matters
 
-The library API kept cards in a list that dies with the process. A job needs a table that can save a card and find it again, without a copied SQL string in every chapter. An interviewer asks for an entity, an id, a repository, a derived query, a relationship, and a page. Where you'll see this in a real job: the mess desk writes Meera's fee of 40 into a row, and the next request reads that row. This sample uses H2 in memory, so the row is gone when the process stops. The API is the same one the next chapter points at a Postgres URL. The SQL text is not printed, because that text can change with the library version.
+The library API kept cards in a list that dies with the process. When the process stops, the cards are gone. A job needs a table that can save a card and find it again, without a copied SQL string in every chapter. An interviewer asks for an entity, an id, a repository, a derived query, a relationship, and a page. Where you'll see this in a real job: Meera's fee of 40 is written into a row, and the next request reads that row. This sample uses H2 in memory, so the row is gone when the process stops. The API is the same one the next chapter points at a Postgres URL. The SQL text is not printed, because that text can change with the library version.
 
 ## Definition
 
-Spring Data JPA maps a class to a table and a method name to a query. You do not write the query text. The name on the interface tells Boot which query to build.
+JPA maps a Java class to a database table. Spring Data maps a method name on that class to a query. You do not write the query text. The name on the interface tells Boot which query to build.
 
-Think of the mess register. Each line is a row. The name and the fee are separate columns. The clerk looks up a line. You say the method name.
+Each row is one object. The name and the fee are separate columns. You say the method name. Spring Data builds the query from that name.
 
 A tiny example: `save` writes Meera. `findByName("Meera")` returns the fee 40.
 
@@ -34,11 +34,11 @@ A tiny example: `save` writes Meera. `findByName("Meera")` returns the fee 40.
 
 `DeskRow` is a desk named `mess`. `SeatRow` is a seat with a holder and a fee. `@ManyToOne` points from the seat to the desk. `@OneToMany(mappedBy = "desk")` points from the desk to the seats. `mappedBy` means the owner is the seat's `desk` field. Set both sides: `seat.setDesk(desk)` and `desk.getSeats().add(seat)`. Leave one side empty and the list can look empty after the save. `cascade = CascadeType.ALL` means the seat is saved when the desk is saved. `JpaPage` saves the desk, reads it back with `findByName("mess")`, and prints the first seat's fee, `40`.
 
-`FetchType.EAGER` loads the seats with the desk. This sample needs that because `open-in-view` is false and the print happens after the call that loaded the desk. The pitfall of EAGER is that asking for the desk name still loads every seat. Day to day, LAZY is the better default, and the read stays inside the method that opens a transaction. That transaction is a later chapter. EAGER is here only so the fee can be printed.
+`FetchType.EAGER` loads the seats with the desk. This sample needs that because `open-in-view` is false and the print happens after the call that loaded the desk. The pitfall of EAGER is that asking for the desk name still loads every seat. Day to day, keep LAZY, and keep the read inside the method that opens a transaction. That transaction is a later chapter. EAGER is here only so the fee can be printed.
 
 ### The page
 
-`seats.save(new SeatRow("Asha", 30))` adds a second row. There are now two seats. `PageRequest.of(0, 1, Sort.by("id"))` asks for page zero, size one, sorted by id. `getTotalElements()` is `2`. `getContent().get(0).getHolder()` is `Meera`, because Meera was saved first and has the smaller id. Without `Sort`, the first row is not a promise. `findAll()` as a `List` pulls every row into memory. A `Page` pulls one screen and keeps the total as a separate count. Use a page when the desk has more cards than one screen. Use `findByName` when you want one name.
+`seats.save(new SeatRow("Asha", 30))` adds a second row. There are now two seats. `PageRequest.of(0, 1, Sort.by("id"))` asks for page zero, size one, sorted by id. `getTotalElements()` is `2`. `getContent().get(0).getHolder()` is `Meera`, because Meera was saved first and has the smaller id. Without `Sort`, the first row is not a promise. `findAll()` as a `List` pulls every row into memory. A `Page` pulls one screen and keeps the total as a separate count. Use a page when there are more cards than one screen. Use `findByName` when you want one name.
 
 | | List | Page |
 | --- | --- | --- |
@@ -274,9 +274,9 @@ The seat's desk and the desk's list are different fields. mappedBy means the own
 :::
 
 :::qa
-Why is the fetch EAGER, and why is that not the daily choice?
+Why is the fetch EAGER, and why is that not the usual choice?
 ---
-open-in-view is false, and the fee is printed after the call that loaded the desk. EAGER fills the seats in that same query, so getFee returns 40. Day to day, keep LAZY, or a request for the desk name still loads every seat. Keeping the read inside a transaction is the next chapter. EAGER is here only for this print.
+open-in-view is false, and the fee is printed after the call that loaded the desk. EAGER fills the seats in that same query, so getFee returns 40. Keep LAZY for ordinary reads, or a request for the desk name still loads every seat. Keeping the read inside a transaction is the next chapter. EAGER is here only for this print.
 :::
 
 :::qa

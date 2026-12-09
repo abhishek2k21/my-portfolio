@@ -10,13 +10,13 @@ code: java
 
 ## Why it matters
 
-A single class that parses JSON, checks the name, and keeps the list is the knot again, just over HTTP. The library needs a window, a rule, and a shelf. Interviewers want those three, with only the tools you already have: no database yet. Where you'll see this in a real job: POST a card for Meera at 40, then GET it back by the index 0, and GET on an empty shelf is 404.
+A single class that parses JSON, checks the name, and keeps the list does three jobs in one place. Now those jobs sit on HTTP. The library needs a controller, a service, and a store. Interviewers want those three, with only the tools you already have: no database yet. Where you'll see this in a real job: POST a card for Meera at 40, then GET it back by the index 0, and GET on an empty list is 404.
 
 ## Definition
 
 The controller speaks HTTP. The service is the rule the controller calls. The store holds the list. A card is the record you already turn into JSON. The id in this project is the list index, starting at 0.
 
-Think of the library window, the librarian, and the shelf behind them. You do not walk into the shelf. You ask the librarian. The librarian does not invent a second shelf on each question.
+You do not keep the store inside the controller. The controller calls the service. The service calls the store. Each request does not build a new store.
 
 Tiny example: POST Meera, then GET `/cards/0`. The lines are 201, the JSON, 200, and the same JSON.
 
@@ -24,11 +24,11 @@ Tiny example: POST Meera, then GET `/cards/0`. The lines are 201, the JSON, 200,
 
 ### Three types
 
-`Card` is `@NotBlank` on the name, from the validation chapter. `CardStore` is a `@Repository` with an `ArrayList`. `add` appends. `find` returns null when the index is outside the list. `CardService` is a `@Service` that takes the store in its constructor. It does not call `new` on the store. `Cards` is the `@RestController`. It takes the service. POST calls `add` and returns 201 with the card. GET calls `find`. Null becomes 404 with an empty body in `LibraryMiss`, and a found card becomes 200 and the JSON.
+`Card` is `@NotBlank` on the name, from the validation chapter. `CardStore` is a `@Repository` with an `ArrayList`. `add` appends. `find` returns null when the index is outside the list. `CardService` is a `@Service` that takes the store in its constructor. It does not call `new` on the store. `Cards` is the `@RestController`. It takes the service. POST calls `add` and returns 201 with the card. GET calls `find`. Null becomes 404 with an empty body in `LibraryMiss`. A found card becomes 200 and the JSON.
 
 `LibraryApi` posts `{"name":"Meera","fee":40}` with the JSON content type, prints the status and the body, then GETs `/cards/0` and prints those too. The four lines are 201, the JSON, 200, and the JSON again. The list lives inside one process. The second request sees the card because it is the same server, not a second program.
 
-`LibraryMiss` starts a fresh server and GETs `/cards/0` with nothing stored. `find` returns null. The status is 404. The body is empty because `ResponseEntity.status(404).build()` sends no JSON. The sample prints only the status, so there is no timestamp. Advice could phrase that 404. This project answers in the controller, which you already know how to do. The shelf is simply empty.
+`LibraryMiss` starts a fresh server and GETs `/cards/0` with nothing stored. `find` returns null. The status is 404. The body is empty because `ResponseEntity.status(404).build()` sends no JSON. The sample prints only the status, so there is no timestamp. Advice could phrase that 404. This project answers in the controller, which you already know how to do. The list is simply empty.
 
 ### What is not here
 
@@ -48,7 +48,7 @@ Which one should you pick? Keep HTTP in the controller, the pass-through in the 
 
 ## Example
 
-Save and read, then an empty shelf. Guess the lines.
+Save and read, then an empty list. Guess the lines.
 
 ```java LibraryApi.java run
 package dev.learn.library;
@@ -268,7 +268,7 @@ Next, an entity and a repository will keep the card in H2 instead of an `ArrayLi
 :::qa
 Why three types instead of one controller?
 ---
-The controller knows HTTP: paths, status, JSON. The service is the method the controller calls. The store owns the ArrayList. LibraryApi wires them by constructor, and the context builds them. A controller that also holds the list is the knot from the first chapter, moved onto the web. Splitting them means a later database store can replace CardStore without rewriting the status codes.
+The controller knows HTTP: paths, status, JSON. The service is the method the controller calls. The store owns the ArrayList. LibraryApi wires them by constructor, and the context builds them. A controller that also holds the list does three jobs in one class, on the web. Splitting them means a later database store can replace CardStore without rewriting the status codes.
 :::
 
 :::qa
@@ -292,5 +292,5 @@ ResponseEntity.status(404).build() sends no body. The sample prints the status, 
 :::qa
 What breaks if the name is blank?
 ---
-@Valid and @NotBlank reject the POST before add runs. The status is 400, which the validation chapter already printed. LibraryApi sends Meera, so the path you see is 201 and then 200. A blank name is not stored at index 0. The shelf does not gain an empty card that GET would later return.
+@Valid and @NotBlank reject the POST before add runs. The status is 400, which the validation chapter already printed. LibraryApi sends Meera, so the path you see is 201 and then 200. A blank name is not stored at index 0. The list does not gain an empty card that GET would later return.
 :::

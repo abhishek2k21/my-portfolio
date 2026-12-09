@@ -10,13 +10,11 @@ code: java
 
 ## Why it matters
 
-Pichhla chapter H2 pe chala, bina yeh kahe ki URL kya hai. Laptop ka test aur shared library ka Postgres alag darwaze hain. Interviewer H2 memory properties, Postgres URL, aur woh types maangta hai jo alag hain: identity aur text. Asli job mein local run memory use karti hai, aur shared desk apna server. Yeh sample woh URL print karta hai jo sach mein khulta hai, Meera save karta hai, aur id `1` dikhata hai. Doosra program Postgres ka URL print karta hai aur use kholta nahi. Build mein Postgres installed nahi hai, isliye chalne wala database H2 hai. Yeh baat seedhi hai. Image ya server yahan start nahi hua.
+Pichhla chapter H2 pe chala, bina yeh kahe ki URL kya hai. Laptop ka test aur shared Postgres alag databases hain. Interviewer H2 memory properties, Postgres URL, aur woh types maangta hai jo alag hain: identity aur text. Asli job mein local run memory use karti hai, aur shared Postgres apna server hai. Yeh sample woh URL print karta hai jo sach mein khulta hai, Meera save karta hai, aur id `1` dikhata hai. Doosra program Postgres ka URL print karta hai aur use kholta nahi. Build mein Postgres installed nahi hai, isliye chalne wala database H2 hai. Image ya server yahan start nahi hua.
 
 ## Definition
 
-Datasource URL Boot ko batata hai kaun sa database khule. H2 is process ke andar rehta hai. Postgres apne server pe rehta hai.
-
-Do gate socho. Mess ka gate memory hai, jo band hote hi khali ho jata hai. College ka gate ek alag building hai, jo process ke baad bhi khadi rehti hai.
+H2 lesson ke liye in-memory database hai. Data is process ke andar rehta hai. Process band hote hi data chala jata hai. Postgres asli database hai. Woh apne server pe rehta hai. Process band hone ke baad bhi data wahan rehta hai. Datasource URL Boot ko batata hai kaun sa database khule.
 
 Chhota example: chalne wala URL `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` hai, aur pehli id `1` hai.
 

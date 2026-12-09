@@ -2,7 +2,7 @@
 title: Project: CRUD API
 slug: project-crud-api
 section: spring
-description: Student create 201 hai, replace fee 50 hai, delete ke baad 404 hai, khali naam 400 hai. Transaction count 0 hai.
+description: CRUD ek resource pe create, read, update, aur delete hai, aur galat input ek hi error shape mein lautata hai.
 tags: [crud, h2, validation, advice]
 template: concept
 code: java
@@ -10,13 +10,15 @@ code: java
 
 ## Why it matters
 
-Ab tak har idea alag program mein tha. Desk ek API chahti hai jo card banaye, padhe, badle, aur hataaye, khali naam rokhe, gayab id pe 404 de, aur do saves ko ek transaction mein rakhe. Interviewer yahi stack maangta hai: Spring Data, DTO, validation, advice, ek transactional method, H2. Asli job mein student Meera fee 40 se shuru hoti hai, fee 50 ho jaati hai, phir card hat jaata hai. Security is chapter mein nahi hai. Output stable hai: id `1`, naam Meera, phir missing, phir `name`.
+Ab tak har idea alag program mein tha. Ek API chahiye jo card banaye, padhe, badle, aur hataaye, khali naam roke, gayab id pe 404 de, aur do saves ko ek transaction mein rakhe. Bina ek jagah ke aap in rules ko alag alag dekhte ho, saath nahi.
+
+Interviewer yahi stack maangta hai: Spring Data, DTO, validation, advice, ek transactional method, aur H2. Spring Data repository methods deta hai. DTO woh chhota object hai jo API ke paar jaata hai, entity nahi.
+
+Asli job mein student Meera fee `40` se shuru hoti hai, fee `50` ho jaati hai, phir row hat jaati hai. Security is chapter mein nahi hai. Output stable hai: id `1`, naam Meera, phir missing, phir `name`.
 
 ## Definition
 
-CRUD create, read, update, aur delete hai. Ek API un charon ko ek resource pe karti hai, aur galat input ko ek hi error shape mein lautati hai.
-
-Library desk socho. Nayi card, purani card, fee badalna, card faadna. Khali naam wapas aa jata hai. Jo card nahi hai, uske liye missing slip hai.
+CRUD create, read, update, aur delete hai. Ek API un charon ko ek resource pe karti hai. Resource yahan ek student row hai. Galat input ek hi error shape mein lautata hai, taaki caller ko har galti pe naya JSON na samajhna pade.
 
 Chhota example: POST Meera `201` deta hai aur body `{"id":1,"name":"Meera","fee":40}` hai.
 
@@ -24,23 +26,25 @@ Chhota example: POST Meera `201` deta hai aur body `{"id":1,"name":"Meera","fee"
 
 ### Char routes
 
-`StudentForm` request hai, `@NotBlank` naam pe. `StudentView` response hai, `id`, `name`, `fee`. Entity `StudentRow` table mein rehti hai. Service form se row banati hai aur view return karti hai. Controller entity return nahi karta.
+`StudentForm` request hai. `@NotBlank` naam pe hai. Iska matlab naam ki string khali nahi ho sakti. `StudentView` response hai, `id`, `name`, `fee`. Entity `StudentRow` table mein rehti hai. Service form se row banati hai aur view return karti hai. Controller entity return nahi karta. Isliye table ka extra column JSON mein nahi aata jab tak view na badle.
 
-POST `/students` `201` deta hai. GET `/students/{id}` `200` deta hai. PUT wahi id pe fee badalta hai, phir bhi `200`, body `fee` `50`. DELETE `204` deta hai aur body nahi. Uske baad GET `/students/1` `404` hai, kyunki row gayab hai. `@PathVariable("id")` naam quotes mein hai. Bina naam ke yeh compiler request ko `500` bana deta hai. Yahan naam likha hai.
+POST `/students` `201` deta hai. `201` ka matlab resource ban gayi. GET `/students/{id}` `200` deta hai. PUT wahi id pe fee badalta hai, phir bhi `200`, body `fee` `50`. DELETE `204` deta hai aur body nahi. `204` ka matlab kaam ho gaya aur koi JSON nahi bhejni. Uske baad GET `/students/1` `404` hai, kyunki row gayab hai. `404` ka matlab id mili nahi.
 
-`server.port=0` hai. HTTP on hai, isliye `web-application-type=none` nahi hai. H2 URL `jdbc:h2:mem:students` hai. `create-drop` tables is process ke liye banata hai. Pehli insert ki id `1` hai, isliye GET `/students/1` wahi card hai jo POST ne banayi.
+`@PathVariable("id")` naam quotes mein hai. Bina naam ke yeh compiler request ko `500` bana deta hai. `500` ka matlab server ke andar unexpected failure. Yahan naam likha hai, isliye path ka number method tak pahunchta hai.
+
+`server.port=0` hai. HTTP on hai, isliye `web-application-type=none` nahi hai. H2 URL `jdbc:h2:mem:students` hai. `create-drop` tables is process ke liye banata hai aur process ke baad mita deta hai. Pehli insert ki id `1` hai, isliye GET `/students/1` wahi row hai jo POST ne banayi.
 
 ### Galat input
 
-Khali naam `{"name":"","fee":40}` `@Valid` pe rukta hai. Method chalti nahi. `StudentAdvice` `MethodArgumentNotValidException` pakadta hai aur pehli field error ka naam `name` JSON mein deta hai. Status `400` hai. Boot ka default error JSON, jisme timestamp hota hai, print nahi hota.
+Khali naam `{"name":"","fee":40}` `@Valid` pe rukta hai. `@Valid` ka matlab Spring method se pehle rules check karta hai. Method chalti nahi. `StudentAdvice` `MethodArgumentNotValidException` pakadta hai aur pehli field error ka naam `name` JSON mein deta hai. Status `400` hai. `400` ka matlab client ne galat body bheji. Boot ka default error JSON, jisme timestamp hota hai, print nahi hota, kyunki advice us exception ko khud likhti hai.
 
-`MissingStudent` tab udti hai jab id na ho. Advice `404` aur `{"error":"missing"}` deti hai. Delete ke baad wahi id missing hai. GET `9` bhi missing hota, yeh program delete ke baad `1` maangta hai.
+`MissingStudent` tab udti hai jab id na ho. Advice `404` aur `{"error":"missing"}` deti hai. Delete ke baad wahi id missing hai. GET `9` bhi missing hota. Yeh program delete ke baad `1` maangta hai.
 
 ### Transaction
 
-`FeeRoll` alag process hai. `FeeBook.both` Meera aur Asha save karta hai, phir `IllegalStateException` phekta hai. Call `getBean` se aati hai, isliye proxy `@Transactional` chalata hai. Count `0` hai. Yeh wahi rule hai jo pichhle chapter mein tha, ab student cards pe. `this.both()` yahan nahi hai. Call bean ke through hai.
+`FeeRoll` alag process hai. Transaction yahan database writes ka woh group hai jo saath commit hota hai ya saath roll back hota hai. `FeeBook.both` Meera aur Asha save karta hai, phir `IllegalStateException` phekta hai. Call `getBean` se aati hai, isliye proxy `@Transactional` chalata hai. Proxy woh wrapper hai jo Spring bean ke around rakhta hai. Count `0` hai. Yeh wahi rule hai jo pichhle chapter mein tha, ab student rows pe. `this.both()` yahan nahi hai. Call bean ke through hai.
 
-Do cards ek page pe likhi jaati hain. Throw page ko faad deta hai. Isliye count `0` hai, `1` nahi. Agar call `this.both()` hoti, to har save commit ho jaata aur count `2` rehta. Capstone woh galti dohraata nahi. Woh sahi call dikhata hai.
+Do rows ek group hain. Throw group ko hata deta hai. Isliye count `0` hai, `1` nahi. Agar call `this.both()` hoti, to har save apna chhota transaction commit kar leti aur count `2` rehta. Yeh program woh galti dohraata nahi. Woh sahi call dikhata hai.
 
 | | CRUD route | Advice | Transaction |
 | --- | --- | --- | --- |
@@ -50,11 +54,11 @@ Do cards ek page pe likhi jaati hain. Throw page ko faad deta hai. Isliye count 
 | Speed ya memory | Ek row ek request | Chhota `ErrBody` | Rollback dono rows |
 | Common pitfall | Entity return kar dena | Timestamp wala default JSON | `this.both()` jo rollback na kare |
 
-Kaun sa chunoon? Route se view bhejo. Advice se `error` field bhejo. Do saves ke liye bean pe `@Transactional` call karo. `CrudApi` status aur body print karta hai. `FeeRoll` sirf count `0` print karta hai. SQL nahi. Security nahi. Agle chapter in calls ko test mein band karega.
+Kaun sa chunoon? Route se view bhejo. Advice se `error` field bhejo. Do saves ke liye bean pe `@Transactional` call karo. `CrudApi` status aur body print karta hai. `FeeRoll` sirf count `0` print karta hai. SQL nahi. Security nahi. Agla chapter in calls ko test mein band karega.
 
 ## Example
 
-Pehle poori desk. Phir rollback. Guess: `201`, view, `200`, view, `200`, fee 50, `204`, `404`, missing, `400`, name, phir `0`.
+Pehle poori API. Phir rollback. Guess: `201`, view, `200`, view, `200`, fee 50, `204`, `404`, missing, `400`, name, phir `0`.
 
 ```java CrudApi.java run
 package dev.learn.library;
@@ -294,6 +298,8 @@ public class FeeRoll {
 
 POST view banata hai, id `1`. GET wahi view `200` pe laata hai. PUT fee `50` karta hai aur id wahi rehti hai. DELETE `204` hai, body khali hai, isliye agla print us status ke baad seedha `404` hai. GET ab missing hai. Khali naam `400` hai aur error field `name` hai. `FeeRoll` do rows likhta hai aur throw pe dono mita deta hai. Count `0` hai. Dono programs alag H2 memory hain. Ek ki delete doosri ki ginti nahi badalti.
 
+Line by line, `CrudApi` pehle POST karta hai, phir usi id ko GET karta hai, phir PUT se fee badalta hai, phir DELETE, phir wahi id GET karta hai, phir khali naam POST karta hai. `FeeRoll` alag context hai. `both` do saves ke baad throw karta hai, aur proxy rollback karta hai.
+
 Khud try karo. DELETE ke baad GET `1` kyun `404` hai?
 
 :::answer
@@ -302,12 +308,12 @@ remove row delete karta hai. existsById false ho to MissingStudent udti hai, del
 
 ## Common mistakes
 
-- `@PathVariable` bina naam ke. Compiler us request ko fail karta hai.
+- `@PathVariable` bina naam ke. Compiler us request ko fail karta hai aur status `500` ban sakta hai.
 - Entity ko response bana dena. Id ke saath aur columns bahar aa jaate hain.
 - Advice na likhna, phir timestamp wala JSON aa jaata hai.
-- Khali body wale `204` ko JSON samajhna.
-- Transaction ko `this.both()` se call karna. Count `0` nahi rehta.
-- `create-drop` ko shared database pe laga dena.
+- Khali body wale `204` ko JSON samajhna. Us status pe body nahi hoti.
+- Transaction ko `this.both()` se call karna. Count `0` nahi rehta, kyunki proxy nahi chalta.
+- `create-drop` ko shared database pe laga dena. Yahan memory H2 hai, shared database nahi.
 
 ## Summary
 
@@ -338,7 +344,7 @@ both par @Transactional hai aur call getBean se aati hai. IllegalStateException 
 :::qa
 Is API mein DTO aur entity alag kyun hain?
 ---
-StudentForm aur StudentView wire hain. StudentRow table hai. Service view banati hai, controller row return nahi karta. CrudApi ki body id, name, aur fee hai, kyunki view mein wahi hain. Extra column row pe ho to bhi JSON nahi badalta jab tak view na badle. Yahi wajah hai ki form aur row do types hain.
+StudentForm aur StudentView wire hain. DTO woh chhota object hai jo API ke paar jaata hai. StudentRow table ki entity hai. Service view banati hai, controller row return nahi karta. CrudApi ki body id, name, aur fee hai, kyunki view mein wahi hain. Extra column row pe ho to bhi JSON nahi badalta jab tak view na badle. Yahi wajah hai ki form aur row do types hain.
 :::
 
 :::qa
@@ -350,7 +356,7 @@ Dono ErrBody hain, field error. Khali naam pe field name hai, isliye {"error":"n
 :::qa
 Id 1 har run pe kyun wahi hai?
 ---
-H2 memory khali shuru hoti hai aur IDENTITY pehli insert ko 1 deti hai. CrudApi ek hi POST karta hai, phir usi id ko GET aur PUT karte hain. Doosra POST hota to id 2 hoti. Delete ke baad 1 gayab hai. FeeRoll apni memory database hai, uska count 0 hai, uski id is print mein hai hi nahi.
+H2 memory khali shuru hoti hai aur IDENTITY pehli insert ko 1 deti hai. IDENTITY ka matlab database agla number khud deta hai. CrudApi ek hi POST karta hai, phir usi id ko GET aur PUT karte hain. Doosra POST hota to id 2 hoti. Delete ke baad 1 gayab hai. FeeRoll apni memory database hai, uska count 0 hai, uski id is print mein hai hi nahi.
 :::
 
 :::qa
@@ -360,7 +366,7 @@ ResponseEntity.status(204).build() khali body hai. Program sirf status print kar
 :::
 
 :::qa
-Transactional method is capstone mein kya karti hai?
+Transactional method is program mein kya karti hai?
 ---
-FeeBook.both do cards save karti hai aur short payment pe throw karti hai. Call bean ke through hai, isliye rollback hota hai aur count 0 hai. CrudApi ki routes is method ko call nahi karti. Woh alag process hai taaki HTTP output aur count alag rahein. Self-invocation yahan nahi dikhayi, woh pichhla chapter tha.
+FeeBook.both do rows save karti hai aur throw pe rukti hai. Transaction un writes ka group hai. Call bean ke through hai, isliye rollback hota hai aur count 0 hai. CrudApi ki routes is method ko call nahi karti. Woh alag process hai taaki HTTP output aur count alag rahein. Self-invocation yahan nahi dikhayi. Woh pichhla chapter tha.
 :::

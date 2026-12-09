@@ -10,13 +10,13 @@ code: java
 
 ## Why it matters
 
-Posted string Meera ke paas fee nahi hai. Desk ko dono chahiye, aur caller Java nahi bhejega. Interviewer record chahta hai, `Content-Type: application/json`, aur woh exact text jo Jackson likhta hai. Asli job mein: GET `/card` `{"name":"Meera","fee":40}` return karta hai, aur usi text ka POST waisa hi wapas aata hai.
+Posted string Meera ke paas fee nahi hai. Caller ko naam aur fee dono chahiye, aur caller Java nahi bhejega. Interviewer record chahta hai, `Content-Type: application/json`, aur woh exact text jo Jackson likhta hai. Asli job mein: GET `/card` `{"name":"Meera","fee":40}` return karta hai, aur usi text ka POST waisa hi wapas aata hai.
 
 ## Definition
 
-JSON text hai jisme naam aur values hain. Jackson woh library hai jo Boot record ko us text mein aur wapas badalne ke liye use karta hai. Record ke components ka order field ka order hai. Timestamp tab tak nahi judta jab tak aap use type pe na rakho.
+JSON text hai jo objects aur lists store karta hai. Ek object curly braces mein hota hai, naam aur value ke saath. Ek list square brackets mein hoti hai. Jackson woh library hai jo JSON ko Java objects mein badalta hai aur wapas. Boot record ko us text mein likhne ke liye Jackson use karta hai. Record ke components ka order field ka order hai. Timestamp tab tak nahi judta jab tak aap use type pe na rakho.
 
-Library ki slip socho jisme do chapey hue boxes hon, name aur fee. Slip student nahi hai. Woh text hai jo aap desk ke paar dete ho. Jackson boxes ko record se bharta hai, aur record ko boxes se.
+JSON student nahi hai. Yeh text hai. Java object alag hai. Jackson dono ke beech badalta hai.
 
 Chhota example: GET body ke roop mein `new Card("Meera", 40)` `{"name":"Meera","fee":40}` hai.
 
@@ -24,17 +24,17 @@ Chhota example: GET body ke roop mein `new Card("Meera", 40)` `{"name":"Meera","
 
 ### Bahar aur wapas
 
-`Card` record hai jisme `name` aur `fee` hain. `CardJson` `@GetMapping("/card")` se `new Card("Meera", 40)` return karta hai. Class `@RestController` hai, isliye Boot shabd Card nahi likhta. Woh Jackson se kehta hai. Jackson components order mein likhta hai, naam quotes mein, numbers nange. Body bilkul `{"name":"Meera","fee":40}` hai. Sample us extra space pe nahi tikta jo Jackson nahi likhta, aur yeh Boot version extra spaces nahi likhta.
+`Card` record hai jisme `name` aur `fee` hain. `CardJson` `@GetMapping("/card")` se `new Card("Meera", 40)` return karta hai. Class `@RestController` hai. Boot shabd Card nahi likhta. Woh Jackson se kehta hai. Jackson components order mein likhta hai. Naam quotes mein hote hain. Numbers nange hote hain. Body bilkul `{"name":"Meera","fee":40}` hai. Sample us extra space pe nahi tikta jo Jackson nahi likhta. Yeh Boot version extra spaces nahi likhta.
 
 `CardEcho` POST pe `@RequestBody Card` leta hai. Client wahi JSON bhejta hai aur `Content-Type` `application/json` set karta hai. Us header ke bina Boot bytes ko JSON nahi maanta. Jackson `Card` banata hai. Method record return karti hai. Body wahi text hai. Round trip saboot hai ki naam milte hain. JSON mein `Name` likha field `name` nahi bharta. Sample record ke naam use karta hai.
 
-Unknown properties Boot ke Jackson default se ignore hoti hain. Extra `"note":"x"` wala JSON object phir bhi card banta hai. Yeh aasaan hai aur yahi tarika hai jis se typo chhupti hai. Is chapter ke programs sirf do fields bhejte hain, isliye output us default pe nahi tikta. Baad mein unknown fields pe fail karna setting hai, yeh lesson nahi.
+Unknown properties Boot ke Jackson default se ignore hoti hain. Extra `"note":"x"` wala JSON object phir bhi card banta hai. Yeh aasaan hai. Yahi tarika hai jis se typo chhupti hai. Is chapter ke programs sirf do fields bhejte hain. Isliye output us default pe nahi tikta. Baad mein unknown fields pe fail karna setting hai. Yeh lesson nahi.
 
 ### Map nahi
 
-`Map` bhi JSON ban sakta hai, aur key order woh vaada nahi hai jise test mein lock karo. Record ka order components ka order hai. Isliye sample record use karta hai, wahi record idea jo aapne Java Core mein dekha. `createdAt` field mat jodo. Ghadi har run badalti hai.
+`Map` bhi JSON ban sakta hai. Key order woh vaada nahi hai jise test mein lock karo. Record ka order components ka order hai. Isliye sample record use karta hai. Wahi record idea hai jo aapne Java Core mein dekha. `createdAt` field mat jodo. Ghadi har run badalti hai.
 
-Status ab bhi 200 hai, kyunki yeh methods record aam taur pe return karti hain. `ResponseEntity` record ko lapet sakta hai jab 201 chahiye. Capstone karega. Yeh chapter sirf body print karta hai, isliye lesson text hai.
+Status ab bhi 200 hai, kyunki yeh methods record aam taur pe return karti hain. `ResponseEntity` record ko lapet sakta hai jab 201 chahiye. Capstone karega. Yeh chapter sirf body print karta hai. Lesson text hai.
 
 | | record | Map | raw String |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Status ab bhi 200 hai, kyunki yeh methods record aam taur pe return karti hain. 
 | Speed ya memory | Ek chhota object | Ek map, order contract nahi | Koi parse nahi |
 | Common pitfall | Timestamp field | Map print karke key order ki ummeed | Use JSON kehna jab braces na hon |
 
-Kaun sa chunoon? Card record hai. `application/json` bhejo. Body ko usi record ki tarah wapas padho. Maps us case ke liye chhod do jiska shape stable na ho. Raw strings un chapters ke liye chhod do jo aap khatam kar chuke ho.
+Kaun sa chunoon? Card record hai. `application/json` bhejo. Body ko usi record ki tarah wapas padho. Map tab chhod do jab shape stable na ho. Raw string un chapters ke liye chhod do jo aap khatam kar chuke ho.
 
 ## Example
 
@@ -143,7 +143,7 @@ record Card(String name, int fee) {}
 {"name":"Meera","fee":40}
 ```
 
-GET record Java mein banata hai aur Jackson use likhta hai. POST JSON ko record mein padhta hai aur Jackson us record ko likhta hai. Header `Content-Type: application/json` Boot ko andar aate waqt Jackson use karne ko kehta hai. Field order name phir fee hai kyunki record waisa hai. Text mein ghadi nahi hai.
+GET record Java mein banata hai. Jackson use likhta hai. POST JSON ko record mein padhta hai. Jackson us record ko likhta hai. Header `Content-Type: application/json` Boot ko andar aate waqt Jackson use karne ko kehta hai. Field order name phir fee hai, kyunki record waisa hai. Text mein ghadi nahi hai.
 
 Khud try karo. GET `/card` ki body kya hai?
 

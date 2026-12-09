@@ -2,7 +2,7 @@
 title: DTO aur mapping
 slug: dto-mapping
 section: spring
-description: GET body name aur fee hai, id nahi. POST 201 pe wahi shape wapas aati hai.
+description: DTO woh chhota object hai jo aap API ke paar bhejte ho, database ki entity nahi.
 tags: [dto, mapping, jackson]
 template: concept
 code: java
@@ -10,33 +10,37 @@ code: java
 
 ## Why it matters
 
-Entity ko seedha response mein bhejoge to id, aur baad mein koi naya column, caller ke contract mein aa jaata hai. Caller ko naam aur fee chahiye. Database ka number uska kaam nahi. Interviewer request DTO, response DTO, aur haath se mapping maangta hai. Asli job mein desk ki slip pe Meera aur 40 hain. Register ki line pe id bhi hai, slip pe nahi. `DtoGet` `200` aur `{"name":"Meera","fee":40}` deta hai. `DtoPost` `201` aur wahi text deta hai. Mapping library nahi hai. Do lines kaafi hain.
+Entity ko seedha response mein bhejoge to id, aur baad mein koi naya column, caller ke contract mein aa jaata hai. Caller ko naam aur fee chahiye. Database ka number uska kaam nahi. Bina alag object ke aap wire ka shape aur table ka shape ek hi rakhte ho.
+
+Interviewer request DTO, response DTO, aur haath se mapping maangta hai. Mapping ka matlab fields ko ek object se doosre object mein copy karna hai.
+
+Asli job mein screen pe naam aur fee dikhte hain. Table ki id us screen ka contract nahi hai. `DtoGet` `200` aur `{"name":"Meera","fee":40}` deta hai. `DtoPost` `201` aur wahi text deta hai. Mapping library nahi hai. Do lines kaafi hain.
 
 ## Definition
 
-DTO woh shape hai jo wire pe jaati hai. Entity woh row hai jo table mein rehti hai. Dono ka record alag hai.
+DTO woh chhota object hai jo aap API ke paar bhejte ho. Yeh database ki entity nahi hai. Entity woh Java class hai jo table ki row se judi rehti hai, id ke saath. DTO mein sirf woh fields hain jo caller ko chahiye.
 
-Slip aur register socho. Slip student ke haath mein hai, naam aur fee. Register clerk ke paas hai, usme id bhi hai. Aap slip dete ho, register nahi.
-
-Chhota example: GET body `{"name":"Meera","fee":40}` hai. Id us text mein nahi hai.
+Chhota example: GET body `{"name":"Meera","fee":40}` hai. Id us text mein nahi hai, kyunki DTO pe id hai hi nahi.
 
 ## How it works
 
 ### Response
 
-`CardView` record hai, components `name` phir `fee`. Jackson usi order mein likhta hai. Id component nahi hai, isliye JSON mein id nahi aati. `ViewRow` entity hai. Uske paas `id`, `name`, aur `fee` hain. `ViewService.one` row save karta hai aur `new CardView(row.getName(), row.getFee())` return karta hai. Controller `CardView` return karta hai, entity nahi. `DtoGet` GET `/card` pe status `200` aur body wahi JSON print karta hai.
+`CardView` ek record hai. Record ek chhota type hai jiske components likhe hote hain. Yahan components `name` phir `fee` hain. Jackson woh library hai jo record ko JSON text mein likhta hai, aur JSON text ko wapas record banata hai. Jackson components ke order mein likhta hai. Id component nahi hai, isliye JSON mein id nahi aati.
 
-Agar controller `ViewRow` return karta, to body mein id bhi hoti, jaise `1`. Yeh chapter woh contract nahi chahta. Id database ki hai. Agle request pe woh number badal sakta hai agar table khali shuru ho. Name aur fee stable hain. Isliye view mein wahi do fields hain.
+`ViewRow` entity hai. Uske paas `id`, `name`, aur `fee` hain. `ViewService.one` row save karta hai aur `new CardView(row.getName(), row.getFee())` return karta hai. Controller `CardView` return karta hai, entity nahi. `DtoGet` GET `/card` pe status `200` aur body wahi JSON print karta hai.
+
+Agar controller `ViewRow` return karta, to body mein id bhi hoti, jaise `1`. Yeh chapter woh contract nahi chahta. Id database ki hai. Agle request pe woh number badal sakta hai jab table khali shuru ho. Name aur fee stable hain. Isliye view mein wahi do fields hain.
 
 ### Request
 
-`CardForm` woh record hai jo POST body se banta hai. `CardOut` woh record hai jo wapas jaata hai. Dono pe `name` aur `fee` hain, id nahi. `FormService.take` form se `FormRow` banata hai, save karta hai, aur `CardOut` return karta hai. Copy haath se hai: `form.name()`, `form.fee()`, phir row ke getters. Koi mapper library classpath pe nahi hai. Library tab jodna jab uske tests hon. Yeh chapter nahi jodta.
+`CardForm` woh record hai jo POST body se banta hai. `CardOut` woh record hai jo wapas jaata hai. Dono pe `name` aur `fee` hain, id nahi. `FormService.take` form se `FormRow` banata hai, save karta hai, aur `CardOut` return karta hai. Copy haath se hai: `form.name()`, `form.fee()`, phir row ke getters. Koi mapper library classpath pe nahi hai. Library tab jodna jab uske tests is project mein chalain. Yeh chapter nahi jodta.
 
-`DtoPost` `Content-Type: application/json` ke saath `{"name":"Meera","fee":40}` bhejta hai. Bina header ke Boot record nahi banata. Status `201` hai, kyunki `ResponseEntity.status(201)` hai. Body wahi JSON hai. Entity bahar nahi gayi.
+`DtoPost` `Content-Type: application/json` ke saath `{"name":"Meera","fee":40}` bhejta hai. Content-Type batata hai ki body ka text kis shape mein hai. Bina is header ke Boot bytes ko JSON nahi maanta, aur record nahi banta. Status `201` hai, kyunki `ResponseEntity.status(201)` hai. `ResponseEntity` status aur body ko ek saath bhejta hai. Body wahi JSON hai. Entity bahar nahi gayi.
 
-`server.port=0` random port hai. `web-application-type=none` yahan nahi hai, kyunki HTTP chahiye. H2 memory hai. `create-drop` hai. Banner aur log band hain, taaki status aur body ke alawa kuch na chhupe.
+`server.port=0` random port hai. `web-application-type=none` yahan nahi hai, kyunki HTTP chahiye. H2 memory hai. `create-drop` hai, matlab tables is process ke liye banenge. Banner aur log band hain, taaki status aur body ke alawa kuch na chhupe.
 
-`CardForm` aur `CardOut` ke fields ek jaise hain, phir bhi do types hain. Request kal `note` le sakti hai jab response use na dikhaye. Ek hi record dono kaam ke liye rakhoge to woh alag hona band ho jaata hai. Copy ki jagah entity return karna chhota lagta hai, aur id contract mein aa jaati hai. `DtoGet` view banane se pehle row save karta hai, isliye table mein id hai. Print us id ko nahi chhuta. Log mein `row.getId()` mat daalna. Pehli run pe `1` hota hai, doosri shape pe nahi, aur yeh chapter woh number lock nahi karta. Lock naam aur fee hai.
+`CardForm` aur `CardOut` ke fields ek jaise hain, phir bhi do types hain. Request kal `note` le sakti hai jab response use na dikhaye. Ek hi record dono kaam ke liye rakhoge to woh alag hona band ho jaata hai. Copy ki jagah entity return karna chhota lagta hai, aur id contract mein aa jaati hai. `DtoGet` view banane se pehle row save karta hai, isliye table mein id hai. Print us id ko nahi chhuta. `row.getId()` ko log mein mat daalna. Pehli run pe `1` ho sakta hai, doosri shape pe nahi. Yeh chapter woh number lock nahi karta. Lock naam aur fee hai.
 
 | | entity | DTO |
 | --- | --- | --- |
@@ -48,7 +52,7 @@ Agar controller `ViewRow` return karta, to body mein id bhi hoti, jaise `1`. Yeh
 
 Kaun sa chunoon? Service ke andar entity. Controller ke kinare DTO. `DtoGet` aur `DtoPost` dono `{"name":"Meera","fee":40}` print karte hain. Id un lines mein nahi hai.
 
-Agla chapter in pieces ko ek CRUD API mein jodega: validation, advice, aur ek transactional method. Security abhi nahi.
+Agla chapter in pieces ko ek CRUD API mein jodega: validation, advice, aur ek transactional method. Security abhi nahi. Validation ka matlab galat input ko method se pehle rokna hai. Advice ka matlab exception ko ek status aur ek JSON mein badalna hai.
 
 ## Example
 
@@ -233,6 +237,8 @@ public class DtoPost {
 
 `DtoGet` row save karta hai aur view return karta hai. Status aam return pe `200` hai. Body mein id nahi, kyunki record mein id nahi. `DtoPost` form ko row banata hai aur `CardOut` ko `201` ke saath bhejta hai. Header JSON hai. Dono bodies ek jaise hain: name phir fee.
 
+Line by line, `DtoGet` context start karta hai, port padhta hai, aur GET `/card` bhejta hai. Service Meera aur `40` save karti hai, phir sirf name aur fee copy karti hai. Jackson wahi do fields likhta hai. `DtoPost` wahi JSON POST karta hai, `Content-Type` set karta hai, aur status `201` print karta hai. Entity ki id dono prints mein nahi aati.
+
 Khud try karo. Id body mein kyun nahi aati?
 
 :::answer
@@ -242,16 +248,16 @@ CardView aur CardOut mein sirf name aur fee hain. Jackson wahi components likhta
 ## Common mistakes
 
 - Entity ko controller se return karna. Id body mein aa jaati hai.
-- Request DTO aur entity ko ek hi type bana dena.
-- Mapper library jodna bina test ke. Yahan copy do lines hai.
-- POST pe `Content-Type: application/json` bhoolna.
+- Request DTO aur entity ko ek hi type bana dena. Kal ek extra field contract ko badal deti hai.
+- Mapper library jodna bina test ke. Yahan copy do lines hai, aur woh nazar aati hai.
+- POST pe `Content-Type: application/json` bhoolna. Bina header ke record nahi banta.
 - `web-application-type=none` laga dena, phir HTTP band ho jaana.
 - Id ko JSON contract mein lock karna, jab sample ka contract naam aur fee hai.
 
 ## Summary
 
 - **View.** `CardView` mein name aur fee hain. GET body mein id nahi hai.
-- **Status.** `DtoGet` `200` hai. `DtoPost` `201` hai.
+- **Status.** `DtoGet` `200` hai. `DtoPost` `201` hai, kyunki code ne status set kiya.
 - **Form.** POST `CardForm` leta hai aur `CardOut` deta hai. Text wahi hai.
 - **Copy.** `name()` aur `fee()` haath se row pe jaate hain. Library nahi hai.
 - **Entity.** `ViewRow` aur `FormRow` table mein rehte hain. Wire pe nahi jaate.
@@ -277,7 +283,7 @@ FormService CardOut banata hai, FormRow nahi. ResponseEntity 201 ke saath us rec
 :::qa
 Entity aur DTO alag kyun hain?
 ---
-Entity table hai, id ke saath. DTO wire hai, name aur fee. DtoGet ViewRow save karta hai aur CardView return karta hai. Body {"name":"Meera","fee":40} hai, id nahi. Agar entity bahar jaati, to id contract ban jaati. Agle column se caller bhi badal jaata. Service ke andar entity rakho. Controller DTO de.
+Entity table ki row hai, id ke saath. DTO woh chhota object hai jo API ke paar jaata hai, entity nahi. DtoGet ViewRow save karta hai aur CardView return karta hai. Body {"name":"Meera","fee":40} hai, id nahi. Agar entity bahar jaati, to id contract ban jaati. Agle column se caller bhi badal jaata. Service ke andar entity rakho. Controller DTO de.
 :::
 
 :::qa

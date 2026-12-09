@@ -2,7 +2,7 @@
 title: Transactions
 slug: transactions
 section: spring
-description: Two saves and a throw leave a count of 0. this.both() leaves a count of 2. The call through the bean leaves 0.
+description: A transaction is a group of database writes that commit or roll back together.
 tags: [transaction, rollback, proxy]
 template: concept
 code: java
@@ -10,35 +10,41 @@ code: java
 
 ## Why it matters
 
-One save can succeed while the next one fails, and the first row stays on the desk. The fee was taken and the card was not written, or the card was written and the fee was not taken. Both must land, or neither. An interviewer asks for `@Transactional`, rollback, and self-invocation. Where you'll see this in a real job: the mess clerk writes the fee line and the card line on one page. Tearing up the page means both lines are gone. `TxRoll` writes two rows, throws `IllegalStateException`, and the count is `0`. `TxSelf` first leaves a count of `2` through `this.both()`, then a count of `0` through the bean. The URL is still H2 memory.
+One `save` can stay in the database when the next `save` fails. The first row is left behind. You want both writes to stay, or both to go. Without a transaction you cannot keep that group together.
+
+An interviewer asks about `@Transactional`, rollback, and self-invocation. A rollback removes the writes from the group. Self-invocation means the class calls the method on `this`.
+
+Where you'll see this in a real job: a payment row and a stock row belong in one group. If one stays and the other does not, the stored numbers do not match. `TxRoll` writes two rows, throws `IllegalStateException`, and the count is `0`. `TxSelf` first leaves a count of `2` through `this.both()`, then a count of `0` through the bean. The database is H2 in memory. H2 is a small database that lives in this process.
 
 ## Definition
 
-A transaction is one unit of work. A commit keeps the unit. A rollback removes the unit.
+A transaction here is a group of database writes that commit or roll back together. A commit keeps the writes in the database. A rollback removes them, as if the method had not written them before the throw.
 
-Think of the mess clerk. The clerk writes the fee and the card on one page. Stopping in the middle means tearing up the page, not keeping half of it.
-
-A tiny example: two `save` calls and one throw. The count is `0` when the call goes through the bean.
+A tiny example: two `save` calls and one throw. The count is `0` when the call goes through the Spring bean. A bean is the object Spring creates and hands back from `getBean`.
 
 ## How it works
 
 ### The proxy
 
-`@Transactional` belongs on the service method, not on the controller. Spring wraps the bean in a proxy. The annotation runs when the call enters through that proxy. `TxRoll` takes the bean from `getBean(RollBook.class)` and calls `bean.both()`. That is the proxy. `both` saves Meera and Asha, then throws `IllegalStateException`. A runtime exception rolls back by default. The catch exists so the program can print, and the rollback has already finished before the catch. `count()` is `0`. Both rows are gone.
+`@Transactional` belongs on the service method, not on the controller. A proxy is a wrapper. Spring puts that wrapper around the bean. The annotation runs when the call enters through the wrapper. A call on `this` skips the wrapper, so the annotation does not run.
 
-A checked exception does not roll back by default unless you set `rollbackFor`. These samples do not throw a checked exception. `IllegalStateException` is a runtime exception, so the rule is direct.
+`TxRoll` takes the bean from `getBean(RollBook.class)` and calls `bean.both()`. That call hits the proxy. `both` saves Meera and Asha, then throws `IllegalStateException`. A runtime exception is an exception you do not have to list with `throws` on the method. It rolls the group back by default. The catch exists so the program can print the count. The rollback has already finished before the catch. `count()` is `0`. Both rows are gone.
 
-`save` on the repository is its own small transaction when no larger transaction is open. The proxied `both` opens one larger transaction, so the saves inside it stay in that unit. The throw takes them all.
+A checked exception is one the method must declare with `throws`. It does not roll back by default unless you set `rollbackFor`. These samples do not throw a checked exception. `IllegalStateException` is a runtime exception, so the rule is direct.
+
+`save` on the repository is its own small transaction when no larger transaction is open. The proxied `both` opens one larger transaction, so the saves inside it stay in that group. The throw takes them all.
 
 ### this.both()
 
-`TxSelf.self()` calls `this.both()`. `this` is not the proxy. It is the same object. The annotation does not run. Each `save` commits its own small transaction before the throw. After the catch, the count is `2`. Meera and Asha both remain. That is the mistake. Writing the annotation on the method is not enough when the call comes from inside the same class.
+`TxSelf.self()` calls `this.both()`. `this` is not the proxy. It is the same object inside the class. The annotation does not run. Each `save` commits its own small transaction before the throw. After the catch, the count is `2`. Meera and Asha both remain. That is the mistake. Writing the annotation on the method is not enough when the call comes from inside the same class.
 
-`through` calls `deleteAll` first, so the earlier count is cleared. Then it calls `bean.both()`. `bean` is the proxy from `getBean`. The annotation runs. The throw rolls back. The count is `0`. The fix is to keep the work in a method that is called through the proxy. Do not expect a rollback from `this.method()`.
+`through` calls `deleteAll` first, so the earlier count is cleared. Then it calls `bean.both()`. `bean` is the proxy from `getBean`. The annotation runs. The throw rolls the group back. The count is `0`. The fix is to keep the work in a method that is called through the proxy. Do not expect a rollback from `this.method()`.
 
 ### readOnly
 
-`@Transactional(readOnly = true)` tells Hibernate this method will not write, so a flush and a dirty check are not needed. Put it on a method that only calls `find`. `TxRoll` and `TxSelf` write, then throw, so they use the default annotation, not readOnly. A `save` inside readOnly is a mistake. Whether the write fails depends on the database. These programs do not take that path.
+`@Transactional(readOnly = true)` tells Hibernate this method will not write. Hibernate is the library that connects a Java object to a table row. A dirty check looks for an object that changed. A flush sends the pending writes to the database. A read-only method can skip both. Put it on a method that only calls `find`. `find` reads a row. It does not write one.
+
+`TxRoll` and `TxSelf` write, then throw, so they use the default annotation, not readOnly. A `save` inside readOnly is a mistake. Whether the write fails depends on the database. These programs do not take that path.
 
 | | default | readOnly |
 | --- | --- | --- |
@@ -48,13 +54,13 @@ A checked exception does not roll back by default unless you set `rollbackFor`. 
 | Speed or memory | The write transaction lasts until the method returns | Dirty checking can be skipped |
 | Common pitfall | `this.method()` skips the proxy | A save inside readOnly |
 
-Which one should you pick? The default for two saves and a throw. readOnly when the method only reads. These programs use the default, because they write. `TxRoll` prints `0`. `TxSelf` prints `2` and then `0`.
+Which one should you pick? The default, when two saves and a throw must stay one group. readOnly, when the method only reads. These programs use the default, because they write. `TxRoll` prints `0`. `TxSelf` prints `2` and then `0`.
 
-`web-application-type` is `none`. There is no HTTP. H2 is memory, and `create-drop` is on. The proof of the transaction is the count, not SQL. The SQL text is not printed.
+`web-application-type` is `none`, so no HTTP server starts. H2 is memory, and `create-drop` is on. `create-drop` means the tables exist for this process and disappear when the process stops. The proof of the transaction is the count, not the SQL text. The SQL text is not printed.
 
 ## Example
 
-The proxy alone, then self-invocation and the fix. Guess: `0`, then `2` and `0`.
+The proxy call first. Then self-invocation, and then the fix. Guess: `0`, then `2` and `0`.
 
 ```java TxRoll.java run
 package dev.learn.library;
@@ -209,7 +215,9 @@ public class TxSelf {
 0
 ```
 
-`TxRoll` runs `both` through the proxy. Two saves and a throw are one unit. The count is `0`. `TxSelf` first runs `this.both()`. The annotation stays asleep. The two saves have already committed. The count is `2`. `deleteAll` then clears the table. `bean.both()` goes through the proxy. The count is `0`.
+`TxRoll` runs `both` through the proxy. Two saves and a throw are one group. The count is `0`. `TxSelf` first runs `this.both()`. The annotation does not run. The two saves have already committed their own small transactions. The count is `2`. `deleteAll` then clears the table. `bean.both()` goes through the proxy. The count is `0`.
+
+Line by line, `TxRoll` sets the properties and then starts the context. `getBean` returns the proxy. `both` writes Meera's row, then Asha's row, then throws. The proxy rolls the group back before the catch. `count` prints `0`. In `TxSelf`, `self` calls the same object, so each save commits on its own and the first line is `2`. `through` deletes the rows and then uses the proxy, so the second line is `0`. The `main` method has no comment. The comments sit in the catch blocks of `self` and `through`, so the file still has a comment.
 
 Try it yourself. Why is the count `2` after `this.both()`?
 
@@ -219,11 +227,11 @@ this is not the proxy. @Transactional does not run. Each save commits its own tr
 
 ## Common mistakes
 
-- Treating `this.both()` as transactional. The count stays `2`.
-- Expecting a checked exception to roll back. The default is runtime only.
-- Putting the annotation on the controller and leaving the service open.
-- Saving inside a `readOnly` method.
-- Asking SQL text to prove the rollback. The count is enough.
+- Treating `this.both()` as transactional. The count stays `2`, because the call never enters the proxy.
+- Expecting a checked exception to roll back. The default rolls back a runtime exception only.
+- Putting the annotation on the controller and leaving the service method open.
+- Saving inside a `readOnly` method. That method is for a read.
+- Asking the SQL text to prove the rollback. The count is enough, because it counts rows.
 - Thinking the catch happens before the rollback. On the proxy, the rollback is already done.
 
 ## Summary
@@ -234,20 +242,20 @@ this is not the proxy. @Transactional does not run. Each save commits its own tr
 - **Runtime.** `IllegalStateException` rolls back. A checked exception does not, by default.
 - **readOnly.** For a read only. These programs write, so they use the default.
 
-The next chapter does not send the entity out. The response has the name and the fee, not the id.
+The next chapter does not send the database row out in the response. The response has the name and the fee, not the id.
 
 ## Practice
 
 1. What does `TxRoll` print?
 
 :::answer
-0. bean.both() runs through the proxy. Meera and Asha are saved, then IllegalStateException is thrown. The runtime exception rolls the unit back. count shows that both rows are gone.
+0. bean.both() runs through the proxy. Meera and Asha are saved, then IllegalStateException is thrown. The runtime exception rolls the group back. count shows that both rows are gone.
 :::
 
 2. Why are the two lines of `TxSelf` different?
 
 :::answer
-The first line is 2, because this.both() is not the proxy and both saves commit. The second line is 0, because after deleteAll, bean.both() runs through the proxy and the throw rolls the unit back.
+The first line is 2, because this.both() is not the proxy and both saves commit. The second line is 0, because after deleteAll, bean.both() runs through the proxy and the throw rolls the group back.
 :::
 
 ## Interview Q&A
@@ -267,17 +275,17 @@ this.both() is on the same object, not on the proxy. The annotation does not run
 :::qa
 What is the fix?
 ---
-Keep the work in a method you call on the bean from outside. TxSelf.through takes the bean from getBean and calls bean.both(). deleteAll removes the earlier rows first. The throw rolls the unit back. The second line is 0. Do not call this.method() from inside the class when you need that method's transaction.
+Keep the work in a method you call on the bean from outside. TxSelf.through takes the bean from getBean and calls bean.both(). deleteAll removes the earlier rows first. The throw rolls the group back. The second line is 0. Do not call this.method() from inside the class when you need that method's transaction.
 :::
 
 :::qa
 When does readOnly belong?
 ---
-When the method only reads. @Transactional(readOnly = true) lets Hibernate skip a flush and a dirty check. TxRoll and TxSelf write, so they use the default annotation. A save inside readOnly depends on the database. The contract of these programs is the count, not readOnly. Keep readOnly on a method that only finds.
+When the method only reads. @Transactional(readOnly = true) lets Hibernate skip a flush and a dirty check. A flush sends pending writes to the database. A dirty check looks for an object that changed. TxRoll and TxSelf write, so they use the default annotation. A save inside readOnly depends on the database. Keep readOnly on a method that only finds.
 :::
 
 :::qa
-Why is the count a better proof than SQL?
+Why does the count prove the rollback more clearly than the SQL text?
 ---
-Hibernate's SQL text can change with the version. count() counts rows. TxRoll prints 0, which means both saves were removed. TxSelf prints 2 and then 0. Those numbers are what the test locks. The URL is H2 memory. The banner and the log are off, so nothing prints besides the count.
+Hibernate's SQL text can change with the version. count() counts rows. TxRoll prints 0, which means both saves were removed. TxSelf prints 2 and then 0. Those numbers are what a test can lock. The URL is H2 memory. The banner and the log are off, so nothing prints besides the count.
 :::

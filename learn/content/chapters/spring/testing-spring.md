@@ -2,7 +2,7 @@
 title: Testing
 slug: testing-spring
 section: spring
-description: Stub 40 print karta hai. Poora context 200 aur 40 deta hai. Maven slice test bhi 40 assert karta hai.
+description: Test ek chhota program hai jo ek result lock karta hai, taaki agla badlav us result ko chup ke na tod de.
 tags: [junit, mockito, webmvctest]
 template: concept
 code: java
@@ -10,15 +10,17 @@ code: java
 
 ## Why it matters
 
-CRUD chal gaya, ek baar, aapke laptop pe. Agli badlav us 201 ko tod sakti hai aur aap dekhoge nahi. Interviewer JUnit, Mockito, `@WebMvcTest`, aur `@SpringBootTest` maangta hai. Asli job mein fee 40 ek assert hai jo har build pe chalti hai. `StubFee` database ke bina `40` print karta hai. `BootFee` poora context kholta hai aur `200` phir `40` deta hai. Maven `FeeMathTest`, `FeeDeskTest`, aur `JpaLibraryTests` chalata hai. Slice test database nahi kholta. Poora test kholta hai.
+CRUD ek baar chal gaya, aapke laptop pe. Agli badlav us `201` ko tod sakti hai aur aap dekhoge nahi. Bina test ke result sirf us run pe hai, agle build pe nahi.
+
+Interviewer JUnit, Mockito, `@WebMvcTest`, aur `@SpringBootTest` maangta hai. JUnit test method chalata hai aur result compare karta hai. Mockito ek khali object deta hai jiska jawab aap likhte ho.
+
+Asli job mein fee `40` ek assert hai jo har build pe chalti hai. `StubFee` database ke bina `40` print karta hai. `BootFee` poora context kholta hai aur `200` phir `40` deta hai. Maven `FeeMathTest`, `FeeDeskTest`, aur `JpaLibraryTests` chalata hai. Slice test database nahi kholta. Poora test kholta hai.
 
 ## Definition
 
-Test ek chhota program hai jo ek result lock karta hai. Fail ka matlab woh result nahi aaya.
+Test ek chhota program hai jo ek result lock karta hai. Fail ka matlab woh result nahi aaya. Aap expected value likhte ho, code actual value deta hai, aur dono alag hon to test fail hota hai.
 
-Desk ke do clerks socho. Ek sirf slip padhta hai, doosra poori register kholta hai. Dono fee 40 hi maangte hain. Farq yeh hai ki pehla database nahi chhedta.
-
-Chhota example: stub `40` print karta hai. Poora context `200` aur `40` print karta hai.
+Chhota example: stub `40` print karta hai. Poora context `200` aur `40` print karta hai. Dono `40` ek hi contract hai.
 
 ## How it works
 
@@ -26,11 +28,11 @@ Chhota example: stub `40` print karta hai. Poora context `200` aur `40` print ka
 
 JUnit method pe `@Test` lagata hai aur `assertEquals` expected ko actual se milata hai. `FeeMathTest` mock se `40` maangta hai. Agar stub `30` de, test fail. Yeh database nahi kholta.
 
-Mockito `mock` ek khali object deta hai jiske methods aap set karte ho. `when(...).thenReturn(...)` agle call ka jawab hai. `StubFee` ek local `Price` mock karta hai aur `fee()` se `40` print karta hai. Asli repository nahi banti. Isliye yeh test tez hai aur H2 pe depend nahi karta.
+Mockito `mock` ek khali object deta hai jiske methods aap set karte ho. `when(...).thenReturn(...)` agle call ka jawab hai. `StubFee` ek local `Price` mock karta hai aur `fee()` se `40` print karta hai. Asli repository nahi banti. Isliye yeh test tez hai aur H2 pe depend nahi karta. H2 woh chhota database hai jo memory mein chalta hai.
 
-`@WebMvcTest(FeeDesk.class)` sirf web layer kholta hai. `FeeDeskTest` `MockMvc` se GET `/fee` karta hai. `@MockitoBean` `CardRepo` ki jagah stub lagata hai. `status().isOk()` `200` hai. `content().string("40")` body hai. Database, JPA, aur security is slice mein nahi jaagte. Isliye yeh test tab use karo jab sirf route aur body check karni ho.
+`@WebMvcTest(FeeDesk.class)` sirf web layer kholta hai. Web layer ka matlab controller aur HTTP mapping, poori application nahi. `FeeDeskTest` `MockMvc` se GET `/fee` karta hai. `MockMvc` server start kiye bina request bhejta hai. `@MockitoBean` `CardRepo` ki jagah stub lagata hai. Stub ka matlab asal object ki jagah woh jawab jo aapne likha. `status().isOk()` `200` hai. `content().string("40")` body hai. Database, JPA, aur security is slice mein nahi jaagte. Slice ka matlab test ka chhota hissa, poora context nahi. Isliye yeh test tab use karo jab sirf route aur body check karni ho.
 
-`@SpringBootTest` poora context kholta hai. `JpaLibraryTests` `Fee` bean se `price()` `40` assert karta hai. Yeh tab use karo jab wiring, database, ya ek saath kai beans check karne hon. Har route pe poora context mat kholo. Woh dheema hai. `BootFee` wahi idea ek main mein dikhata hai: row save, GET `/fee`, print `200` aur `40`.
+`@SpringBootTest` poora context kholta hai. Context ka matlab saari beans jo Boot start karta hai. `JpaLibraryTests` `Fee` bean se `price()` `40` assert karta hai. Yeh tab use karo jab wiring, database, ya ek saath kai beans check karne hon. Har route pe poora context mat kholo. Woh dheema hai. `BootFee` wahi idea ek main mein dikhata hai: row save, GET `/fee`, print `200` aur `40`.
 
 Maven `mvn test` in teen test classes ko chalata hai, chapter ke mains ke alawa. Mains isliye hain taaki page ka output dikhe. Tests isliye hain taaki build bina page ke fail ho sake.
 
@@ -100,7 +102,7 @@ public class FeeDeskTest {
 
 Kaun sa chunoon? Ek number ke liye JUnit aur, jab collaborator na chahiye, Mockito. Route ke liye slice. Wiring ke liye poora context, kam baar. `StubFee` pehla rasta hai. `BootFee` aakhri. Beech ka slice Maven chalata hai aur body `40` lock karta hai.
 
-Stderr pe Mockito ek agent warning likh sakta hai. Woh stdout nahi hai. `StubFee` ki stdout sirf `40` hai. `BootFee` banner band karta hai, isliye `200` aur `40` ke alawa kuch nahi. Test ka naam method ka kaam bataye, jaise `feeIsForty`. Ek test mein do alag sawal mat daalo. Fee alag hai, status alag hai, lekin slice unhe ek request pe check karta hai kyunki woh ek hi HTTP call hai. Doosra sawal, jaise rollback, alag test maangta hai.
+Stderr pe Mockito ek agent warning likh sakta hai. Woh stdout nahi hai. Stdout woh text hai jo program `System.out` pe likhta hai. `StubFee` ki stdout sirf `40` hai. `BootFee` banner band karta hai, isliye `200` aur `40` ke alawa kuch nahi. Test ka naam method ka kaam bataye, jaise `feeIsForty`. Ek test mein do alag sawal mat daalo. Fee alag hai, status alag hai, lekin slice unhe ek request pe check karta hai kyunki woh ek hi HTTP call hai. Doosra sawal, jaise rollback, alag test maangta hai.
 
 ## Example
 
@@ -198,6 +200,8 @@ public class BootFee {
 
 `StubFee` `Price` ka mock banata hai aur `fee()` ko `40` deta hai. Koi Spring, koi H2 nahi. `BootFee` row save karta hai, phir GET `/fee` usi naam se fee padhta hai. Status `200` hai kyunki method int return karti hai. Body `40` hai. Dono `40` ek hi contract hai, alag machines: ek stub, ek database.
 
+Line by line, `StubFee` mock banata hai, `when` se jawab set karta hai, aur number print karta hai. `BootFee` properties set karta hai, row save karta hai, phir HTTP se `/fee` padhta hai. Pehli line status hai. Doosri line body hai.
+
 Khud try karo. Slice test database kyun nahi kholta?
 
 :::answer
@@ -206,11 +210,11 @@ Khud try karo. Slice test database kyun nahi kholta?
 
 ## Common mistakes
 
-- Har test pe `@SpringBootTest`. Route ke liye slice kaafi hai.
+- Har test pe `@SpringBootTest`. Route ke liye slice kaafi hai, aur poora context dheema hai.
 - Mock pe `when` bhoolna, phir default `0` ya null aa jaata hai.
 - Slice mein asli `CardRepo` dhundna. Woh bean is test mein stub hai.
 - Stderr ki agent warning ko output samajhna. Stdout sirf `40` hai.
-- Assert ke bina test. Woh hamesha pass dikhega.
+- Assert ke bina test. Woh hamesha pass dikhega, kyunki kuch compare nahi hota.
 - `@WebMvcTest` pe poori application ki beans maangna. Slice unhe nahi laati.
 
 ## Summary
@@ -221,7 +225,7 @@ Khud try karo. Slice test database kyun nahi kholta?
 - **Full.** `BootFee` `200` aur `40` print karta hai. `JpaLibraryTests` wiring check karta hai.
 - **Maven.** `mvn test` teeno test classes chalata hai. Warning stderr pe rehti hai.
 
-Agla chapter batata hai kaun ho, aur token ke bina request 401 kyun hoti hai.
+Agla chapter batata hai kaun ho, aur token ke bina request `401` kyun hoti hai. Token woh text hai jo client wapas bhejta hai.
 
 ## Practice
 

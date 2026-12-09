@@ -2,7 +2,7 @@
 title: Transactions
 slug: transactions
 section: spring
-description: Do saves aur throw pe count 0 hai. this.both() pe count 2 reh jaata hai. Bean ke through call 0 hai.
+description: Transaction database writes ka woh group hai jo saath commit hota hai ya saath roll back hota hai.
 tags: [transaction, rollback, proxy]
 template: concept
 code: java
@@ -10,35 +10,41 @@ code: java
 
 ## Why it matters
 
-Ek save chal gayi aur doosri fail ho gayi, to pehli row desk pe latak jaati hai. Fee kat gayi, card nahi bani, ya card ban gayi aur fee nahi kati. Dono ek saath hon ya dono na hon. Interviewer `@Transactional`, rollback, aur self-invocation maangta hai. Asli job mein mess clerk fee line aur card line ek page pe likhta hai. Page faadna matlab dono lines gayab. `TxRoll` do rows likhta hai, `IllegalStateException` phekta hai, aur count `0` hai. `TxSelf` pehle `this.both()` se count `2` chhodta hai, phir bean ke through call se count `0`. URL phir H2 memory hai.
+Ek `save` database mein reh sakti hai jab doosri `save` fail ho jaye. Pehli row latak jaati hai. Aap chaahte ho ki dono writes saath save hon, ya dono hat jayein. Bina transaction ke aap yeh group nahi bana sakte.
+
+Interviewer `@Transactional`, rollback, aur self-invocation poochta hai. Rollback ka matlab likhi hui rows wapas hat jaana hai. Self-invocation ka matlab usi class ke andar `this` se method call karna hai.
+
+Asli job mein payment ki row aur stock ki row ek group honi chahiye. Ek reh gayi aur doosri nahi, to hisaab galat hai. `TxRoll` do rows likhta hai, `IllegalStateException` phekta hai, aur count `0` hai. `TxSelf` pehle `this.both()` se count `2` chhodta hai, phir bean ke through call se count `0`. Database H2 memory hai. H2 ek chhota database hai jo isi process ki memory mein chalta hai.
 
 ## Definition
 
-Transaction ek kaam ki ek unit hai. Commit unit ko rakhta hai. Rollback unit ko mita deta hai.
+Transaction yahan database writes ka woh group hai jo saath commit hota hai ya saath roll back hota hai. Commit ka matlab writes database mein reh jaati hain. Rollback ka matlab writes hat jaati hain, jaise throw se pehle kuch likha hi na gaya ho.
 
-Mess clerk socho. Woh fee aur card ek hi page pe likhta hai. Beech mein rukna page ko faad dena hai, aadha page nahi.
-
-Chhota example: do `save` aur ek throw. Count `0` hai jab call bean ke through jaati hai.
+Chhota example: do `save` calls aur ek throw. Count `0` hai jab call Spring ke bean ke through jaati hai. Bean woh object hai jo Spring banata hai aur aapko `getBean` se deta hai.
 
 ## How it works
 
 ### Proxy
 
-`@Transactional` method pe lagta hai, controller pe nahi. Spring bean ko proxy se lapetta hai. Annotation tab chalta hai jab call proxy ke andar aati hai. `TxRoll` `getBean(RollBook.class)` se bean leta hai aur `bean.both()` call karta hai. Woh proxy hai. `both` Meera aur Asha save karta hai, phir `IllegalStateException` phekta hai. Runtime exception default pe rollback karti hai. Catch print se pehle aata hai, rollback catch se pehle ho chuka hota hai. `count()` `0` hai. Dono rows gayab hain.
+`@Transactional` service method pe lagta hai, controller pe nahi. Proxy ek wrapper hai. Spring is wrapper ko bean ke around rakhta hai. Annotation tab chalta hai jab call wrapper ke through aati hai. Seedha `this` pe call wrapper ko chhod deti hai, isliye annotation nahi chalta.
 
-Checked exception default pe rollback nahi karti, jab tak `rollbackFor` na ho. Yeh samples checked exception use nahi karte. `IllegalStateException` runtime hai, isliye rule seedha hai.
+`TxRoll` `getBean(RollBook.class)` se bean leta hai aur `bean.both()` call karta hai. Woh call proxy pe hai. `both` Meera aur Asha save karta hai, phir `IllegalStateException` phekta hai. Runtime exception woh exception hai jise method signature pe `throws` likhna zaroori nahi. Default pe yahi rollback karti hai. Catch isliye hai taaki program count print kar sake. Rollback catch se pehle ho chuka hota hai. `count()` `0` hai. Dono rows gayab hain.
 
-Repository ka `save` khud chhota transaction hai jab koi bada transaction khula na ho. Proxy wala `both` ek bada transaction kholta hai, isliye andar ke saves usi mein rehte hain. Throw unhe saath le jaata hai.
+Checked exception woh exception hai jo signature pe `throws` maangti hai. Woh default pe rollback nahi karti, jab tak aap `rollbackFor` na likho. Yeh samples checked exception use nahi karte. `IllegalStateException` runtime hai, isliye rule seedha hai.
+
+Repository ka `save` khud ek chhota transaction hai jab koi bada transaction khula na ho. Proxy wala `both` ek bada transaction kholta hai, isliye andar ke saves usi group mein rehte hain. Throw unhe saath le jaata hai.
 
 ### this.both()
 
-`TxSelf.self()` `this.both()` call karta hai. `this` proxy nahi hai. Woh wahi object hai. Annotation nahi chalta. Har `save` apna chhota transaction commit kar leta hai, throw se pehle. Catch ke baad count `2` hai. Meera aur Asha dono rehte hain. Yahi galti hai. Method pe annotation likh dena kaafi nahi, jab call usi class ke andar se ho.
+`TxSelf.self()` `this.both()` call karta hai. `this` proxy nahi hai. Woh wahi object hai jo class ke andar pada hai. Annotation nahi chalta. Har `save` apna chhota transaction commit kar leta hai, throw se pehle. Catch ke baad count `2` hai. Meera aur Asha dono rehte hain. Yahi galti hai. Method pe annotation likh dena kaafi nahi hai jab call usi class ke andar se aati hai.
 
 `through` pehle `deleteAll` karta hai, taaki pehli ginti saaf ho. Phir `bean.both()` call karta hai. `bean` wahi proxy hai jo `getBean` ne diya. Annotation chalta hai. Throw rollback karta hai. Count `0` hai. Fix yeh hai: kaam us method mein rakho jo proxy se call ho. `this.method()` se rollback ki ummeed mat karo.
 
 ### readOnly
 
-`@Transactional(readOnly = true)` Hibernate ko kehta hai ki yeh method likhega nahi, isliye dirty check aur flush ki zaroorat nahi. Sirf `find` wale method pe lagao. `TxRoll` aur `TxSelf` likhte hain, phir throw karte hain, isliye default annotation hai, readOnly nahi. readOnly ke andar `save` karna galti hai. Database pe depend karta hai ki write fail hogi ya chup chap chalegi. Yeh programs woh rasta nahi lete.
+`@Transactional(readOnly = true)` Hibernate ko kehta hai ki yeh method likhega nahi. Hibernate woh library hai jo Java object ko table ki row se jodti hai. Dirty check ka matlab yeh dekhna hai ki object badla hai ya nahi. Flush ka matlab pending writes ko database tak bhejna hai. readOnly pe dono ki zaroorat kam ho jaati hai. Sirf `find` wale method pe lagao. `find` sirf row padhta hai, likhta nahi.
+
+`TxRoll` aur `TxSelf` likhte hain, phir throw karte hain, isliye default annotation hai, readOnly nahi. readOnly ke andar `save` karna galti hai. Database pe depend karta hai ki write fail hogi ya chup chap chalegi. Yeh programs woh rasta nahi lete.
 
 | | default | readOnly |
 | --- | --- | --- |
@@ -50,11 +56,11 @@ Repository ka `save` khud chhota transaction hai jab koi bada transaction khula 
 
 Kaun sa chunoon? Do saves aur throw ke liye default. Sirf read ke liye readOnly. In programs mein default hai, kyunki woh likhte hain. `TxRoll` count `0` hai. `TxSelf` pehle `2`, phir `0`.
 
-`web-application-type=none` hai, HTTP nahi. H2 memory hai, `create-drop` hai. Transaction ka saboot SQL nahi, count hai. SQL ka text yahan print nahi hota.
+`web-application-type=none` ka matlab HTTP server start nahi hota. H2 memory hai, aur `create-drop` on hai. `create-drop` ka matlab tables is process ke liye banenge aur process band hote hi mitenge. Transaction ka saboot SQL text nahi hai. Saboot count hai. SQL ka text yahan print nahi hota.
 
 ## Example
 
-Pehle sirf proxy. Phir self-invocation aur fix. Guess: `0`, phir `2` aur `0`.
+Pehle sirf proxy wali call. Phir self-invocation, aur uske baad fix. Guess: `0`, phir `2` aur `0`.
 
 ```java TxRoll.java run
 package dev.learn.library;
@@ -209,7 +215,9 @@ public class TxSelf {
 0
 ```
 
-`TxRoll` proxy se `both` chalata hai. Do saves aur throw ek unit hain. Count `0` hai. `TxSelf` pehle `this.both()` chalata hai. Annotation so jaata hai. Do saves commit ho chuki hoti hain. Count `2` hai. `deleteAll` uske baad table saaf karta hai. `bean.both()` proxy se jaata hai. Count `0` hai. `TxSelf` ke main mein comment nahi, kyunki comment `self` aur `through` ke catch mein hai. Woh file comment rakhti hai.
+`TxRoll` proxy se `both` chalata hai. Do saves aur ek throw ek group hain. Count `0` hai. `TxSelf` pehle `this.both()` chalata hai. Annotation nahi chalta. Do saves apna chhota transaction commit kar chuki hoti hain. Count `2` hai. `deleteAll` uske baad table saaf karta hai. `bean.both()` proxy se jaata hai. Count `0` hai.
+
+Line by line, `TxRoll` pehle properties set karta hai, phir context start karta hai. `getBean` proxy deta hai. `both` Meera ki row likhta hai, phir Asha ki row, phir exception phekta hai. Proxy group ko rollback karta hai, catch se pehle. `count` `0` print karta hai. `TxSelf` mein `self` usi object pe call karta hai, isliye har save alag commit ho jaati hai aur pehli line `2` hai. `through` pehle rows mitaata hai, phir proxy wali call karta hai, isliye doosri line `0` hai. Main method mein comment nahi hai. Comment `self` aur `through` ke catch blocks mein hai, isliye file ka comment rule poora hai.
 
 Khud try karo. `this.both()` ke baad count kyun `2` hai?
 
@@ -219,11 +227,11 @@ this proxy nahi hai. @Transactional nahi chalta. Har save apna transaction commi
 
 ## Common mistakes
 
-- `this.both()` ko transactional samajhna. Count `2` rehta hai.
-- Checked exception se rollback ki ummeed. Default sirf runtime pe hai.
-- Annotation controller pe laga dena aur service ko khula chhod dena.
-- `readOnly` method mein save karna.
-- Rollback ka saboot SQL print se maangna. Count kaafi hai.
+- `this.both()` ko transactional samajhna. Count `2` rehta hai, kyunki call proxy tak nahi pahunchti.
+- Checked exception se rollback ki ummeed rakhna. Default sirf runtime exception pe rollback karta hai.
+- Annotation controller pe laga dena aur service method ko khula chhod dena.
+- `readOnly` method ke andar `save` karna. Woh method likhne ke liye nahi hai.
+- Rollback ka saboot SQL print se maangna. Count kaafi hai, kyunki woh rows ginata hai.
 - Catch ko rollback se pehle samajhna. Proxy pe rollback catch se pehle ho chuka hota hai.
 
 ## Summary
@@ -231,10 +239,10 @@ this proxy nahi hai. @Transactional nahi chalta. Har save apna transaction commi
 - **Proxy.** `TxRoll` `bean.both()` se jaata hai. Do saves aur throw pe count `0` hai.
 - **Self.** `this.both()` annotation chhod deta hai. Count `2` reh jaata hai.
 - **Fix.** `bean.both()` proxy hai. `deleteAll` ke baad count `0` hai.
-- **Runtime.** `IllegalStateException` rollback karti hai. Checked default pe nahi.
-- **readOnly.** Sirf read ke liye. Yeh programs likhte hain, isliye default hai.
+- **Runtime.** `IllegalStateException` rollback karti hai. Checked exception default pe nahi karti.
+- **readOnly.** Sirf padhne ke liye. Yeh programs likhte hain, isliye default annotation hai.
 
-Agla chapter entity ko bahar nahi bhejta. Response mein naam aur fee hain, id nahi.
+Agla chapter database ki row ko response mein nahi bhejta. Response mein naam aur fee hote hain, id nahi.
 
 ## Practice
 
@@ -261,23 +269,23 @@ Runtime exception pe, default. TxRoll IllegalStateException phekta hai, jo runti
 :::qa
 Self-invocation kya todti hai?
 ---
-this.both() usi object pe hai, proxy pe nahi. Annotation nahi chalta. Har repository save apna chhota transaction commit kar leta hai. TxSelf ki pehli line 2 hai, Meera aur Asha dono rehte hain. Annotation method pe likha hona kaafi nahi. Call proxy se aani chahiye. through bean.both() se woh call karta hai.
+this.both() usi object pe hai, proxy pe nahi. Annotation nahi chalta. Har repository save apna chhota transaction commit kar leta hai. TxSelf ki pehli line 2 hai, Meera aur Asha dono rehte hain. Annotation method pe likha hona kaafi nahi hai. Call proxy se aani chahiye. through bean.both() se woh call karta hai.
 :::
 
 :::qa
 Fix kya hai?
 ---
-Kaam us method mein rakho jise bahar se bean pe call karo. TxSelf.through getBean wala bean leta hai aur bean.both() call karta hai. deleteAll pehle purani rows hataata hai. Throw rollback karta hai. Doosri line 0 hai. Andar se this.method() mat bulao agar us method ka transaction chahiye.
+Kaam us method mein rakho jise bahar se bean pe call karo. TxSelf.through getBean wala bean leta hai aur bean.both() call karta hai. deleteAll pehle purani rows hataata hai. Throw rollback karta hai. Doosri line 0 hai. Andar se this.method() mat bulao jab us method ka transaction chahiye.
 :::
 
 :::qa
 readOnly kab lagta hai?
 ---
-Jab method sirf padhe. @Transactional(readOnly = true) Hibernate ko flush aur dirty check kam karne deta hai. TxRoll aur TxSelf likhte hain, isliye default annotation hai. readOnly ke andar save ka result database pe depend karta hai. In programs ka contract count hai, readOnly nahi. Sirf find wale method pe readOnly rakho.
+Jab method sirf padhe. @Transactional(readOnly = true) Hibernate ko flush aur dirty check kam karne deta hai. Flush pending writes ko database tak bhejta hai. Dirty check dekhta hai ki object badla hai ya nahi. TxRoll aur TxSelf likhte hain, isliye default annotation hai. readOnly ke andar save ka result database pe depend karta hai. Sirf find wale method pe readOnly rakho.
 :::
 
 :::qa
-Count SQL se behtar saboot kyun hai?
+Count SQL text se saaf saboot kyun hai?
 ---
 Hibernate ka SQL text version ke saath badal sakta hai. count() rows ginata hai. TxRoll 0 print karta hai, matlab dono saves mit gayi. TxSelf 2 phir 0 print karta hai. Wahi numbers test lock karta hai. URL H2 memory hai. Banner aur log band hain, taaki ginti ke alawa kuch print na ho.
 :::

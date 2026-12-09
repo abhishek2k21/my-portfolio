@@ -2,7 +2,7 @@
 title: Security and JWT
 slug: security-jwt
 section: spring
-description: The desk is 401 without a token. A wrong password and a bad token are 401 too. After a real login the subject is Meera.
+description: A JWT is a signed token the client sends back so the server knows who they are.
 tags: [security, jwt, authentication]
 template: concept
 code: java
@@ -10,13 +10,15 @@ code: java
 
 ## Why it matters
 
-The library API is still open. Anyone can POST. A job has to know who you are before it allows a write, and then whether you may do that write. An interviewer separates authentication from authorization, then wants a signed token and a 401 when the token is missing. Where you'll see this in a real job: the desk recognizes Meera, then lets her write a card. The password and the signing key are not printed. `JwtMiss` returns `401` three times. `JwtPass` returns `401`, then login `200`, then the desk `200` and the subject `Meera`.
+The API is still open. Anyone can POST. A write has to know who you are before it runs, and then whether you may do that write. Without the check, every caller can change a row.
+
+An interviewer separates authentication from authorization, then wants a signed token and a `401` when the token is missing. Authentication asks who you are. Authorization asks whether you may do this action.
+
+Where you'll see this in a real job: a login runs first, and the write runs after it. The password and the signing key are not printed. `JwtMiss` returns `401` three times. `JwtPass` returns `401`, then login `200`, then `/desk` `200` and the subject `Meera`.
 
 ## Definition
 
-Authentication asks who you are. Authorization asks whether you may do this action. A JWT is signed text the server checks later, without storing a session.
-
-Think of a gate pass. The name is written on it. The clerk's sign is the signature. The rule inside the gate is separate: you may read, and you may not write, until the pass is valid.
+A JWT is a signed token the client sends back so the server knows who they are. Signed means the token carries a signature made with a key. The server checks that signature. It does not store a memory of the login.
 
 A tiny example: GET `/desk` with no header is `401`. After a real login, that same GET returns the subject `Meera`.
 
@@ -24,17 +26,19 @@ A tiny example: GET `/desk` with no header is `401`. After a real login, that sa
 
 ### Two questions
 
-If the login name is `Meera` and the password is `desk-40`, the server builds a token. That is authentication. A wrong password returns `401` and no token. That is the second line of `JwtMiss`. After a token exists, `/desk` runs only when the signature checks. That is authorization: an anonymous request does not enter. There is one role here, logged-in. A second role, such as only an admin changing a fee, is a later rule. This chapter's contract is the status and the subject.
+If the login name is `Meera` and the password is `desk-40`, the server builds a token. That is authentication. A wrong password returns `401` and no token. `401` means the caller was not identified. That is the second line of `JwtMiss`. After a token exists, `/desk` runs only when the signature checks. That is authorization: a request with no token does not enter. There is one role here, logged-in. A second role, such as only one user changing a fee, is a later rule. This chapter's contract is the status and the subject.
 
-The `SecurityFilterChain` is a bean. CSRF is off, because this is a JSON API, not a browser form. The session policy is `STATELESS`. The server does not keep an HttpSession after login. Each request carries its own token. `/login` is `permitAll`. Everything else is `authenticated`. `oauth2ResourceServer` reads the JWT. The decoder uses the same key as the encoder.
+The `SecurityFilterChain` is a bean. A bean is the object Spring creates. CSRF is off, because this is a JSON API, not a browser form. CSRF is the check that stops another site's form from using your login. The session policy is `STATELESS`. A session means the server remembers the login. `STATELESS` means it does not. Each request carries its own token. `/login` is `permitAll`, so it can run with no token. Everything else is `authenticated`. `oauth2ResourceServer` reads the JWT. The decoder uses the same key as the encoder.
 
 ### The token
 
-The key is a sample string, long enough for `HmacSHA256`. It is not written to `System.out`. `JwtGateTest` asserts that the login body does not contain the key text, and that the token has two dots, which means three parts: header, payload, signature. `JwtPass` does not print the token, because `iat` changes on every run. It prints the subject. `@AuthenticationPrincipal Jwt` and `getSubject()` return `Meera`, the name the login put in the claim.
+The key is a sample string, long enough for `HmacSHA256`. `HmacSHA256` is the way the key builds the signature. The key is not written to `System.out`. `JwtGateTest` asserts that the login body does not contain the key text, and that the token has two dots. Two dots mean three parts: header, payload, and signature. The header names the type. The payload holds the claims, such as the subject. The signature is the check.
 
-With no `Authorization` header, the filter returns `401` before the controller runs. `Bearer not-a-token` is also `401`, because the signature does not verify. `JwtMiss` prints only the three statuses, not the bodies, so Boot's error text does not become the contract.
+`JwtPass` does not print the token, because `iat` changes on every run. `iat` is the time the token was built. The program prints the subject. `@AuthenticationPrincipal Jwt` and `getSubject()` return `Meera`, the name the login put in the claim.
 
-The resource-server starter is on the classpath, so Boot does not invent a random user password and write it to stdout. The sample checks the user itself. The database properties are in this file because this module also has JPA. This chapter does not read a row. The H2 properties let the context start.
+With no `Authorization` header, the filter returns `401` before the controller runs. `Bearer not-a-token` is also `401`, because the signature does not verify. `Bearer` is the word that comes before the token in the header. `JwtMiss` prints only the three statuses, not the bodies, so Boot's error text does not become the contract.
+
+The resource-server starter is on the classpath, so Boot does not invent a random user password and write it to stdout. The sample checks the user itself. The database properties are in this file because this module also has JPA. This chapter does not read a row. The H2 properties let the context start. H2 is a small database in memory.
 
 Maven runs `JwtGateTest` on the same two paths: three `401`s, and a signed token whose subject is `Meera`. The test does not print the secret.
 
@@ -294,6 +298,8 @@ Meera
 
 The first line of `JwtMiss` is `/desk` with no header. The second is a login with the wrong password. The third is `Bearer not-a-token`. `JwtPass` starts with that same missing-header `401`. The login is `200`, and the token stays in a variable. The next GET, with that header, is `200` and the body is the subject `Meera`. The password is in the source so the sample can run. The password and the key are not in the output.
 
+Line by line, `JwtMiss` sends three requests and prints only the status. `JwtPass` repeats the missing-header check, logs in with the real password, keeps the token in a variable, and reads the subject from `/desk`. The full token does not reach stdout.
+
 Try it yourself. Why is the last line of `JwtPass` not the token?
 
 :::answer
@@ -302,12 +308,12 @@ The token includes the time, so the full text changes on every run. The program 
 
 ## Common mistakes
 
-- Treating authentication and authorization as one word. Login is who you are. The desk is what you may do.
-- Pasting the token into the expected output. `iat` changes.
+- Treating authentication and authorization as one word. Login is who you are. `/desk` is what you may do.
+- Pasting the token into the expected output. `iat` changes, so the full text cannot be locked.
 - Printing the signing key. The sample key is not on stdout.
-- Leaving CSRF on for a JSON API, so every POST becomes `403`.
+- Leaving CSRF on for a JSON API, so every POST becomes `403`. `403` means the caller is known and the action is still refused.
 - Leaving `/login` authenticated, which closes the only way to get a token.
-- Treating a missing bearer as optional. It is `401`.
+- Treating a missing bearer as optional. `/desk` with no token is `401`.
 
 ## Summary
 
@@ -344,7 +350,7 @@ Authentication checks the name. JwtPass matches Meera and the password, and only
 :::qa
 Why JWT instead of a session?
 ---
-A session lives in the server's memory. The next instance does not know that cookie. A JWT stays with the client, and any instance can check the signature with the same key. This sample sets the session policy to STATELESS. The trade-off is that the token is long, and expiry is a separate decision. Expiry is not printed here, because the test does not lock the token text.
+A session lives in the server's memory. The next instance does not know that cookie. A JWT stays with the client, and any instance can check the signature with the same key. A JWT is a signed token the client sends back so the server knows who they are. This sample sets the session policy to STATELESS. The trade-off is that the token is long, and expiry is a separate decision. Expiry is not printed here, because the test does not lock the token text.
 :::
 
 :::qa
@@ -356,7 +362,7 @@ The encoder stores the time, so the string changes on every run. JwtPass prints 
 :::qa
 When is the status 401, and when would it be 403?
 ---
-In this chapter a missing token, a wrong password, and a bad bearer are all 401. 401 means the caller was not identified, or the token was rejected. 403 is for a caller who is identified and still may not do the action, such as changing someone else's card. That rule is not in this sample. The filter requires an authenticated call. Login is permitAll, or the path to a token would itself stop on 401.
+In this chapter a missing token, a wrong password, and a bad bearer are all 401. 401 means the caller was not identified, or the token was rejected. 403 is for a caller who is identified and still may not do the action, such as changing another user's row. That rule is not in this sample. The filter requires an authenticated call. Login is permitAll, or the path to a token would itself stop on 401.
 :::
 
 :::qa

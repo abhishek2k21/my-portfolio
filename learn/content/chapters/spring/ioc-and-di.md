@@ -2,7 +2,7 @@
 title: Inversion of control aur dependency injection
 slug: ioc-and-di
 section: spring
-description: Dependency injection ka matlab helper pass hota hai. Inversion of control ka matlab ek box aapko call karta hai aur helper store karta hai, isliye aapki class new nahi karti.
+description: "Dependency injection mein class ko object milta hai, aur inversion of control mein framework us object ko bana kar de deta hai."
 tags: [ioc, di, constructor]
 template: concept
 code: java
@@ -10,31 +10,29 @@ code: java
 
 ## Why it matters
 
-Gate mein fee pass karna dependency injection hai, aur aap yeh pehle se kar sakte ho. Jo tukda gayab hai woh yeh hai ki fee ko kaun rok kar rakhta hai. Agar har desk `new` call kare, do keematein milti hain. Agar ek box fee store kare aur wahi object de, dono desks 40 leti hain. Interviewer yeh do naam alag rakhna chahta hai. Asli job mein: mess desk aur lab desk ek fee rule share karti hain, aur 40 ka change ek baar hota hai.
+Gate mein fee pass karna dependency injection hai, aur aap yeh pehle se kar sakte ho. Jo tukda abhi gayab hai woh yeh hai ki fee ko kaun rok kar rakhta hai. Har desk `new` kare to do alag objects bante hain. Ek box fee store kare aur wahi object de, to dono desks 40 leti hain. Interviewer yeh do naam alag rakhna chahta hai. Asli job mein do desks ek fee rule share karti hain, aur 40 ka change ek baar hota hai.
 
 ## Definition
 
-Dependency injection ka matlab class apna helper paati hai, use banati nahi. Inversion of control ka matlab class yeh decide nahi karti ki woh kab chale ya use kya diya jaaye. Ek box objects store karta hai aur poochne pe unhe deta hai. Aapki class uspe kaam karti hai jo use diya gaya.
+Dependency injection ka matlab yeh hai: class woh object paati hai jo use chahiye. Woh object class khud nahi banati. Inversion of control ka matlab yeh hai: aap objects construct nahi karte. Framework unhe banata hai aur aapko de deta hai. Class yeh decide nahi karti ki use kab call kiya jaaye. Ek box objects store karta hai. Poochne pe wahi object wapas deta hai. Aapki class usi pe kaam karti hai jo use diya gaya.
 
-Cloakroom ka token socho. Aap har student ke liye naya coat nahi silte. Kamra coat rakhta hai. Do khidkiyan usi ticket ka coat de sakti hain. Token naam hai. Coat bean hai. Box ka Spring wala naam aap agle chapter mein miloge.
-
-Chhota example: ek `Fee(40)` box mein rakho, phir wapas padho, 40 print hota hai. Doosri read wahi object hai, isliye `==` true hai.
+Chhota example: ek `Fee(40)` box mein rakho, phir wapas padho. Price 40 print hoti hai. Doosri read wahi object hai, isliye `==` true hota hai.
 
 ## How it works
 
 ### Injection parameter hai
 
-Pehle chapter ki `Gate` constructor mein `Fee` leti thi. Woh injection hai. Dependency `Fee` hai. Injection point constructor hai. Setter bhi inject kar sakta hai, aur woh bhoola ja sakta hai: aap `charge` ko `setFee` se pehle call kar sakte ho, aur gate ke paas padhne ko kuch nahi. Constructor bhoola nahi ja sakta. Object tab tak nahi banta jab tak fee na ho. Constructor pasand karo. Setter tabhi use karo jab helper sach mein baad mein badle, aur ek term ki fee nahi badalti.
+Pehle chapter ki `Gate` constructor mein `Fee` leti thi. Woh injection hai. Dependency `Fee` hai, matlab woh object jis ke bina gate kaam nahi karti. Injection point constructor hai, matlab woh jagah jahan object andar aata hai. Setter bhi inject kar sakta hai. Setter bhoola ja sakta hai. Aap `charge` ko `setFee` se pehle call kar sakte ho. Tab gate ke paas padhne ko kuch nahi hota. Constructor bhoola nahi ja sakta. Object tab tak banta hi nahi jab tak fee na ho. Required helper constructor mein rakho. Setter tab use karo jab helper baad mein sach mein badle. Ek term ki fee beech mein nahi badalti.
 
-`TwoDesks` ek fee banata hai aur use do gates ko deta hai. Dono prints 40 hain. Ek `new Fee` hai, do nahi. Woh sharing hai jo aap chahte ho. Number 40 ko do classes mein copy karna sharing nahi hai. Agli edit unme se ek copy chhod degi.
+`TwoDesks` ek fee banata hai aur use do gates ko deta hai. Dono prints 40 hain. `new Fee` ek baar hai, do baar nahi. Yahi sharing hai jo aap chahte ho. Number 40 ko do classes mein copy karna sharing nahi hai. Agli edit unme se ek copy chhod degi, aur do desks alag price dikhayengi.
 
 ### Box inversion hai
 
-`TinyBox` kuch lines hain jo objects ko naam se store karti hain. `put` fee ko `"fee"` ke neeche rakhta hai. `get` use return karta hai. Gate ka code `new` nahi karta. Box yeh nahi jaanta ki fee kya hai. Woh `Object` rakhta hai. Caller cast karta hai. Woh cast woh clumsy hissa hai jo Spring hatata hai, aur yeh chapter use rakhta hai taaki aap box ko framework ke bina dekh sako.
+`TinyBox` kuch lines hain jo objects ko naam se store karti hain. `put` fee ko `"fee"` ke neeche rakhta hai. `get` use return karta hai. Gate ka code `new` nahi karta. Box yeh nahi jaanta ki fee kya hai. Woh `Object` rakhta hai. Caller cast karta hai. Cast ka matlab aap compiler ko bataate ho ki yeh object `Fee` hai. Woh cast clumsy hissa hai. Spring use hata deta hai. Yeh chapter cast rakhta hai taaki aap box ko framework ke bina dekh sako.
 
-`SameBean` fee ko do baar get karta hai. `first == second` true hai. Box ne object copy nahi kiya. Dono variables usi ek fee ki taraf dikhate hain jo `main` ne store ki. Container ka default yahi hai: ek instance, kai poochne wale. Baad ka chapter ise singleton scope ka naam dega aur doosra scope dikhayega, jahan har pooch naya object banati hai. Ise saabit karne ke liye identity hash mat print karo. Do references pe `==` stable true ya false hai.
+`SameBean` fee ko do baar get karta hai. `first == second` true hai. Box ne object copy nahi kiya. Dono variables usi ek fee ki taraf dikhate hain jo `main` ne store ki. Container ka default yahi hai: ek instance, kai poochne wale. Baad ka chapter ise singleton scope ka naam dega. Woh chapter doosra scope bhi dikhayega, jahan har pooch naya object banati hai. Sharing saabit karne ke liye identity hash mat print karo. Identity hash har run badalta hai. Do references pe `==` stable true ya false hai.
 
-Inversion call ki disha hai. Aapka code bahar haath daal kar duniya nahi banata. Bahar kuch start karta hai, store karta hai, aur de deta hai. Web app mein bahar request hai. Aap apna controller call nahi karte. Server use call karta hai, aur controller ke paas woh desk pehle se hai jo use di gayi. `TinyBox` server nahi hai. Woh is idea ka storage wala aadha hissa hai, itna chhota ki ek screen mein padh sako.
+Inversion call ki disha hai. Aapka code bahar haath daal kar duniya nahi banata. Bahar koi start karta hai, store karta hai, aur de deta hai. Web app mein bahar request hai. Aap apna controller call nahi karte. Server use call karta hai. Controller ke paas woh desk pehle se hoti hai jo use di gayi. `TinyBox` server nahi hai. Woh is idea ka storage wala aadha hissa hai. Itna chhota hai ki ek screen mein padh sako.
 
 | | constructor injection | setter injection | storage box |
 | --- | --- | --- | --- |
@@ -44,9 +42,9 @@ Inversion call ki disha hai. Aapka code bahar haath daal kar duniya nahi banata.
 | Speed ya memory | Ek field, ek baar set | Ek khidki jahan field ab bhi khali ho | Ek object, kai `get` calls |
 | Common pitfall | Lambi parameter list jise aap tod do | Kaam setter se pehle call karna | `Object` pe cast aur galat naam |
 
-Kaun sa chunoon? Zaroori helpers constructor mein jaayein. Box, aur baad mein container, woh jagah hai jahan se woh constructors ek jagah se call hon. Setter se constructor mat bacho. Khali khidki hi woh hai jisse null fee pehle student pe crash banti hai.
+Kaun sa chunoon? Zaroori helpers constructor mein jaayein. Box, aur baad mein container, woh jagah hai jahan se woh constructors ek jagah se call hon. Setter se constructor mat chhupao. Khali field pe pehli call crash hoti hai, kyunki fee abhi aayi nahi.
 
-Spring ka container yeh box hai aur constructors ko khud call karne ki taakat, unhe padh kar. `TinyBox` ko ab bhi `main` se fee `put` karni padti hai. Agle chapter ka context fee isliye banata hai kyunki class pe ek nishaan use banane ko kehta hai. Woh nishaan is chapter ka nahi hai.
+Spring ka container yeh box hai, aur constructors ko khud call karne ki taakat. Woh taakat constructors padh kar aati hai. `TinyBox` ko ab bhi `main` se fee `put` karni padti hai. Agle chapter ka context fee isliye banata hai kyunki class pe ek nishaan use banane ko kehta hai. Woh nishaan is chapter ka nahi hai. Yahan aap control ki disha dekhte ho.
 
 ## Example
 
@@ -141,7 +139,7 @@ class Fee {
 true
 ```
 
-`TwoDesks` `new Fee` ek baar call karta hai. Dono gates woh reference rakhti hain, isliye dono charges 40 hain. `SameBean` us idea ko naam ke neeche rakhta hai. Cast caller ka kaam hai kyunki box `Object` store karta hai. `true` ka matlab doosri get ne fee construct nahi ki. Agar gets ke beech `put` nayi fee ke saath hota, `==` false hota. Yeh program ek baar put karta hai.
+`TwoDesks` `new Fee` ek baar call karta hai. Dono gates woh reference rakhti hain, isliye dono charges 40 hain. Reference ka matlab variable usi object ki taraf dikhata hai. `SameBean` us idea ko naam ke neeche rakhta hai. Cast caller ka kaam hai, kyunki box `Object` store karta hai. `true` ka matlab doosri `get` ne fee construct nahi ki. Agar gets ke beech `put` nayi fee ke saath hota, `==` false hota. Yeh program ek baar put karta hai.
 
 Khud try karo. `SameBean` ek fee put karta hai aur do baar get karta hai. Do lines kya hain?
 
@@ -152,7 +150,7 @@ Khud try karo. `SameBean` ek fee put karta hai aur do baar get karta hai. Do lin
 ## Common mistakes
 
 - IoC aur DI ko ek hi sentence maan lena. Injection parameter hai. Inversion yeh hai ki object kaun rokta hai aur kaun call karta hai.
-- Setter jo fee ko null chhod de jab tak koi yaad na kare.
+- Setter jo fee ko khali chhod de jab tak koi `setFee` yaad na kare.
 - Number 40 ko do classes mein copy karke use ek rule kehna.
 - Sharing saabit karne ke liye identity hash print karna. References ko `==` se compare karo.
 - Yeh ummeed ki `TinyBox` aapke liye constructors call kare. Aap phir bhi `put` karte ho.
@@ -187,13 +185,13 @@ Box woh reference store karta hai jo use diya gaya. get dono baar wohi reference
 :::qa
 Dependency injection aur inversion of control mein farak kya hai?
 ---
-Dependency injection helper ka bahar se aana hai, aam taur pe constructor argument ke roop mein. TwoDesks ek Fee ko do gates mein inject karta hai. Inversion of control yeh hai ki object graph ka incharge kaun hai. Aapki class apne collaborators ke liye new nahi karti aur yeh decide nahi karti ki use kab call kiya jaaye. Box, aur baad mein Spring, objects store karta hai aur unhe de deta hai. Injection parameter hai. Inversion box aur bahar ka caller hai. Log naam milate hain. Unhe alag rakho.
+Dependency injection ka matlab class woh object paati hai jo use chahiye, aam taur pe constructor argument ke roop mein. TwoDesks ek Fee ko do gates mein deta hai. Inversion of control ka matlab yeh hai ki aap objects construct nahi karte. Framework unhe banata hai aur de deta hai. Aapki class yeh bhi decide nahi karti ki use kab call kiya jaaye. Box, aur baad mein Spring, objects store karta hai. Injection parameter hai. Inversion box aur bahar ka caller hai. Dono naam alag rakho.
 :::
 
 :::qa
-Constructor setter se behtar kyun hai?
+Constructor required helper ke liye kyun fit hai?
 ---
-Constructor object usable hone se pehle chalta hai. Fee bhool jao to program compile nahi hota. Setter skip ho sakta hai, aur pehli charge phir fail hoti hai ya aisa default padhti hai jo aapne nahi chaha. Ek term ki fee request ke beech nahi badalti. Use constructor mein rakho. Setter tabhi use karo jab collaborator optional ho ya badla jaaye, aur tab bhi khali khidki jaano.
+Constructor object usable hone se pehle chalta hai. Fee bhool jao to program compile nahi hota. Setter skip ho sakta hai, aur pehli charge phir fail hoti hai ya aisa default padhti hai jo aapne nahi chaha. Ek term ki fee request ke beech nahi badalti. Use constructor mein rakho. Setter tab use karo jab collaborator optional ho ya baad mein badla jaaye. Tab bhi yaad rakho ki setFee se pehle field khali hai.
 :::
 
 :::qa
@@ -205,11 +203,11 @@ Woh saabit karta hai ki box stored reference return karta hai. first == second t
 :::qa
 Kya TinyBox Spring hai?
 ---
-Nahi. Woh HashMap hai put aur get ke saath, isliye likha gaya taaki idea ek page pe aaye. Spring ka ApplicationContext bhi objects store karta hai aur unhe return karta hai, aur woh aapki classes padh kar unhe construct kar sakta hai. TinyBox nahi kar sakta. main phir bhi fee banati hai aur put karti hai. Is chapter ka point control ki disha hai, annotation nahi. Agar box ka idea dhundhla hai, annotation use saaf nahi karega.
+Nahi. Woh HashMap hai put aur get ke saath, isliye likha gaya taaki idea ek page pe aaye. Spring ka ApplicationContext bhi objects store karta hai aur unhe return karta hai, aur woh aapki classes padh kar unhe construct kar sakta hai. TinyBox yeh nahi karta. main phir bhi fee banati hai aur put karti hai. Is chapter ka point control ki disha hai. Annotation baad mein aayegi. Box ka idea pehle clear hona chahiye.
 :::
 
 :::qa
 Number 40 copy karna sharing kyun nahi hai?
 ---
-Do fields jo dono 40 hon us din alag ho jaate hain jis din unme se ek 45 ban jaaye. TwoDesks ke paas ek Fee object hai. Us object ki price badlo, agar woh final na hoti, to dono desks use dekhti. Final field ek baar set hoti hai, ek constructor call mein. Ek new, do users. Yahi sharing hai jo mess fee chahti hai. Container ka kaam woh jagah hona hai jahan woh ek new hota hai.
+Do fields jo dono 40 hon us din alag ho jaate hain jis din unme se ek 45 ban jaaye. TwoDesks ke paas ek Fee object hai. Us object ki price badlo, agar woh final na hoti, to dono desks use dekhti. Final field ek baar set hoti hai, ek constructor call mein. Ek new, do users. Yahi sharing hai jo ek fee rule chahti hai. Container ka kaam woh jagah hona hai jahan woh ek new hota hai.
 :::

@@ -10,13 +10,13 @@ code: java
 
 ## Why it matters
 
-Jo method hamesha 200 return kare woh caller ko nahi bata sakti ki card bana ya id kabhi thi hi nahi. Caller ko body se andaza lagana padta hai. Interviewer `ResponseEntity` aur aam status codes chahta hai. Asli job mein: naam Meera post karna 201 deta hai, aur card 2 poochna 404 deta hai, shabd missing ke saath.
+Jo method hamesha 200 return kare, woh caller ko nahi bata sakti ki card bana ya id kabhi thi hi nahi. Caller ko body se andaza lagana padta hai. Interviewer `ResponseEntity` aur aam status codes chahta hai. Asli job mein: naam Meera post karna 201 deta hai, aur card 2 poochna 404 deta hai, shabd missing ke saath.
 
 ## Definition
 
-`ResponseEntity` status aur body saath hain. `status(201)` ka matlab bana. `status(404)` ka matlab nahi mila. `@RequestBody` posted text ko `String` mein padhta hai. In jawabon ki body abhi text hai, JSON nahi.
+`ResponseEntity` status aur body ko ek jawab mein rakhta hai. `status(201)` ka matlab hai card bana. `status(404)` ka matlab hai id nahi mili. `@RequestBody` posted text ko `String` mein padhta hai. In jawabon ki body abhi text hai. JSON nahi hai.
 
-Receipt socho. Stamp kehta hai bana ya gayab. Parchi pe phir bhi naam hai, ya shabd missing. Stamp status hai. Parchi body hai. Gayab card pe 200 ka stamp jhoot hai.
+Status number batata hai kya hua. Body woh text hai jo caller padhta hai. Gayab card pe 200 likhna galat hai, kyunki 200 ka matlab mila hota hai, aur id mili hi nahi.
 
 Chhota example: text Meera POST karo. Lines 201 aur Meera hain.
 
@@ -24,17 +24,17 @@ Chhota example: text Meera POST karo. Lines 201 aur Meera hain.
 
 ### Aap status chunte ho
 
-Aam return 200 hai. Woh pichhla chapter tha. `MakeCard` `ResponseEntity.status(201).body(name)` return karta hai. Client status print karta hai, phir body. Lines 201 aur Meera hain. Posted text request ki body hai, `@RequestBody String name` se padhi. Woh path variable nahi aur query parameter nahi. Woh headers ke baad ke bytes hain. Client unhe `POST` aur `BodyPublishers.ofString("Meera")` se bhejta hai. Raw string ke liye content type zaroori nahi. JSON ko content type chahiye, aur woh agla chapter hai.
+Aam return 200 hai. Woh pichhla chapter tha. `MakeCard` `ResponseEntity.status(201).body(name)` return karta hai. Client status print karta hai, phir body. Lines 201 aur Meera hain. Posted text request ki body hai. `@RequestBody String name` use padhti hai. Yeh path variable nahi hai. Yeh query param bhi nahi hai. Yeh headers ke baad ke bytes hain. Client unhe `POST` aur `BodyPublishers.ofString("Meera")` se bhejta hai. Raw string ke liye content type zaroori nahi. JSON ko content type chahiye. Woh agla chapter hai.
 
-`MissCard` id dhoondhta hai. Id 1, 200 aur Meera return karta. Client 2 maangta hai, jo 1 nahi hai, isliye method `ResponseEntity.status(404).body("missing")` return karti hai. Lines 404 aur missing hain. Method throw nahi karti. Woh jawab deti hai. Throw hui exception 500 ban jati, Boot ki error JSON ke saath, aur us JSON mein timestamp hota hai. Yeh programs throw nahi karti, isliye body woh shabd hai jo aapne likha.
+`MissCard` id dhoondhta hai. Id 1, 200 aur Meera return karta. Client 2 maangta hai. 2, 1 nahi hai. Method `ResponseEntity.status(404).body("missing")` return karti hai. Lines 404 aur missing hain. Method throw nahi karti. Woh jawab deti hai. Throw hui exception 500 ban jati hai, Boot ki error JSON ke saath. Us JSON mein timestamp hota hai. Yeh programs throw nahi karti. Isliye body woh shabd hai jo aapne likha.
 
 ### Jo codes aap sach mein use karoge
 
-200 ka matlab GET ne dhoondh liya. 201 ka matlab POST ne banaya. 204 ka matlab safalta bina body, jo is chapter ko nahi chahiye. 400 ka matlab caller ne buri request bheji. 404 ka matlab id wahan nahi. 500 ka matlab server toota. Aap yahan 201 aur 404 chunte ho. Aap 500 nahi chunte. 500 dikhe to method ne throw kiya, aur sample galat hai.
+200 ka matlab GET ne dhoondh liya. 201 ka matlab POST ne banaya. 204 ka matlab safalta bina body hai. Is chapter ko woh nahi chahiye. 400 ka matlab caller ne buri request bheji. 404 ka matlab id wahan nahi hai. 500 ka matlab server toota. Aap yahan 201 aur 404 chunte ho. Aap 500 nahi chunte. 500 dikhe to method ne throw kiya. Sample galat hai.
 
-`@PostMapping("/card")` `@GetMapping` ka POST joda hai. Path doosri method ke GET jaisa text ho sakta hai. Yeh do programs alag processes hain, isliye path share nahi karti. Baad ki class dono rakh sakti hai.
+`@PostMapping("/card")` `@GetMapping` ka POST joda hai. Path doosri method ke GET jaisa text ho sakta hai. Yeh do programs alag processes hain. Isliye path share nahi karti. Baad ki class dono rakh sakti hai.
 
-`String` request body poora post hai. Aap usse fee naam ka field nahi maang sakte. Woh parse Jackson hai. Tab tak raw text pe raho.
+`String` request body poora post hai. Aap usse fee naam ka field nahi maang sakte. Woh parse Jackson karta hai. Tab tak raw text pe raho.
 
 | | 200 | 201 | 404 |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Aam return 200 hai. Woh pichhla chapter tha. `MakeCard` `ResponseEntity.status(2
 | Speed ya memory | Woh body jo aap return karo | Woh body jo aap return karo | Chhota shabd, stack trace nahi |
 | Common pitfall | Naye card ke liye 200 | Read ke liye 201 | Throw karna, jo 500 banta hai |
 
-Kaun sa chunoon? Jo POST naya naam le woh 201 aur naam return kare. Jo GET id na dhoondhe woh 404 aur missing return kare. Gayab id pe throw mat karo. Jawab dena hi fix hai.
+Kaun sa chunoon? Jo POST naya naam le, woh 201 aur naam return kare. Jo GET id na dhoondhe, woh 404 aur missing return kare. Gayab id pe throw mat karo. Jawab dena hi fix hai.
 
 ## Example
 
@@ -148,12 +148,12 @@ public class MissCard {
 missing
 ```
 
-`MakeCard` posted string padhta hai aur use 201 ke saath wapas bhejta hai. Abhi list nahi hai. Status hi lesson hai. `MissCard` sirf id 1 ko maujood maanta hai. Client 2 maangta hai, isliye body shabd missing hai aur status 404. Path ka naam `"id"` likha hai. `status(404)` ki jagah throw 500 aur timestamp hota. Method jawab deti hai.
+`MakeCard` posted string padhta hai aur use 201 ke saath wapas bhejta hai. Abhi list nahi hai. Status hi lesson hai. `MissCard` sirf id 1 ko maujood maanta hai. Client 2 maangta hai. Body shabd missing hai. Status 404 hai. Path ka naam `"id"` likha hai. `status(404)` ki jagah throw 500 aur timestamp hota. Method jawab deti hai.
 
 Khud try karo. `/card` pe text Meera POST karo. Do lines kya hain?
 
 :::answer
-201, phir Meera. ResponseEntity.status(201) status set karta hai. Body request body hai, bina badle. 200 create ke liye galat stamp hota. 404 doosra program hai, id 2 ke liye.
+201, phir Meera. ResponseEntity.status(201) status set karta hai. Body request body hai, bina badle. 200 create ke liye galat status hota. 404 doosra program hai, id 2 ke liye.
 :::
 
 ## Common mistakes

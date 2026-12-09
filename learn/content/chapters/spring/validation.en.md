@@ -10,13 +10,13 @@ code: java
 
 ## Why it matters
 
-A card with an empty name is not a student. If the method runs anyway, the store keeps a blank and the bug shows up later. Interviewers want `@Valid`, `@NotBlank`, and status 400. Where you'll see this in a real job: a blank name is rejected with 400, and Meera with fee 40 is accepted with 200, before any custom error text.
+A card with an empty name should not be saved. If the method runs anyway, the store keeps a blank, and the bug shows up later. Interviewers want `@Valid`, `@NotBlank`, and status 400. Where you'll see this in a real job: a blank name is rejected with 400, and Meera with fee 40 is accepted with 200, before any custom error text.
 
 ## Definition
 
-Bean validation checks an object before your method runs. `@NotBlank` means the string is not null and not only spaces. `@Valid` on the argument tells Boot to run those checks. Failure is status 400. Success is your method, status 200.
+Validation checks fields before the method runs. `@NotBlank` means the string is not null and not only spaces. `@Valid` on the argument tells Boot to run those checks. Failure is status 400. Success is your method, and the status is 200.
 
-Think of the desk refusing a form with an empty name line. You do not file the form and then notice. The form stops at the window.
+The check is not inside the method. The object already exists. Then the rule runs. If the rule fails, the method is not called.
 
 Tiny example: JSON `{"name":"","fee":40}` is 400. `{"name":"Meera","fee":40}` is 200.
 
@@ -34,9 +34,9 @@ A missing `@Valid` is the mistake. The annotation on the record does nothing unt
 
 ### What you do not print
 
-The default 400 body looks like a JSON error with a time. Do not assert it. Do not log it into the sample output. Status 400 is the contract of this chapter. The words `{"error":"name"}` are the advice chapter. Showing them here would use `@RestControllerAdvice` before that lesson.
+The default 400 body looks like a JSON error with a time. Do not assert it. Do not log it into the sample output. Status 400 is the contract of this chapter. The words `{"error":"name"}` belong to the advice chapter. Showing them here would use `@RestControllerAdvice` before that lesson.
 
-The content type is `application/json` because the body is a record. The path is `/card`. Port 0, logs off, same as the REST chapters.
+The content type is `application/json` because the body is a record. The path is `/card`. Port 0 is set, logs are off, same as the REST chapters.
 
 | | @NotBlank | @Min | no @Valid |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ The content type is `application/json` because the body is a record. The path is
 | Performance or memory | One check before the method | One check before the method | The method runs on bad input |
 | Common pitfall | Forgetting @Valid | A fee of 0 that you meant to reject | Storing a blank name |
 
-Which one should you pick? Put `@NotBlank` on the name, `@Valid` on the argument, and read the status. Leave the error sentence to the advice chapter. Do not reimplement the blank check with `if` inside the method and also forget the annotation. One place.
+Which one should you pick? Put `@NotBlank` on the name, put `@Valid` on the argument, and read the status. Leave the error sentence to the advice chapter. Do not write the blank check again with `if` inside the method. Do not forget the annotation. One place.
 
 ## Example
 
@@ -160,7 +160,7 @@ record Card(@NotBlank String name, int fee) {}
 Meera
 ```
 
-The blank name never becomes a stored card. The method is not called. Status 400 is Boot's answer. Meera passes, the method returns the name, and the status is 200. `GoodCard` prints that name so you can see the method did run. Neither program prints Boot's error document.
+The blank name never becomes a stored card. The method is not called. Status 400 is Boot's answer. Meera passes. The method returns the name. The status is 200. `GoodCard` prints that name so you can see the method did run. Neither program prints Boot's error document.
 
 Try it yourself. What status does `{"name":"","fee":40}` get?
 
@@ -218,7 +218,7 @@ Boot's default error JSON includes a timestamp. A sample that expects the whole 
 :::qa
 Where do the annotations sit?
 ---
-@NotBlank is on the record component name. @Valid is on the controller argument, next to @RequestBody. Jackson still needs Content-Type application/json. Validation does not parse JSON. It checks the object Jackson already built. @Min(1) on a fee is the same pattern for a number. The sample's failing case is the name, which is the field a library form cannot leave empty.
+@NotBlank is on the record component name. @Valid is on the controller argument, next to @RequestBody. Jackson still needs Content-Type application/json. Validation does not parse JSON. It checks the object Jackson already built. @Min(1) on a fee is the same pattern for a number. The sample's failing case is the name, the field this card cannot leave empty.
 :::
 
 :::qa

@@ -2,7 +2,7 @@
 title: Testing
 slug: testing-spring
 section: spring
-description: The stub prints 40. The full context returns 200 and 40. The Maven slice test asserts 40 as well.
+description: A test is a small program that locks one result so the next edit cannot break it quietly.
 tags: [junit, mockito, webmvctest]
 template: concept
 code: java
@@ -10,15 +10,17 @@ code: java
 
 ## Why it matters
 
-The CRUD API ran once, on a laptop. The next edit can break that 201 and nobody will see it. An interviewer asks for JUnit, Mockito, `@WebMvcTest`, and `@SpringBootTest`. Where you'll see this in a real job: the fee 40 is an assertion that runs on every build. `StubFee` prints `40` without a database. `BootFee` opens the full context and returns `200` then `40`. Maven runs `FeeMathTest`, `FeeDeskTest`, and `JpaLibraryTests`. The slice test does not open a database. The full test does.
+The CRUD API ran once, on a laptop. The next edit can break that `201` and you will not see it. Without a test the result belongs to that one run, not to the next build.
+
+An interviewer asks for JUnit, Mockito, `@WebMvcTest`, and `@SpringBootTest`. JUnit runs a test method and compares a result. Mockito gives you an empty object whose answer you write.
+
+Where you'll see this in a real job: the fee `40` is an assertion that runs on every build. `StubFee` prints `40` without a database. `BootFee` opens the full context and returns `200` then `40`. Maven runs `FeeMathTest`, `FeeDeskTest`, and `JpaLibraryTests`. The slice test does not open a database. The full test does.
 
 ## Definition
 
-A test is a small program that locks one result. A failure means that result did not come back.
+A test is a small program that locks one result. A failure means that result did not come back. You write the expected value, the code returns the actual value, and the test fails when the two differ.
 
-Think of two clerks at the desk. One only reads the slip. The other opens the whole register. Both demand the fee 40. The difference is that the first one does not touch the database.
-
-A tiny example: the stub prints `40`. The full context prints `200` and `40`.
+A tiny example: the stub prints `40`. The full context prints `200` and `40`. Both `40` values are one contract.
 
 ## How it works
 
@@ -26,11 +28,11 @@ A tiny example: the stub prints `40`. The full context prints `200` and `40`.
 
 JUnit puts `@Test` on a method and `assertEquals` matches the expected value to the actual one. `FeeMathTest` demands `40` from a mock. If the stub returns `30`, the test fails. It does not open a database.
 
-Mockito `mock` gives an empty object whose methods you set. `when(...).thenReturn(...)` is the answer for the next call. `StubFee` mocks a local `Price` and prints `40` from `fee()`. A real repository is not created. That is why this test is fast and does not depend on H2.
+Mockito `mock` gives an empty object whose methods you set. `when(...).thenReturn(...)` is the answer for the next call. `StubFee` mocks a local `Price` and prints `40` from `fee()`. A real repository is not created. That is why this test is fast and does not depend on H2. H2 is a small database that lives in memory.
 
-`@WebMvcTest(FeeDesk.class)` opens only the web layer. `FeeDeskTest` calls GET `/fee` through `MockMvc`. `@MockitoBean` puts a stub in place of `CardRepo`. `status().isOk()` is `200`. `content().string("40")` is the body. The database, JPA, and security do not wake up in this slice. Use it when the check is the route and the body.
+`@WebMvcTest(FeeDesk.class)` opens only the web layer. The web layer means the controller and the HTTP mapping, not the whole application. `FeeDeskTest` calls GET `/fee` through `MockMvc`. `MockMvc` sends the request without starting a server. `@MockitoBean` puts a stub in place of `CardRepo`. A stub is the answer you wrote, in place of the real object. `status().isOk()` is `200`. `content().string("40")` is the body. The database, JPA, and security do not wake up in this slice. A slice is a small part of the test, not the full context. Use it when the check is the route and the body.
 
-`@SpringBootTest` opens the whole context. `JpaLibraryTests` asserts that the `Fee` bean `price()` is `40`. Use it when the check is wiring, the database, or several beans together. Do not open the full context for every route. That is slow. `BootFee` shows the same idea in a main: save a row, GET `/fee`, print `200` and `40`.
+`@SpringBootTest` opens the whole context. The context is the set of beans Boot starts. `JpaLibraryTests` asserts that the `Fee` bean `price()` is `40`. Use it when the check is wiring, the database, or several beans together. Do not open the full context for every route. That is slow. `BootFee` shows the same idea in a main: save a row, GET `/fee`, print `200` and `40`.
 
 Maven `mvn test` runs these three test classes, in addition to the chapter mains. The mains exist so the page can show the output. The tests exist so the build can fail without the page.
 
@@ -100,7 +102,7 @@ public class FeeDeskTest {
 
 Which one should you pick? JUnit for a number and, when the collaborator is not needed, Mockito. A slice for a route. The full context for wiring, and less often. `StubFee` is the first path. `BootFee` is the last. The slice in the middle is what Maven runs, and it locks the body `40`.
 
-Mockito can write an agent warning on stderr. That is not stdout. The stdout of `StubFee` is only `40`. `BootFee` turns the banner off, so nothing appears besides `200` and `40`.
+Mockito can write an agent warning on stderr. That is not stdout. Stdout is the text the program writes to `System.out`. The stdout of `StubFee` is only `40`. `BootFee` turns the banner off, so nothing appears besides `200` and `40`. Name the test after the job, as in `feeIsForty`. Do not put two separate questions in one test. The fee and the status are different facts, and the slice checks them on one request because they are one HTTP call. A second question, such as a rollback, needs its own test.
 
 ## Example
 
@@ -196,7 +198,9 @@ public class BootFee {
 40
 ```
 
-`StubFee` builds a mock of `Price` and sets `fee()` to `40`. There is no Spring and no H2. `BootFee` saves a row, then GET `/fee` reads the fee for that name. The status is `200` because the method returns an int. The body is `40`. Both `40`s are one contract on different machines: a stub, and a database.
+`StubFee` builds a mock of `Price` and sets `fee()` to `40`. There is no Spring and no H2. `BootFee` saves a row, then GET `/fee` reads the fee for that name. The status is `200` because the method returns an int. The body is `40`. Both `40` values are one contract on different machines: a stub, and a database.
+
+Line by line, `StubFee` builds the mock, sets the answer with `when`, and prints the number. `BootFee` sets the properties, saves the row, and reads `/fee` over HTTP. The first line is the status. The second line is the body.
 
 Try it yourself. Why does the slice test not open a database?
 
@@ -206,11 +210,11 @@ Try it yourself. Why does the slice test not open a database?
 
 ## Common mistakes
 
-- `@SpringBootTest` on every test. A slice is enough for a route.
+- `@SpringBootTest` on every test. A slice is enough for a route, and the full context is slow.
 - Forgetting `when` on a mock, then seeing the default `0` or null.
 - Looking for a real `CardRepo` in the slice. That bean is a stub in this test.
 - Treating the agent warning on stderr as the output. Stdout is only `40`.
-- A test with no assertion. It will look green every time.
+- A test with no assertion. It will look green every time, because nothing is compared.
 - Asking `@WebMvcTest` for the whole application's beans. The slice does not load them.
 
 ## Summary
@@ -221,7 +225,7 @@ Try it yourself. Why does the slice test not open a database?
 - **Full.** `BootFee` prints `200` and `40`. `JpaLibraryTests` checks the wiring.
 - **Maven.** `mvn test` runs the three test classes. The warning stays on stderr.
 
-The next chapter says who you are, and why a request without a token is 401.
+The next chapter says who you are, and why a request without a token is `401`. A token is the text the client sends back.
 
 ## Practice
 

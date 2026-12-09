@@ -2,7 +2,7 @@
 title: What Spring is
 slug: what-spring-is
 section: spring
-description: Spring is a container that builds your objects and hands each one the helpers it needs. Spring Boot starts that container with a server already chosen.
+description: "Spring is a framework that creates your objects and hands each class the helper it needs."
 tags: [spring, spring-boot, ioc]
 template: concept
 code: java
@@ -10,33 +10,37 @@ code: java
 
 ## Why it matters
 
-A gate class that calls `new Fee()` inside itself ignores the price the mess actually charges. Every new rule means opening that class again. You cannot swap the real fee for a test fee without editing the gate. Interviewers want the problem Spring was built to solve: your code asks for a helper, and something outside your class builds it. Where you'll see this in a real job: a library desk that charges 40 rupees in the mess and 0 at the gate, without a second copy of the desk class.
+A `Gate` that calls `new Fee()` inside itself never receives the real price. A test price means opening that class again. Every new rule lands in the same file. An interviewer wants this problem, because Spring was built to move that work outside your class. Where you'll see this in a real job: one desk class can charge 40 or 0, because the price arrives from outside the class.
 
 ## Definition
 
-Spring is a container. You name the objects your program needs. The container builds them and passes each object the helpers it declared. Spring Boot is the starter that launches that container with sensible choices already made, including a web server when you ask for one.
+Spring is a framework. A framework is a library that does a fixed job for your program. Here the job is creating objects. You write the class. Spring creates the object and hands it the other object it needs. That hand-over has a name: dependency injection. The class receives the object it needs. It does no `new` for that helper.
 
-Think of the mess counter. You do not grow the rice, cook it, and also take the money. The kitchen hands you a plate. You only serve it. `new` inside your own class is you cooking and serving. A constructor parameter is the plate arriving from outside.
+Spring Boot is the launcher that starts this framework. Boot already picked some choices. Ask for the web part, and Boot also starts a server. A server is a program that waits for a request and sends a reply.
 
-Tiny example: `new Gate(new Fee(40))` prints 40. The gate did not choose 40. The caller did.
+Tiny example: `new Gate(new Fee(40))` prints 40. The gate did not choose 40. `main` built the `Fee` and passed it in.
 
 ## How it works
 
 ### The knot `new` ties
 
-Java Core taught you to build objects with `new` and to pass helpers through a constructor. That is already dependency injection. The name is older than Spring. Injection means the helper arrives from outside. The gate does not decide which fee exists.
+Java Core already taught you to build an object with `new` and to pass another object through a constructor. That passing is dependency injection. The name is older than Spring. Injection means the helper arrives from outside. The `Gate` does not decide which `Fee` exists.
 
-The knot appears when the class builds the helper itself. `int charge() { return new Fee().price(); }` makes `Fee` a secret. A test cannot pass a fee of 40. A second desk cannot share one fee. Changing the price means editing `Fee`, and every gate that called `new Fee()` picks up that change whether it should or not. The program `HiddenNew` prints 50 because the gate builds a fee that hardcodes 50. The mess price never gets a chance to speak.
+The problem starts when the class builds the helper itself. `int charge() { return new Fee().price(); }` hides `Fee` inside the class. A test cannot pass 40. A second desk cannot share one fee. Changing the price means editing `Fee`. Every gate that calls `new Fee()` picks up the new price, whether that gate should or not.
 
-`HandWire` is the same desk with the knot cut. `main` builds one `Fee(40)` and passes it to `Gate`. `charge()` asks that fee. The print is 40. If the mess price becomes 45, you change the call in `main`, not the gate. Two gates can share one fee object. That sharing is the reason a container exists: one place decides how many fees exist, and everyone else receives them.
+`HiddenNew` prints 50. The gate builds its own `Fee`, and that `Fee` returns 50 from `price`. Nothing in `main` can hand in 40. The program compiles. The print is still wrong, because the real price never reached the method.
+
+`HandWire` is the same desk with the helper passed in. `main` builds one `Fee(40)`. `new Gate(fee)` gives that object to the gate constructor. `charge()` asks that fee for `price()`. The print is 40. When the price must be 45, you change the call in `main`. The gate file stays as it is. Two gates can hold one `Fee` object. That is sharing. One place decides how many fees exist. Everyone else receives them.
 
 ### What the container adds
 
-Doing this by hand scales until the graph is a few classes. A library app has a desk, a fee, a store, a clock, and a web adapter. `main` becomes a long chain of `new`. The order matters, because you cannot build the desk before the fee. A container reads the constructors, builds the fee first, then the desk, and keeps the objects so the next request reuses them. That inversion — the container calls you, you do not call `new` for your collaborators — is inversion of control. You still write the classes. You stop writing the wiring.
+Doing this by hand stays clear while the classes are few. A library program has a desk, a fee, a store, a clock, and a web adapter. `main` becomes a long line of `new`. Order matters. You build the fee before the desk, because the desk constructor needs the fee. A container reads the constructors. It builds the fee first. It builds the desk next. It keeps the objects so the next call reuses them.
 
-Spring is that container. Spring Boot is not a different language. It is Spring plus a launcher. A Boot application has a main method that starts the container, a file that lists starters, and folders for your classes and your settings. The starters are bundles of jars. The web starter brings the server. You do not download Tomcat yourself and you do not write the server socket. Boot's opinion is the default. You override a default when the mess price is not the default.
+That reversal has a name: inversion of control. You stop constructing the objects. The framework creates them and hands them over. You still write the classes. You stop writing the wiring, the list of who receives whom, by hand in every `main`.
 
-This chapter does not show `@Component` or `@SpringBootApplication`. Those are the next chapters, after the project layout. The programs here are plain Java, the same Java you finished in Java Core. They exist so the later annotations have a meaning: they describe the wiring you can already do by hand.
+Spring is that container. Spring Boot is the launcher on top of Spring. A Boot application has a `main` method that starts the container. It has a file that lists starters. Your classes and your settings live in their own folders. A starter is a bundle of jars. The web starter brings the server. You do not write the server socket. Boot's choice is the default. When the default is the wrong price, you replace that choice.
+
+This chapter does not show `@Component` or `@SpringBootApplication`. Those come in later chapters, after the project folders. The programs here are plain Java, the same Java you finished in Java Core. The later annotations will name this wiring. You can already do the wiring by hand. The annotation means something once you have seen that.
 
 | | `new` inside the class | constructor injection | container, later |
 | --- | --- | --- | --- |
@@ -46,9 +50,9 @@ This chapter does not show `@Component` or `@SpringBootApplication`. Those are t
 | Performance or memory | A new helper on every call | One helper, reused if you pass the same object | One shared helper unless you ask for more |
 | Common pitfall | A hardcoded price no caller can change | Forgetting to pass the helper, so the code does not compile | Expecting the container before you have named the classes |
 
-Which one should you pick? Pass helpers in. Do not construct them inside the class that uses them. Let a container take over that `main` wiring when the graph grows. The container is not magic. It is the `main` method you are about to stop writing by hand.
+Which one should you pick? Pass the helper into the class that uses it. Leave the helper out of the method that uses it. When the classes grow, a container takes over the wiring that `main` does today. The container is that same decision, kept in one place.
 
-Spring's history is that knot. Early Java web apps built objects inside servlets, and tests needed a server. Spring (2004) pulled the wiring out. Boot (2014) stopped making you list every jar and every server setting before the first request. You need the idea before the annotation. The annotation without the idea is a sticker on the same knot.
+Spring's history is this problem. Early Java web apps built objects inside a servlet. A servlet is a class that runs when a request arrives. A test then needed a server. Spring arrived in 2004 and moved the wiring out of the class. Boot arrived in 2014. Boot stops making you list every jar and every server setting before the first request. You want the idea before the annotation. An annotation on a hidden `new` is only a label.
 
 ## Example
 
@@ -123,30 +127,30 @@ class Gate {
 40
 ```
 
-`HiddenNew` compiles and runs. That is the trap. The gate asks a fee it constructed, and that fee answers 50. Nothing in `main` can pass 40. `HandWire` does not compile if you forget the fee, which is the point: the missing helper is a compile error instead of a silent wrong price. `charge` only reads the fee it was given. 40 is the mess price because `main` chose it.
+`HiddenNew` compiles and runs. That is the trap. The gate asks the `Fee` it built, and that `Fee` answers 50. No line in `main` can pass 40, because the `Gate` constructor takes no argument. `HandWire` does not compile when you forget the fee. That is the point. A missing helper becomes a compile error. It does not become a quiet wrong number. `charge` reads only the fee it was given. 40 is printed because `main` chose `new Fee(40)`.
 
 Try it yourself. In `HandWire`, the fee is built with 40. What does `charge()` print, and who chose 40?
 
 :::answer
-40. main chose it by calling new Fee(40) and passing that object into the gate. The gate does not call new. HiddenNew prints 50 because its fee is built inside the gate and hardcodes 50. The fix is the constructor, not a change sprinkled through every method.
+40. main chose it by calling new Fee(40) and passing that object into the gate. The gate does not call new. HiddenNew prints 50 because its fee is built inside the gate and returns 50. The fix is the constructor. A different number pasted into every method is not the fix.
 :::
 
 ## Common mistakes
 
-- Calling Spring a language. It is a library, and Boot is a launcher for that library.
-- Putting `new Fee()` inside the class that needs the fee, then wondering why tests cannot change the price.
-- Treating a compiling program as a correct one. `HiddenNew` compiles and prints the wrong price.
-- Waiting for an annotation before you can pass a helper. Constructor injection is already in Java Core.
-- Sharing one fee by copying the number into two classes. Pass the same object.
-- Memorising Boot's release year and skipping the wiring problem the interview is actually about.
+- Calling Spring a language. It is a library, and Boot starts that library.
+- Putting `new Fee()` inside the class that needs the fee, then wondering why a test cannot change the price.
+- Treating a program that compiles as a correct one. `HiddenNew` compiles and prints 50.
+- Waiting for an annotation before you pass a helper. Constructor injection is already in Java Core.
+- Sharing one fee by copying the number 40 into two classes. Pass the same object.
+- Memorising Boot's year and skipping the wiring problem the interview is about.
 
 ## Summary
 
-- **Knot.** `new` inside the gate hides the fee. The print is 50, and the mess price cannot get in.
+- **Hidden new.** `new` inside the gate hides the fee. The print is 50, and 40 cannot get in.
 - **Injection.** `main` builds `Fee(40)` and passes it. The print is 40.
-- **Control.** A container builds that graph later so `main` does not grow without limit.
-- **Boot.** Boot starts the container with defaults, including a server when you ask for the web starter.
-- **Not yet.** Annotations that name beans come after the project layout. This chapter is plain Java.
+- **Control.** A container builds that graph later so `main` does not keep growing.
+- **Boot.** Boot starts the container with defaults, and a server arrives with the web starter.
+- **Plain Java for now.** Annotations that name beans come after the folders. This chapter is wiring by hand.
 
 Next, a Boot project has a fixed set of folders and a file that lists the starters. That file is the Maven build.
 
@@ -155,13 +159,13 @@ Next, a Boot project has a fixed set of folders and a file that lists the starte
 1. `HiddenNew` builds the fee inside the gate. The fee's `price` method returns 50. What is printed, and why can `main` not pass 40?
 
 :::answer
-50 is printed. The gate calls new Fee() itself, and that Fee hardcodes 50. main never receives a chance to pass a different fee, because the constructor of Gate takes no arguments. The program compiles. The price is still wrong for a mess that charges 40.
+50 is printed. The gate calls new Fee() itself, and that Fee returns 50. main never gets a chance to pass a different fee, because the Gate constructor takes no arguments. The program compiles. The number is still wrong for a caller that wanted 40.
 :::
 
 2. `HandWire` builds `new Fee(40)` and passes it to `new Gate(fee)`. What does `charge()` print, and what fails to compile if you delete the fee argument?
 
 :::answer
-charge() prints 40, because the gate reads the fee it was given. If you delete the fee argument, new Gate(fee) no longer matches a constructor, and javac rejects the file. That compile error is the fix working: a gate without a fee is not a program you can run.
+charge() prints 40, because the gate reads the fee it was given. If you delete the fee argument, new Gate(fee) no longer matches a constructor, and javac rejects the file. That compile error is the signal that a gate without a fee cannot run.
 :::
 
 ## Interview Q&A
@@ -169,29 +173,29 @@ charge() prints 40, because the gate reads the fee it was given. If you delete t
 :::qa
 What problem does Spring solve?
 ---
-Classes that construct their own helpers hide those helpers. HiddenNew prints 50 because the gate builds a fee that hardcodes 50, and main cannot pass the mess price. Spring is a container that builds the objects and passes each one the helpers it declared in its constructor. Your classes stay plain Java. The wiring moves to one place. Spring Boot starts that container with defaults so you do not assemble the server and the jars by hand before the first request.
+A class that builds its own helper hides that helper. HiddenNew prints 50 because the gate builds a fee that returns 50, and main cannot pass 40. Spring is the framework that creates the objects and hands each class the helper it asked for in its constructor. Your classes stay plain Java. The wiring moves to one place. Spring Boot starts that container with defaults, so you do not assemble the server and the jars by hand before the first request.
 :::
 
 :::qa
 What is the difference between Spring and Spring Boot?
 ---
-Spring is the container and the programming model around it. Spring Boot is the opinionated launcher: a main method, starters that pull in jars, and defaults such as an embedded server. Boot does not replace your classes. A gate is still a gate. Boot is how the process starts and which libraries are on the classpath. This chapter does not start Boot yet. It shows the wiring Boot will take over.
+Spring is the container and the programming model around it. Spring Boot is the launcher. It has a main method, starters that bring jars, and defaults such as a server that runs inside the process. Boot does not replace your Gate class. A gate is still a gate. Boot is how the process starts and which libraries sit on the classpath. This chapter does not start Boot. It shows the wiring Boot will take over.
 :::
 
 :::qa
 Is dependency injection a Spring feature?
 ---
-No. Passing a helper into a constructor is Java. HandWire does it with no Spring jar, and the print is 40. Spring's contribution is doing that wiring for a large graph, and doing it from declarations instead of a long main. If you cannot explain HandWire, the annotations in later chapters will look like spells. Learn the pass-in first.
+No. Passing a helper into a constructor is Java. HandWire does it with no Spring jar, and the print is 40. Spring's part is doing that wiring for a large graph, from the class declaration, rather than from a long main. If you cannot explain HandWire, the annotations in later chapters will look like labels with no meaning. Learn the pass-in first.
 :::
 
 :::qa
 Why is a program that compiles still wrong here?
 ---
-HiddenNew compiles, runs, and prints 50. The bug is not a type error. The bug is that the collaborator is created in the wrong place, so the real price cannot be supplied. Interviewers ask this because production bugs of this shape pass the compiler. The fix is a constructor parameter. After that change, forgetting the fee is a compile error, which is what you want.
+HiddenNew compiles, runs, and prints 50. The bug is not a type error. The bug is that the helper is created in the wrong place, so the real price cannot be supplied. Interviewers ask this because production bugs of this shape pass the compiler. The fix is a constructor parameter. After that change, forgetting the fee is a compile error. That error is what you want, in place of a quiet wrong number.
 :::
 
 :::qa
 What will the container do that main does today?
 ---
-main decides there is one Fee of 40 and one Gate that receives it. A container reads the same decision from the classes, builds the fee first because the gate's constructor needs it, and holds the objects for the next caller. You will see that start in the application context chapter, after the project has a folder layout and a build file. Until then, keep passing helpers in by hand.
+main decides there is one Fee of 40 and one Gate that receives it. A container reads the same decision from the classes. It builds the fee first, because the gate constructor needs the fee, and it holds the objects for the next caller. You will see that start in the application context chapter, after the project has a folder layout and a build file. Until then, keep passing helpers in by hand.
 :::

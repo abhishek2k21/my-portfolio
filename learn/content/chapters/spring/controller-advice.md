@@ -14,9 +14,9 @@ Bina stable body ke status 400 har caller ko Boot ka error document parse karne 
 
 ## Definition
 
-`@RestControllerAdvice` woh bean hai jiske `@ExceptionHandler` methods tab chalte hain jab controller throw kare, ya validation fail ho. Method status aur body return karti hai. Body yahan record `Err` hai, ek field `error`. Koi time store nahi hota.
+Controller advice ek class hai jo kai controllers ki errors sambhalti hai. `@RestControllerAdvice` woh bean hai. Uske `@ExceptionHandler` methods tab chalte hain jab controller throw kare, ya validation fail ho. Method status aur body return karti hai. Body yahan record `Err` hai, ek field `error`. Koi time store nahi hota.
 
-Ek clerk socho jo har refusal slip likhe. Khidkiyan har ek vakya nahi ghadti. Woh clerk ko wajah deti hain. Slip pe hamesha wahi box hota hai.
+Har controller apna alag vakya nahi likhta. Ek class wahi shape deti hai. Field ka naam `error` rehta hai.
 
 Chhota example: khali naam 400 aur `{"error":"name"}` print karta hai.
 
@@ -28,13 +28,13 @@ Chhota example: khali naam 400 aur `{"error":"name"}` print karta hai.
 
 `AdviceMiss` validation use nahi karta. GET `/card/2` `MissingCard` throw karta hai, chhota `RuntimeException`. `MissAdvice` us type ko sambhalta hai aur 404 `Err("missing")` ke saath return karta hai. Lines 404 aur `{"error":"missing"}` hain. Id 1 string Meera return karti aur throw nahi karti. Client 2 maangta hai.
 
-Throw karna ab safe hai kyunki advice use pakadti hai. Pichhle chapter ne kaha tha gayab id pe throw mat karo, kyunki koi pakad nahi raha tha. Fix advice class hai, chup 500 nahi. Controller bina throw ke `ResponseEntity` phir bhi return kar sakta hai. Advice un cases ke liye hai jo kai controllers share karein: buri input, gayab card. Ek class, har method mein copy nahi.
+Throw karna ab safe hai kyunki advice use pakadti hai. Pichhle chapter ne kaha tha gayab id pe throw mat karo, kyunki koi pakad nahi raha tha. Fix advice class hai, chup 500 nahi. Controller bina throw ke `ResponseEntity` phir bhi return kar sakta hai. Advice un cases ke liye hai jo kai controllers share karein: buri input, gayab card. Ek class hai. Har method mein copy nahi hai.
 
 ### Advice kya nahi karti
 
-Woh validate nahi karti. `@Valid` ab bhi karta hai. Woh card nahi banati. Jackson banata hai. Woh unke baad chalti hai, jab result aisi failure ho jise aap bolna chahte ho. Bina handler ki exception ab bhi 500 hai. `MissingCard` ka handler hai. Random `NullPointerException` ka nahi, aur use gayab card ki tarah use nahi karna chahiye.
+Woh validate nahi karti. `@Valid` ab bhi karta hai. Woh card nahi banati. Jackson banata hai. Woh unke baad chalti hai, jab result aisi failure ho jise aap bolna chahte ho. Bina handler ki exception ab bhi 500 hai. `MissingCard` ka handler hai. Random `NullPointerException` ka nahi. Use gayab card ki tarah use nahi karna chahiye.
 
-Record `Err` ka ek component hai. JSON field order wahi ek naam hai. Jackson chapter wahi rule. Jo handler `Err` ki jagah string return kare woh bhi stable hota, aur record isliye hai taaki body ek field wala JSON object rahe. Jo callers cards parse karte hain woh is object ko bhi usi tarah parse kar sakte hain. Woh `error` dhoondhte hain, timestamp, path, ya stack line nahi. Handler ko boring rakho. Asli faisla status tha, 400 ya 404, aur woh ek shabd jo problem ka naam le.
+Record `Err` ka ek component hai. JSON field order wahi ek naam hai. Jackson chapter wahi rule hai. Jo handler `Err` ki jagah string return kare woh bhi stable hota hai. Record isliye hai taaki body ek field wala JSON object rahe. Jo callers cards parse karte hain woh is object ko bhi usi tarah parse kar sakte hain. Woh `error` dhoondhte hain. Timestamp, path, ya stack line nahi. Handler seedha rakho. Asli faisla status tha, 400 ya 404, aur woh ek shabd jo problem ka naam le.
 
 | | advice | method mein ResponseEntity | raw throw |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Record `Err` ka ek component hai. JSON field order wahi ek naam hai. Jackson cha
 | Speed ya memory | Ek bean | Koi extra hop nahi | 500 aur stack |
 | Common pitfall | Handler bhoolna, phir bhi 500 | Har controller mein wahi if copy karna | Boot ki timestamp body print karna |
 
-Kaun sa chunoon? Shared failures advice mein, bina ghadi wale record ke saath. Ek-off status method mein `ResponseEntity` reh sakta hai. Throw karke ummeed mat rakho. Handler hi fix hai, aur yeh programs use print karti hain.
+Kaun sa chunoon? Shared failures advice mein rakho, bina ghadi wale record ke saath. Ek method ka alag status `ResponseEntity` mein reh sakta hai. Throw karke ummeed mat rakho. Handler hi fix hai, aur yeh programs use print karti hain.
 
 ## Example
 
@@ -180,7 +180,7 @@ record Err(String error) {}
 {"error":"missing"}
 ```
 
-Khali naam kabhi stored card nahi banta. Advice validation exception ko 400 aur `{"error":"name"}` banati hai. Anjaan id `MissingCard` throw karti hai, aur advice use 404 aur `{"error":"missing"}` banati hai. Kisi body mein time nahi. Advice class hatao to dono calls 500 ho jati hain, Boot ke document ke saath. Handler hi fix hai.
+Khali naam kabhi stored card nahi banta. Advice validation exception ko 400 aur `{"error":"name"}` banati hai. Anjaan id `MissingCard` throw karti hai. Advice use 404 aur `{"error":"missing"}` banati hai. Kisi body mein time nahi. Advice class hatao to dono calls 500 ho jati hain, Boot ke document ke saath. Handler hi fix hai.
 
 Khud try karo. Khali naam kaun si body banati hai?
 

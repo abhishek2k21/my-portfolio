@@ -2,7 +2,7 @@
 title: DTOs and mapping
 slug: dto-mapping
 section: spring
-description: The GET body is the name and the fee, not the id. POST 201 returns that same shape.
+description: A DTO is a small object you send across the API, not the database entity.
 tags: [dto, mapping, jackson]
 template: concept
 code: java
@@ -10,31 +10,35 @@ code: java
 
 ## Why it matters
 
-Return the entity and the id, plus any later column, becomes part of the caller's contract. The caller needs the name and the fee. The database number is not their business. An interviewer asks for a request DTO, a response DTO, and a mapping written by hand. Where you'll see this in a real job: the desk slip shows Meera and 40. The register line also has an id. The slip does not. `DtoGet` returns `200` and `{"name":"Meera","fee":40}`. `DtoPost` returns `201` and that same text. There is no mapping library. Two lines are enough.
+Return the entity and the id, plus any later column, becomes part of the caller's contract. The caller needs the name and the fee. The database number is not their business. Without a separate object you keep the wire shape and the table shape as one type.
+
+An interviewer asks for a request DTO, a response DTO, and a mapping written by hand. Mapping means you copy fields from one object into another.
+
+Where you'll see this in a real job: the screen shows a name and a fee. The table id is not that screen's contract. `DtoGet` returns `200` and `{"name":"Meera","fee":40}`. `DtoPost` returns `201` and that same text. There is no mapping library. Two lines are enough.
 
 ## Definition
 
-A DTO is the shape that travels on the wire. An entity is the row that stays in the table. The two records are different.
+A DTO is a small object you send across the API, not the database entity. An entity is the Java class that stays tied to a table row, and it has an id. The DTO keeps only the fields the caller needs.
 
-Think of the slip and the register. The slip is in the student's hand: a name and a fee. The register stays with the clerk, and it also has an id. You hand over the slip, not the register.
-
-A tiny example: the GET body is `{"name":"Meera","fee":40}`. The id is not in that text.
+A tiny example: the GET body is `{"name":"Meera","fee":40}`. The id is not in that text, because the DTO has no id.
 
 ## How it works
 
 ### The response
 
-`CardView` is a record. The components are `name`, then `fee`. Jackson writes them in that order. There is no id component, so the JSON has no id. `ViewRow` is the entity. It has `id`, `name`, and `fee`. `ViewService.one` saves the row and returns `new CardView(row.getName(), row.getFee())`. The controller returns `CardView`, not the entity. `DtoGet` prints status `200` and that JSON body for GET `/card`.
+`CardView` is a record. A record is a small type whose components are written in order. Here the components are `name`, then `fee`. Jackson is the library that writes the record as JSON text and builds the record back from that text. Jackson writes the components in order. There is no id component, so the JSON has no id.
+
+`ViewRow` is the entity. It has `id`, `name`, and `fee`. `ViewService.one` saves the row and returns `new CardView(row.getName(), row.getFee())`. The controller returns `CardView`, not the entity. `DtoGet` prints status `200` and that JSON body for GET `/card`.
 
 If the controller returned `ViewRow`, the body would include the id, such as `1`. This chapter does not want that contract. The id belongs to the database. The next request can see a different number when the table starts empty. The name and the fee stay stable. The view keeps those two fields.
 
 ### The request
 
-`CardForm` is the record built from the POST body. `CardOut` is the record that goes back. Both have `name` and `fee`, and neither has an id. `FormService.take` builds a `FormRow` from the form, saves it, and returns a `CardOut`. The copy is by hand: `form.name()`, `form.fee()`, then the getters on the row. No mapper library is on the classpath. Add a library when its tests exist. This chapter does not add one.
+`CardForm` is the record built from the POST body. `CardOut` is the record that goes back. Both have `name` and `fee`, and neither has an id. `FormService.take` builds a `FormRow` from the form, saves it, and returns a `CardOut`. The copy is by hand: `form.name()`, `form.fee()`, then the getters on the row. No mapper library is on the classpath. Add a library when its tests run in this project. This chapter does not add one.
 
-`DtoPost` sends `{"name":"Meera","fee":40}` with `Content-Type: application/json`. Without that header, Boot does not build the record. The status is `201` because the code uses `ResponseEntity.status(201)`. The body is the same JSON. The entity did not leave.
+`DtoPost` sends `{"name":"Meera","fee":40}` with `Content-Type: application/json`. Content-Type tells Boot what shape the body text has. Without that header, Boot does not treat the bytes as JSON, and it does not build the record. The status is `201` because the code uses `ResponseEntity.status(201)`. `ResponseEntity` sends a status and a body together. The body is the same JSON. The entity did not leave.
 
-`server.port` is `0`, a random port. `web-application-type` is not set to `none`, because this chapter needs HTTP. H2 is memory. `create-drop` is on. The banner and the log are off, so nothing hides beside the status and the body.
+`server.port` is `0`, a random port. `web-application-type` is not set to `none`, because this chapter needs HTTP. H2 is memory. `create-drop` is on, so the tables exist for this process. The banner and the log are off, so nothing hides beside the status and the body.
 
 `CardForm` and `CardOut` have the same fields, and they are still two types. A request can later take a `note` that the response does not show. One record for both jobs stops being able to differ. Returning the entity instead of copying looks shorter, and the id joins the contract. `DtoGet` saves the row before it builds the view, so the table has an id. The print does not touch that id. Do not log `row.getId()`. The first run may show `1`, and a later shape may not. This chapter does not lock that number. The lock is the name and the fee.
 
@@ -48,7 +52,7 @@ If the controller returned `ViewRow`, the body would include the id, such as `1`
 
 Which one should you pick? The entity inside the service. The DTO at the edge of the controller. `DtoGet` and `DtoPost` both print `{"name":"Meera","fee":40}`. The id is not on those lines.
 
-The next chapter joins these pieces into a CRUD API: validation, advice, and one transactional method. Security is not in that chapter.
+The next chapter joins these pieces into a CRUD API: validation, advice, and one transactional method. Security is not in that chapter. Validation means a bad input stops before the method runs. Advice means one class turns an exception into a status and a JSON body.
 
 ## Example
 
@@ -233,6 +237,8 @@ public class DtoPost {
 
 `DtoGet` saves a row and returns a view. A plain return has status `200`. The body has no id, because the record has no id. `DtoPost` turns the form into a row and sends `CardOut` with `201`. The header is JSON. The two bodies match: name, then fee.
 
+Line by line, `DtoGet` starts the context, reads the port, and sends GET `/card`. The service saves Meera and `40`, then copies only the name and the fee. Jackson writes those two fields. `DtoPost` posts that same JSON, sets `Content-Type`, and prints status `201`. The entity id is absent from both prints.
+
 Try it yourself. Why is the id missing from the body?
 
 :::answer
@@ -242,16 +248,16 @@ CardView and CardOut have only name and fee. Jackson writes those components. Th
 ## Common mistakes
 
 - Returning the entity from the controller. The id shows up in the body.
-- Using one type for the request DTO and the entity.
-- Adding a mapper library without a test. The copy here is two lines.
-- Forgetting `Content-Type: application/json` on the POST.
+- Using one type for the request DTO and the entity. A later extra field would change the contract.
+- Adding a mapper library without a test. The copy here is two lines, and you can see it.
+- Forgetting `Content-Type: application/json` on the POST. Without the header, the record is not built.
 - Setting `web-application-type` to `none`, which turns HTTP off.
 - Locking the id into the JSON contract when the sample's contract is the name and the fee.
 
 ## Summary
 
 - **View.** `CardView` has the name and the fee. The GET body has no id.
-- **Status.** `DtoGet` is `200`. `DtoPost` is `201`.
+- **Status.** `DtoGet` is `200`. `DtoPost` is `201`, because the code set that status.
 - **Form.** The POST takes `CardForm` and returns `CardOut`. The text matches.
 - **Copy.** `name()` and `fee()` are copied onto the row by hand. There is no library.
 - **Entity.** `ViewRow` and `FormRow` stay in the table. They do not go on the wire.
@@ -277,7 +283,7 @@ FormService builds a CardOut, not a FormRow, for the caller. ResponseEntity send
 :::qa
 Why are the entity and the DTO separate?
 ---
-The entity is the table, with an id. The DTO is the wire, with a name and a fee. DtoGet saves a ViewRow and returns a CardView. The body is {"name":"Meera","fee":40}, with no id. If the entity left, the id would become the contract. A later column would change the caller too. Keep the entity inside the service. Let the controller return the DTO.
+The entity is the table row, with an id. A DTO is a small object you send across the API, not the entity. DtoGet saves a ViewRow and returns a CardView. The body is {"name":"Meera","fee":40}, with no id. If the entity left, the id would become the contract. A later column would change the caller too. Keep the entity inside the service. Let the controller return the DTO.
 :::
 
 :::qa

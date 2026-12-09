@@ -3,200 +3,200 @@
   "track": "sde",
   "order": 40,
   "title": "Spring Boot",
-  "blurb": "Java Core ke baad: container, REST, phir database. Pehle wiring haath se, phir Boot.",
-  "blurbEn": "After Java Core: the container, REST, then a database. Wiring by hand first, then Boot.",
+  "blurb": "Java Core ke baad. Pehle objects haath se jodo, phir Spring Boot unhe jod de. Phir REST, web ki request, aur phir database.",
+  "blurbEn": "After Java Core. You connect the objects by hand first, then Spring Boot connects them. Next is REST, a web request, and then a database.",
   "status": "secondary",
   "chapters": [
     {
       "slug": "what-spring-is",
       "title": "Spring kya hai",
       "titleEn": "What Spring is",
-      "summary": "Class ke andar new fee ko chhupata hai. Constructor 40 pass karta hai.",
-      "summaryEn": "new inside the class hides the fee. The constructor passes 40.",
+      "summary": "Class ke andar new likhoge to fee chhup jaati hai. Constructor 40 khul kar pass karta hai.",
+      "summaryEn": "new inside the class hides the fee. The constructor passes 40 in the open.",
       "status": "ready"
     },
     {
       "slug": "maven-and-structure",
       "title": "Maven aur layout",
       "titleEn": "Maven and the project layout",
-      "summary": "Pom starters likhti hai. Code, settings, aur tests alag folders mein hain.",
-      "summaryEn": "The pom lists starters. Code, settings, and tests sit in separate folders.",
+      "summary": "pom file starters ki list hai, kaun si library. Code, settings, aur tests alag folders mein hain.",
+      "summaryEn": "The pom file lists the starters, which libraries you use. Code, settings, and tests sit in separate folders.",
       "status": "ready"
     },
     {
       "slug": "ioc-and-di",
       "title": "IoC aur DI",
       "titleEn": "Inversion of control and dependency injection",
-      "summary": "Do desks ek fee share karti hain. Box wahi object doosri baar deta hai.",
-      "summaryEn": "Two desks share one fee. The box returns that same object the second time.",
+      "summary": "Tum new nahi likhte, box object deta hai. Do desks ek fee share karti hain. Box doosri baar wahi object deta hai.",
+      "summaryEn": "You do not write new. A box hands you the object. Two desks share one fee, and the second time the box returns that same object.",
       "status": "ready"
     },
     {
       "slug": "application-context",
       "title": "Application context",
       "titleEn": "The application context",
-      "summary": "Boot context banata hai. getBean fee 40 deta hai, desk ka naam mess hai.",
-      "summaryEn": "Boot builds the context. getBean returns fee 40, and the desk name is mess.",
+      "summary": "Boot context banata hai, objects ka dabba. getBean fee 40 deta hai, aur desk ka naam mess hai.",
+      "summaryEn": "Boot builds the context, the box of objects. getBean returns fee 40, and the desk name is mess.",
       "status": "ready"
     },
     {
       "slug": "stereotypes",
       "title": "Component, Service, Repository",
       "titleEn": "Component, Service, Repository",
-      "summary": "Teen naam ek hi bean hain. Desk fee constructor se leti hai. Store Meera deta hai.",
-      "summaryEn": "Three names, one kind of bean. The desk takes the fee in its constructor. The store returns Meera.",
+      "summary": "Component, Service, aur Repository teen naam hain, ek hi tarah ka bean, Spring ka object. Desk fee constructor se leti hai. Store Meera deta hai.",
+      "summaryEn": "Component, Service, and Repository are three names for one kind of bean, a Spring object. The desk takes the fee in its constructor. The store returns Meera.",
       "status": "ready"
     },
     {
       "slug": "bean-scopes",
       "title": "Bean scopes",
       "titleEn": "Bean scopes",
-      "summary": "Singleton do baar 1 print karta hai. Prototype 1 phir 2.",
-      "summaryEn": "A singleton prints 1 twice. A prototype prints 1 then 2.",
+      "summary": "Singleton ek hi object hai, isliye do baar 1 print karta hai. Prototype har baar naya hai, pehle 1 phir 2.",
+      "summaryEn": "A singleton is one object, so it prints 1 twice. A prototype is a new object each time, so it prints 1 then 2.",
       "status": "ready"
     },
     {
       "slug": "config-profiles",
       "title": "Config aur profiles",
       "titleEn": "Config and profiles",
-      "summary": "Mess profile 40 hai. Lab profile 50 hai.",
-      "summaryEn": "The mess profile is 40. The lab profile is 50.",
+      "summary": "Profile ek setting ka set hai. Mess profile 40 hai. Lab profile 50 hai.",
+      "summaryEn": "A profile is one set of settings. The mess profile is 40. The lab profile is 50.",
       "status": "ready"
     },
     {
       "slug": "rest-controller",
       "title": "REST controller",
       "titleEn": "REST controller",
-      "summary": "GET /desk 200 aur Meera hai. /hours open hai.",
-      "summaryEn": "GET /desk is 200 and Meera. /hours is open.",
+      "summary": "GET /desk ka jawab 200 hai, theek, aur Meera hai. /hours open hai.",
+      "summaryEn": "GET /desk is 200, which means OK, and Meera. /hours is open.",
       "status": "ready"
     },
     {
       "slug": "path-and-params",
       "title": "Path aur request params",
       "titleEn": "Path and request params",
-      "summary": "Path Meera lautata hai. Query 40 lautati hai.",
-      "summaryEn": "The path returns Meera. The query returns 40.",
+      "summary": "URL ka path Meera lautata hai. Query, sawal wala hissa, 40 lautati hai.",
+      "summaryEn": "The path, a piece of the URL, returns Meera. The query, the part after the question mark, returns 40.",
       "status": "ready"
     },
     {
       "slug": "response-status",
       "title": "ResponseEntity aur status",
       "titleEn": "ResponseEntity and status",
-      "summary": "POST Meera 201 hai. Id 2 404 missing hai.",
-      "summaryEn": "POST Meera is 201. Id 2 is 404 missing.",
+      "summary": "POST Meera 201 hai, naya ban gaya. Id 2 404 hai, missing.",
+      "summaryEn": "POST Meera is 201, created. Id 2 is 404, missing.",
       "status": "ready"
     },
     {
       "slug": "json-jackson",
       "title": "JSON aur Jackson",
       "titleEn": "JSON and Jackson",
-      "summary": "GET card JSON hai name phir fee. POST wahi text wapas deta hai.",
-      "summaryEn": "GET card JSON is name then fee. POST returns that same text.",
+      "summary": "GET card ka JSON text hai, pehle name phir fee. POST wahi text wapas deta hai.",
+      "summaryEn": "GET card JSON is text with name then fee. POST returns that same text.",
       "status": "ready"
     },
     {
       "slug": "validation",
       "title": "Validation",
       "titleEn": "Validation",
-      "summary": "Khali naam 400 hai. Meera 200 hai.",
-      "summaryEn": "A blank name is 400. Meera is 200.",
+      "summary": "Khali naam 400 hai, galat request. Meera 200 hai, theek.",
+      "summaryEn": "A blank name is 400, a bad request. Meera is 200, OK.",
       "status": "ready"
     },
     {
       "slug": "controller-advice",
       "title": "Controller advice",
       "titleEn": "Controller advice",
-      "summary": "Khali naam error name hai. Gayab card error missing hai.",
-      "summaryEn": "A blank name is error name. A missing card is error missing.",
+      "summary": "Khali naam ka error name hai. Gayab card ka error missing hai.",
+      "summaryEn": "A blank name is the error name. A missing card is the error missing.",
       "status": "ready"
     },
     {
       "slug": "project-library-api",
       "title": "Project: Library API",
       "titleEn": "Project: Library API",
-      "summary": "POST Meera 201 hai. GET 0 wahi card hai. Khali list 404 hai.",
-      "summaryEn": "POST Meera is 201. GET 0 is that card. An empty list is 404.",
+      "summary": "POST Meera 201 hai, naya card. GET 0 wahi card hai. Khali list 404 hai, nahi mili.",
+      "summaryEn": "POST Meera is 201, a new card. GET 0 is that card. An empty list is 404, not found.",
       "status": "ready"
     },
     {
       "slug": "spring-data-jpa",
       "title": "Spring Data JPA",
       "titleEn": "Spring Data JPA",
-      "summary": "findByName Meera aur 40 hai. Page ka total 2 hai, pehli holder Meera.",
-      "summaryEn": "findByName is Meera and 40. The page total is 2, and the first holder is Meera.",
+      "summary": "findByName Meera aur 40 deta hai. Page ka total 2 hai, aur pehli holder Meera hai.",
+      "summaryEn": "findByName returns Meera and 40. The page total is 2, and the first holder is Meera.",
       "status": "ready"
     },
     {
       "slug": "h2-and-postgres",
       "title": "H2 aur PostgreSQL",
       "titleEn": "H2 and PostgreSQL",
-      "summary": "H2 URL cards hai aur id 1 hai. Postgres URL print hota hai, khulta nahi.",
-      "summaryEn": "The H2 URL is cards and the id is 1. The Postgres URL is printed and not opened.",
+      "summary": "H2 chhota local database hai. Uska URL cards hai aur id 1 hai. Postgres ka URL print hota hai, khulta nahi.",
+      "summaryEn": "H2 is the small local database. Its URL is cards and the id is 1. The Postgres URL is printed and not opened.",
       "status": "ready"
     },
     {
       "slug": "transactions",
       "title": "Transactions",
       "titleEn": "Transactions",
-      "summary": "Proxy pe count 0 hai. this.both() count 2 chhodta hai.",
-      "summaryEn": "The proxy leaves a count of 0. this.both() leaves a count of 2.",
+      "summary": "Proxy, Spring ka bahar wala wrapper, count 0 chhodta hai. this.both() seedha andar ki call hai, count 2 chhodta hai.",
+      "summaryEn": "The proxy, Spring's outer wrapper, leaves a count of 0. this.both(), a direct call inside, leaves a count of 2.",
       "status": "ready"
     },
     {
       "slug": "dto-mapping",
       "title": "DTO aur mapping",
       "titleEn": "DTOs and mapping",
-      "summary": "GET 200 hai, body mein id nahi. POST 201 wahi JSON hai.",
-      "summaryEn": "GET is 200, and the body has no id. POST 201 is that same JSON.",
+      "summary": "DTO bahar bhejne wala shape hai. GET 200 hai, body mein id nahi. POST 201 wahi JSON hai.",
+      "summaryEn": "A DTO is the shape you send out. GET is 200, and the body has no id. POST 201 is that same JSON.",
       "status": "ready"
     },
     {
       "slug": "project-crud-api",
       "title": "Project: CRUD API",
       "titleEn": "Project: CRUD API",
-      "summary": "POST Meera 201 hai. PUT fee 50 hai. Delete ke baad 404 hai. Rollback count 0 hai.",
-      "summaryEn": "POST Meera is 201. PUT fee is 50. After delete, GET is 404. The rollback count is 0.",
+      "summary": "POST Meera 201 hai. PUT, update, fee 50 kar deta hai. Delete ke baad GET 404 hai. Rollback, wapas lena, count 0 chhodta hai.",
+      "summaryEn": "POST Meera is 201. PUT, the update, sets the fee to 50. After delete, GET is 404. The rollback, the undo, leaves a count of 0.",
       "status": "ready"
     },
     {
       "slug": "testing-spring",
       "title": "Testing",
       "titleEn": "Testing",
-      "summary": "Stub 40 hai. Poora context 200 aur 40 hai. Slice test body 40 lock karti hai.",
-      "summaryEn": "The stub is 40. The full context is 200 and 40. The slice test locks the body 40.",
+      "summary": "Stub nakli jawab hai, 40. Poora context 200 aur 40 deta hai. Slice test, sirf ek hissa, body 40 lock karti hai.",
+      "summaryEn": "The stub, a stand-in answer, is 40. The full context is 200 and 40. The slice test, one layer only, locks the body at 40.",
       "status": "ready"
     },
     {
       "slug": "security-jwt",
       "title": "Security aur JWT",
       "titleEn": "Security and JWT",
-      "summary": "Bina token 401 hai. Galat password aur kharab token bhi 401 hain. Sahi login ke baad subject Meera hai.",
-      "summaryEn": "No token is 401. A wrong password and a bad token are 401. After login the subject is Meera.",
+      "summary": "Bina token 401 hai, login nahi. Galat password aur kharab token bhi 401 hain. Sahi login ke baad subject, token pe naam, Meera hai.",
+      "summaryEn": "No token is 401, not logged in. A wrong password and a bad token are 401 too. After login the subject, the name on the token, is Meera.",
       "status": "ready"
     },
     {
       "slug": "actuator-and-logging",
       "title": "Actuator aur logging",
       "titleEn": "Actuator and logging",
-      "summary": "Health 200 hai aur status UP hai. info aur metrics 404 hain. Ek request desk aur 1 hai.",
-      "summaryEn": "Health is 200 and the status is UP. info and metrics are 404. One request is desk and 1.",
+      "summary": "Health 200 hai aur status UP hai. info aur metrics 404 hain, band. Ek request desk aur 1 hai.",
+      "summaryEn": "Health is 200 and the status is UP. info and metrics are 404, closed. One request is desk and 1.",
       "status": "ready"
     },
     {
       "slug": "docker-deploy",
       "title": "Docker aur deploy",
       "titleEn": "Docker and deploy",
-      "summary": "Port 9090 bind hota hai. Image port 8080 hai. CI image banata hai, start nahi karta.",
-      "summaryEn": "Port 9090 binds. The image port is 8080. CI builds the image and does not start it.",
+      "summary": "Bahar ka port 9090 bind hota hai, app se judta hai. Image, bandhi hui app, ka port 8080 hai. CI, automatic build, image banata hai, start nahi karta.",
+      "summaryEn": "Port 9090 binds, it connects to the app. The image, the packed app, uses port 8080. CI, the automatic build, builds the image and does not start it.",
       "status": "ready"
     },
     {
       "slug": "project-library-service",
       "title": "Project: Library service",
       "titleEn": "Project: Library service",
-      "summary": "Bina token POST 401 hai. Token pe 201 Meera hai. Health UP hai. Khali naam 400 hai.",
-      "summaryEn": "POST with no token is 401. With a token, 201 is Meera. Health is UP. A blank name is 400.",
+      "summary": "Bina token POST 401 hai, login nahi. Token ke saath 201 Meera hai. Health UP hai. Khali naam 400 hai, galat request.",
+      "summaryEn": "POST with no token is 401, not logged in. With a token, 201 is Meera. Health is UP. A blank name is 400, a bad request.",
       "status": "ready"
     }
   ]

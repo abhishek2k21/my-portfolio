@@ -2,7 +2,7 @@
 title: Spring kya hai
 slug: what-spring-is
 section: spring
-description: Spring ek container hai jo aapke objects banata hai aur har ek ko woh helper deta hai jo use chahiye. Spring Boot us container ko pehle se chune server ke saath start karta hai.
+description: "Spring ek framework hai jo aapke objects banata hai aur har class ko woh helper de deta hai jo use chahiye."
 tags: [spring, spring-boot, ioc]
 template: concept
 code: java
@@ -10,33 +10,37 @@ code: java
 
 ## Why it matters
 
-Jo gate class andar `new Fee()` call karti hai, woh mess ki asli keemat ko ignore karti hai. Har naya rule us class ko phir kholne ko kehta hai. Asli fee ki jagah test fee rakhne ke liye aapko gate edit karni padti hai. Interviewer woh problem chahta hai jise Spring hal karne ke liye bana: aapka code helper maangta hai, aur aapki class ke bahar koi use banata hai. Asli job mein: ek library desk jo mess mein 40 rupaye leti hai aur gate pe 0, bina desk class ki doosri copy ke.
+`Gate` ke andar `new Fee()` likha ho to asli price us class tak pahunchti nahi. Test ke liye doosri price chahiye ho to aapko `Gate` kholni padti hai. Har naya rule phir usi file mein jaata hai. Interviewer yahi problem sunna chahta hai, kyunki Spring isi ko bahar nikalne ke liye bana. Asli job mein ek desk class 40 bhi le sakti hai aur 0 bhi, kyunki price us class ke bahar se aati hai.
 
 ## Definition
 
-Spring ek container hai. Aap un objects ka naam dete ho jo program ko chahiye. Container unhe banata hai aur har object ko woh helpers deta hai jo usne declare kiye. Spring Boot woh starter hai jo us container ko pehle se samajhdar choices ke saath chalaata hai, aur jab aap maango to ek web server bhi.
+Spring ek framework hai. Framework ka matlab ek library hai jo aapke program ka ek fixed kaam khud karti hai. Yahan woh kaam objects banana hai. Aap class likhte ho. Spring us class ka object banata hai. Phir woh object ko woh doosra object de deta hai jo use chahiye. Is de dene ka naam dependency injection hai. Class woh object paati hai. Woh use khud `new` se nahi banati.
 
-Mess counter socho. Aap chawal nahi ugate, pakaate, aur paise bhi nahi lete. Kitchen aapko plate deti hai. Aap sirf paros te ho. Apni class ke andar `new` ka matlab hai aap khud paka bhi rahe ho aur paros bhi rahe ho. Constructor parameter woh plate hai jo bahar se aati hai.
+Spring Boot us framework ko start karne wala launcher hai. Boot kuch choices pehle se le kar aata hai. Web maango to server bhi saath start hota hai. Server woh program hai jo request ka intezaar karta hai aur jawab bhejta hai.
 
-Chhota example: `new Gate(new Fee(40))` 40 print karta hai. Gate ne 40 nahi chuna. Caller ne chuna.
+Chhota example: `new Gate(new Fee(40))` 40 print karta hai. Gate ne 40 nahi chuna. `main` ne `Fee` banayi aur gate ko de di.
 
 ## How it works
 
 ### `new` jo ganth baandhta hai
 
-Java Core ne aapko `new` se objects banana aur constructor se helpers dena sikhaya. Woh pehle se dependency injection hai. Naam Spring se purana hai. Injection ka matlab helper bahar se aata hai. Gate yeh decide nahi karti ki kaun si fee maujood hai.
+Java Core mein aap `new` se object bana chuke ho. Constructor mein doosra object dena bhi aap kar chuke ho. Yahi dependency injection hai. Naam Spring se purana hai. Injection ka matlab helper bahar se aata hai. `Gate` yeh decide nahi karti ki kaun si `Fee` maujood hai.
 
-Ganth tab banti hai jab class khud helper banati hai. `int charge() { return new Fee().price(); }` `Fee` ko raaz bana deta hai. Test 40 ki fee pass nahi kar sakta. Doosri desk ek fee share nahi kar sakti. Keemat badalne ka matlab `Fee` edit karna hai, aur har gate jo `new Fee()` call karti hai woh change utha leti hai, chahe use chahiye ya nahi. Program `HiddenNew` 50 print karta hai kyunki gate aisi fee banati hai jo 50 hardcoded rakhti hai. Mess ki keemat bolne ka mauka hi nahi paati.
+Problem tab hoti hai jab class helper khud bana le. `int charge() { return new Fee().price(); }` `Fee` ko class ke andar chhupa deta hai. Test 40 pass nahi kar sakta. Doosri desk wahi fee share nahi kar sakti. Price badalne ka matlab `Fee` edit karna hai. Jo bhi gate `new Fee()` karti hai, woh nayi price utha leti hai, chahe use chahiye ya nahi.
 
-`HandWire` wahi desk hai, ganth kati hui. `main` ek `Fee(40)` banata hai aur use `Gate` ko deta hai. `charge()` us fee se poochta hai. Print 40 hai. Mess ki keemat 45 ho to aap `main` ki call badalte ho, gate nahi. Do gates ek fee object share kar sakti hain. Yahi wajah hai container ki: ek jagah decide karti hai kitni fees hain, aur baaki sab unhe paate hain.
+`HiddenNew` 50 print karta hai. Gate khud `Fee` banati hai, aur us `Fee` ki `price` method 50 return karti hai. `main` ke paas 40 dene ka koi rasta nahi hai. Program compile hota hai. Print phir bhi galat hai, kyunki asli price method tak aayi hi nahi.
+
+`HandWire` wahi desk hai, helper bahar se. `main` ek `Fee(40)` banati hai. Phir `new Gate(fee)` us object ko gate ke constructor mein deta hai. `charge()` usi fee se `price()` poochta hai. Print 40 hai. Price 45 karni ho to aap `main` ki call badalte ho. Gate ki file wahi rehti hai. Do gates ek hi `Fee` object rakh sakti hain. Sharing ka yahi matlab hai. Ek jagah decide karti hai kitni fees hain. Baaki sab unhe paate hain.
 
 ### Container kya jodta hai
 
-Haath se yeh tab tak chalta hai jab graph kuch classes ka ho. Library app mein desk, fee, store, clock, aur web adapter hota hai. `main` `new` ki lambi chain ban jata hai. Order maayne rakhta hai, kyunki fee se pehle desk nahi ban sakti. Container constructors padhta hai, pehle fee banata hai, phir desk, aur objects rok kar rakhta hai taaki agli request unhe dobara use kare. Woh ulta — container aapko call karta hai, aap apne collaborators ke liye `new` nahi karte — inversion of control hai. Aap classes phir bhi likhte ho. Aap wiring likhna band karte ho.
+Haath se yeh tab tak theek hai jab classes kam hon. Library program mein desk, fee, store, clock, aur web adapter hota hai. `main` `new` ki lambi line ban jaati hai. Order maayne rakhta hai. Desk se pehle fee banani padti hai, kyunki desk ke constructor ko fee chahiye. Container constructors padhta hai. Pehle fee banata hai. Phir desk banata hai. Objects ko rok kar rakhta hai, taaki agli call unhe dobara use kare.
 
-Spring woh container hai. Spring Boot alag language nahi hai. Woh Spring aur ek launcher hai. Boot application ke paas ek main method hoti hai jo container start karti hai, ek file jo starters ki list hai, aur aapki classes aur settings ke folders. Starters jars ke bundles hain. Web starter server laata hai. Aap Tomcat khud download nahi karte aur server socket nahi likhte. Boot ki rai default hai. Jab mess ki keemat default na ho, aap default ko override karte ho.
+Is ulat pher ka naam inversion of control hai. Aap objects khud construct nahi karte. Framework unhe banata hai aur aapko de deta hai. Aap classes phir bhi likhte ho. Wiring, matlab kaun kise deta hai, aap har `main` mein haath se nahi likhte.
 
-Yeh chapter `@Component` ya `@SpringBootApplication` nahi dikhata. Woh agle chapters hain, project layout ke baad. Yahan ke programs plain Java hain, wahi Java jo aapne Java Core mein khatam ki. Woh isliye hain taaki baad ki annotations ka matlab ho: woh us wiring ko bayaan karti hain jo aap haath se pehle se kar sakte ho.
+Spring wahi container hai. Spring Boot alag language nahi hai. Boot Spring hai, aur saath mein ek launcher. Boot application ki ek `main` method container start karti hai. Ek file starters ki list rakhti hai. Aapki classes aur settings alag folders mein rehti hain. Starter jars ka bundle hai. Web starter server laata hai. Aap server ka socket khud nahi likhte. Boot ki choice default hoti hai. Jab default aapki price na ho, aap us choice ko badal dete ho.
+
+Yeh chapter `@Component` aur `@SpringBootApplication` nahi dikhata. Woh agle chapters hain, project ke folders ke baad. Yahan ke programs plain Java hain, wahi Java jo aapne Java Core mein khatam ki. Annotations baad mein isi wiring ka naam hongi. Wiring aap abhi haath se kar sakte ho. Isliye annotation ka matlab pehle se clear hona chahiye.
 
 | | class ke andar `new` | constructor injection | container, baad mein |
 | --- | --- | --- | --- |
@@ -46,9 +50,9 @@ Yeh chapter `@Component` ya `@SpringBootApplication` nahi dikhata. Woh agle chap
 | Speed ya memory | Har call pe naya helper | Ek helper, wahi object pass karo to reuse | Ek shared helper jab tak aap zyada na maango |
 | Common pitfall | Hardcoded keemat jo caller badal nahi sakta | Helper pass karna bhoolna, compile nahi hota | Classes ka naam diye bina container ki ummeed |
 
-Kaun sa chunoon? Helpers pass karo. Jo class use karti hai uske andar unhe mat banao. Jab graph badhe, container us `main` wiring ko sambhale. Container jaadu nahi hai. Woh `main` method hai jise aap haath se likhna band karne wale ho.
+Kaun sa chunoon? Helper us class ko do jo use karti hai. Jo class use karti hai, uske method ke andar helper mat banao. Jab classes badhen, container us `main` ki wiring sambhal lega. Container wahi faisla hai jo aap aaj `main` mein likh rahe ho, ek jagah rakha hua.
 
-Spring ki history wohi ganth hai. Purane Java web apps servlets ke andar objects banate the, aur tests ko server chahiye tha. Spring (2004) ne wiring bahar nikali. Boot (2014) ne pehli request se pehle har jar aur har server setting likhwana band kiya. Annotation se pehle idea chahiye. Idea ke bina annotation usi ganth pe sticker hai.
+Spring ki history isi problem ki hai. Purane Java web apps objects servlet ke andar banate the. Servlet woh class hai jo request aane pe chalti hai. Test ke liye server chahiye hota tha. Spring 2004 mein aaya aur wiring ko class ke bahar le aaya. Boot 2014 mein aaya. Boot pehli request se pehle har jar aur har server setting likhwana band karta hai. Annotation se pehle yeh idea chahiye. Idea ke bina annotation usi chhipe hue `new` par ek label hai.
 
 ## Example
 
@@ -123,45 +127,45 @@ class Gate {
 40
 ```
 
-`HiddenNew` compile hota hai aur chalta hai. Yahi jaal hai. Gate us fee se poochti hai jo usne banayi, aur woh fee 50 kehti hai. `main` mein kuch bhi 40 pass nahi kar sakta. `HandWire` tab compile nahi hota jab aap fee bhool jao, aur yahi maqsad hai: gayab helper chup ke galat keemat nahi, compile error hai. `charge` sirf woh fee padhta hai jo use mili. 40 mess ki keemat hai kyunki `main` ne use chuna.
+`HiddenNew` compile hota hai aur chalta hai. Yahi dhoka hai. Gate us `Fee` se poochti hai jo usne khud banayi. Woh `Fee` 50 kehti hai. `main` mein koi line 40 pass nahi kar sakti, kyunki `Gate` ka constructor koi argument nahi leta. `HandWire` tab compile nahi hota jab aap fee bhool jao. Yahi maqsad hai. Gayab helper chup ke galat number nahi deta. Compiler file rok deta hai. `charge` sirf woh fee padhta hai jo use mili. 40 isliye print hota hai kyunki `main` ne `new Fee(40)` chuna.
 
 Khud try karo. `HandWire` mein fee 40 se banti hai. `charge()` kya print karta hai, aur 40 kisne chuna?
 
 :::answer
-40. main ne new Fee(40) se chuna aur woh object gate ko diya. Gate new call nahi karti. HiddenNew 50 print karta hai kyunki uski fee gate ke andar banti hai aur 50 hardcoded hai. Fix constructor hai, har method mein chhidka hua change nahi.
+40. main ne new Fee(40) se chuna aur woh object gate ko diya. Gate new call nahi karti. HiddenNew 50 print karta hai kyunki uski fee gate ke andar banti hai aur 50 hardcoded hai. Fix constructor hai. Har method mein alag number daalna fix nahi hai.
 :::
 
 ## Common mistakes
 
-- Spring ko language maan lena. Woh library hai, aur Boot us library ka launcher hai.
-- Fee chahiye us class ke andar `new Fee()` rakhna, phir yeh sochna ki tests keemat kyun nahi badal sakte.
-- Compile hone wale program ko sahi maan lena. `HiddenNew` compile hota hai aur galat keemat print karta hai.
-- Helper pass karne se pehle annotation ka intezaar. Constructor injection Java Core mein pehle se hai.
-- Ek fee share karne ke liye number ko do classes mein copy karna. Wahi object pass karo.
-- Boot ka saal yaad karna aur wiring ki problem chhod dena jiske baare mein interview sach mein hai.
+- Spring ko language maan lena. Woh library hai, aur Boot us library ko start karta hai.
+- Fee chahiye us class ke andar `new Fee()` rakhna, phir yeh dekhna ki test price kyun nahi badal sakta.
+- Compile hone wale program ko sahi maan lena. `HiddenNew` compile hota hai aur 50 print karta hai.
+- Annotation ka intezaar karna jab constructor mein helper dena Java Core mein pehle se hai.
+- Ek fee share karne ke liye number 40 ko do classes mein copy karna. Wahi object pass karo.
+- Boot ka saal yaad karke wiring ki problem chhod dena. Interview wiring ke baare mein hai.
 
 ## Summary
 
-- **Ganth.** Gate ke andar `new` fee ko chhupata hai. Print 50 hai, aur mess ki keemat andar nahi aa sakti.
-- **Injection.** `main` `Fee(40)` banata hai aur use deta hai. Print 40 hai.
-- **Control.** Container baad mein woh graph banata hai taaki `main` bina hadd ke na badhe.
-- **Boot.** Boot container ko defaults ke saath start karta hai, web starter maangne pe server bhi.
-- **Abhi nahi.** Beans ka naam dene wali annotations project layout ke baad aati hain. Yeh chapter plain Java hai.
+- **Andar ka new.** Gate ke andar `new` fee ko chhupata hai. Print 50 hai, aur 40 andar aa nahi sakti.
+- **Injection.** `main` `Fee(40)` banati hai aur use deti hai. Print 40 hai.
+- **Control.** Baad mein container woh graph banata hai, taaki `main` lambi na hoti rahe.
+- **Boot.** Boot container ko defaults ke saath start karta hai. Web starter pe server bhi aata hai.
+- **Abhi plain Java.** Beans ka naam dene wali annotations folders ke baad aati hain. Yeh chapter haath ki wiring hai.
 
-Aage Boot project ke folders ka fixed set hota hai aur ek file jo starters ki list rakhti hai. Woh file Maven build hai.
+Aage Boot project ke folders ka fixed set hota hai, aur ek file jo starters ki list rakhti hai. Woh file Maven ki build file hai.
 
 ## Practice
 
 1. `HiddenNew` fee ko gate ke andar banata hai. Fee ki `price` method 50 return karti hai. Kya print hota hai, aur `main` 40 kyun pass nahi kar sakta?
 
 :::answer
-50 print hota hai. Gate khud new Fee() call karti hai, aur woh Fee 50 hardcoded rakhti hai. main ko alag fee dene ka mauka nahi milta, kyunki Gate ka constructor koi argument nahi leta. Program compile hota hai. Keemat phir bhi us mess ke liye galat hai jo 40 leta hai.
+50 print hota hai. Gate khud new Fee() call karti hai, aur woh Fee 50 return karti hai. main ko alag fee dene ka mauka nahi milta, kyunki Gate ka constructor koi argument nahi leta. Program compile hota hai. Number phir bhi us caller ke liye galat hai jo 40 dena chahta tha.
 :::
 
 2. `HandWire` `new Fee(40)` banata hai aur use `new Gate(fee)` ko deta hai. `charge()` kya print karta hai, aur fee argument hatao to compile kahan fail hota hai?
 
 :::answer
-charge() 40 print karta hai, kyunki gate us fee ko padhti hai jo use di gayi. Fee argument hatao to new Gate(fee) kisi constructor se nahi milta, aur javac file reject karta hai. Woh compile error fix ka kaam karna hai: bina fee ki gate woh program nahi hai jo aap chala sako.
+charge() 40 print karta hai, kyunki gate us fee ko padhti hai jo use di gayi. Fee argument hatao to new Gate(fee) kisi constructor se nahi milta, aur javac file reject karta hai. Woh compile error hi bataata hai ki fee ke bina gate chal nahi sakti.
 :::
 
 ## Interview Q&A
@@ -169,29 +173,29 @@ charge() 40 print karta hai, kyunki gate us fee ko padhti hai jo use di gayi. Fe
 :::qa
 Spring kaun si problem hal karta hai?
 ---
-Jo classes khud apne helpers banati hain woh helpers ko chhupa deti hain. HiddenNew 50 print karta hai kyunki gate aisi fee banati hai jo 50 hardcoded rakhti hai, aur main mess ki keemat pass nahi kar sakta. Spring container hai jo objects banata hai aur har ek ko woh helpers deta hai jo usne constructor mein declare kiye. Aapki classes plain Java rehti hain. Wiring ek jagah chali jaati hai. Spring Boot us container ko defaults ke saath start karta hai taaki pehli request se pehle aap server aur jars khud na jodo.
+Jo class khud apna helper banati hai, woh helper ko chhupa deti hai. HiddenNew 50 print karta hai kyunki gate aisi fee banati hai jo 50 return karti hai, aur main 40 pass nahi kar sakta. Spring woh framework hai jo objects banata hai aur har class ko woh helper deta hai jo usne constructor mein manga. Aapki classes plain Java rehti hain. Wiring ek jagah chali jaati hai. Spring Boot us container ko defaults ke saath start karta hai, isliye pehli request se pehle aap server aur jars khud nahi jodte.
 :::
 
 :::qa
 Spring aur Spring Boot mein farak kya hai?
 ---
-Spring container hai aur uske ird-gird ka programming model. Spring Boot rai wala launcher hai: ek main method, starters jo jars laate hain, aur defaults jaise embedded server. Boot aapki classes ki jagah nahi leta. Gate phir bhi gate hai. Boot yeh hai ki process kaise start hoti hai aur classpath pe kaun si libraries hain. Yeh chapter abhi Boot start nahi karta. Yeh woh wiring dikhata hai jise Boot sambhalega.
+Spring container hai, aur uske ird-gird ka programming model. Spring Boot launcher hai. Uske paas ek main method hoti hai, starters jo jars laate hain, aur defaults jaise ek server jo process ke andar chalta hai. Boot aapki Gate class ki jagah nahi leta. Gate phir bhi gate hai. Boot yeh hai ki process kaise start hoti hai aur classpath pe kaun si libraries hain. Yeh chapter Boot start nahi karta. Yeh woh wiring dikhata hai jise Boot baad mein sambhalega.
 :::
 
 :::qa
 Kya dependency injection Spring ki feature hai?
 ---
-Nahi. Constructor mein helper dena Java hai. HandWire yeh bina Spring jar ke karta hai, aur print 40 hai. Spring ka hissa bade graph ke liye woh wiring karna hai, declarations se, lambi main se nahi. Agar aap HandWire samjha nahi sakte, baad ke chapters ki annotations mantra lagenge. Pehle pass-in seekho.
+Nahi. Constructor mein helper dena Java hai. HandWire yeh bina Spring jar ke karta hai, aur print 40 hai. Spring ka hissa bade graph ke liye woh wiring karna hai, lambi main se nahi, class ki declaration se. Agar aap HandWire samjha nahi sakte, baad ke chapters ki annotations sirf labels lagenge. Pehle yeh seekho ki helper bahar se aata hai.
 :::
 
 :::qa
 Jo program compile ho woh yahan phir bhi galat kyun hai?
 ---
-HiddenNew compile hota hai, chalta hai, aur 50 print karta hai. Bug type error nahi hai. Bug yeh hai ki collaborator galat jagah banta hai, isliye asli keemat di nahi ja sakti. Interviewer yeh isliye poochte hain kyunki is shape ke production bugs compiler se guzar jaate hain. Fix constructor parameter hai. Us change ke baad fee bhoolna compile error hai, aur wahi aap chahte ho.
+HiddenNew compile hota hai, chalta hai, aur 50 print karta hai. Bug type ki galti nahi hai. Bug yeh hai ki helper galat jagah banta hai, isliye asli price di nahi ja sakti. Interviewer yeh isliye poochte hain kyunki production mein aisi galti compiler se guzar jaati hai. Fix constructor parameter hai. Us change ke baad fee bhoolna compile error hai. Wahi error aap chahte ho, chup chaap galat number nahi.
 :::
 
 :::qa
 Container woh kya karega jo main aaj karti hai?
 ---
-main decide karti hai ki ek Fee 40 ki hai aur ek Gate hai jise woh milti hai. Container wahi faisla classes se padhta hai, pehle fee banata hai kyunki gate ke constructor ko fee chahiye, aur objects agli caller ke liye rok kar rakhta hai. Woh start aap application context chapter mein dekhenge, jab project ke paas folder layout aur build file ho. Tab tak helpers haath se pass karte raho.
+main decide karti hai ki ek Fee 40 ki hai aur ek Gate hai jise woh milti hai. Container wahi faisla classes se padhta hai. Pehle fee banata hai, kyunki gate ke constructor ko fee chahiye. Phir objects agli caller ke liye rok kar rakhta hai. Woh start aap application context wale chapter mein dekhenge, jab project ke paas folder layout aur build file ho. Tab tak helpers haath se pass karte raho.
 :::

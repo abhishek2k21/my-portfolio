@@ -2,7 +2,7 @@
 title: Project: CRUD API
 slug: project-crud-api
 section: spring
-description: Student create is 201, the replaced fee is 50, delete is followed by 404, and a blank name is 400. The transaction count is 0.
+description: CRUD creates, reads, updates, and deletes one resource, and a bad input comes back in one error shape.
 tags: [crud, h2, validation, advice]
 template: concept
 code: java
@@ -10,13 +10,15 @@ code: java
 
 ## Why it matters
 
-Until now each idea lived in its own program. The desk needs one API that creates a card, reads it, changes it, and removes it, rejects a blank name, answers a missing id with 404, and keeps two saves in one transaction. An interviewer asks for this stack: Spring Data, a DTO, validation, advice, one transactional method, and H2. Where you'll see this in a real job: student Meera starts at fee 40, the fee becomes 50, and then the card is gone. Security is not in this chapter. The output is stable: id `1`, the name Meera, then missing, then `name`.
+Until now each idea lived in its own program. You need one API that creates a row, reads it, changes it, and removes it, rejects a blank name, answers a missing id with 404, and keeps two saves in one transaction. Without one place you see the rules apart, not together.
+
+An interviewer asks for this stack: Spring Data, a DTO, validation, advice, one transactional method, and H2. Spring Data gives you the repository methods. A DTO is a small object you send across the API, not the database entity.
+
+Where you'll see this in a real job: student Meera starts at fee `40`, the fee becomes `50`, and then the row is gone. Security is not in this chapter. The output is stable: id `1`, the name Meera, then missing, then `name`.
 
 ## Definition
 
-CRUD is create, read, update, and delete. One API does all four on one resource, and a bad input comes back in one error shape.
-
-Think of the library desk. A new card, the old card, a fee change, a torn-up card. A blank name comes back. A card that is not there gets a missing slip.
+CRUD is create, read, update, and delete. One API does all four on one resource. The resource here is one student row. A bad input comes back in one error shape, so the caller does not have to learn a new JSON for each mistake.
 
 A tiny example: POST Meera returns `201` and the body `{"id":1,"name":"Meera","fee":40}`.
 
@@ -24,23 +26,25 @@ A tiny example: POST Meera returns `201` and the body `{"id":1,"name":"Meera","f
 
 ### Four routes
 
-`StudentForm` is the request, with `@NotBlank` on the name. `StudentView` is the response: `id`, `name`, `fee`. The entity `StudentRow` stays in the table. The service builds a row from the form and returns a view. The controller does not return the entity.
+`StudentForm` is the request. `@NotBlank` is on the name. That means the name string cannot be empty. `StudentView` is the response: `id`, `name`, `fee`. The entity `StudentRow` stays in the table. The service builds a row from the form and returns a view. The controller does not return the entity. A later column on the row does not enter the JSON until the view changes.
 
-POST `/students` returns `201`. GET `/students/{id}` returns `200`. PUT on that same id changes the fee and still returns `200`, with `fee` `50`. DELETE returns `204` and no body. The GET `/students/1` after that is `404`, because the row is gone. `@PathVariable("id")` puts the name in quotes. Without the name, this compiler turns the request into `500`. The name is written here.
+POST `/students` returns `201`. `201` means the resource was created. GET `/students/{id}` returns `200`. PUT on that same id changes the fee and still returns `200`, with `fee` `50`. DELETE returns `204` and no body. `204` means the work is done and no JSON is sent. The GET `/students/1` after that is `404`, because the row is gone. `404` means the id was not found.
 
-`server.port` is `0`. HTTP is on, so `web-application-type` is not `none`. The H2 URL is `jdbc:h2:mem:students`. `create-drop` builds tables for this process. The first insert has id `1`, so GET `/students/1` is the card the POST created.
+`@PathVariable("id")` puts the name in quotes. Without the name, this compiler turns the request into `500`. `500` means an unexpected failure inside the server. The name is written here, so the number from the path reaches the method.
+
+`server.port` is `0`. HTTP is on, so `web-application-type` is not `none`. The H2 URL is `jdbc:h2:mem:students`. `create-drop` builds tables for this process and drops them when the process stops. The first insert has id `1`, so GET `/students/1` is the row the POST created.
 
 ### Bad input
 
-A blank name `{"name":"","fee":40}` stops on `@Valid`. The method does not run. `StudentAdvice` catches `MethodArgumentNotValidException` and puts the first field-error name, `name`, in the JSON. The status is `400`. Boot's default error JSON, the one with a timestamp, is not printed.
+A blank name `{"name":"","fee":40}` stops on `@Valid`. `@Valid` means Spring checks the rules before the method runs. The method does not run. `StudentAdvice` catches `MethodArgumentNotValidException` and puts the first field-error name, `name`, in the JSON. The status is `400`. `400` means the client sent a bad body. Boot's default error JSON, the one with a timestamp, is not printed, because advice writes that exception itself.
 
 `MissingStudent` is thrown when the id is not there. Advice returns `404` and `{"error":"missing"}`. After delete, that same id is missing. GET `9` would also be missing. This program asks for `1` after the delete.
 
 ### The transaction
 
-`FeeRoll` is a separate process. `FeeBook.both` saves Meera and Asha, then throws `IllegalStateException`. The call comes from `getBean`, so the proxy runs `@Transactional`. The count is `0`. This is the same rule as the previous chapter, now on student cards. There is no `this.both()` here. The call goes through the bean.
+`FeeRoll` is a separate process. A transaction here is a group of database writes that commit or roll back together. `FeeBook.both` saves Meera and Asha, then throws `IllegalStateException`. The call comes from `getBean`, so the proxy runs `@Transactional`. A proxy is the wrapper Spring puts around the bean. The count is `0`. This is the same rule as the previous chapter, now on student rows. There is no `this.both()` here. The call goes through the bean.
 
-The two cards are written on one page. The throw tears the page up. That is why the count is `0`, not `1`. If the call were `this.both()`, each save would commit and the count would stay `2`. The capstone does not repeat that mistake. It shows the call that works.
+The two rows are one group. The throw removes the group. That is why the count is `0`, not `1`. If the call were `this.both()`, each save would commit its own small transaction and the count would stay `2`. This program does not repeat that mistake. It shows the call that works.
 
 | | CRUD route | Advice | Transaction |
 | --- | --- | --- | --- |
@@ -54,7 +58,7 @@ Which one should you pick? Send a view from the route. Send an `error` field fro
 
 ## Example
 
-The whole desk first, then the rollback. Guess: `201`, the view, `200`, the view, `200`, fee 50, `204`, `404`, missing, `400`, name, then `0`.
+The whole API first, then the rollback. Guess: `201`, the view, `200`, the view, `200`, fee 50, `204`, `404`, missing, `400`, name, then `0`.
 
 ```java CrudApi.java run
 package dev.learn.library;
@@ -294,6 +298,8 @@ public class FeeRoll {
 
 POST builds the view, id `1`. GET brings that view back at `200`. PUT sets the fee to `50` and the id stays. DELETE is `204` with an empty body, so the next printed line is `404` from the following GET. That GET is missing. A blank name is `400` and the error field is `name`. `FeeRoll` writes two rows and the throw removes both. The count is `0`. The two programs use separate H2 memory. A delete in one does not change the count in the other.
 
+Line by line, `CrudApi` posts, then GETs that id, then changes the fee with PUT, then DELETEs, then GETs that id, then posts a blank name. `FeeRoll` is a separate context. `both` throws after two saves, and the proxy rolls the group back.
+
 Try it yourself. Why is GET `1` a `404` after DELETE?
 
 :::answer
@@ -302,12 +308,12 @@ remove deletes the row. If existsById is false, MissingStudent is thrown before 
 
 ## Common mistakes
 
-- `@PathVariable` without the name. The compiler fails that request.
+- `@PathVariable` without the name. The compiler fails that request, and the status can become `500`.
 - Returning the entity. The id and later columns leave the service.
 - Skipping advice, so the JSON with a timestamp comes back.
-- Treating the empty `204` body as JSON.
-- Calling the transaction through `this.both()`. The count does not stay `0`.
-- Putting `create-drop` on a shared database.
+- Treating the empty `204` body as JSON. That status has no body.
+- Calling the transaction through `this.both()`. The count does not stay `0`, because the proxy does not run.
+- Putting `create-drop` on a shared database. This chapter uses memory H2, not a shared database.
 
 ## Summary
 
@@ -330,7 +336,7 @@ PUT /students/1 with body {"name":"Meera","fee":50}. replace changes the row fee
 2. Why is the `FeeRoll` count `0` when two saves were written?
 
 :::answer
-both has @Transactional and the call comes from getBean. IllegalStateException is a runtime exception, so the proxy rolls the unit back. Meera and Asha are both removed. The count is 0. SQL is not printed.
+both has @Transactional and the call comes from getBean. IllegalStateException is a runtime exception, so the proxy rolls the group back. Meera and Asha are both removed. The count is 0. SQL is not printed.
 :::
 
 ## Interview Q&A
@@ -338,7 +344,7 @@ both has @Transactional and the call comes from getBean. IllegalStateException i
 :::qa
 Why are the DTO and the entity separate in this API?
 ---
-StudentForm and StudentView are the wire. StudentRow is the table. The service builds the view, and the controller does not return the row. The CrudApi body is id, name, and fee, because those are the view components. An extra column on the row does not change the JSON until the view changes. That is why the form and the row are two types.
+StudentForm and StudentView are the wire. A DTO is a small object you send across the API, not the entity. StudentRow is the table. The service builds the view, and the controller does not return the row. The CrudApi body is id, name, and fee, because those are the view components. An extra column on the row does not change the JSON until the view changes. That is why the form and the row are two types.
 :::
 
 :::qa
@@ -350,7 +356,7 @@ Both are an ErrBody, a field named error. A blank name uses the field name, so t
 :::qa
 Why is id 1 the same on every run?
 ---
-H2 memory starts empty, and IDENTITY gives the first insert 1. CrudApi does one POST, then GET and PUT use that id. A second POST would be id 2. After delete, 1 is gone. FeeRoll has its own memory database. Its count is 0, and its id is not in that print.
+H2 memory starts empty, and IDENTITY gives the first insert 1. IDENTITY means the database picks the next number. CrudApi does one POST, then GET and PUT use that id. A second POST would be id 2. After delete, 1 is gone. FeeRoll has its own memory database. Its count is 0, and its id is not in that print.
 :::
 
 :::qa
@@ -360,7 +366,7 @@ ResponseEntity.status(204).build() has an empty body. The program prints only th
 :::
 
 :::qa
-What does the transactional method do in this capstone?
+What does the transactional method do in this program?
 ---
-FeeBook.both saves two cards and throws on the short payment. The call goes through the bean, so the rollback runs and the count is 0. The CrudApi routes do not call this method. It is a separate process so the HTTP output and the count stay apart. Self-invocation is not shown here. That was the previous chapter.
+FeeBook.both saves two rows and then throws. A transaction is that group of writes. The call goes through the bean, so the rollback runs and the count is 0. The CrudApi routes do not call this method. It is a separate process so the HTTP output and the count stay apart. Self-invocation is not shown here. That was the previous chapter.
 :::

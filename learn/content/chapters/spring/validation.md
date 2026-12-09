@@ -10,13 +10,13 @@ code: java
 
 ## Why it matters
 
-Khali naam wala card student nahi hai. Method phir bhi chale to store khali rakh leti hai aur bug baad mein dikhta hai. Interviewer `@Valid`, `@NotBlank`, aur status 400 chahta hai. Asli job mein: khali naam 400 se reject hota hai, aur Meera fee 40 ke saath 200 se accept hoti hai, kisi custom error text se pehle.
+Khali naam wala card save nahi hona chahiye. Method phir bhi chale to store khali rakh leti hai, aur bug baad mein dikhta hai. Interviewer `@Valid`, `@NotBlank`, aur status 400 chahta hai. Asli job mein: khali naam 400 se reject hota hai, aur Meera fee 40 ke saath 200 se accept hoti hai, kisi custom error text se pehle.
 
 ## Definition
 
-Bean validation object ko aapki method se pehle check karti hai. `@NotBlank` ka matlab string null nahi aur sirf spaces nahi. Argument pe `@Valid` Boot ko woh checks chalane ko kehta hai. Failure status 400 hai. Safalta aapki method hai, status 200.
+Validation fields ko method chalne se pehle check karti hai. `@NotBlank` ka matlab string null nahi aur sirf spaces nahi. Argument pe `@Valid` Boot ko woh checks chalane ko kehta hai. Failure status 400 hai. Safalta aapki method hai, status 200.
 
-Desk socho jo khali naam wali line wala form mana kar de. Aap form file nahi karte phir notice karte. Form khidki pe rukta hai.
+Check method ke andar nahi hota. Object ban chuka hota hai. Phir rule chalta hai. Rule fail ho to method call hoti hi nahi.
 
 Chhota example: JSON `{"name":"","fee":40}` 400 hai. `{"name":"Meera","fee":40}` 200 hai.
 
@@ -34,9 +34,9 @@ Number pe `@Min` wahi idea hai fee ke liye jo kam se kam 1 ho. Sample zero fee n
 
 ### Jo aap print nahi karte
 
-Default 400 body time wali JSON error jaisi dikhti hai. Use assert mat karo. Use sample output mein log mat karo. Status 400 is chapter ka contract hai. Shabd `{"error":"name"}` advice chapter ke hain. Unhe yahan dikhana `@RestControllerAdvice` use karna hai us lesson se pehle.
+Default 400 body time wali JSON error jaisi dikhti hai. Use assert mat karo. Use sample output mein log mat karo. Status 400 is chapter ka contract hai. Shabd `{"error":"name"}` advice chapter ke hain. Unhe yahan dikhana `@RestControllerAdvice` use karna hai, us lesson se pehle.
 
-Content type `application/json` hai kyunki body record hai. Path `/card` hai. Port 0, logs band, REST chapters jaisa.
+Content type `application/json` hai kyunki body record hai. Path `/card` hai. Port 0 hai, logs band hain, REST chapters jaisa.
 
 | | @NotBlank | @Min | bina @Valid |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Content type `application/json` hai kyunki body record hai. Path `/card` hai. Po
 | Speed ya memory | Method se pehle ek check | Method se pehle ek check | Method buri input pe chalti hai |
 | Common pitfall | @Valid bhoolna | Fee 0 jise aap reject karna chahte the | Khali naam store karna |
 
-Kaun sa chunoon? Naam pe `@NotBlank`, argument pe `@Valid`, aur status padho. Error ka vakya advice chapter pe chhod do. Method ke andar `if` se blank check dubara mat likho aur annotation bhool jao. Ek jagah.
+Kaun sa chunoon? Naam pe `@NotBlank` rakho, argument pe `@Valid` rakho, aur status padho. Error ka vakya advice chapter pe chhod do. Method ke andar `if` se blank check dubara mat likho. Annotation mat bhoolna. Ek jagah.
 
 ## Example
 
@@ -160,7 +160,7 @@ record Card(@NotBlank String name, int fee) {}
 Meera
 ```
 
-Khali naam kabhi stored card nahi banta. Method call nahi hoti. Status 400 Boot ka jawab hai. Meera guzarti hai, method naam return karti hai, aur status 200 hai. `GoodCard` woh naam print karta hai taaki aap dekho method chali. Koi program Boot ka error document print nahi karta.
+Khali naam kabhi stored card nahi banta. Method call nahi hoti. Status 400 Boot ka jawab hai. Meera guzarti hai. Method naam return karti hai. Status 200 hai. `GoodCard` woh naam print karta hai taaki aap dekho method chali. Koi program Boot ka error document print nahi karta.
 
 Khud try karo. `{"name":"","fee":40}` ko kaun sa status milta hai?
 

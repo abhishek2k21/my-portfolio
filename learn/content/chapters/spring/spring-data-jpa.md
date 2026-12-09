@@ -10,13 +10,13 @@ code: java
 
 ## Why it matters
 
-Library API ki list process ke saath mar jaati hai. Desk band, cards gayab. Job ek table chahti hai jo save aur find kare, bina har chapter mein SQL copy kiye. Interviewer entity, id, repository, derived query, relationship, aur page maangta hai. Asli job mein mess card Meera ka fee 40 table mein rehta hai, aur agla request wahi row padhta hai. Yeh sample H2 memory use karta hai, isliye process band hote hi row jaati hai. API wahi hai jo agla chapter Postgres URL se jodega. SQL ka text yahan print nahi hota, kyunki woh text version ke saath badal sakta hai.
+Library API ki list process ke saath mar jaati hai. Process band, cards gayab. Job ek table chahti hai jo save aur find kare, bina har chapter mein SQL copy kiye. Interviewer entity, id, repository, derived query, relationship, aur page maangta hai. Asli job mein Meera ka fee 40 ek row mein rehta hai, aur agla request wahi row padhta hai. Yeh sample H2 memory use karta hai, isliye process band hote hi row jaati hai. API wahi hai jo agla chapter Postgres URL se jodega. SQL ka text yahan print nahi hota, kyunki woh text version ke saath badal sakta hai.
 
 ## Definition
 
-Spring Data JPA ek class ko table se aur method ke naam ko query se jodta hai. Aap query ka text nahi likhte. Interface ka naam Boot ko woh query banane ko kehta hai.
+JPA ek Java class ko database table se map karta hai. Spring Data us class ke method ke naam ko query se jodta hai. Aap query ka text nahi likhte. Interface ka naam Boot ko woh query banane ko kehta hai.
 
-Mess register socho. Har line ek row hai. Naam aur fee alag columns hain. Clerk line dhoondta hai. Aap method ka naam kehte ho.
+Har row ek object hai. Naam aur fee alag columns hain. Aap method ka naam kehte ho. Spring Data us naam se query banata hai.
 
 Chhota example: `save` Meera ko likhta hai. `findByName("Meera")` fee 40 wapas deta hai.
 
@@ -34,11 +34,11 @@ Chhota example: `save` Meera ko likhta hai. `findByName("Meera")` fee 40 wapas d
 
 `DeskRow` ek desk hai, naam `mess`. `SeatRow` ek seat hai, holder aur fee. `@ManyToOne` seat se desk ki taraf hai. `@OneToMany(mappedBy = "desk")` desk se seats ki taraf hai. `mappedBy` ka matlab hai owner seat ka field `desk` hai. Dono taraf set karo: `seat.setDesk(desk)` aur `desk.getSeats().add(seat)`. Ek taraf chhod doge to save ke baad list khali dikh sakti hai. `cascade = CascadeType.ALL` ka matlab desk save hone pe seat bhi save hoti hai. `JpaPage` desk save karta hai, phir `findByName("mess")` se desk padhta hai, aur pehli seat ka fee `40` print karta hai.
 
-`FetchType.EAGER` seats ko desk ke saath load karta hai. Is sample ko yeh isliye chahiye kyunki `open-in-view` false hai aur print session ke bahar hota hai. EAGER ka pitfall yeh hai ki desk ka naam chahiye ho to bhi saari seats load hoti hain. Roz ke code mein LAZY behtar hota hai, aur read us method ke andar rehta hai jo transaction kholta hai. Woh transaction agle chapters mein hai. Yahan EAGER sirf isliye hai taaki fee print ho sake.
+`FetchType.EAGER` seats ko desk ke saath load karta hai. Is sample ko yeh isliye chahiye kyunki `open-in-view` false hai aur print session ke bahar hota hai. EAGER ka pitfall yeh hai ki desk ka naam chahiye ho to bhi saari seats load hoti hain. Roz ke code mein LAZY rakho, aur read us method ke andar rehta hai jo transaction kholta hai. Woh transaction agle chapters mein hai. Yahan EAGER sirf isliye hai taaki fee print ho sake.
 
 ### Page
 
-`seats.save(new SeatRow("Asha", 30))` doosri row hai. Ab do seats hain. `PageRequest.of(0, 1, Sort.by("id"))` page zero, size ek, id se sort. `getTotalElements()` `2` hai. `getContent().get(0).getHolder()` `Meera` hai, kyunki Meera pehle save hui aur id chhoti hai. Bina `Sort` ke pehli row ka order vaada nahi. List `findAll()` saari rows memory mein laati hai. Page ek screen laati hai aur total alag count hai. Desk pe kai cards hon to page use karo. Ek naam dhoondna ho to `findByName` use karo.
+`seats.save(new SeatRow("Asha", 30))` doosri row hai. Ab do seats hain. `PageRequest.of(0, 1, Sort.by("id"))` page zero, size ek, id se sort. `getTotalElements()` `2` hai. `getContent().get(0).getHolder()` `Meera` hai, kyunki Meera pehle save hui aur id chhoti hai. Bina `Sort` ke pehli row ka order vaada nahi. List `findAll()` saari rows memory mein laati hai. Page ek screen laati hai aur total alag count hai. Cards ek screen se zyada hon to page use karo. Ek naam dhoondna ho to `findByName` use karo.
 
 | | List | Page |
 | --- | --- | --- |

@@ -14,9 +14,9 @@ Status 400 without a stable body forces every caller to parse Boot's error docum
 
 ## Definition
 
-`@RestControllerAdvice` is a bean whose `@ExceptionHandler` methods run when a controller throws, or when validation fails. The method returns the status and the body. The body here is a record `Err` with one field, `error`. No time is stored.
+Controller advice is one class that handles errors for many controllers. `@RestControllerAdvice` marks that bean. Its `@ExceptionHandler` methods run when a controller throws, or when validation fails. The method returns the status and the body. The body here is a record `Err` with one field, `error`. No time is stored.
 
-Think of one clerk who writes every refusal slip. The windows do not each invent a sentence. They hand the clerk the reason. The slip always has the same box.
+Each controller does not write its own sentence. One class keeps the same shape. The field name stays `error`.
 
 Tiny example: a blank name prints 400 and `{"error":"name"}`.
 
@@ -28,13 +28,13 @@ Tiny example: a blank name prints 400 and `{"error":"name"}`.
 
 `AdviceMiss` does not use validation. GET `/card/2` throws `MissingCard`, a small `RuntimeException`. `MissAdvice` handles that type and returns 404 with `Err("missing")`. The lines are 404 and `{"error":"missing"}`. Id 1 would return the string Meera and would not throw. The client asks for 2.
 
-Throwing is now safe because advice catches it. The previous chapter said not to throw for a missing id, because nothing was catching it. The fix is the advice class, not a silent 500. A controller can still return `ResponseEntity` without throwing. Advice is for the cases many controllers share: bad input, missing card. One class, not a copy in every method.
+Throwing is now safe because advice catches it. The previous chapter said not to throw for a missing id, because nothing was catching it. The fix is the advice class, not a silent 500. A controller can still return `ResponseEntity` without throwing. Advice is for the cases many controllers share: bad input, and a missing card. One class. Not a copy in every method.
 
 ### What advice does not do
 
-It does not validate. `@Valid` still does that. It does not build the card. Jackson does. It runs after those, when the outcome is a failure you want to phrase. An exception with no handler is still 500. `MissingCard` has a handler. A random `NullPointerException` does not, and you should not use it as a missing card.
+It does not validate. `@Valid` still does that. It does not build the card. Jackson does. It runs after those, when the outcome is a failure you want to phrase. An exception with no handler is still 500. `MissingCard` has a handler. A random `NullPointerException` does not. Do not use it as a missing card.
 
-The record `Err` has one component. JSON field order is that one name. Same rule as the Jackson chapter. A handler that returns a string instead of `Err` would also be stable, and the record is used so the body stays a JSON object with one field. Callers that already parse cards can parse this object the same way. They look for `error`, not for a timestamp, a path, or a stack line. Keep the handler boring. The interesting decision was the status, 400 or 404, and the single word that names the problem.
+The record `Err` has one component. JSON field order is that one name. Same rule as the Jackson chapter. A handler that returns a string instead of `Err` is also stable. The record is used so the body stays a JSON object with one field. Callers that already parse cards can parse this object the same way. They look for `error`. They do not look for a timestamp, a path, or a stack line. Keep the handler plain. The decision was the status, 400 or 404, and the single word that names the problem.
 
 | | advice | ResponseEntity in the method | a raw throw |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ The record `Err` has one component. JSON field order is that one name. Same rule
 | Performance or memory | One bean | No extra hop | A 500 and a stack |
 | Common pitfall | Forgetting the handler, so it is still 500 | Copying the same if in every controller | Printing Boot's timestamp body |
 
-Which one should you pick? Shared failures go in advice, with a record that has no clock. A one-off status can stay as `ResponseEntity` in the method. Do not throw and hope. The handler is the fix, and these programs print it.
+Which one should you pick? Put shared failures in advice, with a record that has no clock. A status that belongs to one method can stay as `ResponseEntity` in that method. Do not throw and hope. The handler is the fix, and these programs print it.
 
 ## Example
 
@@ -180,7 +180,7 @@ record Err(String error) {}
 {"error":"missing"}
 ```
 
-The blank name never reaches a stored card. Advice turns the validation exception into 400 and `{"error":"name"}`. The unknown id throws `MissingCard`, and advice turns that into 404 and `{"error":"missing"}`. Neither body has a time. Delete the advice class and both calls become 500 with Boot's document. The handler is the fix.
+The blank name never reaches a stored card. Advice turns the validation exception into 400 and `{"error":"name"}`. The unknown id throws `MissingCard`. Advice turns that into 404 and `{"error":"missing"}`. Neither body has a time. Delete the advice class and both calls become 500 with Boot's document. The handler is the fix.
 
 Try it yourself. What body does the blank name produce?
 
@@ -244,7 +244,7 @@ Throw a small type like MissingCard when many methods share the failure and advi
 :::qa
 Does advice replace @Valid?
 ---
-No. @Valid and @NotBlank still decide that a blank name is invalid. Advice only phrases the MethodArgumentNotValidException. Remove @Valid and the handler does not run, because the exception is not raised. The method would see the blank name. Keep both. Validation decides. Advice speaks.
+No. @Valid and @NotBlank still decide that a blank name is invalid. Advice only writes the MethodArgumentNotValidException as the body you chose. Remove @Valid and the handler does not run, because the exception is not raised. The method would see the blank name. Keep both. Validation checks the fields. Advice handles the error.
 :::
 
 :::qa

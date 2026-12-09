@@ -10,13 +10,11 @@ code: java
 
 ## Why it matters
 
-The last chapter ran on H2 without saying what the URL means. A laptop test and the shared library Postgres are different gates. An interviewer asks for the H2 memory properties, the Postgres URL, and the types that differ: identity and text. Where you'll see this in a real job: a local run uses memory, and the shared desk has its own server. This sample prints the URL it actually opens, saves Meera, and shows id `1`. The second program prints the Postgres URL and does not open it. Postgres is not installed for this build, so the database that runs is H2. The image and the server were not started here.
+The last chapter ran on H2 without saying what the URL means. A laptop test and the shared Postgres are different databases. An interviewer asks for the H2 memory properties, the Postgres URL, and the types that differ: identity and text. Where you'll see this in a real job: a local run uses memory, and the shared Postgres is its own server. This sample prints the URL it actually opens, saves Meera, and shows id `1`. The second program prints the Postgres URL and does not open it. Postgres is not installed for this build, so the database that runs is H2. The image and the server were not started here.
 
 ## Definition
 
-The datasource URL tells Boot which database to open. H2 lives inside this process. Postgres lives on its own server.
-
-Think of two gates. The mess gate is memory, empty once the gate closes. The college gate is a separate building that is still there after the process stops.
+H2 is an in-memory database for the lesson. The data lives inside this process. When the process stops, the data is gone. Postgres is the real database. It lives on its own server. The data is still there after the process stops. The datasource URL tells Boot which database to open.
 
 A tiny example: the URL that runs is `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1`, and the first id is `1`.
 
@@ -240,5 +238,5 @@ H2 often maps a Java String to varchar, which has a length. Postgres text has no
 :::qa
 Why does create-drop not belong on the Postgres URL?
 ---
-That setting builds the tables for the process and drops them on exit. On H2 memory that is fine, because the data dies anyway. On the shared library it deletes cards. The Postgres URL in this chapter never becomes the datasource. When a server exists, put the URL in a profile and set ddl-auto to update or validate, not to create-drop.
+That setting builds the tables for the process and drops them on exit. On H2 memory that is fine, because the data dies anyway. On the shared Postgres it deletes cards. The Postgres URL in this chapter never becomes the datasource. When a server exists, put the URL in a profile and set ddl-auto to update or validate, not to create-drop.
 :::

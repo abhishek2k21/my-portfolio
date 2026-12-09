@@ -10,13 +10,13 @@ code: java
 
 ## Why it matters
 
-Ek class jo JSON parse kare, naam check kare, aur list rakhe wahi ganth hai, ab HTTP pe. Library ko khidki, rule, aur shelf chahiye. Interviewer woh teen chahta hai, un tools ke saath jo aapke paas pehle se hain: abhi database nahi. Asli job mein: Meera ka card 40 pe POST karo, phir index 0 se GET karke wapas lo, aur khali shelf pe GET 404 hai.
+Ek class jo JSON parse kare, naam check kare, aur list rakhe, teen kaam ek jagah karti hai. Ab woh HTTP pe hai. Library ko controller, service, aur store chahiye. Interviewer woh teen chahta hai, un tools ke saath jo aapke paas pehle se hain: abhi database nahi. Asli job mein: Meera ka card 40 pe POST karo, phir index 0 se GET karke wapas lo, aur khali list pe GET 404 hai.
 
 ## Definition
 
 Controller HTTP bolta hai. Service woh rule hai jise controller call karta hai. Store list rakhta hai. Card woh record hai jise aap pehle se JSON banate ho. Is project mein id list ka index hai, 0 se.
 
-Library ki khidki, librarian, aur unke peeche ki shelf socho. Aap shelf mein nahi jaate. Aap librarian se poochte ho. Librarian har sawal pe doosri shelf nahi ghadta.
+Aap store ko controller ke andar nahi rakhte. Controller service ko call karta hai. Service store ko call karti hai. Har request naya store nahi banati.
 
 Chhota example: Meera POST karo, phir GET `/cards/0`. Lines 201, JSON, 200, aur wahi JSON hain.
 
@@ -24,11 +24,11 @@ Chhota example: Meera POST karo, phir GET `/cards/0`. Lines 201, JSON, 200, aur 
 
 ### Teen types
 
-`Card` pe naam `@NotBlank` hai, validation chapter se. `CardStore` `@Repository` hai jisme `ArrayList` hai. `add` jodta hai. `find` null return karta hai jab index list se bahar ho. `CardService` `@Service` hai jo store constructor mein leti hai. Woh store pe `new` nahi karti. `Cards` `@RestController` hai. Woh service leti hai. POST `add` call karti hai aur 201 card ke saath return karti hai. GET `find` call karti hai. Null `LibraryMiss` mein 404 aur khali body banta hai, aur mili card 200 aur JSON.
+`Card` pe naam `@NotBlank` hai, validation chapter se. `CardStore` `@Repository` hai jisme `ArrayList` hai. `add` jodta hai. `find` null return karta hai jab index list se bahar ho. `CardService` `@Service` hai jo store constructor mein leti hai. Woh store pe `new` nahi karti. `Cards` `@RestController` hai. Woh service leti hai. POST `add` call karti hai aur 201 card ke saath return karti hai. GET `find` call karti hai. Null `LibraryMiss` mein 404 aur khali body banta hai. Mili card 200 aur JSON banti hai.
 
 `LibraryApi` `{"name":"Meera","fee":40}` JSON content type ke saath post karta hai, status aur body print karta hai, phir `/cards/0` GET karta hai aur unhe bhi print karta hai. Chaar lines 201, JSON, 200, aur phir JSON hain. List ek process ke andar rehti hai. Doosri request card dekhti hai kyunki wahi server hai, doosra program nahi.
 
-`LibraryMiss` naya server start karta hai aur bina kuch store kiye `/cards/0` GET karta hai. `find` jaisa check range ke bahar dekhta hai. Status 404 hai. Body khali hai kyunki `ResponseEntity.status(404).build()` JSON nahi bhejta. Sample sirf status print karta hai, isliye timestamp nahi. Advice us 404 ko bol sakti thi. Yeh project controller mein jawab deta hai, jo aap pehle se jaante ho. Shelf bas khali hai.
+`LibraryMiss` naya server start karta hai aur bina kuch store kiye `/cards/0` GET karta hai. `find` jaisa check range ke bahar dekhta hai. Status 404 hai. Body khali hai kyunki `ResponseEntity.status(404).build()` JSON nahi bhejta. Sample sirf status print karta hai, isliye timestamp nahi. Advice us 404 ko bol sakti thi. Yeh project controller mein jawab deta hai, jo aap pehle se jaante ho. List bas khali hai.
 
 ### Yahan kya nahi hai
 
@@ -48,7 +48,7 @@ Kaun sa chunoon? HTTP controller mein, aage dena service mein, list store mein. 
 
 ## Example
 
-Save aur read, phir khali shelf. Lines guess karo.
+Save aur read, phir khali list. Lines guess karo.
 
 ```java LibraryApi.java run
 package dev.learn.library;
@@ -268,7 +268,7 @@ Aage entity aur repository card ko `ArrayList` ki jagah H2 mein rakhenge.
 :::qa
 Ek controller ki jagah teen types kyun?
 ---
-Controller HTTP jaanta hai: paths, status, JSON. Service woh method hai jo controller call karta hai. Store ArrayList ka malik hai. LibraryApi unhe constructor se jodta hai, aur context unhe banata hai. Jo controller list bhi rakhe woh pehle chapter ki ganth hai, web pe. Unhe todna ka matlab baad ka database store CardStore ki jagah le sake, status codes dobara likhe bina.
+Controller HTTP jaanta hai: paths, status, JSON. Service woh method hai jo controller call karta hai. Store ArrayList ka malik hai. LibraryApi unhe constructor se jodta hai, aur context unhe banata hai. Jo controller list bhi rakhe woh teen kaam ek class mein karta hai, web pe. Unhe todna ka matlab baad ka database store CardStore ki jagah le sake, status codes dobara likhe bina.
 :::
 
 :::qa
@@ -292,5 +292,5 @@ ResponseEntity.status(404).build() koi body nahi bhejta. Sample status print kar
 :::qa
 Naam khali ho to kya tootta hai?
 ---
-@Valid aur @NotBlank POST ko add se pehle reject karte hain. Status 400 hai, jo validation chapter pehle se print kar chuka hai. LibraryApi Meera bhejta hai, isliye jo raasta aap dekhte ho woh 201 phir 200 hai. Khali naam index 0 pe store nahi hota. Shelf ko khali card nahi milta jise GET baad mein return kare.
+@Valid aur @NotBlank POST ko add se pehle reject karte hain. Status 400 hai, jo validation chapter pehle se print kar chuka hai. LibraryApi Meera bhejta hai, isliye jo raasta aap dekhte ho woh 201 phir 200 hai. Khali naam index 0 pe store nahi hota. List ko khali card nahi milta jise GET baad mein return kare.
 :::

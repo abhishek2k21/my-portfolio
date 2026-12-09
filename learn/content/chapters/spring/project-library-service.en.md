@@ -2,7 +2,7 @@
 title: Project: Library service
 slug: project-library-service
 section: spring
-description: POST without a token is 401. With a token it is 201 and Meera. GET is open. Health is UP. A blank name is 400.
+description: This service asks for a signed token on a write, leaves the read open, and shows health.
 tags: [capstone, jwt, health, crud]
 template: concept
 code: java
@@ -10,13 +10,15 @@ code: java
 
 ## Why it matters
 
-The token, the health check, the validation, and the row lived in separate chapters. One service keeps them together. A write is closed until Meera has a token. A read is open. Health is open for a balancer. An interviewer wants that split: JWT on the write, not on the read, 400 for a blank name, 404 for a missing id. Where you'll see this in a real job: creating a card asks for a login, and showing a card does not. `LibraryGate` returns `401`, login `200`, create `201`, then GET `200`. `LibraryCheck` returns health `UP`, a blank name as `400`, and id `9` as `404`. The slice test does not open a database. The full test `LibraryWallTest` locks both the token and the health body.
+The token, the health check, the validation, and the row lived in separate chapters. One service keeps them together. A write is closed until Meera has a token. A read is open. Health is open for a balancer. Without this split you put one rule on every call.
+
+An interviewer wants that split: JWT on the write, not on the read, `400` for a blank name, `404` for a missing id. A JWT is a signed token the client sends back so the server knows who they are.
+
+Where you'll see this in a real job: creating a row asks for a login, and showing a row does not. `LibraryGate` returns `401`, login `200`, create `201`, then GET `200`. `LibraryCheck` returns health `UP`, a blank name as `400`, and id `9` as `404`. The slice test does not open a database. The full test `LibraryWallTest` locks both the token and the health body.
 
 ## Definition
 
-This service is an API for one library card. A write needs a signed token. A read and health do not. A bad body stops in validation. A missing id is not found.
-
-Think of the desk. A new card requires the pass. Saying the number of an old card returns the slip. The board outside only says the desk is open.
+This service is an API for one card. A write needs a signed token. A read and health do not. A bad body stops in validation. A missing id is not found. A DTO is a small object you send across the API, not the database entity.
 
 A tiny example: POST `/cards` with no bearer is `401`. After the token, that same POST is `201` and `{"id":1,"name":"Meera","fee":40}`.
 
@@ -24,15 +26,15 @@ A tiny example: POST `/cards` with no bearer is `401`. After the token, that sam
 
 ### Write and read
 
-The `SecurityFilterChain` marks `/login` and `/actuator/health` as `permitAll`. `GET /cards/**` is `permitAll` too. Everything else, which means POST, is `authenticated`. So the first POST with no header is `401`, before the controller. Login with `Meera` and `desk-40` returns `200` and a token. The token is not printed. The next POST, with `Authorization: Bearer`, is `201`. The body is the view: id `1`, name `Meera`, fee `40`. GET `/cards/1` with no token is `200` and that same JSON. A read does not need a token. The split is deliberate.
+The `SecurityFilterChain` marks `/login` and `/actuator/health` as `permitAll`. `permitAll` means the call can run with no token. `GET /cards/**` is `permitAll` too. Everything else, which means POST, is `authenticated`. So the first POST with no header is `401`, before the controller. `401` means the caller was not identified. Login with `Meera` and `desk-40` returns `200` and a token. `desk-40` is the sample password. The token is not printed, because its time changes on every run. The next POST, with `Authorization: Bearer`, is `201`. `201` means the row was created. The body is the view: id `1`, name `Meera`, fee `40`. GET `/cards/1` with no token is `200` and that same JSON. A read does not need a token. The split is deliberate.
 
-The entity `GateRow` stays in the table. `GateForm` is the request, with `@NotBlank` on the name. `GateView` is the response. The service builds the row and returns the view. The controller does not return the entity. The id is `1` from IDENTITY, because this is the first insert and memory H2 starts empty.
+The entity `GateRow` stays in the table. `GateForm` is the request, with `@NotBlank` on the name. `@NotBlank` means the name string cannot be empty. `GateView` is the response. The service builds the row and returns the view. The controller does not return the entity. The id is `1` from IDENTITY, because this is the first insert and memory H2 starts empty. IDENTITY means the database picks the next number.
 
 ### Health, 400, and 404
 
-`LibraryCheck` is a separate process. Health is `200` and the body is `{"groups":["liveness","readiness"],"status":"UP"}`. Then a login happens, the token stays hidden, and a POST sends the blank name `""`. `@Valid` stops it before the method. Advice returns `400` and `{"error":"name"}`. GET `/cards/9` is `404` and `{"error":"missing"}`, because that id does not exist. A missing read does not need a token, because GET is open.
+`LibraryCheck` is a separate process. Actuator exposes the health endpoint. An endpoint is a URL a client can call. Health is `200` and the body is `{"groups":["liveness","readiness"],"status":"UP"}`. `liveness` means the process is alive. `readiness` means it can take traffic. Then a login happens, the token stays hidden, and a POST sends the blank name `""`. `@Valid` stops it before the method. Advice returns `400` and `{"error":"name"}`. `400` means the client sent a bad body. GET `/cards/9` is `404` and `{"error":"missing"}`, because that id does not exist. `404` means the id was not found. A missing read does not need a token, because GET is open.
 
-`LibrarySliceTest` is a `@WebMvcTest`, with filters off and the service stubbed. It expects `201` and that same JSON, with no H2 and no token. It does not check the wall. `LibraryWallTest` is the full context: `401`, `201`, the open GET, the health string, `400`, and `404`. Both tests run under Maven when the security and actuator profiles are on. The slice is on the default test run.
+`LibrarySliceTest` is a `@WebMvcTest`, with filters off and the service stubbed. A slice is only the web layer, not the full context. It expects `201` and that same JSON, with no H2 and no token. It does not check the token rule. `LibraryWallTest` is the full context: `401`, `201`, the open GET, the health string, `400`, and `404`. Both tests run under Maven when the security and actuator profiles are on. The slice is on the default test run.
 
 | | write | read | health |
 | --- | --- | --- | --- |
@@ -46,7 +48,7 @@ Which one should you pick? A token on the write. Not on the read, in this sample
 
 ## Example
 
-The wall and one card first. Then health and two errors. Guess: `401`, `200`, `201`, the view, `200`, the view, then health `200`, the UP JSON, `400`, name, `404`, missing.
+The token rule and one card first. Then health and two errors. Guess: `401`, `200`, `201`, the view, `200`, the view, then health `200`, the UP JSON, `400`, name, `404`, missing.
 
 ```java LibraryGate.java run
 package dev.learn.library;
@@ -447,6 +449,8 @@ public class LibraryCheck {
 
 The first line of `LibraryGate` is the POST with no token. Login is `200`. Create is `201`. GET of that card is `200`. `LibraryCheck` starts with health, then the blank name, then id `9`. The token is not printed in that file either. The two processes use separate H2 memory.
 
+Line by line, `LibraryGate` posts with no header, then logs in, then posts with the token, then GETs with no token. `LibraryCheck` reads health, logs in and sends a blank name, then GETs id `9`. Advice writes the `400` and the `404`.
+
 Try it yourself. Why is GET `/cards/1` `200` with no token?
 
 :::answer
@@ -457,14 +461,14 @@ The chain marks GET /cards/** as permitAll. POST goes through anyRequest and is 
 
 - Marking the read authenticated too, so the open GET becomes `401`.
 - Pasting the token into the output. It changes on every run.
-- Setting `include=*` on health.
+- Setting `include=*` on health. Env and beans leave the process.
 - Returning the entity as JSON. The view has id, name, and fee.
 - Expecting the slice test to check JWT. Filters are off in that test.
 - Putting `create-drop` on a shared database. This is memory H2.
 
 ## Summary
 
-- **Wall.** POST with no token is `401`. Login is `200` and the token stays hidden.
+- **Write.** POST with no token is `401`. Login is `200` and the token stays hidden.
 - **Card.** With the token, create is `201`, body id `1`, Meera, fee `40`.
 - **Read.** GET with no token is `200` and that same JSON.
 - **Health.** The status is `200` and the body status is `UP`, with the groups.
@@ -491,13 +495,13 @@ POST is authenticated. With no token the call never reaches validation, and the 
 :::qa
 Why is JWT on the write and not on the read?
 ---
-A new card changes the database, so the caller has to be identified. LibraryGate returns 401 for a POST with no token. Showing an existing card is open in this sample, and GET is 200 with no bearer. Health is open too, for a balancer. This is a choice, not a universal rule. A later GET can be marked authenticated. The contract today is this split, and the test locks it.
+A new card changes the database, so the caller has to be identified. A JWT is a signed token the client sends back so the server knows who they are. LibraryGate returns 401 for a POST with no token. Showing an existing card is open in this sample, and GET is 200 with no bearer. Health is open too, for a balancer. This is a choice, not a universal rule. A later GET can be marked authenticated. The contract today is this split, and the test locks it.
 :::
 
 :::qa
 What do the slice test and LibraryWallTest check differently?
 ---
-LibrarySliceTest is a WebMvcTest, filters off, service stubbed. It expects 201 and the JSON id 1 Meera fee 40, with no H2 and no token. LibraryWallTest is the full context. It checks 401, then 201, the open GET, the health UP string, 400 name, and 404 missing. The slice does not see the wall. The wall test does.
+LibrarySliceTest is a WebMvcTest, filters off, service stubbed. It expects 201 and the JSON id 1 Meera fee 40, with no H2 and no token. LibraryWallTest is the full context. It checks 401, then 201, the open GET, the health UP string, 400 name, and 404 missing. The slice does not see the token rule. The full test does.
 :::
 
 :::qa
@@ -509,7 +513,7 @@ H2 memory starts empty. The first insert is 1 from IDENTITY. LibraryGate does on
 :::qa
 Why is health public on this service?
 ---
-The include list is only health. The body is the groups and status UP, not the cards. LibraryCheck prints that string. info and metrics are not in this program's calls, and the exposure does not open them. A balancer reads this path with no token. Env and beans are not here.
+Actuator exposes the health endpoint, and the include list is only health. The body is the groups and status UP, not the cards. LibraryCheck prints that string. Info and metrics are not in this program's calls, and the exposure does not open them. A balancer reads this path with no token. Env and beans are not here.
 :::
 
 :::qa
