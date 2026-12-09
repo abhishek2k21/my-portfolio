@@ -1,122 +1,125 @@
 ---
-title: Edge aur API gateway
+title: Proxy aur gateway
 slug: edge-and-gateway
 section: system-design
-description: L4 connection dekhta hai, L7 path dekhta hai, aur gateway auth aur limit jodta hai. Is lesson mein path ke 4 hops hain.
-tags: [gateway, l4, l7]
+description: L4 proxy aur gateway wala path 3 hops hai, aur fee service ki seedhi call 1 hop hai.
+tags: [proxy, gateway]
 template: concept
 code: none
 ---
 
 ## Why it matters
 
-Log load balancer aur gateway ko ek cheez keh dete hain. Interviewer poochta hai request kahan rukti hai. L4 connection dekhta hai, L7 path dekhta hai, gateway auth aur limit jodta hai. Is lesson mein client se service tak 4 hops hain. Yeh 4 milliseconds nahi hai. Asli job mein auth har service pe dohraoge to har naya route ek naya bug hai. Gateway pe ek baar rakho.
+Fee call service tak pahunchne se pehle teen darwazon se guzar sakti hai, aur har darwaza alag cheez dekh sakta hai. Interviewer wahi farq chahta hai: connection, path, aur token. Asli job mein student college network ke bahar se fee window kholta hai. Is lesson mein lamba path 3 hops hai aur seedhi call 1 hop hai. Ek hop ka lesson time 2 ms ho to yeh 6 ms aur 2 ms hai. Yeh numbers assumptions hain. Yeh naapa hua ping nahi hai, aur kisi company ka traffic nahi hai. Load balancer chapter das requests ko 4, 3, aur 3 pehle hi print kar chuka hai. Yeh chapter woh hisaab dobara nahi karta.
 
 ## Definition
 
-L4 connection ka balancer hai. L7 path ka balancer hai. API gateway wahi request pe auth aur limit lagata hai, phir service ko bhejta hai.
+L4 proxy connection dekhta hai: addresses aur ports. L7 proxy path dekhta hai. API gateway woh L7 darwaza hai jo yeh bhi check karta hai ki kaun call kar raha hai, limit lagata hai, phir aage bhejta hai. Reverse proxy seedha woh box hai jo aage baith kar andar forward karta hai. L4 ya L7 batata hai ki woh box kya padh sakta hai.
 
-Campus gate socho. Gate pe card check hota hai. Andar ka board batata hai library kaun si building hai. Building ka darwaza alag hai.
+College ke gate ko samajh lo. Guard dekhta hai ki aap andar aaye, yahi connection hai, aur aapka form nahi padhta. Andar ka desk dekhta hai ki aap kaun si window chahte ho, fee ya card. Fee ka clerk id check karta hai aur us repeat ko rokta hai jo limit pe pahunch chuka ho.
 
-Chhota example: chaar rukne ki jagah, chaar hops. Time is ginti mein nahi hai.
+Chhota example: browser, L4 proxy, gateway, fee service 3 hops hain. Browser seedha fee service tak 1 hop hai. Extra hops 2 hain.
 
 ## How it works
 
-Point 1. L4 connection dekhta hai: kaun sa machine, kaun sa port. Path usse nahi pata. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+### Har hop kya dekh sakta hai
 
-Point 2. L7 path dekhta hai, jaise /cards aur /health alag machines pe ja sakte hain. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+Is lesson ka lamba path fixed hai taaki aap use gin sako. Browser L4 proxy se connection kholta hai. Yeh hop 1 hai. Proxy connection gateway tak forward karta hai. Yeh hop 2 hai. Gateway fee service ko call karta hai. Yeh hop 3 hai. Seedhi call proxy aur gateway ko chhod deti hai, isliye path 1 hop hai. Teen minus ek se 2 extra hops hain.
 
-Point 3. Gateway auth aur limit jodta hai. Woh load balancer ka doosra naam nahi hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+Is lesson mein har hop 2 ms hai, banaya hua network time taaki count ka unit ho. Teen hops 6 ms hain. Ek hop 2 ms hai. Per-hop time 5 ms karo to wahi paths 15 ms aur 5 ms ho jaate hain. 2 ms campus ka ping nahi hai, aur 6 ms naapa hua page load nahi hai. 6 aur 2 se pehle 3 aur 1 bolo.
 
-Point 4. Is lesson ka path 4 hops hai: client se L4, L4 se L7, L7 se gateway, gateway se service. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+L4 hop source address, destination, aur ports padh sakta hai. Woh connection aage bhej sakta hai. Woh `/fee` ya `/card` nahi padh sakta, kyunki path dekhta hi nahi. L4 proxy se yeh maangna ki fee calls ek taraf jayein aur card calls doosri taraf, usse woh fact maangna hai jo uske paas hai hi nahi.
 
-Point 5. 4 hops ki ginti hai, 4 milliseconds nahi. Har hop ka time alag chapter mein hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+Gateway woh hop hai jiske paas path hai. Woh `/fee` ko fee service bhej sakta hai aur `/card` ko card service. Path ke upar woh token check karta hai aur limit lagata hai. Us limit ka counter kis machine pe rehta hai, yeh agla chapter hai. Yahan gateway sirf woh jagah hai jahan check ek baar, services ke aage, baith sake. Saada L7 proxy path kaat sakta hai aur token chhod sakta hai. Gateway wahi proxy hai, check ke saath.
 
-Point 6. Health check fail ho to woh machine hops mein se hat jaati hai. Baaki path rehta hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+### Seedha path
 
-Point 7. Auth gateway pe ek baar hai. Har service apna token dobara mat maange is lesson mein. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+Seedha path is lesson mein 1 hop aur 2 ms hai. Phir fee service token khud check karti hai, aur card service ko bhi check karna hoga, warna jo caller service ka address jaanta ho desk ke bagal se nikal jaata hai. Aapne 2 hops bachaye aur check ki copy bana di. Lamba path 2 extra hops isliye kharch karta hai taaki token aur limit ek jagah rahein.
 
-Point 8. Load balancer chapter ka algorithm yahan mat dohrao. Naya kaam gateway ka extra kaam hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
-
-| | L4 | L7 | gateway |
-| --- | --- | --- | --- |
-| Kya hai | Connection | Path | Auth aur limit |
-| Syntax | port | /cards ya /health | token check, phir limit |
-| Kab use karo | Jab sirf machine chunni ho | Jab path se machine badle | Jab har request pe auth chahiye |
-| Speed ya memory | 1 hop | 1 hop | Path milakar 4 hops |
-| Common pitfall | Path yahan padh lena | Auth yahan chhupa lena | 4 ko milliseconds kehna |
+Reverse proxy wahi aage wala box hai. Sirf connection ho to woh L4 hai. Path aur token hon to woh gateway hai.
 
 :::diagram
-title: Four hops to the service
-caption: The request crosses L4, then L7, then the gateway, then the service. That is four hops in this lesson, not four milliseconds.
-lane: client | L4 connection | L7 path | gateway | library service
+title: Gate, path, aur token
+caption: L4 proxy sirf connection dekhta hai. Gateway path padhta hai, token check karta hai, aur uske baad hi fee service ko call karta hai.
+lane: college gate | path desk | fee service
 :::
 
-Kaun sa chunoon? Connection ke liye L4, path ke liye L7, auth aur limit ke liye gateway. Is lesson mein yeh 4 hops hain, 4 milliseconds nahi. Gateway hataoge to 3 hops bachte hain, aur auth us path se hat jaata hai. Purana 4 us naye path pe galat hai.
+| | L4 proxy | L7 path | API gateway |
+| --- | --- | --- | --- |
+| Kya hai | Hop jo connection dekhe | Hop jo path dekhe | L7 hop jo auth aur limit jode |
+| Syntax | address aur port | host aur path, jaise /fee | token check karo, phir aage bhejo |
+| Kab use karo | Sirf connection modni ho | /fee aur /card alag hone chahiye | Darwaza yeh jaane ki kaun call kar raha hai |
+| Performance ya memory | 3 mein se 1 hop, path parse nahi | Apne hop pe path padhta hai | Check unhi 3 hops ke andar baithta hai |
+| Common pitfall | Usse /fee padhne ki ummeed | Path kaatna aur token chhod dena | Seedhi call jo is darwaze se mile hi nahi |
+
+Kaun sa path chunein? 3-hop path jab token aur limit ek baar, aage, rehne chahiye. 1-hop path jab aap maan lo ki har service token check karegi, aur chhoti ginti chahiye. Count ke saath lesson time bolo: ek hop 2 ms, isliye 6 ms ya 2 ms. Machines pe requests rakhna alag chapter tha. Yahan aap sirf yeh kehte ho ki hop kya dekh sakta hai.
 
 ## Example
 
-Client L4 pe aata hai, L7 path chunta hai, gateway token aur limit dekhta hai, phir service. Yeh 4 hops hain.
+Student bahar se fee window kholta hai.
 
-Khud try karo. Gateway hata do aur seedha L7 se service jao. Hops kitne bache?
+Lamba path: browser se L4, L4 se gateway, gateway se fee service. Arrows gino. Yeh 3 hops hain. 2 ms each pe is lesson ka network time 6 ms hai. L4 hop connection jaanta hai aur yeh nahi jaanta ki path `/fee` hai. Gateway `/fee` padhta hai, token check karta hai, limit lagata hai, aur tab service ko call karta hai.
+
+Seedha path: browser se fee service. Yeh 1 hop aur 2 ms hai. Service ko token check karna hoga, kyunki gateway path pe tha hi nahi. Card service ko bhi wahi check chahiye agar woh seedha pahunch mein ho. Bachat 2 hops hai. Keemat copy ki hui check hai.
+
+Khud try karo. L4 proxy hata do aur gateway rakho, to browser se fee service tak kitne hops hain?
 
 :::answer
-3. Client se L4, L4 se L7, L7 se service. Auth aur limit us path pe nahi hain. 4 is naye path pe galat hai. 4 milliseconds pehle bhi nahi the.
+2. Browser gateway ko call karta hai, aur gateway fee service ko. 2 ms per hop pe lesson time 4 ms hai. L4 hop wahi tha jo path nahi padh sakta tha, isliye use hatane se token check nahi hatti.
 :::
 
 ## Common mistakes
 
-- 4 hops ko 4 milliseconds kehna.
-- Gateway ko load balancer ka doosra naam kehna.
-- L4 se path padhne ki koshish karna.
-- Auth har service pe dohra dena.
-- Load balancer chapter ka poora algorithm yahan likh dena.
-- Health check fail hone pe poora path band samajhna.
+- L4 proxy se `/fee` aur `/card` route karne ko kehna. Woh connection dekhta hai, path nahi.
+- 6 ms ko naapa hua page load kehna. Yeh 3 hops times lesson time 2 ms hai.
+- Token check har service mein bhi rakhna aur gateway pe bhi, phir do alag jawab dena.
+- Load balancer wala spread dubara khinchna. Woh chapter 4, 3, aur 3 pehle hi print kar chuka hai.
+- Alag proxy box jodna jab L4 hop ya gateway pehle se wahi box ho.
 
 ## Summary
 
-- **L4.** Connection aur port. Path yahan nahi pata.
-- **L7.** Path se machine, jaise /cards aur /health.
-- **Gateway.** Auth aur limit, phir service.
-- **Hops.** Is lesson mein 4 hain, milliseconds nahi.
-- **Ek baar.** Auth gateway pe hai, har service pe nahi.
+- **Teen hops.** Browser, L4 proxy, gateway, aur fee service lambe path pe 3 hops hain.
+- **Ek hop.** Fee service ki seedhi call 1 hop hai, aur service token check karti hai.
+- **L4.** Woh hop address aur port dekhta hai, aur path nahi padhta.
+- **Gateway.** Woh path padhta hai, token check karta hai, limit lagata hai, phir aage bhejta hai.
+- **Assumption.** 2 ms per hop pe paths 6 ms aur 2 ms hain. 2 ms badlo to dono products badalte hain.
 
 ## Practice
 
-1. Gateway hataoge to hops kitne bachte hain?
+1. Fee call pe L4 hop kya padh sakta hai, aur kya uske paas nahi hai?
 
 :::answer
-3. Client, L4, L7, phir service. Auth aur limit us path pe nahi rehte. 4 purane path ka count tha.
+Woh addresses aur ports padh sakta hai, yahi connection hai. Woh `/fee` ya `/card` nahi padhta. Fee service aur card service ka split us hop se hota hai jo path dekhe, is lesson mein gateway.
 :::
 
-2. L4 path kyun nahi padhta?
+2. Seedha path is lesson mein 2 ms kyun hai, aur aapne kya chhoda?
 
 :::answer
-L4 connection dekhta hai, port tak. /cards aur /health ka faisla L7 karta hai. Auth gateway pe hai. In teeno ko ek box mat banao.
+Ek hop times 2 ms se 2 ms banta hai. Aapne ek darwaza chhoda. Fee service ko token khud check karna hoga, aur har us service ko bhi jise caller seedha chhu sake. Lamba path 2 extra hops isliye kharch karta hai taaki check ek jagah rahe.
 :::
 
 ## Interview Q&A
 
 :::qa
-L4, L7, aur gateway alag kyun hain?
+Is lesson mein L4 aur L7 ka farq kya hai?
 ---
-L4 connection aur port dekhta hai. L7 path dekhta hai, isliye /cards aur /health alag ja sakte hain. Gateway auth aur limit jodta hai. Is lesson mein poora path 4 hops hai. Yeh 4 milliseconds nahi hai.
+L4 connection dekhta hai, addresses aur ports, aur us connection ko aage bhej sakta hai. Woh `/fee` nahi dekhta. L7 host aur path dekhta hai, isliye `/fee` aur `/card` alag services ko ja sakte hain. Is lesson mein gateway woh L7 hop hai jo token bhi check karta hai aur limit lagata hai. L4 proxy aur us gateway wala lamba path 3 hops hai.
 :::
 
 :::qa
-Auth har service pe kyun nahi?
+6 ms aur 2 ms kahan se aate hain?
 ---
-Is lesson mein auth gateway pe ek baar hai. Har service token dobara maangegi to har naya route ek naya bug hai. Limit bhi gateway pe hai. Service apna kaam karti hai, gate ka kaam nahi.
+Is lesson mein har hop 2 ms hai, ek assumption, campus ka ping nahi. Lambe path pe 3 hops hain, isliye 3 times 2 se 6 ms. Seedhe path pe 1 hop hai, isliye 2 ms. Extra hops 2 hain. Hop ko 5 ms karo to wahi paths 15 ms aur 5 ms ho jaate hain. Product se pehle hop count bolo.
 :::
 
 :::qa
-4 ko time kyun nahi kehte?
+Auth gateway pe kyun rakhte ho?
 ---
-Woh rukne ki jagah ki ginti hai: client, L4, L7, gateway, aur beech ke chaar hops. Clock is chapter mein nahi hai. Gateway hatao to 3 hops bachte hain. Purana 4 us path pe galat hai.
+Taaki token ek baar check ho, fee service aur card service ke aage. 1 hop ki seedhi call us darwaze ko chhod deti hai, aur har service ko token check karna hoga warna caller bagal se nikal jaata hai. Ek darwaze ki keemat extra hops hain, is lesson mein 2, aur 2 ms each pe 4 ms. Limit usi darwaze pe baith sakti hai. Agla chapter poochta hai ki count kis machine ko yaad rehti hai.
 :::
 
 :::qa
-Health check fail ho to kya hota hai?
+Is lesson mein reverse proxy kya hai?
 ---
-Woh machine hops mein se hat jaati hai. Baaki path rehta hai. Poori site band nahi hoti. Load balancer wala algorithm is chapter mein dohraaya nahi gaya. Yahan naya kaam gateway ka auth aur limit hai.
+Yeh woh box hai jo aage baith kar andar forward karta hai. Sirf connection ho to yeh L4 hop hai. Path ho to yeh L7 hop hai, aur token check ke saath yeh gateway hai. Naam rakhne ke liye chautha box nahi jodte. Load balancer chapter pehle hi bata chuka hai ki calls machines pe kaise jaati hain. Yeh chapter sirf yeh kehta hai ki har hop kya padh sakta hai.
 :::

@@ -1,62 +1,60 @@
 ---
-title: Rate limiter kahan rakho
+title: Rate limiter design
 slug: rate-limiter-design
 section: system-design
-description: Chaar machines apna limit rakhein to caller 40 paata hai. Ek shared counter pe limit 10 rehta hai. Algorithm wahi token bucket hai.
-tags: [rate-limit, token-bucket, placement]
+description: Char machines, har ek ka local cap 10, hopping caller ko 40 deti hain, jabki ek shared counter 10 pe rehta hai.
+tags: [rate-limit, placement]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-Rate limit likh kar log har machine pe alag counter rakh dete hain. Load balancer caller ko idhar udhar bhejta hai, aur limit guna ho jaata hai. Is lesson mein 4 machines aur 10 per machine se caller 40 paata hai. Ek shared counter 10 rakhta hai. Algorithm token bucket hi hai, jo pehle chapter mein tha. Asli job mein yahi bug hota hai: limit tests mein pass, production mein chaar guna.
+Cap 10 jhoot hai jab caller un machines pe kude jinme har ek akeli ginti kare. Interviewer yeh sunna chahta hai ki counter kahan baitha hai, tokens kharch karne ki doosri recipe nahi. Asli job mein student mess mein ek aur plate maangta hai aur pehla counter mana kare to agle counter pe chala jaata hai. Pichhla chapter ek bucket ke liye 5 allowed aur 2 rejected print kar chuka hai, jo refill nahi karta. Yeh chapter woh bucket dobara nahi banata. Yeh sirf placement dikhane ke liye seedha cap 10 use karta hai. Char machines times 10 se 40 banta hai. Ek shared counter 10 pe rehta hai. Yeh assumptions hain, college mess ki naapi hui bheed nahi, aur kisi company ka traffic nahi.
 
 ## Definition
 
-Local limiter har machine ka apna counter hai. Shared limiter ek counter hai jise sab machines poochti hain. Dono token bucket hi hain. Farq jagah ka hai.
+Rate limiter ek key ki calls ginta hai aur cap ke baad us key ko rokta hai. Is lesson ki key student hai, machine nahi. Local counter ek machine ke andar rehta hai, isliye har machine ka apna 10 hai. Shared counter ek number hai jise har machine padhti hai, isliye student kahin bhi pooche, cap 10 rehta hai.
 
-Mess socho. Har counter apni plates ginne lage to ek student chaar baar kha lega. Ek shared slate pe das plates ke baad band.
+Mess ko samajh lo. Char counters jo har ek 10 extra plates dein, hopping student ko 40 de denge. Darwaze pe ek tally, student id se, usi student ko 10 pe rokegi.
 
-Chhota example: 4 guna 10 = 40. Shared = 10.
+Chhota example: `LocalLimit` 40 print karta hai. `SharedLimit` 10 print karta hai.
 
 ## How it works
 
-Point 1. LocalLimit 40 print karta hai. 4 machines hain aur har ek 10 allow karti hai, isliye hopping caller 40 paata hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+### Counter kahan baitha hai
 
-Point 2. SharedLimit 10 print karta hai. Ek shared counter hai, machine koi bhi ho. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+Case ek student aur char machines ka hai. Har machine us student ki 10 calls allow karti hai agar woh akeli gine. Student call bhejta hai, haan milta hai, aur agli call doosri machine pe girti hai. Char haan 4 times 10 hain, matlab 40. `LocalLimit` wahi product print karta hai. Student ne kabhi ek cap 10 nahi dekha. Har darwaze ki apni tally thi.
 
-Point 3. Algorithm naya nahi hai. Token bucket pehle chapter mein hai. Yahan sawal hai counter kahan rehta hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+Wahi cap ek shared counter mein rakho. Jo machine poochi jaye, woh usi ek number ko padhti aur badalti hai. Dasvi call aakhri unit kharch karti hai, aur agli call har machine pe mana hoti hai. `SharedLimit` 10 print karta hai. Machines ka code sakht nahi hua. Unki private tallies gayi.
 
-Point 4. 40 aur 10 allowed calls ki ginti hai, milliseconds nahi. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+Gateway is check ka common darwaza hai, aur darwaza poora jawab nahi hai. Char gateway copies, har ek ka local 10, wahi bug hai jo char app machines mein hai. Hopping student phir bhi 40 ikattha karta hai. Aapne code hilaya aur counter local chhod diya. Counter wohi ek shared number hona chahiye. App machines apni tally ke bina reh sakti hain, aur gateway copies sab usi store se poochti hain.
 
-Point 5. Local counter tab theek hai jab ek caller ek hi machine pe chipka rahe. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+Key student id hai. Machine id pe rakhi limit machines ginti hai, students nahi. Jo address student ke kudne pe badal jaaye, us pe rakhi limit addresses ginti hai. Is lesson ka 10 tab lagta hai jab har machine wahi student key dekhe.
 
-Point 6. Load balancer caller ko machines pe baant de to local counter limit ko 4 se guna kar deta hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+### Shared store band ho
 
-Point 7. Shared counter ek extra hop hai. Is lesson mein woh hop ki ginti nahi, allowed calls ki ginti hai. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+Shared counter pahunch se bahar ho sakta hai. Aap phir bhi naya algorithm nahi banate. Aap placement ki failure chunte ho. Fail closed call ko mana karta hai, isliye store chup ho to cap paar nahi hoti. Fail open call ko allow karta hai, isliye mess chalta rehta hai aur 10 lagu nahi hota. Is lesson mein us choice ka teesra number nahi chhapta. Aap choice shabdon mein kehte ho. Pichhla bucket, 5 allowed aur 2 rejected, ab bhi batata hai ki ek counter apni units kaise kharch karta hai. Yahan naya fact sirf itna hai ki kaun si machines us counter ko saath padhti hain.
 
-Point 8. 4 aur 10 lesson inputs hain. Inhe company ki quota mat kaho. Is line ko interview mein alag se bolo. Input bolo, unit bolo, aur operation bolo. Purana result tab chhod do jab sunne wala ek value badal de. Yeh lesson assumption hai, kisi company ka dashboard nahi. Number ko akela yaad mat karo, kyunki input badalte hi print badalta hai.
+:::diagram
+title: Mess ke darwaze pe ek tally
+caption: Local das wale char counters hopping student ko chaalis plates de sakte hain. Darwaze ki ek shared tally us student ko das pe rokhti hai.
+lane: hopping student | shared tally | mess counter
+:::
 
 | | local counter | shared counter |
 | --- | --- | --- |
-| Kya hai | Har machine apna 10 | Ek counter sabke liye |
-| Syntax | LocalLimit | SharedLimit |
-| Kab use karo | Jab caller ek machine pe rahe | Jab caller machines pe bikharta hai |
-| Speed ya memory | 4 guna 10 = 40 | 10, machine se free |
-| Common pitfall | 40 ko asli limit kehna | Naya algorithm bana dena |
+| Kya hai | Ek machine ke andar rakhi ginti | Ek ginti jise har machine padhe |
+| Syntax | 4 machines times cap 10 | ek counter 10 |
+| Kab use karo | Ek hi machine poora darwaza ho | Caller machines ke beech kud sake |
+| Performance ya memory | Kudne se 40 ikattha ho sakta hai | Caller 10 pe rukta hai |
+| Common pitfall | Char darwazon ko ek cap maan lena | Char gateway copies jinme har ek ka local 10 ho |
 
-:::diagram
-title: A shared counter keeps one limit
-caption: Four local counters would allow forty calls. One shared counter allows ten, no matter which machine the caller hits.
-lane: caller | four machines | shared counter
-:::
-
-Kaun sa chunoon? Caller ek machine pe rahe to local 10 kaafi hai. Caller bikharta hai to shared counter, warna limit 40 ho jaata hai. Token bucket wahi hai. Machines 2 ho jayein to local print 20 ho jaata hai, shared 10 rehta hai. 40 ko us naye input pe mat chipkao.
+Kahan rakhna chahiye? Ek machine ho to local 10 asli cap hai, kyunki kudne ki jagah nahi. Char machines hon to shared counter chahiye, warna cap 40 ban jaati hai. Check gateway pe rakhne se yeh nahi badalta. Gateway copies ko counter share karna hoga. Us counter ki key student id hai. 40 se pehle 4 times 10 bolo.
 
 ## Example
 
-Local counter hopping caller ko 40 deta hai. Shared counter 10 deta hai.
+Prints ka guess: 40, phir 10.
 
 ```java LocalLimit.java run
 public class LocalLimit {
@@ -91,68 +89,68 @@ public class SharedLimit {
 10
 ```
 
+Char times 10 se 40 banta hai. Yeh hopping student hai private tallies ke against. Shared print multiply nahi karti. Ek counter, ek cap, 10, har machine pe. Pichhle chapter ke 5 aur 2 usi chapter mein rehte hain. Unhone bucket ka token kharch dikhaya. Woh 10 ke andar chhupa doosra cap nahi hain.
 
-40 allowed calls hain jab counter local ho. 10 jab counter shared ho. Yeh milliseconds nahi hain.
+Shared store band ho to fail closed ya fail open ka naam lo. Na `LocalLimit` na `SharedLimit` woh branch print karta hai. Files sirf counter ki jagah dikhati hain.
 
-Khud try karo. Machines 2 hon aur each 10 ho to local print kya hoga?
+Khud try karo. 4 machines hon aur har local cap 5 ho, to hopping student kitna ikattha karta hai?
 
 :::answer
-20. 2 guna 10. 4 machines wala 40 is input pe galat hai. Shared tab bhi 10 hai, kyunki counter ek hai. Token bucket naya nahi hai.
+20. Char times 5 se 20 banta hai. File phir bhi 40 print karti hai, kyunki uska local cap 10 hai. Shared counter 5 pe set ho to 5 print hoga, aur is file ka shared counter 10 print karta hai.
 :::
 
 ## Common mistakes
 
-- 40 ko asli limit kehna jab counter local ho.
-- Naya algorithm bana dena. Token bucket pehle se hai.
-- 40 ya 10 ko milliseconds kehna.
-- Shared counter ko company ki quota kehna.
-- Caller ke sticky hone ki jaanch kiye bina local rakh dena.
-- Limit ko har service pe alag se dohra dena bina placement ke.
+- 40 ko naapi hui bheed kehna. Yeh 4 machines times local cap 10 hai.
+- Check gateway pe le jaana aur har copy ka local 10 chhod dena.
+- Counter ki key machine rakhna, taaki hopping student har baar nayi key lage.
+- Yahan token bucket dobara banana. Pichhla chapter 5 aur 2 print kar chuka hai.
+- Band store chhupana. Fail closed ya fail open bolo, aur teesri print mat banao.
 
 ## Summary
 
-- **Local.** 4 machines guna 10 = 40 allowed calls.
-- **Shared.** Ek counter, print 10, machine koi bhi ho.
-- **Algorithm.** Token bucket wahi hai. Naya mat banao.
-- **Unit.** 40 aur 10 calls hain, time nahi.
-- **Placement.** Caller bikharta hai to counter share karo.
+- **Local 40.** Char machines times private cap 10 se hopping student 40 tak pahunchta hai.
+- **Shared 10.** Ek counter 10 pe rehta hai, chahe kaun si machine poochi jaye.
+- **Darwaza.** Private tens wali gateway copies wahi 40 hain jo char app machines hain.
+- **Key.** Counter student id dekhta hai, machine nahi, aur badalta hua address nahi.
+- **Band store.** Fail closed mana karta hai aur fail open allow. Yeh lesson dono mein se koi print nahi karta.
 
 ## Practice
 
-1. 2 machines aur each 10 pe local print kya hai?
+1. `LocalLimit` aur `SharedLimit` kya print karte hain, aur numbers alag kyun hain?
 
 :::answer
-20. 2 guna 10. 4 machines wala 40 is input pe galat hai. Shared counter 10 hi rehta hai.
+`LocalLimit` 40 print karta hai, kyunki har machine akeli gine to 4 times 10 se 40 banta hai. `SharedLimit` 10 print karta hai, kyunki counter ek hai. Student dono cases mein kud sakta hai. Sirf count ki jagah badli.
 :::
 
-2. Algorithm badla kyun nahi?
+2. Char gateway machines memory se 10 allow karti hain. Hopping student ko kya milta hai?
 
 :::answer
-Token bucket pehle chapter mein hai. Yahan sawal hai counter local hai ya shared. Local 40 deta hai, shared 10. Dono calls ki ginti hain.
+40. Code gateway pe hai, aur counter phir bhi local hai, isliye yeh wahi product hai jo char app machines deti hain. Us gateway pe shared counter 10 pe rehta. Darwaze ne private tally theek nahi ki.
 :::
 
 ## Interview Q&A
 
 :::qa
-Local limit 40 kyun ho jaata hai?
+Char machines pe local cap galat kyun hai?
 ---
-4 machines hain aur har ek 10 allow karti hai. Hopping caller har machine se 10 le leta hai, isliye 40. Yeh milliseconds nahi hai. Load balancer caller ko ek machine pe chipkaye bina local counter galat limit dikhata hai.
+Har machine usi student ke liye 10 allow karti hai aur doosri tallies nahi dekhti. Jo caller kude, woh 4 times 10 ikattha karta hai, matlab 40. `LocalLimit` 40 print karta hai. Student ko design ne kaha tha ki cap 10 hai. Cap har machine pe 10 tha. Ek machine ho aur kudne ki jagah na ho, to wahi local 10 asli cap hota.
 :::
 
 :::qa
-Shared counter kya badalta hai?
+Limiter gateway pe rakhne se theek hota hai?
 ---
-Ek counter sab machines ke liye hai, isliye print 10 hai. Machine kaun si hai, farq nahi padta. Algorithm token bucket hi rehta hai. Naya formula mat banao. 10 calls hain, time nahi.
+Tab jab gateway copies ek counter share karte hon. Char gateway processes, har ek ka local 10, phir bhi 40 ki shape print karti hain. Aapne if-statement hilaya aur number private chhod diya. `SharedLimit` 10 print karta hai kyunki har machine wahi counter padhti hai. Us counter ki key student id hai. Machine id ya naya address student ko naya caller bana deta hai.
 :::
 
 :::qa
-Sticky caller pe local theek kab hai?
+Shared store band ho to kya karte ho?
 ---
-Jab wahi caller wahi machine pe rahe. Tab uska counter 10 se aage nahi badhta. Jaise hi load balancer use doosri machine pe bheje, local counters jud kar 40 ho jaate hain. Placement pehle check karo.
+Aap fail closed ya fail open chunte ho, aur yeh kehte ho. Fail closed call mana karta hai, isliye chup store cap paar karne ka raasta nahi banta. Fail open call allow karta hai, isliye mess chalta rehta hai aur 10 lagu nahi hota. Yeh lesson teesra number nahi chhapta. Yeh naya bucket bhi nahi banata. Pichhla chapter ek counter ke liye 5 allowed aur 2 rejected dikha chuka hai.
 :::
 
 :::qa
-40 ko quota kyun nahi kehte?
+10 pichhle 5 jaisa number kyun nahi hai?
 ---
-Woh 4 guna 10 hai, lesson assumption. Company ki quota is print se prove nahi hoti. Machines 2 karo to local 20 ho jaata hai. Shared 10 tab bhi rehta hai. Inputs bolo, phir number.
+Pichhle lesson ne bucket 5 tokens se shuru kiya aur 7 calls bheji, isliye usne 5 allowed aur 2 rejected print kiye, refill ke bina. Yeh lesson woh loop dubara nahi chalata. Yeh cap 10 set karta hai taaki 4 machines se multiply ho. 40 aur 10 placement ke numbers hain. 5 aur 2 bucket ke numbers hain. Unhe apne chapters mein rakho, aur bolo kaun si assumption chal rahi hai.
 :::

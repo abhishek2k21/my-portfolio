@@ -10,7 +10,7 @@ code: none
 
 ## Why it matters
 
-A fee screen goes wrong when the facts sit in the wrong shape. An interviewer wants the join and the transaction when you pick SQL, and the single key when you pick a document or a wide row. Where you will see this in a real job: the college fee desk shows a student, a fee head, and a receipt together. This lesson sets one SQL row at 400 bytes, so three rows are 1200 bytes and they need a join. A document under that student key is one read of the same slip. These sizes are assumptions. They are not a measured table from a college app, and they are not a company's traffic.
+A fee screen goes wrong when the facts sit in the wrong shape. An interviewer wants the join and the transaction when you pick SQL, and the single key when you pick a document or a wide row. The college fee desk shows a student, a fee head, and a receipt together. This lesson sets one SQL row at 400 bytes, so three rows are 1200 bytes. A document under that student key is one read of the same slip. These sizes are assumptions. They are not a measured table from a college app or a company's traffic.
 
 ## Definition
 
@@ -26,7 +26,7 @@ A tiny example: one SQL row is 400 bytes in this lesson. Three rows are 1200 byt
 
 The fee screen needs three facts: who the student is, which fee head is due, and which receipt was written. In SQL those are three rows. You join them on the student id. The bytes in this lesson are 400 plus 400 plus 400, which is 1200. You pay for the join because the receipt must appear only when the fee row moves with it. One transaction commits the fee update and the receipt insert together. If the commit fails, both stay as they were. That is the reason to start with SQL.
 
-At 200 bytes the three rows are 600. At 400 they are 1200. The 400 is a lesson assumption you can replace. It is not a page size from a database vendor. Say 400 before you say 1200, or the next input will not rerun.
+At 200 bytes the three rows are 600. At 400 they are 1200. The 400 is a lesson assumption you can replace. Say 400 before you say 1200, or the next input will not rerun.
 
 ### One key
 
