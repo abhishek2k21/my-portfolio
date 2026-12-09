@@ -302,6 +302,22 @@
       "status": "ready"
     },
     {
+      "slug": "enums",
+      "title": "Enums",
+      "titleEn": "Enums",
+      "summary": "Enum fixed naam hain. Har constant ek object hai, aur uspe field ho sakti hai.",
+      "summaryEn": "An enum is a fixed set of named constants. Each one is an object, and it can hold a field.",
+      "status": "ready"
+    },
+    {
+      "slug": "nested-classes",
+      "title": "Nested classes",
+      "titleEn": "Nested Classes",
+      "summary": "Inner class outer fields dekhti hai. Static nested nahi. Anonymous class bina naam hai.",
+      "summaryEn": "An inner class sees the outer fields. A static nested class does not. An anonymous class has no name.",
+      "status": "ready"
+    },
+    {
       "slug": "file-io",
       "title": "File I/O",
       "titleEn": "File I/O",
