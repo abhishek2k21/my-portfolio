@@ -2,26 +2,59 @@
 title: "One lift"
 slug: elevator
 section: lld
-description: "Press 3 moves from 0 to 3. Press 9 is rejected. Direction is up, down, or stay."
-tags: ["elevator","shaft","direction"]
+description: "Press 3 moves the floor from 0 to 3. Press 9 is a reject and the floor does not move. Direction is up, down, or stay."
+tags: ["elevator", "shaft", "direction"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-An elevator interview grows into a scheduler too fast. One shaft has a floor, a legal range, and a direction. If press can set the floor to 9 when the building ends at 5, the later scheduler is scheduling a lie.
+An elevator interview turns into a scheduler too fast, before one shaft has a floor, a legal range, and a direction for this call. If press sets the floor to `9` when the building ends at `5`, every later schedule runs on a lie. An interviewer asks where the floor is after a reject. Where you'll see this in a real job: the range check happens before the assignment. Direction is not a separate field that an update can forget.
 
 ## Definition
 
-ShaftLift.floor starts at 0. press rejects a target below 0 or above 5 and does not move. A legal target stores the old floor, assigns the new one, and prints from and to. CallLift adds a word: up when the target is higher, down when it is lower, stay when it is equal. The range check still happens first. Direction is derived, not stored as a second field that can disagree with the floors.
+A shaft moves only to floors inside its range. The English term for this bound is the shaft range. In this program the range is `0` through `5`, and both ends count. A target outside that range is `reject`, and `floor` is not assigned.
 
-Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
+Tiny example: `press(3)` returns `from 0 to 3`. `press(9)` returns `reject 9`. The floor stays at `3`. `call(1)` when the floor is already `1` is `stay 1 1`, not an error.
+
+## How it works
+
+### The default floor is 0, and the check comes first
+
+`ShaftLift.floor` is an `int` field. The constructor does not set it. An instance `int` starts at `0`. A local variable does not. A local demands an assignment. That is why the `from` on the first line is `0`, with no written `floor = 0`.
+
+`press` first checks `target < 0 || target > 5`. When that is true, it returns `"reject "` plus the target. `floor = target` is not on that branch. When it is false, `from` captures the old floor, then `floor = target`, then `"from "` plus from plus `" to "` plus floor. The order exists so an illegal target never touches the floor. If you assign first and check after, `press(9)` sets the floor to `9` and the `reject` is a lie. The building ends at `5`. Floor `9` is a place where the cabin does not exist.
+
+`main` calls `press(3)`. `3` is inside the range. The line is `from 0 to 3`. The floor is now `3`. `press(9)` is a reject. The assignment does not run. The floor stays `3`. The sample does not print the floor after the second line. The rule is this: the reject branch does not write the field. `0` and `5` are legal, because the check is `< 0` and `> 5`, not equality. `6` and `-1` are rejects. The sample shows `9`.
+
+### Direction comes from the two numbers
+
+`CallLift.call` does the same range check first. For a legal target the direction is a local string, not a field. `target > floor` means `up`. `target < floor` means `down`. Otherwise `stay`. Then `from` is saved, `floor = target` runs, and the return is `dir + " " + from + " " + floor`.
+
+`call(4)` from floor `0`: `4 > 0`, so `up 0 4`. The floor is now `4`. `call(1)`: `1 < 4`, so `down 4 1`. The floor is now `1`. `call(1)`: `1` is neither greater nor smaller, so `stay 1 1`. The assign `floor = 1` runs again. The number stays the same. Stay is not an error. The user pressed the floor the cabin is already on. The print says the move has length zero. Reject is different. Reject is outside the range. Stay is the same floor inside the range.
+
+Direction is not a field because it would become a second fact. The reject path can forget to update it, and the word `up` can remain when the floor never moved. The local string is built from the two numbers of this call and disappears after the method. What remains is only `floor`. The next call computes the word again. There are not two sources that can disagree.
+
+### One shaft first, a scheduler later
+
+Two lifts, a queue, and a nearest-car choice matter only after one shaft cannot go to a false floor. This chapter keeps one object. `floor` is its fact. The range is `0` through `5`. Direction is part of the print, not stored state. If you make direction a field, every return path, including reject, must write it. One missed path makes the print a lie. Computing it keeps that bug from existing outside the method.
+
+`PressFloor` does not say a direction. It says from and to. `LiftCall` adds the word. The range check is the same in both. They are separate classes so the first file only shows reject, and the second file shows up, down, and stay. The floor starts at `0` in both.
+
+| | Inside the range | Outside the shaft |
+| --- | --- | --- |
+| What it is | The floor becomes the new target | The floor stays as it was |
+| Syntax | `floor = target`, then from and to | `"reject "` plus the target |
+| When to use | `0` through `5`, including `3` and `4` | `9`, or below `0` |
+| Speed or memory | One compare, one assign | One compare, no assign |
+| Common pitfall | Treating `stay` as an error | Assign first, then check, and the floor becomes `9` |
+
+Assign when the check passes. Return `reject` and leave the floor when the check fails. Do not make direction a field.
 
 ## Example
 
-Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
-
-The shaft serves 0 through 5. Floor 3 is accepted. Floor 9 is not.
+The shaft starts at `0`. What will `press(3)` and `press(9)` say? Guess both lines before the output.
 
 ```java PressFloor.java run
 class ShaftLift {
@@ -54,7 +87,9 @@ from 0 to 3
 reject 9
 ```
 
-Up from 0 to 4, down from 4 to 1, stay when the call is the current floor.
+`3` is inside the range. `from` is `0`, then the floor becomes `3`. `9` is `> 5`. The method returns. `floor = target` does not run. The floor stays `3`, even though the second line only says `reject 9`.
+
+Now direction. `4`, then `1`, then `1` again. Guess the three lines before the output.
 
 ```java LiftCall.java run
 class CallLift {
@@ -90,90 +125,68 @@ down 4 1
 stay 1 1
 ```
 
-press(3) prints from 0 to 3. press(9) prints reject 9 and the floor stays 3, because the assignment is inside the legal branch. call(4) is up 0 4. call(1) is down 4 1. call(1) again is stay 1 1.
+`4 > 0`, so `up`, then the floor is `4`. `1 < 4`, so `down`, then the floor is `1`. The third call is the same number. Neither up nor down. The line is `stay 1 1`. That is not a reject. `1` is inside the range.
 
-An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
+Try it yourself. The floor is `3` and you `press(5)`. What is the line, and what floor does a later `press(9)` leave behind?
 
-## Dry run
-
-Start 0. Accept 3. Reject 9. Then direction: 0 to 4 is up, 4 to 1 is down, 1 to 1 is stay. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
+:::answer
+`from 3 to 5`. `5` is not `> 5`, so the assign runs. After that, `press(9)` is `reject 9`. The assignment does not run. The floor stays `5`. It does not become `9`. `5` is the top and it is legal. `6` would be a reject.
+:::
 
 ## Common mistakes
 
-- Moving to 9 and then noticing the building is shorter.
-- Storing direction as a field that you forget to update.
-- Treating stay as an error.
-- Designing two lifts before one shaft can reject 9.
+- Writing `floor = target` before the check, so `9` becomes the floor even though the line says reject.
+- Keeping direction as a field and forgetting to update it on the reject path.
+- Treating `stay` as an error. The same floor is inside the range.
+- Treating `5` as outside. The check is `> 5`, not `>= 5`.
+- Writing a scheduler for two lifts while one shaft still fails to stop `9`.
 
 ## Summary
 
-- One shaft, floors 0 through 5, start at 0.
-- press(3) prints from 0 to 3. press(9) prints reject 9.
-- A rejected press does not change the floor.
-- Direction is up, down, or stay from the two floors.
-- stay 1 1 is a legal call, not a failure.
+- **Range.** Floors are `0` through `5`. An instance `int` starts at `0`.
+- **Press 3.** `from 0 to 3` sets the floor to `3`. `press(9)` is `reject 9` and the floor stays `3`.
+- **Check first.** The illegal branch never runs `floor = target`.
+- **Direction.** `up`, `down`, and `stay` come from the two numbers. They are not fields.
+- **Stay.** `call(1)` when the floor is `1` is `stay 1 1`. That is not a reject.
+
+The next chapter is Splitwise, where a bill prints both the share and the remainder.
 
 ## Practice
 
-1. What does press(9) print, and where is the lift?
+1. What does `press(0)` return on a new `ShaftLift`? The floor is already `0`.
 
 :::answer
-reject 9. The floor is still wherever the last legal press left it. In the file, that is 3.
+`from 0 to 0`. `0` is not `< 0` and not `> 5`, so this is not a reject. `from` is `0` and the assign writes `0` again. This is the same floor, like stay, but `PressFloor` does not say the word `stay`. It says from and to. `LiftCall` says `stay 0 0` for this same case.
 :::
 
-2. What are the three direction lines?
+2. What does `call(6)` do when the floor is `1`, and why is no direction computed?
 
 :::answer
-up 0 4, down 4 1, and stay 1 1.
-:::
-
-3. Why is stay not reject?
-
-:::answer
-The target is inside 0 through 5. It happens to be the current floor.
+`reject 6`. `6 > 5`, so the method returns. The line that sets `dir` is after that, and it does not run. The floor stays `1`. Up, down, or stay are built only when the target is inside the range. A number outside is not a direction question.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the invariant?
+Why does the floor stay at 3 after a reject?
 ---
-floor is always between 0 and 5 inclusive. press is the only writer, and it writes only after the check.
+`press(3)` sets the floor to `3`, because `3` is inside the range. `press(9)` finds `target > 5` and returns `"reject 9"`. `floor = target` is not inside that if. If the assign came first, the floor would become `9` and the reject would be a lie. The building ends at `5`. An illegal target does not touch the field.
 :::
 
 :::qa
-How is direction computed?
+Why is direction not a field?
 ---
-Compare the target with the current floor before you assign. Higher is up, lower is down, equal is stay.
+The word is built from the two numbers of this call. `target > floor` is up, `target < floor` is down, otherwise stay. That string is local. After the method, only `floor` remains. If direction were a field, the reject path could forget to update it and the word `up` could remain when the floor never moved. One fact, the floor, does not disagree with itself.
 :::
 
 :::qa
-What does reject not do?
+What is the difference between stay and reject?
 ---
-It does not assign floor. The return happens before the write. The printed line is the rule on one input.
+`stay 1 1` means the target is inside the range and equal to the floor. The assign runs, and the number stays the same. That is not an error. `reject 9` means the target is outside `0` through `5`. The assign does not run at all. The user pressed the floor the cabin is already on, so stay. The user pressed a floor outside the building, so reject.
 :::
 
 :::qa
-When do you add a second lift?
+Why are 0 and 5 legal, and 9 is not?
 ---
-After one shaft can reject, move, and name a direction. A scheduler of two shafts is a new class that calls this one.
+The check is `target < 0 || target > 5`. Both comparisons are false for `0` and for `5`, so those values go inside. `5` is the top floor, not outside. `9` is `> 5`, so it is a reject. `-1` is also a reject, because it is less than `0`. The sample shows `9`. The end values are included because the operator is `>`, not `>=`.
 :::
-
-:::qa
-What is not in this file?
----
-Doors, weight, and a queue of calls. Those are later methods on the same floor field. The printed line is the rule on one input.
-:::
-
-## Problems
-
-Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

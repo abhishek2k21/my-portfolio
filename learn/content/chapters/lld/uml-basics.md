@@ -2,26 +2,59 @@
 title: "Class box aur multiplicity"
 slug: uml-basics
 section: lld
-description: "Cart box ek field aur ek method ka naam leta hai. Asha ke order link mein do ids hain."
-tags: ["uml","association","multiplicity"]
+description: "Cart box class, field, aur method ka naam likhta hai. Asha ke link mein do ticket ids hain, 12 aur 13."
+tags: ["uml", "association", "multiplicity"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Class diagram ek sentence hai jise aap point kar sako. Box ka upar noun hai. Beech data hai. Neeche verb hai. Boxes ke beech arrow decoration nahi hai. Woh kehta hai ek object doosre ko jaanta hai, aur kinaron pe numbers kehte hain kitne.
+Class diagram woh lines hain jinhe aap board pe point kar sako. Box ke upar class ka naam hota hai, beech mein field, neeche method, aur do boxes ke beech ki line decoration nahi hoti. Woh line kehti hai ek object doosre ko jaanta hai, aur kinare ka number kehta hai kitne. Interviewer multiplicity isliye poochta hai kyunki galat number doosra `add` jhoot bana deta hai. Asli job mein design review pe log box ke naam se aage field aur link ka number pakadte hain.
 
 ## Definition
 
-ClassCard class Cart, field itemCount, method addItem print karta hai. Yahi ek box hai: naam, field, method. Association woh field hai jo doosre object ki taraf point karti hai, ek number nahi. OrderLink ek customer ke ids ki list rakhta hai. Customer side pe multiplicity 1 ka matlab yeh link ek Asha ki hai. Order side pe 1..* ka matlab woh kai ids rakh sakti hai. Program do store karta hai, isliye print Asha orders 2 ids 12,13 hai. Zero orders phir bhi ek customer hote. 1..* kai allow karta hai. Woh do ki demand nahi karta.
+Class box teen lines hain: class ka naam, uska field, aur uska method. English mein is drawing ko class diagram kehte hain. Association woh field hai jo doosre object ki taraf point karti hai. Kinare ka number, multiplicity, batata hai kitne objects us link mein aa sakte hain.
 
-Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
+Chhota example: box `Cart`, field `itemCount`, method `addItem` print karta hai. Doosra program Asha ko tickets `12` aur `13` se jodta hai. Print `Asha orders 2 ids 12,13` hai.
+
+## How it works
+
+### Box upar se neeche padho
+
+`ClassCard` ek method `box` hai jo teen lines print karta hai. Pehli line `class` aur naam hai. Doosri `field` aur field ka naam hai. Teesri `method` aur method ka naam hai. Sample `Cart`, `itemCount`, `addItem` hai. Yahi ek class box ka text form hai. Upar noun hai, jo class hai. Beech woh data hai jo object yaad rakhta hai. Neeche woh verb hai jo data badal sakta hai.
+
+Sirf naam wala box design nahi hai. `Cart` bolne se yeh nahi pata ki object kya store karta hai aur kaun sa call use badalta hai. `itemCount` batata hai ki count ek number hai. `addItem` batata hai ki count badhane ka method kaun sa hai. Agar method missing ho, aap yeh nahi keh sakte ki count kaun badalta hai. Agar field missing ho, method ke paas likhne ko kuch nahi. Interview mein box ko isi order mein padho: naam, field, method. Teen mein se ek gayab ho to box abhi adhoora hai.
+
+### Association number nahi, doosra object hai
+
+`OrderLink` mein `Shopper` ke paas `name` hai aur `List<ShopTicket>` hai. `ShopTicket` ke paas `id` hai. List association hai. Woh `int count` nahi hai. `add` list mein ticket daalta hai. `summary` naam, size, aur har id ko jodta hai. Asha pe do `add` hote hain, id `12` aur id `13`. Size `2` hai. Ids `12,13` hain, beech mein comma, pehle id se pehle comma nahi. Print `Asha orders 2 ids 12,13` hai.
+
+Agar aap sirf `int orderCount` rakhte, print ids nahi nikaal sakta. Count `2` ho sakta hai jab asal tickets `12` aur `99` hon, ya count `1` ho jab list mein do hon. Do fields ek fact ko do jagah rakhte hain, aur woh alag ho sakte hain. Isliye link khud objects ki list hai. Size list se aata hai. Id ticket se aata hai. Koi alag counter assign nahi hota.
+
+`StringBuilder` yahan sirf line jodne ke liye hai. Woh diagram ka hissa nahi. Loop `i > 0` pe comma lagata hai, isliye pehli id se pehle comma nahi aata. Order list ke insertion order pe hai, kyunki `ArrayList` wahi order rakhti hai jis order mein `add` hua.
+
+### Kinare ka number code se match karo
+
+Customer wale kinare `1` ka matlab hai yeh list ek shopper ki hai. Program mein `name` ek string hai, list usi object pe hai. Doosra kinara orders ka hai. List khaali shuru hoti hai, phir `add` use badhata hai. Khaali list `0` hai. Do adds ke baad `2` hai. Jo number zero ko bhi maane aur kai ko bhi, use `0..*` ya `*` likhte hain. `1..*` ka matlab kam se kam ek hai. Yeh program khaali list ko reject nahi karta, isliye neeche ki hadd `0` hai. Sample ke baad size `2` hai, jo `0..*` ke andar aata hai.
+
+`1` orders ke kinare pe jhoot hoga. Doosra `add` exactly-one tod deta hai. `1..*` do ko allow karta hai, lekin zero ko allow nahi karta. Sample do ids dikhata hai, iska matlab diagram ko "exactly 2" nahi likhna. Do is run ka result hai, rule ki hadd nahi. Hadd woh hai jo `add` kar sakta hai: zero se shuru, phir jitne add hon.
+
+Agar rule yeh ho ki shopper tab tak valid nahi jab tak kam se kam ek ticket na ho, tab diagram `1..*` kehta hai aur code ko khaali list pe refusal chahiye. Yeh file woh refusal nahi karti. Diagram ko code se sakht mat banao, aur code ko diagram se dhila mat chhodo. Jo number aap likho, usi ko `add` follow kare.
+
+| | Number field | Association |
+| --- | --- | --- |
+| Kya hai | Count ek `int` mein pada hai | List doosre objects ko pakadti hai |
+| Syntax | `int itemCount` | `List<ShopTicket> tickets` |
+| Kab use karo | Sirf itna pata ho ki kitne hain | Har id print karni ho |
+| Speed ya memory | Ek integer | Har ticket ek object |
+| Common pitfall | Count aur asli tickets alag ho jaayein | Kinare pe `1` likhna jab list badhti ho |
+
+Ids chahiye hon to association chuno, kyunki `int` id `12` aur `13` nahi rakh sakta. Number field tab chuno jab sawal sirf count ka ho aur id ki zaroorat na ho.
 
 ## Example
 
-Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
-
-Card class ka naam, ek field, aur ek method print karta hai. Yahi box hai, text mein.
+Cart ka box teen lines mein kya bolega? Naam, field, aur method output se pehle guess karo.
 
 ```java ClassCard.java run
 public class ClassCard {
@@ -46,7 +79,9 @@ field itemCount
 method addItem
 ```
 
-Asha ek customer hai. Link do order ids rakhta hai, 12 aur 13.
+Pehli line class ka naam `Cart` hai. Doosri line field `itemCount` hai. Teesri line method `addItem` hai. Teen lines mil kar ek box hain. Sirf `class Cart` hota to aap na data jaante, na verb.
+
+Asha do tickets add karti hai, `12` aur `13`. Size aur ids ki line kya hogi? Output se pehle guess karo.
 
 ```java OrderLink.java run
 class ShopTicket {
@@ -99,90 +134,68 @@ public class OrderLink {
 Asha orders 2 ids 12,13
 ```
 
-Arrow khinchne se pehle box ko upar se neeche padho. Cart class hai. itemCount woh hai jo woh yaad rakhta hai. addItem woh hai jo woh kar sakta hai. Phir link: ek customer ka naam, ek list jo add se badhti hai. Do add size 2 aur ids 12 aur 13 dete hain. Agar diagram order ke kinare 1 kehta, doosra add jhoot hota. Code kai allow karta hai, isliye diagram ko 1..* kehna hai.
+`name` `Asha` hai. Do `add` ke baad `size` `2` hai. Loop pehle `12` likhta hai, phir comma, phir `13`. Pehle id se pehle comma nahi hai, kyunki `i > 0` pehli baar false hai. Yeh list association hai. Ek `int` yahi ids nahi deta.
 
-Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
+Khud try karo. Asha ke paas sirf ek `add` ho, id `12`. `summary` kya return karega?
 
-## Dry run
-
-Pehli line class naam Cart hai. Doosri line field itemCount hai. Teesri line method addItem hai. Phir Asha 12 aur 13 add karti hai. Count 2 hai. Print dono ids ka naam leta hai. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
+:::answer
+`Asha orders 1 ids 12`. Size `1` hai. Loop ek baar chalta hai, `i` `0` hai, isliye comma nahi lagta. `1..*` is print ko allow karta hai. Exactly `2` wala diagram is run ko galat keh dega, kyunki code ek ticket ko bhi maan leta hai.
+:::
 
 ## Common mistakes
 
-- Sirf naam wala box bana kar use design kehna.
-- Number field use karna jab aapka matlab doosre object ki link ho.
-- * likhna jab rule exactly ek ho, ya 1 likhna jab list badh sake.
-- Yeh bhoolna ki 1..* ek ko bhi allow karta hai aur kai ko bhi.
+- Sirf class ka naam likh kar use poora box keh dena.
+- Ticket ki jagah `int` count rakhna, phir ids print na kar paana.
+- Orders ke kinare `1` likhna jab doosra `add` list badha deta hai.
+- `1..*` ko "sample jitne, matlab do" padhna. `1..*` ek ko bhi allow karta hai, zero ko nahi.
+- Khaali list ko `1..*` kehna, jab yeh code zero tickets pe koi refusal nahi karta.
 
 ## Summary
 
-- Class box naam, fields, aur methods hai.
-- Sample box Cart, itemCount, addItem hai.
-- Association ek reference hai, copied integer nahi.
-- Asha do order ids rakhti hai. Print Asha orders 2 ids 12,13 hai.
-- Multiplicity 1 se 1..* ek customer aur kai orders se milta hai.
+- **Class box.** Upar naam, beech field, neeche method. Sample `Cart`, `itemCount`, `addItem` hai.
+- **Association.** `Shopper` tickets ki list rakhta hai. Count alag `int` nahi hai.
+- **Do ids.** Asha `12` aur `13` add karti hai. Print `Asha orders 2 ids 12,13` hai.
+- **Kinara.** Customer side `1` hai. Order side `0..*` hai, kyunki list khaali shuru hoti hai.
+- **Sample do nahi rule.** Do is run ka size hai. Diagram "exactly 2" nahi kehta.
+
+Agla chapter Factory aur builder hai, jahan naam se object banta hai aur optional part alag call se set hota hai.
 
 ## Practice
 
-1. Class card ki teen lines kya hain?
+1. Diagram orders ke kinare `1` kehta hai, aur code doosri baar `shopper.add` karta hai. Kaun jhoot hai?
 
 :::answer
-class Cart, field itemCount, aur method addItem.
+Diagram jhoot hai agar code do tickets rakhta hai. `1` ka matlab exactly ek object hai. Doosra `add` size `2` kar deta hai, jo `Asha orders 2 ids 12,13` print karta hai. Kinare ko `0..*` hona chahiye, kyunki list zero se shuru ho kar badhti hai. Code ko ek add pe rokna tab sahi hota jab rule sach mein exactly ek ho.
 :::
 
-2. Asha ke kitne orders hain?
+2. `itemCount` field `2` hai aur list mein id `12` aur `13` ke alawa koi link nahi. Ids print kyun nahi ho sakti?
 
 :::answer
-2. Ids 12 aur 13 hain.
-:::
-
-3. 1..* woh kya allow karta hai jo plain 1 nahi karta?
-
-:::answer
-Same customer pe ek se zyada order. Plain 1 doosri id ko illegal bana deta.
+`int` sirf number rakhta hai. Uske paas ticket object nahi hota, isliye `12` aur `13` kahin se nahi aate. Association list un objects ko pakadti hai, aur `summary` `tickets.get(i).id` se id nikalta hai. Count list ke `size` se aana chahiye, alag field se nahi, warna dono alag ho sakte hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Class box ke teen hisson kya hain?
+Class box mein teen lines kyun hain?
 ---
-Naam, fields, aur methods. Cart, itemCount, addItem poora sample hai. Printed line ek input pe rule hai.
+Upar class ka naam hota hai, jaise `Cart`. Beech woh field hota hai jo object yaad rakhta hai, jaise `itemCount`. Neeche woh method hota hai jo field badal sakta hai, jaise `addItem`. Sirf naam se yeh nahi pata ki data kya hai aur kaun sa call use badalta hai. Teen lines ke bina box ek label hai, design nahi.
 :::
 
 :::qa
-Association kya hai?
+Association aur integer count mein kya farak hai?
 ---
-Woh field jiska type doosri class ho, ya us class ka collection. Asha ki order ids ki list doosre program ki association hai.
+Association doosre object ki list hai. `Shopper` `ShopTicket` rakhta hai, aur har ticket ka `id` hai. Integer sirf ek number hai. Woh `12` aur `13` alag-alag nahi rakh sakta. `summary` size aur ids dono list se nikalta hai. Alag count field list se disagree kar sakti hai, isliye yeh program counter assign nahi karta.
 :::
 
 :::qa
-Multiplicity kya hai?
+1..* aur 0..* mein farak kya hai, aur is program pe kaun sa lagta hai?
 ---
-Link ke us kinare kitne objects hain. 1 ek customer hai. 1..* ek ya zyada orders hain. Printed line ek input pe rule hai.
+`1..*` kam se kam ek maanta hai aur usse zyada bhi. `0..*` zero ko bhi maanta hai. `Shopper` ki list khaali ban ti hai, aur pehla `add` se pehle size `0` hai. Code us state ko reject nahi karta. Isliye order wala kinara `0..*` hai. Sample ke baad size `2` hai, jo us range mein aata hai. `1` galat hota, kyunki doosra add exactly-one tod deta hai.
 :::
 
 :::qa
-Ids print kyun?
+Asha ki line comma kahan lagati hai?
 ---
-Taaki link dikhe. Jo diagram 1..* kehe aur list khaali rahe, woh same fact prove nahi karte.
+`summary` naam, phir ` orders `, phir size, phir ` ids ` jodta hai. Loop har id likhta hai. Comma tab lagta hai jab index `0` se bada ho. Isliye pehli id `12` se pehle comma nahi hai, aur `12` aur `13` ke beech ek comma hai. Print `Asha orders 2 ids 12,13` hai. `ArrayList` wohi order rakhti hai jis order mein `add` hua.
 :::
-
-:::qa
-Diagram kya nahi dikhata?
----
-addItem ke andar ka algorithm. Box method ka naam leta hai. Code deep dive hai. Printed line ek input pe rule hai.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

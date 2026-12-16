@@ -2,88 +2,71 @@
 title: "Linux Files"
 slug: linux-files
 section: git-devops
+description: "Path file tak le jaata hai, rm naam hataata hai, aur inode data rakhta hai jabki directory sirf naam rakhti hai."
+tags: ["linux", "files", "inode", "find"]
 code: none
-description: "Absolute aur relative path, roz ke file commands, aur inode, hard link, symlink ka farq."
-tags: [linux, files, inode, find]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Linux pe sab kuch ek path hai. Path folders ki list hai jo ek file ya directory tak le jaati hai. Root ka naam sirf / hai. Absolute path / se shuru hota hai aur hamesha same jagah dikhata hai, chahe aap kisi bhi directory mein khade ho. Relative path current directory se shuru hota hai. . ka matlab yahi folder hai aur .. ka matlab parent folder. ~ aapke home ka short form hai, lekin use shell expand karti hai, har program nahi. Is chapter mein hum paths, copy, move, remove, read, search, aur inode ko dekhenge. Yeh Git nahi hai. Yeh disk ka tree hai.
+Server pe galat path galat file kholti hai, aur `rm` trash mein nahi bhejta. Bina iske aap relative path se doosri directory mein file bana doge, ya khali variable se root chhu jaoge. Interviewer absolute aur relative, `find` aur `grep`, aur hard link aur symlink ka farq poochta hai. Asli job mein log aur config ka path pehle `pwd` se confirm hota hai, assume nahi. Yeh chapter disk ka tree hai, Git ka object nahi.
 
-Server pe recycle bin nahi hota. rm file ko trash mein nahi bhejta. Woh naam hata deta hai. Agar woh last name thi aur koi process file ko open nahi rakhe, to data bhi ja sakta hai. Isliye commands ko pehle echo ya ls se dekho, phir asli remove chalao. Demo folder apne home ke andar banao, root ke andar nahi. Sample commands sirf example output dikhate hain. Yeh site unhe CI mein nahi chalati. Kisi company ki asli disk listing yahan nahi hai. dev user aur demo-notes folder tutorial hain.
+## Definition
 
-## 1. Paths
+Path folders ki list hai jo ek file ya directory tak le jaati hai. Absolute path `/` se shuru hota hai aur hamesha same jagah dikhata hai. Relative path current directory se shuru hota hai. Naam directory ki entry hai. Asli metadata inode mein hai: mode, owner, size, timestamps, aur data blocks ke pointers. Do naam ek hi inode ko point kar sakte hain.
 
-### 1.1 Absolute aur relative
+Chhota example: `~/demo/menu.txt` home ke andar ek file hai. `menu.txt` sirf tab wahi file hai jab aap `~/demo` mein khade ho. `cd` ke baad wahi relative naam doosri jagah dikha sakta hai.
 
-pwd current directory ka absolute path print karta hai. cd us directory mein le jaata hai. cd bina argument ke home pe le jaata hai. cd - pichhli directory pe wapas jaata hai. Path ke beech / separator hai. Aakhir mein extra / aksar directory ke liye optional hota hai, lekin rm jaise command mein khali variable ke saath yeh khatarnak ho sakta hai. Spaces wale naam ko quotes mein rakho, jaise "my notes". Bina quotes ke shell use do arguments samajhti hai. Tab completion seekho, lekin exam mein path ko khud likhna aana chahiye.
+## How it works
 
-Kuch directories convention se fixed hain. /etc config rakhta hai. /var badalne wala data aur logs rakhta hai. /tmp temporary files ke liye hai. /home users ke folders hain. /usr programs ka share hota hai. Yeh layout Filesystem Hierarchy Standard ka idea hai, har company ka private map nahi. Aapka app /opt ya home ke niche bhi ho sakta hai. Interview mein yeh mat bolo ki har log file /var/log/app.log pe hi hoti hai. Path project decide karta hai. Pehle pwd aur ls se dekho, phir assume karo.
+### Absolute, relative, dot, aur tilde
 
-### 1.2 Dot aur tilde
+`pwd` current directory ka absolute path print karta hai. `cd` us directory mein le jaata hai. Bina argument ke `cd` home pe jaata hai. `cd -` pichhli directory pe lautata hai. `.` yahi folder hai aur `..` parent. Path ke beech `/` separator hai. Space wale naam ko quotes mein rakho, jaise `"my notes"`. Bina quotes ke shell do arguments bana deti hai.
 
-Hidden file ka naam dot se shuru hota hai, jaise .gitignore. ls use nahi dikhata. ls -la dikhata hai. -l long format hai, owner, size, aur time ke saath. -a all hai, hidden samet. . aur .. har directory ki entries hain. .gitignore Git ka file hai, Linux ka hidden rule nahi. Dono ko mix mat karo. Sirf dot se shuru hone se file secret nahi hoti. Permissions alag chapter mein hain. Koi bhi user jise directory read hai, naam dekh sakta hai. Secret ke liye mode aur jagah dono matter karte hain.
+`/etc` config rakhta hai, `/var` badalne wala data aur logs, `/tmp` temporary files, `/home` users, aur `/usr` shared programs. Yeh Filesystem Hierarchy Standard ka idea hai, kisi ek project ka private map nahi. App `/opt` ya home ke niche bhi ho sakti hai. Har log file `/var/log/app.log` pe hi hoti hai, yeh mat kaho. Pehle `pwd` aur `ls` dekho.
 
-Tilde ko shell expand karti hai, cron ya koi program jo shell se nahi chalta, use expand nahi karega. Script mein $HOME use karo. Woh variable hai. ~ shortcut hai. find aur kuch tools ko absolute path do jab aap sure hona chahte ho. Relative path tab badal jaati hai jab aap cd karte ho. Script ke andar pehle cd karo ya absolute path likho, warna aap galat folder mein file bana doge. Yeh bug tab dikhta hai jab wahi script do directories se chalao. Output alag hota hai. pwd se confirm karo.
+Hidden file ka naam dot se shuru hota hai, jaise `.gitignore`. `ls` use nahi dikhata. `ls -la` dikhata hai. `-l` owner, size, aur time dikhata hai. `-a` hidden samet. Dot se shuru hone se file secret nahi hoti. Mode agle chapter ka topic hai. `~` shell expand karti hai. Cron ya koi program jo shell se nahi chalta, tilde nahi kholta. Script mein `$HOME` likho. Relative path `cd` ke baad badal jaati hai. Script ke andar pehle `cd` karo ya absolute path likho, warna do directories se wahi script do jagah file bana deti hai.
 
-## 2. Copy, move, remove
+### Copy, move, aur remove
 
-### 2.1 cp, mv, mkdir
+`cp` nayi copy banata hai, alag inode, jab tak aap hard link na banao. `cp -r` directory ko recursive copy karta hai. `mv` same filesystem pe aksar sirf naam badalta hai, data copy nahi karta. Doosre filesystem pe `mv` copy karke purana naam hata deta hai. Badi file ka `mv` same disk pe sasta isliye hai. `mkdir -p ~/demo/notes` beech ke folders bana deta hai aur pehle se hon to error nahi deta. Bina `-p` ke missing parent pe `mkdir` fail hota hai.
 
-cp source dest file ki nayi copy banata hai. Alag inode, alag bytes, jab tak aap hard link na banao. cp -r directory ko recursive copy karta hai. mv same filesystem pe aksar sirf naam badalta hai, data copy nahi karta. Doosre filesystem pe mv copy karke purana naam hata deta hai. Isliye badi file ka mv same disk pe sasta hai. mkdir -p tmp/demo/notes beech ke folders bana deta hai aur error nahi deta agar woh pehle se hon. Bina -p ke missing parent pe mkdir fail hota hai. Yeh flags roz ke kaam hain.
+`cp` aur `mv` destination replace kar sakte hain. `-i` poochta hai. Aapki laptop pe alias `-i` laga ho sakta hai, server pe nahi. Destination directory honi chahiye to existing directory do. Galat dest file ko us naam ki file bana deta hai, folder ke andar nahi.
 
-Overwrite se pehle socho. cp aur mv dest ko replace kar sakte hain. cp -i aur mv -i poochte hain. Alias se aapki machine pe -i lagaa ho sakta hai, server pe nahi. Assume mat karo. Destination path ko ls se dekho. Agar aap directory ke andar rakhna chahte ho to dest ke aakhir mein slash ya existing directory do. Galat dest se aap file ko us naam ki file bana dete ho, folder ke andar nahi. Yeh common slip hai. Command ko ek baar dry tarike se padho: source kaun hai, dest kaun hai.
+`rm` naam unlink karta hai. Link count zero ho aur koi process file open na rakhe, to blocks free ho sakte hain. Server pe recycle bin nahi hota. `rm -r` tree hatata hai. `rm -f` missing file pe error nahi deta. `rm -rf` dono jodta hai. Classic bug: variable khali hai aur aap `rm -rf "$dir/"` chala dete ho. Khali value plus slash `/` ban jaata hai, yaani root. Pehle path print karo. `~/demo` ka poora path likho. Root pe practice mat karo. `sudo rm` root ke rights se chalta hai, isliye aur khatarnak hai. Busy file ka naam hat sakta hai, lekin disk tab tak free nahi jab tak process band na ho.
 
-### 2.2 rm aur trash nahi
+### Padhna, dhundhna, aur inode
 
-rm file naam unlink karta hai. Agar link count zero ho jaaye aur koi process file open na rakhe, to blocks free ho sakte hain. rm -r directory tree hatata hai. rm -f force hai, missing file pe error nahi. rm -rf dono ko jodta hai aur bahut khatarnak hai. Classic bug yeh hai: dir khali hai aur aap rm -rf "$dir/" chala dete ho. Khali dir plus slash / ban jaata hai, yaani root. Poori disk hat sakti hai agar aapke paas permission ho. Variable ko pehle check karo. Demo folder ka poora path likho. Kabhi bhi root pe practice mat karo.
+`cat` chhoti file stdout pe likhta hai. Lambi log pe `less` use karo. Space aage badhta hai, `q` quit. `head -n 20` pehli lines, `tail -n 20` aakhri. `tail -f` likhi ja rahi file ko follow karta hai. Ctrl-C use rokta hai. Binary ko `cat` mat karo. `file` pehle batati hai text hai ya binary. `>` stdout replace karta hai aur file kaat deta hai. `>>` append karta hai. `2>` errors alag bhejta hai. Redirect shell karti hai. Galat `>` config mita sakta hai.
 
-rm -i har file pe poochta hai. Badi directory mein yeh slow hai, lekin pehli baar safe hai. Pehle find se list nikalo ki kya hate ga. Phir command chalao. sudo rm aur bhi khatarnak hai kyunki woh root ke rights se chalta hai. sudo ko is chapter ka habit mat banao. Apne home ke demo folder mein kaam karo. Agar file busy hai, process use open rakhe ho sakta hai. Tab naam hat jaaye lekin disk tab tak free na ho jab tak process band na ho. Woh inode wala idea agle section mein khulega.
+`find ~/demo -name '*.txt'` tree mein txt files dhundhta hai. Quotes isliye hain taaki shell star pehle expand na kare. `-type f` sirf files. `grep -R -n 'dal' ~/demo` files ke andar text dhundhta hai aur line number dikhata hai. `find` path choose karta hai. `grep` content choose karta hai. `ls` ko script mein parse mat karo. Naam mein space ho sakta hai. `locate` purana index use karta hai. `updatedb` ke bina aaj ki file nahi dikhti.
 
-## 3. Read aur search
+`ls -i` inode number dikhata hai. `ln existing newlink` hard link banata hai. Dono naam equal hain. Koi original nahi. `rm` ek naam hatata hai aur count kam karta hai. Data tab jaata hai jab count zero ho aur koi open handle na bache. Hard link same filesystem ke andar hi banta hai, kyunki inode number us filesystem ka hai. Directory pe normally hard link allowed nahi, cycles se bachne ke liye. Same disk pe `mv` inode wahi rakhta hai. Alag disk pe naya inode banta hai.
 
-### 3.1 cat, less, tail
+`ln -s target link` symlink banata hai. Inode alag hota hai. Uske data mein target path ka text hota hai. Target delete ho to link toot jaati hai. Relative symlink us directory ke hisaab se resolve hoti hai jahan link khud baitha hai, aapke current directory ke hisaab se nahi. Link ko move karoge to relative target toot sakta hai. Absolute symlink tab tak stable hai jab tak target ka absolute path na badle. `cp -a` links aur modes jitna ho sake preserve karta hai. Bina soche `cp` target ki copy bana sakta hai, link ki nahi.
 
-cat file poori file stdout pe likhta hai. Chhoti config ke liye theek hai. Lambi log pe terminal beh jaata hai. less file page karta hai. Space aage badhta hai, q quit karta hai. head -n 20 pehli lines dikhata hai. tail -n 20 aakhri lines. tail -f file ko follow karta hai jab koi process use likh raha ho. Ctrl-C use rokta hai. Yeh log dekhne ka roz ka tareeka hai. Binary file ko cat mat karo. Terminal par control characters aa sakte hain. file command pehle batati hai ki yeh text hai ya binary.
+| | Hard link | Symlink |
+| --- | --- | --- |
+| Kya hai | Doosra naam, same inode | Alag inode jisme target path ka text hai |
+| Syntax | `ln existing newlink` | `ln -s target link` |
+| Kab use karo | Same filesystem pe doosra equal naam | Doosri disk, ya aisa shortcut jo toot sake |
+| Speed ya memory | Extra naam, data blocks share | Chhoti path string, follow karne pe target padhta hai |
+| Common pitfall | Doosri disk pe `ln` fail ho jaata hai | Link move karne pe relative target toot jaata hai |
 
-Output ko file mein bhejna redirection hai. command > out.txt stdout replace kar deta hai. >> append karta hai. 2> errors alag file mein bhejta hai. Yeh shell karta hai, command khud nahi. Isliye > ko rm jitna careful use karo, kyunki woh file ko truncate kar deta hai. Galat redirect se aap apni config mita sakte ho. Pehle echo se dekho ki command kya print karegi. Phir redirect. Sample output is chapter mein example hai. Aapki machine ka time aur owner alag honge.
+Same disk pe doosra equal naam chahiye to hard link choose karo, aur path badal sakta ho ya disk alag ho to symlink, kyunki hard link inode number share karta hai aur symlink sirf text rakhti hai.
 
-### 3.2 find aur grep
+## Example
 
-find . -name '*.txt' current tree mein txt files dhundhta hai. -type f sirf files, -type d sirf directories. -mtime -1 last ek din mein badli files. Quotes isliye hain taaki shell star ko pehle expand na kare. find khud pattern dekhe. grep -R 'dal' . current tree ki files mein dal dhundhta hai. -n line number dikhata hai. -i case ignore karta hai. grep binary mein bhi ja sakta hai, isliye -I ya --binary-files=without-match useful hai. Dono tools search hain. find path choose karta hai. grep content choose karta hai.
-
-ls ko script mein parse mat karo. Naam mein space aur newline ho sakte hain. find -print0 aur xargs -0 safe combination hai, lekin woh agle shell chapter ke baad aata hai. Abhi itna yaad rakho ki ls insaan ke liye hai. Machine ke liye find ya glob use karo. locate naam ka index use karta hai jo purana ho sakta hai. updatedb ke bina locate aaj ki file nahi dikhata. Interview mein find aur grep ka farq bolo. Dono ko ek command mat bana dena.
-
-## 4. Inodes
-
-### 4.1 Naam aur inode
-
-File ka naam directory ke andar ek entry hai. Asli metadata inode mein hai: mode, owner, group, size, timestamps, aur pointers jo data blocks tak jaate hain. ls -i inode number dikhata hai. Do alag naam same inode ko point kar sakte hain. Use hard link kehte hain. ln existing newlink hard link banata hai. Dono naam equal hain. Koi original nahi. rm ek naam hatata hai aur link count kam karta hai. Data tab jaata hai jab count zero ho aur koi open file handle na bache. Isliye delete karne ke baad bhi process file padh sakta hai.
-
-Hard link directory pe normally allowed nahi hota, cycles se bachne ke liye. Hard link same filesystem ke andar hi banta hai, kyunki inode number us filesystem ka hai. Doosri disk pe ln fail hoga aur aapko cp use karna padega. Yeh detail interview mein accha lagta hai jab aap mv ko copy se alag karte ho. Same filesystem pe mv naam directory se directory mein badalta hai, inode wahi rehta hai. Alag filesystem pe inode naya banta hai. ls -i se pehle aur baad ka number compare karo.
-
-### 4.2 Symlink
-
-ln -s target link symbolic link banata hai. Woh inode alag hota hai. Uske data mein target path ka text hota hai. Jab aap link kholte ho, kernel us path ko follow karta hai. Agar target delete ho jaaye to link broken reh jaata hai. ls -l arrow se target dikhata hai. Relative symlink us directory ke hisaab se resolve hota hai jahan link khud baitha hai, aapke current directory ke hisaab se nahi. Yeh bug tab aata hai jab aap link ko doosri jagah move kar do. Absolute symlink stable rehta hai jab tak target ka absolute path na badle.
-
-cp aur ls ke flags follow ya no-follow choose karte hain. cp -a archive mode hai jo links aur modes ko jitna ho sake preserve karta hai. Bina soche cp se aap link ki jagah target ki copy bana sakte ho, ya link ki copy. man page dekho jab doubt ho. Interview mein hard link aur symlink ka farq ek sentence mein bolo. Hard link doosra naam hai, same inode. Symlink ek path string hai, alag inode, jo toot sakta hai. Dono ko shortcut mat kaho. Shortcut sirf symlink ke kareeb hai.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Folder apne home mein banao. Output ka owner, size, aur time example hain. Aapki machine pe yeh numbers alag honge.
+Commands `~/demo` ke andar chalti hain. Owner, size, aur time aapki machine pe alag honge. Neeche ka text example output hai, live server nahi.
 
 ```bash list-demo.sh
-mkdir -p "$HOME/demo-notes"
-printf 'rice\n' > "$HOME/demo-notes/menu.txt"
-ls -la "$HOME/demo-notes"
+mkdir -p ~/demo
+printf 'rice\n' > ~/demo/menu.txt
+ls -la ~/demo
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 total 12
@@ -92,177 +75,80 @@ drwxr-xr-x 3 dev dev 4096 Dec  6 10:00 ..
 -rw-r--r-- 1 dev dev    5 Dec  6 10:00 menu.txt
 ```
 
-Quotes star ko shell se bachate hain. find khud *.txt pattern dekhta hai. Yeh company ki disk ki listing nahi hai.
+Quotes star ko shell se bachate hain. Neeche ka text example output hai, live server nahi.
 
 ```bash find-txt.sh
-find "$HOME/demo-notes" -type f -name '*.txt'
+find ~/demo -type f -name '*.txt'
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
-/home/dev/demo-notes/menu.txt
+/home/dev/demo/menu.txt
 ```
 
-### 5.2 Aap agla kya type karte ho
+`ls -la` type, mode, owner, aur naam dikhata hai. `find` sirf matching path print karta hai. Yeh kisi company ki disk listing nahi hai.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. `rm` data turant kab tak nahi mitata, aur `find` aur `grep` ka kaam kahan alag hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: An absolute path starts at the root. A relative path starts where I am. | Absolute path root se shuru hota hai. Relative path wahan se jahan main hoon.
-line: rm removes a name. A server does not have a trash bin. | rm naam hataata hai. Server pe trash bin nahi hota.
-line: I print the path before rm, and I never use an empty variable. | Main rm se pehle path print karta hoon, aur khali variable kabhi use nahi karta.
-line: find selects paths. grep selects text inside files. | find paths choose karta hai. grep files ke andar text choose karta hai.
-line: A hard link is another name for the same inode. | Hard link same inode ka doosra naam hai.
-line: A symlink stores a path. It breaks if the target is gone. | Symlink path store karta hai. Target gayab ho to woh toot jaata hai.
+:::answer
+`rm` naam hataata hai. Data tab jaata hai jab link count zero ho aur koi process file open na rakhe. `find` path choose karta hai. `grep` file ke andar text choose karta hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Relative path ko absolute maan lena. `cd` ke baad wahi naam doosri file khol sakta hai.
+- `rm -rf "$dir/"` jab `dir` khali ho. Slash root ban jaata hai.
+- `~` ko script mein likhna jab command shell se nahi chalti. `$HOME` likho.
+- `ls` ko script mein parse karna. Naam mein space hota hai. `find` use karo.
+- Symlink ko hard link bolna. Symlink path string hai aur toot sakti hai.
 
 ## Summary
 
-- **1. Paths.** pwd current directory ka absolute path print karta hai. cd us directory mein le jaata hai. cd bina argument ke home pe le jaata hai. cd - pichhli directory pe wapas jaata hai. Path ke beech / separator hai. Aakhir mein extra / aksar directory ke liye optional hota hai, lekin rm jaise command mein khali variable ke saath yeh khatarnak ho sakta hai. Spaces wale naam ko quotes mein rakho, jaise "my notes". Bina quotes ke shell use do arguments samajhti hai. Tab completion seekho, lekin exam mein path ko khud likhna aana chahiye.
-- **2. Copy, move, remove.** cp source dest file ki nayi copy banata hai. Alag inode, alag bytes, jab tak aap hard link na banao. cp -r directory ko recursive copy karta hai. mv same filesystem pe aksar sirf naam badalta hai, data copy nahi karta. Doosre filesystem pe mv copy karke purana naam hata deta hai. Isliye badi file ka mv same disk pe sasta hai. mkdir -p tmp/demo/notes beech ke folders bana deta hai aur error nahi deta agar woh pehle se hon. Bina -p ke missing parent pe mkdir fail hota hai. Yeh flags roz ke kaam hain.
-- **3. Read aur search.** cat file poori file stdout pe likhta hai. Chhoti config ke liye theek hai. Lambi log pe terminal beh jaata hai. less file page karta hai. Space aage badhta hai, q quit karta hai. head -n 20 pehli lines dikhata hai. tail -n 20 aakhri lines. tail -f file ko follow karta hai jab koi process use likh raha ho. Ctrl-C use rokta hai. Yeh log dekhne ka roz ka tareeka hai. Binary file ko cat mat karo. Terminal par control characters aa sakte hain. file command pehle batati hai ki yeh text hai ya binary.
-- **4. Inodes.** File ka naam directory ke andar ek entry hai. Asli metadata inode mein hai: mode, owner, group, size, timestamps, aur pointers jo data blocks tak jaate hain. ls -i inode number dikhata hai. Do alag naam same inode ko point kar sakte hain. Use hard link kehte hain. ln existing newlink hard link banata hai. Dono naam equal hain. Koi original nahi. rm ek naam hatata hai aur link count kam karta hai. Data tab jaata hai jab count zero ho aur koi open file handle na bache. Isliye delete karne ke baad bhi process file padh sakta hai.
-- **5. Edge.** cd ke baad relative path doosri jagah point kar sakti hai. pwd se confirm karo.
+- **Path.** Absolute path `/` se shuru hota hai. Relative path current directory se, aur `~` shell expand karti hai.
+- **Remove.** `rm` naam unlink karta hai. Server pe trash nahi hota. Khali variable se pehle path print karo.
+- **Read.** `less` aur `tail -f` lambi file ke liye hain. `>` file kaat deta hai.
+- **Search.** `find` path choose karta hai. `grep` content choose karta hai. Quotes star ko shell se bachate hain.
+- **Inode.** Hard link same inode ka doosra naam hai. Symlink alag inode hai jisme path ka text hai.
 
-## Practice Questions
+Agle chapter Permissions mein aap `rwx` bits, directory ka `x`, aur umask padhoge.
 
-1. Absolute path relative path se kaise alag hai?
+## Practice
 
-:::answer
-**Jawab:** Absolute path / se shuru hota hai aur current directory pe depend nahi karta. Relative path aapke pwd se chalta hai.
-
-1. pwd absolute path batata hai.
-2. . current folder hai aur .. parent.
-3. ~ shell home expand karta hai, har program nahi.
-4. Script mein $HOME ya absolute path safer hai.
-
-**Edges:** cd ke baad relative path doosri jagah point kar sakti hai. pwd se confirm karo.
-:::
-
-2. ls aur ls -la mein kya farq hai?
+1. Same filesystem pe `mv` inode kyun nahi badalta, aur doosri disk pe kyun badalta hai?
 
 :::answer
-**Jawab:** ls simple names dikhata hai. -l details dikhata hai aur -a hidden names bhi.
-
-1. Dot se shuru naam hidden hota hai.
-2. . aur .. directory entries hain.
-3. .gitignore Git ka file hai, Linux secret nahi.
-4. Hidden hone se permissions nahi badalti.
-
-**Edges:** Long format owner, size, aur time dikhata hai. Mode bits agle chapter mein hain.
+Inode number us filesystem ka hai. Same disk pe `mv` directory entry ka naam badalta hai aur data blocks wahi rehte hain. Doosri disk pe woh number valid nahi, isliye `mv` copy karke naya inode banata hai aur purana naam hata deta hai. Hard link bhi isi wajah se doosri disk pe fail hota hai.
 :::
 
-3. rm trash kyun nahi hai?
+2. `find ~/demo -name *.txt` bina quotes ke galat kyun ho sakta hai?
 
 :::answer
-**Jawab:** rm naam unlink karta hai. Last name aur koi open handle na ho to data ja sakta hai.
-
-1. Server pe recycle bin assume mat karo.
-2. rm -r directory tree hatata hai.
-3. Pehle find ya ls se list dekho.
-4. Khali variable ke saath rm -rf / ban sakta hai.
-
-**Edges:** sudo rm root rights se chalta hai. Home ke demo folder mein practice karo.
+Shell star ko command se pehle expand karti hai. `~/demo` mein koi txt file ho to `find` ko pattern ki jagah ready naam milta hai. Quotes pattern ko `find` tak pahunchate hain, taaki `find` khud match kare. Koi match na ho to shell literal `*.txt` bhi bhej sakti hai, jo aapka matlab nahi hota.
 :::
 
-4. find aur grep ka kaam alag kaise hai?
-
-:::answer
-**Jawab:** find path, type, aur time se files choose karta hai. grep un files ke andar text choose karta hai.
-
-1. find . -name '*.txt' names dhundhta hai.
-2. Quotes star ko shell se bachati hain.
-3. grep -R 'dal' . text dhundhta hai.
-4. ls ko script mein parse mat karo.
-
-**Edges:** locate index purana ho sakta hai. Aaj ki file ke liye find use karo.
-:::
-
-5. Hard link aur symlink mein kya farq hai?
-
-:::answer
-**Jawab:** Hard link same inode ka doosra naam hai. Symlink alag inode hai jisme target path ka text hai.
-
-1. ln hard link banata hai, ln -s symlink.
-2. rm hard link pe sirf ek naam hatata hai.
-3. Symlink target delete hone pe toot jaata hai.
-4. Hard link same filesystem tak limited hai.
-
-**Edges:** Same disk pe mv aksar inode nahi badalta. Doosri disk pe naya inode banta hai.
-:::
-
-6. tail -f aur cat mein kab kaun sa choose karoge?
-
-:::answer
-**Jawab:** cat chhoti poori file ke liye hai. tail -f badhti hui log ke end ke liye hai.
-
-1. Lambi file pe less use karo.
-2. head -n shuru ki lines dikhata hai.
-3. Ctrl-C follow ko rokta hai.
-4. Binary pe cat mat chalao.
-
-**Edges:** file command pehle text ya binary batati hai. Galat redirect file ko truncate kar deta hai.
-:::
-
-## Assignment
-
-Apne home ke andar demo-notes folder banao. menu.txt mein ek line likho. pwd, ls -la, aur ls -i chalao. Phir ln se hard link aur ln -s se symlink banao. ls -li se inode numbers compare karo. Hard link ka ek naam rm karo aur doosre naam se file ab bhi padho. Symlink ka target hata kar dekho ki link broken dikhta hai. find se txt files ki list nikalo. rm -rf ko sirf is poore demo path pe soch kar use karo, kabhi khali variable ke saath nahi. Company server pe yeh practice mat karna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Path ke teen roop kaun se hain?
+Absolute path aur relative path mein kya farq hai?
 ---
-Absolute path / se shuru hota hai aur current directory se independent hai. Relative path pwd se chalti hai. . current hai, .. parent hai. ~ home ka shell shortcut hai. Script mein ~ pe bharosa mat karo, $HOME ya absolute path likho.
-
-/etc, /var, /tmp, /home, aur /usr conventions hain, kisi ek company ka secret map nahi. App ka log path project decide karta hai. Pehle pwd aur ls chalao. Spaces wale naam ko quotes mein do, warna shell unhe do arguments bana deti hai.
+Absolute path `/` se shuru hota hai aur current directory se independent hai. Relative path wahan se shuru hota hai jahan aap khade ho. `.` yahi folder hai, `..` parent. `~` home ka shortcut hai, lekin shell use expand karti hai. Cron jaise program tilde nahi kholta, isliye script mein `$HOME` likho. `pwd` se confirm karo, warna wahi script do directories se do jagah file bana deti hai.
 :::
 
 :::qa
-cp, mv, aur rm disk pe kya badalte hain?
+`rm` file ko trash mein kyun nahi bhejta?
 ---
-cp naya inode aur naye bytes banata hai, hard link ke alawa. mv same filesystem pe aksar sirf directory entry ko naye naam pe le jaata hai, inode wahi rehta hai. Doosre filesystem pe mv copy plus remove ban jaata hai. rm naam unlink karta hai.
-
-Server pe trash nahi hota. rm -rf khali variable ke saath root ban sakta hai, jaise dir empty ho aur command "$dir/" ho. Pehle path print karo. sudo rm ko habit mat banao. Demo sirf home folder mein karo.
+`rm` directory se naam unlink karta hai. Link count zero ho aur koi process file open na rakhe, to blocks free ho sakte hain. Server pe recycle bin nahi hota. `rm -rf` aur khali variable mil kar `/` ban sakte hain, jo root hai. Pehle poora path print karo, `~/demo` ke andar practice karo, aur root pe experiment mat karo. Busy file ka naam hat sakta hai jabki process data ab bhi padh raha ho.
 :::
 
 :::qa
-Log file ko kaise padhte ho?
+Hard link aur symlink mein kya farq hai?
 ---
-Chhoti file ke liye cat theek hai. Lambi file ke liye less, taaki terminal na bahre. head shuru dikhata hai aur tail aakhir. tail -f tab use karo jab process file likh rahi ho. Ctrl-C follow band karta hai. Binary ko cat mat karo. file command type batati hai.
-
-> file ko truncate karta hai. Galat redirect config mita sakta hai. Pehle command ko bina redirect ke dekho. Sample listing ka owner dev tutorial hai. Aapki machine ka owner alag hoga. Company ki asli log yahan paste nahi karni.
+Hard link doosra naam hai, same inode, same filesystem. Koi original nahi. `rm` ek naam hatata hai aur count kam karta hai. Data tab jaata hai jab count zero ho. Symlink alag inode hai jisme target path ka text likha hai. Target delete ho to link toot jaati hai. Relative symlink us directory se resolve hoti hai jahan link baitha hai. Link move karoge to woh target galat ho sakta hai. Dono ko ek hi shortcut mat kaho.
 :::
 
 :::qa
-find aur grep ko interview mein kaise alag karoge?
+`find` aur `grep` ka kaam kahan alag hai?
 ---
-find filesystem walk karta hai aur naam, type, ya time se paths choose karta hai. grep file content mein string ya regex dhundhta hai. find . -name '*.txt' names hai. grep -R 'dal' . text hai. Dono ko pipe kar sakte ho, lekin kaam alag hai.
-
-ls ko parse mat karo kyunki names mein space hota hai. locate index purana ho sakta hai. Quotes star ko shell expansion se bachate hain taaki find khud pattern dekhe. Yeh Linux search hai, git log nahi.
+`find` path, type, aur naam choose karta hai, jaise `find ~/demo -type f -name '*.txt'`. Quotes star ko shell se bachate hain. `grep` file ke andar text choose karta hai, jaise `grep -R -n 'dal' ~/demo`. Dono search hain, sawal alag hai. `ls` insaan ke liye hai. Script mein `ls` parse mat karo, kyunki naam mein space ho sakta hai. `locate` purana index dikha sakta hai, aaj ki file nahi.
 :::
-
-:::qa
-Inode, hard link, aur symlink ko ek saath samjhao.
----
-Directory naam ko inode number se map karti hai. Inode metadata aur data pointers rakhta hai. Hard link doosra naam hai jo same inode number rakhta hai. rm ek naam hatata hai. Data tab jaata hai jab link count zero ho aur koi process file open na rakhe.
-
-Symlink alag inode hai. Usme target path ka text hota hai. Target gayab ho to link toot jaata hai. Hard link same filesystem tak hai. Relative symlink us directory se resolve hota hai jahan link baitha hai. ls -i number dikhata hai aur ls -l symlink ka arrow dikhata hai.
-:::
-
-:::qa
-Hidden file aur private file same kyun nahi hain?
----
-Dot se shuru naam ls se chhupta hai, ls -la se nahi. Yeh convention hai. Jo user directory read kar sakta hai, woh naam dekh sakta hai. Private ka matlab mode bits hain: kaun read, write, ya execute kar sakta hai. Woh agla chapter hai.
-
-.gitignore bhi dot file hai, lekin woh Git ko batati hai ki kaun se names ignore karne hain. Linux use automatically secret nahi banata. Secret ko sahi directory aur tight mode chahiye, aur use repo mein commit nahi karna.
-:::
-

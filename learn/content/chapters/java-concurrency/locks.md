@@ -2,47 +2,78 @@
 title: "Locks"
 slug: locks
 section: java-concurrency
-description: "ReentrantLock lock aur unlock maangta hai. Wahi thread har lock ke liye ek unlock kare."
-tags: ["reentrant-lock","unlock","hold-count"]
+description: "ReentrantLock lock aur unlock maangta hai. finally unlock bhoolne se bachata hai. Same thread har lock ka unlock karti hai."
+tags: ["reentrant-lock", "unlock", "hold-count"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-synchronized block khatam hone pe monitor chhodta hai, tab bhi jab block throw kare. ReentrantLock nahi chhodta. Aap lock call karte ho, aur unlock call karna hota hai, warna baad ka har thread wait karta hai. Aam shape lock, try, aur finally mein unlock hai. Lock reentrant bhi hai. Jo method lock kare woh doosre method ko call kar sakta hai jo same ReentrantLock ko same thread pe lock kare. Hold count upar jata hai, aur use neeche aana hota hai. Yeh chapter do locked adds se 100 print karta hai, phir hold count 2, 1, 0 print karta hai taaki doosra unlock dikhe.
+`synchronized` block khatam hote hi monitor chhod deta hai, exception pe bhi. `ReentrantLock` khud nahi chhodta. Aap `lock` call karte ho, aur `unlock` likhna padta hai, warna agli har thread usi lock pe ruk jati hai. Interviewer `finally`, hold count, aur fair flag poochta hai. Asli job mein ek method doosre method ko call karti hai jo wahi lock leti hai, aur ek bhoola hua `unlock` poori queue ko rok deta hai.
 
 ## Definition
 
-new ReentrantLock() unfair lock banata hai. Unfair ka matlab hai barging thread lock le sakta hai chahe doosra thread wait kar raha ho. Constructor argument true fair lock maangta hai, jo contention pe sabse lambe waiter ko favour karta hai. Fairness default nahi hai, aur yeh files default use karti hain. lock() tab tak wait karta hai jab tak lock free na ho, aur wait ke dauran woh interruptible nahi hai. lockInterruptibly() woh form hai jo interrupt ho sakta hai. Jo sample lock pe hamesha block kare woh build ko hang kar deta, isliye LockAdds tab lock karta hai jab woh khatam ho sake, aur dono threads finally mein unlock karte hain. Dono joins ke baad lock held nahi hai, isliye isLocked() false print karta hai. getHoldCount() current thread ke holds ginta hai. HoldCount main pe do baar lock karta hai, 2 print karta hai, ek baar unlock karta hai, 1 print karta hai, phir unlock karta hai, aur 0 print karta hai. Ek unlock hold count 2 ko clear nahi karta. tryLock() wait karne ki jagah turant return hota hai. Woh tab ka tool hai jab aap block karne se kaam skip karna chahte ho. Woh in do files mein nahi hai.
+`ReentrantLock` ek lock hai jo aap `lock` se lete ho aur `unlock` se chhodte ho. English mein ise explicit lock kehte hain. Wahi thread use dubara le sakti hai. Har `lock` hold count badhata hai, aur har `unlock` use ghatata hai. Count zero pe lock free hota hai. Doosri thread tab tak `lock()` pe ruki rehti hai. Chhota example: do baar `lock`, ek baar `unlock`, count `2` se `1` pe aata hai. Ek `unlock` use zero nahi karta.
 
-main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
+## How it works
+
+### lock, try, finally, unlock
+
+Aam shape yeh hai. `lock.lock()` call karo. `try` mein shared field badlo. `finally` mein `unlock`. `finally` isliye hai kyunki body throw kare to bhi `unlock` chale. Bina `finally` ke exception lock ko pakda chhod jati hai. Agli `lock()` return hi nahi karti. Yeh chapter woh hang nahi chalata. `LockAdds` dono threads ko `finally` deta hai, dono ko `join` karta hai, phir `100` aur `isLocked()` ka `false` print karta hai. `false` ka matlab kisi thread ke paas hold nahi hai.
+
+`unlock` us thread se aana chahiye jo lock hold karti ho. Begani thread ka `unlock` `IllegalMonitorStateException` deta hai. Count jitni baar `lock` hua, utni baar `unlock` chahiye. Ek kam `unlock` count `1` pe chhod deta hai. Lock free nahi hota.
+
+Unlock agle `lock` se pehle happen-before hota hai, usi lock pe. Pehli thread ki likhai doosri thread ko `lock()` return ke baad dikhti hai. Yeh wahi order hai jo monitor deta tha. `+=` poora `try` ke andar hai, taaki read aur write ek hi hold mein hon.
+
+### Hold count aur reentrancy
+
+`getHoldCount()` current thread ke holds ginta hai. Doosri thread ka count nahi batata. `HoldCount` main pe do baar `lock` karta hai. Pehli print `2` hai. Ek `unlock` ke baad `1` hai. Doosra `unlock` `0` chhodta hai. Doosra thread is file mein hai hi nahi, isliye koi wait nahi hai. Same thread do baar isliye le sakti hai taaki ek method, jo lock hold karti ho, doosre method ko call kar sake jo wahi `ReentrantLock` pe `lock` kare. Bina reentrancy ke woh call apne hi lock pe atak jati. Bahar wala method jitni baar lock le, utni baar unlock kare, andar wale unlock ke alawa.
+
+`isLocked()` kisi bhi thread ka hold batata hai. `isHeldByCurrentThread()` sirf caller ka. Sample khatam hone pe `isLocked()` false hai, kyunki dono `finally` chal chuke hain.
+
+### Fair, tryLock, aur Condition
+
+`new ReentrantLock()` unfair lock banata hai. Unfair ka matlab hai koi thread line mein khadi thread se pehle lock le sakti hai, jab lock chhoote hi woh mauke pe ho. Constructor ko `true` do to fair lock banta hai. Fair lock sabse purane waiter ko pehle deta hai, aur us hisaab se slow pad sakta hai. Yeh files default rakhti hain. Fairness yahan print nahi badalti, kyunki dono adds ka total order pe depend nahi karta.
+
+`lock()` intezaar ke dauran interrupt nahi maanta. `lockInterruptibly()` interrupt pe `InterruptedException` deta hai. `tryLock()` wait karta hi nahi. true aaye to lock mil gaya. false aaye to koi aur hold karta hai, aur aap doosra kaam kar sakte ho. Do threads ke beech `tryLock` ka false clock pe tik sakta hai. Yeh chapter woh race print nahi karta.
+
+`newCondition()` ek `Condition` deta hai. `await` `wait` ki tarah lock chhod kar sota hai. `signal` `notify` ki tarah jagata hai. Flag aur `while` yahan bhi chahiye. Yeh samples `Condition` nahi chalate. Unka output `lock` aur `unlock` se nikalta hai, kisi signal ke intezaar se nahi.
+
+| | synchronized | ReentrantLock |
+| --- | --- | --- |
+| Kya hai | Block ka monitor, ant pe chhoot-ta hai | `lock` aur `unlock` wala lock |
+| Syntax | `synchronized (obj) { }` | `lock.lock()` aur `finally` mein `unlock` |
+| Kab use karo | Poora critical section ek block ho | `tryLock`, fair flag, ya kai conditions |
+| Speed ya memory | JVM ka monitor | Ek lock object, hold count |
+| Common pitfall | Do alag objects ko ek lock samajhna | `finally` bhoolna, count ek pe reh jana |
+
+Kaun sa chunoon? Block hamesha chhoot-na chahiye to `synchronized`. `tryLock` ya alag conditions chahiye to `ReentrantLock`, aur har `lock` ka `unlock` `finally` mein.
 
 ## Example
 
-Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
-
-Do threads ek ReentrantLock ke neeche 50 jodte hain. unlock finally mein hai. Lines 100 aur false hain.
+Do threads ek `ReentrantLock` ke neeche `50` jodti hain. `unlock` `finally` mein hai. Dono lines guess karo.
 
 ```java LockAdds.java run
-// The build checks this run.
 import java.util.concurrent.locks.ReentrantLock;
 public class LockAdds {
     static final ReentrantLock lock = new ReentrantLock();
-    static int plates = 0;
+    static int score = 0;
     public static void main(String[] args) throws Exception {
+        // both adds unlock in finally, and the print is after both joins
         Thread a = new Thread(() -> add(50));
         Thread b = new Thread(() -> add(50));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println(plates);
+        System.out.println(score);
         System.out.println(lock.isLocked());
     }
     static void add(int n) {
         lock.lock();
         try {
-            plates += n;
+            score += n;
         } finally {
             lock.unlock();
         }
@@ -57,13 +88,15 @@ public class LockAdds {
 false
 ```
 
-Wahi thread do baar lock karta hai. Hold count 2 print hota hai, phir 1, phir 0.
+Jo thread pehle `lock()` se bahar aati hai woh `50` jodti hai. `finally` lock chhodta hai. Doosri thread `50` padh kar `100` likhti hai. Dono `join` print se pehle hain. `isLocked()` `false` hai, kyunki hold count zero hai. Total is baat pe nahi tikta ki kaun pehle lock leti hai.
+
+Wahi thread do baar lock karti hai. Teen numbers guess karo.
 
 ```java HoldCount.java run
-// The build checks this run.
 import java.util.concurrent.locks.ReentrantLock;
 public class HoldCount {
     public static void main(String[] args) {
+        // two locks on one thread need two unlocks before the count is 0
         ReentrantLock lock = new ReentrantLock();
         lock.lock();
         lock.lock();
@@ -84,90 +117,68 @@ public class HoldCount {
 0
 ```
 
-LockAdds 0 se shuru hota hai. Jo thread lock acquire karta hai woh 50 jodta hai aur finally mein unlock karta hai, chahe add throw kare. Doosra thread phir 50 jodta hai. main dono ko join karta hai aur 100 print karta hai, phir false print karta hai kyunki lock kisi ke paas nahi hai. HoldCount doosra thread start nahi karta. main lock karta hai, phir lock karta hai, aur count 2 hai. Pehla unlock count ko 1 pe chhodta hai, isliye wahi thread lock ab bhi hold karta hai. Doosra unlock 0 chhodta hai. Agar doosra unlock hata do, count 1 pe rehta aur baad ka thread jo lock() call kare wait karta. Woh hang file mein nahi hai.
+Pehli `lock` count `1` karti hai. Doosri use `2` karti hai. Pehla `unlock` `1` chhodta hai, isliye yahi thread lock ab bhi hold karti hai. Doosra `unlock` `0` karta hai. Ek `unlock` do holds clear nahi karta. Doosra `unlock` hata do to agli `lock()` wali thread wait karegi. Woh hang is file mein nahi hai.
 
-Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
+Khud try karo. `HoldCount` mein doosra `unlock` hata do. Aakhri `getHoldCount()` kya hai, aur kya lock free hai?
 
-## Dry run
-
-Do adds: 0, phir 50, phir 100, phir isLocked false hai. Hold count: lock, lock, print 2, unlock, print 1, unlock, print 0. LockAdds ki doosri line ka false failed add nahi hai. Woh lock hai jo dono finally blocks ke baad khula khada hai.
+:::answer
+Aakhri count `1` hai. Ek `unlock` do holds mein se ek hatata hai. Lock free tab hota hai jab count `0` ho. Agli thread jo `lock()` kare wait karegi. Sample doosra `unlock` isliye rakhta hai, aur woh wait yahan chalta nahi.
+:::
 
 ## Common mistakes
 
-- lock call karke unlock ko finally path se hata dena.
-- Do baar lock ke baad ek baar unlock karna. Hold count phir bhi 1 rehta hai.
-- Yeh maan lena ki new ReentrantLock() fair hai. Fairness true argument hai, aur woh default nahi hai.
-- Aise sample mein blocking lock() use karna jo release hi na ho. Build uske saath wait karti rahegi.
+- `unlock` ko `finally` ke bahar chhodna. Exception ke baad lock pakda reh jata hai.
+- Do baar `lock` karke ek baar `unlock` karna. Count `1` pe rehta hai.
+- Doosri thread se `unlock` call karna. Woh `IllegalMonitorStateException` deta hai.
+- `tryLock` ke false ko har run pe same maan lena. Woh is baat pe tikta hai ki lock us pal free tha ya nahi.
+- `getHoldCount` ko doosri thread ka count samajhna. Woh current thread ka number hai.
 
 ## Summary
 
-- ReentrantLock tab tak held rehta hai jab tak unlock na ho. unlock finally mein rakho.
-- Bina argument wala constructor unfair hai. Fairness seedha true hai.
-- lock wait karta hai aur interrupt pe jawab nahi deta. lockInterruptibly deta hai.
-- Wahi thread do baar lock kar sakta hai. HoldCount 2, phir 1, phir 0 print karta hai.
-- LockAdds 100 aur phir false print karta hai, kyunki dono threads ne unlock kiya.
+- **Explicit unlock.** `ReentrantLock` block ke ant pe nahi chhoot-ta. `unlock` `finally` mein likho.
+- **Hold count.** Same thread har `lock` pe count badhati hai, aur utni hi baar `unlock` chahiye.
+- **Happens-before.** `unlock` agle `lock` se pehle hota hai, isliye `LockAdds` `100` print karta hai.
+- **Free at the end.** Dono `join` ke baad `isLocked()` `false` hai.
+- **Fair aur tryLock.** Default unfair hai. `tryLock` wait nahi karta, aur uska false yahan print nahi hota.
+
+Agla chapter Atomics hai. Wahan ek add ek step mein hota hai, aur `volatile` us step ko atomic nahi banata.
 
 ## Practice
 
-1. LockAdds ki do lines kya hain?
+1. `LockAdds` do lines kya hain, aur `false` ka matlab kya hai?
 
 :::answer
-100 aur false. Adds ka total 100 hai. isLocked() false hai jab dono finally blocks unlock kar chuke hon.
+Pehli line `100` hai. Dono threads `50` jodti hain, ek hi lock pe, aur `main` dono `join` ke baad print karta hai. Doosri line `false` hai. `isLocked()` tab false hota hai jab kisi thread ka hold count zero ho. Dono `finally` blocks `unlock` kar chuke hote hain.
 :::
 
-2. Pehle unlock ke baad HoldCount kya print karta hai?
+2. `HoldCount` `2`, phir `1`, phir `0` kyun print karta hai?
 
 :::answer
-1. Do lock aur ek unlock ek hold chhodte hain. Doosra unlock woh hai jo 0 print karta hai.
-:::
-
-3. Kya naya ReentrantLock fair hai?
-
-:::answer
-Nahi. Bina argument wala constructor waiters ka order promise nahi karta. true tabhi do jab fair policy chahiye.
+Do `lock` calls current thread ka count `2` kar deti hain. Pehla `unlock` use `1` karta hai, isliye lock ab bhi usi thread ke paas hai. Doosra `unlock` use `0` karta hai. Ek `unlock` do holds ek saath nahi hataata.
 :::
 
 ## Interview Q&A
 
 :::qa
-Bahar nikalte waqt ReentrantLock synchronized se kaise alag hai?
+ReentrantLock synchronized se alag kaise hai?
 ---
-synchronized block se nikalte hi monitor chhodta hai, exception pe bhi. ReentrantLock tab chhodta hai jab aap unlock call karo. finally us promise ko match karti hai.
+`synchronized` block ke ant pe monitor chhod deta hai, exception pe bhi. `ReentrantLock` tab chhoot-ta hai jab aap `unlock` call karo. Aam shape `lock`, `try`, aur `finally` mein `unlock` hai. Bina `finally` ke exception lock ko pakda chhodti hai, aur agli thread wait karti rehti hai.
 :::
 
 :::qa
-getHoldCount kya ginta hai?
+Hold count kya kehta hai?
 ---
-Current thread ke holds, har thread ke holds nahi. main pe do lock ke baad count 2 hai. Doosra thread apna count dekhta.
+`getHoldCount()` current thread ki `lock` calls ginta hai jo abhi `unlock` nahi hui. Do baar `lock` count `2` karta hai. Ek `unlock` use `1` chhodta hai. Lock free tab hota hai jab count `0` ho. Doosri thread ka count is method mein nahi aata.
 :::
 
 :::qa
-Sample mein isLocked ka matlab kya hai?
+Same thread do baar lock kyun le sakti hai?
 ---
-Woh true hai jab koi bhi thread lock hold kare. LockAdds false print karta hai kyunki dono threads print se pehle unlock kar chuke hain.
+Ek method lock hold karke doosre method ko call kar sakti hai jo wahi lock leti hai. Bina reentrancy ke woh call apne hi wait pe atak jati. Har `lock` ka ek `unlock` chahiye. Bahar wala unlock andar wale unlock ke baad aata hai, jab nested call return ho chuki ho.
 :::
 
 :::qa
-Barging kya hai?
+Fair lock aur tryLock kya karte hain?
 ---
-Unfair lock us thread ko lock de sakta hai jo abhi aaya, us thread se pehle jo pehle se wait kar raha hai. Yahi default ReentrantLock policy hai.
+Default lock unfair hai, isliye koi thread purane waiter se pehle lock le sakti hai. `new ReentrantLock(true)` sabse lambe waiter ko pehle deta hai. `tryLock` wait nahi karta. true ka matlab lock mil gaya. false ka matlab abhi koi aur hold karta hai. Yeh samples fairness aur `tryLock` print nahi karte, kyunki total unpe tikta nahi.
 :::
-
-:::qa
-tryLock kab chuno ge?
----
-Jab wait karna skip karne se bura ho. tryLock turant false return karta hai agar lock held hai. Is chapter ke adds ko lock chahiye, isliye woh lock aur unlock call karte hain.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

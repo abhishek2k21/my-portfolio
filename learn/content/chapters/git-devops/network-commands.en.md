@@ -2,263 +2,147 @@
 title: "Network Commands"
 slug: network-commands
 section: git-devops
+description: "An address picks the machine, a port picks the program, ss shows the listener, and the HTTP status from curl is separate from the exit code."
+tags: ["linux", "network", "ss", "curl"]
 code: none
-description: "Address and port, listening sockets with ss, HTTP status with curl, and the limit of ping."
-tags: [linux, network, ss, curl]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Two numbers matter on a network: an address and a port. The address says which machine, or which interface on that machine. The port says which program is listening on that address. 127.0.0.1 is loopback, only inside this machine. 0.0.0.0 while listening means all local IPv4 interfaces. DNS turns a name into an address. HTTP often uses 80 or 443. Your app can use 8080. This chapter covers ss, curl, and ping. ss shows listening sockets. curl shows an HTTP status. ping sends ICMP, not a test of the HTTP port.
+An app can look down when the port or the address is wrong, and you will kill a process that was running fine. A passing ping does not prove the HTTP port is open. An interviewer asks how connection refused differs from a timeout, and how curl's exit code differs from the HTTP status. Where you'll see this in a real job is when local health listens on `127.0.0.1` and the same address does not open from another machine. This chapter is those two numbers and three tools.
 
-curl's exit code and the HTTP status are different. Without --fail, curl can treat a 404 page as success, because the transfer finished. HTTP 404 means the server said the path is not there. 200 means it produced a response. 500 means the server failed. No answer from ping does not prove the host is down, because many servers block ICMP. Use curl or ss for the port. The sample output is an example. example.com is a documentation domain. This is not a live latency number from a company.
+## Definition
 
-## 1. Address and port
+Two numbers matter on the network. The address says which machine, or which interface on that machine. The port says which program is listening on that address. Together they make a socket. `127.0.0.1` is loopback, only inside this machine. A listen address of `0.0.0.0` means all local IPv4 interfaces. DNS turns a name into an address.
 
-### 1.1 Name, address, port
+A tiny example: `http://127.0.0.1:8080/health` asks this machine, on port `8080`, for the path `/health`. Another laptop cannot open your app through `127.0.0.1`. That is its own loopback.
 
-When you type example.com/path in a browser, the name resolves first, then a connection goes to port 443 on that address, then the path goes in the HTTP request. There are three steps. A wrong name means you never reach a server. A wrong address means another machine. A wrong port means nobody is listening on the right machine, or a different program is listening. That is why connection refused and timeout are different. Refused means the packet arrived and no listener is on that port. Timeout means no answer came back. A firewall or the path ate it.
+## How it works
 
-127.0.0.1 is always the local machine. Another laptop cannot open your app through that address. Do not treat 0.0.0.0 as a destination in the browser. A listen address of 0.0.0.0 means the program will accept on every local IPv4 interface. :: is all IPv6 interfaces. The name localhost often goes to 127.0.0.1 and sometimes also to ::1. Mixing IPv4 and IPv6 makes you think the app is down, while it is listening on the other protocol. ss can show both. Run that first, then guess.
+### Address, port, and what the error means
 
-### 1.2 Not a file, a socket
+When a browser is given a name, the name is resolved first, then a connection goes to the port on that address, then the path goes in the request. There are three steps. A wrong name means you never reach a server. A wrong address means another machine. A wrong port means nobody is listening on the right machine, or a different program is listening. Connection refused means the packet arrived and that port has no listener. A timeout means no answer came back. A firewall or the path ate it. The two errors differ.
 
-A socket is an endpoint on the network. A program binds, then listens, then accepts. ss shows that state. LISTEN is waiting. ESTAB is an established connection. Local Address:Port is your side. Peer is the other side. On a listener the peer is often 0.0.0.0:*, because there is no client yet. Recv-Q and Send-Q are queues. You do not need the exact kernel formula for the queue in an interview. It is enough that LISTEN and ESTAB are different, and that a port together with a local address makes the socket.
+`localhost` often goes to both `127.0.0.1` and sometimes `::1`. `::` is all IPv6 interfaces. Do not decide the app is down from only the IPv4 line. The program may be listening on the other protocol. One port has one listener for that address. If another program binds the same `127.0.0.1:8080`, you get address already in use. Another port is fine, or stop the old process. Confirm the PID first. `8080` and `4242` are demos, not a live company port.
 
-One listener owns a port on that address. If another program binds the same 127.0.0.1:8080, you get address already in use. Another interface or another port is fine. So if 8080 is busy you can choose 8081, or you stop the old process. kill from the process chapter belongs here, but confirm the PID with ss first. Do not try to free a port without a PID. The wrong process can stop. The sample PID 4242 is a tutorial again.
+A socket is an endpoint. A program binds, then listens, then accepts. LISTEN is waiting. ESTAB is an established connection. On a listen socket the peer is often `0.0.0.0:*`, because there is no client yet. Recv-Q and Send-Q are queues. The kernel formula is not required in an interview. LISTEN and ESTAB differ, and that is enough.
 
-## 2. ss
+### ss and the process
 
-### 2.1 Flags
+`ss -lntp` is the everyday command. `-l` is listening. `-n` is numeric, so DNS does not delay it. `-t` is TCP. `-p` is the process, and it often needs extra permission. Without permission the socket still shows and the process column can stay empty. Use `-u` for UDP. `netstat` is the older command. On a new Linux, learn `ss`. Remember State and Local Address:Port. Spacing can change with the version.
 
-ss -lntp is the everyday command. -l is listening. -n is numeric, so there is no DNS delay. -t is TCP. -p is the process name, which often needs extra permission. Without that permission the socket still shows and the process column can stay empty. For UDP add -u, instead of or along with -t. netstat is the older command. Learn ss on current Linux. If netstat is what you have, the idea is the same: which port is listening. Exact spacing of the output can change by version. Remember the State and Local Address:Port columns.
+`ss -lnt sport = :8080` can narrow to one port. Look at the list without a filter first. If you want established connections, drop `-l`, or you will see only listeners and think there is no client. When a port is busy, take the process from `ss -lntp`, confirm CMD with `ps -p`, then `kill -15`. Then run `ss` again. IPv6 can be a separate line. Removing only the `127.0.0.1` line can leave the `::` line. `lsof -i :8080` can also show the process where the tool exists. Do not turn permission denied into a mystery. It is hiding the process column.
 
-ss -s gives a summary, how many TCP connections exist. That count is one moment, not a business traffic metric. With dst or src filters you can narrow to one port, such as ss -lnt 'sport = :8080'. The syntax looks a little different. First look at the list without a filter. Then one port. If you want established connections, drop -l, or you only see listeners and think there are no clients. This small mistake happens often in debug.
+### curl, ping, and the order of debug
 
-### 2.2 From process to port
+`curl` fetches a body. `-s` turns the progress meter off. `-S` still shows errors. `-o /dev/null` throws the body away. `-w "%{http_code}"` prints the status number. Without `--fail` the exit code can be `0` when the server sent `404`, because the bytes arrived. `--fail` treats HTTP 400 and above as its own failure and exits `22`. In a script, `set -e` stops on an HTTP error only when `-f` is present. `200` means a response was built. `404` means the path is missing. `500` means the server failed. That is the code for this URL, not business success.
 
-When a port is busy, get the process from ss -lntp. Then ps -p PID -o pid,user,cmd confirms it is the demo you think it is. Then kill -15. Then ss again. The port should be gone. If the process is gone and the port remains, another process took it, or you are looking at the wrong address. IPv6 can be a separate line. Removing only the 127.0.0.1 line can leave the :: line. Read both lines. That is why numeric output helps. The name localhost can hide both.
+`-I` asks only for headers. If the server does not support HEAD, you can get `405`. `-L` follows redirects. Without `-L` you stop on `301`. `-v` shows the request. A header can contain a token, so do not share a verbose log. `http://` assumes port `80`. `https://` assumes port `443`. An explicit port comes after the colon. Local HTTPS can fail the certificate check. `-k` turns the check off. Use it only on your own demo, and do not make it a habit.
 
-lsof -i :8080 can also show the process for a port, where lsof is installed. ss is enough for this course. Both can look incomplete without root. Do not turn permission denied into a mystery. It says the process column will not be shown to your user. The socket can still be listed. In an interview, say: first state and port from ss, then the command from ps, then the signal. Do not invent a company's production port numbers here. 8080 is a demo.
+`ping -c 2 example.com` sends two ICMP packets. Without `-c`, ping keeps going. The time is the RTT of that packet, not the average of your users. Many hosts block ICMP and still serve HTTPS. Ping can fail while curl returns `200`. The reverse happens too: ping passes and the port is closed. A health check hits the port and the path where the app listens. `example.com` is a documentation domain.
 
-## 3. curl
+Keep this debug order. Use `ss -lnt` to see which address the port listens on. If it is only `127.0.0.1`, it will not open from another machine. Then take the status with curl. If it is `200`, the network reaches that URL. If it is `500`, the app is running and the request is failing. Connection refused means no listener. A timeout means the path or a firewall. Ping is last on this list. `curl: (6) Could not resolve host` is a name failure. `getent hosts example.com` uses the resolver. If an address comes back and curl fails, the problem is the port or HTTP, not the name.
 
-### 3.1 Status is not the exit code
+| | `ss` | `curl` | `ping` |
+| --- | --- | --- | --- |
+| What it is | A list of local sockets | An HTTP request and a status | ICMP echo |
+| Syntax | `ss -lntp` | `curl -sS -o /dev/null -w "%{http_code}" URL` | `ping -c 2 example.com` |
+| When to use | Which port is listening | What code this URL returns | Whether a packet gets an answer |
+| Speed or memory | A snapshot, and `-n` avoids DNS | The body can be dropped with `-o /dev/null` | Two packets, and it does not prove a port |
+| Common pitfall | Clients disappear when `-l` is set | Exit `0` on `404` without `--fail` | Treating a blocked ICMP host as down |
 
-curl fetches the response of a URL. -s is silent, no progress bar. -S still shows errors while silent. -o /dev/null throws away the body. -w "%{http_code}" prints only the status number. You see 200, 404, or 500 without the HTML. Without --fail the exit code can be 0 when the server sent 404, because the bytes arrived. With --fail or -f, curl treats HTTP 400 and above as its own failure and exits 22. A script with set -e stops on an HTTP error only when -f is present. This is a very common interview point.
+For a port and for HTTP, pick `ss` and then `curl`, and keep ping last, because ping only sees ICMP and does not show a listener or a status code.
 
--I or --head asks for headers only. Sometimes a server does not support HEAD and returns 405. Then use a normal GET. -v is verbose and shows the request and TLS detail. It is useful for debug. Do not leave it in a production log, because headers can contain a token. -L follows redirects. Without -L you stop on 301 or 302 and think the server is empty. The Location header tells the real URL. The example.com sample does not need a follow. Remember what the status code means.
+## Example
 
-### 3.2 How you ask a local app
-
-curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/health asks a local health URL. If you get connection refused, nobody is listening on that port. Run ss -lnt first. If you get a timeout, you are on the wrong address, such as another machine's private IP from your laptop. 127.0.0.1 is never remote. A health path can return 200 when the app is up, and 500 when a dependency failed. Do not treat the status as business success. It is only the HTTP code of this URL. The app itself decides when to return 200.
-
-HTTPS on localhost can produce a certificate error. curl verifies by default. -k is insecure and turns the certificate check off. Use it only on your own local demo, and do not make it a habit against a company API. The right fix is to trust the certificate, not to remove the check. HTTP is enough for the example in this chapter. TLS detail belongs to later security topics. For now, know that https:// assumes port 443 unless you write :8443. http:// assumes 80. An explicit port comes after a colon in the URL.
-
-## 4. The limit of ping
-
-### 4.1 ICMP echo
-
-ping -c 2 example.com sends two packets and stops. Without -c, ping keeps going. Stop it with Ctrl-C. The output shows an address, a sequence, a ttl, and a time. The time is the RTT of that packet, not the average of your users. TTL is a routing hint, not the focus of this course. Packet loss can be 0% in this demo and not on your network. Do not call the example output a measurement. It shows the shape. Run it yourself and expect different numbers.
-
-Many production hosts block ICMP and still serve HTTPS. Ping can fail and curl can return 200 at the same time. The reverse is also true: ping succeeds and the port is closed. So a health check is not ping. A health check hits the port and the path where the app listens. traceroute or tracepath shows the hops in between. Know them by name. Understanding every hop is outside this chapter. In an interview, separate the three tools: ss for local sockets, curl for HTTP, and ping for ICMP.
-
-### 4.2 The order of debug
-
-The app is local and the browser is failing. First use ss -lnt to see whether 8080 is listening, and on which address. If it is only on 127.0.0.1, another machine cannot open it. Then take the status with curl. 200 means the network is fine and the problem is the browser or the path. 500 means the app is running and the request is failing. Connection refused means the process is not listening. Timeout means the path or a firewall. Keep ping as step four on this list, not step one.
-
-DNS can fail on its own. curl: (6) Could not resolve host means the name did not become an address. Ping will fail on that same name. Then, instead of a company DNS story, in your demo you can try getent hosts example.com. getent uses the resolver. nslookup or dig exist too. One tool is enough. If getent returns an address and curl does not connect, the problem is not the name. It is the port or HTTP. Remember the tools by the layer of the stack, not as a bag of commands.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-The shape of the output is an example. The process column can be empty without permission. 8080 and PID 4242 are demos.
+The shape of the output is an example. The process column can be empty without permission. The text below is example output, not a live server.
 
 ```bash who-listens.sh
 ss -lntp
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 LISTEN 0      128        127.0.0.1:8080      0.0.0.0:*    users:(("demo",pid=4242,fd=3))
 ```
 
-example.com is a documentation domain. -w prints only the HTTP code. Without --fail the exit code can be 0 even when the code is 404. This is not a live measurement.
+`example.com` is a documentation domain. `-w` prints only the HTTP code. The text below is example output, not a live server.
 
 ```bash http-code.sh
 curl -sS -o /dev/null -w "%{http_code}\n" https://example.com
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 200
 ```
 
-### 5.2 What you type next
+The first line shows a listener on `127.0.0.1:8080`, with PID `4242`. The second line is `200`. Without `--fail` the exit code can be `0` even when the code is `404`. This is not a live measurement.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. How is connection refused different from a timeout, and when does curl exit `0` on a `404`?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: An address picks the machine. A port picks the program. | Use this as the first network sentence.
-line: 127.0.0.1 is only this machine. It is not a remote address. | Use this when a laptop cannot open a local bind.
-line: ss shows who is listening. I read the address and the port. | Use this before you kill a process to free a port.
-line: curl can exit zero on a 404 unless I pass fail. | Use this when a script ignores HTTP errors.
-line: Ping checks ICMP. It does not prove the HTTP port is open. | Use this when someone says the server is down because ping failed.
-line: Connection refused means no listener. Timeout means no answer. | Use this to separate the two errors.
+:::answer
+Refused means that port has no listener. A timeout means no answer came back. Without `--fail`, curl returns `0` when the transfer completes, even if the HTTP status is `404`. `-f` makes that exit `22`.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating `127.0.0.1` as a remote address. It is only this machine's loopback.
+- Using `0.0.0.0` as a browser destination. It means all interfaces for a listen socket.
+- Looking at `ss -l` and deciding there is no client. `-l` shows only listeners.
+- Treating curl exit `0` as HTTP `200`. Without `--fail`, `404` can also be `0`.
+- Making ping the health check. Port `443` can be open while ICMP is blocked.
 
 ## Summary
 
-- **1. Address and port.** When you type example.com/path in a browser, the name resolves first, then a connection goes to port 443 on that address, then the path goes in the HTTP request. There are three steps. A wrong name means you never reach a server. A wrong address means another machine. A wrong port means nobody is listening on the right machine, or a different program is listening. That is why connection refused and timeout are different. Refused means the packet arrived and no listener is on that port. Timeout means no answer came back. A firewall or the path ate it.
-- **2. ss.** ss -lntp is the everyday command. -l is listening. -n is numeric, so there is no DNS delay. -t is TCP. -p is the process name, which often needs extra permission. Without that permission the socket still shows and the process column can stay empty. For UDP add -u, instead of or along with -t. netstat is the older command. Learn ss on current Linux. If netstat is what you have, the idea is the same: which port is listening. Exact spacing of the output can change by version. Remember the State and Local Address:Port columns.
-- **3. curl.** curl fetches the response of a URL. -s is silent, no progress bar. -S still shows errors while silent. -o /dev/null throws away the body. -w "%{http_code}" prints only the status number. You see 200, 404, or 500 without the HTML. Without --fail the exit code can be 0 when the server sent 404, because the bytes arrived. With --fail or -f, curl treats HTTP 400 and above as its own failure and exits 22. A script with set -e stops on an HTTP error only when -f is present. This is a very common interview point.
-- **4. The limit of ping.** ping -c 2 example.com sends two packets and stops. Without -c, ping keeps going. Stop it with Ctrl-C. The output shows an address, a sequence, a ttl, and a time. The time is the RTT of that packet, not the average of your users. TTL is a routing hint, not the focus of this course. Packet loss can be 0% in this demo and not on your network. Do not call the example output a measurement. It shows the shape. Run it yourself and expect different numbers.
-- **5. Edge.** ss can show both lines. Do not decide the port is closed after seeing only one line.
+- **Numbers.** The address picks the machine. The port picks the program. Together they are a socket.
+- **Errors.** Refused means no listener. A timeout means no answer. DNS is a separate failure.
+- **ss.** `-lntp` shows listeners, numbers, TCP, and the process. `-l` hides clients.
+- **curl.** The HTTP code comes from `-w`. `--fail` turns `400` and above into an exit failure.
+- **ping.** It is ICMP echo. It is not proof a port is open. In debug it is the last step.
 
-## Practice Questions
+Next, SSH shows a key, the file mode, and a jump host.
 
-1. What is the difference between 127.0.0.1 and 0.0.0.0?
+## Practice
 
-:::answer
-**Answer:** 127.0.0.1 is only inside this machine. 0.0.0.0 while listening means all local IPv4 interfaces.
-
-1. Another laptop cannot open your app through loopback.
-2. Do not use 0.0.0.0 as a browser destination.
-3. :: is all IPv6 interfaces.
-4. localhost is sometimes only one protocol.
-
-**Edges:** ss can show both lines. Do not decide the port is closed after seeing only one line.
-:::
-
-2. Why are connection refused and timeout different?
+1. Why does an app that listens only on `127.0.0.1:8080` not open from another machine?
 
 :::answer
-**Answer:** Refused means the packet arrived and there was no listener. Timeout means no answer came back.
-
-1. On refused, check the port with ss.
-2. On timeout, the address or the path can be wrong.
-3. A firewall can look like a timeout.
-4. Ping is not the answer to this question.
-
-**Edges:** Address already in use means someone else is already listening on that address and port.
+`127.0.0.1` is loopback. The packet does not leave this machine. The other laptop sees its own loopback, not yours. To open from another machine, the program must listen on an interface that can be reached from outside, `0.0.0.0` or that machine's address. Read the address with `ss -lnt` first.
 :::
 
-3. What are the flags in ss -lntp?
+2. curl printed `404` and the script did not stop under `set -e`. Why?
 
 :::answer
-**Answer:** -l is listening, -n is numeric, -t is TCP, and -p is the process.
-
-1. The process column can require permission.
-2. UDP uses -u.
-3. Drop -l and established sockets show too.
-4. netstat is older. The idea is the same.
-
-**Edges:** The count from ss -s is one moment, not a traffic metric.
+Without `--fail`, curl treats a completed transfer as success. HTTP `404` can arrive with a body, so the exit code stays `0`. `set -e` does not stop on `0`. `-f` or `--fail` turns status `400` and above into exit `22`. Then strict mode stops the script.
 :::
 
-4. Why can curl exit 0 on a 404?
-
-:::answer
-**Answer:** Without --fail, the exit is about the transfer. If the 404 page bytes arrived, the transfer succeeded.
-
-1. -w http_code shows the status number.
-2. -f or --fail exits 22 on 400 and above.
-3. set -e stops only when curl itself fails.
-4. -o /dev/null hides the body.
-
-**Edges:** Without -L you stop on a 301. The Location header is the next URL.
-:::
-
-5. Why should a successful ping not mean HTTP is up?
-
-:::answer
-**Answer:** Ping checks ICMP. HTTP is a different port. Each can fail on its own.
-
-1. When ICMP is blocked, ping can fail and curl can still return 200.
-2. Ping can pass while the port is closed.
-3. A health check hits the path where the app listens.
-4. -c 2 stops ping after two packets.
-
-**Edges:** The time in the example output is not your measurement. Your own ping will show a different number.
-:::
-
-6. What is the first command when a local app will not open?
-
-:::answer
-**Answer:** ss -lnt, so you learn which address the port is listening on.
-
-1. If it is only loopback, it will not open from far away.
-2. Then take the HTTP code with curl.
-3. 200 and 500 are different problems.
-4. Keep ping as a last hint.
-
-**Edges:** Could not resolve host is a DNS problem. getent hosts checks the name.
-:::
-
-## Assignment
-
-On your own machine, run ss -lnt and write one listening port: address, port, and state. If you have no local app, just note the shape of the output. Then use curl to print the HTTP code of https://example.com with -w, once without -f and once with -f, and save $? immediately. Run ping -c 2 example.com and write one line on why this is not an HTTP health check. Do not scan a company host. Use only example.com or your own localhost.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-How would you explain an address and a port apart?
+What do an address and a port do that is different?
 ---
-An address selects a machine or an interface. A port selects the program on that address. DNS turns a name into an address. 127.0.0.1 is local only. While listening, 0.0.0.0 means all IPv4 interfaces. The path in a URL is not the port. It is part of the request.
-
-Connection refused is a missing listener. Timeout is a missing answer. Address already in use means that bind is already taken. When a browser fails, use ss first, then curl. Keep ping for ICMP.
+The address picks the machine or the interface. The port picks the program on that address. `127.0.0.1` is only this machine's loopback. On a listen socket, `0.0.0.0` means all local IPv4 interfaces, not a browser destination. Connection refused means that port has no listener. A timeout means no answer came back. If DNS fails, you never reach an address. One port has one listener for that address.
 :::
 
 :::qa
-What does ss -lntp show?
+What do the flags of `ss -lntp` say?
 ---
-Listening TCP sockets, numeric addresses, and the process if you have permission. LISTEN is waiting. ESTAB is an open connection, which this command hides because of -l. The local address and port are your bind.
-
-The process column can be empty without extra permission. netstat is the older cousin. UDP uses -u. Drop -l and clients show up too. Do not turn a count into a company metric. 8080 is a demo port.
+`-l` shows only listening sockets. `-n` keeps numbers, so DNS does not stall the command. `-t` is TCP. `-p` asks for the process name, and without permission the column can stay empty. Drop `-l` when you want established clients. IPv4 and IPv6 can be separate lines. Removing only the `127.0.0.1` line can leave the `::` line. When a port is busy, confirm the PID and CMD first, then send a signal.
 :::
 
 :::qa
-Why is curl's exit code not the HTTP status?
+Why is curl's exit code separate from the HTTP status?
 ---
-The exit says whether the transfer worked. If the server sends a 404 page, the bytes arrived and the exit can be 0. The status shows up with -w http_code. --fail turns 400 and above into curl's own failure, exit 22. set -e catches it only then.
-
--I is headers only. -L follows redirects. -v can reveal a token, so do not leave it in a log. -k turns the certificate check off. Keep that for a local demo.
+Without `--fail`, curl treats the call as success when the bytes arrive, even if the server sent `404` or `500`. `-w "%{http_code}"` prints the status number. `--fail` turns HTTP `400` and above into exit `22`. Then `set -e` stops the script. `200` means a response was built, not that the business succeeded. Without `-L` you stop on a redirect. `-k` turns the certificate check off, and it should not become a habit.
 :::
 
 :::qa
-Why is ping not a service health check?
+Why is ping not a health check?
 ---
-Ping is an ICMP echo. A service is a TCP port and an HTTP path. A host can block ICMP and still return 200. Ping can succeed while the port is closed. A health check is curl against the URL where the app listens.
-
--c limits the count. The time is one packet's RTT, not a user average. The example output is a shape, not your measurement. traceroute shows the hops in between. Know it by name.
+Ping sends ICMP echo. Many hosts block ICMP and still serve HTTPS. Ping can fail while curl returns `200`. Ping can also pass while the port is closed. A health check hits the port and the path where the app listens. Debug looks at the address and the port with `ss` first, then the status with curl, and keeps ping last. `example.com` is a documentation domain, not a live measurement.
 :::
-
-:::qa
-Why does an app on localhost not open from far away?
----
-If ss shows only 127.0.0.1:8080, the listener is on loopback. Another machine cannot reach that address. The program has to bind to 0.0.0.0 or to the machine's real interface, and a firewall has to allow the port.
-
-That is a config change, not a ping. First confirm the address with ss. Then on the same machine, curl 127.0.0.1 and look for 200. Then try from far away. If the far side times out, both the firewall and the bind address are suspects.
-:::
-
-:::qa
-How do you separate a DNS failure from a port failure?
----
-If curl says Could not resolve host, the name did not become an address. Check the resolver with getent hosts or dig. If you get an address and curl says connection refused, DNS is fine and there is no listener. A timeout points at the path or a firewall.
-
-Ping uses the name too, so a DNS failure fails ping as well. Do not use it as proof of HTTP. Remember the layers: name, then address, then port, then HTTP status.
-:::
-

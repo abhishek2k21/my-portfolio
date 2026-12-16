@@ -2,26 +2,59 @@
 title: "SOLID"
 slug: solid
 section: lld
-description: "Amount check receipt nahi hai. Checkout PayPort pe depend karta hai, aur lane bahar se aati hai."
-tags: ["solid","interface","single-responsibility"]
+description: "Amount check alag class hai, receipt alag. Checkout PayPort pe depend karta hai, lane bahar se aati hai."
+tags: ["solid", "interface", "single-responsibility"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Jo checkout class validate kare, print kare, aur har payment vendor ko jaane, woh har hafte alag wajah se badlegi. SOLID paanch tarike hain ise rokne ke. Poster nahi chahiye. Ek split aur ek interface chahiye jis program mein print ho.
+Jo checkout class amount check kare, receipt ki line likhe, aur har payment vendor ka class naam jaane, woh har hafte alag wajah se badalti hai. Interviewer paanch letters alag sawaal ki tarah poochta hai. Sample mein ek class split aur ek chhota interface kaafi hain. Asli job mein checkout desk vendor ka class naam andar nahi likhti. Woh ek port leti hai, aur card ya wallet `main` bahar se deta hai.
 
 ## Definition
 
-S ka matlab hai badalne ki ek wajah. AmountGate reject ya ok decide karta hai. ReceiptLine ek line format karti hai. Woh ek class share nahi karte. O ka matlab hai nayi lane nayi class se aati hai, desk ke andar switch edit karke nahi. L ka matlab hai subclass parent method ke caller ko surprise na de. I ka matlab chhota interface hai. PayPort ke paas pay hai, unused methods ki rasoi nahi. D ka matlab desk PayPort pe depend karta hai, aur main CardLane ya WalletLane deta hai. Desk new CardLane nahi kehta.
+SOLID paanch rules ka naam hai jo ek class ko ek wajah se badalne dete hain. English term SOLID hai. Caller concrete class ko `new` se andar nahi banata. Woh chhota interface leta hai, aur asli object bahar se aata hai.
 
-Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
+Chhota example: `AmountGate` amount `0` pe `reject` kehta hai aur `100` pe `ok`. `ReceiptLine` alag class hai. Woh `order-12 100` likhti hai. Check aur print ek class mein nahi baithe.
+
+## How it works
+
+### Ek wajah, ek class
+
+S single responsibility ka short hai. Badalne ki ek wajah. Amount ka rule yeh hai ki `0` ya usse chhota amount `reject` hai, baaki `ok`. Receipt ka rule yeh hai ki naam aur number ek line mein kaise judenge. Yeh do wajah hain. `AmountGate.check` sirf `amount <= 0` dekhta hai. Woh naam nahi jaanta. `ReceiptLine.line` sirf `name + " " + amount` return karti hai. Woh yeh nahi jaanti ki zero reject hai.
+
+`main` pehle `gate.check(0)` print karta hai. Woh `reject` hai. Phir woh `gate.check(100)` ko ek space se `receipt.line("order-12", 100)` se jodta hai. Check `ok` deta hai. Line `order-12 100` deti hai. Beech ka space `main` lagata hai, receipt nahi. Poori print `ok order-12 100` hai. Agar format badle, sirf `ReceiptLine` badalti hai. Agar zero ka rule badle, sirf `AmountGate` badalti hai. Ek hi class mein dono hone se har edit dono readers ko risk deta hai.
+
+### Nayi lane nayi class hai
+
+O open-closed ka short hai. Nayi behaviour nayi class se aati hai. Purani desk ka source band rehta hai. `PayPort` ke paas ek method hai, `pay(int amount)`. `CardLane` `card ` aur amount return karta hai. `WalletLane` `wallet ` aur amount return karta hai. `CheckoutDesk` ke paas `PayPort` field hai. `charge` sirf `port.pay(amount)` call karta hai. Desk ke andar `card` ya `wallet` shabd nahi hai.
+
+Nayi lane, jaise upi, ek nayi class hai jo `PayPort` implement kare. Desk ki file waisi ki waisi rehti hai. `main` naya object pass karta hai. Yahi wajah hai ki switch desk ke andar nahi likha jaata. Switch har nayi lane pe purani file kholta hai. Class file ko band rakhti hai.
+
+L Liskov ka short hai. Jo caller parent type pakde, use child se surprise nahi milna chahiye. `PayPort` promise karta hai ki `pay` ek string dega. Dono lanes wahi karti hain. Agar `WalletLane.pay` positive amount pe throw kare, desk jo `port.pay` call karti hai toot jaati hai. Caller ne interface padha tha, throw nahi. Isliye child parent ke contract ko chhota nahi karta. Woh extra rule, jaise sirf even amount, child pe chhupakar nahi lagata.
+
+### Chhota interface, aur depend abstraction pe
+
+I interface segregation ka short hai. Interface utna hi ho jitna caller use kare. `PayPort` mein sirf `pay` hai. Refund, invoice, aur email us par nahi hain. Agar woh methods interface pe hon, har lane ko khaali body likhni padegi. Card lane refund na karti ho tab bhi compile usse method maangega. Chhota interface isliye hai taaki lane sirf woh kaam implement kare jo desk call karti hai. Doosra kaam doosra interface ho sakta hai. Usse yahan nahi jodna.
+
+D dependency inversion ka short hai. Upari class neeche ki concrete class pe depend nahi karti. Dono interface pe depend karti hain. `CheckoutDesk` `CardLane` ko `new` nahi karti. Constructor `PayPort` leta hai. `main` `new CheckoutDesk(new CardLane()).charge(100)` karta hai. Print `card 100` hai. Wahi desk `new WalletLane()` ke saath `wallet 100` deti hai. Desk ka source dono baar same hai. Composition `main` mein hai. Agar desk khud `new CardLane()` likhe, wallet wala test desk ko edit maangega. Test aur naya vendor dono phir ek hi file pe atak jaate hain.
+
+`charge` amount ko dobara check nahi karta. Is chapter mein validation `AmountGate` ka kaam hai. Payment `PayPort` ka kaam hai. Dono programs alag files hain, isliye ek object dono rules ek saath nahi chalata. Interview mein aap unhe jod sakte ho: pehle gate, phir port. Yahan print alag hai taaki har rule apni line pe dikhe.
+
+| | PayPort | Desk ke andar CardLane |
+| --- | --- | --- |
+| Kya hai | Desk interface pe call karti hai | Desk khud concrete class banati hai |
+| Syntax | `CheckoutDesk(PayPort port)` | `new CardLane()` desk ke method mein |
+| Kab use karo | Jab lane badal sake | Jab lane hamesha ek hi ho aur kabhi na badle |
+| Speed ya memory | Ek virtual call | Seedha call, koi swap nahi |
+| Common pitfall | Interface ko unused methods se bhar dena | Wallet test ke liye desk edit ho |
+
+Lane badal sakti ho to `PayPort` chuno, kyunki desk ka source same rehta hai. Concrete `new` tab chuno jab class sach mein kabhi na badle.
 
 ## Example
 
-Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
-
-Amount 0 reject hai. Amount 100 ok hai, aur receipt line alag class hai.
+Amount `0` gate se kya sunega, aur amount `100` receipt ke saath kaun si poori line banega? Output se pehle dono lines guess karo.
 
 ```java ReceiptSplit.java run
 class AmountGate {
@@ -57,7 +90,9 @@ reject
 ok order-12 100
 ```
 
-Desk PayPort call karta hai. Card lane aur wallet lane dono charge(100) ka jawab dete hain.
+`check(0)` `reject` hai, kyunki `0 <= 0` true hai. `check(100)` `ok` hai. `line` `order-12 100` deti hai. `main` beech mein space jodta hai, isliye doosri line `ok order-12 100` hai. Gate ne naam nahi dekha. Receipt ne zero ka rule nahi dekha.
+
+Ab do desks. Ek ke paas card lane hai, ek ke paas wallet lane. `charge(100)` kya bolega? Output se pehle dono lines guess karo.
 
 ```java CheckoutPort.java run
 interface PayPort {
@@ -104,90 +139,68 @@ card 100
 wallet 100
 ```
 
-check(0) reject print karta hai. check(100) ok print karta hai, phir receipt class naam aur amount print karti hai, isliye poori line ok order-12 100 hai. Doosri file do desks banati hai. Ek ko card lane milta hai aur card 100 print hota hai. Ek ko wallet lane milta hai aur wallet 100 print hota hai. CheckoutDesk.charge sirf port.pay call karta hai. Main mein object badlo aur desk ka source wahi rehta hai.
+Pehli desk `CardLane` rakhti hai. `pay` `card 100` deta hai. Doosri desk `WalletLane` rakhti hai. `pay` `wallet 100` deta hai. `CheckoutDesk.charge` dono baar sirf `port.pay` hai. Jo badla, woh `main` ka argument hai, desk ki body nahi.
 
-Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
+Khud try karo. `new CheckoutDesk(new CardLane()).charge(40)` kya return karega?
 
-## Dry run
-
-Zero reject hai. Sau gate paar karta hai aur receipt label jodti hai, isliye aap ok order-12 100 dekhte ho. Phir card 100. Phir wallet 100. Desk class dono baar same shape hai. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
+:::answer
+`card 40`. Lane amount ko string mein jodti hai. Desk amount ko dubara format nahi karti. `40` gate se nahi guzra, kyunki yeh doosri file hai aur `charge` validation nahi karta.
+:::
 
 ## Common mistakes
 
-- Receipt ka text amount check ke andar rakhna.
-- Desk ko card aur wallet shabd sikhana. Woh shabd lanes pe hain.
-- Bada interface jiske methods sirf ek lane use kare.
-- Subclass jo us method pe throw kare jiska jawab parent ne promise kiya.
+- Receipt ka text `AmountGate.check` ke andar rakhna, taaki format aur rule ek saath badlein.
+- Desk ko `card` aur `wallet` shabd sikhana. Woh shabd lanes pe hain.
+- Interface mein woh methods rakhna jinhe sirf ek lane use kare.
+- Child class ko us method pe throw karwana jiska jawab parent ne string se promise kiya.
+- `new CardLane()` desk ke andar likhna, phir wallet ke liye desk edit karna.
 
 ## Summary
 
-- AmountGate check karta hai. ReceiptLine format karti hai. Do wajah, do classes.
-- Zero reject print karta hai. Sau ok order-12 100 print karta hai.
-- CheckoutDesk PayPort pe depend karta hai. Main lane deta hai.
-- Card card 100 print karta hai. Wallet wallet 100 print karta hai. Desk nahi badla.
-- Nayi lane nayi class hai, desk ke andar nayi branch nahi.
+- **Ek wajah.** `AmountGate` amount check karti hai, aur `ReceiptLine` sirf naam aur number ki line banati hai.
+- **Reject.** Amount `0` `reject` hai. Amount `100` receipt ke saath `ok order-12 100` print karta hai.
+- **Port.** `CheckoutDesk` `PayPort` leti hai. `charge` sirf `port.pay` call karta hai.
+- **Lane.** Card `card 100` deta hai. Wallet `wallet 100` deta hai. Desk ka source same rehta hai.
+- **Contract.** Child `pay` pe string deta hai. Woh parent ke promise ko throw se nahi todta.
+
+Agla chapter UML hai, jahan class box naam, field, aur method dikhata hai.
 
 ## Practice
 
-1. check(0) kya print karta hai?
+1. `AmountGate.check(-5)` kya return karta hai, aur `ReceiptLine` is sawal mein kyun nahi chalti?
 
 :::answer
-reject. Receipt class se poocha nahi jaata.
+Return `reject` hai. `-5 <= 0` true hai, isliye `ok` branch chalti hi nahi. Receipt alag class hai aur is call mein use kiya hi nahi gaya. Format ka code validation ke rejection mein shamil nahi hai.
 :::
 
-2. Do desks kya print karte hain?
+2. `CheckoutDesk` ke andar `if (port card hai)` likh doge to nayi upi lane pe kya edit hoga?
 
 :::answer
-card 100 aur wallet 100.
-:::
-
-3. Lane kaun banata hai?
-
-:::answer
-main. Desk sirf woh PayPort store karta hai jo use diya gaya.
+Desk ki file khulegi, kyunki naya shabd us `if` mein judna padega. `PayPort` wale design mein upi ek nayi class hai jo `pay` implement karti hai. `main` use constructor mein deta hai. `charge` waisa hi rehta hai, sirf `port.pay(amount)`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Pehli file mein single responsibility kya hai?
+Single responsibility is sample mein kahan dikhti hai?
 ---
-Gate decide karta hai. Receipt format karti hai. Receipt ke shabdon ka badlaav gate ko edit nahi karta.
+`AmountGate` sirf yeh decide karti hai ki amount `0` se bada hai ya nahi. `ReceiptLine` sirf naam aur number ko ek line mein jodti hai. Dono ke badalne ki wajah alag hai. Zero ka rule badle to gate badalti hai. Line ka format badle to receipt badalti hai. Ek class mein dono hone se har edit dono kaamon ko chhoo leti hai.
 :::
 
 :::qa
-Yahan dependency inversion kya hai?
+Open-closed desk pe kaise lagta hai?
 ---
-Desk interface ka naam leta hai. Concrete card ya wallet inject hota hai. High-level checkout vendor class pe depend nahi karta.
+Nayi payment lane ek nayi class hai jo `PayPort` implement karti hai. `CheckoutDesk.charge` edit nahi hota. Woh `port.pay` call karta rehta hai. `main` naya object pass karta hai. Switch jo desk ke andar `card` aur `wallet` jaanta ho, har nayi lane pe purani file kholta hai. Class file band rehti hai, nayi class khulti hai.
 :::
 
 :::qa
-Liskov kya todega?
+Dependency inversion yahan concrete class se kaise alag hai?
 ---
-Ek lane jiska pay normal amount pe throw kare, jab PayPort ne string promise kiya. Desk ke callers ko lane pata honi padegi.
+`CheckoutDesk` `CardLane` ko `new` nahi karti. Constructor `PayPort` leta hai. Card wala `charge(100)` `card 100` deta hai. Wahi desk wallet ke saath `wallet 100` deti hai. Desk ka source same hai. Agar desk khud `new CardLane()` likhe, wallet wala run desk ko edit maangega. Upari class interface pe depend karti hai, neeche ki class pe nahi.
 :::
 
 :::qa
-PayPort ek method kyun hai?
+Liskov aur chhota interface alag kyun hain?
 ---
-Desk ko sirf pay chahiye. Extra methods har lane ko woh kaam karne ka natak karwate hain jo woh nahi karti.
+Liskov kehta hai ki child parent ke caller ko surprise na de. `pay` string promise karta hai, isliye lane positive amount pe throw nahi karti. Chhota interface alag baat hai. `PayPort` mein sirf `pay` hai, taaki har lane ko refund ya email ki khaali body na likhni pade. Ek rule substitution ka hai. Doosra rule interface ki lambai ka hai.
 :::
-
-:::qa
-Voucher lane kaise jodte ho?
----
-Nayi class jo pay implement kare. Main use deta hai. CheckoutDesk jaisa hai waisa rehta hai.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

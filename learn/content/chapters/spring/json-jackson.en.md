@@ -168,7 +168,7 @@ Try it yourself. What is the body of GET `/card`?
 - **Order.** Components write in declaration order. A map does not promise that.
 - **Clock.** No timestamp. The line is stable.
 
-Next, `@NotBlank` rejects an empty name before the method runs.
+The next chapter is XML, a body made of tags. After that, `@NotBlank` rejects an empty name.
 
 ## Practice
 

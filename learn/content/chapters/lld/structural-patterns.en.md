@@ -2,26 +2,59 @@
 title: "Adapter and decorator"
 slug: structural-patterns
 section: lld
-description: "250 paise become 2 rupees and 99 become 0. A wrap adds 40 to a shirt of 800."
-tags: ["adapter","decorator","structural"]
+description: "250 paise become rupees 2, and 99 paise become rupees 0. A wrap adds 40 to a shirt of 800."
+tags: ["adapter", "decorator", "structural"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-You already have a till that counts paise. The new code wants rupees. Rewriting the till is the brute path. An adapter stands between them and converts. A decorator is different: the shirt stays a shirt, and the wrap adds a price without editing the shirt class.
+The old till asks for rupees, not paise, and the new caller sends paise. Rewriting the till breaks the old callers that already pass rupees. A wrap is a different question: the price should rise without touching the shirt class. An interviewer asks why the wrap is not a subclass. Where you'll see this in a real job: a small class stands in front of an old API, and the old file stays closed.
 
 ## Definition
 
-RupeeAdapter.price divides paise by 100. Integer division drops the remainder, so 250 becomes 2 and 99 becomes 0. The new caller never sees paise. GiftWrap holds an item and adds 40 in this lesson. The shirt alone prints shirt 800. The wrapped shirt prints shirt+wrap 840. The wrap does not subclass Shirt. It wraps an item that can report a price.
+A structural pattern places a new class in front of an object you already have, so the old class is not edited. The English term is structural pattern. An adapter converts between two method shapes. A decorator keeps the same interface and adds extra work.
 
-Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
+Tiny example: `250` paise become `rupees 2`. `99` paise become `rupees 0`, because integer division drops the remainder. The shirt is `800`. After the wrap the line is `shirt+wrap 840`.
+
+## How it works
+
+### The adapter changes the unit, not the till
+
+`LegacyTill.collectRupees` returns the rupees it was given. It does not know paise. `PaisePay` is the new interface. `pay` takes paise and returns a string. `TillAdapter` holds the till in a field. `pay` first does `paise / 100`, then calls `till.collectRupees`, then joins `"rupees "`.
+
+`250 / 100` is `2` in integer division. The remainder `50` is dropped. `99 / 100` is `0`, because `99` is less than `100`. For positive integers Java cuts toward zero. Both values here are positive, so `99` does not become one rupee. Rounding up would add `50` before the division. This file does not do that. The print for `99` is `rupees 0`. The wrong expectation is `rupees 1`.
+
+The adapter exists because the other class has a different contract. The old method is `collectRupees(int rupees)`. The new method is `pay(int paise)`. The caller holds the new interface: `PaisePay pay = new TillAdapter(new LegacyTill())`. The word paise never enters the till file. The new caller does not write `/ 100` at every site. The conversion lives in one class. If you edit the till, old code that calls `collectRupees(2)` suddenly sits on the wrong unit and treats `2` as `2` paise. The adapter keeps the two worlds apart.
+
+### A decorator is a wrapper, not a subclass
+
+`PricedItem` asks for `price()` and `label()`. `PlainShirt` returns `800` and `shirt`. `WrapFee` holds a `PricedItem` inside. `price` is `inner.price() + 40`. `label` is `inner.label() + "+wrap"`. The number `40` is nowhere in the shirt class. The number `800` is nowhere in the wrap class. `800` comes from the shirt. `40` comes from the wrap.
+
+`main` first prints the plain shirt: `shirt 800`. Then it prints `new WrapFee(plain)`: `shirt+wrap 840`. `840` is `800 + 40`. The wrap did not replace `800`. It added. The plain variable still shows `800`, because the wrap is a different object. The shirt inside is the same one.
+
+This is not a subclass, because a second extra, such as gift and express, would demand a new child of shirt, then a third child for both extras together. The wrapper is the same interface. A second wrap can wrap `new WrapFee` again. This file wraps once. The shape is the same: the outer object asks the inner one, then adds its own part. The shirt does not know it was wrapped.
+
+### Both sit in front, and the jobs differ
+
+An adapter changes the interface the caller sees. `PaisePay` and `LegacyTill` do not share a method. A decorator does not change the caller's interface. The plain shirt and the wrap are both `PricedItem`. The caller calls `price()` and `label()` on both. That difference picks the tool. When the unit or the method name must change, use an adapter. When you add a fee or a word on the same methods, use a decorator.
+
+Inside the adapter the conversion is one number, `100`. Inside the decorator the extra is one number, `40`. Both numbers are written in the class, not in the caller. The caller sends `250` and `99`, or holds the shirt. A rule change edits one class.
+
+| | Adapter | Decorator |
+| --- | --- | --- |
+| What it is | Converts into another method shape | Adds extra work on the same interface |
+| Syntax | `pay(int paise)` into `collectRupees` | `inner.price() + 40` |
+| When to use | The old class uses a different unit | The caller already asks for those methods |
+| Speed or memory | One division, one call | One extra object, one addition |
+| Common pitfall | Treating `99` as `1` rupee by rounding | Subclassing the shirt to add a wrap |
+
+Pick an adapter when the unit changes. Pick a decorator when the method stays and only a fee is added. Do not extend the shirt just to wrap it.
 
 ## Example
 
-Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
-
-The old till speaks paise. The new till wants rupees. 250 becomes 2. 99 becomes 0.
+What will `250` paise and `99` paise become through the adapter? Guess both lines before the output.
 
 ```java RupeeAdapter.java run
 class LegacyTill {
@@ -64,7 +97,9 @@ rupees 2
 rupees 0
 ```
 
-The shirt is 800. The wrap adds 40. The print is shirt 800, then shirt+wrap 840.
+`250 / 100` is `2`. The till returns that same `2`. The line is `rupees 2`. `99 / 100` is `0`. The line is `rupees 0`. The remainder is not printed. The till did not divide. The adapter did.
+
+What will the shirt say alone, and what will the price be after the wrap? Guess both lines before the output.
 
 ```java GiftWrap.java run
 interface PricedItem {
@@ -117,90 +152,68 @@ shirt 800
 shirt+wrap 840
 ```
 
-250 divided by 100 is 2. 99 divided by 100 is 0. Those are the adapter lines. The shirt reports 800. The decorator asks the shirt for 800 and adds 40, so 840, and the label gains +wrap. You can wrap again in a later design. This file wraps once.
+The plain object returns `shirt` and `800`. The wrap asks that same object for `800`, adds `40`, and puts `+wrap` at the end of the label. `840` is an addition, not a replacement. The plain line stays `shirt 800` after the wrap, because the first print uses the plain reference.
 
-An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
+Try it yourself. What does `pay(100)` print on this adapter?
 
-## Dry run
-
-Adapter: 250 to 2, 99 to 0. Decorator: 800, then 800 plus 40 equals 840. The shirt object is still the thing inside the wrap. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
+:::answer
+`rupees 1`. `100 / 100` is `1`. The remainder is `0`. `99` was `0` because it is one less than `100`. `100` is one whole rupee. The till only returns the `1` the adapter gave it.
+:::
 
 ## Common mistakes
 
-- Editing the old till so it speaks rupees and breaking every old caller.
-- Subclassing Shirt to add a wrap. A second wrap would need another subclass.
-- Rounding 99 paise up to 1 rupee when the code uses integer division.
-- Losing the inner price and replacing it. The wrap adds. It does not forget 800.
+- Teaching `LegacyTill` about paise, so an old caller that sends rupees runs on the wrong unit.
+- Making a subclass of `PlainShirt` for the wrap. A second extra then demands yet another subclass.
+- Treating `99` paise as `1` rupee. Integer division returns `0`.
+- Dropping the inner `800` and keeping only `40`. The wrap adds. It does not replace.
+- Giving the adapter and the decorator one name. One changes the interface. The other keeps it.
 
 ## Summary
 
-- An adapter converts paise to rupees. 250 becomes 2. 99 becomes 0.
-- Integer division drops the remainder. 99 paise is not 1 rupee here.
-- A decorator wraps the shirt and adds 40.
-- shirt 800 stays the inner price. shirt+wrap 840 is the outside price.
-- The wrap is not a subclass of shirt.
+- **Adapter.** It divides paise by `100` and gives rupees to the till. `250` becomes `rupees 2`.
+- **Remainder.** `99 / 100` is `0`. This file does not round up.
+- **Decorator.** `WrapFee` asks the shirt for the price and adds `40`.
+- **Two lines.** `shirt 800` is the inside. `shirt+wrap 840` is the outside. The shirt class is not edited.
+- **Same type.** The wrap is a `PricedItem`, not a subclass of the shirt. The caller stays on `price` and `label`.
+
+The next chapter is Strategy and observer, where a fare plan is swapped and one drop tells many listeners.
 
 ## Practice
 
-1. What is 250 paise in this adapter?
+1. What does `pay(150)` return, and where did the remainder go?
 
 :::answer
-2 rupees. 250 divided by 100, remainder dropped.
+`rupees 1`. `150 / 100` in integer division is `1`. The remainder `50` is dropped. The till receives `1`, not `150`. The line is `rupees 1`. `rupees 2` happens when the paise are `200` or more, as with `250`.
 :::
 
-2. What is 99 paise?
+2. If you make `WrapFee` a subclass of `PlainShirt`, where does a second wrap, an express fee, get stuck?
 
 :::answer
-0 rupees. 99 is less than 100, so integer division is 0.
-:::
-
-3. What is 800 plus the wrap?
-
-:::answer
-840. The label is shirt+wrap.
+The shirt family needs another class, then a third class for gift and express together. `WrapFee` is a `PricedItem` and can hold any `PricedItem` inside. A second extra can wrap that wrap again. The shirt file stays closed. `price` takes the inner number and adds `40`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What problem does the adapter solve?
+Why keep the adapter instead of editing the till?
 ---
-An old interface in paise and a new caller that wants rupees. The adapter is the only class that divides by 100.
+`LegacyTill.collectRupees` takes rupees and returns that same number. The new caller sends paise. Teaching the till about paise sends an old caller that passes `2` rupees onto the wrong unit. `TillAdapter` does `paise / 100` and gives rupees to the till. `250` is `rupees 2`. `99` is `rupees 0`. The conversion lives in one class.
 :::
 
 :::qa
-Why is 99 zero?
+Why is 99 paise not 1 rupee?
 ---
-The method uses integer division. There is no rounding step in this file. The printed line is the rule on one input.
+Java integer division drops the remainder. `99 / 100` is `0`, because `99` does not make one whole `100`. Rounding up would add `50` before the division. This `pay` method does not add that. The print is `rupees 0`. `100` paise would be `rupees 1`, because the remainder is `0` and the quotient is `1`.
 :::
 
 :::qa
-How is a decorator different from a subclass?
+How is a decorator different from a subclass of the shirt?
 ---
-The wrap holds a shirt. You can wrap a wrapped shirt without a new class for each combination.
+`WrapFee` does not extend `PlainShirt`. It implements `PricedItem` and holds a `PricedItem` inside. `price` is `inner.price() + 40`. The label is `shirt+wrap`. A subclass demands a new child class for every new extra. A wrapper can stack on the same interface. The number `40` is not in the shirt file.
 :::
 
 :::qa
-What does the wrap add?
+What is the interface difference between an adapter and a decorator?
 ---
-40 in this lesson, and the suffix +wrap on the label. The inner shirt still reports 800. The printed line is the rule on one input.
+An adapter gives the caller a new method. `PaisePay.pay` and `LegacyTill.collectRupees` are not the same signature. A decorator does not change the caller's method. The plain shirt and the wrap both offer `price` and `label`. Change the unit with an adapter. Add a fee on the same calls with a decorator. Neither one edits the old class.
 :::
-
-:::qa
-When is an adapter the wrong tool?
----
-When you own both sides and can change the till. Do not add a class to avoid a change you are allowed to make.
-:::
-
-## Problems
-
-Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

@@ -1,107 +1,102 @@
 ---
-title: Java 8 to 21 Features
+title: "Java 8 se 21"
 slug: java-8-to-21
 section: java-core
-description: A short map from lambdas to records, switch expressions, text blocks, and virtual threads.
-tags: [java8, records, virtual-threads]
+description: "Java release language tools ka dated set hai. Interview poochta hai kaun sa release kaun sa tool laya."
+tags: ["java", "release", "lts"]
+code: java
+template: concept
 ---
 
 ## Why it matters
 
-Java ek hi din mein poori nahi badli. Java 8 ne lambdas, streams, aur `Optional` diye. Uske baad `var`, text blocks, switch expressions, records, aur sealed types aaye. Java 21 ne virtual threads ko standard banaya. Yeh chapter har release ka changelog nahi hai. Yeh ek nakshe hai, taaki aap feature ka naam suno to uski jagah timeline pe bata sako.
-
-Is chapter mein teen sawal hain. Java 8 se aap pehle se kya le chuke ho, aur interface pe default method ka matlab kya hai? Java 11 se 17 ke beech `var`, text block, switch, record, aur sealed type roz ke code mein kaise dikhte hain? Java 21 ka virtual thread kya hai, aur beginner ko in sab mein se kaun sa tool abhi use karna chahiye?
-
-Programs Java 21 pe chalte hain aur khatam hote hain. Record aur switch ek file mein hain. Sealed type doosri file mein hai. Text block teesri file mein hai. Virtual thread chauthi file mein hai. Lambda, stream, aur `Optional` ki poori class yahan dobara nahi hai. Woh pehle ke chapters ka kaam hai. Yahan sirf unki jagah aur unke aas paas ke naye tools hain.
+Java release language tools ka dated set hai, aur interview poochta hai kaun sa release kaun sa tool laya. Lambdas, `var`, records, switch expressions, text blocks, aur sealed classes pehle ke chapters mein mil chuke hain. Yeh chapter unka map hai, har tool ka doosra poora lesson nahi. Asli job mein service agar Java 11 pe ho to record wahan hai hi nahi, aur jo release ka naam sahi bole wahi sawal jeetta hai. Is page ke programs JDK 21 pe chalte hain, aur purane tools ko dubara nahi sikhate.
 
 ## Definition
 
-Java 8 ne lambdas aur stream pipeline jode. Baad ki releases ne var joda local variable ke liye jiska type compiler dekh sake, switch jo value de, text blocks, records, aur sealed types. Java 21 ne virtual threads jode: aisa thread jise block karna sasta hai, virtual-thread API se start, phir bhi wahi Runnable shape. Record fields ka transparent carrier hai. Sealed type un classes ki list hai jo use extend kar sakti hain.
+Java release language tools ka ek dated set hai. English mein isko Java release kehte hain, aur log JDK version bhi kehte hain. March 2014 Java 8 hai. September 2023 Java 21 hai. Jo tools us release ke andar hain, wahi tab use ho sakte hain jab job us JDK pe chale. Preview badal sakta hai. Final ka matlab shape stable hai, isliye interview mein final wali date bolo.
+
+Chhota example: `"  ".isBlank()` Java 11 ka tool hai. `"  ".isEmpty()` usse purana hai. Doosra program dono print karta hai, taaki release ki boundary dikhe. Pehla program record aur switch expression dikhata hai, jo is map pe apni final dates pe baithe hain.
+
+## How it works
+
+Lambdas, `var`, records, switch expressions, text blocks, aur sealed classes pehle likhe ja chuke hain. Yahan unki jagah timeline pe hai, doosra lesson nahi. Interview tool ka naam sun kar final release poochta hai. Preview badal sakta hai. Final ka matlab shape stable hai. Java 9, September 2017, Java 8 aur Java 10 ke beech hai, aur yeh map use nahi padhata.
+
+### Java 8, March 2014
+
+Java 8 ne lambdas, streams, `Optional`, `java.time`, aur interfaces pe default methods diye. Usse pehle interface method ke paas body nahi hoti thi. Bina body ka naya method har purani class tod deta tha, kyunki woh class nayi method likhe bina compile nahi hoti. Default method body ke saath aata hai, isliye purani class compile hoti rehti hai. `java.util.Date` moment aur calendar fields ek type mein rakhta tha. `java.time` ne un kaamon ko alag types mein rakha.
+
+### Java 10 aur Java 11
+
+Java 10, March 2018, ne local-variable `var` diya. Compiler type right-hand side se bharta hai. Type gayab nahi hota. Source naam tab chhodta hai jab right side type dikha de.
+
+Java 11, September 2018, LTS hai. LTS ka matlab long-term support hai: updates lambi muddat milte hain. Java 8, Java 11, Java 17, aur Java 21 woh LTS naam hain. Java 11 ne `String` pe `isBlank`, `strip`, aur `lines` diye. `isEmpty` purana hai aur sirf length `0` pe true hai. `isBlank` tab bhi true hai jab har character whitespace ho, isliye do spaces blank hain aur empty nahi. `strip` `trim` se zyada tarah ke spaces hatata hai. `lines` string ko alag lines mein todta hai. `java Hello.java` ek file memory mein compile karke chalata hai. Yeh page `javac --release 21` se compile hota hai. `HttpClient` `java.net.http` mein aaya, isliye third-party jar zaroori nahi. Yeh page connection nahi kholta.
+
+### Java 14 se Java 17
+
+Java 14, March 2020, mein switch expressions final hue. Switch expression value deta hai, isliye har raasta ek result deta hai. Purana switch statement tha aur agle case mein gir sakta tha. Pehla program fee `86` pe `B` deta hai.
+
+Java 15, September 2020, mein text blocks final hue. Text block woh string hai jo line breaks rakhta hai, teen quote marks se. Yahan naya block nahi khulta.
+
+Java 16, March 2021, mein records final hue. Record woh class hai jiske fields hi poori state hain, aur compiler accessors likhta hai. `Card` pehle program ki record hai. `fee()` accessor hai. Naam store hota hai aur print nahi hota.
+
+Java 17, September 2021, LTS hai, aur sealed classes isi mein final hue. Sealed class un types ki list hai jo use extend kar sakte hain. Yeh page sealed class declare nahi karti. Records Java 16 mein final hue the, Java 17 mein nahi.
+
+### Java 21, September 2023, LTS
+
+Java 21 ne pattern matching for switch, record patterns, sequenced collections, aur virtual threads final kiye. Pattern matching for switch case ko type test karne deta hai aur naam bind karta hai. Record pattern record ko fields mein kholta hai. Sequenced collections lists aur deques ko pehla element, aakhri element, aur reverse order ka shared tarika dete hain. In teeno ka code yahan nahi hai.
+
+Virtual thread woh thread hai jise JDK badi sankhya mein chala sakta hai, kyunki wait karta virtual thread poore time platform thread nahi pakadta. Woh tight CPU loop tez nahi karta. Wait ka kharcha ghatata hai. Yeh page virtual thread start nahi karta aur id print nahi karta, kyunki id har run badalti hai.
+
+Compile JDK 21 pe hai. Baad ki release ho sakti hai. Job ka JDK 11 ho to record, sealed class, aur virtual thread usmein nahi hain.
+
+| | Java 8 | Java 11 | Java 17 | Java 21 |
+| --- | --- | --- | --- | --- |
+| Kya hai | March 2014: lambda se default method | September 2018 LTS: `isBlank` aur `HttpClient` | September 2021 LTS: sealed final | September 2023 LTS: patterns aur virtual threads |
+| Syntax | `->` aur interface pe default body | `isBlank`, `java Hello.java` | `sealed` aur `permits` | type wala `case`, `getFirst` |
+| Kab use karo | Job ka JDK 8 ho | `isBlank` ya `HttpClient` chahiye, JDK 11 ya usse aage | Sealed class chahiye, JDK 17 ya usse aage | Is course ka naya code, kyunki JDK 21 hai |
+| Speed ya memory | Stream pipeline allocate kar sakta hai. Chhota loop halka ho sakta hai | `isBlank` characters pe chalta hai. Virtual thread yahan hai hi nahi | Sealed check compile pe hai, loop tez nahi hota | Virtual thread wait ka kharcha ghatata hai, CPU loop tez nahi karta |
+| Common pitfall | Default method ko aisi method samajhna jo har purani class khud likhe | `isBlank` aur `isEmpty` ko ek hi sawal samajhna | Records ko Java 17 ka final kehna. Woh Java 16 hai | Virtual thread se CPU loop tez maan lena, ya id print karna |
+
+Kaun sa chunoon? Is course mein Java 21 wala column chuno, kyunki compile JDK 21 pe hai aur pehle wale final tools usi mein hain. Purana column tab chuno jab job ka JDK wahi purana release ho.
 
 ## Example
 
-Brute force anonymous classes aur java.util.Date pe rukta hai kyunki woh ab bhi compile ho jaate hain. Better step woh feature use karta hai jo boilerplate hataaye: lambda, record, text block. Optimal choice woh feature hai jo problem se mile. Record optimal hai us value ke liye jiski koi chhupi state na ho. Virtual thread optimal hai jab kaam IO pe block ho. Yeh CPU kaam tez nahi karta. var optimal tabhi hai jab type right-hand side pe saaf dikhe.
+Fee `86` hai. Output se pehle guess karo: switch expression `B` print karega ya `other`?
 
-#### 1.2 Default methods on interfaces
-
-Java 8 se pehle interface mein method ka body nahi hota tha. Sirf naam hota tha. Phir library ko ek problem aayi. `List` jaise purane interfaces pe naye methods chahiye the, jaise stream se judi madad. Agar nayi method bina body ke add hoti, to duniya ki har purani class toot jaati. Default method ne yeh bandh khol diya.
-
-```text
-interface Notifier {
-    void send(String message);
-
-    default void sendTwice(String message) {
-        send(message);
-        send(message);
-    }
-}
-```
-
-Yeh sketch hai, running file nahi. `send` ab bhi implementer ki zimmedari hai. `sendTwice` default hai: do baar `send` bulao. `ConsoleNotifier` jo sirf `send` likhe, use `sendTwice` apne aap mil jaata hai. Yeh inheritance ka naya ped nahi hai. Yeh interface ko aage badhane ka ek safe rasta hai.
-
-Default method se interface ko ek chhoti utility de sakte ho. Use ek poori class mat bana dena. Fields aur constructor interface ka kaam nahi. Agar state chahiye, to class likho. Default method tab sahi hai jab woh doosri methods ko ek saaf tareeke se jodti hai, aur purane implementers ko majboor nahi karti.
-
-#### 2.1 var, text blocks, switch
-
-```text
-var city = "Bengaluru";
-```
-
-```text
-String text = """
-        hello
-        """;
-```
-
-```java ModernJava.java run
-public class ModernJava {
-    record Order(String id, int total) {}
-
+```java FeeBand.java run
+public class FeeBand {
     public static void main(String[] args) {
-        // Record plus a switch expression. 90 lands in band 1.
-        Order order = new Order("A1", 90);
-        int band = switch (order.total()) {
-            case 90 -> 1;
-            case 100 -> 2;
-            default -> 0;
+        // record Card holds a fee; the switch expression prints B for 86
+        Card card = new Card("lab", 86);
+        String band = switch (card.fee()) {
+            case 86 -> "B";
+            default -> "other";
         };
-        System.out.println(order.id());
         System.out.println(band);
-        System.out.println(order);
     }
 }
+
+record Card(String name, int fee) {}
 ```
 
 **Expected output**
 
 ```output
-A1
-1
-Order[id=A1, total=90]
+B
 ```
 
-#### 2.2 records and sealed
+`Card` record hai. Naam `lab` store hota hai aur print nahi hota. `fee()` accessor `86` deta hai. Switch expression us `int` pe hai. `case 86` value `B` deta hai, isliye print `B` hai. `default` tab chalta jab fee `86` na ho. Yeh switch expression Java 14 mein final hua tha. Record Java 16 mein final hua tha. Dono JDK 21 pe chalte hain. Yeh Java 21 ka pattern matching nahi hai, kyunki yahan type test nahi, seedha `int` hai.
 
-Record tab chuno jab object ek value hai: id, total, naam, page number. Record mat chuno jab object ka behaviour bada hai, ya fields method ke dauran badalti rehti hain. Entity jisme aap status update karte ho, ordinary class reh sakti hai. Record ko "har class ki jagah" mat laga dena. Woh form hai, naya OOP nahi.
+Do spaces aur `hi` hain. Output se pehle guess karo: `isBlank`, `isEmpty`, aur `hi` pe `isBlank` kya denge?
 
-Sealed type Java 17 ka hai. `sealed` kehta hai: is type ko sirf yeh classes implement kar sakti hain. `permits` unka naam likhta hai. `Result` sirf `Ok` ya `Err` ho sakta hai. Koi teesri class doosri file mein `implements Result` nahi likh sakti. Compiler list jaanta hai. Yahi list switch ko poora hone deti hai.
-
-```java SealedDemo.java run
-public class SealedDemo {
-    sealed interface Result permits Ok, Err {}
-
-    record Ok(int value) implements Result {}
-
-    record Err(String message) implements Result {}
-
+```java BlankCheck.java run
+public class BlankCheck {
     public static void main(String[] args) {
-        // Sealed switch knows Ok and Err. This value is Ok.
-        Result result = new Ok(7);
-        String kind = switch (result) {
-            case Ok ok -> "ok " + ok.value();
-            case Err err -> "err";
-        };
-        System.out.println(kind);
+        // two spaces are blank and not empty; hi is not blank
+        System.out.println("  ".isBlank());
+        System.out.println("  ".isEmpty());
+        System.out.println("hi".isBlank());
     }
 }
 ```
@@ -109,210 +104,73 @@ public class SealedDemo {
 **Expected output**
 
 ```output
-ok 7
+true
+false
+false
 ```
 
-Text block wapas. Section 2.1 mein shape thi. Ab poori file chalti hai. Yeh is chapter ka teesra running program hai. String mein `hello` hai. `strip` kinaare ka whitespace hata deta hai. `println` ek line likhta hai.
+`"  "` ki length `2` hai, isliye `isEmpty` false hai. Dono characters whitespace hain, isliye `isBlank` true hai. `"hi"` mein letters hain, isliye `isBlank` false hai. `isBlank` Java 11 ka hai. `isEmpty` usse purana hai. Dono lines ek saath isliye hain taaki farak release ke naam ke bina bhi dikhe.
 
-```java BlockDemo.java run
-public class BlockDemo {
-    public static void main(String[] args) {
-        // strip removes the leftover newline around the text block.
-        String text = """
-                hello
-                """;
-        System.out.println(text.strip());
-    }
-}
-```
+Khud try karo. Fee `10` ho to switch expression kya print karega, aur `"  ".isEmpty()` kyun false hai?
 
-**Expected output**
-
-```output
-hello
-```
-
-#### 3.1 Virtual threads
-
-```java VirtualDemo.java run
-public class VirtualDemo {
-    public static void main(String[] args) throws Exception {
-        // ofVirtual starts a light thread. join waits until it prints.
-        Thread worker = Thread.ofVirtual().start(() -> System.out.println("virtual"));
-        worker.join();
-        System.out.println("joined");
-    }
-}
-```
-
-**Expected output**
-
-```output
-virtual
-joined
-```
-
-`Executors.newVirtualThreadPerTaskExecutor()` baad mein padh lena. Har task ko ek virtual thread milta hai. Is page pe ek `start` kaafi hai. Pehle ordinary thread aur `join` samajh lo, phir virtual ko "halka thread jo wait pe carrier chhodta hai" kehna seekho. Naam se aage badhne se pehle yeh ek line explain honi chahiye.
-
-#### 3.2 What a beginner should actually use
-
-Naye project ke liye JDK Java 25 rakho. Woh September 2025 se current LTS hai. Is site ke programs Java 21 pe check hue hain, jo ab bhi LTS hai. Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako.
-
-> Yaad rakho: Java 8 ne lambda, stream, aur `Optional` diye. Record data ka chhota class hai. Sealed list ko band karta hai. Virtual thread wait wale kaam ke liye halka thread hai. Jo feature aap explain nahi kar sakte, use abhi code mein mat daalo.
-
-## Dry run
-
-ModernJava A1 print karta hai. Woh token record hai ya switch result jo file ne banaya. Components padho aur bolo A aur 1 kaise jude. SealedDemo ok 7 print karta hai. Permitted child chala aur 7 uski value hai. BlockDemo hello print karta hai, text block ya string jo file ne jodi, bina ajeeb leading space ke agar strip chala. VirtualDemo virtual print karta hai. Task virtual thread pe chala aur woh word print kiya. Runnable platform thread jaisa hi shape hai.
+:::answer
+Fee `10` `case 86` nahi hai, isliye `default` chalta hai aur print `other` hai. `"  ".isEmpty()` false hai kyunki length `2` hai, `0` nahi. `isBlank` unhi do spaces pe true hai, kyunki har character whitespace hai. Record ka naam ab bhi print nahi hota.
+:::
 
 ## Common mistakes
 
-- Field ya parameter pe var. Yeh local variables ke liye hai.
-- Record ke andar chhupe mutable caches. Record ka point visible fields hain.
-- CPU-bound loop pe ek virtual thread. Block hone wala kaam wajah hai.
-- Sealed hierarchy aur phir doosri file mein naya child jo permits list mein nahi. Woh compile nahi hoga.
+- Records ko Java 17 ka final kehna. Records Java 16 mein final hue. Java 17 ne sealed classes final ki.
+- `isBlank` aur `isEmpty` ko ek hi method samajhna. Do spaces blank hain aur empty nahi.
+- Virtual thread se tight CPU loop tez maan lena. Woh wait wale kaam ka kharcha ghatata hai.
+- Preview wali release ko stable date kehna. Interview mein final wali release bolo.
+- Is page pe virtual thread start karke uski id print karna. Id har run badalti hai, aur yahan thread start hota hi nahi.
 
 ## Summary
 
-- **1. Java 8 in one sitting.** Lambda, stream, aur `Optional` pehle ke chapters mein hain.
-- **2. Java 11 to 17.** `var` Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda.
-- **3. Java 21.** Java 21 se pehle har `Thread` ek platform thread thi, operating system ke thread se judi hui.
-- Java 8 ne lambda, stream, aur `Optional` diye. Record data ka chhota class hai. Sealed list ko band karta hai. Virtual thread wait wale kaam ke liye halka thread hai. Jo feature aap explain nahi kar sakte, use abhi code mein mat daalo.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **Dated set.** Java release tools ka dated set hai, aur interview tool ke saath release ka naam poochta hai.
+- **Java 8.** March 2014 ne lambdas, streams, `Optional`, `java.time`, aur default methods diye.
+- **Java 11.** September 2018, LTS, ne `isBlank`, `strip`, `lines`, single-file launch, aur `HttpClient` diye.
+- **Final dates.** Switch expressions Java 14, text blocks Java 15, records Java 16, sealed classes Java 17.
+- **Java 21.** September 2023, LTS, ne switch patterns, record patterns, sequenced collections, aur virtual threads final kiye.
+
+Agla chapter Maven aur Gradle hai, jahan build file libraries laati hai aur aap jars haath se nahi chipkate.
 
 ## Practice
 
-1. Lambda, stream, aur `Optional` kis release ke hain, aur unki poori detail is chapter mein kyun nahi hai?
+1. Records kis release mein final hue, aur sealed classes kis release mein final hue?
 
 :::answer
-**Jawab:** Lambda, stream, aur `Optional` Java 8 ke hain. Unki poori detail is chapter mein isliye nahi hai kyunki pehle ke chapters unhe khol chuke hain. Yeh chapter naksha hai: kaun si release kaun sa tool laayi. Lambda inline likha hua function hai.
-
-```java Java8FeaturesAnswer.java run
-import java.util.List;
-import java.util.Optional;
-
-public class Java8FeaturesAnswer {
-    public static void main(String[] args) {
-        // Lambda, stream, and Optional arrived together in Java 8
-        System.out.println(8);
-        System.out.println(Optional.of("Bengaluru").orElse("x"));
-        System.out.println(List.of("a").stream().count());
-        System.out.println(Optional.empty().orElse("none"));
-        System.out.println(List.of().stream().count());
-    }
-}
-```
-
-```output
-8
-Bengaluru
-1
-none
-0
-```
+Records Java 16, March 2021, mein final hue. Sealed classes Java 17, September 2021, mein final hue, aur Java 17 LTS hai. Java 17 ko records ki final date mat bolo. Dono tools JDK 21 mein maujood hain, kyunki 21 un releases ke baad hai. Job ka JDK agar 11 hai to dono mein se koi nahi hai.
 :::
 
-2. Default method purani implementing class ko tootne se kaise bachata hai?
+2. `BlankCheck` ki teen lines kya hain, aur pehli do alag kyun hain?
 
 :::answer
-**Jawab:** Default method purani implementing class ko tootne se isliye bachata hai kyunki naye interface method ka body pehle se hai. Jo class sirf purane methods implement karti thi, woh compile hoti rehti hai, aur woh body use mil jaati hai.
-
-```java DefaultMethodAnswer.java run
-public class DefaultMethodAnswer {
-    interface Notifier {
-        void send(String message);
-
-        default int copies() {
-            return 2;
-        }
-    }
-
-    static class OldNotifier implements Notifier {
-        public void send(String message) {
-            System.out.println(message);
-        }
-    }
-
-    public static void main(String[] args) {
-        // The old class has no copies method. The interface default fills it in.
-        Notifier notifier = new OldNotifier();
-        notifier.send("ping");
-        System.out.println(notifier.copies());
-        System.out.println(notifier instanceof Notifier);
-    }
-}
-```
-
-```output
-ping
-2
-true
-```
-:::
-
-3. `var city = "Bengaluru"` ke baad `city` ka type kya hai, aur `var` field pe kyun nahi chalta?
-
-:::answer
-**Jawab:** `var city = "Bengaluru"` ke baad `city` ka type `String` hai. Compiler use initializer se padhta hai.
-
-```java VarLocalAnswer.java run
-public class VarLocalAnswer {
-    public static void main(String[] args) {
-        var city = "Bengaluru";
-        // var is inferred here as String. A field would need the type written out.
-        System.out.println(city);
-        System.out.println(city.getClass().getSimpleName());
-        var empty = "";
-        System.out.println(empty.length());
-    }
-}
-```
-
-```output
-Bengaluru
-String
-0
-```
+Lines `true`, `false`, aur `false` hain. Do spaces pe `isBlank` true hai, kyunki har character whitespace hai. `isEmpty` false hai, kyunki length `2` hai. `"hi".isBlank()` false hai, kyunki letters hain. `isBlank` Java 11 mein aaya. `isEmpty` usse pehle se tha. Farak yahi release boundary hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Java 8 se beginner ko kaun se ideas pehle se yaad rakhne hain?
+Java release kya hai, aur interview usse kya poochta hai?
 ---
-Lambda ek chhota behaviour hai jo aap method ko de sakte ho. Stream ek pipeline hai collection ke upar. `Optional` ek box hai jo value rakh sakta hai ya khali ho sakta hai. `java.time` bhi usi release ki library hai. Poori practice un chapters mein hai. Yahan unhe dobara nahi sikhaya gaya.
+Java release language tools ka dated set hai. March 2014 Java 8 hai, September 2018 Java 11 hai, September 2021 Java 17 hai, aur September 2023 Java 21 hai. Interview yeh poochta hai ki kaun sa release kaun sa tool laya. Preview badal sakta hai, isliye stable jawab final wali release hai.
 :::
 
 :::qa
-Interface pe default method kyun aaya?
+Java 8 ne kya diya, aur default method kyun aaya?
 ---
-Purane interface pe naya method bina body ke jodoge to har purani class tootegi. Default method ke paas body hoti hai. Jo class override nahi karti, use woh body mil jaati hai. Jo class alag chahti hai, woh override kar leti hai. Library is tarah aage badhti hai. Default method state nahi rakhta.
+Java 8, March 2014, ne lambdas, streams, Optional, java.time, aur interfaces pe default methods diye. Usse pehle interface method ke paas body nahi hoti thi. Bina body ka naya method har purani class tod deta, kyunki purani class nayi method likhe bina compile nahi hoti. Default method body rakhta hai, isliye purani class compile hoti rehti hai. In tools ka poora lesson pehle ke chapters mein hai.
 :::
 
 :::qa
-var likhne se Java dynamic kyun nahi ban jaata?
+isBlank aur isEmpty mein farak kya hai, aur isBlank kis release ka hai?
 ---
-`var` sirf local variable ka left side chhupaata hai. Compiler right side dekh kar type fix kar deta hai. `var city = "Bengaluru"` ek `String` hai. Agli line mein number assign karoge to compile error aayega. Type gayab nahi hui. Naam do baar nahi likha.
+isEmpty sirf tab true hai jab length 0 ho. isBlank empty string pe bhi true hai aur us string pe bhi jiske saare characters whitespace hon. Do spaces blank hain aur empty nahi, aur hi blank nahi hai. isBlank, strip, aur lines Java 11, September 2018, mein aaye. isEmpty usse purana hai. Java 11 LTS hai, aur usi release ne single-file source launch aur HttpClient bhi diye.
 :::
 
 :::qa
-Record ordinary class se alag kya hai?
+Java 21 ne kya final kiya, aur virtual thread CPU loop ko tez karta hai?
 ---
-Record ke components likhte hi compiler constructor, `id()` jaise accessors, `equals`, `hashCode`, aur `toString` bana deta hai. `ModernJava` ki aakhri line `Order[id=A1, total=90]` yahi generated `toString` hai. Setter nahi milta. Data badalna ho to naya record banao. Record chhote value objects ke liye hai. Jo object apni zindagi mein status badalta hai, use ordinary class rehne do.
+Java 21, September 2023, LTS hai. Usne pattern matching for switch, record patterns, sequenced collections, aur virtual threads final kiye. Virtual thread wait ke dauran poora time platform thread nahi pakadta, isliye waiting kaam ka kharcha ghatata hai. Tight CPU loop tez nahi hota. Yeh page virtual thread start nahi karta aur thread id print nahi karta, kyunki id har run badalti hai.
 :::
-
-:::qa
-Sealed type switch ko kaise poora bana deta hai?
----
-`sealed` aur `permits` compiler ko bata dete hain ki `Result` sirf `Ok` aur `Err` hai. Switch un dono cases ko likh de to `default` ki zaroorat nahi rehti. Teesra type `permits` ke bina aa hi nahi sakta. `SealedDemo` `Ok(7)` pe `ok 7` print karta hai. Pattern wala `case Ok ok` Java 21 mein standard hai.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh is chapter ke official pages hain.
-
-1. [Lambda expressions](https://docs.oracle.com/javase/tutorial/java/javaOO/lambdaexpressions.html)
-2. [Record](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html)
-3. [Switch expressions](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/switch.html)
-4. [Virtual threads](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-5. [Text blocks in the language](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html)
-6. [Java 21 API](https://docs.oracle.com/en/java/javase/21/docs/api/index.html)

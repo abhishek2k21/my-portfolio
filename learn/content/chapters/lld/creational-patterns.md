@@ -2,26 +2,63 @@
 title: "Factory aur builder"
 slug: creational-patterns
 section: lld
-description: "Desk veg thali ya egg thali deta hai, aur soup mana karta hai. Bina sauce ke burger none print karta hai."
-tags: ["factory","builder","creational"]
+description: "Desk veg thali ya egg thali deta hai, aur soup ko refused kehta hai. Bina sauce ke burger none print karta hai."
+tags: ["factory", "builder", "creational"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Har caller mein bikhra new ka matlab hai naya meal type har caller ko edit kare. Factory woh ek jagah hai jo naam jaanti hai. Builder us object ke liye hai jiske kai optional parts hon, taaki aap ek constructor mein nulls ki lambi list na bhejo.
+Har screen apna `new` likhe, to naya meal type har screen ko edit karwata hai. Factory woh ek jagah hai jo naam se class chunti hai. Builder us object ke liye hai jiske kai optional parts hon, taaki constructor mein lambi null list na bhejni pade. Interviewer poochta hai kaun `new` karta hai, caller ya ek class. Asli job mein naya plate type ek desk pe judta hai, har button ke handler pe nahi.
 
 ## Definition
 
-MealDesk.make ek naam leta hai. veg veg thali deta hai. egg egg thali deta hai. Baaki sab, soup samet, refused aur naam deta hai. Caller thali construct nahi karta. BurgerOrder parts ikattha karta hai aur ek baar build karta hai. sauce gayab ho sakta hai. Print throw karne ki jagah none use karta hai. Zaroori parts zaroori rehte hain. Optional parts ka default dikhta hai.
+Creational pattern `new` ko ek class mein rakhta hai, har caller mein nahi. English term creational pattern hai. Factory ek naam leta hai aur us naam ki class banata hai. Builder parts ko alag-alag calls se set karta hai, phir ek baar object deta hai. Caller class ka naam andar nahi likhta.
 
-Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
+Chhota example: naam `veg` `veg thali` deta hai. Naam `soup` `refused soup` deta hai. Sauce ke bina burger `sesame bean none` print karta hai.
+
+## How it works
+
+### Naam se class, caller se nahi
+
+`MealPlate` interface `plate()` maangta hai. `VegPlate` `veg thali` return karta hai. `EggPlate` `egg thali` return karta hai. `MealMaker.make` string dekhta hai. `"egg"` pe `new EggPlate()` hai. `"veg"` pe `new VegPlate()` hai. Baaki naam pe `null` hai. `main` veg aur egg pe `plate()` call karta hai. Soup pe woh pehle `null` check karta hai. `null` ho to print `refused soup` hai, `plate()` nahi.
+
+Yeh split jaan-bujh kar dikhta hai. Factory unknown naam pe object nahi banati. Woh `null` deti hai. Shabd `refused soup` `main` likhta hai, factory nahi. Ek hi `main` yeh yaad rakhta hai. Doosra caller jo seedha `make("soup").plate()` likhe, `null` pe method call karega aur crash karega. Isliye refusal factory ke return mein hona behtar shape hai, lekin yeh file `null` dikhati hai taaki aap woh risk dekho. Print phir bhi `refused soup` hai, kyunki yeh `main` check bhoolta nahi.
+
+Caller `VegPlate` ka naam nahi likhta. Woh `"veg"` likhta hai. Nayi plate, jaise `FishPlate`, `make` ke andar ek branch hai aur ek nayi class hai. Har screen ka `new` nahi badalta. Yahi factory ki wajah hai. `new` bikhra ho to har caller ko class ka naam pata hona chahiye, aur unknown naam ka refusal har caller ko khud likhna chahiye.
+
+`equals` naam pe hai, `==` nahi. `"egg".equals(kind)` tab bhi safe rehta hai jab `kind` null ho, lekin yahan call `kind` pe nahi, literal pe hai: `"egg".equals(kind)`. Null kind `false` hai aur `null` return hota hai. Sample null kind nahi bhejta.
+
+### Optional part alag call hai
+
+`BurgerStack` teen fields se shuru hota hai: `bun` `plain`, `patty` `missing`, `sauce` `none`. `BurgerMaker` ek stack rakhta hai. `bun`, `patty`, aur `sauce` field set karke `this` return karte hain, isliye calls jud sakti hain. `build` wahi stack return karta hai. Woh copy nahi banata.
+
+Poora order `bun("sesame").patty("bean").sauce("mint").build()` hai. `describe` `sesame bean mint` hai. Doosra order sauce call chhod deta hai. Field default `none` rehta hai. Print `sesame bean none` hai. Sauce gayab hone pe throw nahi hota. Design ne sauce ko optional kaha, isliye default dikhta hai. Zaroori part, jaise patty, default `missing` rakhta hai taaki bhool dikhe. Sample dono burgers pe patty set karta hai, isliye `missing` print nahi hota.
+
+`build` ke baad wahi object bahar hai. Agar koi `sauce` ko `build` ke baad phir set kare, pehle se return ho chuka burger bhi badal jaayega, kyunki reference ek hai. Sample aisa nahi karta. Do orders do `new BurgerMaker()` hain, isliye do stacks hain. Ek maker ko doosri baar `build` karoge to wahi object dobara milega.
+
+Builder tab kaam aata hai jab parts kai hon aur kuch optional hon. Ek hi zaroori field ho, aur koi option na ho, to seedha constructor saaf hai. Builder us case mein calls ki line lamba kar deta hai aur default chhupa deta hai. Factory tab kaam aati hai jab class hi naam se badle. Builder class nahi badalta. Woh ek hi class ke fields bharta hai.
+
+### Null aur none alag jawab hain
+
+Soup ka `null` ka matlab hai class bani hi nahi. Sauce ka `none` ka matlab hai object bana, aur woh part default pe hai. Dono ko ek shabd mat do. `null` pe `plate()` crash hai. `none` ek normal string hai jo `describe` chhaap sakta hai. Interview mein bolo: unknown type refuse hota hai, missing optional part naam leta hai.
+
+Factory ki mapping ek jagah hai. Builder ka default ek jagah hai. Caller dono mein `new VegPlate` ya `burger.sauce = "none"` seedha nahi likhta. Pehla `make` se hota hai. Doosra setter se hota hai. Isse rule badalne pe ek file khulti hai.
+
+| | Factory | Builder |
+| --- | --- | --- |
+| Kya hai | Naam se class chunti hai | Ek class ke parts call se set hote hain |
+| Syntax | `MealMaker.make("veg")` | `bun(...).patty(...).build()` |
+| Kab use karo | Type ka set naam se band ho | Kai parts hon, kuch optional hon |
+| Speed ya memory | Ek `new`, ek branch | Ek object, har setter ek field |
+| Common pitfall | Unknown pe `null`, doosra caller crash | `build` ke baad wahi object badal jaaye |
+
+Naam class badalta ho to factory chuno. Ek hi class ke optional parts hon to builder chuno. Dono ek saath tab jab meal ka type bhi naam se aaye aur us type ke andar kai optional parts hon.
 
 ## Example
 
-Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
-
-Caller veg, egg, ya soup maangta hai. Soup desk pe nahi hai.
+Caller `veg`, `egg`, aur `soup` maangta hai. Teeno lines kya hongi? Output se pehle guess karo.
 
 ```java MealDesk.java run
 interface MealPlate {
@@ -71,7 +108,9 @@ egg thali
 refused soup
 ```
 
-Burger bun, patty, aur sauce se banta hai. Gayab sauce shabd none hai, crash nahi.
+`"veg"` `VegPlate` hai, `plate()` `veg thali` hai. `"egg"` `EggPlate` hai, `egg thali` hai. `"soup"` kisi branch mein nahi hai, factory `null` deti hai. `main` `null` dekhta hai aur `refused soup` print karta hai. `plate()` us teesri line pe chalta hi nahi.
+
+Ab do burgers. Ek mein sauce `mint` hai. Doosre mein sauce call nahi hai. Dono `describe` lines kya hongi? Output se pehle guess karo.
 
 ```java BurgerOrder.java run
 class BurgerStack {
@@ -125,90 +164,68 @@ sesame bean mint
 sesame bean none
 ```
 
-Veg maango, phir egg, phir soup. Lines veg thali, egg thali, refused soup hain. Phir sesame, bean, aur mint se burger banao. Line sesame bean mint hai. Doosra sesame aur bean se banao, sauce ke bina. Line sesame bean none hai. Factory ne unknown meal mana kiya. Builder ne missing optional part maan liya aur uska naam liya.
+Pehla maker teen fields set karta hai. `describe` unhe space se jodta hai: `sesame bean mint`. Doosra maker sauce nahi chhuta. Field wahi rehti hai jo class pe likhi hai, `none`. Print `sesame bean none` hai. Dono lines alag makers se aati hain, ek shared burger se nahi.
 
-Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
+Khud try karo. `new BurgerMaker().patty("bean").build().describe()` kya hai?
 
-## Dry run
-
-veg veg thali se milta hai. egg egg thali se milta hai. soup key nahi hai, isliye line refused soup hai. Pehla burger teen parts ka hai. Doosra burger do parts ka hai aur sauce slot none print karta hai. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
+:::answer
+`plain bean none`. `bun` call nahi hui, isliye default `plain` rehta hai. `patty` `bean` hai. `sauce` call nahi hui, isliye `none` rehta hai. `describe` teen fields ko space se jodta hai. Throw nahi hota.
+:::
 
 ## Common mistakes
 
-- Har screen ko meal ke liye new call karne dena.
-- Builder use karna jab object ke paas ek zaroori field ho aur koi option na ho.
-- Gayab sauce pe throw karna jab design ne sauce ko optional kaha.
-- Soup ke liye null return karna. Sample refused soup kehta hai taaki caller wajah print kar sake.
+- Har screen ko `new VegPlate` ya `new EggPlate` likhne dena.
+- Builder tab use karna jab ek zaroori field ho aur koi optional part na ho.
+- Optional sauce pe throw karna. Sample `none` print karta hai.
+- `make("soup")` ka `null` bhool kar `plate()` call karna. Yeh `main` pehle null check karta hai.
+- `build` ke baad usi maker pe field badalna. Return hua object wahi stack hai, copy nahi.
 
 ## Summary
 
-- Factory akeli jagah hai jo naam ko meal se map karti hai.
-- veg thali, egg thali, aur refused soup teen lines hain.
-- Builder parts ikattha karta hai, optional sauce samet.
-- sesame bean mint poora hai. sesame bean none ne sauce chhoda.
-- Unknown meals mana hote hain. Missing optional parts ka naam hota hai, throw nahi.
+- **Factory.** `make` naam se class chunta hai. Caller `VegPlate` khud `new` nahi karta.
+- **Teen lines.** `veg thali`, `egg thali`, aur `refused soup`. Teesri line `main` likhta hai, kyunki factory `null` deti hai.
+- **Builder.** Parts alag calls se set hote hain. Chhoda hua sauce `none` rehta hai.
+- **Do burgers.** `sesame bean mint` poora hai. `sesame bean none` ne sauce call chhod diya.
+- **Alag jawab.** Unknown type `null` hai. Missing optional part ek default string hai.
+
+Agla chapter Adapter aur decorator hai, jahan purani class ko edit kiye bina naya call judta hai.
 
 ## Practice
 
-1. Soup ke liye desk kya return karta hai?
+1. `MealMaker.make("soup")` object kya deta hai, aur `refused soup` likhta kaun hai?
 
 :::answer
-refused soup. Soup veg nahi hai aur egg nahi hai.
+Factory `null` deti hai. `"soup"` na `"egg"` hai na `"veg"`. `MealDesk` ka `main` `missing == null` dekhta hai aur `refused soup` print karta hai. Factory woh shabd return nahi karti. Doosra caller jo `null` pe `plate()` call kare, crash karega. Is file mein woh call nahi hai.
 :::
 
-2. Sauce gayab ho to line kya hai?
+2. Do `BurgerMaker` kyun hain? Ek maker pe pehle mint, phir bina sauce wala `build`, kya karega?
 
 :::answer
-sesame bean none.
-:::
-
-3. Thali ke liye new kaun call karta hai?
-
-:::answer
-Desk. Caller naam deta hai.
+Sample do makers isliye banata hai kyunki `build` wahi stack return karta hai jo maker ke andar hai. Ek maker pe `sauce("mint")` ke baad dubara `build` mint hi dikhayega, jab tak sauce field badal na jaaye. Naya `new BurgerMaker()` naya stack hai, jiska sauce ab bhi `none` hai. Isliye doosri line `sesame bean none` hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Factory kab kaafi hai?
+Factory caller ke new se kaise alag hai?
 ---
-Jab choice ek naam ho aur product ek object ho. Veg aur egg wahi shape hain. Soup refusal path dikhata hai.
+Caller naam deta hai, jaise `"veg"` ya `"egg"`. `MealMaker.make` class chunta hai aur `new` wahi karta hai. Caller `VegPlate` ka naam nahi likhta. Nayi plate `make` ke andar ek branch hai, har screen ka edit nahi. Unknown naam `null` hai. Is file mein `main` us `null` ko `refused soup` bana kar print karta hai.
 :::
 
 :::qa
-Builder behtar fit kab hai?
+Builder kab factory se behtar tool hai?
 ---
-Jab object ke kai slots hon aur kuch gayab ho sakein. Burger mein bun, patty, aur optional sauce hai.
+Jab class ek hi ho aur parts kai hon, kuch optional. Sauce chhodne pe object phir bhi banta hai aur field `none` rehti hai. Factory tab hai jab naam se class badal jaaye, jaise veg plate aur egg plate. Builder `BurgerStack` ko doosri class nahi banata. Woh fields set karta hai. Ek hi zaroori field ho to seedha constructor kaafi hai.
 :::
 
 :::qa
-Kai nulls wala constructor kyun nahi?
+none aur null ek sawal kyun nahi hain?
 ---
-Call site nahi bata sakti kaun sa null sauce tha. Builder us slot ka naam leta hai jo khaali raha.
+`null` ka matlab object bana hi nahi. `make("soup")` `null` deta hai, aur `plate()` us par crash karega. `none` burger ke sauce field ka default string hai. `describe` use chhaap sakta hai. `sesame bean none` ek normal line hai. Unknown type refuse hota hai. Missing optional part naam leta hai. Dono ko ek return mat banao.
 :::
 
 :::qa
-Factory ka caller kya jaanta hai?
+build copy kyun nahi deta?
 ---
-Jo naam usne maanga aur jo string wapas aayi. Woh nahi jaanta kaun si class construct hui.
+`BurgerMaker` ek `BurgerStack` rakhta hai aur setters usi ko likhte hain. `build` wahi reference return karta hai. `build` ke baad sauce badloge to pehle se pakda hua burger bhi badlega. Sample yeh nahi karta. Woh do alag `new BurgerMaker()` banata hai, isliye `sesame bean mint` aur `sesame bean none` do objects hain. Copy chahiye ho to `build` naya stack bhare. Yeh file woh copy nahi karti.
 :::
-
-:::qa
-Kya factory nahi banana chahiye?
----
-Woh object jise aap ek jagah bina choice ke banate ho. Wahan new saaf hai. Printed line ek input pe rule hai.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

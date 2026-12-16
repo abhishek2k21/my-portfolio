@@ -2,26 +2,59 @@
 title: "From a requirement to classes"
 slug: requirements-to-classes
 section: lld
-description: "Customer, order, and dish are nouns. Place is a verb. The first ticket is idli at 40."
-tags: ["requirements","classes","nouns"]
+description: "customer and order become classes, place becomes a method, and quickly is skipped. The ticket line is order 12 idli 40."
+tags: ["requirements", "classes", "nouns"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-A requirement is a sentence. A design is the nouns you promote to classes and the verbs you promote to methods. Adverbs such as quickly are not classes. If you skip this cut, you invent a Manager class and the sentence is still unbuilt.
+A requirement is one sentence. The design is the nouns and verbs in that sentence, not an empty class named Manager. A word such as `quickly` does not become a class, because it has neither a field nor a method. An interviewer asks for the first cut: which word is a class, which is a method, and which is a skip. Where you'll see this in a real job: a ticket exists when the noun has an id, a name, and a price, and a verb joins them into one line.
 
 ## Definition
 
-NounPick walks the words. customer, order, and dish become classes. place becomes a method. quickly is skipped. DeskOrder then builds that cut: a customer places an order whose dish is idli and whose price is 40. The printed ticket is the proof the nouns became fields. A class with no fields and no methods is a noun you have not finished.
+A noun that owns data becomes a class, and a verb that changes that data becomes a method. The English term for this cut is noun-verb analysis. A word that only says the manner, such as `quickly`, is a skip. No class is built for it.
 
-Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
+Tiny example: `customer` is a class, `place` is a method, `quickly` is a skip, and `order` is a class. The ticket that gets built prints `order 12 idli 40`.
+
+## How it works
+
+### The job of the word comes before the class name
+
+`NounPick.kind` takes one word. `customer`, `restaurant`, `dish`, and `order` return `class`. `place`, `add`, and `cancel` return `method`. Everything else is `skip`. `main` runs four words: `customer`, `place`, `quickly`, `order`. The print is four lines: `customer class`, `place method`, `quickly skip`, `order class`.
+
+`quickly` is a skip because it is an adverb. It says how fast the work happened. It stores nothing and changes nothing. A class for it would be an empty box: no field, no method. `restaurant` is a class in the list, and this `main` does not print it. The method is ready. The sample does not put that word in the array.
+
+This first program only gives a label. It does not build an object. A wrong label makes the second program grab the wrong noun. The cut comes first, and `new` comes after. A word that is `skip` does not get a `new` at all.
+
+### The fields are the ones in the sentence
+
+`PlateItem` has `name` and `price`. Both are `final`. In this sample they do not change after the plate is built. `FoodTicket` has an `id` and one `PlateItem`. `line` returns `"order "` plus the id, a space, the name, a space, and the price. `main` does `new PlateItem("idli", 40)`, then `new FoodTicket(12, plate)`. The print is `order 12 idli 40`.
+
+`id` is the identity of the order. `idli` is the name of the dish. `40` is the price. Price is not its own class, because `40` has no method. It is a field of `PlateItem`. If a tax rule arrives later, that is a separate class. In this sentence it is one number. The dish is a class because the name and the price stay together. The order is a class because the id knows that plate through one ticket.
+
+`place` is a method label in the first program. In the second program it is `main` doing `new FoodTicket`. There is no method named `place` in this file. The work is the same: seat an order with a dish and a price. A customer object is not in the second file. The first file called `customer` a class. The second file shows the ticket. In an interview you can make the customer the owner of the ticket. Here the print is only the order line, so the fields show directly.
+
+### A verb is not a new noun
+
+If the next sentence says the kitchen accepts the order, `accept` is one more method. It is not a new noun. `kind` will call it `method` when the word is on the list. `cancel` is already a method. A new noun appears when new data appears, such as a separate payment that has its own id. One more action, with no new data, is one method on the old class.
+
+Two verbs on one class split when their reasons to change differ. `line` only prints. If that same class also took a payment, the format and the money rule would stick in one file. The sample in this chapter is small enough that the ticket only builds a line. There is no payment here.
+
+| | Noun | Verb | Adverb |
+| --- | --- | --- | --- |
+| What it is | Owner of data, a class | Work that changes data, a method | Manner, a skip |
+| Syntax | `class FoodTicket` | `line()` or `place` | no `new` for `quickly` |
+| When to use | There is an id, a name, or a price | The sentence asks for an action | The word only says fast or slow |
+| Speed or memory | One object and its fields | One call | Nothing allocated |
+| Common pitfall | Turning the price into its own class | Treating `quickly` as a method | Building an empty Manager class |
+
+Pick a class when there is a field. Pick a method when there is work. Skip a word that is only manner. Do not build a box for `quickly`.
 
 ## Example
 
-Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
-
-The sentence is scanned for nouns and verbs. Quickly is skipped. Place stays a method.
+Which of the four words falls into class, method, or skip? Guess the four lines before the output.
 
 ```java NounPick.java run
 public class NounPick {
@@ -54,7 +87,9 @@ quickly skip
 order class
 ```
 
-The desk places one order. The line is order 12, dish idli, price 40.
+`customer` and `order` are class words on the list. `place` is on the method list. `quickly` is on neither list, so it is `skip`. `kind` does not build an object. It only returns a label.
+
+Now one ticket. Id `12`, dish `idli`, price `40`. What is the line? Guess it before the output.
 
 ```java DeskOrder.java run
 class PlateItem {
@@ -97,90 +132,68 @@ public class DeskOrder {
 order 12 idli 40
 ```
 
-Read customer class, place method, quickly skip, order class. That is the first program. The second program places order 12 for idli at 40. The id is the order's identity. The dish and the price are fields, not a second class stuffed into the print by accident. If the sentence later says the kitchen accepts the order, accept is another method. It is not a new noun.
+`line` joins `order `, then id `12`, a space, `idli`, a space, and `40`. The name and the price are fields of the plate. The id is a field of the ticket. Price is not its own class. `quickly` is nowhere on this line, because the first program skipped it.
 
-An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
+Try it yourself. What do `kind("cancel")` and `kind("restaurant")` return?
 
-## Dry run
-
-Keep the nouns customer, order, and dish. Keep the verb place as a method. Drop the adverb quickly because it is not data. The ticket from that cut is order 12 for the dish idli at price 40. The id is the identity of that one order. The dish name and the price are fields on it. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
+:::answer
+`cancel` is `method`, because it is in the second `if`. `restaurant` is `class`, because it is in the first `if`. Neither word is in the `main` array, so the sample does not print them. The method already knows them.
+:::
 
 ## Common mistakes
 
-- Making a class called Quickly.
-- Making one class called System that places, cooks, and prints.
-- Losing the price because it was a number, not a fancy noun.
-- Starting with a database table before the sentence has nouns.
+- Turning `quickly` into a class. It has no field.
+- Turning the price `40` into its own class, when it is one number on `PlateItem`.
+- Treating `place` as a new noun. It is work, not data.
+- Writing only the class name and leaving out the id, the name, and the price. An empty box does not finish the sentence.
+- Treating the label from `kind` as the object. The first file prints. The second file does `new`.
 
 ## Summary
 
-- Nouns become classes. Verbs become methods. Adverbs are skipped.
-- customer, order, and dish stay. quickly goes.
-- place is a method, not a class.
-- The first ticket is order 12, idli, 40.
-- A class needs fields or methods. A bare name is not a design.
+- **The cut.** `customer` and `order` are classes. `place` is a method. `quickly` is a skip.
+- **Skip.** An adverb holds no data and does no work. There is no `new` for it.
+- **Ticket.** `FoodTicket` holds id `12` and points at a `PlateItem`.
+- **Line.** The print is `order 12 idli 40`. The name and the price belong to the plate.
+- **Price field.** `40` has no method of its own, so it does not become a class.
+
+The next chapter is Parking lot, where one spot holds one plate or stays empty.
 
 ## Practice
 
-1. Which word is skipped?
+1. What does `kind("fast")` return, and why is there no class for that word?
 
 :::answer
-quickly. It is not a noun and not a verb you can put on a class.
+`skip`. `fast` is on neither list. Like `quickly`, it only says the manner. It has no id, name, or price. A class appears when the word owns data. A method appears when the word is work such as `place`, `add`, or `cancel`. `fast` is neither.
 :::
 
-2. What is the first ticket?
+2. What does `new FoodTicket(7, new PlateItem("dosa", 50)).line()` print?
 
 :::answer
-order 12, dish idli, price 40.
-:::
-
-3. What is place?
-
-:::answer
-A method. The noun is order. The verb is place.
+`order 7 dosa 50`. `line` joins the id, the plate name, and the plate price with spaces. `7` is the ticket id. `dosa` and `50` are fields of the plate. `quickly` does not appear in this string. The price is still a field, not a separate class.
 :::
 
 ## Interview Q&A
 
 :::qa
-How do you cut a sentence?
+Why is quickly not a class?
 ---
-Underline nouns and verbs. Drop adverbs and adjectives unless they are real data, like a price.
+`quickly` is an adverb. It says how fast the work happened. It does not store an id, a name, or a price, and it does not change a field. `kind` returns `skip` for it. A class is built for a word that owns data, such as `customer` and `order`. An empty Manager box does not finish the sentence.
 :::
 
 :::qa
-Why is dish a class or a field?
+place is a method and order is a class. What is the difference?
 ---
-In this lesson the ticket stores the dish name and the price on the order. If dishes later have their own menu rules, dish earns its own class. Say which version you are in.
+`order` owns data: an id and a plate. `place` is the work that builds the ticket. The first file labels `place` as `method`. The second file does that work with `new FoodTicket(12, plate)`. A verb does not become a new noun. A new noun arrives when new data arrives, not when there is only a new action.
 :::
 
 :::qa
-What did NounPick print for quickly?
+Why is 40 not its own class?
 ---
-skip. That word does not become a type. The printed line is the rule on one input. The printed line is the rule on one input.
+In this sentence `40` is a number. It has no method. It is the `price` field of `PlateItem`, next to the name `idli`. `line` prints it directly: `order 12 idli 40`. A separate class appears when the price has a rule of its own, such as tax. This chapter does not run that rule. The number stays a field.
 :::
 
 :::qa
-What is the id for?
+Why does the first file not build an object?
 ---
-Identity. Order 12 is one order. A second place would be another id. The printed line is the rule on one input.
+`NounPick` only gives a label: class, method, or skip. `new` on a wrong label builds the wrong box. `quickly` is a skip, so it has no `new`. `DeskOrder` does `new` once the nouns are settled: the plate has a name and a price, and the ticket has an id. The print `order 12 idli 40` is the proof of those fields.
 :::
-
-:::qa
-What is the next class after this cut?
----
-Only a noun the sentence still needs. Do not add a Manager because the list looks short. The printed line is the rule on one input.
-:::
-
-## Problems
-
-Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

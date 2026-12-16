@@ -1,94 +1,73 @@
 ---
-title: Processes
+title: "Processes"
 slug: processes
 section: git-devops
+description: "Process chal raha program hai, PID se pehchanta hai, aur SIGTERM saaf exit maangta hai jabki SIGKILL mauka nahi deta."
+tags: ["linux", "process", "ps", "kill"]
 code: none
-description: "PID, ps, background jobs, aur SIGTERM versus SIGKILL. Zombie aur orphan ka farq."
-tags: [linux, process, ps, kill]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Process ek chal raha hua program hai. Uske paas apna address space, ek PID, aur ek PPID hota hai. PID process id hai. PPID parent ki id hai. Jab aap shell mein command chalate ho, shell parent hoti hai aur command child. ps process list dikhata hai. ps -ef unix style hai: sab processes, full format. ps aux bhi list dikhata hai, BSD style arguments ke saath. Dono interview mein acceptable hain. PID 1 aksar systemd hota hai, jo baaki processes ko adopt kar sakta hai jab unka parent mar jaaye. Yeh Docker container nahi hai. Yeh ek Linux machine ka process table hai.
+Galat number pe signal doosre kaam ko rok deta hai, aur `kill -9` pehle bhejne se process files band nahi kar pata. PID reuse hota hai, isliye sirf number yaad rakhna kaafi nahi. Interviewer SIGTERM aur SIGKILL, aur zombie aur orphan ka farq poochta hai. Asli job mein pehle command naam padhte hain, phir 15 bhejte hain, aur kuch second baad hi 9 sochte hain. Yeh chapter ek Linux process table hai.
 
-Foreground command tab tak shell ko rok ke rakhti hai jab tak woh khatam na ho. Ant sign, &, use background mein chalu karta hai aur shell aapko prompt wapas de deti hai. jobs un background tasks ko dikhata hai. fg ek ko saamne lata hai. Ctrl-Z process ko kill nahi karta. Woh SIGTSTP bhejta hai, yaani pause. bg use background mein continue karta hai. kill signal bhejta hai. Default SIGTERM hai, number 15, jo process se nikaalne ko kehta hai. SIGKILL, number 9, pakda nahi ja sakta. Pehle 15 try karo. 9 tab jab process 15 ko ignore kar raha ho. Demo PID 4242 tutorial number hai, kisi company ka live process nahi.
+## Definition
 
-## 1. PID aur list
+Process ek chal raha program hai. Uske paas apna address space, ek PID, aur ek PPID hota hai. PID process id hai. PPID parent ki id hai. Jab aap shell mein command chalate ho, shell parent hoti hai aur command child. `ps` process list ka snapshot dikhata hai. Signal process se baat karta hai. Default signal SIGTERM hai, number 15, jo nikalne ko kehta hai. SIGKILL, number 9, pakda nahi ja sakta.
 
-### 1.1 ps kya dikhata hai
+Chhota example: `sleep 30 &` shell ko free karta hai aur ek background process chhodta hai. `jobs` us shell ka number dikhata hai. `ps` usi kaam ka PID dikhata hai. Dono numbers same nahi hote.
 
-ps -ef ke columns mein UID, PID, PPID, time, aur CMD hote hain. UID kaun sa user hai. TTY ? ka matlab hai process kisi terminal se juda nahi. TIME CPU time hai, wall clock nahi. CMD arguments ke saath ho sakta hai, isliye aap dekh sakte ho ki yeh demo-worker hai ya koi aur binary. ps aux percentage CPU aur memory bhi dikhata hai. Woh percentage us moment ki hai, koi company SLA nahi. top ya htop live view hai. ps ek snapshot hai. Interview mein snapshot aur live view ka farq bolo.
+## How it works
 
-PID kabhi reuse hota hai jab purana process khatam ho chuka ho. Isliye aap number dekh kar kill mat karo jab tak CMD na padh lo. Galat PID doosre user ka process ho sakta hai, aur aap use signal nahi de paoge agar woh aapka nahi. Root kisi ko bhi signal de sakta hai. Apne user tak raho. pgrep naam se PID dhundhta hai. pkill naam se signal bhejta hai. Dono convenient hain aur dono khatarnak hain agar pattern bahut chauda ho. Pehle pgrep se list dekho, phir ek PID ko kill karo. Pattern se pkill tab hi jab aap sure ho.
+### List, parent, aur PID 1
 
-### 1.2 Parent aur PID 1
+`ps -ef` unix style hai: UID, PID, PPID, time, aur CMD. UID kaun sa user hai. TTY `?` ka matlab process kisi terminal se juda nahi. TIME CPU time hai, wall clock nahi. `ps aux` CPU aur memory ka ek moment dikhata hai. Woh percentage SLA nahi. `top` live view hai. `ps` snapshot hai. PID tab reuse hota hai jab purana process khatam ho chuka ho. Number dekh kar signal mat bhejo jab tak CMD na padh lo. Doosre user ka process aapka signal nahi lega. Root kisi ko bhi signal de sakta hai. Apne user tak raho.
 
-Har process ka parent hota hai, PID 1 ko chhod kar. Jab child khatam hota hai, parent ko wait karna chahiye, taaki kernel uski exit status de sake. Shell yeh karti hai, isliye aapko prompt ke baad status milti hai. Agar parent wait na kare, child zombie ban sakta hai. Us par agla section hai. pstree -p numbers ke saath tree dikhata hai. Lambi tree mein aap dekh sakte ho ki kaun kisne start kiya. Yeh debug ka pehla step hai jab aap samajhna chahte ho ki process kyun zinda hai. Kisi ne start kiya, woh parent hai.
+`pgrep` naam se PID dhundhta hai. `pkill` naam se signal bhejta hai. Dono tab khatarnak hain jab pattern bahut chauda ho. Pehle `pgrep` se list dekho, phir ek PID ko signal do. Har process ka parent hota hai, PID 1 ko chhod kar. Child khatam ho to parent ko wait karna chahiye, taaki kernel exit status de sake. Shell yeh karti hai. `pstree -p` tree dikhata hai. PID 1 ko `kill -9` mat bhejo. Woh userspace ka root hai. Use maarne se machine unstable ho sakti hai. Container ke andar PID 1 alag kahani hai. Woh baad ke course ka point hai. Yahan normal process table yaad rakho.
 
-PID 1 ko kill -9 se nahi hatana. Woh boot ke baad userspace ka root hai. Use maarne se machine unstable ho sakti hai ya reboot jaisa asar ho sakta hai. Is course mein PID 1 ko signal karna mana hai. Aap apne demo-worker ko signal karte ho. Container ke andar PID 1 alag kahani hai, kyunki wahan aapka app khud PID 1 ban sakta hai aur signals ko ignore kar sakta hai agar woh init ki tarah behave na kare. Woh Docker chapter ka point hai. Yahan ek normal Linux process table yaad rakho.
+### Foreground, background, aur signal
 
-## 2. Foreground aur background
+`sleep 30` shell ko rokta hai. `sleep 30 &` turant prompt de deta hai. `jobs` is shell ke job numbers dikhata hai, jaise `[1]`, state Running ya Stopped. `fg %1` use saamne lata hai. `bg %1` stopped job ko background mein continue karta hai. Yeh numbers PIDs nahi hain. Doosri terminal mein `jobs` khali ho sakta hai, kyunki job table us shell ki hai. Process `ps` mein dikhega.
 
-### 2.1 Ampersand aur jobs
+Ctrl-C foreground ko SIGINT bhejta hai. Zyada tar programs exit kar jaate hain. Ctrl-Z SIGTSTP bhejta hai, yaani pause. Process memory mein rehta hai, CPU nahi leta, jab tak `fg` ya `bg` na ho. Ctrl-D signal nahi hai. Woh terminal pe EOF hai. In teeno ko mix mat karo. Shell band hone pe children ko SIGHUP mil sakta hai. `nohup` hangup ignore karwata hai, isliye logout ke baad bhi process chal sakta hai. `nohup` service manager ki jagah nahi hai. `&` sirf shell ko free karta hai. Crash pe process khatam ho jaata hai. Dobara uthna supervisor ka kaam hai.
 
-sleep 30 shell ko tees second rokta hai. sleep 30 & turant prompt de deta hai. Shell job control rakhti hai. jobs list mein ek number dikhta hai, jaise [1], aur state Running ya Stopped. fg %1 us job ko foreground mein lata hai. bg %1 stopped job ko background mein continue karta hai. Yeh numbers PIDs nahi hain. Yeh is shell ke job numbers hain. Doosri terminal mein jobs khali ho sakta hai, kyunki job table us shell ki hai. Process phir bhi ps mein dikhega. Job control aur process table ko alag rakho.
+`kill 4242` aur `kill -15 4242` same hain. Acha program TERM pakad kar files band karta hai, buffer flush karta hai, aur exit karta hai. `kill -9` kernel se turant hatane ko kehta hai. Program ko chance nahi milta. Open file adhoori reh sakti hai. Pehle 15, kuch second ruko, `ps -p` se dekho, phir hi 9. `kill` ka success aksar kuch print nahi karta. Dobara `ps` chalao. Doosre user pe Operation not permitted aata hai. Galat PID pe No such process. `kill -l` names dikhata hai. 1 SIGHUP, 2 SIGINT, 9 SIGKILL, 15 SIGTERM, aur stop ke liye SIGTSTP. Kuch daemons HUP pe config reload karte hain. Assume mat karo.
 
-Ctrl-C foreground process ko SIGINT bhejta hai. Zyada tar programs usse exit kar jaate hain. Ctrl-Z SIGTSTP bhejta hai, jo pause hai. Process memory mein rehta hai, CPU nahi leta, jab tak aap fg ya bg na karo. Ctrl-D signal nahi hai. Woh terminal pe EOF hai, jaise cat ko khatam karna. In teeno ko mix mat karo. Background process terminal se jud kar bhi reh sakta hai. Jab aap shell band karte ho, shell children ko SIGHUP bhej sakti hai. nohup command us hangup ko ignore karwati hai, isliye logout ke baad bhi process chal sakta hai. nohup ko service manager ka replacement mat samjho.
+### Zombie, orphan, aur kaun sa process aapka hai
 
-### 2.2 Kaun sa process aapka hai
+Zombie, state Z ya defunct, finished process hai. Kernel exit status tab tak rakhta hai jab tak parent wait na kare. Zombie CPU ya memory almost nahi leta. Woh PID slot leta hai. `kill -9` use nahi hata sakta, kyunki woh pehle se dead hai. Fix parent mein hai: parent wait kare, ya parent band ho. Parent ke exit pe children PID 1 ko milte hain, aur PID 1 wait karke zombie reap kar leta hai. Parent ko 9 se maarna last option hai, aur sirf tab jab woh aapka ho.
 
-Shared machine pe doosre user ka worker aapka nahi hai. ps mein UID dekho. Apna id command se confirm karo. Phir sirf wahi PID lo jiska CMD aap pehchante ho. Demo mein naam demo-worker hai. Agar CMD java ya node ho aur arguments mein aapka jar dikhe, tab bhi soch kar signal bhejo. Ek process kai threads rakh sakta hai. ps default mein ek line dikha sakta hai. Threads alag processes nahi hote. Unka address space same hota hai. kill process ko signal deta hai, ek thread ko randomly nahi, jab tak aap specifically tid na choose karo. Roz ke kaam mein PID kaafi hai.
+Orphan alag hai. Orphan zinda process hai jiska parent mar chuka hai. PID 1 use adopt kar leta hai. Orphan chal raha hota hai. Zombie nahi chal raha. Zombie pe 9 bekaar hai. Orphan pe 15 normal exit ho sakti hai. `ps` ka STAT column yeh farq dikhata hai. Threads alag processes nahi hote. Unka address space same hota hai. Roz ke kaam mein PID kaafi hai.
 
-Background ka matlab yeh nahi ki process crash hone pe khud uth khada hoga. & sirf shell ko free karta hai. Crash pe process khatam ho jaata hai. Use dobara start karne ke liye supervisor chahiye, jaise systemd service. Yeh chapter supervisor nahi likhta. Woh baad ke production tools hain. Yahan aap process ko dekhna, rokna, aur background mein chhodna seekh rahe ho. Agar aap SSH session band karte ho aur process ko rakhna hai, nohup ya ek proper service use karo. Sirf & kaafi nahi, kyunki hangup use maar sakta hai.
+Sequence yaad rakho. `ps` se PID aur CMD likho. `id` se apna user dekho. `kill -15` bhejo. Do ya teen second ruko. `ps -p` dubara dekho. Gayab hai to kaam khatam. Zinda hai to phir 9. STAT Z ho to 9 mat bhejo. Parent dhoondo. `4242` tutorial PID hai, kisi live company process ka number nahi. Do terminals hon to `jobs` sirf us shell mein dikhega jisne `&` chalaya. Server pe `ps` aur `pstree` use karo.
 
-## 3. Signals
+| | SIGTERM `15` | SIGKILL `9` |
+| --- | --- | --- |
+| Kya hai | Nikalne ki request, program pakad sakta hai | Kernel turant hata deta hai, pakda nahi ja sakta |
+| Syntax | `kill -15 4242` ya sirf `kill 4242` | `kill -9 4242` |
+| Kab use karo | Pehle, taaki files aur buffer band hon | Jab 15 ke baad process ab bhi zinda ho |
+| Speed ya memory | Thodi der, saaf exit | Turant, adhoori file reh sakti hai |
+| Common pitfall | Success ko exit maan lena, `ps` dubara na dekhna | Zombie pe 9 bhejna, jo pehle se dead hai |
 
-### 3.1 15 pehle, 9 baad mein
+Pehle SIGTERM choose karo, aur SIGKILL tab jab process 15 ke baad bhi dikhe, kyunki 9 cleanup ka mauka nahi deta aur zombie pe woh signal milta hi nahi.
 
-kill 4242 aur kill -15 4242 same hain. Default TERM hai. Acha program ise pakad kar files band karta hai, buffer flush karta hai, aur phir exit karta hai. kill -9 4242 kernel se kehta hai ki process ko turant hata do. Program ko chance nahi milta. Open files adhoori reh sakti hain. Lock atak sakta hai. Isliye pehle 15, kuch second ruko, ps se dekho ki PID gayab hai ya nahi, phir hi 9. kill ka success silent hota hai. Koi output nahi ka matlab signal deliver ho gaya, yeh nahi ki process ne use accept karke saaf exit kiya. Dobara ps chalao.
+## Example
 
-Aap sirf un signals ko bhej sakte ho jinpe aapka right hai. Doosre user ko kill karne se Operation not permitted aata hai. Galat PID pe No such process aata hai. Dono errors useful hain. Unhe ignore mat karo. kill -l signal names ki list dikhata hai. Yaad rakhne layak: 1 SIGHUP, 2 SIGINT, 9 SIGKILL, 15 SIGTERM, aur stop ke liye SIGTSTP. HUP ka matlab hai terminal gaya, aksar process exit kar leta hai. Kuch daemons HUP pe config reload karte hain. Assume mat karo. Process ka documentation dekho. Demo-worker ko reload nahi samajhna.
-
-### 3.2 Zombie kill se nahi marta
-
-Zombie, ps mein defunct ya state Z, ek finished process hai. Kernel exit status tab tak rakhta hai jab tak parent wait na kare. Zombie CPU ya memory almost nahi leta. Woh PID slot leta hai. kill -9 use nahi hata sakta, kyunki woh pehle se dead hai. Signal dead process ko nahi milta. Fix parent ko karna hai: parent ko theek karo taaki woh wait kare, ya parent ko band karo. Parent ke exit pe children PID 1 ko milte hain, aur PID 1 wait karke zombie ko reap kar leta hai. Parent ko 9 se maarna last option hai, aur sirf tab jab woh aapka ho aur aap side effect samajhte ho.
-
-Orphan alag hai. Orphan zinda process hai jiska parent mar chuka hai. Use PID 1 adopt kar leta hai. Orphan chal raha hota hai. Zombie nahi chal raha hota. Interview mein yeh do shabd mix mat karo. Zombie dead hai, entry bachi hai. Orphan alive hai, naya parent mil gaya hai. Dono ko kill -9 se ek hi tarah treat karna galat hai. Zombie pe 9 bekaar hai. Orphan pe 15 uski normal exit ho sakti hai, kyunki woh ab bhi code chala raha hai. ps ka STAT column yeh farq dikhata hai.
-
-## 4. Sochi samajh kar rokna
-
-### 4.1 Pehle identify
-
-Ek chhota sequence yaad rakho. ps se PID aur CMD likho. id se apna user dekho. kill -15 bhejo. do ya teen second ruko. ps -p us PID ko dubara dekho. Gayab hai to kaam khatam. Zinda hai to logs dekho, ho sake to process graceful band ho. Phir hi -9. Agar STAT Z hai to -9 mat bhejo. Parent dhoondo. Yeh sequence production mein bhi wahi hai, farq itna hai ki wahan aap pehle team ko batate ho aur sirf us process ko chhete ho jo aapka incident hai. Yahan aap demo PID pe practice karte ho.
-
-nice aur renice priority badalte hain, signal nahi. High CPU process ko pehle kill karna zaroori nahi. Kabhi uski priority kam karna kaafi hota hai. Yeh extra detail hai. Core answer signals hi hai. Memory ke liye process RSS aur VSZ ps aux mein dikhte hain. Unhe exact leak mat kaho jab tak aap profile na karo. Ek snapshot ek number hai. Trend dekhne ke liye kai snapshots chahiye. Is chapter ka goal number collect karna nahi, process ko identify karke sahi signal bhejna hai.
-
-### 4.2 Job control ki seema
-
-Agar aapne do terminals kholi hain, to pehli ka jobs doosri mein nahi dikhega. ps dono mein dikhega, permissions ke hisaab se. Isliye server pe SSH karke jobs mat dhundo jab process kisi aur session ne start kiya ho. ps aur pstree use karo. tmux ya screen session ko logout ke baad bhi rakh sakte hain. Woh bhi job control se ek level upar hain. Unka naam jaan lo. Detail baad mein. Abhi itna kaafi hai ki & aapki current shell ka feature hai, machine ka service manager nahi.
-
-Practice ke liye sleep 300 & chalao, jobs dekho, ps mein PID dhoondo, kill -15 karo, aur ps se confirm karo. Phir ek zombie banana mushkil ho sakta hai bina chhote C program ke. Interview mein zombie ko words mein samjha dena kaafi hai. Use jan bujh kar production pe mat banao. Orphan ke liye parent ko band karke child ko zinda chhodna hota hai. Demo mein yeh carefully karo, PID 1 ko haath mat lagao. Company process list copy mat karo. 4242 tutorial hai.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-4242 tutorial PID hai. Pehle ps se CMD confirm karo. Aapki machine pe sleep ka PID alag hoga. Yeh company ki process list nahi hai.
+`~/demo` se yeh dekhna practice hai. `4242` tutorial PID hai. Pehle CMD confirm karo. Aapki machine pe `sleep` ka PID alag hoga. Neeche ka text example output hai, live server nahi.
 
 ```bash see-process.sh
 ps -ef
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 UID          PID    PPID  C STIME TTY          TIME CMD
 dev         4242    4100  0 10:00 ?        00:00:00 demo-worker
 ```
 
-Pehle -15. Kill successful ho to aksar kuch print nahi hota. Doosra ps header-only dikha sakta hai jab process ja chuka ho.
+Pehle `-15`. Signal deliver ho to aksar kuch print nahi hota. Neeche ka text example output hai, live server nahi.
 
 ```bash stop-demo.sh
 ps -p 4242 -o pid,stat,cmd
@@ -96,7 +75,7 @@ kill -15 4242
 ps -p 4242 -o pid,stat,cmd
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
   PID STAT CMD
@@ -104,165 +83,68 @@ Example output, CI mein nahi chalta:
   PID STAT CMD
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehla `ps` state S dikhata hai, yaani sleeping. Doosra header-only isliye hai kyunki process ja chuka hai. Khali output ko exit mat samjho jab tak doosra `ps` na dekho.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. `jobs` ka `[1]` PID kyun nahi hai, aur zombie `kill -9` se kyun nahi jaata?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A process is a running program with a PID and a parent. | Process chal raha program hai, PID aur parent ke saath.
-line: I read the command name before I send a signal. | Signal se pehle main command ka naam padhta hoon.
-line: SIGTERM asks the process to exit. SIGKILL does not let it clean up. | SIGTERM process se exit maangta hai. SIGKILL use cleanup nahi karne deta.
-line: A zombie is already dead. kill -9 does not reap it. | Zombie pehle se dead hai. kill -9 use reap nahi karta.
-line: An orphan is still running. PID 1 adopted it. | Orphan ab bhi chal raha hai. PID 1 ne use adopt kar liya.
-line: Ampersand frees the shell. It is not a service manager. | Ampersand shell ko free karta hai. Woh service manager nahi hai.
+:::answer
+`[1]` is shell ka job number hai. PID `ps` mein hota hai. Zombie pehle se finished hai. Kernel entry parent ke wait tak rakhta hai. Signal dead process ko nahi milta.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- CMD padhe bina PID pe signal bhejna. PID reuse hota hai.
+- Pehle `kill -9` chalana. Process files band nahi kar pata.
+- `kill` ke khali output ko exit maan lena. Dobara `ps -p` chalao.
+- Zombie ko orphan samajhna. Zombie dead entry hai. Orphan zinda process hai.
+- `&` ko service samajhna. Logout pe SIGHUP use maar sakta hai.
 
 ## Summary
 
-- **1. PID aur list.** ps -ef ke columns mein UID, PID, PPID, time, aur CMD hote hain. UID kaun sa user hai. TTY ? ka matlab hai process kisi terminal se juda nahi. TIME CPU time hai, wall clock nahi. CMD arguments ke saath ho sakta hai, isliye aap dekh sakte ho ki yeh demo-worker hai ya koi aur binary. ps aux percentage CPU aur memory bhi dikhata hai. Woh percentage us moment ki hai, koi company SLA nahi. top ya htop live view hai. ps ek snapshot hai. Interview mein snapshot aur live view ka farq bolo.
-- **2. Foreground aur background.** sleep 30 shell ko tees second rokta hai. sleep 30 & turant prompt de deta hai. Shell job control rakhti hai. jobs list mein ek number dikhta hai, jaise [1], aur state Running ya Stopped. fg %1 us job ko foreground mein lata hai. bg %1 stopped job ko background mein continue karta hai. Yeh numbers PIDs nahi hain. Yeh is shell ke job numbers hain. Doosri terminal mein jobs khali ho sakta hai, kyunki job table us shell ki hai. Process phir bhi ps mein dikhega. Job control aur process table ko alag rakho.
-- **3. Signals.** kill 4242 aur kill -15 4242 same hain. Default TERM hai. Acha program ise pakad kar files band karta hai, buffer flush karta hai, aur phir exit karta hai. kill -9 4242 kernel se kehta hai ki process ko turant hata do. Program ko chance nahi milta. Open files adhoori reh sakti hain. Lock atak sakta hai. Isliye pehle 15, kuch second ruko, ps se dekho ki PID gayab hai ya nahi, phir hi 9. kill ka success silent hota hai. Koi output nahi ka matlab signal deliver ho gaya, yeh nahi ki process ne use accept karke saaf exit kiya. Dobara ps chalao.
-- **4. Sochi samajh kar rokna.** Ek chhota sequence yaad rakho. ps se PID aur CMD likho. id se apna user dekho. kill -15 bhejo. do ya teen second ruko. ps -p us PID ko dubara dekho. Gayab hai to kaam khatam. Zinda hai to logs dekho, ho sake to process graceful band ho. Phir hi -9. Agar STAT Z hai to -9 mat bhejo. Parent dhoondo. Yeh sequence production mein bhi wahi hai, farq itna hai ki wahan aap pehle team ko batate ho aur sirf us process ko chhete ho jo aapka incident hai. Yahan aap demo PID pe practice karte ho.
-- **5. Edge.** ps snapshot hai. top live view hai. Percentage us moment ki hai, SLA nahi.
+- **PID.** Process chal raha program hai. Parent PPID hai. Signal se pehle CMD padho.
+- **Jobs.** `&` shell ko free karta hai. `jobs` ka number PID nahi hai. Doosri terminal use nahi dikhati.
+- **Stop.** Ctrl-C SIGINT hai, Ctrl-Z pause hai, Ctrl-D EOF hai. Teeno alag hain.
+- **15 phir 9.** SIGTERM saaf exit maangta hai. SIGKILL mauka nahi deta. Pehle 15, phir `ps`.
+- **Zombie.** Finished entry hai jab tak parent wait na kare. `kill -9` use reap nahi karta.
 
-## Practice Questions
+Agle chapter Shell Scripting mein aap shebang, `set -euo pipefail`, aur quotes padhoge.
 
-1. PID aur PPID kya hain?
+## Practice
 
-:::answer
-**Jawab:** PID is process ki id hai. PPID uske parent ki id hai.
-
-1. Shell aksar aapki command ka parent hoti hai.
-2. ps -ef yeh columns dikhata hai.
-3. PID reuse ho sakta hai, isliye CMD padho.
-4. PID 1 aksar systemd hota hai.
-
-**Edges:** ps snapshot hai. top live view hai. Percentage us moment ki hai, SLA nahi.
-:::
-
-2. & aur Ctrl-Z mein kya farq hai?
+1. `kill` kuch print kiye bina successful kyun lagta hai, aur aap kaise confirm karoge?
 
 :::answer
-**Jawab:** & process ko background mein start karta hai. Ctrl-Z foreground process ko pause karta hai.
-
-1. jobs shell ke job numbers dikhata hai, PID nahi.
-2. fg job ko saamne lata hai.
-3. bg stopped job ko background mein chalaata hai.
-4. Doosri terminal ka jobs table alag hota hai.
-
-**Edges:** Ctrl-C SIGINT hai, Ctrl-Z SIGTSTP hai, Ctrl-D EOF hai. Teeno alag hain.
+Signal deliver ho to `kill` aksar chup rehta hai. Yeh saaf exit ka proof nahi. `ps -p 4242` dubara chalao. Header ke baad koi line na ho to process ja chuka hai. State Z ho to process pehle se dead hai, aur 9 use nahi hatata.
 :::
 
-3. SIGTERM aur SIGKILL ka farq kya hai?
+2. Orphan zombie se kaise alag hai?
 
 :::answer
-**Jawab:** 15 process se saaf exit maangta hai. 9 kernel turant hata deta hai aur program use pakad nahi sakta.
-
-1. kill bina number ke 15 hai.
-2. Pehle 15, phir ps, phir zaroorat pe 9.
-3. Silent kill ka matlab deliver hua, clean exit nahi.
-4. Doosre user pe Operation not permitted aa sakta hai.
-
-**Edges:** SIGHUP aksar logout se aata hai. Kuch daemons ise reload samajhte hain. Assume mat karo.
+Orphan zinda process hai jiska parent mar chuka hai. PID 1 use adopt kar leta hai, aur 15 usse normal exit maang sakta hai. Zombie finished process ki entry hai. Parent ne wait nahi kiya. CPU almost nahi lagta, PID slot lagta hai. `kill -9` zombie ko reap nahi karta.
 :::
 
-4. Zombie ko kill -9 kyun nahi hataata?
-
-:::answer
-**Jawab:** Zombie pehle se exit kar chuka hai. Bachi hui entry parent ke wait ka wait kar rahi hai.
-
-1. STAT Z ya defunct zombie dikhata hai.
-2. Woh CPU almost use nahi karta.
-3. Parent ko theek karo ya parent ko band karo.
-4. PID 1 zombie ko reap kar leta hai jab parent mar jaaye.
-
-**Edges:** Orphan zinda hota hai aur PID 1 uska naya parent ban jaata hai. Zombie dead hota hai.
-:::
-
-5. Background process logout pe kyun mar sakta hai?
-
-:::answer
-**Jawab:** Shell children ko SIGHUP bhej sakti hai. & unhe service nahi bana deta.
-
-1. nohup HUP ko ignore karwata hai.
-2. systemd jaisa supervisor crash ke baad restart kar sakta hai.
-3. jobs doosri session mein nahi dikhta.
-4. ps se process dhoondo.
-
-**Edges:** tmux ya screen session ko logout ke baad rakh sakte hain. Woh job table se alag hain.
-:::
-
-6. Signal se pehle aap kya confirm karte ho?
-
-:::answer
-**Jawab:** CMD, arguments, aur UID. Phir 15. Phir ps se dekho ki PID gaya ya nahi.
-
-1. PID reuse ho sakta hai.
-2. pgrep se pehle list dekho.
-3. Chauda pkill pattern khatarnak hai.
-4. PID 1 ko is course mein signal mat karo.
-
-**Edges:** Agar STAT Z hai to -9 bekaar hai. Parent dhoondo.
-:::
-
-## Assignment
-
-Apni machine pe sleep 300 & chalao. jobs se job number likho. ps -ef se uska PID aur PPID dhoondo aur CMD confirm karo ki woh sleep hai. kill -15 us PID pe bhejo. Phir ps -p se dikhao ki process gayab hai. Ek alag note mein apne words mein likho: SIGTERM kya maangta hai, SIGKILL kyun last hai, zombie kyun 9 se nahi marta, aur orphan zombie se kaise alag hai. PID 1 ko signal mat dena. Kisi company server ka ps output copy mat karna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Process aur program mein kya farq hai?
+SIGTERM aur SIGKILL mein kya farq hai?
 ---
-Program disk pe file hai, jaise binary ya script. Process us program ka chal raha instance hai, apne address space, PID, aur PPID ke saath. Ek program kai processes bana sakta hai. ps process dikhata hai, file nahi.
-
-Shell parent hoti hai jab aap command chalate ho. PID 1 aksar systemd hai. Use kill nahi karte. ps -ef snapshot hai. top live hai. Percentage ko SLA mat kaho. CMD padho, sirf number mat dekho, kyunki PID reuse hota hai.
+SIGTERM number 15 hai aur default hai. Acha program ise pakad kar files band karta hai aur phir exit karta hai. SIGKILL number 9 hai. Kernel process ko turant hata deta hai, aur program signal pakad nahi sakta. Pehle 15 bhejo, kuch second ruko, `ps` se dekho, phir hi 9. `kill` chup reh sakta hai jab signal deliver ho. Khali output ko exit mat samjho. Zombie pe 9 bekaar hai, kyunki woh pehle se dead hai.
 :::
 
 :::qa
-Foreground, background, aur stop ko kaise alag karoge?
+Zombie aur orphan mein kya farq hai?
 ---
-Foreground shell ko block karta hai. & background mein start karta hai aur prompt wapas deta hai. jobs, fg, aur bg us shell ki job table hain. Ctrl-Z pause hai, SIGTSTP, kill nahi. bg us paused job ko background mein chalaata hai. Ctrl-C SIGINT hai. Ctrl-D EOF hai.
-
-Job number PID nahi hai. Doosri terminal mein jobs nahi dikhta. ps dikhata hai. Logout SIGHUP bhej sakta hai. nohup use ignore karwata hai. & service manager nahi hai. Crash pe process khud nahi uthhta.
+Zombie finished process hai. Kernel exit status tab tak rakhta hai jab tak parent wait na kare. Woh CPU almost nahi leta, PID slot leta hai, aur `kill -9` use nahi hata sakta. Orphan zinda process hai jiska parent mar chuka hai. PID 1 use adopt kar leta hai. Orphan pe SIGTERM normal exit ho sakti hai. Dono ko ek hi tarah treat mat karo. STAT column Z zombie dikhata hai.
 :::
 
 :::qa
-kill -15 aur kill -9 ko kis order mein use karte ho?
+`jobs` aur `ps` alag kya dikhate hain?
 ---
-Pehle 15. Woh SIGTERM hai. Program files band kar sakta hai aur exit kar sakta hai. Do second ruko aur ps -p se dekho. Agar process ab bhi zinda hai aur aap jaante ho ki woh atak gaya hai, tab 9. SIGKILL pakda nahi ja sakta, isliye cleanup nahi hota.
-
-Kill silent ho sakta hai. Iska matlab signal gaya, yeh nahi ki exit saaf hua. Galat user pe permission error aata hai. Galat PID pe No such process. PID 1 ko mat chhuo. Pehle CMD confirm karo.
+`jobs` is shell ke job numbers dikhata hai, jaise `[1]`, aur state Running ya Stopped. Woh PID nahi hai. Doosri terminal mein list khali ho sakti hai. `ps` process table dikhata hai, PID aur CMD ke saath, permissions ke hisaab se. `&` shell ko free karta hai. Woh process ko crash ke baad dobara start nahi karta. Shell band hone pe SIGHUP child ko maar sakta hai. `nohup` hangup ignore karwata hai, service manager ki jagah nahi leta.
 :::
 
 :::qa
-Zombie aur orphan ko define karo.
+Signal se pehle aap kya confirm karte ho?
 ---
-Zombie finished process hai jiska parent ne wait nahi kiya. ps mein state Z ya defunct hota hai. CPU nahi leta. PID slot leta hai. kill -9 use nahi hataata. Parent ko wait karna chahiye, ya parent ke marne ke baad PID 1 use reap karta hai.
-
-Orphan zinda process hai jiska parent mar chuka hai. PID 1 use adopt karta hai. Orphan code chala raha hai. Use 15 se band kiya ja sakta hai. Dono shabd alag hain. Zombie dead entry hai. Orphan living process hai.
+`ps` se PID aur CMD likho, aur `id` se apna user dekho. Doosre user ka process aapka signal nahi lega. PID reuse hota hai, isliye sirf number kaafi nahi. Phir `kill -15`, thodi der, phir `ps -p`. State Z ho to parent dhoondo, 9 mat bhejo. PID 1 ko signal mat karo. Tutorial number `4242` kisi live company process ka number nahi hai.
 :::
-
-:::qa
-pgrep aur pkill ko safe kaise use karte ho?
----
-pgrep pattern se PIDs dikhata hai. Pehle wahi chalao aur CMD confirm karo. Phir ek PID pe kill -15. pkill seedha signal bhejta hai. Chauda pattern, jaise sirf java, kai processes ko maar sakta hai. Use tab hi jab aap list dekh chuke ho.
-
-Apne UID tak raho. Doosre user ka process aapka incident nahi hai. Production pe team ko batao. Yahan sleep ya demo-worker pe practice karo. Company ki ps listing copy mat karo.
-:::
-
-:::qa
-Thread aur process ko ps mein kaise na uljhaayein?
----
-Process ka apna PID aur address space hota hai. Threads usi process ke andar kaam baantte hain aur memory share karte hain. ps aksar ek process ki ek line dikhata hai. Thread id alag ho sakti hai, lekin roz ka kill PID pe jaata hai.
-
-Parent child alag processes hote hain. pstree unka relation dikhata hai. Job number is relation ka replacement nahi. Pehle ps, phir signal. Agar aapko sirf ek thread rokna ho, woh advanced hai. Is chapter mein process level kaafi hai.
-:::
-

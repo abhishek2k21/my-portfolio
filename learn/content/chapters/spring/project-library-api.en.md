@@ -247,7 +247,7 @@ Status 200 and {"name":"Meera","fee":40}. The store's first index is 0. The cont
 - **Empty.** A fresh server returns 404 for index 0.
 - **Memory.** The list dies with the process. A database is the next part of the course.
 
-Next, an entity and a repository will keep the card in H2 instead of an `ArrayList`.
+The next chapter is OpenAPI, the written contract for this API. A version chapter follows it. Then an entity keeps the card in H2.
 
 ## Practice
 

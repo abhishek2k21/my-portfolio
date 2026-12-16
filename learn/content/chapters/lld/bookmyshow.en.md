@@ -1,27 +1,60 @@
 ---
-title: "Book one seat"
+title: "Booking one seat"
 slug: bookmyshow
 section: lld
-description: "A1 is booked for Neha. The second try is taken. A2 stays free. B9 does not exist."
-tags: ["booking","seat","hall"]
+description: "A1 is booked in Neha's name. Ravi hears taken. A2 stays free, and B9 is not a seat at all."
+tags: ["booking", "seat", "hall"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-A booking system is a parking spot with a person's name. The invariant is the same shape: a seat is free or it holds one booking. The extra rule is that a code which was never a seat is not a taken seat. It is absent.
+A seat follows the same rule as a parking spot: it is free, or it holds one booking. The extra rule is that a code which was never a seat cannot be created by booking it. An interviewer asks why the second name hears taken, why the neighbour does not change, and why B9 hears no seat. Where you'll see this in a real job: the hall owns the map. An unknown code does not insert a new seat.
 
 ## Definition
 
-MovieSeat stores a code and a boolean. The first book sets the flag and names the user. The second book sees the flag and returns taken. SmallHall stores a map of codes to holders. A1 and A2 start free. book checks the key, then the value. B9 is no seat. A2 stays free when A1 is taken by Neha. The hall owns the map. The seat, in the first file, owns the flag. Do not keep both a boolean and a name that can disagree.
+One seat is either free, or booked in one person's name. The English term for this rule is a seat invariant. A second book on the same code says `taken` and does not replace the name. A code that is not in the map at all is `no seat`.
 
-Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
+Tiny example: Neha books seat `A1`. Ravi hears `A1 taken`. In the hall, `A2` stays `free`. `B9` hears `no seat B9`.
+
+## How it works
+
+### A boolean only refuses, it does not store the name
+
+`MovieSeat` has a `code` and a `booked` boolean. The boolean starts `false`. `book` looks at `booked` first. When it is true, the return is `code + " taken"`. When it is false, `booked = true` and the return is `code + " booked for " + user`. The user's name is not a field. It exists only in the first return string.
+
+`main` first calls `book("Neha")`. The line is `A1 booked for Neha`. Then `book("Ravi")`. The flag is true, so the line is `A1 taken`. Ravi's name was not stored. Neha's name is also nowhere to read a second time, because the first string was printed and dropped. The boolean only says the second book is refused. It does not say who made the first book. For one seat, that refusal is the whole rule. The hall's question, the neighbour and the name, is not in this class.
+
+Without something setting the flag back to false, a later book never passes. This file has no unbook. Taken stays until some other method drops the flag. No such method is here.
+
+### The map keeps free or a name in one value
+
+`SmallHall` holds a `LinkedHashMap`. The constructor puts `A1` and `A2` as `"free"`. It does not put `B9`. `book` checks `containsKey` first. If the key is missing, the return is `"no seat "` plus the code. There is no put. If the key exists and the value is not `"free"`, the return is `code + " taken"`. If the value is free, `put(code, user)` runs and the return is `code + " " + user`.
+
+`main` calls `book("A1", "Neha")`. The line is `A1 Neha`. `row` joins `A1=` plus the value plus ` A2=` plus the value. The print is `A1=Neha A2=free`. Then `book("B9", "Ravi")`. The key is missing. The line is `no seat B9`. `B9` was never created in the map. `A2` is still `free`, because the booking of `A1` did not touch the other key.
+
+One value is enough because `"free"` and the name share one slot. A separate boolean and a separate name can drift: the flag can be true while the name is null, or a name can sit there while the flag is false. The map does not make that split. The value is either `free` or a person's name. `row` prints that value directly. `LinkedHashMap` keeps insertion order. `row` asks for the keys by name, not by a loop, so the line is `A1` then `A2` and it is fixed.
+
+### An unknown code is not a new seat
+
+`containsKey` comes first because missing and taken are different answers. `B9` is not taken. Taken means the seat existed and someone already has it. `B9` never existed. If you `put` on the missing branch, the hall grows and a bad code becomes a real seat. The invariant is that the seats are the ones the constructor inserted. `book` does not grow the size.
+
+A second book on `A1` would be `taken`, because the value is `Neha` and `"free".equals` is false. The sample does not run that second book on the hall. The first file shows that refusal with a boolean. The hall file shows the neighbour and the missing code. In an interview, say both lines: the same seat is `taken`, and an unknown code is `no seat`.
+
+| | Boolean flag | Map value |
+| --- | --- | --- |
+| What it is | Booked or not, the name is not stored | `free` or the person's name |
+| Syntax | `booked = true` | `seats.put(code, user)` |
+| When to use | One seat only refuses a second book | The hall must show the name and the neighbour |
+| Speed or memory | One boolean | One lookup, one string |
+| Common pitfall | You cannot print the name later | A missing key gets a new seat `put` |
+
+Pick the boolean when one seat only needs a refusal. Pick the map when the hall needs the name, the neighbour, and `no seat`. Do not `put` `B9`.
 
 ## Example
 
-Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
-
-Neha books A1. Ravi's try on A1 is taken.
+Neha books `A1`. What will Ravi hear on that same seat? Guess both lines before the output.
 
 ```java BookSeat.java run
 class MovieSeat {
@@ -58,7 +91,9 @@ A1 booked for Neha
 A1 taken
 ```
 
-The hall has A1 and A2. B9 is not a seat.
+The first call finds the flag false, sets it true, and the name Neha exists only in this string. The second call finds the flag true. The line is `A1 taken`. Ravi is not stored. The flag does not go back to false.
+
+The hall has `A1` and `A2`. It does not have `B9`. What are the three lines? Guess them before the output.
 
 ```java OneSeat.java run
 class SmallHall {
@@ -104,90 +139,68 @@ A1=Neha A2=free
 no seat B9
 ```
 
-Neha gets A1 booked for Neha. Ravi gets A1 taken. In the hall, A1 Neha, then the row A1=Neha A2=free, then no seat B9. The neighbour did not flip. The unknown code did not create a seat.
+The value of `A1` was `free`, and now it is `Neha`. The return is `A1 Neha`. `row` does not touch `A2`, so it stays `free`. `B9` is not a key. The method does not put it. The line is `no seat B9`. The map size is still `2`.
 
-An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
+Try it yourself. On the hall, `A1` is already Neha's. What does `book("A1", "Ravi")` return?
 
-## Dry run
-
-Flag false, book Neha, flag true, second book taken. Map A1 and A2 free. Book A1 for Neha. Row shows A2 still free. Book B9, key missing, no seat. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
+:::answer
+`A1 taken`. The value is `Neha`, not `"free"`. There is no `put`. Ravi does not become the holder of `A1`. `A2` does not change from this call. `no seat` happens when the key is missing. `A1` is not missing.
+:::
 
 ## Common mistakes
 
-- Creating B9 because someone asked for it.
-- Marking A2 booked because A1 was booked.
-- Returning taken for a seat that does not exist.
-- Keeping a booked flag that says true while the name is still free.
+- Replacing the name on the second book. `taken` leaves the old holder in place.
+- Calling `put` when `B9` is missing. A bad code becomes a new seat.
+- Keeping both a boolean and a name, which can drift apart. The map keeps one value.
+- Making `taken` and `no seat` the same word. One seat existed. The other never did.
+- Showing only the booked seat in `row`. The sample also says `A2=free`.
 
 ## Summary
 
-- A seat is free or booked for one person.
-- Neha books A1. Ravi hears A1 taken.
-- The hall row is A1=Neha A2=free.
-- B9 prints no seat. It is not created.
-- Check the key before you check whether it is free.
+- **One seat.** On `MovieSeat` the first book sets the flag true. The second line is `A1 taken`.
+- **Name.** Neha exists only in the first return string. The boolean does not keep it later.
+- **Hall.** `A1` becomes `Neha`. `A2` stays `free`. The row is `A1=Neha A2=free`.
+- **Missing.** `B9` is `no seat B9`. `book` does not insert a new key.
+- **One value.** The map holds `free` or a name, so a flag and a name cannot drift apart.
+
+The next chapter is One lift, where a press outside the floor range is rejected.
 
 ## Practice
 
-1. What is Ravi's line?
+1. After Neha on a `MovieSeat`, how would you read the name back from the object? Why can you not?
 
 :::answer
-A1 taken.
+You cannot. `booked` is only true. `Neha` was never written into a field. It was in the first return string, and that string was not stored. The second call returns `A1 taken`, with no name. When you need the name, use the hall map, where the value of `A1` stays `Neha`.
 :::
 
-2. What does the row print after Neha books A1?
+2. On `SmallHall`, after `A1` is Neha, what does `book("A2", "Ravi")` do, and what is `row`?
 
 :::answer
-A1=Neha A2=free.
-:::
-
-3. What is B9?
-
-:::answer
-no seat B9. The map never had that key.
+The return is `A2 Ravi`. The value of `A2` was `free`, so `put` sets it to `Ravi`. `A1` stays `Neha`. `row` is `A1=Neha A2=Ravi`. This is not a missing code like `B9`. `A2` was in the constructor.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is taken different from no seat?
+Why is the second book taken?
 ---
-Taken means the seat exists and is held. no seat means the code is not in this hall. A client retries taken. A client stops on no seat.
+`MovieSeat`'s `booked` becomes true on the first call. The second call, Ravi's, finds the flag true and returns `A1 taken`. `booked = true` is not on that branch. The name is not replaced, because there is no name field. On the hall the rule is the same: if the value is not `free`, the result is `taken`, and there is no `put`.
 :::
 
 :::qa
-Who owns the map?
+Why is B9 not taken?
 ---
-The hall. A seat object in the first file owns one flag. Do not split one booking across both without a single writer.
+`taken` means the seat existed and someone already holds it. `B9` was never put in the constructor. `containsKey` is false, so the line is `no seat B9`. `book` does not `put` on that branch. Calling a missing code taken would turn a bad code into a real seat. The two refusals are different.
 :::
 
 :::qa
-What stays free?
+What is the difference between a boolean and a map value?
 ---
-A2. Booking is per code. The printed line is the rule on one input. The printed line is the rule on one input.
+A boolean only says booked or not. Neha's name is gone after the first string. The map value starts as `free` and becomes the person's name on book. `row` can print `A1=Neha A2=free`. Separate boolean and name fields can be true while the name is null. One value does not make that split.
 :::
 
 :::qa
-What would a race need?
+Why does A2 stay free when A1 is booked?
 ---
-Two threads in book. This file is one thread, so the flag is enough to show the rule. A real hall would use one update that only succeeds when the seat is free.
+`book` puts only the key that arrived as the argument. `A1` becomes `Neha`. The value of `A2` stays `free`, because no call used that key. `row` reads the two keys separately. Booking one seat does not touch the neighbour. `B9` is not on this row, because that key was never created.
 :::
-
-:::qa
-What is out of scope?
----
-Payments and many screens. The invariant is one seat. The printed line is the rule on one input.
-:::
-
-## Problems
-
-Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

@@ -72,6 +72,14 @@
       "status": "ready"
     },
     {
+      "slug": "spring-mvc",
+      "title": "Spring MVC",
+      "titleEn": "Spring MVC",
+      "summary": "DispatcherServlet method choosega. @Controller view name deta hai. @RestController body likhta hai.",
+      "summaryEn": "The DispatcherServlet picks a method. @Controller returns a view name. @RestController writes the body.",
+      "status": "ready"
+    },
+    {
       "slug": "path-and-params",
       "title": "Path aur request params",
       "titleEn": "Path and request params",
@@ -96,6 +104,14 @@
       "status": "ready"
     },
     {
+      "slug": "xml-api",
+      "title": "XML body",
+      "titleEn": "XML as a body",
+      "summary": "XML tags ka body hai. Parser Meera aur 40 nikalta hai. Fee na ho to missing.",
+      "summaryEn": "XML is a body made of tags. The parser reads Meera and 40. A missing fee is missing.",
+      "status": "ready"
+    },
+    {
       "slug": "validation",
       "title": "Validation",
       "titleEn": "Validation",
@@ -117,6 +133,22 @@
       "titleEn": "Project: Library API",
       "summary": "POST Meera 201 hai, naya card. GET 0 wahi card hai. Khali list 404 hai, nahi mili.",
       "summaryEn": "POST Meera is 201, a new card. GET 0 is that card. An empty list is 404, not found.",
+      "status": "ready"
+    },
+    {
+      "slug": "api-docs",
+      "title": "OpenAPI",
+      "titleEn": "OpenAPI",
+      "summary": "OpenAPI path, method, aur required field likhta hai. Swagger UI us contract ko dikhata hai.",
+      "summaryEn": "OpenAPI writes the path, the method, and the required field. Swagger UI draws that contract.",
+      "status": "ready"
+    },
+    {
+      "slug": "api-versioning",
+      "title": "API versioning",
+      "titleEn": "API versioning",
+      "summary": "v1 sirf fee deta hai. v2 fee aur tax deta hai. v9 404 hai.",
+      "summaryEn": "v1 returns only the fee. v2 returns the fee and the tax. v9 is 404.",
       "status": "ready"
     },
     {
@@ -197,6 +229,14 @@
       "titleEn": "Project: Library service",
       "summary": "Bina token POST 401 hai, login nahi. Token ke saath 201 Meera hai. Health UP hai. Khali naam 400 hai, galat request.",
       "summaryEn": "POST with no token is 401, not logged in. With a token, 201 is Meera. Health is UP. A blank name is 400, a bad request.",
+      "status": "ready"
+    },
+    {
+      "slug": "microservices",
+      "title": "Microservices",
+      "titleEn": "Microservices",
+      "summary": "Ek app ek kaam aur apna data rakhta hai. Doosra app down ho to caller stop karta hai.",
+      "summaryEn": "One app owns one job and its own data. When the other app is down, the caller stops.",
       "status": "ready"
     }
   ]

@@ -1,141 +1,175 @@
 ---
-title: "Microservices, clients, and discovery"
+title: "Microservices"
 slug: microservices
 section: spring
-description: "Learn microservices across an order service, a payment client, and discovery."
-tags: ["microservices","webclient","discovery"]
-code: none
+description: "A microservice is one app that owns one job and its data. A monolith is one app that owns every job."
+tags: ["microservices", "monolith", "gateway"]
+code: java
+template: concept
 ---
 
 ## Why it matters
 
-The food-order API is one Spring Boot project, and this chapter is the piece named KitchenClientConfig.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
+If place and pay share one process, a stopped pay can stop place as well. A separate app keeps one job, keeps its own data, and talks to the other app over the network. When pay is down, the caller stops once. An interviewer wants the difference between a monolith, an owned database, a timeout, and a gateway. Where you'll see this in a real job: place returns `placed`, pay returns `paid` when it is up, and pay returns `stop` when it is down.
 
 ## Definition
 
-Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. KitchenClientConfig.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
+A microservice is one app that owns one job and the data for that job, and talks to another app over the network. A monolith is one app that owns every job. The English names are microservice and monolith.
 
-:::diagram
-title: Two services, separate data
-caption: The gateway calls orders. Orders publishes an event. Inventory reads that event. In this picture the two services do not share one database.
-lane: gateway | orders | topic order-placed | inventory
-:::
+The network call is the only shared boundary between them. Neither writes the other's table.
+
+Tiny example: place returns `placed`. When pay is up, the result is `paid`. When pay is down, the result is `stop`.
+
+## How it works
+
+### One job, its own data
+
+In a monolith, place and pay are methods in one app, and there is one database. If pay stops, or a bug lands in it, that same process can stop place too. In a microservice, the order app keeps only orders. The pay app keeps only payments. The order database holds the order tables. The pay database holds the pay tables. Neither runs SQL on the other's tables.
+
+A shared database is wrong because a column change in pay can break a query in order. You would have two processes and one owner of the data. The network call should stay the only shared boundary. Order writes its own row. Pay writes its own row. Between them goes one small text, the charge question after placed.
+
+### A timeout, and stop
+
+`RestClient` is the Spring type that sends a call to the other app. `SimpleClientHttpRequestFactory` holds a connect timeout and a read timeout. Connect is for a host that never accepts the socket. Read is for a host that accepts the socket and never sends bytes. When the limit is reached, the call ends. The caller prints `stop`. It does not call pay again.
+
+Calling again, in a loop, hides the outage and leaves threads waiting. Program 2 has no loop. `charge(false)` stands in for pay down. No socket opens. `stop` is printed once and the method returns.
+
+### A gateway is one front door
+
+The client does not remember the order host and the pay host as separate addresses. It calls one host. Spring Cloud Gateway is that front door. One route sends `/orders` to the order app. Another route sends `/payments` to the pay app. The client does not need a list of every host. Apps behind the gateway can change, and the client's URL stays the same.
+
+These programs do not start the gateway. Program 1 prints `placed` first, then `paid`, because pay is up. Place first, then the charge. Charge first and you can take money for a card that was never recorded. Program 2 shows only the down pay, so the line is `stop`. The place line is not part of that question.
+
+| | monolith | microservices |
+| --- | --- | --- |
+| What it is | One app, every job, one database | One app, one job, its own database, a network call |
+| Syntax | Two methods, one process | A `RestClient` call, a separate process |
+| When to use | Place and pay change together | Pay keeps its own data and its own release |
+| Performance or memory | One process, no network | Two processes, one call with a timeout |
+| Common pitfall | A pay bug stops place as well | Two apps share one database |
+
+Which one should you pick? Keep one app while place and pay change together, and split when pay needs its own data and its own release, with a timeout on the call so a down pay returns `stop`.
 
 ## Example
 
-Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
+Place, then pay up. Guess both lines.
 
-```java project:src/main/java/dev/learn/foodorder/config/KitchenClientConfig.java
-package dev.learn.foodorder.config;
+```java PlaceAndPay.java run
+public class PlaceAndPay {
+    public static void main(String[] args) {
+        // order places the card; pay is up, so the charge is paid
+        System.out.println(place());
+        System.out.println(charge(true));
+    }
 
-import java.time.Duration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.web.client.RestClient;
+    static String place() {
+        return "placed";
+    }
 
-@Configuration
-public class KitchenClientConfig {
-
-    @Bean
-    RestClient kitchenClient() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofMillis(200));
-        factory.setReadTimeout(Duration.ofMillis(500));
-        return RestClient.builder()
-                .baseUrl("http://127.0.0.1:9")
-                .requestFactory(factory)
-                .build();
+    static String charge(boolean up) {
+        if (!up) {
+            return "stop";
+        }
+        return "paid";
     }
 }
 ```
 
-Read KitchenClientConfig.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
+**Expected output**
 
-The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
+```output
+placed
+paid
+```
 
-Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
+The first line is the order app's answer. The card is recorded. The second line is the pay app's answer, because `charge(true)` is up. Order is first, and the charge is after it. No socket opens. The two words are two jobs, not two side effects of one process.
 
-Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. KitchenClientConfig.java is on that path even when the method you are reading is not the one that throws.
+Now pay is down. Guess the one line. There should be no second call.
 
-## Dry run
+```java PayDown.java run
+public class PayDown {
+    public static void main(String[] args) {
+        // pay is down, so the caller stops once and does not call again
+        System.out.println(charge(false));
+    }
 
-Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
+    static String charge(boolean up) {
+        if (!up) {
+            return "stop";
+        }
+        return "paid";
+    }
+}
+```
+
+**Expected output**
+
+```output
+stop
+```
+
+`charge(false)` returns `stop` at once. There is no loop, so `stop` is printed once. A timeout means the same thing: the wait limit ended, no answer came, and the caller stopped. `paid` does not appear on this path.
+
+Try it yourself. Pay is down and you call `charge` twice. What does this chapter's program do?
+
+:::answer
+It prints `stop` once and returns. There is no second call. A loop hides the outage and leaves threads waiting. After the timeout the answer is `stop`. `paid` is for when pay is up.
+:::
 
 ## Common mistakes
 
-- Editing KitchenClientConfig.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
-- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
-- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
-- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
+- Putting two apps on one database. A column change breaks the other app's query.
+- Leaving a call with no timeout. A down pay can hold the caller with no end.
+- Running a loop when pay is down. One `stop` is enough. There is no second call in this program.
+- Charging before place. Money can be taken for a card that was never recorded.
+- Giving the client every app's host. The gateway is one front door. These programs do not start it.
 
 ## Summary
 
-- KitchenClientConfig.java is source in the food-order Maven project, and the site build runs that project's tests.
-- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
-- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
-- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
-- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
+- **One job.** A microservice is one app that owns one job and its data. A monolith keeps every job in one app.
+- **Own database.** Order writes its tables. Pay writes its tables. SQL is not shared.
+- **Timeout.** A `RestClient` call has a limit. After the limit the caller prints `stop`.
+- **Once.** When pay is down there is no loop. `stop` is one line.
+- **Gateway.** Spring Cloud Gateway is one front door. The client does not remember every host.
+
+The next chapter is the Low Level Design course.
 
 ## Practice
 
-1. What does the food-order test prove about KitchenClientConfig.java?
+1. What does `PlaceAndPay` print, and why does place come before the charge?
 
 :::answer
-The Maven test boots the Spring context and calls the API. KitchenClientConfig.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
+First `placed`, then `paid`. Order records the card, then the charge returns `paid` because pay is up. Charge first and money can be taken for a card that was never recorded. The two lines are answers from two apps. No server starts.
 :::
 
-2. What is the status when the token is missing, and when the dish is blank?
+2. When pay is down, what does `PayDown` print, and why is there no second call?
 
 :::answer
-A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
-:::
-
-3. Why does the page of orders include item names?
-
-:::answer
-OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
+The print is `stop`. `charge(false)` returns that word once. There is no loop, so there is no second line. After the timeout the caller stops. `paid` is what you get when pay is up. This print is not a packet on a socket.
 :::
 
 ## Interview Q&A
 
 :::qa
-Where does KitchenClientConfig.java live?
+What is the difference between a microservice and a monolith?
 ---
-It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
+A monolith is one app that owns both place and pay, often with one database. A microservice is one app that owns one job and its data, and talks to another app over the network. A pay bug in a monolith can stop place as well. In the split, order writes its own table and pay writes its own. A shared database ends that split.
 :::
 
 :::qa
-Which annotations does this project actually use?
+Why does each app own its database?
 ---
-OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
+Order writes only its own tables. Pay writes only its own tables. Neither runs SQL on the other. On a shared database, a column change in pay can break a query in order. Then you have two processes and one owner of the data. The network call is the only shared boundary. RestClient sends that call.
 :::
 
 :::qa
-What does Flyway do here?
+Why stop after a timeout, and why is there no loop?
 ---
-V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
+SimpleClientHttpRequestFactory holds a connect timeout and a read timeout. When the limit ends and pay has sent no bytes, the call is over. The caller prints stop and does not call again. A loop hides the outage and leaves threads waiting. PayDown has no loop. stop appears once.
 :::
 
 :::qa
-How does the JWT filter decide?
+What does an API gateway do?
 ---
-It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
+Spring Cloud Gateway is one front door. The client calls one host. One route sends /orders to the order app, and another sends /payments to the pay app. The client does not keep a list of every host. These programs do not start the gateway. They print placed, paid, and stop, which are the answers of the apps.
 :::
-
-:::qa
-What fails on a stale version?
----
-KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
-:::
-
-## Problems
-
-Read these next. They are the official pages for the libraries this project uses.
-
-1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
-2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
-3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
-4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
-5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
-6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

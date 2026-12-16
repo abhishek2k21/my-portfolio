@@ -2,26 +2,59 @@
 title: "Ek seat book karna"
 slug: bookmyshow
 section: lld
-description: "A1 Neha ke liye booked hai. Doosri koshish taken hai. A2 free rehta hai. B9 maujood nahi."
-tags: ["booking","seat","hall"]
+description: "A1 Neha ke naam pe booked hai. Ravi ko taken milta hai. A2 free rehta hai, aur B9 seat hai hi nahi."
+tags: ["booking", "seat", "hall"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Booking system ek parking spot hai jisme insaan ka naam hai. Invariant same shape ka hai: seat free hai ya ek booking rakhti hai. Extra rule yeh hai ki jo code kabhi seat nahi tha woh taken seat nahi hai. Woh absent hai.
+Seat ka rule parking spot jaisa hai: ya to free hai, ya ek booking hai. Extra rule yeh hai ki jo code kabhi seat tha hi nahi, use book karke bana nahi sakte. Interviewer poochta hai doosra naam taken kyun hai, padosi seat kyun nahi badli, aur B9 ko no seat kyun milta hai. Asli job mein hall map ka maalik hota hai. Unknown code nayi seat insert nahi karta.
 
 ## Definition
 
-MovieSeat code aur boolean store karta hai. Pehli book flag set karti hai aur user ka naam leti hai. Doosri book flag dekhti hai aur taken return karti hai. SmallHall codes se holders ka map store karta hai. A1 aur A2 free se shuru hote hain. book pehle key check karta hai, phir value. B9 no seat hai. A2 free rehta hai jab A1 Neha ke paas ho. Hall map ka maalik hai. Seat, pehli file mein, flag ka maalik hai. Boolean aur naam dono mat rakho jo aapas mein alag ho sakein.
+Ek seat ya free hoti hai, ya ek insaan ke naam pe booked. English mein is rule ko seat invariant kehte hain. Doosri book usi code pe `taken` kehti hai aur naam replace nahi karti. Jo code map mein hai hi nahi, woh `no seat` hai.
 
-Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
+Chhota example: Neha `A1` book karti hai. Ravi ko `A1 taken` milta hai. Hall mein `A2` `free` rehta hai. `B9` `no seat B9` sunta hai.
+
+## How it works
+
+### Boolean sirf mana karta hai, naam nahi rakhta
+
+`MovieSeat` ke paas `code` hai aur `booked` boolean hai. Boolean `false` se shuru hota hai. `book` pehle `booked` dekhta hai. True ho to `code + " taken"` return hota hai. False ho to `booked = true` aur return `code + " booked for " + user` hota hai. User ka naam field nahi hai. Woh sirf pehli return string mein hai.
+
+`main` pehle `book("Neha")` karta hai. Line `A1 booked for Neha` hai. Phir `book("Ravi")`. Flag true hai, isliye `A1 taken` hai. Ravi ka naam store nahi hua. Neha ka naam bhi doosri baar padhne ko kahin nahi hai, kyunki pehli string print ho kar gayi. Boolean itna hi kehta hai ki doosri book mana hai. Woh yeh nahi kehta ki pehli book kiski thi. Ek seat ka refusal yahi se poora hai. Hall ka sawal, padosi aur naam, is class mein hai hi nahi.
+
+Flag ko baad mein false kiye bina doosri book kabhi pass nahi hoti. Yeh file unbook nahi karti. Taken final hai jab tak koi aur method flag na giraaye. Aisa method yahan nahi hai.
+
+### Map ek value mein free ya naam rakhta hai
+
+`SmallHall` `LinkedHashMap` rakhta hai. Constructor `A1` aur `A2` ko `"free"` se put karta hai. `B9` put nahi hota. `book` pehle `containsKey` dekhta hai. Key na ho to `"no seat "` + code return hota hai. Put nahi hota. Key ho aur value `"free"` na ho to `code + " taken"` return hota hai. Value free ho to `put(code, user)` hota hai aur return `code + " " + user` hota hai.
+
+`main` `book("A1", "Neha")` karta hai. Line `A1 Neha` hai. `row` `A1=` + value + ` A2=` + value jodta hai. Print `A1=Neha A2=free` hai. Phir `book("B9", "Ravi")`. Key nahi hai. Line `no seat B9` hai. Map mein `B9` bana hi nahi. `A2` ab bhi `free` hai, kyunki `A1` ki booking ne doosri key nahi chhui.
+
+Ek value isliye kaafi hai kyunki `"free"` aur naam ek hi slot hain. Boolean alag aur naam alag hon to ek true ho sakta hai jab naam null ho, ya naam ho jab flag false ho. Map woh split nahi karta. Value ya `free` hai ya insaan ka naam. `row` seedha wahi value print karta hai. `LinkedHashMap` insertion order rakhta hai. `row` keys ko naam se maangta hai, loop se nahi, isliye line `A1` phir `A2` fixed hai.
+
+### Unknown code nayi seat nahi hai
+
+`containsKey` pehle isliye hai kyunki missing aur taken alag jawab hain. `B9` taken nahi hai. Taken ka matlab seat thi aur kisi ne le li. `B9` thi hi nahi. Agar missing pe `put` kar do, hall badh jaayega aur galat code asli seat ban jaayega. Invariant yeh hai ki seats wahi hain jo constructor ne daali. `book` size nahi badhata.
+
+Doosri book `A1` pe `taken` hogi, kyunki value `Neha` hai aur `"free".equals` false hai. Sample woh doosri book hall pe nahi chalaata. Pehli file wahi refusal boolean se dikhati hai. Hall wali file padosi aur missing code dikhati hai. Interview mein dono lines bolo: same seat `taken`, unknown code `no seat`.
+
+| | Boolean flag | Map value |
+| --- | --- | --- |
+| Kya hai | Booked hai ya nahi, naam store nahi | `free` ya insaan ka naam |
+| Syntax | `booked = true` | `seats.put(code, user)` |
+| Kab use karo | Ek seat sirf doosri book roke | Hall naam aur padosi dikhaye |
+| Speed ya memory | Ek boolean | Ek lookup, ek string |
+| Common pitfall | Baad mein naam print na ho | Missing key pe nayi seat `put` ho |
+
+Ek seat ka sirf refusal ho to boolean chuno. Hall ko naam, padosi, aur `no seat` chahiye to map chuno. `B9` ko `put` mat karo.
 
 ## Example
 
-Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
-
-Neha A1 book karti hai. Ravi ki koshish A1 pe taken hai.
+Neha `A1` book karti hai. Ravi usi seat pe kya sunega? Dono lines output se pehle guess karo.
 
 ```java BookSeat.java run
 class MovieSeat {
@@ -58,7 +91,9 @@ A1 booked for Neha
 A1 taken
 ```
 
-Hall mein A1 aur A2 hain. B9 seat nahi hai.
+Pehli call flag false paati hai, use true karti hai, aur Neha ka naam sirf is string mein hai. Doosri call flag true paati hai. Line `A1 taken` hai. Ravi store nahi hota. Flag wapas false nahi hota.
+
+Hall mein `A1` aur `A2` hain. `B9` nahi hai. Teen lines kya hongi? Output se pehle guess karo.
 
 ```java OneSeat.java run
 class SmallHall {
@@ -104,90 +139,68 @@ A1=Neha A2=free
 no seat B9
 ```
 
-Neha ko A1 booked for Neha milta hai. Ravi ko A1 taken milta hai. Hall mein A1 Neha, phir row A1=Neha A2=free, phir no seat B9. Padosi nahi pala. Unknown code ne seat nahi banayi.
+`A1` ki value `free` thi, ab `Neha` hai. Return `A1 Neha` hai. `row` `A2` ko nahi chhuta, isliye `free` rehta hai. `B9` key nahi hai. Method put nahi karta. Line `no seat B9` hai. Map ka size ab bhi `2` hai.
 
-Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
+Khud try karo. Hall pe `A1` Neha ke paas hai. `book("A1", "Ravi")` kya return karega?
 
-## Dry run
-
-Flag false, Neha book, flag true, doosri book taken. Map A1 aur A2 free. A1 Neha ke liye book. Row A2 ko ab bhi free dikhati hai. B9 book, key missing, no seat. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
+:::answer
+`A1 taken`. Value `Neha` hai, `"free"` nahi. `put` nahi hota. Ravi `A1` ka holder nahi banta. `A2` is call se nahi badalta. `no seat` tab hota jab key missing ho. `A1` missing nahi hai.
+:::
 
 ## Common mistakes
 
-- B9 banana kyunki kisi ne maanga.
-- A2 ko booked mark karna kyunki A1 booked tha.
-- Jo seat maujood nahi use taken kehna.
-- Booked flag true rakhna jab naam ab bhi free ho.
+- Doosri book pe naam replace kar dena. `taken` purana holder chhodta hai.
+- `B9` missing hone pe `put` kar dena. Galat code nayi seat ban jaata hai.
+- Boolean aur naam dono rakhna, jo alag ho sakein. Map ek value rakhta hai.
+- `taken` aur `no seat` ko ek shabd bana dena. Ek seat thi, doosri thi hi nahi.
+- `row` ko sirf booked seat dikhana. Sample `A2=free` bhi bolta hai.
 
 ## Summary
 
-- Seat free hai ya ek insaan ke liye booked.
-- Neha A1 book karti hai. Ravi A1 taken sunta hai.
-- Hall ki row A1=Neha A2=free hai.
-- B9 no seat print karta hai. Woh banta nahi.
-- Key check karo usse pehle ki woh free hai ya nahi.
+- **Ek seat.** `MovieSeat` pehli book pe flag true karta hai. Doosri `A1 taken` hai.
+- **Naam.** Neha sirf pehli return string mein hai. Boolean use baad mein nahi rakhta.
+- **Hall.** `A1` `Neha` banta hai. `A2` `free` rehta hai. Row `A1=Neha A2=free` hai.
+- **Missing.** `B9` `no seat B9` hai. `book` nayi key insert nahi karta.
+- **Ek value.** Map `free` ya naam rakhta hai, taaki flag aur naam alag na hon.
+
+Agla chapter Ek lift hai, jahan floor range ke bahar ka press reject hota hai.
 
 ## Practice
 
-1. Ravi ki line kya hai?
+1. `MovieSeat` pe Neha ke baad aap object se naam kaise padhoge? Kyun nahi padh sakte?
 
 :::answer
-A1 taken.
+Padh nahi sakte. `booked` sirf true hai. `Neha` field mein likha nahi gaya. Woh pehli return string mein tha, aur woh string store nahi hui. Doosri call `A1 taken` deti hai, bina kisi naam ke. Naam chahiye ho to hall wali map value use karo, jahan `A1` ki value `Neha` rehti hai.
 :::
 
-2. Neha ke A1 book karne ke baad row kya print karti hai?
+2. `SmallHall` pe `book("A2", "Ravi")` `A1` Neha ke baad kya karega, aur `row` kya hogi?
 
 :::answer
-A1=Neha A2=free.
-:::
-
-3. B9 kya hai?
-
-:::answer
-no seat B9. Map mein woh key kabhi nahi thi.
+Return `A2 Ravi` hai. `A2` ki value `free` thi, isliye `put` use `Ravi` kar deta hai. `A1` `Neha` rehti hai. `row` `A1=Neha A2=Ravi` hogi. `B9` jaisa missing code yeh nahi hai. `A2` constructor mein thi.
 :::
 
 ## Interview Q&A
 
 :::qa
-taken aur no seat alag kyun hain?
+Doosri book taken kyun hai?
 ---
-Taken ka matlab seat hai aur pakdi hui hai. no seat ka matlab code is hall mein nahi. Client taken pe retry karta hai. no seat pe rukta hai.
+`MovieSeat` ka `booked` pehli call pe true ho jaata hai. Doosri call, Ravi ki, flag true paati hai aur `A1 taken` return karti hai. `booked = true` us branch mein hai hi nahi. Naam replace nahi hota, kyunki naam field hai hi nahi. Hall pe bhi rule wahi hai: value `free` na ho to `taken`, aur `put` nahi hota.
 :::
 
 :::qa
-Map ka maalik kaun hai?
+B9 taken kyun nahi hai?
 ---
-Hall. Pehli file ka seat object ek flag own karta hai. Ek booking ko dono pe mat baanto bina ek writer ke.
+`taken` ka matlab seat maujood thi aur koi use le chuka hai. `B9` constructor mein put hi nahi hui. `containsKey` false hai, isliye line `no seat B9` hai. `book` us branch pe `put` nahi karta. Missing ko taken kehoge to galat code asli seat ban jaayegi. Dono refusals alag hain.
 :::
 
 :::qa
-Kya free rehta hai?
+Boolean aur map value mein kya farak hai?
 ---
-A2. Booking har code ki hai. Printed line ek input pe rule hai. Printed line ek input pe rule hai.
+Boolean sirf booked ya nahi kehta. Neha ka naam pehli string ke baad gayab hai. Map ki value `free` se shuru hoti hai aur book pe insaan ka naam ban jaati hai. `row` `A1=Neha A2=free` print kar sakti hai. Boolean aur naam alag fields hon to ek true ho sakta hai jab naam null ho. Ek value woh split nahi karti.
 :::
 
 :::qa
-Race ko kya chahiye hoga?
+A2 free kyun rehti hai jab A1 book ho?
 ---
-book mein do threads. Yeh file ek thread hai, isliye flag rule dikhane ko kaafi hai. Asli hall woh ek update use karega jo sirf tab safal ho jab seat free ho.
+`book` sirf us key ko `put` karta hai jo argument mein aayi. `A1` `Neha` banti hai. `A2` ki value `free` rehti hai, kyunki us key pe koi call nahi hui. `row` dono keys ko alag padhta hai. Ek seat ki booking padosi ko nahi chhuti. `B9` is row mein hai hi nahi, kyunki woh key bani nahi.
 :::
-
-:::qa
-Scope se bahar kya hai?
----
-Payments aur kai screens. Invariant ek seat hai. Printed line ek input pe rule hai. Printed line ek input pe rule hai.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

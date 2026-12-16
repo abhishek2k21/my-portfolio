@@ -2,39 +2,74 @@
 title: "Process and thread"
 slug: process-vs-thread
 section: java-concurrency
-description: "Threads in one JVM share the heap. Each thread keeps its own stack."
-tags: ["process","thread","heap","stack"]
+description: "A process has its own memory. Threads in that JVM share the heap and each keep a stack."
+tags: ["process", "thread", "heap", "stack"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-A kitchen has one fridge and several cooks. The fridge is the heap. Each cook's cutting board is that thread's stack. If you treat a new Thread as a new operating-system process, you will expect a private plates and you will be wrong. The JVM is one process. Every thread you start lives inside it and can read the same static field. That is why a counter on a class is visible to every request thread, and why a local int is not. This chapter is the picture you need before any lock. Without it, synchronized looks like a spell instead of a rule about shared memory.
+In Java Core you started a thread and updated a shared counter. That counter lived inside one JVM process. A second operating-system process cannot read that number directly. Each thread keeps its own locals, so two variables with the same name are two slots. An interviewer asks where a static field sits and where a local sits. Where you'll see this in a real job, every request thread on one server reads the same configuration object, and a method variable stays with that call.
 
 ## Definition
 
-A process has its own address space. The operating system does not let one process read another process's memory unless they set up shared memory on purpose. A Java Thread is not that. Thread.start does not call fork. It creates a thread of execution inside the JVM process. Threads in that process share the heap. Static fields live with the class, on that shared heap, so SharedPlates.plates is one int for every thread. Each thread has its own stack. A local variable such as mine is created when that method runs on that thread. The worker's mine and main's mine share a name and nothing else. A lambda that mentions a local captures a copy of a value that is effectively final. It does not hand the other thread your stack slot. The program counter is also per thread, which is why two threads can be in different lines of the same method.
+A process is a running program. It has its own memory. The operating system keeps that memory apart from other processes. The English name for this boundary is an address space. A Java `Thread` is a path inside that same JVM process. `Thread.start` does not ask for a new address space. Threads of that process share the heap. A static field lives on that shared heap. `SharedScore.score` is one `int` for both threads. Each thread has its own stack. A local such as `mine` is created when the method runs on that thread. The worker's `mine` and `main`'s `mine` share only the name.
 
-Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
+## How it works
+
+### A process keeps separate memory
+
+When you run `java SharedScore`, the operating system creates one process. The JVM lives inside it. An address space means the addresses in this process are not the addresses of another process. A bad pointer in one process does not corrupt an object in another. That is why isolation exists. A crash, the memory, and the open files stay with that process unless you share on purpose. `Thread.start` does not break this wall. It asks for another execution path in the same process. A new process is built with `ProcessBuilder`. That is a separate program, with its own memory. This chapter does not run it, because the question here is sharing inside one JVM.
+
+Two processes share a number only when the operating system gives them shared memory, a file, or a pipe. A Java static field is not that path. The field is visible in the same process. A second JVM starts its own `score` at zero. Your first JVM's `40` does not arrive there.
+
+### One heap, a stack per thread
+
+The heap is the memory where objects and static fields live. When the class loads, `score` is created once. Both threads read and write that slot. The assignment `score = 40` does not make a fresh copy. It changes that int. The second thread writes `100` for `score + 60` once it can see `40`. The program joins the first thread, then starts the second, so this order is fixed.
+
+The stack is separate because each thread has its own calls. A frame appears when a method runs. Local variables live in that frame. When the frame ends, the locals go away. The worker's `mine` sits on the worker stack. `main`'s `mine` sits on the main thread's stack. Both names are `mine`. The slots are different. Assigning `2` to one does not create `3` in the other. Recursion deepens that same stack. A `StackOverflowError` on one thread does not fill the other thread's stack. The program counter belongs to each thread too. Two threads can stand on different lines of the same method.
+
+An object is on the heap even when the reference is local. In `Object box = new Object()`, `box` is a reference on the stack. The object itself is on the heap. Another thread sees that object only when the reference reaches it. A static field can share that reference. A purely local reference does not walk onto the other stack by itself.
+
+### A lambda does not hand over the stack slot
+
+A lambda can read a local from `main` when that local is effectively final. That means one assignment, and no second assignment after the lambda. The compiler rejects a local that changes. The value the lambda keeps is a capture. It does not give your stack slot to the other thread. The worker reads the copy. It cannot write into `main`'s frame. A shared number has to be a field, not a local. A reference to an array or an object can be captured. The copied reference still points at one heap object. Both threads can touch that object's fields. That is why a shared counter is a field.
+
+### start and join order memory
+
+A write the caller made before `start` is visible to the new thread's first action. The English name for this rule is happens-before. `shared = 1` happened when the class loaded, before `start`. The worker reads `1` and adds its `2`. A successful `join` is the other direction. Every action in the worker happens-before `join` returns. After `join`, `main` reads `workerLine` and sees `3`. The same read before `join` can still see `0`, because the write has not happened yet, or it happened and is not yet visible to the caller. The print stays after `join` for this reason.
+
+The first thread writes `40`. `main` joins it. Then the second thread adds `60`. The second `join` is before the print. The line is `100`. Letting both threads run `score = score + 50` at the same time is an overlapping write. This chapter does not fix that result. That rule belongs to a later chapter. Here `join` builds the order, so the sharing is visible and the number is the same on every run.
+
+`main` is a thread as well. Its stack is separate. Its heap is the same heap. While only `main` is running, a static field is still on the heap and a local is still on the stack. When a second thread arrives, the process does not receive a whole new memory. A new stack appears, and the heap stays the one heap.
+
+| | Process | Thread |
+| --- | --- | --- |
+| What it is | A running program with its own memory | A path inside that process |
+| Syntax | `ProcessBuilder` | `new Thread(...).start()` |
+| When to use | You need separate memory and a separate crash | You need to share these objects |
+| Speed or memory | A new address space | A new stack, the same heap |
+| Common pitfall | Looking for a static field in a second JVM | Expecting a local to show up on another thread |
+
+Which one should you pick? Use a thread when the work should share this JVM's objects. Start a process when the work needs its own memory.
 
 ## Example
 
-Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
+The first program shows one static `score` to both threads. The first thread writes `40`. The second adds `60`. Guess the line after the joins.
 
-One static field. The first thread stores 40 and is joined. The second thread adds 60. Both threads used the same plates.
-
-```java SharedPlates.java run
-// The build checks this run.
-public class SharedPlates {
-    static int plates = 0;
+```java SharedScore.java run
+public class SharedScore {
+    static int score = 0;
     public static void main(String[] args) throws Exception {
-        Thread first = new Thread(() -> plates = 40);
+        // one static field is visible to both threads after each join
+        Thread first = new Thread(() -> score = 40);
         first.start();
         first.join();
-        Thread second = new Thread(() -> plates = plates + 60);
+        Thread second = new Thread(() -> score = score + 60);
         second.start();
         second.join();
-        System.out.println(plates);
+        System.out.println(score);
     }
 }
 ```
@@ -45,20 +80,24 @@ public class SharedPlates {
 100
 ```
 
-shared is one field. mine inside the worker is a different local from mine in main.
+`score` is one slot. The first assignment writes `40`. The first `join` makes that write visible before the second `start`. The second thread writes `40 + 60`. The second `join` is before the print. The line is `100`. If `score` were a local in `main`, the worker could not write it. The compiler blocks a shared local unless it is effectively final.
+
+The second program keeps one shared `1`. The worker adds its local `2`. `main` adds its local `3`. Guess both lines.
 
 ```java TwoStacks.java run
-// The build checks this run.
 public class TwoStacks {
     static int shared = 1;
+    static int workerLine = 0;
     public static void main(String[] args) throws Exception {
+        // the worker local is a different slot from the local in main
         Thread worker = new Thread(() -> {
             int mine = 2;
-            System.out.println(shared + mine);
+            workerLine = shared + mine;
         });
         worker.start();
         worker.join();
         int mine = 3;
+        System.out.println(workerLine);
         System.out.println(shared + mine);
     }
 }
@@ -71,90 +110,68 @@ public class TwoStacks {
 4
 ```
 
-SharedPlates prints 100. The first thread assigns 40, and main joins it, so the assignment happens-before the second thread starts. The second thread reads that 40 and writes 100. Join is the reason the number is stable. TwoStacks prints 3 and then 4. The worker adds shared 1 and its own 2. main adds the same shared 1 and a different local 3. If plates had been a local inside main and the worker never received it, the worker could not have updated main's stack. The static field is the shared fridge. The locals are the cutting boards.
+`shared` is `1` for both. The worker's `mine` is `2` on its stack, so the first line is `3`. `main`'s `mine` is a second slot, value `3`, so the second line is `4`. The worker cannot touch `main`'s `mine`. `workerLine` is static, so `main` can read it after `join`. The print is not inside the worker. Both lines come after `join`.
 
-Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
+Try it yourself. Remove the first `join` in `SharedScore`, and let the second thread compute `score + 60` before the first write is visible. Is `100` certain on every run?
 
-## Dry run
-
-Start with plates equal to 0. Thread one runs plates = 40 and then ends. main returns from join. Thread two runs plates = plates + 60, which is 40 + 60, and ends. main joins it and prints 100. In the second file, shared is 1. The worker's mine is 2, so the first line is 3. main's mine is 3, so the second line is 4. Nothing in the worker changes main's mine.
+:::answer
+It is not certain. Without the first `join`, the second thread can read the old `0` and write `60`. `start` only promises that writes from before `start` are visible to the new thread. `join` is the wait for the other write. This program keeps both joins so the print is `100`.
+:::
 
 ## Common mistakes
 
-- Calling new Thread a new process. It is another thread in the same JVM.
-- Expecting a local int to be visible to a second thread. That local lives on the caller's stack.
-- Reading a static field from two threads with no join and no lock, then trusting one lucky 100.
-- Thinking a lambda shares the stack slot. It captures a value, and that value must be effectively final.
+- Treating `new Thread` as a new operating-system process. It is a second stack in the same JVM.
+- Expecting a local `int` to be visible to another thread. It lives in the caller's stack frame.
+- Printing a shared field before `join`. The write may have happened and still be invisible to the caller.
+- Treating a lambda as a shared stack slot. It captures an effectively final value.
+- Looking for one static field across two JVM processes. Each process has its own copy of the class.
 
 ## Summary
 
-- The JVM is one process. Thread.start does not create an operating-system process.
-- Static fields are on the shared heap. Every thread can see SharedPlates.plates.
-- Each thread has its own stack. Two locals named mine are two variables.
-- A successful join makes the worker's writes visible to the code after join.
-- A lambda captures a value. It does not publish your stack slot.
+- **Address space.** A process keeps its memory apart from other processes, and `Thread.start` does not ask for a new process.
+- **Shared heap.** A static field is created once, so both threads read `SharedScore.score`.
+- **Private stack.** Each thread's locals live in their own frame, even when the name is `mine`.
+- **Join.** A successful `join` makes the worker's writes visible to the code after `join`.
+- **Capture.** A lambda keeps a copy of a value, and a shared number needs a field.
+
+The next chapter is Thread and Runnable. There `start`, `run`, and `join` are three different calls.
 
 ## Practice
 
-1. What does SharedPlates print, and why is it not 40?
+1. What does `SharedScore` print, and where does the second thread read `40` from?
 
 :::answer
-It prints 100. The first thread stores 40, main joins, and the second thread adds 60. Both threads used the one static field.
+The program prints `100`. `score` is one static field on the heap, one slot for both threads. The first thread writes `40`. The first `join` makes that write visible before the second thread runs. The second thread adds `60`. The second `join` happens before the print.
 :::
 
-2. Why does TwoStacks print two different sums?
+2. Why does `TwoStacks` print two different lines when `shared` is `1` in both places?
 
 :::answer
-shared is 1 for both lines. The worker's local mine is 2, so the line is 3. main's local mine is 3, so the line is 4.
-:::
-
-3. What would go wrong if you removed both joins and still expected 100?
-
-:::answer
-The print could run before either write. Join is what makes this run stable. Without it the lesson would be a race, and the build could not trust one output.
+`shared` is one field. `mine` is two locals. The worker's local is `2`, so `workerLine` becomes `3`. The local in `main` is `3`, so the second line is `4`. The worker cannot write into `main`'s frame. `main` reads `workerLine` only after `join`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Does Thread.start create a process?
+What does Thread.start create?
 ---
-No. The JVM is already one process. start schedules another thread inside that process. The new thread shares the heap and keeps its own stack.
+It schedules a thread inside the JVM process that is already running. A new address space is not created. The new thread shares the heap and keeps its own stack. A new process comes from `ProcessBuilder`, not from `Thread.start`.
 :::
 
 :::qa
-Where does a static int live?
+Where does a static int live, and where does a local int live?
 ---
-It lives with the class, on the heap the threads share. SharedPlates.plates is one int. That is why the second thread can add 60 to the first thread's 40.
+A static field lives with the class, on the heap. Threads in this process can read it. A local lives in the stack frame of the thread that is running the method. Two locals with the same name are two variables. The other thread does not see them until the value is stored in a shared field.
 :::
 
 :::qa
-Where does a local int live?
+What does a successful join say about memory?
 ---
-It lives on the stack of the thread that is running that method. The worker's mine and main's mine are different variables that happen to use the same name.
+Every action in the joined thread happens-before the caller continues. That is why `main` can read the worker's write after `join`. The same read before `join` can still see the old value. Put a print after the threads whose writes the line depends on.
 :::
 
 :::qa
-What does a successful join promise?
+How does a lambda capture a local?
 ---
-Every action in the joined thread happens-before the caller continues. That is why main can print 100 after the second join and the build sees that same line.
+It captures the value of an effectively final local. It does not let the other thread write into your stack slot. The compiler rejects a capture of a local that changes later. Use a field when you need a shared counter. If the capture is a reference, both threads can see the same heap object.
 :::
-
-:::qa
-What does a lambda capture?
----
-It captures the value of a local that is effectively final. It does not let the other thread write into your stack slot. If you need a shared counter, use a field.
-:::
-
-## Problems
-
-Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

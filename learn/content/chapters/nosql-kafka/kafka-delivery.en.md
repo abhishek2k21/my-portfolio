@@ -2,37 +2,65 @@
 title: "Three kinds of delivery"
 slug: kafka-delivery
 section: nosql-kafka
-description: "If the commit happens first, a message can be lost. If processing happens first, a message can repeat. Exactly once needs a boundary."
-tags: [kafka, delivery, idempotent, offset]
+description: "If the commit happens first, a message can be lost. If processing happens first, a message can repeat. Exactly once needs a boundary. No broker process is running."
+tags: ["kafka", "delivery", "idempotent", "offset"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The delivery question is: after a crash, how many times was the message processed. At most once means not more than one, but zero is possible. At least once means at least one, but two is possible. Exactly once means the effect happens one time, inside a boundary. This is not network magic. This file is not a payment bus from Paytm. The program is a concept model. No broker is running.
+A crash can sit between the message and the offset. If the offset moves first, the work is skipped. If the work happens first, the same payment can apply twice. The words exactly once do not promise the wire. An interviewer asks for the three crash points and the idempotency key. Where you'll see this in a real job, `pay-9` arrives twice and the effect stays once, as long as that same id is remembered in the store.
 
-The first program prints three lines. A crash after the commit and before the process means the message is lost. A crash after the process and before the commit means the message is repeated. Exactly once needs an idempotent effect inside a boundary. The second program applies pay-9 twice. The first time applies 100. The second time the duplicate is ignored. The effect count is 1. The set of ids is that boundary. Bytes can arrive twice on the wire. The effect is one.
+## Definition
 
-:::diagram
-title: The offset is committed after the record is handled
-caption: The broker can keep the record before the consumer handles it. The consumer commits the offset after handling. A crash before that commit reads the same record again.
-lane: producer | broker stores record | consumer reads | commit offset
-:::
+The delivery question is: after a crash, how many times was the message processed. At most once means not more than one, but zero is possible. At least once means at least one, but two is possible. Exactly once means the effect happens one time, inside a boundary. The English names are at most once, at least once, and exactly once. This is not network magic.
 
-## 1. The crash point
+A small example: commit then crash, and the message is lost. Process then crash before the commit, and the message is repeated. If `pay-9` arrives twice, the effect count is 1.
 
-### 1.1 Two steps
+## How it works
 
-Three things are separate. The message is on the log. Your effect is separate, such as a balance. The group's committed offset is separate. A crash can sit between them. You can put all three in one atomic box only when the effect is in the same system, such as another Kafka topic. An outside bank, an email, or an SMS does not enter that box. So the sentence exactly once is incomplete until you say the boundary. Our first program only states the crash point. It does not change a balance.
+### Three things are separate
 
-Auto commit moves the offset on a timer, even if your code is in the middle of a message. It leans toward at most once if the commit happens before the process. You do a manual commit after the process. That leans toward at least once. Both are tools. Neither is exactly once. Do not turn the tool's name into the result. The result comes from the crash point.
+The message is on the log. Your effect is separate, such as a balance. The group's committed offset is separate. A crash can sit between them. You can put all three in one atomic box only when the effect is in the same system, such as another Kafka topic. An outside bank, an email, or an SMS does not enter that box. So the sentence exactly once is incomplete until you say the boundary. The first program only states the crash point. It does not change a balance.
 
-### 1.2 Three lines
+Auto commit moves the offset on a timer, even in the middle of a message. If that commit is before the process, it leans toward at most once. A manual commit after the process leans toward at least once. Neither tool is exactly once. The result comes from the crash point.
 
-DeliveryModesDemo prints three sentences, three modes. At most once: commit then crash, message lost. You moved the offset, the work did not happen, and a restart will skip that message. At least once: process then crash before commit, message repeated. The work happened, the offset is old, and a restart will do the work again. The exactly once line says an idempotent effect is needed inside a boundary. That line is not magic. It is a requirement.
+At most once is commit then crash, message lost. You moved the offset, the work did not happen, and a restart will skip that message. At least once is process then crash before commit, message repeated. The work happened, the offset is old, and a restart will do the work again. The exactly once line says an idempotent effect is needed inside a boundary. That line is not magic. It is a requirement.
 
-If log retention deletes the message, at least once can still lose it. Replay exists only while the message is still on the log. The earlier chapter did not call retention forever. Neither does this one. The promise of at least once lasts as long as the log keeps the message. After that, whether it was processed is known from the offset, and the message itself will not be found. This is not a wish. It is disk.
+If log retention deletes the message, at least once can still lose it. Replay exists only while the message is still on the log. The promise of at least once lasts as long as the log keeps the message. After that, whether it was processed is known from the offset, and the message itself will not be found.
 
-Three lines: commit first can lose, process first can repeat, and exactly once needs a boundary.
+### Loss and a duplicate fit different cases
+
+Choose at most once when a duplicate hurts more and a loss is acceptable. A metric count that is a bit low is fine, and twice makes the graph lie. On a payment this mode is often the wrong one, because losing the money is bad. Join the mode to the use case. Do not stick one mode on every topic.
+
+That consumer loop does not retry, because the offset already moved. A producer retry is separate and can still send a second message at a new offset. The phrase at most once is only for the loop where the commit is first. One lost page view puts a report a bit low, and two page views can put it high. Then at most once fits that metric. There is no lost-message counter here. Do not invent an alert number.
+
+### The same id, one effect
+
+At least once can carry payment-like work when the second time is safe. Otherwise you charge twice. The way to make it safe is an idempotent effect: the same id is ignored the second time. The first apply is `pay-9` amount 100. The second is `duplicate pay-9 ignored`. The count is 1. The set remembered the id. Without the set the second apply makes the balance 200. At least once without idempotency is only a duplicate, not safety.
+
+The id is not the user's name. The id is the operation, `pay-9`. Two different payments are two ids. A retry of the same payment is the same id. If you build a new id on every retry, the set does not help and the charge happens twice. The idempotency key must be stable. Both the producer and the consumer must know it.
+
+`add` on a `LinkedHashSet` returns true when the id is new, and false when it is already there. The effect count is the size of the set. This is like a unique key in a database. The set is process memory. If a restart empties the set, the duplicate can apply again. So idempotency should live in the store, not only in RAM, when the process dies. Here it is RAM.
+
+Kafka transactions are another boundary. The offset and an output topic can commit together, so the effect is once inside that pipe. An email or an HTTP call is outside and can happen twice. Say inside Kafka, or inside a unique key. Not the whole world. A unique payment id can charge once even if the message arrives twice. Our boundary is a set in RAM. The process dies, the set is gone, and a second apply can apply 100 again. This demo is one run. 100 is a study amount.
+
+| | At most once | At least once | Exactly once |
+| --- | --- | --- | --- |
+| What it is | Not more than one, and zero is possible | At least one, and two is possible | The effect once, inside a boundary |
+| Syntax | commit then crash, message lost | process then crash, message repeated | the same id, ignored the second time |
+| When to use | A metric where a duplicate is worse | A payment when the second time is safe | Inside Kafka, or a unique key |
+| Speed or memory | No retry in that loop | The work can run again, and needs a set or a key | A transaction or a key in the store |
+| Common pitfall | The money is skipped | Without an id the balance becomes 200 | Calling an email once as well |
+
+Which one should you pick? If a duplicate would make the graph lie, pick at most once. If the payment is safe the second time, pick at least once, with a stable id. Say the effect happens once only when you can name the boundary. A set in RAM lasts one run.
+
+The comment says `concept-model`. There are three sentences and one set. No transaction API ran. No broker process is running.
+
+## Example
+
+Three lines are three crash points. If the commit happens first, is the result lost or repeated? Guess.
 
 ```java DeliveryModesDemo.java run
 public class DeliveryModesDemo {
@@ -45,6 +73,7 @@ public class DeliveryModesDemo {
 }
 ```
 
+Is the first line lost or repeated? Guess.
 **Expected output**
 
 ```output
@@ -53,35 +82,9 @@ at-least-once process then crash before commit -> message repeated
 exactly-once needs an idempotent effect inside a boundary
 ```
 
-## 2. At most once
+The first line moved the offset and the work did not happen. A restart will skip it. The second line already did the work and the offset is old. A restart will do it again. The third line is a requirement, not magic. This program did not change a balance.
 
-### 2.1 Loss is allowed
-
-Choose at most once when a duplicate does more harm and a loss is acceptable. For example a metric count that can be a little low, but a double count would make the graph lie. On a payment this mode is often wrong, because missing money is bad. Join the mode to the use case. Do not paste at least once on every topic, and do not paste at most once on every topic either. We are not writing their flow.
-
-In this mode there is no retry, because the offset has already moved. A producer retry is different. The producer can send again if the ack does not arrive. The consumer's at most once does not stop the producer's retry. The two ends differ. If the consumer commits early and the producer retries, two messages can still arrive, at different offsets. The words at most once are only for that consumer loop where the commit is first. They are not a promise of the whole journey.
-
-### 2.2 When the harm is small
-
-Data with small harm can live with at most once. One lost page view puts the report a little low. One page view twice puts the report high, which is sometimes worse. Then at most once is better than at least once. This is a judgement. In the code we are not counting a metric. It is only a printed line. Say the use case, then the mode. Do not reverse that.
-
-Monitoring should watch this mode on its own. You will want a count of lost messages, or you will not know that at most once is really losing them. Our print has one line, not a counter. In production that counter is separate. Here we have the shape. Do not invent an alert number.
-
-## 3. At least once
-
-### 3.1 A duplicate is allowed
-
-At least once can carry a job like a payment when the second time is safe. Otherwise it charges twice. The way to make it safe is an idempotent effect: ignore the same id the second time. The second program does this. The first apply is pay-9 amount 100. The second is duplicate pay-9 ignored. The count is 1. The set remembered the id. Without the set, the second apply would make the balance 200. That is a bug. At least once without idempotency is only a duplicate, not safety.
-
-The id is not the user's name. The id is the operation, pay-9. Two different payments are two ids. A retry of the same payment is the same id. If you build a new id on every retry, the set will not help and the charge will apply twice. The idempotency key must stay stable. Both the producer and the consumer should know it. It is not enough for only the consumer to decide, if the producer sends a new id.
-
-### 3.2 The set is the boundary
-
-DuplicateEffectDemo uses a LinkedHashSet. add returns true when the id is new. It returns false when it was already there. On false we print ignored. The effect count is the size of the set. This is like a unique key in a database. A real payment table's unique constraint does this job. The set is the process's memory. If a restart empties the set, the duplicate can apply again. So idempotency should live in the store, not only in RAM, when the process can die. Here it is RAM. Say this limit.
-
-Kafka transactions are another boundary. The consumer offset and an output topic can commit in one transaction. Inside that boundary the effect is one time. An HTTP call outside is not in that transaction. If you take the name transaction and also call an email exactly once, that is a lie. The email can go twice. Say: inside Kafka, or inside my database's unique key. Not the whole world.
-
-pay-9 applies 100 the first time. The second time is ignored. The effect count is 1.
+`pay-9` arrives twice. Will the effect count be 2 or 1? Guess.
 
 ```java DuplicateEffectDemo.java run
 public class DuplicateEffectDemo {
@@ -100,6 +103,7 @@ public class DuplicateEffectDemo {
 }
 ```
 
+Will the second line apply or be ignored? Guess.
 **Expected output**
 
 ```output
@@ -108,169 +112,68 @@ duplicate pay-9 ignored
 effect count=1
 ```
 
-## 4. Exactly once, honestly
+The first `add` is true, and amount 100 applies. The second `add` is false, so ignored. The size is 1. Without the set the balance would become 200. This is RAM. If the process dies, the set is gone. No broker guarantee ran.
 
-### 4.1 Where it is true
+Try it yourself. Let the second call be `pay-10`, not `pay-9`. What will the effect count be?
 
-Exactly once is true when you say which thing happens once. Reading from Kafka and writing to Kafka, with a transaction, can be once inside that pipe. A unique payment id in a database can charge once, even if the message arrives twice. The two boundaries differ. Writing exactly once on one slide without a boundary makes an interviewer think you promised the wire. The wire can send a duplicate. The effect will not change if the boundary is right.
-
-The boundary of our second program is a set in RAM. It is true for the life of the process. The process dies, the set is gone, and a second apply can add 100 again. So this demo is exactly once of the effect inside one run. It is not a production claim. Say this sentence in an interview. A small truth is better than a large lie.
-
-### 4.2 Next is a choice
-
-The account of the delivery chapter: commit first, loss. Process first, repeat. pay-9 twice, one effect, while the set is alive. Exactly once without a boundary is a slogan. The next chapter will choose a store: a table for a balance, a document for a menu, a key for a session, a log for events. A server will not run there either. One did not run here.
-
-In an interview, say the crash point of the three modes, then the idempotency key, then that an email is outside the box. We are not writing their duplicate rate. 100 is a study amount. The effect count 1 belongs to that run.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: At most once commits first. A crash can lose the message. | Offset moved, work did not.
-line: At least once processes first. A crash can repeat the message. | Work done, offset old.
-line: pay-9 applies once. The second time is ignored. | Effect count 1.
-line: Exactly once needs a boundary. An email is outside that box. | Do not promise the wire.
-line: A new id on every retry will charge twice. | Keep pay-9 stable.
-line: This set lives in RAM. It is not a broker guarantee. | Concept model.
+:::answer
+The count will be 2. `pay-10` is a different operation, not a duplicate. Two payments are two ids. A retry of the same payment must keep the same id. A new id on every retry charges twice.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Committing before the process and calling that exactly once. The message can be lost.
+- Running at least once without a stable id. The second apply makes the balance 200.
+- Building a new id on every retry. The set treats it as a new payment.
+- Treating an email as inside a Kafka transaction. The HTTP call is outside that box.
+- Calling a set in RAM a production guarantee. A restart empties the set.
 
 ## Summary
 
-- **1. The crash point.** Three things are separate. The message is on the log. Your effect is separate, such as a balance. The group's committed offset is separate. A crash can sit between them. You can put all three in one atomic box only when the effect is in the same system, such as another Kafka topic. An outside bank, an email, or an SMS does not enter that box. So the sentence exactly once is incomplete until you say the boundary. Our first program only states the crash point. It does not change a balance.
-- **2. At most once.** Choose at most once when a duplicate does more harm and a loss is acceptable. For example a metric count that can be a little low, but a double count would make the graph lie. On a payment this mode is often wrong, because missing money is bad. Join the mode to the use case. Do not paste at least once on every topic, and do not paste at most once on every topic either. We are not writing their flow.
-- **3. At least once.** At least once can carry a job like a payment when the second time is safe. Otherwise it charges twice. The way to make it safe is an idempotent effect: ignore the same id the second time. The second program does this. The first apply is pay-9 amount 100. The second is duplicate pay-9 ignored. The count is 1. The set remembered the id. Without the set, the second apply would make the balance 200. That is a bug. At least once without idempotency is only a duplicate, not safety.
-- **4. Exactly once, honestly.** Exactly once is true when you say which thing happens once. Reading from Kafka and writing to Kafka, with a transaction, can be once inside that pipe. A unique payment id in a database can charge once, even if the message arrives twice. The two boundaries differ. Writing exactly once on one slide without a boundary makes an interviewer think you promised the wire. The wire can send a duplicate. The effect will not change if the boundary is right.
-- **5. Edge.** On a payment this mode is often wrong.
+- **At most once.** Commit then crash, and the message is lost. A restart skips that offset.
+- **At least once.** Process then crash before the commit, and the message is repeated. Retention can still delete it.
+- **Id.** If `pay-9` arrives twice, the second time is ignored. The effect count is 1.
+- **Boundary.** Exactly once is true when you name inside Kafka or a unique key.
+- **RAM.** This set lasts one run. If the process dies, a second apply can land again.
 
-## Practice Questions
+The next chapter is How to choose a store, where a balance goes to a table, a menu to a document, a session to a key, and events to a log.
 
-1. What happens if the commit is before the process and then a crash?
+## Practice
 
-:::answer
-**Answer:** The message is lost. The restart will skip it. This is at most once.
-
-1. The offset has already moved.
-2. The work did not happen.
-3. There is no retry in that loop.
-
-**Edges:** On a payment this mode is often wrong.
-:::
-
-2. A crash after the process and before the commit?
+1. What happens if the commit is before the process and then there is a crash?
 
 :::answer
-**Answer:** The message is repeated. The work will happen again. This is at least once.
-
-1. The offset is old.
-2. Replay happens if the message is still on the log.
-3. If retention deletes it, this can lose too.
-
-**Edges:** Without idempotency it charges twice.
+The message is lost. A restart will skip it. This is at most once. The offset already moved and the work did not happen. On a payment this mode is often wrong. A producer retry is a separate end.
 :::
 
-3. What is the effect count when pay-9 is applied twice?
+2. What is the effect count when `pay-9` arrives twice?
 
 :::answer
-**Answer:** 1. The second time the duplicate is ignored.
-
-1. The first apply is amount 100.
-2. The set remembers the id.
-3. RAM can be empty after a restart.
-
-**Edges:** Do not build a new id on every retry.
+1. The first line is `apply pay-9 amount=100`. The second is `duplicate pay-9 ignored`. The set remembers the id. RAM can be empty after a restart. Do not build a new id on every retry.
 :::
 
-4. Where is exactly once true?
-
-:::answer
-**Answer:** Inside one boundary: inside a Kafka transaction, or inside a unique key.
-
-1. An email is not in that box.
-2. The wire can send a duplicate.
-3. Say the boundary, not a slogan.
-
-**Edges:** Our set is true for one run.
-:::
-
-5. Which mode does auto commit lean toward?
-
-:::answer
-**Answer:** At most once, if the commit happens before the process.
-
-1. A manual commit afterwards leans toward at least once.
-2. The tool's name is not the result.
-3. Look at the crash point.
-
-**Edges:** A producer retry is a different end.
-:::
-
-6. Why is the id the operation's?
-
-:::answer
-**Answer:** A retry of the same payment is the same id. A new id will apply twice.
-
-1. pay-9 is one operation.
-2. Two payments are two ids.
-3. Both the producer and the consumer should know the id.
-
-**Edges:** The user's name is not the idempotency key.
-:::
-
-## Assignment
-
-Print three lines: loss for at most once, a repeat for at least once, and a boundary for exactly once. Then apply pay-9 twice, 100 the first time, ignore the second, count 1. In a comment, say the set is RAM, it can be empty after a restart, and an email is not in this boundary. Do not open a socket.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 What is the crash point of at most once and of at least once?
 ---
-At most once commits and can fall before the process. The offset is ahead, the work did not happen, and the restart will skip. Loss is possible. A duplicate is not, in that loop.
-
-At least once processes and can fall before the commit. The work is done, the offset is old, and the restart will do it again. A duplicate is possible. If retention deletes the message, this can lose it too.
+At most once commits and can fall before the process. The offset is ahead, the work did not happen, and a restart will skip. Loss is possible. At least once processes and can fall before the commit. The work already happened, the offset is old, and a restart will do it again. A duplicate is possible. If retention deletes the message, this can lose it too.
 :::
 
 :::qa
 Why not turn exactly once into a slogan?
 ---
-The wire can send a duplicate. It is true when there is a boundary. Inside a Kafka transaction, a read and a Kafka write can be once. An email outside is not.
-
-A unique payment id in a database is also a boundary. The message can arrive twice and the charge once. The two boundaries differ. Exactly once without a boundary is a lie.
+The wire can send a duplicate. It is true when there is a boundary. A read and a Kafka write can happen once inside a Kafka transaction. An outside email cannot. A unique payment id in a database is also a boundary. The message can arrive twice and the charge stays once. Without a boundary, exactly once is false.
 :::
 
 :::qa
-Why is pay-9 twice one effect?
+Why is pay-9 one effect when it arrives twice?
 ---
-The set keeps the id the first time and add is false the second time. The print says ignored. The count is 1. Without the set the balance would become 200.
-
-This is RAM. If the process dies, the set is gone and a second apply can land again. In production the unique key should be in the store. The demo is one run.
+The set keeps the id the first time and the second add returns false. The print says ignored. The count is 1. Without the set the balance becomes 200. This is RAM. If the process dies, the set is gone and a second apply can land again. In production the unique key should be in the store. The demo is one run. The amount 100 is for study.
 :::
 
 :::qa
 Why not a new id on every retry?
 ---
-A new id looks like a new payment to the set. The charge happens twice. The same operation should keep the same id. Two different payments are two ids.
-
-Both the producer and the consumer should know that id. If only the consumer decides and the producer changes it, idempotency breaks.
+A new id looks like a new payment to the set. The charge happens twice. The same operation must keep the same id. Two different payments are two ids. Both the producer and the consumer must know that id. If only the consumer decides and the producer changes it, idempotency breaks. The user's name is not the idempotency key.
 :::
-
-:::qa
-Why is auto commit not exactly once?
----
-A timer can move the offset in the middle of processing. A crash after that can skip the message. This leans toward at most once. The tool's name does not create the result.
-
-A manual commit after the process leans toward at least once. Understand both from the crash point. Do not write exactly once on either.
-:::
-
-:::qa
-Why is this delivery print not a broker guarantee?
----
-There are three sentences and one set. No transaction API ran. The comment says concept-model. The RAM boundary is one run.
-
-A real Kafka transaction and a database unique key are different boundaries. An email is outside. A company's duplicate rate is not here. 100 is a study amount.
-:::
-

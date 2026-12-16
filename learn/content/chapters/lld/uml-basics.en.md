@@ -1,27 +1,60 @@
 ---
-title: "Class box and multiplicity"
+title: "Class boxes and multiplicity"
 slug: uml-basics
 section: lld
-description: "A Cart box names a field and a method. Asha's order link holds two ids."
-tags: ["uml","association","multiplicity"]
+description: "A Cart box names the class, one field, and one method. Asha's link holds two ticket ids, 12 and 13."
+tags: ["uml", "association", "multiplicity"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-A class diagram is a sentence you can point at. The top of the box is the noun. The middle is the data. The bottom is the verb. An arrow between boxes is not decoration. It says one object knows another, and the numbers at the ends say how many.
+A class diagram is the lines you can point at on a board. The top of the box is the class name, the middle is the field, the bottom is the method, and the line between two boxes is not decoration. That line says one object knows another, and the number on an end says how many. An interviewer asks about multiplicity because the wrong number makes a second `add` a lie. Where you'll see this in a real job: a design review holds the field and the link count, not only the name on the box.
 
 ## Definition
 
-ClassCard prints class Cart, field itemCount, method addItem. That is one box: name, field, method. An association is a field that points at another object, not a number. OrderLink keeps a list of ids for one customer. Multiplicity 1 on the customer side means this link belongs to one Asha. Multiplicity 1..* on the order side means she can hold many ids. The program stores two, so the print is Asha orders 2 ids 12,13. Zero orders would still be one customer. The 1..* allows many. It does not require two.
+A class box is three lines: the class name, its field, and its method. The English term for this drawing is a class diagram. An association is the field that points at another object. The number on an end, the multiplicity, says how many objects that link may hold.
 
-Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
+Tiny example: the box prints `Cart`, field `itemCount`, method `addItem`. The second program links Asha to tickets `12` and `13`. The print is `Asha orders 2 ids 12,13`.
+
+## How it works
+
+### Read the box from top to bottom
+
+`ClassCard` has a method `box` that prints three lines. The first line is `class` and the name. The second is `field` and the field name. The third is `method` and the method name. The sample is `Cart`, `itemCount`, `addItem`. That is one class box in text. The top is the noun, the class. The middle is the data the object remembers. The bottom is the verb that can change the data.
+
+A box with only a name is not a design. Saying `Cart` does not say what the object stores or which call changes it. `itemCount` says the count is a number. `addItem` says which method increases that count. If the method is missing, you cannot say who changes the count. If the field is missing, the method has nothing to write. In an interview, read the box in that order: name, field, method. If one of the three is gone, the box is still unfinished.
+
+### An association is another object, not a number
+
+In `OrderLink`, a `Shopper` has a `name` and a `List<ShopTicket>`. A `ShopTicket` has an `id`. The list is the association. It is not an `int count`. `add` puts a ticket on the list. `summary` joins the name, the size, and each id. Asha gets two `add` calls, id `12` and id `13`. The size is `2`. The ids are `12,13`, with a comma between them and no comma before the first id. The print is `Asha orders 2 ids 12,13`.
+
+If you stored only `int orderCount`, the print could not produce the ids. The count could be `2` while the real tickets were `12` and `99`, or the count could be `1` while the list held two. Two fields that keep one fact can drift apart. The link is the list of objects. The size comes from the list. The id comes from the ticket. No separate counter is assigned.
+
+`StringBuilder` is only here to join the line. It is not part of the diagram. The loop writes a comma when `i > 0`, so there is no comma before the first id. The order is the insertion order, because `ArrayList` keeps the order of `add`.
+
+### Match the end number to the code
+
+The customer end `1` means this list belongs to one shopper. In the program `name` is one string, and the list sits on that same object. The other end is the orders. The list starts empty, then `add` grows it. An empty list is `0`. After two adds it is `2`. The number that allows zero and also allows many is written `0..*` or `*`. `1..*` means at least one. This program does not reject an empty list, so the lower bound is `0`. After the sample the size is `2`, which sits inside `0..*`.
+
+A `1` on the order end would be a lie. The second `add` breaks exactly-one. `1..*` allows two, and it does not allow zero. The sample shows two ids, and that does not mean the diagram should say "exactly 2". Two is the result of this run, not the bound of the rule. The bound is what `add` can do: start at zero, then as many adds as you make.
+
+If the rule is that a shopper is invalid until at least one ticket exists, the diagram says `1..*` and the code needs a refusal on the empty list. This file does not make that refusal. Do not draw the diagram stricter than the code, and do not leave the code looser than the diagram. The number you write is the number `add` follows.
+
+| | Number field | Association |
+| --- | --- | --- |
+| What it is | A count stored in an `int` | A list that holds other objects |
+| Syntax | `int itemCount` | `List<ShopTicket> tickets` |
+| When to use | You only need how many | You must print each id |
+| Speed or memory | One integer | One object per ticket |
+| Common pitfall | The count and the real tickets drift apart | Writing `1` on an end while the list grows |
+
+Pick an association when you need the ids, because an `int` cannot hold id `12` and id `13`. Pick a number field when the question is only the count and no id is required.
 
 ## Example
 
-Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
-
-The card prints the class name, one field, and one method. That is the box, in text.
+What will the Cart box say in three lines? Guess the name, the field, and the method before the output.
 
 ```java ClassCard.java run
 public class ClassCard {
@@ -46,7 +79,9 @@ field itemCount
 method addItem
 ```
 
-Asha is one customer. The link stores two order ids, 12 and 13.
+The first line is the class name `Cart`. The second line is the field `itemCount`. The third line is the method `addItem`. The three lines together are one box. Only `class Cart` would leave both the data and the verb unknown.
+
+Asha adds two tickets, `12` and `13`. What will the size and the ids look like? Guess the line before the output.
 
 ```java OrderLink.java run
 class ShopTicket {
@@ -99,90 +134,68 @@ public class OrderLink {
 Asha orders 2 ids 12,13
 ```
 
-Read the box top to bottom before you draw an arrow. Cart is the class. itemCount is what it remembers. addItem is what it can do. Then the link: one customer name, a list that grows by add. Two adds produce size 2 and the ids 12 and 13. If the diagram said 1 on the order end, the second add would be a lie. The code allows many, so the diagram must say 1..*.
+`name` is `Asha`. After two `add` calls, `size` is `2`. The loop writes `12`, then a comma, then `13`. There is no comma before the first id, because `i > 0` is false the first time. This list is the association. An `int` does not give these ids.
 
-An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
+Try it yourself. Asha has only one `add`, id `12`. What does `summary` return?
 
-## Dry run
-
-Line one is the class name Cart. Line two is the field itemCount. Line three is the method addItem. Then Asha adds 12 and 13. The count is 2. The print names both ids. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
+:::answer
+`Asha orders 1 ids 12`. The size is `1`. The loop runs once, `i` is `0`, so no comma is written. `1..*` allows this print. A diagram that says exactly `2` would call this run wrong, because the code also accepts one ticket.
+:::
 
 ## Common mistakes
 
-- Drawing a box with only a name and calling it a design.
-- Using a number field when you mean a link to another object.
-- Writing * when the rule is exactly one, or 1 when the list can grow.
-- Forgetting that 1..* allows one as well as many.
+- Writing only the class name and calling that a finished box.
+- Storing an `int` count instead of tickets, then being unable to print the ids.
+- Writing `1` on the order end when a second `add` grows the list.
+- Reading `1..*` as "however many the sample has, so two". `1..*` allows one, and it does not allow zero.
+- Calling an empty list `1..*` when this code has no refusal for zero tickets.
 
 ## Summary
 
-- A class box is a name, the fields, and the methods.
-- The sample box is Cart, itemCount, addItem.
-- An association is a reference, not a copied integer.
-- Asha holds two order ids. The print is Asha orders 2 ids 12,13.
-- Multiplicity 1 to 1..* matches one customer and many orders.
+- **Class box.** Name on top, field in the middle, method at the bottom. The sample is `Cart`, `itemCount`, `addItem`.
+- **Association.** A `Shopper` holds a list of tickets. The count is not a separate `int`.
+- **Two ids.** Asha adds `12` and `13`. The print is `Asha orders 2 ids 12,13`.
+- **Ends.** The customer side is `1`. The order side is `0..*`, because the list starts empty.
+- **Two is not the rule.** Two is the size of this run. The diagram does not say "exactly 2".
+
+The next chapter is Factory and builder, where an object is chosen by name and an optional part is set by its own call.
 
 ## Practice
 
-1. What three lines does the class card print?
+1. The diagram says `1` on the order end, and the code calls `shopper.add` a second time. Which one is lying?
 
 :::answer
-class Cart, field itemCount, and method addItem.
+The diagram is lying if the code holds two tickets. `1` means exactly one object. The second `add` makes the size `2`, which prints `Asha orders 2 ids 12,13`. The end should be `0..*`, because the list starts at zero and grows. Stopping the code after one add would be right only when the rule really is exactly one.
 :::
 
-2. How many orders does Asha have?
+2. The field `itemCount` is `2`, and there is no link to the ids `12` and `13`. Why can the ids not be printed?
 
 :::answer
-2. The ids are 12 and 13.
-:::
-
-3. What does 1..* allow that a plain 1 does not?
-
-:::answer
-More than one order on the same customer. A plain 1 would make the second id illegal.
+An `int` stores only a number. It has no ticket object, so `12` and `13` have nowhere to live. An association list holds those objects, and `summary` reads the id with `tickets.get(i).id`. The count should come from the list `size`, not from a separate field, or the two can disagree.
 :::
 
 ## Interview Q&A
 
 :::qa
-What are the three parts of a class box?
+Why does a class box have three lines?
 ---
-The name, the fields, and the methods. Cart, itemCount, addItem is the whole sample. The printed line is the rule on one input.
+The top is the class name, such as `Cart`. The middle is the field the object remembers, such as `itemCount`. The bottom is the method that can change the field, such as `addItem`. A name alone does not say what the data is or which call changes it. Without the three lines the box is a label, not a design.
 :::
 
 :::qa
-What is an association?
+What is the difference between an association and an integer count?
 ---
-A field whose type is another class, or a collection of that class. Asha's list of order ids is the association in the second program.
+An association is a list of other objects. A `Shopper` holds `ShopTicket` objects, and each ticket has an `id`. An integer is only one number. It cannot keep `12` and `13` apart. `summary` takes both the size and the ids from the list. A separate count field can disagree with the list, so this program does not assign a counter.
 :::
 
 :::qa
-What is multiplicity?
+What is the difference between 1..* and 0..*, and which one fits this program?
 ---
-How many objects sit at that end of the link. 1 is one customer. 1..* is one or more orders.
+`1..*` means at least one, and more than one is allowed. `0..*` also allows zero. A `Shopper` list is created empty, and the size is `0` before the first `add`. The code does not reject that state. The order end is therefore `0..*`. After the sample the size is `2`, which is inside that range. `1` would be wrong, because the second add breaks exactly-one.
 :::
 
 :::qa
-Why print the ids?
+Where does Asha's line put the comma?
 ---
-So the link is visible. A diagram that says 1..* and a list that stays empty do not prove the same fact.
+`summary` appends the name, then ` orders `, then the size, then ` ids `. The loop writes each id. A comma is written when the index is greater than `0`. There is no comma before the first id `12`, and there is one comma between `12` and `13`. The print is `Asha orders 2 ids 12,13`. `ArrayList` keeps the order of `add`.
 :::
-
-:::qa
-What does the diagram not show?
----
-The algorithm inside addItem. The box names the method. The code is the deep dive. The printed line is the rule on one input.
-:::
-
-## Problems
-
-Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

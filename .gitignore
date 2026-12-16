@@ -4,6 +4,7 @@ learn/tools/slf4j-*.jar
 learn/assets/linkedin/*.gif
 learn/assets/linkedin/*.mp4
 node_modules/
+learn/projects/**/target/
 .DS_Store
 Thumbs.db
 .kilo/

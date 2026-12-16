@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Profiling — Java Core" data-title-en="Profiling — Java Core" data-desc-hi="Profiler chalte program ka sample leta hai aur dikhata hai kaun si method ne time liya." data-desc-en="A profiler samples a running program and shows which method spent the time." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Profiling — Java Core</title>
+  <meta name="description" content="Profiler chalte program ka sample leta hai aur dikhata hai kaun si method ne time liya.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/" data-chapter-link="java-core/what-is-java"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/setup-hello-world/" data-chapter-link="java-core/setup-hello-world"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/" data-chapter-link="java-core/jdk-jre-jvm"><span class="num">03</span><span class="nav-title"><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/program-anatomy/" data-chapter-link="java-core/program-anatomy"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/variables/" data-chapter-link="java-core/variables"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/operators/" data-chapter-link="java-core/operators"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Operators</span><span class="lang-en">Operators</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/reading-input/" data-chapter-link="java-core/reading-input"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/conditionals/" data-chapter-link="java-core/conditionals"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/loops/" data-chapter-link="java-core/loops"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Loops</span><span class="lang-en">Loops</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/arrays/" data-chapter-link="java-core/arrays"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/marks-report/" data-chapter-link="java-core/marks-report"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Project Marks Report</span><span class="lang-en">Project Marks Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/strings/" data-chapter-link="java-core/strings"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Strings</span><span class="lang-en">Strings</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/string-builder/" data-chapter-link="java-core/string-builder"><span class="num">13</span><span class="nav-title"><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/methods/" data-chapter-link="java-core/methods"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Methods</span><span class="lang-en">Methods</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/classes-and-objects/" data-chapter-link="java-core/classes-and-objects"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/constructors/" data-chapter-link="java-core/constructors"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/this-keyword/" data-chapter-link="java-core/this-keyword"><span class="num">17</span><span class="nav-title"><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/static-members/" data-chapter-link="java-core/static-members"><span class="num">18</span><span class="nav-title"><span class="lang-hi">static</span><span class="lang-en">Static Members</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/encapsulation/" data-chapter-link="java-core/encapsulation"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/inheritance/" data-chapter-link="java-core/inheritance"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/polymorphism/" data-chapter-link="java-core/polymorphism"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstraction/" data-chapter-link="java-core/abstraction"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Abstraction</span><span class="lang-en">Abstraction</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-library-card/" data-chapter-link="java-core/project-library-card"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstract-classes/" data-chapter-link="java-core/abstract-classes"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/interfaces/" data-chapter-link="java-core/interfaces"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/packages-and-access/" data-chapter-link="java-core/packages-and-access"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/exceptions/" data-chapter-link="java-core/exceptions"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/wrapper-classes/" data-chapter-link="java-core/wrapper-classes"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/lists/" data-chapter-link="java-core/lists"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Lists</span><span class="lang-en">Lists</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/sets/" data-chapter-link="java-core/sets"><span class="num">30</span><span class="nav-title"><span class="lang-hi">Sets</span><span class="lang-en">Sets</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/maps/" data-chapter-link="java-core/maps"><span class="num">31</span><span class="nav-title"><span class="lang-hi">Maps</span><span class="lang-en">Maps</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/collections-class/" data-chapter-link="java-core/collections-class"><span class="num">32</span><span class="nav-title"><span class="lang-hi">Collections class</span><span class="lang-en">Collections class</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-gate-register/" data-chapter-link="java-core/project-gate-register"><span class="num">33</span><span class="nav-title"><span class="lang-hi">Project: Gate register</span><span class="lang-en">Project: Gate register</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/object-class/" data-chapter-link="java-core/object-class"><span class="num">34</span><span class="nav-title"><span class="lang-hi">Object class</span><span class="lang-en">Object class</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/comparable-comparator/" data-chapter-link="java-core/comparable-comparator"><span class="num">35</span><span class="nav-title"><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable aur Comparator</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/generics/" data-chapter-link="java-core/generics"><span class="num">36</span><span class="nav-title"><span class="lang-hi">Generics</span><span class="lang-en">Generics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-order-book/" data-chapter-link="java-core/project-order-book"><span class="num">37</span><span class="nav-title"><span class="lang-hi">Project: Order book</span><span class="lang-en">Project: Order book</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/enums/" data-chapter-link="java-core/enums"><span class="num">38</span><span class="nav-title"><span class="lang-hi">Enums</span><span class="lang-en">Enums</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/nested-classes/" data-chapter-link="java-core/nested-classes"><span class="num">39</span><span class="nav-title"><span class="lang-hi">Nested classes</span><span class="lang-en">Nested Classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/lambdas/" data-chapter-link="java-core/lambdas"><span class="num">40</span><span class="nav-title"><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/functional-interfaces/" data-chapter-link="java-core/functional-interfaces"><span class="num">41</span><span class="nav-title"><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/method-references/" data-chapter-link="java-core/method-references"><span class="num">42</span><span class="nav-title"><span class="lang-hi">Method references</span><span class="lang-en">Method References</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/streams/" data-chapter-link="java-core/streams"><span class="num">43</span><span class="nav-title"><span class="lang-hi">Streams</span><span class="lang-en">Streams</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/optional/" data-chapter-link="java-core/optional"><span class="num">44</span><span class="nav-title"><span class="lang-hi">Optional</span><span class="lang-en">Optional</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/date-time/" data-chapter-link="java-core/date-time"><span class="num">45</span><span class="nav-title"><span class="lang-hi">Date aur time</span><span class="lang-en">Date and time</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/file-io/" data-chapter-link="java-core/file-io"><span class="num">46</span><span class="nav-title"><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-reading-log/" data-chapter-link="java-core/project-reading-log"><span class="num">47</span><span class="nav-title"><span class="lang-hi">Project: Reading log</span><span class="lang-en">Project: Reading log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/multithreading/" data-chapter-link="java-core/multithreading"><span class="num">48</span><span class="nav-title"><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/concurrency/" data-chapter-link="java-core/concurrency"><span class="num">49</span><span class="nav-title"><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jvm-memory/" data-chapter-link="java-core/jvm-memory"><span class="num">50</span><span class="nav-title"><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM memory and GC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/var-keyword/" data-chapter-link="java-core/var-keyword"><span class="num">51</span><span class="nav-title"><span class="lang-hi">var</span><span class="lang-en">Local var</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/records/" data-chapter-link="java-core/records"><span class="num">52</span><span class="nav-title"><span class="lang-hi">Records</span><span class="lang-en">Records</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/switch-expressions/" data-chapter-link="java-core/switch-expressions"><span class="num">53</span><span class="nav-title"><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch expressions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/text-blocks/" data-chapter-link="java-core/text-blocks"><span class="num">54</span><span class="nav-title"><span class="lang-hi">Text blocks</span><span class="lang-en">Text blocks</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/sealed-classes/" data-chapter-link="java-core/sealed-classes"><span class="num">55</span><span class="nav-title"><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-service-notes/" data-chapter-link="java-core/project-service-notes"><span class="num">56</span><span class="nav-title"><span class="lang-hi">Project: Service notes</span><span class="lang-en">Project: Service notes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/design-patterns/" data-chapter-link="java-core/design-patterns"><span class="num">57</span><span class="nav-title"><span class="lang-hi">Design patterns</span><span class="lang-en">Design patterns</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/java-8-to-21/" data-chapter-link="java-core/java-8-to-21"><span class="num">58</span><span class="nav-title"><span class="lang-hi">Java 8 se 21</span><span class="lang-en">Java 8 to 21</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/maven-gradle/" data-chapter-link="java-core/maven-gradle"><span class="num">59</span><span class="nav-title"><span class="lang-hi">Maven aur Gradle</span><span class="lang-en">Maven and Gradle</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/junit-mockito/" data-chapter-link="java-core/junit-mockito"><span class="num">60</span><span class="nav-title"><span class="lang-hi">JUnit aur Mockito</span><span class="lang-en">JUnit and Mockito</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/profiling/" aria-current="page" data-chapter-link="java-core/profiling"><span class="num">61</span><span class="nav-title"><span class="lang-hi">Profiling</span><span class="lang-en">Profiling</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="java-core/profiling">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Profiling</span><span class="lang-en">Profiling</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 61 of 61</p>
+      <p class="lede">Profiler chalte program ka sample leta hai aur dikhata hai kaun si method ne time liya.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=profiler">profiler</a> <a class="tag" href="../../../search/?tag=jfr">jfr</a> <a class="tag" href="../../../search/?tag=sampling">sampling</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-sample-stack-pe-kaun-hai-yeh-likhta-hai">Sample stack pe kaun hai yeh likhta hai</a></li><li><a href="#hi-chhoti-method-samples-ke-beech-chhup-sakti-hai">Chhoti method samples ke beech chhup sakti hai</a></li><li><a href="#hi-instrumentation-aur-haath-ka-timer">Instrumentation aur haath ka timer</a></li><li><a href="#hi-laptop-production-load-nahi-hai">Laptop production load nahi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Slow page pe koi bhi method badal sakta hai, aur aksar woh method slow hoti hi nahi. Profiler chalte program ke samples leta hai aur dikhata hai kaun si method stack pe thi, isliye aap usi method ko badalte ho. Bina sample ke aap andaza lagate ho. Asli job mein profile pehle aata hai, phir edit. Laptop ka profile production load nahi hai, kyunki wahan kai requests ek saath aati hain aur hot method badal sakti hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Profiler chalte program ko beech beech mein rok kar dekhta hai kaun si method chal rahi thi. English mein is tool ko profiler kehte hain. Jo method samples mein zyada dikhe, usne time zyada liya. Aap usi ko badalte ho. Andaza us method pe time barbaad karta hai jo stack pe thi hi nahi.</p>
+<p>Chhota example: <code>80</code> samples ka label <code>add</code> hai aur <code>20</code> ka label <code>io</code> hai. Pehla program wahi fixed list ginta hai aur <code>add:80</code> phir <code>io:20</code> print karta hai. Yeh live process ko sample nahi karta. Numbers har run same rehte hain.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-sample-stack-pe-kaun-hai-yeh-likhta-hai"><a href="#hi-sample-stack-pe-kaun-hai-yeh-likhta-hai">Sample stack pe kaun hai yeh likhta hai</a></h3>
+<p>Sampling profiler program ko ek second mein kai baar rokta hai aur stack pe jo method hai use likh leta hai. Woh likhai sample hai. <code>add</code> <code>80</code> samples mein ho aur <code>io</code> <code>20</code> mein, to time <code>add</code> pe zyada gaya. Aap <code>add</code> badalte ho, <code>io</code> pe andaza nahi lagate. Java Flight Recorder, jise JFR bhi kehte hain, aisa sampler hai aur events bhi likh sakta hai. async-profiler process ko interrupt karke sample leta hai. VisualVM, <code>jcmd</code>, aur Java Flight Recorder woh tools hain jo aap is page ke bahar chalate ho. <code>jcmd</code> us process pe JFR recording shuru kar sakta hai jo aapki hai. Yeh page un tools ko start nahi karta.</p>
+<p>Pehla program live process se nahi judta. Woh <code>80</code> baar label <code>add</code> aur <code>20</code> baar label <code>io</code> ek list mein rakhta hai, phir ginta hai. Yeh sample report jaisa fixed hisaab hai. Asli sampler chalti method dekhta. Yahan list pehle se likhi hai, isliye output nahi badalta.</p>
+<h3 id="hi-chhoti-method-samples-ke-beech-chhup-sakti-hai"><a href="#hi-chhoti-method-samples-ke-beech-chhup-sakti-hai">Chhoti method samples ke beech chhup sakti hai</a></h3>
+<p>Sampler do samples ke beech soya rehta hai. Jo method un dono ke beech shuru ho kar khatam ho jaaye, woh report mein nahi aati. Isliye sample bahut chhoti method ko miss kar sakta hai. <code>cold</code> ek baar chalti hai. Woh invisible reh sakti hai. <code>hot</code> ek hazaar baar chalti hai, isliye stack pe dikhne ka mauka bahut zyada hai. Doosra program un calls ko ginta hai. Loop <code>0</code> se <code>999</code> tak hai, har call <code>1</code> jodti hai, isliye <code>hot</code> <code>1000</code> hai. <code>cold</code> ek baar <code>1</code> jodti hai. Yeh time nahi napta. Raw <code>nanoTime</code> isliye print nahi hota kyunki woh number har run badalta hai aur output fence toot jaata.</p>
+<h3 id="hi-instrumentation-aur-haath-ka-timer"><a href="#hi-instrumentation-aur-haath-ka-timer">Instrumentation aur haath ka timer</a></h3>
+<p>Instrumentation method ko aisa likhta hai ki har entry aur exit record ho. Chhoti method miss nahi hoti, kyunki agle sample ka intezaar nahi hai. Keemat yeh hai ki rewrite khud time leti hai. Jo numbers aap padhte ho, woh untouched program ke numbers nahi hain. Use tab lo jab har call ka count chahiye aur extra time maan sake.</p>
+<p>Hand timer woh code hai jo aap khud daalte ho, aksar ek hisse ke aas paas <code>nanoTime</code>. Woh sirf woh interval batata hai jise aapne wrap kiya. Jo method aap bhool gaye, woh report mein hai hi nahi. Yeh page raw number nahi deta. Programs call counts dete hain, jo har run same rehte hain.</p>
+<h3 id="hi-laptop-production-load-nahi-hai"><a href="#hi-laptop-production-load-nahi-hai">Laptop production load nahi hai</a></h3>
+<p>Laptop ek machine hai, ek user, aur ek shant program. Production load ka matlab hai kai requests ek saath. Jo method laptop pe hot dikhe, woh us load pe shant ho sakti hai, aur jo method wait karti hai woh hot ho sakti hai. Report us run ki hai jise aapne naapa. Woh har machine ka fact nahi. VisualVM, <code>jcmd</code>, aur Java Flight Recorder ko usi machine pe chalao jiska load sawal ho, aur unhe is page ke bahar chalao.</p>
+<table><thead><tr><th></th><th>Sampling profiler</th><th>Instrumentation</th><th>Hand timer</th></tr></thead><tbody><tr><td>Kya hai</td><td>Beech beech mein stack likhta hai. JFR aur async-profiler yahi hain</td><td>Har entry aur exit record karne ke liye method rewrite</td><td>Ek interval jo aapne khud wrap kiya</td></tr><tr><td>Syntax</td><td>JFR, async-profiler, VisualVM, <code>jcmd</code></td><td>Method ke andar record</td><td>Count, raw <code>nanoTime</code> nahi</td></tr><tr><td>Kab use karo</td><td>Kaun si method ne time liya, program rewrite kiye bina</td><td>Har call ka count chahiye</td><td>Ek chuna hua hissa</td></tr><tr><td>Speed ya memory</td><td>Chhoti rukavat, chhoti method miss ho sakti hai</td><td>Har call likhta hai, apna time jodta hai</td><td>Sirf wrapped hissa</td></tr><tr><td>Common pitfall</td><td>Miss ko &quot;kabhi chali hi nahi&quot; padhna</td><td>Numbers ko untouched program samajhna</td><td>Bhooli method, ya raw <code>nanoTime</code> print karna</td></tr></tbody></table>
+<p>Kaun sa chunoon? Time kis method ne liya yeh dekhna ho to sampling profiler chuno, kyunki program rewrite nahi hota. Is page ke programs hand count hain, kyunki yahan JFR start nahi hota aur raw <code>nanoTime</code> print nahi hota.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>List mein <code>80</code> label <code>add</code> hain aur <code>20</code> label <code>io</code>. Output se pehle guess karo: do lines kya hongi?</p>
+<figure class="code"><figcaption><span>SampleCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SampleCount {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count a fixed list of eighty add labels and twenty io labels</span>
+        List&lt;String&gt; labels = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">80</span>; i = i + <span class="tok-n">1</span>) {
+            labels.add(<span class="tok-s">&quot;add&quot;</span>);
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">20</span>; i = i + <span class="tok-n">1</span>) {
+            labels.add(<span class="tok-s">&quot;io&quot;</span>);
+        }
+        <span class="tok-k">int</span> add = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> io = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (String label : labels) {
+            <span class="tok-k">if</span> (label.equals(<span class="tok-s">&quot;add&quot;</span>)) {
+                add = add + <span class="tok-n">1</span>;
+            } <span class="tok-k">else</span> {
+                io = io + <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(<span class="tok-s">&quot;add:&quot;</span> + add);
+        System.out.println(<span class="tok-s">&quot;io:&quot;</span> + io);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>add:80
+io:20</code></pre></figure>
+<p>Pehle loop <code>add</code> <code>80</code> baar list mein daalta hai. Doosra loop <code>io</code> <code>20</code> baar daalta hai. Teesra loop <code>equals</code> se ginta hai. <code>add:80</code> pehli line hai. <code>io:20</code> doosri hai. Yeh live sample nahi hai. List fixed hai, isliye numbers nahi badalte. Asli report VisualVM, <code>jcmd</code>, ya Java Flight Recorder se aati hai, is page ke bahar.</p>
+<p><code>hot</code> ek hazaar baar <code>1</code> jodti hai. <code>cold</code> ek baar. Output se pehle guess karo: <code>hot</code> ki line kya hogi?</p>
+<figure class="code"><figcaption><span>HotCold.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> HotCold {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// hot adds one a thousand times; cold adds once</span>
+        <span class="tok-k">int</span> hot = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">1000</span>; i = i + <span class="tok-n">1</span>) {
+            hot = hot(hot);
+        }
+        <span class="tok-k">int</span> cold = cold(<span class="tok-n">0</span>);
+        System.out.println(<span class="tok-s">&quot;hot:&quot;</span> + hot);
+        System.out.println(<span class="tok-s">&quot;cold:&quot;</span> + cold);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> hot(<span class="tok-k">int</span> value) {
+        <span class="tok-k">return</span> value + <span class="tok-n">1</span>;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> cold(<span class="tok-k">int</span> value) {
+        <span class="tok-k">return</span> value + <span class="tok-n">1</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>hot:1000
+cold:1</code></pre></figure>
+<p>Loop <code>1000</code> baar chalta hai. Har baar <code>hot</code> <code>1</code> jodti hai, isliye pehli line <code>hot:1000</code> hai. <code>cold</code> ek baar chalti hai, isliye <code>cold:1</code> hai. Aap loop gin sakte ho. Yahan <code>nanoTime</code> nahi hai. Count time nahi hai. Sampler <code>cold</code> ko miss kar sakta hai kyunki woh bahut chhoti aur ek baar hai. <code>hot</code> itni baar chalti hai ki sample use dekh sake. Yeh program woh mauka ginta hai, time nahi.</p>
+<p>Khud try karo. Loop <code>3</code> baar chale to <code>hot</code> ki line kya hogi, aur <code>cold</code> kya rahegi?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>hot</code> ki line <code>hot:3</code> hogi, kyunki har call <code>1</code> jodti hai aur loop teen baar hai. <code>cold:1</code> waisi hi rahegi, kyunki <code>cold</code> ek baar hi chalti hai. Yeh count hai, time nahi. Raw <code>nanoTime</code> is run mein print nahi hota, kyunki woh har baar badalta hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Bina profile ke jo method shaq pe ho use badal dena. Sample pehle dikhao kaun stack pe thi.</li><li>Miss hui chhoti method ko aisi method padhna jo kabhi chali hi nahi.</li><li>Instrumentation ke numbers ko untouched program ka time samajhna. Rewrite khud time leti hai.</li><li>Raw <code>nanoTime</code> print karna. Woh har run badalta hai, isliye yeh page count print karta hai.</li><li>Laptop ke profile ko production load maan lena. Kai requests ek saath hot method badal sakti hain.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Sample.</strong> Profiler chalte program ko rok kar stack likhta hai, taaki aap us method ko badlo jisne time liya.</li><li><strong>Counts.</strong> Fixed list <code>add:80</code> aur <code>io:20</code> deti hai, aur yeh live sampler nahi hai.</li><li><strong>Miss.</strong> Sample bahut chhoti method ko chhod sakta hai. <code>hot</code> <code>1000</code> baar chalti hai, <code>cold</code> ek baar.</li><li><strong>Do aur tools.</strong> Instrumentation har call likhta hai aur time jodta hai. Hand timer sirf wrapped hissa dekhta hai, raw <code>nanoTime</code> nahi.</li><li><strong>Bahar chalao.</strong> VisualVM, <code>jcmd</code>, aur Java Flight Recorder is page ke bahar chalte hain, aur laptop production load nahi hai.</li></ul>
+<p>Agla chapter Spring Boot course ka hai, Spring kya hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>SampleCount</code> ki do lines kya hain, aur yeh program live process ko sample kyun nahi karta?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Lines <code>add:80</code> aur <code>io:20</code> hain. List mein pehle <code>add</code> assi baar hai aur phir <code>io</code> bees baar. Program un labels ko ginta hai. Yeh live process se nahi judta, isliye numbers har run same rehte hain. Asli sample VisualVM, jcmd, ya Java Flight Recorder se aata hai, aur woh tools is page ke bahar chalte hain.</p></div></details>
+<ol start="2"><li><code>cold</code> ek baar chalti hai aur <code>hot</code> ek hazaar baar. Sampler inme se kise miss kar sakta hai, aur kyun?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sampler <code>cold</code> ko miss kar sakta hai. Woh do samples ke beech shuru ho kar khatam ho sakti hai, aur report mein nahi aati. <code>hot</code> ek hazaar baar chalti hai, isliye stack pe dikhne ka mauka zyada hai. Doosra program time nahi napta. Woh calls ginta hai: <code>hot:1000</code> aur <code>cold:1</code>. Raw nanoTime yahan print nahi hota.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Profiler kya karta hai, aur aap method andaze se kyun nahi badalte?</summary><div class="qa__a prose"><p>Profiler chalte program ko kai baar rokta hai aur stack pe jo method hai use sample mein likhta hai. Jis method ke samples zyada hon, usne time zyada liya. Aap usi ko badalte ho. Bina sample ke aap us method ko chhoo sakte ho jo slow hai hi nahi. Pehla program 80 add labels aur 20 io labels ginta hai, taaki yeh hisaab fixed rahe.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Sample chhoti method ko miss kaise kar sakta hai?</summary><div class="qa__a prose"><p>Sampler do samples ke beech soya rehta hai. Jo method un dono samples ke beech shuru ho kar khatam ho, woh report mein nahi aati. cold ek baar chalti hai, isliye miss ho sakti hai. hot ek hazaar baar chalti hai, isliye dikhne ka mauka zyada hai. Yeh page un calls ko ginta hai aur time nahi napta. Raw nanoTime har run badalta hai, isliye print nahi hota.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Sampling profiler, instrumentation, aur hand timer alag kaise hain?</summary><div class="qa__a prose"><p>Sampling profiler, jaise JFR ya async-profiler, beech beech mein stack likhta hai aur chhoti method miss kar sakta hai. Instrumentation har entry record karta hai, par rewrite apna time jodta hai. Hand timer sirf woh hissa dekhta hai jise aapne wrap kiya, aur bhooli method dikhti hi nahi. Is page ka timer count hai, raw nanoTime nahi. VisualVM, jcmd, aur Java Flight Recorder is page ke bahar chalte hain.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Laptop ka profile production load kyun nahi hai?</summary><div class="qa__a prose"><p>Laptop ek user aur ek shant program hai. Production load kai requests ek saath hai. Jo method laptop pe hot dikhe, woh us load pe shant ho sakti hai, aur wait wali method hot ho sakti hai. Report usi run ki hai jise aapne naapa. VisualVM, jcmd, ya Java Flight Recorder usi machine pe chalao jiska load sawal ho. Yeh page un tools ko start nahi karta.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../junit-mockito/"><span>Pichla</span><strong>JUnit aur Mockito</strong></a><span></span></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 61 of 61</p>
+      <p class="lede">A profiler samples a running program and shows which method spent the time.</p>
+      <ul class="meta">
+        <li>9 min read</li>
+        <li><a class="tag" href="../../../search/?tag=profiler">profiler</a> <a class="tag" href="../../../search/?tag=jfr">jfr</a> <a class="tag" href="../../../search/?tag=sampling">sampling</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-a-sample-writes-who-is-on-the-stack">A sample writes who is on the stack</a></li><li><a href="#en-a-short-method-can-hide-between-samples">A short method can hide between samples</a></li><li><a href="#en-instrumentation-and-a-hand-timer">Instrumentation and a hand timer</a></li><li><a href="#en-a-laptop-is-not-a-production-load">A laptop is not a production load</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>On a slow page anyone can change a method, and often that method was not the slow one. A profiler samples a running program and shows which method was on the stack, so you change that method. Without a sample you are only guessing. Where you'll see this in a real job: the profile comes first, and the edit comes after. A laptop profile is not a production load, because many requests arrive together there and the hot method can change.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A profiler stops a running program from time to time and looks at which method was running. The English term is profiler. The method that shows up in more samples spent more of the time. You change that method. A guess spends the time on a method that was not even on the stack.</p>
+<p>Tiny example: <code>80</code> samples are labeled <code>add</code> and <code>20</code> are labeled <code>io</code>. The first program counts that fixed list and prints <code>add:80</code> then <code>io:20</code>. It does not sample a live process. The numbers stay the same on every run.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-a-sample-writes-who-is-on-the-stack"><a href="#en-a-sample-writes-who-is-on-the-stack">A sample writes who is on the stack</a></h3>
+<p>A sampling profiler stops the program many times a second and writes down the method on the stack. That write is a sample. If <code>add</code> is in <code>80</code> samples and <code>io</code> is in <code>20</code>, more of the time went to <code>add</code>. You change <code>add</code>. You do not guess at <code>io</code>. Java Flight Recorder, also called JFR, is that kind of sampler and it can record events too. async-profiler takes samples by interrupting the process. VisualVM, <code>jcmd</code>, and Java Flight Recorder are tools you run outside this page. <code>jcmd</code> can start a JFR recording on a process you own. This page does not start those tools.</p>
+<p>The first program does not attach to a live process. It puts the label <code>add</code> on a list <code>80</code> times and the label <code>io</code> <code>20</code> times, then counts them. That is a fixed account in the shape of a sample report. A real sampler looks at a running method. Here the list is written in advance, so the output does not change.</p>
+<h3 id="en-a-short-method-can-hide-between-samples"><a href="#en-a-short-method-can-hide-between-samples">A short method can hide between samples</a></h3>
+<p>The sampler is asleep between two samples. A method that starts and finishes between those two never appears in the report. That is why a sample can miss a very short method. <code>cold</code> runs once. It can stay invisible. <code>hot</code> runs one thousand times, so the chance it is on the stack is much higher. The second program counts those calls. The loop goes from <code>0</code> through <code>999</code>, each call adds <code>1</code>, so <code>hot</code> is <code>1000</code>. <code>cold</code> adds <code>1</code> once. This does not measure time. Raw <code>nanoTime</code> is not printed because that number changes every run and the output fence would not match.</p>
+<h3 id="en-instrumentation-and-a-hand-timer"><a href="#en-instrumentation-and-a-hand-timer">Instrumentation and a hand timer</a></h3>
+<p>Instrumentation rewrites a method so every entry and every exit is recorded. A short method is not missed, because there is no wait for the next sample. The cost is that the rewrite itself takes time. The numbers you read are not the numbers of the untouched program. Use it when you need a count of every call and you can accept the extra time.</p>
+<p>A hand timer is code you insert yourself, often <code>nanoTime</code> around one region. It answers only the interval you wrapped. A method you forgot is not in the report at all. This page does not give the raw number. The programs give call counts, which stay the same on every run.</p>
+<h3 id="en-a-laptop-is-not-a-production-load"><a href="#en-a-laptop-is-not-a-production-load">A laptop is not a production load</a></h3>
+<p>A laptop is one machine, one user, and one quiet program. A production load means many requests at once. A method that looks hot on the laptop can be quiet under that load, and a method that waits can become the hot one. The report is about the run you measured. It is not a fact about every machine. Run VisualVM, <code>jcmd</code>, and Java Flight Recorder on the machine whose load is the question, and run them outside this page.</p>
+<table><thead><tr><th></th><th>Sampling profiler</th><th>Instrumentation</th><th>Hand timer</th></tr></thead><tbody><tr><td>What it is</td><td>Writes the stack from time to time. JFR and async-profiler do this</td><td>Rewrites a method so every entry and exit is recorded</td><td>One interval you wrapped yourself</td></tr><tr><td>Syntax</td><td>JFR, async-profiler, VisualVM, <code>jcmd</code></td><td>A record inside the method</td><td>A count, not raw <code>nanoTime</code></td></tr><tr><td>When to use</td><td>See which method spent the time, without rewriting the program</td><td>You need a count of every call</td><td>One region you chose</td></tr><tr><td>Performance or memory</td><td>Small pauses, and a short method can be missed</td><td>Writes every call and adds its own time</td><td>Only the wrapped region</td></tr><tr><td>Common pitfall</td><td>Reading a miss as &quot;it never ran&quot;</td><td>Treating the numbers as the untouched program</td><td>A forgotten method, or printing raw <code>nanoTime</code></td></tr></tbody></table>
+<p>Which one should you pick? Pick a sampling profiler when you want to see which method spent the time, because the program is not rewritten. The programs on this page are a hand count, because JFR does not start here and raw <code>nanoTime</code> is not printed.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The list has <code>80</code> labels <code>add</code> and <code>20</code> labels <code>io</code>. Guess before the output: what are the two lines?</p>
+<figure class="code"><figcaption><span>SampleCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SampleCount {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count a fixed list of eighty add labels and twenty io labels</span>
+        List&lt;String&gt; labels = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">80</span>; i = i + <span class="tok-n">1</span>) {
+            labels.add(<span class="tok-s">&quot;add&quot;</span>);
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">20</span>; i = i + <span class="tok-n">1</span>) {
+            labels.add(<span class="tok-s">&quot;io&quot;</span>);
+        }
+        <span class="tok-k">int</span> add = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> io = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (String label : labels) {
+            <span class="tok-k">if</span> (label.equals(<span class="tok-s">&quot;add&quot;</span>)) {
+                add = add + <span class="tok-n">1</span>;
+            } <span class="tok-k">else</span> {
+                io = io + <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(<span class="tok-s">&quot;add:&quot;</span> + add);
+        System.out.println(<span class="tok-s">&quot;io:&quot;</span> + io);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>add:80
+io:20</code></pre></figure>
+<p>The first loop puts <code>add</code> on the list <code>80</code> times. The second loop puts <code>io</code> on the list <code>20</code> times. The third loop counts with <code>equals</code>. <code>add:80</code> is the first line. <code>io:20</code> is the second. This is not a live sample. The list is fixed, so the numbers do not change. A real report comes from VisualVM, <code>jcmd</code>, or Java Flight Recorder, outside this page.</p>
+<p><code>hot</code> adds <code>1</code> one thousand times. <code>cold</code> adds once. Guess before the output: what is the <code>hot</code> line?</p>
+<figure class="code"><figcaption><span>HotCold.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> HotCold {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// hot adds one a thousand times; cold adds once</span>
+        <span class="tok-k">int</span> hot = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">1000</span>; i = i + <span class="tok-n">1</span>) {
+            hot = hot(hot);
+        }
+        <span class="tok-k">int</span> cold = cold(<span class="tok-n">0</span>);
+        System.out.println(<span class="tok-s">&quot;hot:&quot;</span> + hot);
+        System.out.println(<span class="tok-s">&quot;cold:&quot;</span> + cold);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> hot(<span class="tok-k">int</span> value) {
+        <span class="tok-k">return</span> value + <span class="tok-n">1</span>;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> cold(<span class="tok-k">int</span> value) {
+        <span class="tok-k">return</span> value + <span class="tok-n">1</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>hot:1000
+cold:1</code></pre></figure>
+<p>The loop runs <code>1000</code> times. Each time <code>hot</code> adds <code>1</code>, so the first line is <code>hot:1000</code>. <code>cold</code> runs once, so the line is <code>cold:1</code>. You can count the loop. There is no <code>nanoTime</code> here. A count is not time. A sampler can miss <code>cold</code> because it is very short and it runs once. <code>hot</code> runs so many times that a sample can see it. This program counts that chance. It does not measure time.</p>
+<p>Try it yourself. If the loop runs <code>3</code> times, what is the <code>hot</code> line, and what does <code>cold</code> stay?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The <code>hot</code> line is <code>hot:3</code>, because each call adds <code>1</code> and the loop runs three times. <code>cold:1</code> stays as it is, because <code>cold</code> still runs once. This is a count, not time. Raw <code>nanoTime</code> is not printed in this run, because it changes every time.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Changing the method you suspect before any profile. Show which method was on the stack first.</li><li>Reading a missed short method as a method that never ran.</li><li>Treating instrumentation numbers as the time of the untouched program. The rewrite takes time of its own.</li><li>Printing raw <code>nanoTime</code>. It changes every run, so this page prints a count.</li><li>Treating a laptop profile as a production load. Many requests at once can change the hot method.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Sample.</strong> A profiler stops a running program and writes the stack, so you change the method that spent the time.</li><li><strong>Counts.</strong> A fixed list prints <code>add:80</code> and <code>io:20</code>, and this is not a live sampler.</li><li><strong>Miss.</strong> A sample can skip a very short method. <code>hot</code> runs <code>1000</code> times, and <code>cold</code> runs once.</li><li><strong>Two other tools.</strong> Instrumentation writes every call and adds time. A hand timer sees only the wrapped region, not raw <code>nanoTime</code>.</li><li><strong>Run outside.</strong> VisualVM, <code>jcmd</code>, and Java Flight Recorder run outside this page, and a laptop is not a production load.</li></ul>
+<p>The next chapter is Spring kya hai, in the Spring Boot course.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What are the two lines of <code>SampleCount</code>, and why does this program not sample a live process?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The lines are <code>add:80</code> and <code>io:20</code>. The list holds <code>add</code> eighty times and then <code>io</code> twenty times. The program counts those labels. It does not attach to a live process, so the numbers stay the same on every run. A real sample comes from VisualVM, jcmd, or Java Flight Recorder, and those tools run outside this page.</p></div></details>
+<ol start="2"><li><code>cold</code> runs once and <code>hot</code> runs one thousand times. Which of them can a sampler miss, and why?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A sampler can miss <code>cold</code>. It can start and finish between two samples, and then it is not in the report. <code>hot</code> runs one thousand times, so the chance it shows up on the stack is higher. The second program does not measure time. It counts calls: <code>hot:1000</code> and <code>cold:1</code>. Raw nanoTime is not printed here.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does a profiler do, and why do you not change a method from a guess?</summary><div class="qa__a prose"><p>A profiler stops a running program many times and writes the method on the stack into a sample. The method with more samples spent more of the time. You change that method. Without a sample you can touch a method that is not slow at all. The first program counts 80 add labels and 20 io labels so the account stays fixed.</p></div></details>
+<details class="note qa" id="en-q2"><summary>How can a sample miss a short method?</summary><div class="qa__a prose"><p>The sampler is asleep between two samples. A method that starts and finishes in that gap never appears in the report. cold runs once, so it can be missed. hot runs one thousand times, so the chance it is seen is higher. This page counts those calls and does not measure time. Raw nanoTime changes every run, so it is not printed.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How do a sampling profiler, instrumentation, and a hand timer differ?</summary><div class="qa__a prose"><p>A sampling profiler, such as JFR or async-profiler, writes the stack from time to time and can miss a short method. Instrumentation records every entry, but the rewrite adds its own time. A hand timer sees only the region you wrapped, and a forgotten method never shows. The timer on this page is a count, not raw nanoTime. VisualVM, jcmd, and Java Flight Recorder run outside this page.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is a laptop profile not a production load?</summary><div class="qa__a prose"><p>A laptop is one user and one quiet program. A production load is many requests at once. A method that looks hot on the laptop can be quiet under that load, and a method that waits can become the hot one. The report is about the run you measured. Run VisualVM, jcmd, or Java Flight Recorder on the machine whose load is the question. This page does not start those tools.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../junit-mockito/"><span>Previous</span><strong>JUnit and Mockito</strong></a><span></span></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

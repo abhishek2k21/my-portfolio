@@ -1,46 +1,72 @@
 ---
-title: Design Patterns
+title: "Design patterns"
 slug: design-patterns
 section: java-core
-description: Strategy, Builder, and a tiny eager Singleton, plus when not to use a pattern.
-tags: [patterns, strategy, builder]
+description: "A design pattern is a named shape of ordinary classes. It is not a library."
+tags: ["pattern", "strategy", "builder"]
+code: java
+template: concept
 ---
 
 ## Why it matters
 
-A design pattern is a written name for a shape that programmers build again and again. Once the name is shared, two people see the same picture. "This is Strategy" means the rule lives in a separate object, and you can swap it. A pattern is not magic code from a library. It is a small design you can write with ordinary classes.
-
-This chapter asks three questions. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? How does Builder build an object with many fields, and what does an eager Singleton cost? Factory and Observer are not running files. Their sketches are in the text, so the names become recognizable.
-
-Both programs finish. The first program applies two rules to one price. The second program sets a pizza's size and cheese through a builder. There is no separate `.java` file for Singleton, because its shape is small and its cost is clearer in prose. First decide whether a rule is changing or data is changing. Then look at the code.
+A discount written inside one method has to be opened again every time a new rule arrives. The caller cannot swap the rule, because the rule and the price sit in one place. A design pattern is the name of a shape made from ordinary classes, so in an interview two people can point at that shape without a library. Where you'll see this in a real job: a checkout keeps one price call and swaps the discount object, and a label fills its fields one by one. The shared object in an eager Singleton shows every test the same state, so the cost of that shape is on this page too.
 
 ## Definition
 
-A pattern is a named shape for a problem you have already seen. Strategy is a family of behaviours behind one interface, chosen at the call. Builder assembles a value step by step when a constructor would need too many parameters. Singleton is one shared instance. It is rarely the optimal choice, because a hidden global is hard to test. Factory hides which concrete class is built. Observer notifies listeners when something changes.
+A design pattern is a named shape of ordinary classes. It is not a library, and it is not a new keyword. The English term is design pattern. You already know class, interface, and method. A pattern only says how those pieces sit, and the name lets an interview point at the shape.
+
+Tiny example: the price is `100`, and the rule subtracts `15`. The rule has its own class, `FlatDiscount`. A second class, `NoDiscount`, returns `100`. The caller holds the interface and calls `apply`. The name of that shape is Strategy. The name is the whole idea.
+
+## How it works
+
+### Strategy turns the rule into an object
+
+If the price method holds a chain of `if`, every new discount edits that same method. A flat rule subtracts `15`. No rule returns the price. A third rule adds a third `if` in the same body. The caller has to read the body, because the rule and the call sit in one place. A swap means cutting the old line. Strategy keeps the rule in its own object so that cutting stops.
+
+The `Discount` interface says `apply`. `apply` takes an `int` and returns an `int`. `FlatDiscount` subtracts `15` from the price. `NoDiscount` returns the same price. `main` holds a `Discount` reference. The concrete class shows only on the `new` line. After that the call stays `apply`. Change the reference, not the method. The interface exists because if `main` were stuck on the type `FlatDiscount`, passing `NoDiscount` would stop the compile. A virtual call is a small call. It costs less than a wrong `if` chain. Each rule is one small object.
+
+### A builder fills fields by name
+
+A constructor takes `size` and `cheese` together. With two fields that is easy to read. When the fields grow, the call site shows only position, and you have to remember which argument is the size. A builder keeps a method for each field. The method returns `this`, so the next call lands on the same object. `build` returns the finished `String` at the end: `size`, one space, then `cheese`.
+
+Until `build` runs, you hold the builder, not the label. An unfinished result does not leave the call site. The setter name is written on the call, so `size("medium")` shows the field as you read it. Call order is not join order. `cheese` can run first and `size` second, and `build` still writes size first, because the fields are already stored. The builder itself is not printed. A constructor is fine for two fields. Take a builder when each field name should show on the call. A builder for one field is only a name stuck on a simple object.
+
+### An eager Singleton is one shared object
+
+An eager Singleton is one shared object created at class load, and it is a hidden global that makes tests share state. Class load means the JVM brings the class into memory the first time something uses it. Eager means the instance is created at that moment, with no wait for a first call. It is often a `new` in a `static` field. Every caller gets that same object.
+
+A hidden global means any method can touch the object without a parameter. Test A changes a field. Test B reads the same object, so the first value shows up in the second test. Memory is small, because there is one object, and it is created even when this run never uses it. Speed is not the question here. Shared state is the question. This page has no Singleton program. In new code, pass the object as a parameter. Take one shared object only when the problem truly needs one instance, and when tests reset that state.
+
+Two more names appear on this page with no code. A Factory is a method that hides which concrete class was created, and hands the caller a ready object. An Observer tells the objects that already joined, when the source value changes.
+
+| | Strategy | Builder | Eager Singleton |
+| --- | --- | --- | --- |
+| What it is | The rule is its own object, and the call stays | Fields fill in steps, and `build` returns the result | One shared object, created at class load |
+| Syntax | `Discount` and `apply` | `size`, `cheese`, then `build` | `static` field, `new` at class load |
+| When to use | The rule changes, and the price method does not | Each field name should show at the call site | You truly need one instance, and tests know how to reset |
+| Performance or memory | One small virtual call, one object per rule | A small builder that can be dropped after `build` | One object, even when this run never needs it |
+| Common pitfall | Sticking to the concrete class, so the swap is gone | Forgetting `build`, or reading call order as join order | Tests all see one state |
+
+Which one should you pick? Pick Strategy when the rule changes, because the call stays `apply` and the object swaps, and pick Builder when the fields should be filled by name. Do not pick an eager Singleton when tests need separate state, because it is a hidden global.
 
 ## Example
 
-Brute force is a chain of if on a string mode. The better step is Strategy: the caller holds the interface and you pass the behaviour. The optimal construction, when there are many optional fields, is a builder that returns the finished value. Singleton is the brute global. Prefer passing the one object in. A factory is optimal when the caller must not name the concrete class.
+The price is `100`. Guess before the output: what does the first line from `FlatDiscount` say, and what does the second line from `NoDiscount` say?
 
-#### 1.1 A shared name
-
-Swiggy uses the shared name Strategy for a discount rule and Builder for a pizza order. The names help a team talk. They are not Swiggy's private design document.
-
-#### 2.1 Swap the rule
-
-Swiggy uses Strategy for discounts so the billing call stays the same while the rule object changes. The sample's 15, 85, and 100 are lesson arithmetic. They are not Swiggy's private discount code.
-
-#### 2.2 An interface is the strategy
-
-```java StrategyDemo.java run
-interface Discount {
-    int apply(int price);
+```java PriceRule.java run
+public class PriceRule {
+    public static void main(String[] args) {
+        // price 100, flat subtracts 15, none returns 100
+        Discount flat = new FlatDiscount();
+        Discount none = new NoDiscount();
+        System.out.println(flat.apply(100));
+        System.out.println(none.apply(100));
+    }
 }
 
-class NoDiscount implements Discount {
-    public int apply(int price) {
-        return price;
-    }
+interface Discount {
+    int apply(int price);
 }
 
 class FlatDiscount implements Discount {
@@ -49,13 +75,9 @@ class FlatDiscount implements Discount {
     }
 }
 
-public class StrategyDemo {
-    public static void main(String[] args) {
-        // Same call, two rules. The variable holds the rule.
-        Discount discount = new FlatDiscount();
-        System.out.println(discount.apply(100));
-        discount = new NoDiscount();
-        System.out.println(discount.apply(100));
+class NoDiscount implements Discount {
+    public int apply(int price) {
+        return price;
     }
 }
 ```
@@ -67,46 +89,35 @@ public class StrategyDemo {
 100
 ```
 
-#### 3.1 Builder for many fields
+`flat` is a `FlatDiscount`. `apply(100)` does `100 - 15`, so the first line is `85`. `none` is a different object. `NoDiscount` returns the price, so the second line is `100`. The minus is not inside `main`. The minus is inside `FlatDiscount`. Changing the reference changes the rule. Both calls use one price, so the difference you see is the object.
 
-`return this` builds the chain. One line holds `size`, then `cheese`, then `build`. Each method returns the builder, and the last method returns the pizza. The call reads like a sentence. You can break a long chain onto separate lines. The result stays the same.
+The second program stores size and cheese. Guess before the output: which two words will `build` join?
 
-```java PizzaDemo.java run
-class Pizza {
-    final String size;
-    final boolean cheese;
-
-    Pizza(String size, boolean cheese) {
-        this.size = size;
-        this.cheese = cheese;
-    }
-
-    static class Builder {
-        private String size = "small";
-        private boolean cheese;
-
-        Builder size(String size) {
-            this.size = size;
-            return this;
-        }
-
-        Builder cheese(boolean cheese) {
-            this.cheese = cheese;
-            return this;
-        }
-
-        Pizza build() {
-            return new Pizza(size, cheese);
-        }
+```java DeskLabel.java run
+public class DeskLabel {
+    public static void main(String[] args) {
+        // builder stores size and cheese, then joins the two words
+        String line = new LabelBuilder().size("medium").cheese("cheese").build();
+        System.out.println(line);
     }
 }
 
-public class PizzaDemo {
-    public static void main(String[] args) {
-        // Builder sets size and cheese, then build returns the Pizza.
-        Pizza pizza = new Pizza.Builder().size("large").cheese(true).build();
-        System.out.println(pizza.size);
-        System.out.println(pizza.cheese);
+class LabelBuilder {
+    private String size;
+    private String cheese;
+
+    LabelBuilder size(String size) {
+        this.size = size;
+        return this;
+    }
+
+    LabelBuilder cheese(String cheese) {
+        this.cheese = cheese;
+        return this;
+    }
+
+    String build() {
+        return size + " " + cheese;
     }
 }
 ```
@@ -114,205 +125,71 @@ public class PizzaDemo {
 **Expected output**
 
 ```output
-large
-true
+medium cheese
 ```
 
-`size` prints as a string. `cheese` is a boolean, so `true` prints. The builder replaced the default `"small"` with `"large"`. `build` called the `Pizza` constructor. `main` reads the fields. There is no setter in `main`.
+`size` stores the word `medium` and returns the builder. `cheese` stores the word `cheese`. `build` joins them with one space. The print is `medium cheese`. The builder itself was not printed. `line` is the `String` that `build` returned. `this.size = size` fills the field from the parameter. You already met `this` in an earlier chapter. Here it lets the setters chain.
 
-If you run only `new Pizza.Builder().build()`, the size stays `small` and the cheese stays `false`, because those are the defaults. Understand it from the defaults: a step you skip stays on the builder's field initializer. So choose the default with care. A wrong default quietly builds the wrong order.
+Try it yourself. What does `new LabelBuilder().cheese("cheese").size("medium").build()` print?
 
-Swiggy uses a Builder for a pizza order, with named steps for size and cheese. The sample's `large` and `true` are lesson values. They are not Swiggy's private menu builder.
-
-#### 3.2 Eager singleton and its cost
-
-Eager Singleton means: the object is created as soon as the class loads, and it does not wait for the first `getInstance` call. A `static final` field holds that one object. The constructor is private, so a second `new` cannot happen from outside. `getInstance` returns that same one object.
-
-```text
-final class Config {
-    private static final Config INSTANCE = new Config();
-
-    private Config() {}
-
-    static Config getInstance() {
-        return INSTANCE;
-    }
-}
-```
-
-Read about lazy Singleton later, when the object should be built on the first call. Mistakes are easy when you write double-checked locking. That code is not in this chapter. The eager shape is clear in the sketch above. Recognize it, and remember its cost: the object is built early, and it becomes global.
-
-A factory sketch is a different question. The caller does not call `new`. One method decides which object to give. A notifier example:
-
-```text
-Notifier make(String kind) {
-    if (kind.equals("console")) {
-        return new ConsoleNotifier();
-    }
-    return new SilentNotifier();
-}
-```
-
-An observer sketch is about notification. An order is saved. The mailer should know. The audit log should know. The order class does not need the detail of the mail. It has a list of listeners. At save time it tells every listener.
-
-```text
-order.addListener(mailer);
-order.addListener(audit);
-order.save();
-```
-
-> Remember: Strategy swaps a rule, Builder builds an object with named steps, and an eager Singleton builds one object early and keeps it global. A factory chooses, and an observer tells. If there is only one shape, write the direct code. A pattern is a name, not a force.
-
-## Dry run
-
-StrategyDemo prints 85. A behaviour computed 85, and the caller did not contain the formula. Swap the strategy and the number changes without a new if. PizzaDemo prints large. The builder or the factory set the size, and large is the field that was printed. If the constructor had ten parameters, the builder's step-by-step set is the point of that print.
+:::answer
+The print is still `medium cheese`. `cheese` runs first and `size` runs second, but `build` always writes size, then a space, then cheese. Call order is not join order. The fields are already stored. If you forget `build`, you still hold the builder, not the finished string.
+:::
 
 ## Common mistakes
 
-- A singleton for a value a test must replace. Pass it in.
-- Strategy with one implementation forever. Then a method was enough.
-- A builder that still allows a half-built object to escape. Build at the end.
-- Naming a pattern and skipping the problem. The problem comes first.
+- Treating a pattern as a library and hunting for a jar. The shape is ordinary classes.
+- Growing an `if` chain inside the price method when the thing that changes is the rule.
+- Forgetting `build` on a builder, and treating the builder as the finished label.
+- Adding an eager Singleton because the name sounds solid, then sharing one state across tests.
+- Looking on this page for Factory or Observer code. Each name is one sentence here.
 
 ## Summary
 
-- **1. Why patterns.** The other says "that thing that applies at the end of the price".
-- **2. Strategy.** The rule changes, and the method that holds the price does not.
-- **3. Builder and Singleton.** The constructor `new Pizza("large", true)` is short, and in this file it is easy to understand.
-- Strategy swaps a rule, Builder builds an object with named steps, and an eager Singleton builds one object early and keeps it global. A factory chooses, and an observer tells. If there is only one shape, write the direct code. A pattern is a name, not a force.
-- Read the trace again, including the empty input and the one-item case.
+- **Named shape.** A design pattern is a name for ordinary classes, not a jar, and the name points at the shape.
+- **Strategy.** The rule is its own object, the call stays `apply`, and on `100` the flat rule prints `85` while none prints `100`.
+- **Builder.** `size` and `cheese` are stored in separate methods, and `build` joins `medium cheese`.
+- **Eager Singleton.** One shared object is created at class load, and that hidden global ties test state together.
+- **Two names.** A Factory hides the concrete class, and an Observer tells joined objects when a value changes.
+
+The next chapter is Java 8 to 21, where each tool sits on the release that added it.
 
 ## Practice
 
-1. How does a pattern's name help a team, if the JDK has no `Pattern` class to import?
+1. The price is `100`. `FlatDiscount` runs first, then `NoDiscount`. What do the two lines print, and where is the minus written?
 
 :::answer
-**Answer:** A pattern's name helps a team use one word for one design, such as `Discount` for "the rule applied to a price." The JDK has no `Pattern` class to import for this. The name is shared vocabulary, not a type in `java.util`.
-
-```java PatternNameAnswer.java run
-public class PatternNameAnswer {
-    interface Discount {
-        int apply(int price);
-    }
-
-    public static void main(String[] args) {
-        // The shared word is Discount. There is no java.util class named Pattern to import.
-        System.out.println("Discount");
-        Discount rule = price -> price - 15;
-        System.out.println(rule.apply(100));
-    }
-}
-```
-
-```output
-Discount
-85
-```
+The first line is `85`, because `FlatDiscount` subtracts `15`. The second line is `100`, because `NoDiscount` returns the price. The minus is not in `main`. It is inside `FlatDiscount.apply`. `main` only calls `apply` on the interface, so the second object can be swapped in.
 :::
 
-2. Why can Strategy be too much when one discount will always stay?
+2. Two tests share one eager Singleton. The first test changes a field. The second test reads that field. Which value does the second test get, and why?
 
 :::answer
-**Answer:** Strategy is too much when one discount will always stay, because Strategy is a slot you can refill with a different rule object. A rule that never changes is a method.
-
-```java OneRuleAnswer.java run
-public class OneRuleAnswer {
-    static int alwaysFifteenOff(int price) {
-        return price - 15;
-    }
-
-    public static void main(String[] args) {
-        // One rule that never changes is just a method
-        System.out.println(alwaysFifteenOff(100));
-        System.out.println(alwaysFifteenOff(15));
-    }
-}
-```
-
-```output
-85
-0
-```
-:::
-
-3. `StrategyDemo` calls `apply(100)` both times. Why are the outputs `85` and `100` different?
-
-:::answer
-**Answer:** Both calls are `apply(100)`, and the outputs differ because the object in `discount` changes. `FlatOff` returns `100 - 15`, which is 85. `FullPrice` returns the price unchanged, which is 100. The call text stays the same. The variable's type is the interface `Discount` both times.
-
-```java TwoRulesAnswer.java run
-public class TwoRulesAnswer {
-    interface Discount {
-        int apply(int price);
-    }
-
-    static class FlatOff implements Discount {
-        public int apply(int price) {
-            return price - 15;
-        }
-    }
-
-    static class FullPrice implements Discount {
-        public int apply(int price) {
-            return price;
-        }
-    }
-
-    public static void main(String[] args) {
-        Discount discount = new FlatOff();
-        System.out.println(discount.apply(100));
-        discount = new FullPrice();
-        // Same call, second object, so 100 stays 100
-        System.out.println(discount.apply(100));
-    }
-}
-```
-
-```output
-85
-100
-```
+The second test gets the value written by the first test. An eager Singleton creates one object at class load, and both tests point at it. It is a hidden global, so state stays shared when the parameter is not separate. When you need separate state, give each test its own object and do not use the shared field.
 :::
 
 ## Interview Q&A
 
 :::qa
-Is a design pattern a class or a name?
+Is a design pattern a library, or a shape of ordinary classes?
 ---
-A pattern is a name for a shape. There is nothing like `import java.util.Strategy` in the JDK. You write the shape with an ordinary interface and ordinary classes. The name exists so two programmers can call the same picture by one word. In an interview, say the shape with the name.
+A design pattern is the name of a shape made from ordinary classes. It is not a jar, and it is not a new keyword. Class, interface, and method were already there. The name exists so two people in an interview can point at one shape. Strategy is one such shape: the rule is an object, and the call stays apply.
 :::
 
 :::qa
-How do you decide between Strategy and keeping the rule in an if?
+What swaps in Strategy, and why does the price method stay?
 ---
-If there are two rules and they read clearly in the same method, an `if` is fine. If the rules keep growing, different people write them, and the call site should not be touched for every new rule, Strategy is right. A new class implements the interface. The old `apply` call stays. `StrategyDemo` shows that.
+The Discount reference is what swaps. FlatDiscount subtracts 15 inside apply, and NoDiscount returns the price. main treats both as Discount, so the apply line stays. If main were stuck on the concrete class, the compile would stop when you passed the other rule. The interface is the slot a new rule sits in.
 :::
 
 :::qa
-When is a Builder better than a constructor?
+What does a builder do that a constructor does not?
 ---
-When there are many fields and `true, false, true` at the call site has lost its meaning. A builder names every step: `size`, `cheese`, then `build`. Defaults live in the builder's fields. A step you skip stays at the default. The real object arrives after `build`. A two-field `Pizza` was also clear from a constructor.
+A constructor takes every argument at once, and the call site shows only position. A builder keeps a method per field, returns this, and build returns the finished value. On this page build joins size, a space, and cheese. The order of the setter calls is not the join order. If you forget build, you still hold the builder, not the string.
 :::
 
 :::qa
-What does an eager Singleton cost?
+What harm does an eager Singleton do to tests?
 ---
-A `static final` field builds the object as soon as the class loads. It does not wait for the first call. If the constructor is expensive, the cost lands at that moment, even if the object is not needed yet. A private constructor stops a second `new`. `getInstance` returns that one reference.
+An eager Singleton is one shared object created at class load. It is a hidden global, so any method can touch it without a parameter. When test A changes a field, test B reads the same object. The two tests share state. In new code, passing the object is the direct path, unless the problem truly needs one instance.
 :::
-
-:::qa
-How is a factory method different from Strategy?
----
-A factory chooses an object. `make("console")` decides inside whether to give a `ConsoleNotifier` or a `SilentNotifier`. The caller does not write `new`. The choice stays in one method. If there is only one class, this method is an extra turn. Strategy runs the rule after the choice. `apply` does not care whether `FlatDiscount` or `NoDiscount` is inside.
-:::
-
-## Problems
-
-Read these next. They are the official pages for this chapter.
-
-1. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-2. [Classes](https://docs.oracle.com/javase/tutorial/java/javaOO/classes.html)
-3. [Nested classes](https://docs.oracle.com/javase/tutorial/java/javaOO/nested.html)
-4. [Enum types](https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html)
-5. [Object-oriented concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-6. [Inheritance](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)

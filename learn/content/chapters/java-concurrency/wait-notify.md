@@ -2,57 +2,88 @@
 title: "wait aur notify"
 slug: wait-notify
 section: java-concurrency
-description: "wait tab sota hai jab flag false ho. notifyAll waiter ko jagata hai, jo flag phir se check karta hai."
-tags: ["wait","notify","monitor"]
+description: "wait lock chhod kar sota hai. notifyAll jagata hai. Condition while aur flag ke saath check hoti hai."
+tags: ["wait", "notify", "monitor"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Server ko cook ke khatam hone tak core jala kar spin nahi karna chahiye. wait server ko park karta hai aur monitor chhodta hai taaki cook andar aa sake. notifyAll parked threads ko jagata hai. Jagana khaana nahi hai. Server ko flag phir se dekhna chahiye, kyunki wake spurious ho sakti hai aur kyunki cook kisi aur condition ke liye notify kar raha ho sakta hai. Flag missed signal ko bhi bachata hai. Agar cook ready ko server ke wait se pehle set kar de, to server flag dekh kar wait karta hi nahi. Bina flag ke, jo notify jaldi ho chuka hai woh gayab hai, aur wait hamesha ke liye ruk sakta hai. Yeh build forever wait nahi rakh sakti, isliye dono programs khatam hote hain.
+Pichhle chapter ka `synchronized` doosri thread ko bahar rakhta hai jab tak pehli update khatam na ho. Kabhi thread ko kaam khatam hone tak rukna hota hai, lock pakde bina. Bina `wait` ke woh flag ko ghum-ghum kar padhti rehti hai aur core khali nahi hota. Interviewer `while`, missed signal, aur spurious wakeup poochta hai. Asli job mein ek worker tab aage badhta hai jab doosra worker result ready kare, aur beech mein lock doosre ke liye chhoota hai.
 
 ## Definition
 
-Object.wait, notify, aur notifyAll us thread ko call karna chahiye jo us object ka monitor own karta ho. Warna call IllegalMonitorStateException deti hai. WaitForPlates unhe synchronized (box) ke andar call karta hai. wait monitor chhodta hai aur caller ko park karta hai. Cook phir box acquire kar sakta hai, 100 store kar sakta hai, ready set kar sakta hai, aur notifyAll call kar sakta hai. notifyAll monitor waiter ko nahi deta. Cook pehle synchronized block chhodta hai. Waiter phir monitor dubara acquire karta hai aur wait se return hota hai. Condition while loop hai, ek if nahi. wait ka JavaDoc kehta hai ki thread bina notify, interrupt, ya timeout ke jag sakta hai. Yahi spurious wakeup hai. Loop phir wait karta hai agar ready ab bhi false ho. FlagBeforeWait ready ko pehle se true lekar shuru hota hai, isliye loop ka body kabhi nahi chalta aur program already 100 print karta hai. Yahi missed-signal case safe bana hai. Bina flag ke notify, jo wait se pehle ho, waiter ko parked chhod deta. Yeh chapter woh hang nahi chalata.
+`wait` us object ka monitor chhod kar caller ko park karta hai. `notify` ya `notifyAll` parked threads ko jagata hai. English mein is jagah ko condition wait kehte hain. Teeno calls usi thread se honi chahiye jo us object ka monitor hold karti ho. Warna `IllegalMonitorStateException` aati hai. Condition ek flag hai, aur check `while` mein hai. Chhota example: `ready` pehle se `true` ho to `wait` call hota hi nahi, aur score `100` pehle se maujood hai.
 
-main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
+## How it works
+
+### wait lock chhodta hai, notify lock nahi deta
+
+`box.wait()` tabhi legal hai jab caller `synchronized (box)` ke andar ho. `wait` monitor release karta hai aur thread ko park karta hai. Writer ab `box` le sakta hai, `score = 100` likh sakta hai, `ready = true` kar sakta hai, aur `notifyAll` call kar sakta hai. `notifyAll` waiter ko monitor thama nahi deta. Writer pehle block chhodta hai. Phir waiter monitor dubara acquire karta hai aur `wait` se return hota hai. Is order ka reason yeh hai ki waiter ko flag usi lock ke neeche padhna hai jispe writer ne flag likha. Bina us order ke padhai purana `false` dekh sakti hai.
+
+`notify` ek waiter uthata hai. `notifyAll` us object pe saare waiters uthata hai. Ek hi condition aur ek hi waiter ho to `notify` kaafi hai. Do conditions ek hi object pe hon to `notify` galat waiter utha sakta hai, aur woh `while` mein phir so jata hai. Sample `notifyAll` isliye rakhta hai. Jagana result nahi hai. Jag ke flag phir se padho.
+
+`wait` ke time thread interrupt ho to `InterruptedException` aati hai aur interrupt status clear ho jata hai. Sample status wapas set karta hai aur loop chhod deta hai. Is program mein koi interrupt karta nahi, isliye waiter tabhi bahar aata hai jab `ready` true ho. `join` uske baad print karta hai.
+
+### while, flag, aur missed signal
+
+Java `wait` ko bina `notify` ke bhi uthne deta hai. Ise spurious wakeup kehte hain. `if (!ready) wait()` us uthan ko sach maan leta hai aur aage badh jata hai, chahe writer ne abhi likha na ho. `while (!ready)` dubara check karta hai. Flag ab bhi false ho to phir `wait`. Yeh loop condition ke liye hai, sirf wakeup ke liye nahi.
+
+Missed signal doosri jagah phat-ta hai. Writer `ready` set kare aur `notifyAll` kare, usse pehle ke waiter `wait` pe pahunche. Signal kisi ko nahi milta. Bina flag ke waiter baad mein `wait` kare to hamesha ke liye so sakta hai. Flag pehle se true ho to `while` body chalti hi nahi. `FlagBeforeWait` yahi case hai, ek thread pe, taaki program atke nahi. `WaitForScore` wahi flag do threads ke beech rakhta hai. Writer pehle khatam ho ya waiter pehle `wait` kare, dono schedules `100` pe rukte hain. Bina flag wala hang yeh chapter chalaata nahi. Atka hua `join` build ko rok deta hai.
+
+Flag bhi usi monitor ke neeche likho aur padho. `ready` ko lock ke bahar padhna khud ek race hai. Writer ki likhai aur `notifyAll` ek hi block mein hain, `score = 100` ke baad. Waiter `ready` dekh kar hi block chhodta hai. `main` dono `join` ke baad `score` padhta hai. Print worker ke andar nahi hai.
+
+### Spin se farak
+
+Flag ko khali `while (!ready) { }` se padhte rehna spin hai. Condition sach hote hi loop khatam hota hai, lekin tab tak core us thread pe rehti hai. `wait` thread ko park karta hai aur monitor chhodta hai, isliye writer andar aa sake. Spin lock bhi nahi chhodti agar aap use `synchronized` ke andar likho. Andar ki khali loop doosri thread ko block mein aane hi nahi deti, aur `ready` kabhi true nahi hota. Yahi self-deadlock hai. `wait` isliye lock chhodta hai. Doosra roop, `sleep`, bhi time pe tikta hai. Yeh chapter `sleep` nahi chalata, kyunki line clock pe depend nahi karni chahiye.
+
+`Lock` wala `Condition` isi wait ka doosra roop hai. Agla chapter lock khud sikhata hai. Yahan calls `Object` pe hain: `wait`, `notify`, `notifyAll`.
+
+| | Spin on the flag | wait and notifyAll |
+| --- | --- | --- |
+| Kya hai | `ready` ko baar-baar padhna | Lock chhod kar sona, signal pe uthna |
+| Syntax | `while (!ready) { }` | `while (!ready) box.wait()` aur `box.notifyAll()` |
+| Kab use karo | Wait itna chhota ho ki park bhaari pade | Doosra thread result likhe tab aage badhna ho |
+| Speed ya memory | Core vyast rehti hai | Thread park hota hai, monitor chhoot-ta hai |
+| Common pitfall | Lock ke andar spin, writer andar hi na aaye | Flag ke bina jaldi `notifyAll`, phir hamesha ka `wait` |
+
+Kaun sa chunoon? Doosre thread ka result chahiye aur core free rakhni hai to `while`, flag, aur `wait`. Spin tab chhodo jab wait sach mein chhota ho aur lock us loop ke bahar ho.
 
 ## Example
 
-Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
+Waiter tab tak `wait` karta hai jab tak `ready` false ho. Writer `100` likhta hai, flag true karta hai, aur `notifyAll` karta hai. `join` ke baad wali line guess karo.
 
-Server tab wait karta hai jab ready false ho. Cook 100 rakhta hai, ready set karta hai, aur notifyAll call karta hai. Print 100 hai.
-
-```java WaitForPlates.java run
-// The build checks this run.
-public class WaitForPlates {
+```java WaitForScore.java run
+public class WaitForScore {
     static final Object box = new Object();
-    static int plates = 0;
+    static int score = 0;
     static boolean ready = false;
     public static void main(String[] args) throws Exception {
-        Thread server = new Thread(() -> {
+        // the waiter leaves only after ready is true, and main prints after both joins
+        Thread waiter = new Thread(() -> {
             synchronized (box) {
-                while (!ready) {
-                    try {
+                try {
+                    while (!ready) {
                         box.wait();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
                     }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
                 }
-                System.out.println(plates);
             }
         });
-        Thread cook = new Thread(() -> {
+        Thread writer = new Thread(() -> {
             synchronized (box) {
-                plates = 100;
+                score = 100;
                 ready = true;
                 box.notifyAll();
             }
         });
-        server.start();
-        cook.start();
-        server.join();
-        cook.join();
+        waiter.start();
+        writer.start();
+        waiter.join();
+        writer.join();
+        System.out.println(score);
     }
 }
 ```
@@ -63,20 +94,22 @@ public class WaitForPlates {
 100
 ```
 
-ready pehle se true hai, isliye while loop wait call hi nahi karta. Print already 100 hai.
+Writer pehle chale to flag true ho chuka hota hai. Waiter `while` mein ghus-ta hi nahi. Waiter pehle `wait` kare to writer notify karta hai, waiter uth kar flag true dekhta hai, aur block chhodta hai. Dono raaston mein `score` `100` hai `ready` se pehle. Dono `join` print se pehle hain.
+
+`ready` shuru se true hai. Loop `wait` call karta hai ya nahi, yeh guess karo.
 
 ```java FlagBeforeWait.java run
-// The build checks this run.
 public class FlagBeforeWait {
     public static void main(String[] args) throws Exception {
+        // a true flag skips wait, so an early signal is not required
         final Object box = new Object();
         boolean ready = true;
-        int plates = 100;
+        int score = 100;
         synchronized (box) {
             while (!ready) {
                 box.wait();
             }
-            System.out.println("already " + plates);
+            System.out.println("already " + score);
         }
     }
 }
@@ -88,90 +121,68 @@ public class FlagBeforeWait {
 already 100
 ```
 
-WaitForPlates ke dono threads ka koi bhi order 100 pe khatam hota hai. Agar server pehle jata hai, ready false hai, isliye woh wait karta hai aur box chhodta hai. Cook plates ko 100 aur ready ko true karta hai, notify karta hai, aur nikalta hai. Server jagta hai, ready dekhta hai, aur 100 print karta hai. Agar cook pehle jata hai, server jab monitor acquire karta hai tab flag pehle se true hota hai, isliye while loop wait nahi karta, aur print phir bhi 100 hai. FlagBeforeWait wahi doosra path hai, bina doosre thread ke. Loop ki condition turant fail hoti hai. synchronized ke bahar wait call karna exception path hai. Yeh files block ke andar rehti hain, isliye woh throw karne ki jagah print karti hain.
+Condition pehli check pe sach hai. Body chalti hi nahi. Isliye jaldi wala signal yahan chahiye hi nahi. Agar `ready` false hota aur koi `notifyAll` pehle ho chuka hota, to `wait` kisi signal ke bina so jata. Woh hang is file mein nahi hai.
 
-Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
+Khud try karo. `WaitForScore` ka `while` hata kar `if (!ready) box.wait()` likh do, aur ek spurious wakeup aa jaye jab `ready` ab bhi false ho. Waiter kya maan baithta hai?
 
-## Dry run
-
-Server path: ready false hai, wait, cook 100 aur ready likhta hai, notifyAll, server 100 print karta hai. Cook-first path: ready server ke test se pehle true hai, loop wait call nahi karta, server 100 print karta hai. FlagBeforeWait already 100 print karta hai kyunki flag true se shuru hota hai. Koi file 0 print nahi karti, kyunki print us loop ke baad hai jo ready maangta hai.
+:::answer
+`if` ek baar check karta hai. Spurious wakeup ke baad woh `wait` se bahar aa kar aage badh jata hai, chahe writer ne `ready` abhi true na kiya ho. `while` dubara check karta hai aur false pe phir sota hai. Sample `while` isliye rakhta hai.
+:::
 
 ## Common mistakes
 
-- Monitor own kiye bina wait ya notify call karna. Woh IllegalMonitorStateException deta hai.
-- while ki jagah if use karna. Spurious wake flag false rehne pe bhi aage badh sakti hai.
-- Yeh maan lena ki notifyAll waiter ko tab chalata hai jab notifier abhi block mein hai.
-- Bina flag ke notify karna. Jo signal wait se pehle aaye woh lost hai, aur wait hang ho sakta hai.
+- `wait` ya `notifyAll` ko lock ke bahar call karna. Result `IllegalMonitorStateException` hai.
+- Condition ko `if` se check karna. Spurious wakeup program ko aage badha deti hai.
+- Flag ke bina `notifyAll` ko `wait` se pehle chhod dena. Signal miss ho to waiter atak sakta hai.
+- `notifyAll` ko yeh samajhna ki waiter turant monitor le lega. Writer pehle block chhodta hai.
+- `synchronized` ke andar khali spin likhna. Writer us object pe andar aa hi nahi sakta.
 
 ## Summary
 
-- wait, notify, aur notifyAll ko us object ke monitor ki ownership chahiye.
-- wait monitor chhodta hai. Waiter ko wake ke baad use phir se acquire karna hota hai.
-- Flag ko while loop mein check karo. if spurious wakeup se haar jata hai.
-- Flag us notify ko bachata hai jo pehle ho chuka ho, taaki signal lost na ho.
-- Dono programs khatam 100 print karte hain. Koi bhi hamesha wait nahi karta.
+- **Park.** `wait` monitor chhodta hai aur caller ko sula deta hai. `notifyAll` us object ke waiters ko jagata hai.
+- **Wahi object.** `wait` aur `notifyAll` usi monitor pe chalte hain, warna `IllegalMonitorStateException` aati hai.
+- **while.** Loop flag dubara padhta hai, kyunki wakeup bina signal ke bhi aa sakti hai.
+- **Flag.** Pehle se true flag `wait` ko skip karata hai, isliye jaldi wala signal miss nahi hota.
+- **Print.** `main` dono `join` ke baad `100` print karta hai. Hang wala program yahan chalta nahi.
+
+Agla chapter Locks hai. Wahan `unlock` aap khud likhte ho, aur same thread do baar lock kar sakti hai.
 
 ## Practice
 
-1. Agar server pehle start ho to WaitForPlates kya print karta hai?
+1. `WaitForScore` `100` kyun print karta hai, chahe writer pehle chale ya waiter pehle `wait` kare?
 
 :::answer
-100. Server tab wait karta hai jab ready false ho. Cook plates aur ready set karta hai, notifyAll call karta hai, aur server flag phir se check karke print karta hai.
+Writer `score = 100` ke baad hi `ready` true karta hai, ek hi monitor ke andar. Waiter `while` se tab bahar aata hai jab `ready` true ho. Pehle writer ho to waiter sota hi nahi. Pehle waiter ho to `notifyAll` use jagata hai. Dono `join` print se pehle hain.
 :::
 
-2. FlagBeforeWait kya print karta hai, aur hang kyun nahi hota?
+2. `FlagBeforeWait` `wait` call kyun nahi karta?
 
 :::answer
-Woh already 100 print karta hai. ready true se shuru hota hai, isliye while ki condition false hai aur wait kabhi call nahi hota.
-:::
-
-3. Condition while kyun hai, if kyun nahi?
-
-:::answer
-wait bina notify ke return ho sakta hai. Loop ready ko phir dekhta hai aur wait karta hai agar khaana ab bhi nahi aaya.
+`ready` shuru se `true` hai. `while (!ready)` ki condition false hai, isliye body skip hoti hai. Line `already 100` hai. Yahi check missed signal ko rokta hai. Bina flag ke pehle ho chuka `notifyAll` baad wale `wait` ko nahi milta.
 :::
 
 ## Interview Q&A
 
 :::qa
-synchronized ke bahar wait se kaun sa exception milta hai?
+wait aur notifyAll ko lock kyun chahiye?
 ---
-IllegalMonitorStateException. Caller ko object ka monitor own karna hota hai. Wahi rule notify aur notifyAll pe lagta hai.
+Dono us object ke monitor pe chalte hain jise caller hold karta ho. Bina lock ke call `IllegalMonitorStateException` deti hai. `wait` monitor chhodta hai taaki writer andar aa sake. `notifyAll` monitor waiter ko nahi de deta. Writer block chhodta hai, phir waiter lock le kar `wait` se bahar aata hai.
 :::
 
 :::qa
-Kya wait lock rakhta hai?
+Condition while mein kyun hai, if mein kyun nahi?
 ---
-Nahi. wait monitor chhodta hai taaki doosra thread synchronized block mein aa sake aur condition true kar sake.
+`wait` bina notify ke bhi return ho sakta hai. Ise spurious wakeup kehte hain. `if` us uthan ke baad aage badh jata hai. `while` flag dubara padhta hai aur false ho to phir wait karta hai. Flag bhi usi lock ke neeche hona chahiye.
 :::
 
 :::qa
-Kya notifyAll lock waiter ko de deta hai?
+Missed signal kya hai, aur flag use kaise rokta hai?
 ---
-Nahi. Notify karne wala thread monitor tab tak rakhta hai jab tak woh block na chhode. Waiter uske baad acquire karta hai aur tab wait se return hota hai.
+Agar `notifyAll` us waqt ho jab koi `wait` pe na ho, to signal gayab hai. Baad wala `wait` bina flag ke hamesha so sakta hai. Flag pehle se true ho to `while` body chalti hi nahi. `FlagBeforeWait` yahi skip dikhata hai. Hang wala program yahan run nahi hota.
 :::
 
 :::qa
-Signal ke saath boolean kyun rakhte hain?
+notify aur notifyAll mein farak kya hai?
 ---
-notify yaad nahi rehta. Agar woh wait se pehle ho, aur ready ab bhi false ho, to waiter ke paas dekhne ko kuch nahi aur woh hamesha wait kar sakta hai. Flag hi memory hai.
+`notify` ek waiter uthata hai. `notifyAll` us object ke saare waiters uthata hai. Ek hi condition pe `notify` kaafi ho sakta hai. Do conditions ek object pe hon to galat waiter uth sakta hai, aur `while` use phir sula deta hai. Sample `notifyAll` rakhta hai, phir flag check karta hai.
 :::
-
-:::qa
-Spurious wakeup kya hai?
----
-wait se aisa return jisme notify nahi, interrupt nahi, aur timeout nahi. while loop isliye hai taaki thread phir wait kare jab condition ab bhi false ho.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

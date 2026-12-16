@@ -2,46 +2,73 @@
 title: "Deadlock and livelock"
 slug: deadlock-and-livelock
 section: java-concurrency
-description: "One lock order lets both adds finish at 100. A polite step-aside is not progress until someone stops yielding."
-tags: ["deadlock","livelock","lock-order"]
+description: "Deadlock is a circle of waits. One lock order breaks it. In livelock the threads keep moving and the work does not move forward."
+tags: ["deadlock", "livelock", "lock-order"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Deadlock is two people in a doorway, each holding the side the other wants, each waiting. Thread A holds lock first and waits for lock second. Thread B holds lock second and waits for lock first. Neither call returns. join on either thread would not return, and the build would time out. The cure is a lock order you choose and every thread obeys. SameLockOrder locks first, then second, on both threads, and prints 100. Livelock is different. The threads are not parked. Each keeps stepping aside because the other stepped aside. They burn time and the plate is never served. PoliteOnce is a one-thread picture of one aside, then a stop, then served. A real livelock has no stop unless you add one.
+When two locks are taken in opposite orders, both threads wait for each other and `join` never returns. A build sticks on that program, so the opposite order does not run here. An interviewer asks for the circle, the lock order, and the difference from livelock. Where you'll see this in a real job, two services lock each other's accounts, and every request takes the locks in one order so the queue does not stop for good.
 
 ## Definition
 
-Deadlock is a cycle of waits. Each thread holds a lock the next thread wants, and none of them can unlock because each is stuck inside the call that wants the next lock. The JDK does not invent an order for two objects you created. You do. A total order, such as always lock first before second, breaks the cycle because nobody holds the later lock while waiting for the earlier one. SameLockOrder uses that order in both threads. The adds are inside both monitors, then both threads join, and the print is 100. The file does not start a thread that locks second before first. That program would be the deadlock, and it would not finish. Livelock is progress that never arrives. The threads are runnable. Each responds to the other by backing off, so the shared step never happens. PoliteOnce records one aside and then clears the yield. The print is aside 1, then served. Starvation is a third story: a thread stays runnable, or waiting, and other threads keep taking the lock first. This chapter does not run a starvation schedule.
+A deadlock is a circle of waits. Each thread holds the lock the next thread wants, and no `unlock` runs because each one is stuck inside the call that wants the next lock. In English this circle is a circular wait. One fixed order, always `first` then `second`, breaks the circle. No thread waits for an earlier lock while holding a later one. Tiny sample: both threads use that order, add `50` twice, and the line after `join` is `100`.
 
-Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
+## How it works
+
+### The circle appears when the order is reversed
+
+Thread A holds `first` and waits for `second`. Thread B holds `second` and waits for `first`. Both are inside `synchronized`. The outer block never ends, so the first lock is never released. `join` keeps waiting on both. The JDK does not invent an order for the two objects you created with `new`. You choose the order, and every method follows it. `SameLockOrder` locks `first` and then `second` from both threads. If one thread already took `first`, the other waits on `first`. The first thread also takes `second`, adds `50`, the blocks end, the locks release, and the other thread enters. Both joins happen before the print. The total is `100`.
+
+The reversed nest, `first` inside `second` in one place, is not in this file. That program would deadlock and would not finish. The lesson keeps it in words. It does not run it.
+
+### Four conditions, one practical break
+
+Three more conditions sit with the circle. Mutual exclusion: one thread at a time holds the lock. Hold and wait: a thread holds one lock and waits for another. No preemption: nobody outside can take its lock away. Circular wait: each thread wants the next thread's resource. When all four hold, a deadlock is possible. Lock order breaks circular wait, because no thread waits for an earlier lock while holding a later one. `tryLock` can break hold-and-wait: if the second lock is not available, release the first. If both threads keep releasing, that can become a livelock. This chapter does not run that `tryLock` loop, because its end can depend on a clock.
+
+Nested `synchronized` releases in reverse at the end. `second` is released first, then `first`. Both threads do that release from the same order too. Reentrancy does not build the circle here. The same thread can take `first` again. The circle belongs to two threads.
+
+### Livelock keeps moving and does not move forward
+
+In livelock the threads are not parked. Each one steps aside because the other stepped aside. The core stays busy and the shared step never happens. `PoliteOnce` is a picture on one thread. Both flags start true, one aside is counted, `aYields` becomes false, and the next line is `done`. If `aYields` stayed true and this check kept repeating, the aside count would grow and `done` would never arrive. The file does not loop. The lesson has to finish.
+
+Starvation is a third story. A thread stays runnable or waiting, and other threads keep taking the lock first. A fair `ReentrantLock` reduces that hunger. This chapter does not run that schedule. Deadlock is waiting. Livelock is motion without progress. Starvation is one thread left behind while the others move.
+
+| | Deadlock | Livelock |
+| --- | --- | --- |
+| What it is | A circle of waits, and no unlock runs | Threads keep stepping aside, and the step never happens |
+| Syntax | A reversed `synchronized` nest | Both flags yield forever |
+| When to use | Do not run it, keep one order | Step aside once, then stop |
+| Speed or memory | Threads are parked, and `join` does not return | The core stays busy, and the work does not finish |
+| Common pitfall | Leaving the order of two objects to the JDK | A polite retry with no stop |
+
+Which one should you pick? When there are two locks, every thread takes `first`, then `second`. When you step aside, do it once and set the flag false, so `done` can arrive.
 
 ## Example
 
-Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
-
-Both threads lock first and then second, add 50, and main prints 100. The opposite order is not executed.
+Both threads lock `first` and then `second`, add `50`, and `main` prints. Guess the line. The reversed order does not run.
 
 ```java SameLockOrder.java run
-// The build checks this run.
 public class SameLockOrder {
     static final Object first = new Object();
     static final Object second = new Object();
-    static int plates = 0;
+    static int score = 0;
     public static void main(String[] args) throws Exception {
+        // both threads lock first, then second, so the adds can finish
         Thread a = new Thread(() -> add(50));
         Thread b = new Thread(() -> add(50));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println(plates);
+        System.out.println(score);
     }
     static void add(int n) {
         synchronized (first) {
             synchronized (second) {
-                plates += n;
+                score += n;
             }
         }
     }
@@ -54,12 +81,14 @@ public class SameLockOrder {
 100
 ```
 
-Both sides would step aside. The picture counts one aside, then stops yielding and prints served.
+The thread that takes `first` first also takes `second`, adds `50`, and leaves both blocks. The other thread then takes `first`. No thread waits for `first` while holding `second`. After both joins, `100` is visible. The reversed nest is not written in this method.
+
+The picture counts one aside, stops the yield, and prints `done`. Guess both lines.
 
 ```java PoliteOnce.java run
-// The build checks this run.
 public class PoliteOnce {
     public static void main(String[] args) {
+        // one step aside, then stop yielding so the work can finish
         boolean aYields = true;
         boolean bYields = true;
         int asides = 0;
@@ -68,7 +97,7 @@ public class PoliteOnce {
             aYields = false;
         }
         System.out.println("aside " + asides);
-        System.out.println("served");
+        System.out.println("done");
     }
 }
 ```
@@ -77,93 +106,71 @@ public class PoliteOnce {
 
 ```output
 aside 1
-served
+done
 ```
 
-Pick the names first and second and refuse the other order in every method. Thread A and thread B both enter first, then second, add 50, and leave second before first. The nested unlock is the end of the synchronized blocks. main sees 100 after both joins. If one thread had nested them the other way, that thread could hold second while the other held first, and both joins would sit there. PoliteOnce is not two threads. It is the story with the hang removed. asides becomes 1, aYields becomes false, and the next line is served. Leaving aYields true forever would be the livelock. The file does not do that, because the lesson has to end.
+`asides` becomes `1` and `aYields` becomes false. The next line is `done`. These are not two threads. This is the story with the repeating yield removed. Leaving the flags true and adding a loop would be a livelock. The file does not run that.
 
-Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
+Try it yourself. One copy of `add` locks `first` inside `second`, and the other copy keeps the original order. What happens to `join`?
 
-## Dry run
-
-Lock order: both threads acquire first, then second, add 50 each, release, join, print 100. The forbidden schedule, not run, is one thread in second waiting for first and the other in first waiting for second. Polite picture: both would yield, count one aside, stop yielding, print served.
+:::answer
+That can deadlock. One thread holds `second` and waits for `first`, and the other holds `first` and waits for `second`. Neither `join` returns. That is why the sample keeps one order for both threads and does not run the reversed nest.
+:::
 
 ## Common mistakes
 
-- Running the opposite lock order in CI. The joins never return and the build fails.
-- Assuming the JDK orders two of your objects. You choose the order.
-- Calling livelock a deadlock. Deadlock waits. Livelock keeps moving and does not finish.
-- A polite retry with no bound. Without a stop, the aside can repeat forever.
+- Running the reversed lock order in a test. `join` does not return and the run sticks.
+- Assuming the JDK will order the two objects you created. You write the order.
+- Calling livelock a deadlock. Deadlock parks. Livelock keeps running and does not finish.
+- A polite retry with no bound. If the flag stays true, the aside does not stop.
+- Fixing the order in only one thread. If the other method nests the locks the other way, the circle can come back.
 
 ## Summary
 
-- Deadlock is a cycle: each thread holds a lock the next thread wants.
-- A single lock order, first then second, breaks that cycle. The sample prints 100.
-- The opposite order is described and not executed, because it would not finish.
-- Livelock is motion without progress. PoliteOnce counts one aside and then serves.
-- Starvation is a thread that keeps losing the lock to others. This chapter does not schedule it.
+- **Circle.** In a deadlock each thread holds the lock the next one wants, and unlock does not run.
+- **One order.** `SameLockOrder` locks `first` and then `second`, so it prints `100`.
+- **Do not run it.** The reversed nest is not executed in this chapter, because `join` would not come back.
+- **Livelock.** The threads keep stepping aside and the shared step never happens. `PoliteOnce` prints `done` after one aside.
+- **Starvation.** One thread stays behind while others keep taking the lock. That schedule does not run here.
+
+The next chapter is Virtual threads and CompletableFuture. There a cheap worker is for blocking work, and a future connects to the next calculation.
 
 ## Practice
 
-1. What does SameLockOrder print, and which lock is acquired first?
+1. Why does `SameLockOrder` print `100`, and why is the reversed order not in the file?
 
 :::answer
-It prints 100. Both threads acquire first and only then second. Each adds 50 inside both locks.
+Both threads lock `first`, then `second`, and add `50`. Nobody waits for `first` while holding `second`, so the circle does not form. Both joins happen before the print. The reversed nest can deadlock, so it does not run.
 :::
 
-2. Why is the opposite order absent from the file?
+2. Why does `PoliteOnce` print `done` after `aside 1`?
 
 :::answer
-That order can deadlock. join would not return, and the build would fail the run. The prose names it so you can still recognize it.
-:::
-
-3. What do the two lines of PoliteOnce mean?
-
-:::answer
-aside 1 is one polite yield. served is the stop. A livelock is the yield with no served line.
+Both flags start true, so one aside is counted and `aYields` becomes false. The next line is `done`. There is no loop. If the flags stayed true and the check repeated, `done` would not arrive. That livelock does not run here.
 :::
 
 ## Interview Q&A
 
 :::qa
-How do you recognize a deadlock?
+What is a deadlock?
 ---
-Threads are stuck in lock calls, each holding a lock another one needs. Nothing is spinning. The stack would show them waiting on each other's monitors.
+It is a circle of waits. Each thread holds the lock the next thread wants, and unlock is stuck inside the call that asks for the next lock. `join` does not return. The JDK does not order the two objects you created. You choose one order and every thread follows it.
 :::
 
 :::qa
-How do you recognize a livelock?
+How does lock order break the circle?
 ---
-Threads stay runnable and keep changing course because of each other. CPU is used. The plate is never taken. There is no monitor wait cycle.
+Every thread locks `first`, then `second`. No thread waits for an earlier lock while holding a later one. `SameLockOrder` does this, both adds reach `100`, and both joins happen before the print. The reversed nest does not run in this file.
 :::
 
 :::qa
-What lock order does the sample use?
+How is livelock different from deadlock?
 ---
-first, then second, in every thread. Nested synchronized blocks leave in reverse, which is the normal end of the blocks, and the acquire order is what matters.
+In a deadlock the threads are parked and waiting. In a livelock the threads keep running, each one steps aside because of the other, and the shared step never happens. `PoliteOnce` counts one aside, sets the flag false, and prints `done`. A loop that yields forever does not run here.
 :::
 
 :::qa
-Who assigns the order of two new objects?
+Why can tryLock remove a deadlock and still create a livelock?
 ---
-You do. The identity of the objects does not come with a locking sequence. Write the order down and use it in every method that needs both.
+`tryLock` can release the first lock when the second is not available, so hold-and-wait breaks. If both threads keep releasing and trying again, the work does not move forward. That is a livelock. The sample in this chapter keeps a fixed order and does not run that retry loop.
 :::
-
-:::qa
-What is starvation?
----
-A thread that is ready, or waiting, and other threads keep acquiring the lock ahead of it. Fair locks change the policy. This chapter's sample does not demonstrate a starved thread.
-:::
-
-## Problems
-
-Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

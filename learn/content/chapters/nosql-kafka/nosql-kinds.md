@@ -2,53 +2,83 @@
 title: "NoSQL ke chaar roop"
 slug: nosql-kinds
 section: nosql-kafka
-description: "Document, key-value, column, aur graph ko chhote prints se alag pehchaano. Koi server nahi chal raha."
-tags: [nosql, document, key-value, graph]
+description: "Document, key-value, column, aur graph alag sawal ke liye hain. Shape sawal se chuno, product ke naam se nahi."
+tags: ["nosql", "document", "key-value", "graph"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-NoSQL ka matlab hai har data ko tables aur joins ki ek hi shakal mein na daalna. Chaar common shapes hain. Document ek JSON jaisa record hai, jaise menu ka naam aur price ek saath. Key-value ek chabi se ek value, jaise session id se user id. Column store ek row ko kai alag columns mein rakhta hai, jinme se kai khali ho sakti hain. Graph nodes aur edges hai, jaise Asha ne thali order ki. Amazon ka andar ka database yeh file nahi hai. Program concept-model hai, kyunki yahan koi database server nahi chal raha.
+Har data tables aur joins ki ek hi shakal mein nahi baithta. Session ek key se aata hai. Menu ek record mein aata hai. Rista edges se chalta hai. Galat shape par range query har value padhti hai, aur sahi shape par wahi sawal seedha hota hai. Interviewer chaar naam aur ek bura sawal maangta hai. Asli job mein ek naya screen pehle shape choose karta hai, aur product ka naam uske baad aata hai.
 
-Pehla program chaar lines print karta hai, har shape ki ek. Doosra program do edges chalata hai aur Asha se thali tak lookup dikhata hai. Dono Java collections hain, MongoDB ya Neo4j nahi. Jab aap interview mein shape bolo, to ek sentence ka sawal jodo: kya aap poora document ek saath padhte ho, ek key se, kai columns se, ya rishte se? Galat shape par query mushkil ho jaati hai. Sahi shape par woh sawal seedha hai.
+## Definition
 
-## 1. Document
+NoSQL ka matlab yeh hai ki har sawal table join nahi maangta. Chaar common shapes hain, aur English mein inhe document, key-value, column, aur graph kehte hain. Document ek JSON jaisa record hai, jaise menu ka naam aur price ek saath. Key-value ek key se ek value hai, jaise session id se user id. Column store row key ke neeche alag columns rakhta hai. Graph nodes aur edges hai.
 
-### 1.1 Ek record, kai fields
+Chhota example: menu `name=thali price=180` ek document hai. `session:s1` se `user42` ek key-value hai. Dono ek shape nahi hain.
 
-Document store mein collection kai documents ki list hoti hai. Har document apne fields khud rakhta hai. Ek menu mein spice ho sakta hai, doosre mein nahi. Table ki tarah har row ko wahi columns bharne ki zarurat nahi. Isi ko flexible schema kehte hain. Fayda yeh hai ki naya field purani rows ko migrate kiye bina aa sakta hai. Nuksan yeh hai ki aap assume nahi kar sakte ki price har document mein hai. Code ko missing field sambhalna padta hai. SQL ki NOT NULL yahan automatic nahi hai.
+## How it works
 
-Document tab sahi hai jab aap ek screen ka data ek read mein chahte ho. Menu ka naam, price, aur items ek saath. Join ki zarurat kam padti hai. Document tab galat hai jab kai documents ek balance share karen aur aap har baar use update karo. Woh kaam tables aur transactions mein seedha hai. Is chapter ka print sirf shape dikhata hai: document menu name=thali price=180. Koi query engine nahi chala. Agla chapter documents ko aur kholega.
+### Document apne fields khud rakhta hai
 
-### 1.2 Collection table nahi hai
+Document store mein collection kai documents ki list hoti hai. Har document apne fields khud rakhta hai. Ek menu mein spice ho sakta hai, doosre mein nahi. Table column list pehle se likhti hai. Collection nahi likhti. Isi ko flexible schema kehte hain. Naya field purani rows ko migrate kiye bina aa sakta hai. Nuksan yeh hai ki aap assume nahi kar sakte ki price har document mein hai. Code ko missing field sambhalna padta hai. SQL ki `NOT NULL` yahan automatic nahi hai.
 
-Log collection ko table bol dete hain. Nazdeek hai, par same nahi. Table column list pehle se likhti hai. Collection nahi. Id phir bhi honi chahiye, warna aap document ko dobara nahi dhoondh paoge. Id ko business price mat banao. Price badalti hai, id nahi. Yeh wahi owner sawal hai jo LLD mein tha, ab storage par. Print mein id nahi hai pehle program mein, sirf shape. Doosre chapters mein id aayegi.
+Flexible ka matlab yeh nahi ki koi rule nahi. Price number honi chahiye aur 0 se badi honi chahiye. Woh check application mein rehta hai. Database har document par woh check nahi karti. Ek document price ko string rakh dega aur doosra number, aur sum toot jaayega. Schema-less ka matlab schema application mein hai. Missing ko chup chap zero mat banao. Missing alag hai, zero alag hai.
 
-Flexible ka matlab yeh nahi ki koi rule nahi. Aap application mein check rakhte ho: price number ho aur 0 se bada ho. Database woh check har baar nahi karegi. Team ko yeh baat likhni padti hai. Warna ek document price ko string rakh dega aur doosra number, aur sum toot jaayega. Schema less ka matlab schema application mein hai. Interview mein yeh line bolo. Warna flexible sun kar log validation hata dete hain.
+Id phir bhi honi chahiye, warna document dobara nahi milta. Id ko price mat banao. Price badalti hai, id nahi. Document tab sahi hai jab ek screen ek read mein aaye. Document tab galat hai jab kai documents ek balance share karen. Shared balance is shape ka bura sawal hai. Woh kaam table aur transaction mein seedha hai.
 
-## 2. Key-value aur column
+### Key band hoti hai, column sparse hota hai
 
-### 2.1 Ek chabi, ek value
+Key-value store ka sawal ek hai: is key ki value kya hai? Session, cache, aur cart id yahan fit hote hain. Aap price ki range nahi maang sakte, kyunki value andar band hai. Range poochoge to har value padhni padegi. Key ko aisa banao ki woh poora sawal ho, jaise `session:s1`. Value chhoti rakho. Badi value har get par copy hoti hai. Secondary index aksar nahi hota. Value se key nahi milti bina saari keys padhe. User id se session dhoondhna mushkil hai jab key session id ho. Ulti lookup chahiye to doosri key rakho, `user42:sessions`. Dono keys ko update karna padta hai. Ek sawal sasta hota hai. Doosra mehnga ho jaata hai.
 
-Key-value store sawal ek hai: is chabi ki value kya hai? Session, cache, aur cart id yahan fit hote hain. Aap price ki range nahi maang sakte, kyunki value andar band hai. Agar aap andar ka field query karna chahte ho, yeh shape galat hai. Document ya table lo. Key ko aisa banao ki woh poora sawal ho, jaise session:s1. Value chhoti rakho. Badi value har get par copy hoti hai. Print key-value session:s1 -> user42 yahi idea hai.
+Column store data ko row key ke neeche columns mein rakhta hai. Aap ek column padh sakte ho bina poori wide row uthaye. Kai columns khali hon to unhe store nahi karna padta. Isi ko sparse kehte hain. Time series aur bahut se events yahan baithte hain. Join kamzor hota hai. Kai tables jodna is shape ka bura sawal hai. Document poora tukda ek saath laata hai. Column ek naam wala hissa laata hai. Screen ka poora JSON chahiye to document lo. Sirf city chahiye, aur rows bahut hon, to column store lo. Cassandra isi column shape ka product hai. Partition key baad ke chapter mein aayegi. Yahan print itna hai: `user42` par name Asha aur city Pune.
 
-Key-value mein secondary index aksar nahi hota. Matlab aap value se key nahi dhoondh sakte bina saari keys padhe. Isliye user id se session dhoondhna mushkil hai agar key session id hai. Ulti lookup chahiye to doosri key rakho, user42:sessions. Do keys ko update dono jagah karna padta hai. Yeh cost bolo. Shape sasti nahi hoti. Woh ek sawal ko sasta karti hai aur doosre ko mehnga.
+### Graph walk hai, total nahi
 
-### 2.2 Column alag se
+Graph store nodes aur edges rakhta hai. Edge ka direction hota hai. Asha se thali ki taraf, naam `ordered` hai. Doosri edge Kabir se idli hai. Lookup Asha se thali milti hai. Yeh tab sahi hai jab sawal rishte ka ho: kisne kya khaya, aur do logon ke beech kitni door hai. Table mein yeh kai joins hain. Graph mein yeh walk hai. Ek hop ke liye foreign key kaafi hai. Do ya teen hop par graph ya careful SQL aata hai. Ek hop ko graph mat kaho sirf isliye ki arrow dikhta hai. Sum of prices graph ka bura sawal hai. Edge walk sum ke liye nahi bani. Woh total table ya document par seedha hai.
 
-Column store, jaise Cassandra jaisi soch, data ko row key ke neeche columns mein rakhta hai. Aap ek column padh sakte ho bina poori row uthaye, wide rows mein. Kai columns khali hon to unhe store nahi karna padta. Isi ko sparse kehte hain. Time series aur bahut se events yahan baithte hain. Join kamzor hota hai. Agar aapka sawal kai tables ko jodna hai, yeh shape pehle se mushkil hai. Print column user42 name=Asha city=Pune ek chhoti row hai, engine nahi.
+| | Document | Key-value | Column | Graph |
+| --- | --- | --- | --- | --- |
+| Kya hai | Apne fields wala record | Ek key, ek band value | Row key ke neeche columns | Nodes aur directed edges |
+| Syntax | Collection aur document | `session:s1` se get | Ek column ka naam | `Asha -[ordered]-> thali` |
+| Kab use karo | Ek screen, ek read | Session, cache, cart id | Time series, ek hissa | Do ya teen hop ka rista |
+| Speed ya memory | Poora document uth-ta hai | Badi value har get par copy | Khali column store nahi hota | Walk hops ke saath badhta hai |
+| Common pitfall | Shared balance baar baar update | Andar ki range har value padhti hai | Bahut saare joins | Simple total |
 
-Column aur document ko mix mat karo. Document poora tukda ek saath laata hai. Column ek naam wala hissa laata hai. Dono flexible ho sakte hain. Sawal alag hai: kya aap screen ka poora JSON chahte ho, ya ek user ki sirf city? Screen ho to document. Sirf city, aur rows bahut hon, to column socho. Interview mein ek example se choose karo, definition se nahi. Hamare paas bahut rows nahi hain. Sirf idea hai.
+Kaun sa chunoon? Poora screen ek read mein chahiye to document. Sirf ek key ki latest value chahiye to key-value. Ek naam wala hissa aur bahut rows hon to column. Do ya teen rishte chalane hon to graph.
 
-## 3. Graph
+Ek system chaaron shapes ko alag data ke liye rakh sakta hai. Naye project mein chaar databases mat kholna. Pehle woh ek lo jo sabse bade sawal ko seedha kare. Baaki tab jodo jab woh sawal dukhne lage. Shape ko sawal se match karo, product ko resume se nahi. Pehle shape bolo, phir naam. Dono programs Java arrays hain. Koi port nahi khulta. Comment `concept-model` hai. Koi database process yahan nahi chal raha.
 
-### 3.1 Node aur edge
+## Example
 
-Graph store nodes aur edges rakhta hai. Edge ka direction hota hai: Asha se thali ki taraf, ordered naam se. Doosri edge Kabir se idli. Lookup Asha se chalte hue thali milti hai. Yeh tab sahi hai jab sawal rishte ka ho: is insaan ne kya khaya, is item ko kin logon ne khaya, do logon ke beech kitni door ka raasta hai. Table mein yeh kai joins hain. Graph mein yeh walk hai. Print do edges aur ek lookup dikhata hai. Koi graph server nahi hai. Arrays hain.
+Chaar lines ek hi list mein aati hain. Pehli line document hai ya key-value, guess karo.
 
-Graph tab mehnga hai jab aapka sawal sirf ek id se ek document hai. Wahan edge bekaar hai. Asha ka menu seedha document se aayega. Graph tab lao jab aap doosre aur teesre rishte par jaate ho, jaise Asha ke doston ne kya order kiya. Ek hop ke liye foreign key kaafi hai. Do ya teen hop par graph ya careful SQL, dono socho. Ek hop ko graph mat bolo sirf isliye ki arrow dikhta hai. Arrow to UML mein bhi tha.
+```java StoreKindsDemo.java run
+public class StoreKindsDemo {
+    public static void main(String[] args) {
+        // concept-model: four store shapes in memory. No database server is running.
+        System.out.println("document menu name=thali price=180");
+        System.out.println("key-value session:s1 -> user42");
+        System.out.println("column user42 name=Asha city=Pune");
+        System.out.println("graph Asha -[ordered]-> thali");
+    }
+}
+```
 
-Do edges print hoti hain aur Asha se thali ka lookup milta hai. Yeh concept-model hai.
+Pehli line menu ka document hai ya session ki key? Guess karo.
+**Expected output**
+
+```output
+document menu name=thali price=180
+key-value session:s1 -> user42
+column user42 name=Asha city=Pune
+graph Asha -[ordered]-> thali
+```
+
+Pehli line poora menu hai, naam aur price ek saath. Doosri line ek key se ek user id hai. Value ke andar koi field query nahi hai. Teesri line ek row key par do columns hai. Chauthi line ek directed edge hai. Koi server in lines ke peeche nahi hai.
+
+Do edges print hoti hain. Asha se lookup thali dega ya idli, guess karo.
 
 ```java GraphLookupDemo.java run
 public class GraphLookupDemo {
@@ -63,6 +93,7 @@ public class GraphLookupDemo {
 }
 ```
 
+Asha wali edge thali par khatam hoti hai ya idli par? Guess karo.
 **Expected output**
 
 ```output
@@ -71,198 +102,68 @@ Kabir -[ordered]-> idli
 lookup Asha -> thali
 ```
 
-### 3.2 Chaar shapes ek saath
+Pehli edge Asha se thali tak hai. Doosri Kabir se idli tak hai. Lookup Asha se start hota hai, isliye thali milti hai. Idli us walk par nahi hai. Yeh arrays hain, graph server nahi.
 
-StoreKindsDemo chaar lines deta hai aur khatam ho jaata hai. Koi port nahi khulta. Concept-model comment isi liye hai taaki page yeh na kahe ki Mongo ya Neo4j chala. Aap shape pehchan rahe ho. Implementation baad ka chapter hai, aur wahan bhi hum server start nahi karenge. Interview mein pehle shape, phir product ka naam. Product ke naam se shuru karoge to aap Cassandra bol doge jab sawal document ka ho.
+Khud try karo. `session:s1` ki value `user42` hai. Price 100 se 200 wale menu is key se seedha kyun nahi nikalta?
 
-Ek system chaaron ko alag alag data ke liye rakh sakta hai. Session key-value, menu document, events column, aur friend graph. Ek hi store mein sab thoonspna aksar galat hota hai. Phir bhi naye project mein char databases mat khol dena. Pehle ek, jo sabse bade sawal ko seedha kare. Baaki tab jodo jab woh sawal dukhne lage. Yeh choosing chapter mein phir aayega. Abhi sirf naam aur ek line ka print.
-
-Chaar lines: document, key-value, column, aur graph. Koi server nahi.
-
-```java StoreKindsDemo.java run
-public class StoreKindsDemo {
-    public static void main(String[] args) {
-        // concept-model: four store shapes in memory. No database server is running.
-        System.out.println("document menu name=thali price=180");
-        System.out.println("key-value session:s1 -> user42");
-        System.out.println("column user42 name=Asha city=Pune");
-        System.out.println("graph Asha -[ordered]-> thali");
-    }
-}
-```
-
-**Expected output**
-
-```output
-document menu name=thali price=180
-key-value session:s1 -> user42
-column user42 name=Asha city=Pune
-graph Asha -[ordered]-> thali
-```
-
-## 4. Galat shape
-
-### 4.1 Sawaal pehle
-
-Agar aap session store se poochho ki price 100 se 200 kaun si hai, aap har value padoge. Woh key-value ka kaam nahi. Document ya SQL filter ka kaam hai. Ulta, agar aap SQL se har request par session dhoondo, woh chalega, par key-value us ek sawal ko chhota rakhta hai. Shape ko sawal se match karo. Product ko resume se match mat karo. Yeh line interview mein strong hai kyunki aap mana karte ho.
-
-Graph par sum of prices mushkil ho sakta hai. Edge walk sum ke liye bani nahi. Woh aggregation table ya document par seedha hai. Har shape ka ek bura sawal hota hai. Use yaad rakho, taaki aap sirf achha sawal na bolo. Document ka bura sawal shared balance hai. Key-value ka bura sawal andar ki query hai. Column ka bura sawal bahut saare joins hain. Graph ka bura sawal simple total hai. Chaar bure sawal, chaar shapes.
-
-### 4.2 Agla chapter document hai
-
-Is chapter ne chaar naam diye aur do chhote prints. Koi port, koi password, koi cluster nahi. Agla chapter Mongo jaisa document dikhayega: collection, ek restaurant, embedded menu. Woh bhi concept-model hoga. Server start nahi hoga. Aap embed aur reference ka farq dekhenge. Yahan sirf itna hai ki document poora tukda hai. Andar kya rakhna hai, agla faisla hai.
-
-Yaad rakho: flexible schema validation khatam nahi karti. Key-value andar ki query nahi karti. Column sparse ho sakta hai aur join kamzor. Graph rishte chalata hai, sum nahi. In char lines ko ratta mat maro. Ek menu, ek session, ek city column, ek ordered edge. Char examples, char shapes. Company ka private store count yahan nahi hai.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A document is one record with its own fields, like a menu. | Document ek record hai apne fields ke saath, jaise menu.
-line: Key-value answers one key. It does not search inside the value. | Key-value ek key ka jawab hai. Woh value ke andar search nahi karta.
-line: A column store can skip empty columns. Joins are the weak part. | Column store khali columns chhod sakta hai. Join kamzor hissa hai.
-line: A graph walks edges. Asha ordered thali is one edge. | Graph edges chalata hai. Asha ne thali order ki, yeh ek edge hai.
-line: I match the shape to the question, not the product to a resume. | Main shape ko sawal se milata hoon, product ko resume se nahi.
-line: Flexible does not mean I skip the price check. | Flexible ka matlab yeh nahi ki main price check chhod doon.
+:::answer
+Value andar band hai. Range ke liye har value padhni padti hai. Woh key-value ka bura sawal hai. Menu ka price filter document ya table par seedha hai. Key ko poora sawal banao, jaise session id, aur andar ka field mat maango.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Flexible sun kar price check hata dena, phir string aur number ka sum toot jaata hai.
+- Missing price ko chup chap zero maan lena. Missing alag hai, zero alag hai.
+- Key-value se price ki range maangna, aur har value padh kar use index samajhna.
+- Ek hop wale foreign key ko graph keh dena, sirf isliye ki arrow dikhta hai.
+- Naye project par chaar databases khol dena, jab ek shape sabse bade sawal ko seedha kar deti hai.
 
 ## Summary
 
-- **1. Document.** Document store mein collection kai documents ki list hoti hai. Har document apne fields khud rakhta hai. Ek menu mein spice ho sakta hai, doosre mein nahi. Table ki tarah har row ko wahi columns bharne ki zarurat nahi. Isi ko flexible schema kehte hain. Fayda yeh hai ki naya field purani rows ko migrate kiye bina aa sakta hai. Nuksan yeh hai ki aap assume nahi kar sakte ki price har document mein hai. Code ko missing field sambhalna padta hai. SQL ki NOT NULL yahan automatic nahi hai.
-- **2. Key-value aur column.** Key-value store sawal ek hai: is chabi ki value kya hai? Session, cache, aur cart id yahan fit hote hain. Aap price ki range nahi maang sakte, kyunki value andar band hai. Agar aap andar ka field query karna chahte ho, yeh shape galat hai. Document ya table lo. Key ko aisa banao ki woh poora sawal ho, jaise session:s1. Value chhoti rakho. Badi value har get par copy hoti hai. Print key-value session:s1 -> user42 yahi idea hai.
-- **3. Graph.** Graph store nodes aur edges rakhta hai. Edge ka direction hota hai: Asha se thali ki taraf, ordered naam se. Doosri edge Kabir se idli. Lookup Asha se chalte hue thali milti hai. Yeh tab sahi hai jab sawal rishte ka ho: is insaan ne kya khaya, is item ko kin logon ne khaya, do logon ke beech kitni door ka raasta hai. Table mein yeh kai joins hain. Graph mein yeh walk hai. Print do edges aur ek lookup dikhata hai. Koi graph server nahi hai. Arrays hain.
-- **4. Galat shape.** Agar aap session store se poochho ki price 100 se 200 kaun si hai, aap har value padoge. Woh key-value ka kaam nahi. Document ya SQL filter ka kaam hai. Ulta, agar aap SQL se har request par session dhoondo, woh chalega, par key-value us ek sawal ko chhota rakhta hai. Shape ko sawal se match karo. Product ko resume se match mat karo. Yeh line interview mein strong hai kyunki aap mana karte ho.
-- **5. Edge.** Range price key-value par seedha nahi hai.
+- **Document.** Har document apne fields rakhta hai, aur price missing ho sakti hai, isliye check application mein rehta hai.
+- **Key-value.** Ek key ek band value deti hai, aur andar ki range har value padhti hai.
+- **Column.** Khali columns store nahi hoti, aur kai joins is shape ko kamzor karte hain.
+- **Graph.** Do ya teen hop walk hai, aur simple total is shape ka bura sawal hai.
+- **Ek pehle.** Sabse bada sawal ek shape choosta hai. Doosra store tab aata hai jab woh sawal dukhe.
 
-## Practice Questions
+Agla chapter Document aur embed hai, jahan chhota menu document ke andar rahega aur shared city id se judi hogi.
 
-1. Chaar NoSQL shapes ke ek ek sawal kya hain?
+## Practice
 
-:::answer
-**Jawab:** Document poora record. Key ek chabi. Column ek hissa. Graph ek rista.
-
-1. Menu document hai.
-2. Session key-value hai.
-3. Asha ordered thali ek edge hai.
-
-**Edges:** Range price key-value par seedha nahi hai.
-:::
-
-2. Flexible schema ka matlab kya hai?
+1. Chaar shapes ka ek ek bura sawal kya hai?
 
 :::answer
-**Jawab:** Har document ke fields same honi zaroori nahi. Validation application mein rehti hai.
-
-1. Ek menu mein spice ho, doosre mein nahi.
-2. Price missing ho sakti hai.
-3. String aur number mix sum todte hain.
-
-**Edges:** Schema-less ka matlab rules khatam nahi.
+Document ka bura sawal shared balance hai. Key-value ka bura sawal andar ki range hai. Column ka bura sawal bahut saare joins hain. Graph ka bura sawal simple total hai. Sahi sawal alag hai: ek screen, ek key, ek column, ya do teen hop.
 :::
 
-3. Graph kab overkill hai?
+2. `user42:sessions` doosri key kab chahiye, aur cost kya hai?
 
 :::answer
-**Jawab:** Jab sawal ek id se ek document ho. Ek hop foreign key se chal jaata hai.
-
-1. Do ya teen hop par graph socho.
-2. Sum of prices graph ka bura sawal hai.
-3. Arrow dikhna graph ka proof nahi.
-
-**Edges:** Lookup Asha se thali ek chhota walk hai.
+Jab key `session:s1` ho aur aap user se session dhoondhna chahte ho. Value se key seedha nahi milti. Doosri key ulti lookup rakhti hai. Dono keys ko har update par likhna padta hai. Ek sawal sasta hota hai, doosra mehnga.
 :::
 
-4. Column store sparse kyun kehlata hai?
-
-:::answer
-**Jawab:** Khali columns store nahi karni padti. Sirf likhi hui city ya name rakhi jaati hai.
-
-1. Ek column bina poori wide row ke padha ja sakta hai.
-2. Join kamzor hota hai.
-3. Yeh document nahi, jo poora tukda laata hai.
-
-**Edges:** Time series yahan baith sakta hai. Chhota menu nahi.
-:::
-
-5. Doosri key kab chahiye key-value mein?
-
-:::answer
-**Jawab:** Jab ulti lookup ho, user se session. Value se key seedha nahi milti.
-
-1. session:s1 user42 hai.
-2. user42:sessions doosri key hai.
-3. Dono ko update karna padta hai.
-
-**Edges:** Ek sawal sasta hota hai, doosra mehnga.
-:::
-
-6. Program server kyun nahi hai?
-
-:::answer
-**Jawab:** Koi port nahi khulta. Java arrays shape dikhate hain. Comment concept-model hai.
-
-1. Mongo ya Neo4j yahan nahi chalte.
-2. Print chaar lines ya do edges hai.
-3. Product ka naam shape ke baad bolo.
-
-**Edges:** Cluster count invent mat karo.
-:::
-
-## Assignment
-
-Ek chhota concept-model likho jo chaar lines print kare: ek document menu, ek key session, ek column city, aur ek edge ordered. Phir ek method likho jo Asha se item dhoondhe aur thali print kare. Koi socket mat kholo. Comment mein likho kaun sa sawal key-value par galat hai, jaise price ki range. Flexible field ke liye missing price ko zero mat maan lena chup chap, ek line missing price print karo.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 NoSQL ka matlab SQL khatam ho gaya?
 ---
-Nahi. Matlab yeh hai ki har sawal table join nahi maangta. Session ek key se aata hai. Menu ek document se. Rista graph se. Balance abhi bhi table mein surakshit rehta hai.
-
-Galat shape sawal ko mehnga kar deti hai. Range query key-value par saari values padhti hai. Shared balance document par baar baar update hota hai. Shape sawal se choose karo.
+Nahi. Matlab yeh hai ki har sawal table join nahi maangta. Session ek key se aata hai, menu ek document se, aur rista graph se. Balance abhi bhi table mein seedha rehta hai. Galat shape sawal ko mehnga kar deti hai, jaise range key-value par saari values padhti hai.
 :::
 
 :::qa
-Document aur key-value mein farq kya hai?
+Document aur key-value mein farak kya hai?
 ---
-Document ke andar fields hain jinhe aap filter kar sakte ho, jaise price. Key-value ki value band hoti hai. Aap key dete ho, value milti hai, andar ka field query nahi hota.
-
-Session key-value hai. Menu document hai. Dono ko ek shape mein thoonspna ya to query mehngi karega ya update mehnga. Ek sawal, ek shape.
+Document ke andar fields hain, jaise price, jinhe aap filter kar sakte ho. Key-value ki value band hoti hai. Aap key dete ho aur value milti hai. Andar ka field query nahi hota. Session key-value hai. Menu document hai. Dono ko ek shape mein thoonspne se ya query mehngi hoti hai ya update.
 :::
 
 :::qa
 Column store ko table kyun nahi keh dete?
 ---
-Table poori row ek saath sochti hai aur joins strong hote hain. Column store ek column alag se padh sakta hai aur khali columns chhod sakta hai. Wide events yahan baithte hain.
-
-Join kamzor hai. Agar aapka mukhya sawal kai tables jodna hai, pehle se SQL socho. Print sirf ek chhoti row hai, engine nahi.
+Table poori row ek saath sochti hai aur joins strong hote hain. Column store ek column alag se padh sakta hai aur khali columns chhod sakta hai. Wide events yahan baithte hain. Join kamzor hai. Agar mukhya sawal kai tables jodna hai, pehle se table lo. Print ek chhoti row hai, engine nahi.
 :::
 
 :::qa
 Graph kab lena chahiye?
 ---
-Jab aap do ya teen rishte chal kar jawab chahte ho, jaise doston ke orders. Ek hop foreign key se ho jaata hai. Sirf ek menu id se graph bekaar hai.
-
-Sum of prices graph ka accha sawal nahi. Woh table ya document par rakho. Arrow dikhna kaafi nahi. UML arrow bhi arrow tha.
+Jab aap do ya teen rishte chal kar jawab chahte ho, jaise doston ke orders. Ek hop foreign key se ho jaata hai. Sirf ek menu id se graph bekaar hai. Sum of prices graph ka accha sawal nahi. Woh table ya document par rakho. Arrow dikhna kaafi nahi.
 :::
-
-:::qa
-Flexible schema se validation kyun nahi hat-ti?
----
-Database har document par price number hai yeh promise nahi karti. Application ko check likhna padta hai. Warna ek price string hogi aur doosri number, sum tootega.
-
-Missing field ko chup chap zero mat banao jab tak rule yeh na ho. Missing alag hai, zero alag hai. Interview mein yeh farq bolo.
-:::
-
-:::qa
-Ye programs asli database kyun nahi hain?
----
-Koi server, port, ya cluster nahi hai. Java arrays shape print karte hain. Comment concept-model hai taaki page jhoot na bole ki Mongo chala.
-
-Asli product ka naam shape ke baad aata hai. Pehle sawal: poora record, ek key, ek column, ya rista. Phir naam. Company ka store count yahan nahi hai.
-:::
-

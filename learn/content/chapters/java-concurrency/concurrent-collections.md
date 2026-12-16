@@ -2,40 +2,67 @@
 title: "Concurrent collections"
 slug: concurrent-collections
 section: java-concurrency
-description: "merge ek key pe 50 aur 50 jodta hai. putIfAbsent 100 rakhta hai aur null value reject karta hai."
-tags: ["concurrent-hash-map","merge","put-if-absent"]
+description: "merge ek key pe 50 aur 50 jodta hai. putIfAbsent pehli value rakhta hai, aur null value reject hoti hai."
+tags: ["concurrent-hash-map", "merge", "put-if-absent"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-HashMap galat shared fridge hai. Do threads jo ek saath put karein entries kho sakte hain, aur JDK saaf exception ka promise nahi karta. ConcurrentHashMap concurrent put, get, aur merge ke liye bana hai. Ek key ka merge atomic hai: do cooks jo dosa ke 50 plates jodte hain woh 100 pe khatam hote hain, phaati hui write pe nahi. Map do keys ki kahani ko atomic nahi banata, aur check-then-act ko safe nahi banata. if (!map.containsKey(k)) map.put(k, v) phir bhi beech mein kat sakta hai. putIfAbsent aur compute woh gap band karte hain. Map null keys aur null values bhi mana karta hai. Woh rejection NullPointerException hai, aur sample use null rejected print karta hai.
+`HashMap` do threads ke `put` ke liye bana hi nahi hai. Entries kho sakti hain, aur JDK ek saaf exception ka promise nahi karta. `ConcurrentHashMap` concurrent `put`, `get`, aur `merge` ke liye hai. Woh poori table har call pe lock nahi karti. Interviewer check-then-act aur null value poochta hai. Asli job mein do requests ek hi subject ka score jodti hain, aur `containsKey` ke baad wala `put` ek score ko doosre se mita sakta hai.
 
 ## Definition
 
-ConcurrentHashMap concurrent readers aur writers allow karta hai. Retrievals ek key ka sabse recent completed update dikhate hain. merge(key, value, remapping) value tab insert karta hai jab key absent ho. Jab key present ho, woh purani value ko purani aur nayi value ke function se replace karta hai. Ek key ke liye woh combination atomic hai. MergePlates dosa pe 50 ka Integer.sum do baar merge karta hai aur 100 print karta hai. putIfAbsent value tab store karta hai jab key absent ho, aur previous value return karta hai, ya null jab pehle kuch nahi tha. PutIfAbsent pehli call pe null print karta hai, phir doosri call pe 100, kyunki 100 pehle se stored tha aur 50 ignore hota hai. map.put("idli", null) NullPointerException throw karta hai. catch null rejected print karta hai, aur dosa phir bhi 100 hai. Is map ka iterator weakly consistent hai. Woh ConcurrentModificationException nahi throw karta jaise HashMap ka iterator karta hai, aur iteration ke dauran hone wala update dikhe ya na dikhe. Use snapshot mat kaho.
+`ConcurrentHashMap` aisi map hai jisme kai threads ek saath padh aur likh sakte hain, bina poori map lock kiye. English mein retrieval ko weakly consistent kehte hain: ek key ki padhai us key ka latest completed update dikhati hai. `merge` ek key pe insert aur update ko ek atomic step banata hai. Chhota example: key `math` pe `50` do baar merge ho to `get` `100` deta hai, aur `null` value `NullPointerException` deti hai.
 
-main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
+## How it works
+
+### merge ek key pe atomic hai
+
+`merge(key, value, remapping)` key absent ho to `value` insert karta hai. Key present ho to purani value aur nayi value function ko deta hai, aur result se replace karta hai. `Integer::sum` dono numbers jodta hai. `MergeScores` do threads se `math` pe `50` merge karta hai. Pehla call key nahi dhoondhta aur `50` rakhta hai. Doosra `50` dhoondhta hai aur `100` rakhta hai. Yeh combination ek key ke liye atomic hai, isliye dono `0` jaisa lost update nahi hota. Dono `join` `get` se pehle hain. Kaun pehle merge kare, line `100` rehti hai.
+
+Do keys ki kahani atomic nahi hoti. `math` update ho chuka ho aur `lab` abhi purana ho, yeh beech dikh sakta hai. Dono keys ek saath chahiye hon to ek aisi structure chahiye jo dono numbers ek swap mein badle. Yeh chapter woh doosri key usi step mein nahi badalta. Yahan boundary ek key hai.
+
+### putIfAbsent aur null
+
+`putIfAbsent(key, value)` tab store karta hai jab key absent ho. Return purani value hai, ya `null` jab pehle kuch nahi tha. `PutIfAbsent` pehli call pe `null` print karta hai, kyunki `String.valueOf` us `null` ko word `null` banata hai. Doosri call `100` return karti hai aur `50` ko chhod deti hai. Slot `100` rehta hai. `map.put("lab", null)` `NullPointerException` throw karta hai. `HashMap` ek null key aur null values maan leta hai. `ConcurrentHashMap` dono mana karta hai, kyunki `null` ka matlab yahan "pehle value nahi thi" bhi hai. Catch `null rejected` print karta hai. `math` phir bhi `100` hai.
+
+`containsKey` ke baad `put` check-then-act hai. Do threads dono key ko absent dekh sakti hain. Dono `put` kar sakti hain. Doosra `put` pehle ko mita deta hai. Map concurrent hone se yeh pair safe nahi hota. `putIfAbsent` ek winner rakhta hai. `compute` bhi poora function ek key pe atomic chalata hai. Sample `putIfAbsent` dikhata hai, kyunki return value yeh batati hai ki pehle se kya pada tha.
+
+### Iterator snapshot nahi hai
+
+Is map ka iterator `ConcurrentModificationException` nahi phekta, `HashMap` ke iterator ki tarah. Iteration ke dauran ka update dikhe ya na dikhe. Ise weakly consistent kehte hain. Use snapshot mat kaho. `size()` bhi tab hi program ka faisla nahi hona chahiye jab doosri threads likh rahi hon. Docs kehte hain ki `size` beech ki state ho sakti hai, monitoring ke liye theek, control ke liye nahi. Sample `size` print nahi karta. Woh `get` karta hai, `join` ke baad, ek key pe.
+
+`Collections.synchronizedMap` poori map ek lock se wrap karta hai. Har call lock leti hai, aur iteration ko aapko khud usi lock pe rakhna padta hai. `ConcurrentHashMap` alag buckets pe likhai ko zyada saath chalane deta hai. Ek key ka atomic method phir bhi chahiye. Wrapper `merge` jaisa step nahi de deta.
+
+| | HashMap | ConcurrentHashMap |
+| --- | --- | --- |
+| Kya hai | Ek thread ki map | Kai threads ki padhai aur likhai |
+| Syntax | `put` | `merge`, `putIfAbsent` |
+| Kab use karo | Sirf ek thread likhe | Do requests ek key update karen |
+| Speed ya memory | Simple table | Bina poori map lock kiye updates |
+| Common pitfall | Do threads ka `put` | `containsKey` ke baad alag `put` |
+
+Kaun sa chunoon? Ek hi thread likhe to `HashMap`. Do threads ek key badlen to `ConcurrentHashMap`, aur compound step `merge` ya `putIfAbsent` se.
 
 ## Example
 
-Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
+Do threads key `math` mein `50` merge karti hain. `join` ke baad wali line guess karo.
 
-Do threads key dosa mein 50 merge karte hain. Map 100 print karta hai.
-
-```java MergePlates.java run
-// The build checks this run.
+```java MergeScores.java run
 import java.util.concurrent.ConcurrentHashMap;
-public class MergePlates {
+public class MergeScores {
     public static void main(String[] args) throws Exception {
-        ConcurrentHashMap<String, Integer> menu = new ConcurrentHashMap<>();
-        Thread a = new Thread(() -> menu.merge("dosa", 50, Integer::sum));
-        Thread b = new Thread(() -> menu.merge("dosa", 50, Integer::sum));
+        // two merges on one key add 50 and 50, and the print is after both joins
+        ConcurrentHashMap<String, Integer> marks = new ConcurrentHashMap<>();
+        Thread a = new Thread(() -> marks.merge("math", 50, Integer::sum));
+        Thread b = new Thread(() -> marks.merge("math", 50, Integer::sum));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println(menu.get("dosa"));
+        System.out.println(marks.get("math"));
     }
 }
 ```
@@ -46,23 +73,25 @@ public class MergePlates {
 100
 ```
 
-Pehla putIfAbsent 100 store karta hai aur null return karta hai. Doosra 100 return karta hai. null value reject hoti hai.
+Pehla merge key absent paata hai aur `50` rakhta hai. Doosra `50` paata hai aur `50 + 50` rakhta hai. Atomic hone ki wajah se beech wali do `50` ek doosri ko nahi mitati. `get` dono `join` ke baad hai.
+
+Pehla `putIfAbsent` `100` store karta hai. Doosra purani value lautata hai. `null` reject hota hai. Chaar lines guess karo.
 
 ```java PutIfAbsent.java run
-// The build checks this run.
 import java.util.concurrent.ConcurrentHashMap;
 public class PutIfAbsent {
     public static void main(String[] args) {
-        ConcurrentHashMap<String, Integer> menu = new ConcurrentHashMap<>();
-        System.out.println(String.valueOf(menu.putIfAbsent("dosa", 100)));
-        System.out.println(menu.putIfAbsent("dosa", 50));
+        // the first put stores 100, the second keeps it, and a null value is rejected
+        ConcurrentHashMap<String, Integer> marks = new ConcurrentHashMap<>();
+        System.out.println(String.valueOf(marks.putIfAbsent("math", 100)));
+        System.out.println(marks.putIfAbsent("math", 50));
         try {
-            menu.put("idli", null);
+            marks.put("lab", null);
             System.out.println("stored");
         } catch (NullPointerException ex) {
             System.out.println("null rejected");
         }
-        System.out.println(menu.get("dosa"));
+        System.out.println(marks.get("math"));
     }
 }
 ```
@@ -76,90 +105,68 @@ null rejected
 100
 ```
 
-Merge is baat pe depend nahi karta ki kaun sa thread pehle jaye. Pehla merge dosa nahi dhoondhta aur 50 store karta hai. Doosra merge 50 dhoondhta hai aur 50 + 50 store karta hai. join print se pehle hota hai, isliye line 100 hai. PutIfAbsent ek thread hai isliye returns ordered hain. Pehle null return ka String.valueOf shabd null print karta hai. Doosri call stored 100 return karti hai, isliye agali line 100 hai. null put map ko nahi badalta. Aakhri line dosa padhti hai aur 100 print karti hai. containsKey ke baad put yeh promise nahi deta. Do threads dono key ko absent dekh sakte hain aur dono put kar sakte hain. putIfAbsent woh call hai jo ek winner rakhta hai.
+Pehli return `null` hai, matlab pehle koi value nahi thi. `String.valueOf` word `null` print karta hai. Doosri call stored `100` lautati hai, isliye `50` ignore hota hai. `lab` pe null put map ko badalta nahi. Aakhri line `math` padhti hai aur `100` print karti hai. Yeh file ek thread pe hai, isliye returns order mein hain.
 
-Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
+Khud try karo. Do threads `if (!marks.containsKey("math")) marks.put("math", 50)` likhen. `ConcurrentHashMap` hone se kya yeh pair safe ho jata hai?
 
-## Dry run
-
-merge: absent, 50 store karo, phir present, 100 store karo, 100 print karo. putIfAbsent: koi previous value nahi, null print karo, 100 store karo. Doosra putIfAbsent: previous value 100 hai, 100 print karo, 50 ko unused chhodo. Null put: throw, null rejected print karo. dosa padho: 100 print karo.
+:::answer
+Safe nahi hota. Dono threads key ko absent dekh sakti hain, phir dono `put` kar sakti hain. Doosra `put` pehle ko replace kar deta hai. `putIfAbsent` ya `merge` wahi check aur likhai ek call mein rakhte hain. Alag `containsKey` yeh promise nahi deta.
+:::
 
 ## Common mistakes
 
-- HashMap ko un threads mein share karna jo put karte hain. Class concurrent update ka promise nahi karti.
-- containsKey check karke phir put call karna. Woh pair ConcurrentHashMap pe bhi race hai.
-- null value store karna. ConcurrentHashMap NullPointerException throw karta hai.
-- Iterator ko snapshot maan lena. Woh weakly consistent hai aur concurrent update miss kar sakta hai.
+- `HashMap` ko un threads mein share karna jo `put` karti hain. Class concurrent update ka promise nahi karti.
+- `containsKey` check karke phir `put` call karna. Woh pair is map pe bhi race hai.
+- Iterator ko snapshot kehna. Update beech mein dikhe ya na dikhe, aur exception nahi aati.
+- `null` value store karne ki koshish. `NullPointerException` aati hai, `HashMap` ki tarah nahi.
+- Do keys ke do `merge` ko ek atomic kahani kehna. Boundary ek key hai.
 
 ## Summary
 
-- ConcurrentHashMap concurrent put aur get allow karta hai. HashMap woh promise nahi karta.
-- Ek key pe merge atomic hai. 50 ke do merge 100 print karte hain.
-- putIfAbsent pehli baar null return karta hai aur doosri baar purani value.
-- null value NullPointerException throw karti hai. Sample null rejected print karta hai.
-- containsKey phir put phir bhi race hai. Iterator snapshot nahi hai.
+- **Ek key.** `merge` absent pe value rakhta hai aur present pe function se replace karta hai. Do `50` se `100` banta hai.
+- **putIfAbsent.** Pehli call `null` return karti hai aur `100` rakhti hai. Doosri `100` lautati hai.
+- **null.** Key aur value dono reject hote hain. Sample `null rejected` print karta hai.
+- **Check-then-act.** `containsKey` ke baad alag `put` ab bhi race hai.
+- **Weak iterator.** Iteration exception nahi deti, aur woh snapshot nahi hai. `get` `join` ke baad hai.
+
+Agla chapter Deadlock aur livelock hai. Wahan waits ka circle ek lock order se toot-ta hai.
 
 ## Practice
 
-1. MergePlates kya print karta hai?
+1. `MergeScores` `100` kyun print karta hai, chahe kaun si thread pehle merge kare?
 
 :::answer
-100. Do atomic merge key dosa pe 50 aur 50 jodte hain, aur main dono joins ke baad print karta hai.
+Pehla `merge` `math` absent paata hai aur `50` rakhta hai. Doosra usi key pe `50` jodta hai aur `100` rakhta hai. Ek key ka `merge` atomic hai, isliye dono `50` ek doosri ko nahi mitate. Dono `join` `get` se pehle hain.
 :::
 
-2. PutIfAbsent ki chaar lines kya hain?
+2. `PutIfAbsent` ki teesri line `stored` kyun nahi hai?
 
 :::answer
-null, 100, null rejected, aur 100. Pehle insert ki koi previous value nahi thi. Doosri call ne 100 rakha. null put ne throw kiya. dosa phir bhi 100 hai.
-:::
-
-3. containsKey ke baad put phir bhi unsafe kyun hai?
-
-:::answer
-Dono threads key ko missing dekh sakte hain, aur dono put kar sakte hain. putIfAbsent ya compute us key ka ek faisla rakhta hai.
+`put("lab", null)` `NullPointerException` throw karta hai. Catch `null rejected` print karta hai. Map null value nahi rakhti. `math` pe `100` pada rehta hai, isliye aakhri line `100` hai. Doosra `putIfAbsent` ne `50` se replace kiya hi nahi.
 :::
 
 ## Interview Q&A
 
 :::qa
-HashMap share kyun nahi karte?
+ConcurrentHashMap HashMap se kaise alag hai?
 ---
-HashMap pe concurrent put supported use nahi hai. Entries kho sakti hain. ConcurrentHashMap woh map hai jiska put, get, aur merge concurrent callers ke liye specified hai.
+`HashMap` do threads ke `put` ka promise nahi karta. Entries kho sakti hain, aur exception zaroori nahi. `ConcurrentHashMap` concurrent padhai aur likhai ke liye bana hai. Ek key ka `merge` aur `putIfAbsent` atomic hain. `null` key aur `null` value dono reject hote hain.
 :::
 
 :::qa
-merge mein atomic kya hai?
+merge ek key pe kya karta hai?
 ---
-Ek key ka read aur uski replacement ka write. dosa ke do merge us key ko phaad nahi sakte. dosa ka merge aur idli ka merge phir bhi do keys hain.
+Key absent ho to woh nayi value rakhta hai. Key present ho to purani aur nayi value ko function se jodta hai aur result store karta hai. `Integer::sum` do `50` ko `100` banata hai. Doosri key is step mein shamil nahi hoti. Dono `join` ke baad `get` woh `100` dikhata hai.
 :::
 
 :::qa
-putIfAbsent kya return karta hai?
+containsKey ke baad put race kyun rehti hai?
 ---
-Previous value, ya null agar key absent thi. null return ka matlab hai is call ne value store ki. Non-null return ka matlab hai map ne purani value rakhi.
+Do threads dono check mein key ko absent dekh sakti hain. Phir dono `put` kar sakti hain, aur doosra pehle ko mita deta hai. Map ka concurrent hona is pair ko ek call nahi banata. `putIfAbsent` check aur store ek hi step mein rakhta hai, aur purani value return karta hai.
 :::
 
 :::qa
-Kya null allowed hain?
+Iterator snapshot kyun nahi hai?
 ---
-Nahi. null key ya null value NullPointerException throw karti hai. Sample null value ko catch karta hai aur null rejected print karta hai.
+Iterator `ConcurrentModificationException` nahi throw karta. Jo update iteration ke dauran ho, woh dikhe ya na dikhe. Ise weakly consistent kehte hain. `size` bhi beech ki state ho sakti hai jab doosri threads likh rahi hon. Sample ek key `get` karta hai, `join` ke baad.
 :::
-
-:::qa
-Weakly consistent ka matlab kya hai?
----
-Iterator waise fail nahi hota jaise HashMap ka iterator concurrent change pe fail hota hai, aur woh yeh promise nahi karta ki iteration ke dauran har update dikhega.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

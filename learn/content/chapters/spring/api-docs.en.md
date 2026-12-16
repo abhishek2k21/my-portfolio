@@ -2,167 +2,183 @@
 title: "OpenAPI docs"
 slug: api-docs
 section: spring
-description: "Learn OpenAPI docs through a path, a method, and a required field."
-tags: ["openapi","contract","docs"]
-code: none
+description: "OpenAPI records the path, the method, and the required field. Swagger UI draws that document. The document is not the server."
+tags: ["openapi", "swagger", "contract"]
+code: java
+template: concept
 ---
 
 ## Why it matters
 
-The food-order API is one Spring Boot project, and this chapter is the piece named OrderController.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
+Another team cannot check your method until the path, the HTTP method, and the required field sit in one file. A person reads a README paragraph, and the word required can fall out of it with no tool noticing. Swagger UI turns that file into a form, and the drawing is not proof of the running server. An interviewer wants the gap between the contract and the method. Where you'll see this in a real job: GET `/cards` says name is required, a blank name is 400, and Meera is 200.
 
 ## Definition
 
-Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. OrderController.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
+OpenAPI is a document a machine can read. It records the path, the HTTP method, and the required fields. The English name for this document is an OpenAPI contract. Swagger UI draws that same document on a page. The document is not the running server. The server is the method that runs on a request. Change the file and leave the method, and the drawing stays old.
+
+Tiny example: the contract says `GET /cards`, and the field `name` is required.
+
+## How it works
+
+### Three facts live in the file
+
+The contract locks three things. The path is `/cards`. The HTTP method is GET. The field `name` is required. The JSON below is a small OpenAPI `3.0.3` document. It is not a response from a running server. It is the text a tool reads.
+
+```json
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Cards", "version": "1" },
+  "paths": {
+    "/cards": {
+      "get": {
+        "parameters": [
+          { "name": "name", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "one card" } }
+      }
+    }
+  }
+}
+```
+
+`openapi` names the version. Under `paths` sits `/cards`. `get` is the HTTP method. Inside `parameters`, `name` is on the query and `required` is true. A tool can reject a call that omits name. A README line that says the name is needed can be edited, and no parser catches the loss. Program 1 prints those two facts: `GET /cards`, then `name required`. It does not serve the file on a socket.
+
+Program 2 applies that required rule to two names. An empty string is 400. `Meera` is 200. Those are the same numbers the validation chapter prints for a blank name and a real name. The reason here is the contract. The annotation on the running method lives in the validation chapter. This chapter does not write that annotation again. If the document says name is required and the method does not check, the UI still shows required and the server can still return 200. That gap is the bug.
+
+### Swagger UI is a drawing
+
+`springdoc-openapi` publishes the document, often at `/v3/api-docs`. Swagger UI reads that file and draws a form. The real annotations on a method are `io.swagger.v3.oas.annotations.Operation` and `@Parameter(required = true)`. They are not imported here, because the program is plain JDK and no server starts.
+
+The drawing is only as true as the file. Delete the method and leave the document, and the UI still lists GET `/cards`. Add a check in the method and leave the document old, and the UI shows name as optional while the server can return 400. The try button on the UI is a real call. These programs do not press it. They print the contract line and the status the rule would give.
+
+### A README, a document, and a page
+
+A README is one paragraph. The words can move. OpenAPI is the contract another program can read. Swagger UI is a picture of that contract. The picture does not run the method. Do not open the UI and say the server does what the form shows. The proof is that the required field in the document and the check in the method both name `name`.
+
+| | README paragraph | OpenAPI document | Swagger UI |
+| --- | --- | --- | --- |
+| What it is | A paragraph for a person | A machine reads path, method, and field | The page of that document |
+| Syntax | plain lines | `openapi` `3.0.3` JSON | a page that reads the JSON |
+| When to use | A story for one person | Another program must check | You want to look at the contract |
+| Performance or memory | No parse | A small JSON file | It draws the file and does not run the method |
+| Common pitfall | required falls out and no tool sees it | The file drifts from the method | Treating the drawing as the server |
+
+Which one should you pick? Pick the OpenAPI document for another program because the path, the method, and the required field are written there, keep the README for the human story, and open Swagger UI only to look.
 
 ## Example
 
-Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
+Two lines of the contract. Guess them before the output.
 
-```java project:src/main/java/dev/learn/foodorder/order/OrderController.java
-package dev.learn.foodorder.order;
-
-import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
-
-@RestController
-@RequestMapping("/api/orders")
-public class OrderController {
-
-    private final OrderService orders;
-
-    public OrderController(OrderService orders) {
-        this.orders = orders;
-    }
-
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public OrderResponse place(@Valid @RequestBody OrderRequest request) {
-        return orders.place(request);
-    }
-
-    @GetMapping
-    public Page<OrderResponse> list(Pageable pageable) {
-        return orders.list(pageable);
-    }
-
-    @PostMapping("/{id}/price")
-    public OrderResponse changePrice(@PathVariable Long id, @RequestParam int priceRupees) {
-        return orders.changePrice(id, priceRupees);
+```java ReadContract.java run
+public class ReadContract {
+    public static void main(String[] args) {
+        // the contract records method, path, and that name is required
+        String method = "GET";
+        String path = "/cards";
+        boolean nameRequired = true;
+        System.out.println(method + " " + path);
+        System.out.println(nameRequired ? "name required" : "name optional");
     }
 }
 ```
 
-```java project:src/main/java/dev/learn/foodorder/order/OrderResponse.java
-package dev.learn.foodorder.order;
+**Expected output**
 
-import java.util.List;
+```output
+GET /cards
+name required
+```
 
-public record OrderResponse(Long id, String dish, int priceRupees, Long version, List<String> items) {
+The first line is the method and the path. The second line is the required field. `nameRequired` is true, so the optional line is not printed. This print is the facts of the document. No port opens, and Swagger UI is not drawn here.
 
-    public static OrderResponse from(KitchenOrder order) {
-        List<String> names = order.getItems().stream().map(OrderItem::getName).toList();
-        return new OrderResponse(order.getId(), order.getDish(), order.getPriceRupees(), order.getVersion(), names);
+Now a blank name, then Meera. Guess both statuses.
+
+```java NameStatus.java run
+public class NameStatus {
+    public static void main(String[] args) {
+        // a blank name fails the contract; Meera passes it
+        System.out.println(status(""));
+        System.out.println(status("Meera"));
+    }
+
+    static int status(String name) {
+        if (name == null || name.isBlank()) {
+            return 400;
+        }
+        return 200;
     }
 }
 ```
 
-Read OrderController.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
+**Expected output**
 
-The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
+```output
+400
+200
+```
 
-Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
+An empty string is blank, so the status is 400. `Meera` has letters, so the status is 200. This rule is what the document says with `name` required. It is not a status code from a live server. The method `status` returns a number, and `main` prints it. Spaces are blank too, because `isBlank` fails them as well. This program sends an empty string.
 
-Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. OrderController.java is on that path even when the method you are reading is not the one that throws.
+Try it yourself. The document says name is required, and the method does not check. What does the UI show, and what can the server return?
 
-## Dry run
-
-Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
+:::answer
+The UI shows required, because it reads the document, not the method. The server can return 200 when the method lets a blank name through. The document and the method can disagree. The proof is that both call `name` required. The drawing alone does not make the server return 400.
+:::
 
 ## Common mistakes
 
-- Editing OrderController.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
-- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
-- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
-- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
+- Treating a README line as the contract. A tool does not read that paragraph as a required field.
+- Believing Swagger UI means the method exists. The UI draws the file.
+- Writing name as required in the document and adding no check in the method. The UI shows required, and the server can return 200.
+- Adding the check in the method and leaving the document old. The UI shows optional, and the server can return 400.
+- Treating these prints as a live HTTP call. No server starts here.
 
 ## Summary
 
-- OrderController.java is source in the food-order Maven project, and the site build runs that project's tests.
-- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
-- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
-- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
-- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
+- **Contract.** OpenAPI writes the path, the HTTP method, and the required field in one file.
+- **Machine.** Another program can read that JSON. A tool does not read a README paragraph.
+- **Drawing.** Swagger UI turns the document into a form and does not run the method by itself.
+- **Gap.** The document and the method can disagree. The UI keeps showing the old file.
+- **Name.** A blank name is 400 on this rule, and Meera is 200, with no live server.
+
+The next chapter is API versioning.
 
 ## Practice
 
-1. What does the food-order test prove about OrderController.java?
+1. What does `ReadContract` print, and why is that not a server response?
 
 :::answer
-The Maven test boots the Spring context and calls the API. OrderController.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
+The first line is `GET /cards`. The second line is `name required`. Both are facts of the contract, because `nameRequired` is true. No socket opens and no UI is drawn. The OpenAPI JSON keeps those same facts as a file. The print is a short reading of that file.
 :::
 
-2. What is the status when the token is missing, and when the dish is blank?
+2. What does `NameStatus` print for a blank name and for Meera?
 
 :::answer
-A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
-:::
-
-3. Why does the page of orders include item names?
-
-:::answer
-OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
+First `400`, then `200`. An empty string fails `isBlank`, so the status is 400. `Meera` has letters, so the status is 200. This is the same required rule the document states for name. The number is a print from `main`, not an HTTP status from a running server.
 :::
 
 ## Interview Q&A
 
 :::qa
-Where does OrderController.java live?
+What does an OpenAPI document lock?
 ---
-It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
+It locks the path, the HTTP method, and the required fields. In this chapter the path is /cards, the method is GET, and name is required. The JSON is openapi 3.0.3, and it is not a response from a running server. Another program can read that file and check a call. A README paragraph is not the same lock, because the words can fall out.
 :::
 
 :::qa
-Which annotations does this project actually use?
+Why is Swagger UI not the server?
 ---
-OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
+Swagger UI reads the OpenAPI file and draws a form. springdoc-openapi often serves that file at /v3/api-docs. If the method is gone and the file remains, the UI still shows the old GET. The try button can be a real call. The programs in this chapter do not press that button. They print the contract line and the status of the rule.
 :::
 
 :::qa
-What does Flyway do here?
+What do blank-name 400 and Meera 200 say here?
 ---
-V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
+They are the result of the contract's required name. An empty string fails, so the status is 400. Meera passes, so the status is 200. The validation chapter prints those same numbers for a blank name and a real name. The annotation is not written again here. The print is a method return, not a packet from a live server.
 :::
 
 :::qa
-How does the JWT filter decide?
+What do you see when the document says required and the method does not check?
 ---
-It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
+Swagger UI reads the document, so name shows as required. The server runs the method, so it can return 200 when the check is missing. That gap is the bug. The proof is that the document and the method both call name required. The UI alone does not change the method.
 :::
-
-:::qa
-What fails on a stale version?
----
-KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
-:::
-
-## Problems
-
-Read these next. They are the official pages for the libraries this project uses.
-
-1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
-2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
-3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
-4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
-5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
-6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

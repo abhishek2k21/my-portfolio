@@ -2,37 +2,68 @@
 title: "Race aur synchronized"
 slug: race-and-synchronized
 section: java-concurrency
-description: "0 ke do reads dono 50 likh sakte hain. Wahi lock do adds ko 100 print karwata hai."
-tags: ["race","synchronized","happens-before"]
+description: "Do reads ek hi purana number rakh sakte hain. Ek hi monitor dono updates ko 100 tak le jata hai."
+tags: ["race", "synchronized", "happens-before"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Do cooks ek slip padhte hain jisme 0 likha hai. Har ek apne dimagh mein 50 jodta hai aur 50 likhta hai. Slip 50 pe khatam hoti hai, aur ek cook ka kaam gayab ho jata hai. Yahi lost update hai. Program exception nahi deta. Green test use chhupa sakta hai, kyunki lucky schedule phir bhi 100 print kar sakta hai. synchronized us slip ka darwaza hai. Ek thread lock pakadta hai, read aur write karta hai, aur lock chhodta hai. Doosra thread wait karta hai. Counter 0 se 50, phir 100 pe jata hai. Yeh chapter lost update ko fixed trace ki tarah dikhata hai, phir locked adds jo 100 print karte hain.
+Java Core mein `synchronized` ne do entries ko `2` banaya tha. Yahan wahi rule khul ke dikhta hai: `+=` teen steps hain, aur beech ka step doosri thread chura sakti hai. Program exception nahi deta. Ek lucky run `100` print kar sakta hai aur phir bhi race zinda rehti hai. Interviewer lost update aur monitor ka object poochta hai. Asli job mein do requests ek balance padhti hain aur dono wahi naya balance likh deti hain, to ek payment gayab ho jati hai.
 
 ## Definition
 
-plates += 50 teen steps hain: int padho, 50 jodo, int wapas likho. Agar do threads yeh steps same field pe karein aur unke beech happens-before na ho, to dono 0 padh sakte hain aur dono 50 likh sakte hain. LostUpdateSim woh interleaving jaan kar ek thread pe karta hai, isliye output har baar 50 hai. Asli race wahi steps do threads pe hai, aur ek run phir bhi 100 print kar sakta hai. Ek lucky 100 proof nahi hai. synchronized (lock) ka matlab hai chal raha thread us object ka monitor acquire karta hai. Doosra thread jo same object pe synchronize kare woh wait karta hai. Ek monitor ka unlock usi monitor ke har baad ke lock se pehle happen-before hota hai. Lock object ki identity hai. Alag object alag lock hai, aur do alag locks ek doosre ko nahi rokte. Wahi thread us monitor mein phir se ja sakta hai jo woh pehle se hold karta hai. Yahi reentrancy hai. LockedAdds dono adds ke liye ek lock use karta hai, phir join karta hai, aur 100 print karta hai.
+Race ka matlab hai do threads ek shared variable pe aisa kaam karte hain jiske beech happens-before nahi hai. Lost update uska aam roop hai. Dono purani value padhte hain. Dono usi purani value se nayi value likhte hain. Ek likhai doosri ko mita deti hai. English mein is compound action ko read-modify-write kehte hain. `score += 50` padhta hai, `50` jodta hai, aur wapas likhta hai. `synchronized` us object ka monitor hai jispe ek waqt pe ek thread yeh teen steps poore karta hai. Chhota trace: dono reads `0` rakhen to aakhri value `50` reh jati hai.
 
-main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
+## How it works
+
+### Teen steps, ek slot
+
+`+=` ek machine instruction nahi hai. Compiler use load, add, aur store mein todta hai. Ek thread `0` load kare, doosri bhi `0` load kare, phir dono `50` store karen. Slot mein `50` bachta hai. Dusri `50` kabhi add hui hi nahi. `LostUpdateSim` yeh interleaving jaan kar ek thread pe likhta hai. Isliye output har run `50` hai. Asli do threads kabhi `100` bhi chhod sakti hain, jab pehli store doosri load se pehle ho. Woh lucky `100` proof nahi hai. Proof woh program hai jisme doosri thread pehle thread ki store se pehle load kar hi na sake.
+
+`int` ki ek store phat-ti nahi. Aapko aadha number nahi dikhega. Java ek `int` write ko atomic rakhti hai. Jo atomic nahi hai, woh padhna aur phir us padhi hui value se likhna hai. Do alag fields ki do stores bhi ek kahani nahi banatin. Pehli field nayi ho aur doosri purani, yeh beech ka state ho sakta hai. Is chapter ka counter ek field hai.
+
+### Monitor ek object hai
+
+`synchronized (lock)` chal raha thread `lock` ka monitor acquire karta hai. Doosra thread jo usi object pe `synchronized` kare, woh wait karta hai. Block khatam hote hi monitor chhoot-ta hai, chahe block return kare ya exception throw kare. Unlock usi monitor ke baad wale lock se pehle happen-before hota hai. Jo pehle thread ne block ke andar likha, doosri thread block ke andar padh sakti hai. `LockedAdds` dono adds ko ek `lock` deta hai. Order kuch bhi ho, pehla add `50` likhta hai aur doosra `100`. Dono `join` print se pehle hain.
+
+Lock variable ka type nahi hai. Lock object ki identity hai. `new Object()` do baar do monitors hain. Dono threads alag objects pe synchronize karen to dono andar aa sakte hain aur dono `0` padh sakte hain. Sample ek hi `static final` object rakhta hai taaki identity badle nahi. `synchronized` method ka lock `this` hota hai. Static `synchronized` method ka lock class object hota hai. Instance method aur class lock alag hain. Do threads, ek instance method pe aur ek static method pe, ek doosre ka intezaar nahi karte.
+
+Wahi thread monitor dubara le sakta hai. Ise reentrancy kehte hain. Bahar wala `synchronized` aur andar wala `synchronized`, same object pe, same thread pe, doosri baar wait nahi karte. Hold tab tak rehta hai jab tak bahar wala block khatam na ho. Doosri thread tab tak bahar hai. Yeh count `ReentrantLock` wale chapter mein number ki tarah dikhega. Yahan itna hai ki same thread apne aap ko lock se nahi atkati.
+
+### Sirf likhai lock karna kaafi nahi
+
+Agar read lock ke bahar ho aur sirf store andar, to dono threads pehle hi `0` padh chuki hoti hain. Lock store ko order kar dega, phir bhi dono stores `50` likhengi. Poora read-modify-write ek hi block mein hona chahiye. Do blocks, dono same lock pe, phir bhi beech mein doosra thread aa sakta hai agar aap read pehle block mein karo aur write doosre mein. Ek block mein teen steps rakho.
+
+Print lock ke bahar hai. Woh phir bhi safe hai, kyunki dono `join` print se pehle hain. `join` worker ki unlock tak ka order `main` ko deta hai. Bina `join` ke print purana `0` dekh sakti hai, chahe lock andar sahi ho. Shared read jo na lock pe ho aur na `join` ke baad, woh ab bhi race ho sakti hai.
+
+`synchronized` `join` nahi hai. Lock exclude karta hai: ek thread andar, doosri bahar. `join` termination ka wait hai. Dono tools is program mein hain, alag kaam ke liye. Lock adds ko overlap nahi karne deta. `join` print ko dono adds ke baad rakhta hai.
+
+| | Lost update | synchronized block |
+| --- | --- | --- |
+| Kya hai | Do reads, ek purani value, ek likhai mit jati hai | Ek object pe ek thread, poora read-modify-write |
+| Syntax | `score += 50` do threads pe | `synchronized (lock) { score += 50; }` |
+| Kab use karo | Yeh dikhane ko ki compound step phat sakta hai | Shared counter jo har add rakhna chahta hai |
+| Speed ya memory | Koi extra object nahi, result galat ho sakta hai | Monitor us object pe hai |
+| Common pitfall | Ek lucky `100` ko proof maan lena | Do alag objects pe synchronize karna |
+
+Kaun sa chunoon? Shared `+=` ke liye ek hi object ka `synchronized`. Alag object tab lo jab woh doosra counter ho, yeh wala nahi.
 
 ## Example
 
-Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
-
-Dono reads 0 pakadte hain. Doosra write 50 rakhta hai. 50 ka pehla write gayab hai. Yeh file interleaving ek thread pe karti hai taaki lost update stable rahe.
+Dono reads `0` pakadte hain. Doosri store usi `0` se `50` likhti hai. Aakhri line guess karo. Yeh trace ek thread pe hai, taaki number har run pe wahi rahe.
 
 ```java LostUpdateSim.java run
-// The build checks this run.
 public class LostUpdateSim {
     public static void main(String[] args) {
-        int plates = 0;
-        int readA = plates;
-        int readB = plates;
-        plates = readA + 50;
-        plates = readB + 50;
-        System.out.println(plates);
+        // both reads keep 0, so the second write leaves 50
+        int score = 0;
+        int readA = score;
+        int readB = score;
+        score = readA + 50;
+        score = readB + 50;
+        System.out.println(score);
     }
 }
 ```
@@ -43,21 +74,23 @@ public class LostUpdateSim {
 50
 ```
 
-Dono threads ek lock pe synchronized ke andar 50 jodte hain, phir main unhe join karta hai.
+`readA` aur `readB` dono `0` hain. Pehli store `50` likhti hai. Doosri store phir `0 + 50` likhti hai. Pehli `50` mit jati hai. Expected `100` is trace mein banta hi nahi. Asli race yahi steps do threads pe karti hai, aur kabhi luck se `100` chhod deti hai. Is file ka `50` us luck ko hata kar dikhata hai.
+
+Dono threads ek monitor ke andar `50` jodte hain. `main` dono ko `join` karke print karta hai. Line guess karo.
 
 ```java LockedAdds.java run
-// The build checks this run.
 public class LockedAdds {
-    static int plates = 0;
+    static int score = 0;
     static final Object lock = new Object();
     public static void main(String[] args) throws Exception {
-        Thread a = new Thread(() -> { synchronized (lock) { plates += 50; } });
-        Thread b = new Thread(() -> { synchronized (lock) { plates += 50; } });
+        // both adds take the same monitor, then both joins happen before the print
+        Thread a = new Thread(() -> { synchronized (lock) { score += 50; } });
+        Thread b = new Thread(() -> { synchronized (lock) { score += 50; } });
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println(plates);
+        System.out.println(score);
     }
 }
 ```
@@ -68,47 +101,44 @@ public class LockedAdds {
 100
 ```
 
-Lost update ko numbers ke saath chalo. plates 0 hai. readA 0 rakhta hai. readB 0 rakhta hai. Pehla assignment 0 + 50 likhta hai. Doosra assignment phir 0 + 50 likhta hai. Printed value 50 hai, aur expected 100 is trace mein kabhi bana hi nahi. Ab lock chalo. Thread A ya thread B pehle lock acquire karta hai. Woh 50 jodta hai. Woh lock chhodta hai. Doosra thread wahi lock acquire karta hai aur 50 jodta hai. main dono ko join karta hai, isliye print 100 dekhta hai. Print lock ke bahar hai aur yahan phir bhi safe hai kyunki woh dono joins ke baad hai. Jo read lock share na kare aur join na kare, woh phir bhi race ho sakti hai.
+Jo thread pehle monitor leti hai woh `0` padh kar `50` likhti hai aur lock chhodti hai. Doosri wahi lock leti hai, `50` padhti hai, aur `100` likhti hai. Unlock se agla lock tak happens-before hai. Print dono `join` ke baad hai, isliye `100` dikhta hai. Kaun pehle andar aaya, isse total nahi badalta.
 
-Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
+Khud try karo. `LockedAdds` mein thread `b` ke liye `lock` ki jagah `new Object()` likh do. Kya `100` har run pe pakka reh jata hai?
 
-## Dry run
-
-Lost update: 0 se shuru, dono readers 0 rakhte hain, dono writers 50 store karte hain, print 50. Locked adds: 0 se shuru, jo thread pehle monitor mein jata hai woh 50 likhta hai, doosra 100 likhta hai, dono join return hote hain, print 100. Doosri file ka monitor wohi ek object hai jiska naam lock hai. Doosra object doosra darwaza hota, aur lost update wapas aa sakta tha.
+:::answer
+Pakka nahi. Do objects do monitors hain. Dono threads ek saath `0` padh sakti hain aur dono `50` likh sakti hain. Exclusion usi object pe hai jispe dono `synchronized` karen. Sample ek `static final` object isliye rakhta hai.
+:::
 
 ## Common mistakes
 
-- Ek run jo 100 print kare use proof maan lena ki race khatam ho gayi.
-- Do alag objects pe synchronize karke ek darwaza expect karna.
-- Read ko block ke bahar chhodna aur sirf write lock karna.
-- synchronized ko join kehna. Lock exclude karta hai. join termination ka wait karta hai.
+- Ek run jo `100` print kare use yeh maan lena ki race khatam ho gayi.
+- Do alag objects pe `synchronized` likh kar ek hi darwaza expect karna.
+- Read ko block se bahar chhodna aur sirf store ko lock karna.
+- `synchronized` ko `join` samajhna. Lock exclude karta hai. `join` khatam hone ka wait karta hai.
+- Instance lock aur class lock ko ek samajhna. Static method alag object lock karti hai.
 
 ## Summary
 
-- plates += 50 read, add, aur write hai. Do threads dono 0 padh sakte hain.
-- Fixed trace 50 print karti hai. Lucky asli race phir bhi 100 print kar sakti hai.
-- synchronized ek object ka monitor acquire karta hai. Alag object alag lock hai.
-- Unlock usi monitor ke baad ke lock se pehle happen-before hota hai.
-- LockedAdds 100 print karta hai kyunki dono adds ek lock use karte hain aur main dono threads ko join karta hai.
+- **Teen steps.** `score += 50` load, add, aur store hai. Do threads dono purana number padh sakti hain.
+- **Fixed trace.** Dono reads `0` rakhen to print `50` hai. Lucky race kabhi `100` chhod deti hai.
+- **Ek monitor.** `synchronized` ek object lock karta hai. Doosra object doosra lock hai.
+- **Happens-before.** Unlock usi monitor ke baad wale lock se pehle hota hai.
+- **Join ke baad print.** `LockedAdds` `100` tab print karta hai jab dono adds ek lock pe hon aur dono `join` ho chuke hon.
+
+Agla chapter wait aur notify hai. Wahan thread lock chhod kar soti hai, jab tak condition sach na ho.
 
 ## Practice
 
-1. LostUpdateSim kya print karta hai, aur kaun sa write bacha rehta hai?
+1. `LostUpdateSim` kya print karta hai, aur kaun si likhai bachi rehti hai?
 
 :::answer
-Woh 50 print karta hai. Dono reads ne 0 dekha, isliye doosra write 50 store karta hai aur 50 ka pehla write replace ho jata hai.
+Woh `50` print karta hai. Dono reads ne `0` dekha. Doosri store `50` likhti hai aur pehli `50` ko replace kar deti hai. Doosra `50` add hua hi nahi. Yeh trace ek thread pe isliye hai taaki har run yahi line de.
 :::
 
-2. LockedAdds kya print karta hai?
+2. `LockedAdds` `100` kyun print karta hai, chahe threads kisi bhi order mein chalun?
 
 :::answer
-Woh 100 print karta hai. Har thread same lock pakad kar 50 jodta hai, aur main dono joins ke baad print karta hai.
-:::
-
-3. Alag lock object kaafi kyun nahi hai?
-
-:::answer
-Exclusion har object ka hai. Do threads jo do objects pe synchronize karein, woh phir bhi dono 0 padh sakte hain aur dono 50 likh sakte hain.
+Dono `+=` ek hi `lock` ke andar hain. Pehli thread `50` likh kar monitor chhodti hai. Doosri uske baad `50` padh kar `100` likhti hai. Dono `join` print se pehle hain. Kaun pehle monitor leti hai, total `100` hi rehta hai.
 :::
 
 ## Interview Q&A
@@ -116,42 +146,23 @@ Exclusion har object ka hai. Do threads jo do objects pe synchronize karein, woh
 :::qa
 Lost update kya hai?
 ---
-Dono threads purani value padhte hain aur dono usi purani value se nayi value likhte hain. Ek write doosre ko replace kar deta hai. Counter 50 pe ruk sakta hai jab kahani 100 expect karti thi.
+Dono threads purani value padhti hain aur dono usi purani value se nayi value likhti hain. Ek store doosri store ko replace kar deti hai. Counter `50` pe ruk sakta hai jab dono adds `100` chahte the. Ek `int` store phat-ti nahi. Jo phat-ta hai woh padh kar likhne wala compound step hai.
 :::
 
 :::qa
 Lost-update file ek thread kyun use karti hai?
 ---
-Taaki interleaving lesson ho, schedule na ho. Output har run pe 50 hai. Asli race kabhi 100 print karti, aur build ek fence check nahi kar pati.
+Taaki interleaving lesson ho, schedule na ho. Output har run `50` hai. Asli do threads kabhi `100` print kar deti hain. Build ek lucky line ko sahi jawab nahi maan sakti. Fixed trace wahi steps dikhati hai jo race chhupa leti hai.
 :::
 
 :::qa
-synchronized asal mein kya lock karta hai?
+synchronized asal mein kis cheez ko lock karta hai?
 ---
-Woh ek object ka monitor lock karta hai. Variable ka type lock nahi hai. Do instances ka matlab do monitors hai.
+Woh ek object ka monitor lock karta hai. Variable ka type lock nahi hai. Do `new Object()` ka matlab do monitors hai. Instance method `this` lock karti hai. Static method class object lock karti hai. Dono alag hain.
 :::
 
 :::qa
-Monitor ka happens-before kya hai?
+Monitor ka happens-before kya hai, aur kya woh reentrant hai?
 ---
-Unlock usi monitor ke har baad ke lock se pehle happen-before hota hai. Pehle block ke andar ki actions us thread ko dikhti hain jo baad mein usi block mein jata hai.
+Unlock usi monitor ke har baad ke lock se pehle happen-before hota hai. Pehle block ki likhai agle block ko dikhti hai. Jo thread monitor hold karti hai woh same object pe dubara andar aa sakti hai. Doosri thread tab tak bahar rehti hai jab tak bahar wala block khatam na ho.
 :::
-
-:::qa
-Kya synchronized reentrant hai?
----
-Haan. Jo thread monitor hold karta hai woh phir se andar ja sakta hai. Doosra thread tab tak nahi ja sakta jab tak hold count zero na ho.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

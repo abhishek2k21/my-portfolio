@@ -2706,8 +2706,8 @@ function renderHome(sections, posts) {
     : "";
   const main = `<section class="hero">
       <p class="kicker">Learn</p>
-      <h1><span class="lang-hi">Pehle Java Core. Baaki baad mein.</span><span class="lang-en">Java Core first. The rest can wait.</span></h1>
-      <p class="lede"><span class="lang-hi">Java Core poora hai. DSA, SQL, Spring Boot, aur System Design khule hain. SDE Projects unke baad hai. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">Java Core is complete. DSA, SQL, Spring Boot, and System Design are open. SDE Projects comes after them. The other courses say Coming soon. Do not treat those as finished.</span></p>
+      <h1><span class="lang-hi">Java Core se shuru. Jo khula hai, woh padho.</span><span class="lang-en">Start with Java Core. Read what is open.</span></h1>
+      <p class="lede"><span class="lang-hi">Java Core, DSA, SQL, Spring Boot, System Design, aur SDE Projects khule hain. Low Level Design, Java Concurrency, NoSQL Redis Kafka, aur Git Linux DevOps bhi khule hain. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">Java Core, DSA, SQL, Spring Boot, System Design, and SDE Projects are open. Low Level Design, Java Concurrency, NoSQL Redis Kafka, and Git Linux DevOps are open too. The other courses say Coming soon. Do not treat those as finished.</span></p>
       <div class="actions">
         <a class="btn" href="${esc(startHref)}"><span class="lang-hi">Yahin se shuru</span><span class="lang-en">Start here</span></a>
         <a class="btn btn--ghost" href="blog/"><span class="lang-hi">Blog kholo</span><span class="lang-en">Open the blog</span></a>
@@ -2856,14 +2856,14 @@ function renderCourseIndex(sections) {
   const main = `<header class="page-head">
       <p class="kicker">Course</p>
       <h1><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h1>
-      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA, SQL, Spring Boot, aur System Design saath mein khule hain. SDE Projects unke baad aata hai. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA, SQL, Spring Boot, and System Design stay open beside it. SDE Projects comes after them. The other cards say Coming soon and do not open.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA, SQL, Spring Boot, System Design, SDE Projects, Low Level Design, Java Concurrency, NoSQL, aur Git khule hain. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA, SQL, Spring Boot, System Design, SDE Projects, Low Level Design, Java Concurrency, NoSQL, and Git are open. The other cards say Coming soon and do not open.</span></p>
     </header>
     ${blocks}`;
   return layout({
     title: "Course — Learn",
-    description: "Java Core is the featured course. Other courses are marked Coming soon until they are rewritten.",
+    description: "Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon.",
     titleEn: "Course — Learn",
-    descriptionEn: "Java Core is the featured course. Other courses are marked Coming soon until they are rewritten.",
+    descriptionEn: "Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon.",
     depth: 1,
     active: "course",
     main,

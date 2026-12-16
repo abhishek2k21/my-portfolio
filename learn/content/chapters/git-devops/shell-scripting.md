@@ -2,80 +2,59 @@
 title: "Shell Scripting"
 slug: shell-scripting
 section: git-devops
+description: "Shebang kernel ko bash batati hai, set -euo pipefail chhupi hui failure rokta hai, aur quotes space ko ek argument rakhte hain."
+tags: ["bash", "shell", "script", "exit-code"]
 code: none
-description: "Bash shebang, set -euo pipefail, quotes, exit status, aur loop ki common galtiyan."
-tags: [bash, shell, script, exit-code]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Shell script ek text file hai jise shell line by line chalati hai. Pehli line shebang ho sakti hai, jaise #!/usr/bin/env bash. Kernel is line se samajhta hai ki file ko bash se padhna hai. env bash ko PATH se dhundhta hai, isliye path hard-code karne se behtar hai. Script ko chmod +x chahiye agar aap use ./script.sh se chalaoge. bash script.sh interpreter ko seedha bulata hai, isliye x bit us case mein zaroori nahi. Yeh chapter bash ki baat karta hai. sh aur bash same nahi hain. [[ ]] bash ka test hai. Portable sh mein [ ] hota hai.
+Chhoti script bhi `rm` ya `cp` ko galat target de deti hai jab variable khali ho ya space split ho jaaye. Bina strict mode ke agli line chalti rehti hai aur pehli failure chhup jaati hai. Interviewer `set -euo pipefail`, quotes, aur exit status poochta hai. Asli job mein deploy script khali path pe chup chaap delete kar sakti hai. Yeh chapter us text file ko line by line safe chalana sikhata hai.
 
-Chhoti script bhi nuksan kar sakti hai agar variable khali ho aur aap use rm ya cp mein bina quotes ke daal do. Isliye strict mode seekho: set -euo pipefail. -e error pe ruko. -u unset variable pe ruko. pipefail pipeline ko tab fail maanta hai jab koi bhi hissa fail ho, sirf aakhri command nahi. Quotes variable ko ek argument banaye rakhte hain. Exit status 0 success hai. Non-zero failure hai. $? pichhli command ka status hai. Sample script CI mein nahi chalti. Yeh example hai. Kisi company ka production script yahan nahi hai.
+## Definition
 
-## 1. Shebang aur strict mode
+Shell script ek text file hai jise shell line by line chalati hai. Pehli line shebang ho sakti hai, jaise `#!/usr/bin/env bash`. Kernel is line se samajhta hai ki file ko bash se padhna hai. Har command ek exit status chhodti hai. `0` success hai. Non-zero failure hai. `set -euo pipefail` teen alag rukne ke rules ek saath lagata hai. Quotes variable ko ek argument banaye rakhte hain.
 
-### 1.1 Kaun si shell
+Chhota example: `name="dal fry"` ke baad `echo $name` do arguments ban sakta hai. `echo "$name"` ek argument hai. Space wala file naam isi split se galat `cp` tak pahunchta hai.
 
-#!/usr/bin/env bash ko file ki bilkul pehli line rakho, usse pehle space bhi nahi. Warna kernel use shebang nahi maanta. Bash features, jaise arrays aur [[ ]], tabhi safe hain jab interpreter bash ho. Agar shebang /bin/sh hai, to kai systems pe sh bash nahi hoti. Ubuntu pe sh aksar dash hai, jo bashisms pe fail hoti hai. Isliye bash likhna ho to bash likho. Script ka extension .sh sirf insaan ke liye hai. Kernel extension nahi dekhta. Woh shebang ya aapka command dekhta hai.
+## How it works
 
-set -e script ko rok deta hai jab koi command non-zero status de. Bina -e ke script agli line pe chali jaati hai aur aapko pata nahi chalta ki pehli command fail hui. set -u unset variable ko error banata hai. Yeh khali string se alag hai. Khali string set hai, bas empty hai. Unset ka matlab variable bani hi nahi. set -o pipefail pipeline ka status last command tak seemit nahi karta. false | true bina pipefail ke success hai, kyunki true success hai. pipefail ke saath pipeline fail hai, kyunki false fail hua. Teeno ko ek saath set -euo pipefail likhna common habit hai.
+### Shebang aur strict mode
 
-### 1.2 set -e ke exceptions
+Shebang file ki bilkul pehli line honi chahiye, usse pehle space bhi nahi. Warna kernel use shebang nahi maanta. `env bash` bash ko PATH se dhundhta hai, isliye hard-coded path se kam tootta hai. `#!/bin/sh` kai systems pe dash hoti hai, bash nahi. Arrays aur `[[ ]]` tab safe hain jab interpreter bash ho. Extension `.sh` insaan ke liye hai. Kernel extension nahi dekhta. `chmod +x` tab chahiye jab aap `./script.sh` chalao. `bash script.sh` interpreter ko seedha bulata hai, isliye us case mein `x` zaroori nahi.
 
-set -e har failure pe nahi rukta. if, while, ya until ki condition mein failure expected hai, isliye script wahin nahi marti. cmd1 && cmd2 mein cmd1 ka fail poori script ko nahi girata, kyunki && us fail ko handle kar raha hai. Yeh exception useful hai aur confusing bhi. Interview mein yeh mat bolo ki set -e har error pe hamesha exit karta hai. Bolo ki woh un commands pe exit karta hai jo condition ka hissa nahi hain. Important command ke baad aap khud status check kar sakte ho. Strict mode insurance hai, sochne ka replacement nahi.
+`set -e` non-zero status pe rukta hai. Bina `-e` ke agli line chalti hai aur aapko pata nahi chalta ki pehli command fail hui. `set -u` unset variable ko error banata hai. Khali string set hai, bas empty hai. Unset ka matlab variable bani hi nahi. `set -o pipefail` pipeline ko tab fail maanta hai jab koi bhi hissa fail ho, sirf aakhri command nahi. `false | true` bina pipefail ke success hai, kyunki `true` success hai. pipefail ke saath pipeline fail hai. Teeno ko `set -euo pipefail` likhna common habit hai.
 
-Pipe ke andar set -e bina pipefail ke aakhri command dekhta hai. Isliye pipefail ke bina aap soch sakte ho ki script strict hai, lekin beech ka false chhup jaata hai. Dono flags saath rakho. Aur pipeline ko variable mein tab carefully lo. mapfile ya read ke saath pipe subshell bana sakti hai, isliye variable bahar nahi dikhta. Yeh advanced bug hai. Abhi itna yaad rakho ki pipe ke dono taraf alag processes ho sakti hain. Loop ke andar ki assignment pipe ke baad gayab ho sakti hai. Agar value chahiye to pipe ke bina process substitution ya temporary file socho.
+`set -e` har failure pe nahi rukta. `if`, `while`, ya `until` ki condition mein failure expected hai. `cmd1 && cmd2` mein `cmd1` ka fail poori script ko nahi girata, kyunki `&&` us fail ko handle kar raha hai. Interview mein yeh mat bolo ki `-e` har error pe hamesha exit karta hai. Pipe ke andar `-e` bina pipefail ke aakhri command dekhta hai. Dono flags saath rakho. Pipe ke dono taraf alag processes ho sakti hain. Loop ke andar ki assignment pipe ke baad gayab ho sakti hai, kyunki woh subshell mein hoti hai.
 
-## 2. Quotes
+### Quotes, arguments, aur status
 
-### 2.1 Double, single, aur kuch nahi
+Hamesha `"$var"` likho jab tak aap jaan bujh kar split na chahte ho. Single quotes mein `$name` expand nahi hota. Woh tab useful hai jab dollar sign text rehna chahiye. Glob bhi unquoted value pe lag sakta hai. `"$name_file"` `name_file` variable dhundhta hai. `"${name}_file"` `name` ki value ke baad `_file` jodta hai. `${1:-demo}` pehla argument unset ya empty ho to `demo` use karta hai. `${1-demo}` sirf unset pe default deta hai, empty string pe nahi.
 
-name="dal fry" ke baad echo $name do arguments ban sakta hai, dal aur fry. echo "$name" ek argument hai. File naam mein space ho to yahi bug cp aur rm ko galat target de deta hai. Hamesha "$var" likho jab tak aap jaan bujh kar split na chahte ho. Single quotes mein $name expand nahi hota. Woh tab useful hai jab aap dollar sign ko text ki tarah rakhna chahte ho, jaise kisi remote command mein. Single quotes ke andar single quote daalna mushkil hai. Beech mein quote band karke concatenation karo, ya double quotes use karo agar expand chahiye.
+`$0` script ka path hai. `$1` pehla argument hai. `$#` count hai. `"$@"` sab arguments ko unki boundaries ke saath pass karta hai. `"$*"` unhe ek string mein jodta hai. Wrapper mein `tool "$@"` likho. `shift` pehla argument hata deta hai. Galat shift data ko flag bana deta hai. Usage stderr pe likho, `echo ... >&2`, aur `exit 2` karo. `2` galat usage ki convention hai. `0` success hai, `1` general failure. `$?` turant save karo, `status=$?`, kyunki agli command use overwrite kar deti hai. `echo` ke baad `$?` aksar `0` ho jaata hai.
 
-Glob bhi unquoted variable pe lag sakta hai. Agar value *.txt ho aur aap use bina quotes ke use karo, shell matching files ke naam laga deti hai. Quotes glob ko rokte hain. Dollar curly, jaise ${name}, variable ka end clearly batata hai jab aap uske baad letters jodte ho. "$name_file" name_file variable dhundhta hai. "${name}_file" name ki value ke baad _file jodta hai. Default ${1:-demo} tab demo use karta hai jab pehla argument unset ya empty ho. ${1-demo} sirf unset pe default deta hai, empty string pe nahi. Colon wala form roz zyada useful hai.
+`[[ -z "$name" ]]` true hai jab string khali ho. `-n` non-empty, `-f` file, `-d` directory. `[[ ]]` bash builtin hai. `[` ek command hai aur uske andar spaces zaroori hain. `>` file kaat deta hai. `>>` append karta hai. `2>&1` stderr ko wahin bhejta hai jahan stdout ab ja raha hai. Order matter karta hai: pehle stdout file ko do, phir `2>&1`. Khali destination pe `cp` ya `rm` mat chalao. `[[ -n "$dest" ]]` jaisa guard likho, phir command.
 
-### 2.2 Arguments aur shift
+### Loop
 
-$0 script ka path hai, jaise user ne type kiya. $1, $2 aage ke arguments hain. $# count hai. "$@" sab arguments ko unki original boundaries ke saath pass karta hai. "$*" unhe ek string mein jod deta hai. Loop ya aage ki command ko forward karte waqt "$@" sahi hai. Bina quotes ke $@ split ho jaata hai. Isliye wrapper script mein aap likhte ho: tool "$@". Yahi tarika hai doosre command ko wahi arguments dene ka jo aapko mile. $* ko log mix karte hain. Interview mein bolo ki star jodta hai aur at quotes alag rakhta hai.
+`for file in *.txt; do echo "$file"; done` matches pe chalta hai. Echo pe quotes honi chahiye. Glob for ke hisse mein unquoted hai, kyunki aap expand chahte ho. Koi txt file na ho to bash default mein literal `*.txt` ek baar loop karta hai. `shopt -s nullglob` khali match ko khali list bana deta hai. Lambi tree pe `find` use karo. `while IFS= read -r line; do ...; done < file` line by line padhta hai aur leading space rakhta hai. Pipe se `while` ko input dena subshell bana sakta hai, isliye andar ki ginti bahar zero dikhti hai. Redirect `< file` yeh bug nahi karta. `ls | while read` se bacho.
 
-shift $1 ko hata deta hai aur baaki arguments ek kadam aage aa jaate hain. Use tab karo jab aap pehla flag consume kar chuke ho. Galat shift se aap data argument ko flag samajh baithte ho. getopts optional hai. Chhoti script mein $1 aur ek usage message kaafi hai. Usage ko stderr pe likho, echo ... >&2, aur exit 2 karo. Exit 2 ka matlab galat usage hai, yeh convention hai, kernel ka law nahi. 0 success, 1 general failure. Apni script mein yeh do numbers consistent rakho taaki doosri script aapke status ko samajh sake.
+Function `name() { ... }` se banta hai. `local` keyword ke bina variable global reh jaata hai. Function ka status last command hai. `return` number deta hai, text nahi. Text ke liye stdout pe echo karo aur debug stderr pe. Order yeh rakho: shebang, strict mode, argument check, phir asli kaam. Aakhir mein last command ka status hi script ka status banta hai, jab tak aap `exit 0` na likho.
 
-## 3. Exit status
+| | `"$var"` | Bina quotes `$var` |
+| --- | --- | --- |
+| Kya hai | Ek argument, space ke saath | Shell split aur glob |
+| Syntax | `cp "$src" "$dest"` | `cp $src $dest` |
+| Kab use karo | Path, naam, ya koi bhi value jo ek rehni ho | Jaan bujh kar kai arguments |
+| Speed ya memory | Ek string, extra copy nahi | Kai arguments, galat target sasta nahi padta |
+| Common pitfall | `"$name_file"` alag variable dhundhta hai | Khali value `rm` ko galat path de deti hai |
 
-### 3.1 Zero aur baaki
+Path aur naam pe quotes choose karo, kyunki space aur khali string bina quotes ke doosri file ya root tak pahunch sakte hain.
 
-Har command ek chhota integer chhod kar jaati hai. Shell use $? mein rakhti hai, lekin agali command use overwrite kar deti hai. Isliye status turant save karo: status=$? . Phir us variable ko check karo. if command; then success branch hai. if command ke fail ko failure samajhta hai, aur set -e is if ko script-ending error nahi maanta. [[ -z "$name" ]] true hota hai jab string khali ho. -n non-empty check karta hai. -f file exist karti hai. -d directory hai. In tests ko [ ] mein bhi likha ja sakta hai, lekin [ ke andar spaces zaroori hain, kyunki [ ek command hai.
+## Example
 
-[[ ]] bash builtin hai aur quotes ke saath safer hai. [ ] ya test purana command hai. Unke andar > redirect ban sakta hai agar aap careful na hon. Is course ki scripts [[ ]] use karti hain, isliye shebang bash hai. Status ko echo ke saath mix mat karo. echo hamesha lagbhag success hota hai, isliye echo "$status" ke baad $? 0 ho jaata hai. Pehle save, phir print. Pipeline ka status pipefail pe depend karta hai. Sample do alag bash -c lines dikhata hai: bina pipefail ke 0, pipefail ke saath 1. Apni machine pe wahi command chala kar compare karo.
-
-### 3.2 Stderr aur stdout
-
-echo hello stdout pe jaata hai. echo hello >&2 stderr pe jaata hai. Usage aur error stderr pe honi chahiye taaki result ko pipe karne wala program unhe data na samjhe. > file stdout ko file mein bhejta hai aur purani file kaat deta hai. >> append karta hai. 2> errors ko alag file mein bhejta hai. 2>&1 ka matlab hai stderr ko wahin bhejo jahan stdout ab ja raha hai. Order matter karta hai. Pehle stdout ko file do, phir 2>&1, warna error terminal pe reh sakta hai. Yeh wahi redirect hai jo file chapter mein tha, ab script ke andar.
-
-set -e redirection ko magic nahi banata. Galat > ab bhi file truncate kar sakta hai, aur woh truncate khud success ho sakta hai. Isliye destination variable ko pehle check karo. [[ -n "$dest" ]] && cp "$src" "$dest" jaise guard likho. Khali dest pe cp ya rm mat chalao. Pichhle chapter ka rm -rf "$dir/" wala bug yahin se aata hai. Script mein dir ko required argument banao aur empty pe exit 2 karo. Silent success se zyada dangerous silent delete hai.
-
-## 4. Loops
-
-### 4.1 for aur glob
-
-for file in *.txt; do echo "$file"; done current directory ke matches pe chalta hai. Quotes echo pe honi chahiye. Glob khud for ke hisse mein unquoted hai, kyunki aap chahte ho ki shell use expand kare. Agar koi txt file na ho, bash default mein literal string *.txt ek baar loop karta hai. Phir aap ek aisi file process karte ho jo exist nahi karti. shopt -s nullglob khali match ko khali list bana deta hai. nullglob ko script mein tab on karo jab aap yeh behavior chahte ho, aur yaad rakho ki yeh shell option hai. Find tab better hai jab tree lambi ho.
-
-while read -r line; do ...; done < file file ko line by line padhta hai. -r backslash ko escape nahi banne deta. IFS= read leading space rakhta hai. Pipe se while ko input dena subshell bana sakta hai, isliye loop ke andar ki ginti bahar zero dikhti hai. Redirect < file yeh bug nahi karta. ls | while read se bacho. Naam mein space aur newline hote hain. find -print0 aur read -d '' advanced safe pattern hai. Abhi while read file redirect ke saath seekh lo. Output ko line maano, naam ko nahi, jab tak aap null delimiter na use karo.
-
-### 4.2 Chhoti script ka shape
-
-Ek readable script ka order yeh hai. Shebang. set -euo pipefail. Phir argument check, usage stderr pe, exit 2. Phir variables ko quotes ke saath use karo. Phir asli kaam. Aakhir mein exit 0 tab likho jab aap success ko explicit rakhna chahte ho. Warna last command ka status hi script ka status ban jaata hai. set -e ke saath last command fail hone pe script fail hi hogi. Demo hello script sirf naam print karti hai. Use apne home mein chalao. Production path, password, ya customer file is sample mein mat daalna.
-
-Functions script ke andar function name() { ... } se bante hain. Local variables ke liye local keyword use karo, warna woh global reh jaate hain aur agli call ko bigaad dete hain. Function ka status uski last command hai. Return number se aap status de sakte ho, lekin return text nahi deta. Text ke liye echo karo aur caller use capture kare. Echo debug ko stderr pe rakho taaki result saaf rahe. Yeh itna kaafi hai ek SDE ke liye jo deploy script padhta hai. Poori bash manual yaad rakhne ki zaroorat nahi. Strict mode, quotes, aur exit codes roz ka kaam hain.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh script tab hello demo print karti hai jab aap use bina argument ke chalate ho, kyunki default demo hai. CI is file ko execute nahi karti.
+`~/demo/hello.sh` bina argument ke default `demo` print karti hai. Yeh file yahan execute nahi hoti. Neeche ka text example output hai, live server nahi.
 
 ```bash hello.sh
 #!/usr/bin/env bash
@@ -84,185 +63,88 @@ name="${1:-demo}"
 echo "hello ${name}"
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 hello demo
 ```
 
-Pehli line mein pipefail nahi hai, isliye status true ka hai, yaani 0. Doosri line pipefail lagati hai, isliye false ka 1 dikhta hai. set -e yahan nahi hai, taaki echo chal sake.
+Pehli line mein pipefail nahi hai. Doosri line lagati hai. `set -e` yahan nahi hai, taaki echo chal sake. Neeche ka text example output hai, live server nahi.
 
 ```bash pipefail.sh
 bash -c 'false | true; echo no-pipefail:$?'
 bash -c 'set -o pipefail; false | true; echo pipefail:$?'
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 no-pipefail:0
 pipefail:1
 ```
 
-### 5.2 Aap agla kya type karte ho
+Bina pipefail ke status `true` ka hai, yaani `0`. pipefail beech ke `false` ko count karta hai, isliye `1`.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. `set -e` if ke andar kyun nahi rukta, aur `"$@"` `"$*"` se kaise alag hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The shebang tells the kernel to run this file with bash. | Shebang kernel ko batati hai ki is file ko bash se chalao.
-line: set -e stops on a real command error, not on an if test. | set -e asli command error pe rukta hai, if test pe nahi.
-line: pipefail makes a failure in the middle count. | pipefail beech ki failure ko count karta hai.
-line: I quote variables so spaces stay one argument. | Main variables ko quote karta hoon taaki spaces ek argument rahein.
-line: Exit zero is success. I save dollar-question before the next command. | Exit zero success hai. Main agle command se pehle dollar-question save karta hoon.
-line: A glob with no match can become the literal star pattern. | Bina match ka glob literal star pattern ban sakta hai.
+:::answer
+`if` ki condition mein failure expected hai, isliye `-e` script nahi girata. `"$@"` arguments alag rakhta hai. `"$*"` unhe ek string mein jod deta hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Shebang ke upar khali line chhod dena. Kernel use ignore kar deta hai.
+- `set -e` ko har error ka guarantee maan lena. Condition aur `&&` exception hain.
+- pipefail bhool kar pipeline ko strict samajhna. Beech ka `false` chhup jaata hai.
+- Path ko bina quotes ke `rm` ya `cp` mein daalna. Space do arguments ban jaate hain.
+- `$?` ko echo ke baad padhna. Echo use `0` se overwrite kar deta hai.
 
 ## Summary
 
-- **1. Shebang aur strict mode.** #!/usr/bin/env bash ko file ki bilkul pehli line rakho, usse pehle space bhi nahi. Warna kernel use shebang nahi maanta. Bash features, jaise arrays aur [[ ]], tabhi safe hain jab interpreter bash ho. Agar shebang /bin/sh hai, to kai systems pe sh bash nahi hoti. Ubuntu pe sh aksar dash hai, jo bashisms pe fail hoti hai. Isliye bash likhna ho to bash likho. Script ka extension .sh sirf insaan ke liye hai. Kernel extension nahi dekhta. Woh shebang ya aapka command dekhta hai.
-- **2. Quotes.** name="dal fry" ke baad echo $name do arguments ban sakta hai, dal aur fry. echo "$name" ek argument hai. File naam mein space ho to yahi bug cp aur rm ko galat target de deta hai. Hamesha "$var" likho jab tak aap jaan bujh kar split na chahte ho. Single quotes mein $name expand nahi hota. Woh tab useful hai jab aap dollar sign ko text ki tarah rakhna chahte ho, jaise kisi remote command mein. Single quotes ke andar single quote daalna mushkil hai. Beech mein quote band karke concatenation karo, ya double quotes use karo agar expand chahiye.
-- **3. Exit status.** Har command ek chhota integer chhod kar jaati hai. Shell use $? mein rakhti hai, lekin agali command use overwrite kar deti hai. Isliye status turant save karo: status=$? . Phir us variable ko check karo. if command; then success branch hai. if command ke fail ko failure samajhta hai, aur set -e is if ko script-ending error nahi maanta. [[ -z "$name" ]] true hota hai jab string khali ho. -n non-empty check karta hai. -f file exist karti hai. -d directory hai. In tests ko [ ] mein bhi likha ja sakta hai, lekin [ ke andar spaces zaroori hain, kyunki [ ek command hai.
-- **4. Loops.** for file in *.txt; do echo "$file"; done current directory ke matches pe chalta hai. Quotes echo pe honi chahiye. Glob khud for ke hisse mein unquoted hai, kyunki aap chahte ho ki shell use expand kare. Agar koi txt file na ho, bash default mein literal string *.txt ek baar loop karta hai. Phir aap ek aisi file process karte ho jo exist nahi karti. shopt -s nullglob khali match ko khali list bana deta hai. nullglob ko script mein tab on karo jab aap yeh behavior chahte ho, aur yaad rakho ki yeh shell option hai. Find tab better hai jab tree lambi ho.
-- **5. Edge.** Yeh mat bolo ki set -e har possible failure pe hamesha exit karta hai. Conditions exception hain.
+- **Shebang.** `#!/usr/bin/env bash` kernel ko bash batati hai. `.sh` extension kernel nahi dekhta.
+- **Strict.** `-e` command error pe rukta hai, `-u` unset pe, pipefail beech ki failure ko count karta hai.
+- **Quotes.** `"$var"` ek argument hai. `${name}_file` boundary clear karta hai. `"$@"` alag rakhta hai.
+- **Status.** `0` success hai. Usage `exit 2` stderr pe jaati hai. `$?` turant save karo.
+- **Loop.** Unquoted glob expand hota hai. `while read < file` subshell nahi banata. Pipe bana sakti hai.
 
-## Practice Questions
+Agle chapter Network Commands mein aap address, port, `ss`, aur `curl` padhoge.
 
-1. set -euo pipefail ka har hissa kya karta hai?
+## Practice
 
-:::answer
-**Jawab:** -e error pe rukta hai, -u unset pe rukta hai, pipefail beech ki failure ko bhi pipeline ka status banata hai.
-
-1. Bina -e ke script agli line pe chali jaati hai.
-2. Empty string unset nahi hai.
-3. false | true bina pipefail ke success hai.
-4. if ki condition set -e se script nahi girati.
-
-**Edges:** Yeh mat bolo ki set -e har possible failure pe hamesha exit karta hai. Conditions exception hain.
-:::
-
-2. "$name" aur $name mein kya farq hai?
+1. `false | true` bina pipefail ke `0` kyun deta hai?
 
 :::answer
-**Jawab:** Quotes ek argument rakhte hain. Bina quotes ke space split karta hai aur glob lag sakta hai.
-
-1. dal fry do words ban sakte hain.
-2. Single quotes expand nahi karti.
-3. ${name}_file name ke baad text jodta hai.
-4. ${1:-demo} unset ya empty pe demo deta hai.
-
-**Edges:** rm aur cp mein bina quotes ke khali ya spaced naam galat target ban jaata hai.
+Pipeline ka default status aakhri command ka hota hai. `true` success hai, isliye `0`. Beech ka `false` chhup jaata hai. `set -o pipefail` kisi bhi hisse ki failure ko pipeline ka status bana deta hai, isliye `1`. `set -e` is pipe ko tabhi pakadta hai jab pipefail saath ho.
 :::
 
-3. "$@" aur "$*" alag kyun hain?
+2. `${1:-demo}` aur `${1-demo}` mein kya farq hai?
 
 :::answer
-**Jawab:** Quoted at har argument ko alag rakhta hai. Quoted star unhe ek string mein jodta hai.
-
-1. $0 script ka naam hai.
-2. $# count hai.
-3. Wrapper mein tool "$@" likho.
-4. shift pehla argument hata deta hai.
-
-**Edges:** Bina quotes ke $@ bhi split ho jaata hai. Quotes hatao mat.
+Colon wala form tab default deta hai jab pehla argument unset ho ya khali string ho. Bina colon ke form sirf unset pe default deta hai. Khali string usme khali hi rehti hai. Roz ki script mein colon wala form isliye useful hai kyunki caller ne `""` pass kiya ho to bhi demo chahiye hota hai.
 :::
 
-4. Exit status 0 ka matlab kya hai?
-
-:::answer
-**Jawab:** 0 success hai. Koi bhi non-zero failure hai. $? turant save karo.
-
-1. Agli command $? ko overwrite kar deti hai.
-2. echo ke baad $? aksar 0 ho jaata hai.
-3. exit 2 usage error ki convention hai.
-4. [[ -z ]] khali string pe true hai.
-
-**Edges:** pipefail ke bina pipeline ka status last command ka hota hai.
-:::
-
-5. Glob loop khali directory mein kya karta hai?
-
-:::answer
-**Jawab:** Default bash literal *.txt ko ek item maan leta hai. nullglob khali list banata hai.
-
-1. for file in *.txt expand chahta hai.
-2. echo "$file" quotes rakho.
-3. shopt -s nullglob option hai.
-4. Lambi tree pe find better hai.
-
-**Edges:** ls | while read naam ke liye unsafe hai. File redirect wala while read safer hai.
-:::
-
-6. Usage message kahan likhte ho?
-
-:::answer
-**Jawab:** stderr pe, echo >&2, aur exit 2. stdout result ke liye chhod do.
-
-1. > file truncate karta hai.
-2. 2>&1 tab lagao jab stdout pehle file pe ho.
-3. Khali dest pe copy mat chalao.
-4. local functions ke andar global leak rokta hai.
-
-**Edges:** return status de sakta hai, text nahi. Text ke liye echo use karo.
-:::
-
-## Assignment
-
-Apne home mein hello.sh likho. Pehli line shebang rakho, phir set -euo pipefail. Agar $1 khali ya missing ho to usage stderr pe likho aur exit 2 karo. Warna hello aur argument ko quotes ke saath print karo. Script ko ek normal argument, ek spaced argument, aur bina argument ke chalao. Phir bash -c se false | true ka status bina pipefail aur pipefail ke saath compare karo. Koi company script copy mat karna. rm ya production path is file mein mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Shebang kyun likhte hain?
+`set -euo pipefail` ke teen hisse kya karte hain?
 ---
-Shebang kernel ko batati hai ki is file ko kaun sa interpreter padhe. #!/usr/bin/env bash PATH se bash dhundhta hai. /bin/sh aksar bash nahi hoti, jaise Ubuntu pe dash. Bash features ke liye bash likho. Extension .sh kernel nahi padhta.
-
-./script.sh ke liye x bit chahiye. bash script.sh seedha interpreter chalata hai. Pehli line se pehle koi character nahi hona chahiye. Yahi reason hai ki script do machines pe same chale, jab bash install ho.
+`-e` un commands pe rukta hai jo non-zero status deti hain aur condition ka hissa nahi. `if` aur `&&` exception hain. `-u` unset variable ko error banata hai. Khali string unset nahi hai. `pipefail` pipeline ko tab fail maanta hai jab koi bhi hissa fail ho, sirf aakhri command nahi. `false | true` bina pipefail ke `0` hai aur pipefail ke saath `1`. Teeno ko saath likho, warna beech ki failure chhup jaati hai.
 :::
 
 :::qa
-set -euo pipefail ko simple shabdon mein samjhao.
+Quotes variable ko kaise bachate hain?
 ---
--e non-zero command pe script rokta hai, siwaye if jaise conditions ke. -u aise variable pe error deta hai jo set hi nahi. pipefail pipeline ko fail karta hai agar usme koi bhi command fail ho, sirf last nahi. false | true is farq ko dikhata hai: bina flag ke status 0, flag ke saath 1.
-
-Yeh poori safety nahi hai. Galat redirect phir bhi file kaat sakta hai. Khali variable ko quotes aur ek explicit check chahiye. Strict mode insurance hai.
+Bina quotes ke shell space pe split karti hai aur glob laga sakti hai. `name="dal fry"` par `echo $name` do arguments ban sakta hai. `"$name"` ek argument hai. Path isi wajah se quotes mein rakho, warna `cp` aur `rm` galat target dekhte hain. `"$@"` arguments ki boundaries rakhta hai. `"$*"` unhe ek string mein jodta hai. `"${name}_file"` naam ki value ke baad text jodta hai. `"$name_file"` alag variable dhundhta hai.
 :::
 
 :::qa
-Quotes kab chhodna mehnga padta hai?
+Exit status `0`, `1`, aur `2` ka kya matlab hai?
 ---
-Bina quotes ke space word split karta hai aur * glob ban sakta hai. cp aur rm galat files ko chhoo lete hain. "$var" ek argument rakhta hai. Single quotes expand band karte hain. ${name}_file boundary clear karta hai.
-
-"$@" arguments ko alag rakhta hai. "$*" jodta hai. Wrapper mein quoted at use karo. ${1:-demo} missing argument ko demo bana deta hai. Default se required check ko replace mat karo jab khali value khatarnak ho.
+`0` success hai. Non-zero failure hai. `1` general failure ki common choice hai. `2` galat usage ki convention hai, kernel ka law nahi. Usage stderr pe likho, `>&2`, taaki pipe data mein na mile. `$?` agali command overwrite kar deti hai, isliye turant save karo. `echo` ke baad status aksar `0` ho jaata hai. Script ka status last command ka hota hai, jab tak aap `exit` na likho.
 :::
 
 :::qa
-Exit code ko script mein kaise use karte ho?
+`for *.txt` khali directory mein kya karta hai?
 ---
-0 success hai. 1 general failure. 2 usage error ki convention hai. $? agle command se overwrite ho jaata hai, isliye status=$? turant likho. echo ke baad $? 0 ho jaata hai, isliye pehle save karo.
-
-if command failure ko test ki tarah leta hai aur set -e use script ka end nahi banata. [[ -z "$name" ]] empty check hai. [ ] ek command hai, spaces chahiye. Apni script ka last command hi status ban jaata hai agar aap exit na likho.
+Bash default mein literal string `*.txt` ek baar loop karta hai jab koi match na ho. Aap us naam ki file process karte ho jo exist nahi karti. `shopt -s nullglob` khali match ko khali list bana deta hai. Echo pe quotes rakho taaki naam ka space ek argument rahe. Lambi tree pe `find` use karo. `ls | while read` subshell bana sakta hai, isliye loop ki ginti bahar nahi dikhti. Redirect `< file` yeh bug nahi karta.
 :::
-
-:::qa
-for *.txt loop ki kya galti hai?
----
-Jab koi file match na ho, bash literal *.txt ko ek naam maan leta hai. Aap missing file ko process kar baithte ho. shopt -s nullglob khali list deta hai. echo pe quotes rakho, glob ko for list mein unquoted rakho kyunki expand chahiye.
-
-ls ko parse mat karo. while read < file line ke liye theek hai. Pipe wala while subshell mein ja sakta hai aur counter bahar nahi aata. Lambi directory mein find use karo. nullglob ko jaan kar on karo.
-:::
-
-:::qa
-Function se text kaise nikalte ho?
----
-return sirf status number de sakta hai. Text ke liye function echo kare aur caller use command substitution se pakde. Debug echo ko stderr pe rakho, warna woh result mein mil jaata hai. Variables ke liye local likho, warna woh global reh kar agli call ko badal dete hain.
-
-Script ka order rakho: shebang, strict mode, argument check, kaam, clear status. Sample hello script yahi shape dikhati hai. Company ka script paste mat karo. Secret aur rm is lesson ke demo mein nahi aate.
-:::
-

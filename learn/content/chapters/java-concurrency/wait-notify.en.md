@@ -2,57 +2,88 @@
 title: "wait and notify"
 slug: wait-notify
 section: java-concurrency
-description: "wait sleeps only while the flag is false. notifyAll wakes the waiter, who rechecks the flag."
-tags: ["wait","notify","monitor"]
+description: "wait releases the lock and sleeps. notifyAll wakes the waiter. The condition is checked with a flag and a while loop."
+tags: ["wait", "notify", "monitor"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-A server should not burn a core spinning until the cook finishes. wait parks the server and releases the monitor so the cook can enter. notifyAll wakes the parked threads. The wake is not the meal. The server must look at the flag again, because a wake can be spurious and because the cook might have been notifying a different condition. The flag also saves a missed signal. If the cook sets ready before the server waits, the server sees the flag and does not wait at all. Without the flag, a notify that happened too early is gone, and wait can last forever. This build cannot host a forever wait, so both programs finish.
+The previous chapter's `synchronized` keeps the second thread outside until the first update finishes. Sometimes a thread must wait for work to finish without holding the lock the whole time. Without `wait` it keeps reading a flag and the core stays busy. An interviewer asks about `while`, a missed signal, and a spurious wakeup. Where you'll see this in a real job, one worker moves on when another worker marks the result ready, and the lock is free for that other worker in between.
 
 ## Definition
 
-Object.wait, notify, and notifyAll must be called by a thread that owns that object's monitor. Otherwise the call throws IllegalMonitorStateException. WaitForPlates calls them inside synchronized (box). wait releases the monitor and parks the caller. The cook can then acquire box, store 100, set ready, and call notifyAll. notifyAll does not hand the monitor to the waiter. The cook leaves the synchronized block first. The waiter then reacquires the monitor and returns from wait. The condition is a while loop, not a single if. The JavaDoc for wait says a thread can wake without notify, interrupt, or timeout. That is a spurious wakeup. The loop waits again if ready is still false. FlagBeforeWait starts with ready already true, so the loop body never runs and the program prints already 100. That is the missed-signal case made safe. A notify with no flag, issued before wait, would leave the waiter parked. This chapter does not run that hang.
+`wait` releases the object's monitor and parks the caller. `notify` or `notifyAll` wakes parked threads. In English this place is a condition wait. All three calls must come from the thread that holds that object's monitor. Otherwise you get `IllegalMonitorStateException`. The condition is a flag, and the check is a `while`. The waiter reads that flag again after it wakes. Tiny example: when `ready` is already `true`, `wait` is never called, and the score is already `100`.
 
-Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
+## How it works
+
+### wait releases the lock, notify does not hand it over
+
+`box.wait()` is legal only when the caller is inside `synchronized (box)`. `wait` releases the monitor and parks the thread. The writer can now take `box`, write `score = 100`, set `ready = true`, and call `notifyAll`. `notifyAll` does not hand the monitor to the waiter. The writer leaves the block first. Then the waiter acquires the monitor again and returns from `wait`. The reason for this order is that the waiter must read the flag under the same lock the writer used to write the flag. Without that order the read can still see `false`.
+
+`notify` wakes one waiter. `notifyAll` wakes every waiter on that object. With one condition and one waiter, `notify` is enough. With two conditions on one object, `notify` can wake the wrong waiter, and that waiter goes back to sleep in the `while`. The sample uses `notifyAll` for that reason. Waking is not the result. After waking, read the flag again.
+
+If the thread is interrupted during `wait`, `InterruptedException` is thrown and the interrupt status is cleared. The sample sets the status again and leaves the loop. Nothing in this program interrupts, so the waiter leaves only when `ready` is true. The print comes after `join`.
+
+### while, the flag, and a missed signal
+
+Java allows `wait` to return with no `notify`. That is a spurious wakeup. `if (!ready) wait()` treats that wakeup as the truth and moves on, even if the writer has not written yet. `while (!ready)` checks again. If the flag is still false, it calls `wait` again. The loop is for the condition, not only for the wakeup.
+
+A missed signal breaks in a second place. The writer sets `ready` and calls `notifyAll` before the waiter reaches `wait`. The signal hits nobody. Without a flag, a later `wait` can sleep forever. If the flag is already true, the `while` body never runs. `FlagBeforeWait` is that case, on one thread, so the program cannot get stuck. `WaitForScore` keeps the same flag between two threads. Whether the writer finishes first or the waiter reaches `wait` first, both schedules end at `100`. This chapter does not run the hang that has no flag. A `join` that never returns would stop the build.
+
+Write and read the flag under the same monitor. Reading `ready` outside the lock is itself a race. The writer's write and `notifyAll` are in one block, after `score = 100`. The waiter leaves the block only after it sees `ready`. `main` reads `score` after both joins. The print is not inside the worker.
+
+### How this differs from a spin
+
+Reading a flag in a bare `while (!ready) { }` is a spin. The loop ends once the condition is true, but until then the core stays on that thread. `wait` parks the thread and releases the monitor, so the writer can enter. A spin also refuses to release the lock if you write it inside `synchronized`. The empty loop never lets the other thread into the block, and `ready` never becomes true. That is a self-deadlock. `wait` releases the lock for this reason. The other shape, `sleep`, also depends on time. This chapter does not run `sleep`, because the line must not depend on a clock.
+
+A `Lock` `Condition` is the other form of this wait. The next chapter teaches the lock itself. Here the calls are on `Object`: `wait`, `notify`, and `notifyAll`.
+
+| | Spin on the flag | wait and notifyAll |
+| --- | --- | --- |
+| What it is | Reading `ready` again and again | Releasing the lock to sleep, then waking on a signal |
+| Syntax | `while (!ready) { }` | `while (!ready) box.wait()` and `box.notifyAll()` |
+| When to use | The wait is so short that parking costs more | Move on when the other thread has written the result |
+| Speed or memory | The core stays busy | The thread is parked, and the monitor is released |
+| Common pitfall | A spin inside the lock, so the writer never enters | `notifyAll` too early, with no flag, then a `wait` that lasts |
+
+Which one should you pick? When you need the other thread's result and a free core, use `while`, a flag, and `wait`. Leave a spin for a wait that is truly short, with the lock outside that loop.
 
 ## Example
 
-Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
+The waiter calls `wait` while `ready` is false. The writer stores `100`, sets the flag, and calls `notifyAll`. Guess the line after the joins.
 
-The server waits while ready is false. The cook stores 100, sets ready, and calls notifyAll. The print is 100.
-
-```java WaitForPlates.java run
-// The build checks this run.
-public class WaitForPlates {
+```java WaitForScore.java run
+public class WaitForScore {
     static final Object box = new Object();
-    static int plates = 0;
+    static int score = 0;
     static boolean ready = false;
     public static void main(String[] args) throws Exception {
-        Thread server = new Thread(() -> {
+        // the waiter leaves only after ready is true, and main prints after both joins
+        Thread waiter = new Thread(() -> {
             synchronized (box) {
-                while (!ready) {
-                    try {
+                try {
+                    while (!ready) {
                         box.wait();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
                     }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
                 }
-                System.out.println(plates);
             }
         });
-        Thread cook = new Thread(() -> {
+        Thread writer = new Thread(() -> {
             synchronized (box) {
-                plates = 100;
+                score = 100;
                 ready = true;
                 box.notifyAll();
             }
         });
-        server.start();
-        cook.start();
-        server.join();
-        cook.join();
+        waiter.start();
+        writer.start();
+        waiter.join();
+        writer.join();
+        System.out.println(score);
     }
 }
 ```
@@ -63,20 +94,22 @@ public class WaitForPlates {
 100
 ```
 
-ready is already true, so the while loop never calls wait. The print is already 100.
+If the writer runs first, the flag is already true. The waiter never enters the body of `while`. If the waiter calls `wait` first, the writer notifies, the waiter wakes, sees the flag, and leaves the block. On both paths `score` is `100` before `ready` is set. Both joins happen before the print.
+
+`ready` starts true. Guess whether the loop calls `wait`.
 
 ```java FlagBeforeWait.java run
-// The build checks this run.
 public class FlagBeforeWait {
     public static void main(String[] args) throws Exception {
+        // a true flag skips wait, so an early signal is not required
         final Object box = new Object();
         boolean ready = true;
-        int plates = 100;
+        int score = 100;
         synchronized (box) {
             while (!ready) {
                 box.wait();
             }
-            System.out.println("already " + plates);
+            System.out.println("already " + score);
         }
     }
 }
@@ -88,90 +121,68 @@ public class FlagBeforeWait {
 already 100
 ```
 
-Either order of the two threads in WaitForPlates ends at 100. If the server enters first, ready is false, so it waits and releases box. The cook sets plates to 100 and ready to true, notifies, and leaves. The server wakes, sees ready, and prints 100. If the cook enters first, the flag is already true when the server acquires the monitor, so the while loop does not wait, and the print is still 100. FlagBeforeWait is that second path with no second thread. The loop condition fails immediately. Calling wait outside synchronized is the exception path. These files stay inside the block, so they print instead of throwing.
+The condition is true on the first check. The body never runs. An early signal is not required here. If `ready` were false and a `notifyAll` had already happened, `wait` would sleep with no signal left. That hang is not in this file.
 
-Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
+Try it yourself. Replace the `while` in `WaitForScore` with `if (!ready) box.wait()`, and let a spurious wakeup arrive while `ready` is still false. What does the waiter assume?
 
-## Dry run
-
-Server path: ready is false, wait, cook writes 100 and ready, notifyAll, server prints 100. Cook-first path: ready is true before the server tests it, the loop does not call wait, the server prints 100. FlagBeforeWait prints already 100 because the flag starts true. No file prints 0, because the print sits after the loop that requires ready.
+:::answer
+`if` checks once. After a spurious wakeup it leaves `wait` and moves on, even if the writer has not set `ready` yet. `while` checks again and sleeps once more when the flag is false. The sample keeps `while` for that reason.
+:::
 
 ## Common mistakes
 
-- Calling wait or notify without owning the monitor. That throws IllegalMonitorStateException.
-- Using if instead of while. A spurious wake can continue while the flag is still false.
-- Believing notifyAll runs the waiter before the notifier leaves the block.
-- Notifying with no flag. A signal that arrives before wait is lost, and wait can hang.
+- Calling `wait` or `notifyAll` outside the lock. The result is `IllegalMonitorStateException`.
+- Checking the condition with `if`. A spurious wakeup lets the program move on.
+- Calling `notifyAll` before `wait` and keeping no flag. A missed signal can leave the waiter stuck.
+- Treating `notifyAll` as if the waiter takes the monitor immediately. The writer leaves the block first.
+- Writing an empty spin inside `synchronized`. The writer can never enter on that object.
 
 ## Summary
 
-- wait, notify, and notifyAll require ownership of that object's monitor.
-- wait releases the monitor. The waiter must acquire it again after the wake.
-- Test the flag in a while loop. An if loses to a spurious wakeup.
-- A flag keeps a notify that happened first from becoming a lost signal.
-- Both programs print a finished 100. Neither one waits forever.
+- **Park.** `wait` releases the monitor and parks the caller. `notifyAll` wakes the waiters on that object.
+- **Same object.** `wait` and `notifyAll` run on that monitor, or you get `IllegalMonitorStateException`.
+- **while.** The loop reads the flag again, because a wakeup can arrive with no signal.
+- **Flag.** A flag that is already true skips `wait`, so an early signal is not lost.
+- **Print.** `main` prints `100` after both joins. The hanging program does not run here.
+
+The next chapter is Locks. There you write `unlock` yourself, and the same thread can lock twice.
 
 ## Practice
 
-1. What does WaitForPlates print if the server starts first?
+1. Why does `WaitForScore` print `100`, whether the writer runs first or the waiter reaches `wait` first?
 
 :::answer
-100. The server waits while ready is false. The cook sets plates and ready, calls notifyAll, and the server prints after it rechecks the flag.
+The writer sets `ready` only after `score = 100`, inside one monitor. The waiter leaves `while` only when `ready` is true. If the writer is first, the waiter never sleeps. If the waiter is first, `notifyAll` wakes it. Both joins happen before the print.
 :::
 
-2. What does FlagBeforeWait print, and why does it not hang?
+2. Why does `FlagBeforeWait` never call `wait`?
 
 :::answer
-It prints already 100. ready starts true, so the while condition is false and wait is never called.
-:::
-
-3. Why is the condition a while and not an if?
-
-:::answer
-wait can return without a notify. The loop looks at ready again and waits if the meal is still not there.
+`ready` starts `true`. The condition of `while (!ready)` is false, so the body is skipped. The line is `already 100`. That check is what stops a missed signal. Without a flag, a `notifyAll` that already happened does not reach a later `wait`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What exception do you get from wait outside synchronized?
+Why do wait and notifyAll need the lock?
 ---
-IllegalMonitorStateException. The caller must own the object's monitor. The same rule applies to notify and notifyAll.
+Both run on the monitor of the object the caller holds. A call without the lock throws `IllegalMonitorStateException`. `wait` releases the monitor so the writer can enter. `notifyAll` does not give the monitor to the waiter. The writer leaves the block, then the waiter takes the lock and returns from `wait`.
 :::
 
 :::qa
-Does wait keep the lock?
+Why is the condition a while, not an if?
 ---
-No. wait releases the monitor so another thread can enter the synchronized block and make the condition true.
+`wait` can return with no notify. That is a spurious wakeup. `if` moves on after that wakeup. `while` reads the flag again and waits once more when it is false. The flag belongs under the same lock.
 :::
 
 :::qa
-Does notifyAll pass the lock to the waiter?
+What is a missed signal, and how does the flag stop it?
 ---
-No. The notifying thread still holds the monitor until it leaves the block. The waiter acquires it after that and only then returns from wait.
+If `notifyAll` runs while nobody is in `wait`, the signal is gone. A later `wait` with no flag can sleep forever. When the flag is already true, the `while` body never runs. `FlagBeforeWait` shows that skip. The hanging program is not run here.
 :::
 
 :::qa
-Why keep a boolean next to the signal?
+What is the difference between notify and notifyAll?
 ---
-notify is not remembered. If it happens before wait, and ready is still false, the waiter has nothing to see and can wait forever. The flag is the memory.
+`notify` wakes one waiter. `notifyAll` wakes every waiter on that object. With one condition, `notify` can be enough. With two conditions on one object, the wrong waiter can wake, and `while` sends it back to sleep. The sample uses `notifyAll`, then checks the flag.
 :::
-
-:::qa
-What is a spurious wakeup?
----
-A return from wait with no notify, no interrupt, and no timeout. The while loop exists so the thread waits again when the condition is still false.
-:::
-
-## Problems
-
-Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

@@ -1,109 +1,102 @@
 ---
-title: Java 8 to 21 Features
+title: "Java 8 to 21"
 slug: java-8-to-21
 section: java-core
-description: A short map from lambdas to records, switch expressions, text blocks, and virtual threads.
-tags: [java8, records, virtual-threads]
+description: "A Java release is a dated set of language tools. Interviews ask which release added which tool."
+tags: ["java", "release", "lts"]
+code: java
+template: concept
 ---
 
 ## Why it matters
 
-Java did not change all at once in a single day. Java 8 brought lambdas, streams, and `Optional`. After that came `var`, text blocks, switch expressions, records, and sealed types. Java 21 made virtual threads standard. This chapter is not the changelog of every release. It is a map, so that when you hear a feature's name you can place it on the timeline.
-
-This chapter asks three questions. What have you already taken from Java 8, and what does a default method on an interface mean? Between Java 11 and 17, how do `var`, a text block, switch, a record, and a sealed type show up in everyday code? What is a virtual thread in Java 21, and which of these tools should a beginner actually use now?
-
-The programs run on Java 21 and they finish. A record and a switch share one file. A sealed type is the second file. A text block is the third file. A virtual thread is the fourth file. A full class for lambda, stream, and `Optional` is not repeated here. That work belongs to earlier chapters. Here you only get their place, and the newer tools around them.
+A Java release is a dated set of language tools, and an interview asks which release added which tool. You already met lambdas, `var`, records, switch expressions, text blocks, and sealed classes in earlier chapters. This chapter is the map, not a second full lesson on each tool. Where you'll see this in a real job: a service that still runs on Java 11 has no record, and the person who names the right release wins the question. The programs on this page run on JDK 21, and they do not teach the older tools again.
 
 ## Definition
 
-Java 8 added lambdas and the stream pipeline. Later releases added var for a local variable whose type the compiler can see, a switch that yields a value, text blocks, records, and sealed types. Java 21 added virtual threads: a thread that is cheap to block, started through the virtual-thread API, still with the same Runnable shape. A record is a transparent carrier of fields. A sealed type lists the classes allowed to extend it.
+A Java release is one dated set of language tools. The English term is Java release, and people also say JDK version. March 2014 is Java 8. September 2023 is Java 21. The tools inside a release are the ones you can use when the job runs that JDK. A preview can still change. Final means the shape is stable, so the interview answer names the final date.
+
+Tiny example: `"  ".isBlank()` is a Java 11 tool. `"  ".isEmpty()` is older than that. The second program prints both, so the release boundary is visible. The first program shows a record and a switch expression, and each of those sits on its own final date in this map.
+
+## How it works
+
+Lambdas, `var`, records, switch expressions, text blocks, and sealed classes are already written in earlier chapters. This page places them on a timeline, and it is not a second lesson. An interview hears a tool and asks for the final release. A preview can still change. Final means the shape is stable. Java 9, September 2017, sits between Java 8 and Java 10, and this map does not teach it.
+
+### Java 8, March 2014
+
+Java 8 added lambdas, streams, `Optional`, `java.time`, and default methods on interfaces. Before that, an interface method had no body. A new method with no body broke every old class, because that class would not compile until it wrote the new method. A default method arrives with a body, so the old class still compiles. `java.util.Date` kept a moment and calendar fields in one type. `java.time` put those jobs in separate types.
+
+### Java 10 and Java 11
+
+Java 10, March 2018, added local-variable `var`. The compiler fills the type from the right-hand side. The type does not disappear. The source drops the name only when the right side already shows the type.
+
+Java 11, September 2018, is an LTS. LTS means long-term support: updates arrive for a long stretch. Java 8, Java 11, Java 17, and Java 21 are those names. Java 11 added `isBlank`, `strip`, and `lines` on `String`. `isEmpty` is true only when the length is `0`. `isBlank` is also true when every character is whitespace, so two spaces are blank and not empty. `strip` removes more kinds of space than `trim`. `lines` splits on line breaks. `java Hello.java` compiles one file in memory and runs it. This page compiles with `javac --release 21`. `HttpClient` is in `java.net.http`, so no third-party jar is required, and this page opens no connection.
+
+### Java 14 through Java 17
+
+In Java 14, March 2020, switch expressions became final. A switch expression yields a value, so every path gives one result. The old switch was a statement and could fall into the next case. The first program yields `B` for fee `86`.
+
+In Java 15, September 2020, text blocks became final. A text block is a string that keeps line breaks, written with three quote marks. This page does not open a new block.
+
+In Java 16, March 2021, records became final. A record is a class whose fields are the whole state, and the compiler writes the accessors. `Card` is the record in the first program. `fee()` is the accessor. The name is stored and is not printed.
+
+Java 17, September 2021, is an LTS, and sealed classes became final in it. A sealed class is the list of types allowed to extend it. This page does not declare one. Records became final in Java 16, not in Java 17.
+
+### Java 21, September 2023, LTS
+
+Java 21 finalized pattern matching for switch, record patterns, sequenced collections, and virtual threads. Pattern matching for switch lets a case test a type and bind a name. A record pattern opens a record into its fields. Sequenced collections give lists and deques a shared way to read the first element, the last element, and the reverse order. The code for those three is not on this page.
+
+A virtual thread does not hold a platform thread for the whole wait, so the JDK can run many of them. It does not speed a tight CPU loop. This page does not start one and does not print an id, because an id changes every run.
+
+The compile is on JDK 21. A later release can exist. If the job JDK is 11, a record, a sealed class, and a virtual thread are not in it.
+
+| | Java 8 | Java 11 | Java 17 | Java 21 |
+| --- | --- | --- | --- | --- |
+| What it is | March 2014: lambda through default methods | September 2018 LTS: `isBlank` and `HttpClient` | September 2021 LTS: sealed final | September 2023 LTS: patterns and virtual threads |
+| Syntax | `->` and a default body on an interface | `isBlank`, `java Hello.java` | `sealed` and `permits` | a typed `case`, `getFirst` |
+| When to use | The job JDK is 8 | JDK is 11 or later and you need `isBlank` | JDK is 17 or later and you need `sealed` | New code here, on JDK 21 |
+| Performance or memory | A stream can allocate more than a tiny loop | `isBlank` walks characters | A sealed check is compile time, not a faster loop | Virtual threads cut waiting cost, not CPU-loop time |
+| Common pitfall | Thinking every old class must rewrite a default method | Treating `isBlank` and `isEmpty` as one question | Calling records a Java 17 final. That date is Java 16 | Expecting a virtual thread to speed a CPU loop |
+
+Which one should you pick? In this course pick the Java 21 column, because the compile is on JDK 21 and the earlier final tools are already in it. Pick an older column only when the job JDK is that older release.
 
 ## Example
 
-Brute force stays on anonymous classes and java.util.Date because they still compile. The better step uses the feature that removes the boilerplate: a lambda, a record, a text block. The optimal choice is the feature that matches the problem. A record is optimal for a value with no hidden state. A virtual thread is optimal when the work blocks on IO. It does not make CPU work faster. var is optimal only when the type is obvious on the right-hand side.
+The fee is `86`. Guess before the output: does the switch expression print `B` or `other`?
 
-#### 1.1 Lambda, stream, and Optional
-
-LinkedIn uses a lambda, a stream, and `Optional` in a Java service. Those are standard library tools from Java 8. This is not a claim about LinkedIn's private JDK choice.
-
-#### 1.2 Default methods on interfaces
-
-```text
-interface Notifier {
-    void send(String message);
-
-    default void sendTwice(String message) {
-        send(message);
-        send(message);
-    }
-}
-```
-
-This is a sketch, not a running file. `send` is still the implementer's responsibility. `sendTwice` is the default: call `send` twice. A `ConsoleNotifier` that writes only `send` receives `sendTwice` automatically. This is not a new inheritance tree. It is a safe way to move an interface forward.
-
-A default method can give an interface a small utility. Do not turn it into a whole class. Fields and constructors are not an interface's job. If you need state, write a class. A default method is right when it joins other methods in a clear way, and does not force old implementers to change.
-
-#### 2.1 var, text blocks, switch
-
-```text
-var city = "Bengaluru";
-```
-
-```text
-String text = """
-        hello
-        """;
-```
-
-```java ModernJava.java run
-public class ModernJava {
-    record Order(String id, int total) {}
-
+```java FeeBand.java run
+public class FeeBand {
     public static void main(String[] args) {
-        // Record plus a switch expression. 90 lands in band 1.
-        Order order = new Order("A1", 90);
-        int band = switch (order.total()) {
-            case 90 -> 1;
-            case 100 -> 2;
-            default -> 0;
+        // record Card holds a fee; the switch expression prints B for 86
+        Card card = new Card("lab", 86);
+        String band = switch (card.fee()) {
+            case 86 -> "B";
+            default -> "other";
         };
-        System.out.println(order.id());
         System.out.println(band);
-        System.out.println(order);
     }
 }
+
+record Card(String name, int fee) {}
 ```
 
 **Expected output**
 
 ```output
-A1
-1
-Order[id=A1, total=90]
+B
 ```
 
-LinkedIn uses a record for a small data packet in a Java service. `Order` is a lesson record with an id and a total. It is not LinkedIn's private record schema.
+`Card` is a record. The name `lab` is stored and is not printed. The `fee()` accessor returns `86`. The switch expression is on that `int`. `case 86` yields `B`, so the print is `B`. `default` runs when the fee is not `86`. This switch expression became final in Java 14. The record became final in Java 16. Both run on JDK 21. This is not Java 21 pattern matching, because there is no type test here, only a plain `int`.
 
-#### 2.2 records and sealed
+Two spaces and `hi` are the inputs. Guess before the output: what do `isBlank`, `isEmpty`, and `isBlank` on `hi` return?
 
-A sealed type is from Java 17. `sealed` says: only these classes may implement this type. `permits` writes their names. `Result` can only be `Ok` or `Err`. No third class in another file can write `implements Result`. The compiler knows the list. That same list lets the switch be complete.
-
-```java SealedDemo.java run
-public class SealedDemo {
-    sealed interface Result permits Ok, Err {}
-
-    record Ok(int value) implements Result {}
-
-    record Err(String message) implements Result {}
-
+```java BlankCheck.java run
+public class BlankCheck {
     public static void main(String[] args) {
-        // Sealed switch knows Ok and Err. This value is Ok.
-        Result result = new Ok(7);
-        String kind = switch (result) {
-            case Ok ok -> "ok " + ok.value();
-            case Err err -> "err";
-        };
-        System.out.println(kind);
+        // two spaces are blank and not empty; hi is not blank
+        System.out.println("  ".isBlank());
+        System.out.println("  ".isEmpty());
+        System.out.println("hi".isBlank());
     }
 }
 ```
@@ -111,212 +104,73 @@ public class SealedDemo {
 **Expected output**
 
 ```output
-ok 7
+true
+false
+false
 ```
 
-Back to the text block. Section 2.1 had the shape. Now the whole file runs. This is the third running program of the chapter. The string holds `hello`. `strip` removes the whitespace at the edge. `println` writes one line.
+The length of `"  "` is `2`, so `isEmpty` is false. Both characters are whitespace, so `isBlank` is true. `"hi"` has letters, so `isBlank` is false. `isBlank` arrived in Java 11. `isEmpty` is older.
 
-```java BlockDemo.java run
-public class BlockDemo {
-    public static void main(String[] args) {
-        // strip removes the leftover newline around the text block.
-        String text = """
-                hello
-                """;
-        System.out.println(text.strip());
-    }
-}
-```
+Try it yourself. If the fee is `10`, what does the switch expression print, and why is `"  ".isEmpty()` false?
 
-**Expected output**
-
-```output
-hello
-```
-
-#### 3.1 Virtual threads
-
-```java VirtualDemo.java run
-public class VirtualDemo {
-    public static void main(String[] args) throws Exception {
-        // ofVirtual starts a light thread. join waits until it prints.
-        Thread worker = Thread.ofVirtual().start(() -> System.out.println("virtual"));
-        worker.join();
-        System.out.println("joined");
-    }
-}
-```
-
-**Expected output**
-
-```output
-virtual
-joined
-```
-
-Read `Executors.newVirtualThreadPerTaskExecutor()` later. Each task gets a virtual thread. One `start` is enough on this page. First understand an ordinary thread and `join`, then learn to call a virtual thread "a light thread that leaves the carrier while it waits". That one line should be explainable before you move past the name.
-
-LinkedIn uses virtual threads in a Java service when work waits on the network. `VirtualDemo` only prints two words. It is not LinkedIn's private thread pool, and it is not a load test.
-
-#### 3.2 What a beginner should actually use
-
-For a new project, keep the JDK on Java 25. It has been the current LTS since September 2025. The programs on this site were checked on Java 21, which is still an LTS. In code, first use the things you can explain on a whiteboard in a minute.
-
-> Remember: Java 8 gave lambda, stream, and Optional. A record is a small class for data. Sealed closes the list. A virtual thread is a light thread for work that waits. If you cannot explain a feature, do not put it in the code yet.
-
-## Dry run
-
-ModernJava prints A1. That token is the record or the switch result the file built. Read the components and say how A and 1 were joined. SealedDemo prints ok 7. The permitted child ran and 7 is its value. BlockDemo prints hello, the text block or the string the file assembled, without a surprise leading space if the strip worked. VirtualDemo prints virtual. The task ran on a virtual thread and printed that word. The Runnable is the same shape as a platform thread.
+:::answer
+Fee `10` is not `case 86`, so `default` runs and the print is `other`. `"  ".isEmpty()` is false because the length is `2`, not `0`. `isBlank` is true for those same two spaces, because every character is whitespace. The record name is still not printed.
+:::
 
 ## Common mistakes
 
-- var on a field or a parameter. It is for local variables.
-- A record with hidden mutable caches. The point of a record is the visible fields.
-- A virtual thread per CPU-bound loop. Blocking work is the reason.
-- A sealed hierarchy and then a new child in another file that is not in the permits list. It will not compile.
+- Calling records a Java 17 final. Records became final in Java 16. Java 17 finalized sealed classes.
+- Treating `isBlank` and `isEmpty` as the same method. Two spaces are blank and not empty.
+- Assuming a virtual thread makes a tight CPU loop faster. It lowers the cost of work that waits.
+- Naming a preview release as the stable date. In an interview, say the final release.
+- Starting a virtual thread on this page to print its id. The id changes every run, and this page does not start a thread.
 
 ## Summary
 
-- **1. Java 8 in one sitting.** Lambda, stream, and `Optional` already have their own chapters.
-- **2. Java 11 to 17.** `var` arrived in Java 10, and people picked it up on the Java 11 LTS.
-- **3. Java 21.** Before Java 21 every `Thread` was a platform thread, tied to an operating-system thread.
-- Java 8 gave lambda, stream, and Optional. A record is a small class for data. Sealed closes the list. A virtual thread is a light thread for work that waits. If you cannot explain a feature, do not put it in the code yet.
-- Read the trace again, including the empty input and the one-item case.
+- **Dated set.** A Java release is a dated set of tools, and an interview asks for the release next to the tool.
+- **Java 8.** March 2014 added lambdas, streams, `Optional`, `java.time`, and default methods.
+- **Java 11.** September 2018, an LTS, added `isBlank`, `strip`, `lines`, single-file launch, and `HttpClient`.
+- **Final dates.** Switch expressions are Java 14, text blocks are Java 15, records are Java 16, and sealed classes are Java 17.
+- **Java 21.** September 2023, an LTS, finalized switch patterns, record patterns, sequenced collections, and virtual threads.
+
+The next chapter is Maven and Gradle, where a build file fetches libraries and you do not paste jars by hand.
 
 ## Practice
 
-1. Which release do lambda, stream, and `Optional` belong to, and why is their full detail not in this chapter?
+1. In which release did records become final, and in which release did sealed classes become final?
 
 :::answer
-**Answer:** Lambda, stream, and `Optional` belong to Java 8. Their full detail is not in this chapter because earlier chapters already walk through them. This chapter is a map of which release brought which tool. A lambda is a function written inline.
-
-```java Java8FeaturesAnswer.java run
-import java.util.List;
-import java.util.Optional;
-
-public class Java8FeaturesAnswer {
-    public static void main(String[] args) {
-        // Lambda, stream, and Optional arrived together in Java 8
-        System.out.println(8);
-        System.out.println(Optional.of("Bengaluru").orElse("x"));
-        System.out.println(List.of("a").stream().count());
-        System.out.println(Optional.empty().orElse("none"));
-        System.out.println(List.of().stream().count());
-    }
-}
-```
-
-```output
-8
-Bengaluru
-1
-none
-0
-```
+Records became final in Java 16, March 2021. Sealed classes became final in Java 17, September 2021, and Java 17 is an LTS. Do not call Java 17 the final date for records. Both tools exist on JDK 21, because 21 comes after those releases. If the job JDK is 11, neither tool is there.
 :::
 
-2. How does a default method keep an old implementing class from breaking?
+2. What are the three lines of `BlankCheck`, and why are the first two different?
 
 :::answer
-**Answer:** A default method keeps an old implementing class from breaking because the new interface method already has a body. Classes that only implemented the earlier methods still compile, and they inherit that body. A default method is a concrete method written on an interface.
-
-```java DefaultMethodAnswer.java run
-public class DefaultMethodAnswer {
-    interface Notifier {
-        void send(String message);
-
-        default int copies() {
-            return 2;
-        }
-    }
-
-    static class OldNotifier implements Notifier {
-        public void send(String message) {
-            System.out.println(message);
-        }
-    }
-
-    public static void main(String[] args) {
-        // The old class has no copies method. The interface default fills it in.
-        Notifier notifier = new OldNotifier();
-        notifier.send("ping");
-        System.out.println(notifier.copies());
-        System.out.println(notifier instanceof Notifier);
-    }
-}
-```
-
-```output
-ping
-2
-true
-```
-:::
-
-3. After `var city = "Bengaluru"`, what is the type of `city`, and why does `var` not work on a field?
-
-:::answer
-**Answer:** After `var city = "Bengaluru"`, the type of `city` is `String`. The compiler reads it from the initializer.
-
-```java VarLocalAnswer.java run
-public class VarLocalAnswer {
-    public static void main(String[] args) {
-        var city = "Bengaluru";
-        // var is inferred here as String. A field would need the type written out.
-        System.out.println(city);
-        System.out.println(city.getClass().getSimpleName());
-        var empty = "";
-        System.out.println(empty.length());
-    }
-}
-```
-
-```output
-Bengaluru
-String
-0
-```
+The lines are `true`, `false`, and `false`. On two spaces `isBlank` is true, because every character is whitespace. `isEmpty` is false, because the length is `2`. `"hi".isBlank()` is false, because there are letters. `isBlank` arrived in Java 11. `isEmpty` was already there. That difference is the release boundary.
 :::
 
 ## Interview Q&A
 
 :::qa
-Which ideas from Java 8 should a beginner already remember?
+What is a Java release, and what does an interview ask about it?
 ---
-A lambda is a small behaviour you can hand to a method. A stream is a pipeline over a collection. `Optional` is a box that can hold a value or be empty. `java.time` is a library from that same release. The full practice is in those chapters. It is not taught again here.
+A Java release is a dated set of language tools. March 2014 is Java 8, September 2018 is Java 11, September 2021 is Java 17, and September 2023 is Java 21. An interview asks which release added which tool. A preview can still change, so the stable answer is the final release.
 :::
 
 :::qa
-Why did a default method arrive on an interface?
+What did Java 8 add, and why did default methods arrive?
 ---
-If you add a new method with no body to an old interface, every old class breaks. A default method has a body. A class that does not override it receives that body. A class that wants something different overrides it. A library moves forward this way. A default method does not hold state.
+Java 8, March 2014, added lambdas, streams, Optional, java.time, and default methods on interfaces. Before that, an interface method had no body. A new method with no body broke every old class, because the old class would not compile until it wrote the new method. A default method carries a body, so the old class still compiles. The full lesson on these tools is in earlier chapters.
 :::
 
 :::qa
-Why does writing var not make Java dynamic?
+How do isBlank and isEmpty differ, and which release added isBlank?
 ---
-`var` only hides the left side of a local variable. The compiler looks at the right side and fixes the type. `var city = "Bengaluru"` is a `String`. If the next line assigns a number, you get a compile error. The type did not disappear. The name was not written twice.
+isEmpty is true only when the length is 0. isBlank is true for an empty string and for a string whose characters are all whitespace. Two spaces are blank and not empty, and hi is not blank. isBlank, strip, and lines arrived in Java 11, September 2018. isEmpty is older than that. Java 11 is an LTS, and that same release added single-file source launch and HttpClient.
 :::
 
 :::qa
-How is a record different from an ordinary class?
+What did Java 21 make final, and does a virtual thread speed a CPU loop?
 ---
-Once you write the components, the compiler builds the constructor, accessors such as `id()`, `equals`, `hashCode`, and `toString`. The last line of `ModernJava`, `Order[id=A1, total=90]`, is that generated `toString`. There is no setter. If the data must change, build a new record. A record is for small value objects.
+Java 21, September 2023, is an LTS. It finalized pattern matching for switch, record patterns, sequenced collections, and virtual threads. A virtual thread does not hold a platform thread for the whole wait, so the cost of waiting work goes down. A tight CPU loop does not get faster. This page does not start a virtual thread and does not print a thread id, because an id changes on every run.
 :::
-
-:::qa
-How does a sealed type make a switch complete?
----
-`sealed` and `permits` tell the compiler that `Result` is only `Ok` and `Err`. If the switch writes both cases, `default` is not required. A third type cannot arrive without `permits`. `SealedDemo` prints `ok 7` for `Ok(7)`. The pattern `case Ok ok` is standard in Java 21. The sealed type itself has been standard since Java 17.
-:::
-
-## Problems
-
-Read these next. They are the official pages for this chapter.
-
-1. [Lambda expressions](https://docs.oracle.com/javase/tutorial/java/javaOO/lambdaexpressions.html)
-2. [Record](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html)
-3. [Switch expressions](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/switch.html)
-4. [Virtual threads](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-5. [Text blocks in the language](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html)
-6. [Java 21 API](https://docs.oracle.com/en/java/javase/21/docs/api/index.html)

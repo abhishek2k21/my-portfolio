@@ -1,269 +1,153 @@
 ---
-title: Permissions
+title: "Permissions"
 slug: permissions
 section: git-devops
+description: "The mode says who can read, write, or execute, and x on a directory means enter, not run."
+tags: ["linux", "chmod", "umask", "permissions"]
 code: none
-description: "Linux rwx bits, numeric chmod, directory execute, the sticky bit, and what umask means."
-tags: [linux, chmod, umask, permissions]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Every file has a mode. The mode says who can read, write, or execute. There are three slots: user, group, and other. The user is the owner. The group is the group written on the file, not every group on the machine. Other is everyone who is not the owner and not in that group. Each slot has three bits: r, w, and x. ls -l shows those bits, and the first character is the type. A minus is a normal file, d is a directory, and l is a symlink. Permissions are not a Git object. They are a kernel check when a process opens a file.
+A wrong mode lets another user read a secret, or stops you from running your own script. If you only remember `chmod 777`, you will leave a world-writable script behind. An interviewer asks what `644` and `755` mean, and what `x` means on a directory. Where you'll see this in a real job is when a private key is rejected for a loose mode, and a shared folder without the sticky bit lets someone remove another person's name. This chapter is that check in the kernel.
 
-Numbers are the easy way to remember this. r is 4, w is 2, and x is 1. The number of a slot is their sum. 7 is rwx, 5 is r-x, 4 is r--, 6 is rw-, and 0 is nothing. 644 means the owner can read and write, and the group and other can read. 755 also gives the owner execute. 600 is owner read and write only, which is right for a file like a private key. chmod changes these bits. chown changes the owner. On a directory, x means something different: enter it, not list it. This chapter covers that difference, the sticky bit, and umask. A real key file from a company is not here.
+## Definition
 
-## 1. Three slots
+The mode says who can read, write, or execute. There are three slots: user, group, and other. User is the owner. Group is the group written on the file, not every group you belong to. Other is everyone else. Each slot has `r`, `w`, and `x`. `ls -l` shows the type first, then these nine bits. Only one slot is chosen. The three are not mixed.
 
-### 1.1 The order of rwx
+A tiny example: `-rw-r--r--` is a regular file. The owner can read and write. Group and other can only read. That is `644`, because `r` is 4, `w` is 2, and `x` is 1.
 
-The first string in ls -l looks like ten characters. The first is the type. The next three are the user, the next three are the group, and the last three are other. -rw-r--r-- means a regular file, owner read and write, group read, other read. There is no execute anywhere. rwxr-xr-x means the owner can do all three, and the group and other can read and execute. A missing bit shows as a minus in that place. That minus is different from the type minus. The type is first. The bits come after it. In an interview, read the string from the left, not from the middle.
+## How it works
 
-The kernel compares the process effective user with the file owner. On a match, the user slot applies. Otherwise it checks whether the file group is one of the process groups. If it is, the group slot applies. Otherwise other applies. Only one slot is chosen. The three are not mixed. So if other can read and the owner cannot, the owner cannot read. That feels odd, but it is the rule. You rarely want that mode. 644 and 755 are common because the owner can do more and everyone else can do less. On a normal server, root can bypass the mode. Extra security modules can add more rules.
+### Numbers and one slot
 
-### 1.2 Numbers and symbols
+`r` is 4, `w` is 2, and `x` is 1. The number of a slot is their sum. `7` is `rwx`, `6` is `rw-`, `5` is `r-x`, `4` is `r--`, and `0` is nothing. `644` gives the owner read and write, and gives group and other read. `755` also gives the owner execute, and gives the others read and execute. `600` gives read and write only to the owner. A private file should stay near that. `chmod 644 file` sets all three slots at once. `chmod u+x file` adds execute only for the owner. `u` is user, `g` is group, `o` is other, and `a` is all. Plus adds, minus removes, and equals sets the exact bits.
 
-chmod 644 file sets all three slots at once. 6 for the owner is 4 plus 2, read and write. 4 for the group is read only. 4 for other is read only. chmod 755 is for a directory or a program: 7 for the owner and 5 for the rest, which is read and execute. chmod 600 file gives read and write only to the owner. A private key or a token file should be close to that. chmod u+x file adds execute only for the owner and does not touch the other bits. u is user, g is group, o is other, and a is all. Plus adds, minus removes, and equals sets the exact bits. The symbolic form is better when you want to change one bit.
+The first character of `ls -l` is the type. A minus is a regular file, `d` is a directory, and `l` is a symlink. Then come user, group, and other. Read the string from the left. If the process user matches the file owner, the user slot applies. Otherwise, if the file group is one of the process groups, the group slot applies. Otherwise other applies. Only one slot. If other can read and the owner cannot, the owner cannot read. You do not keep that mode for ordinary work. Root can bypass many checks. Extra security modules can add more rules.
 
-Sometimes a fourth digit sits in front of the three, such as 1755. Those are the special bits: setuid, setgid, and sticky. You do not need to memorize 1755 yet. Make the three-digit mode solid first. chmod -R walks a folder and changes everything. A wrong -R can make a whole tree world-readable. Try one file without -R first. Read the result with ls -l. In the sample, 754 is rwxr-xr--: the owner has all three, the group has read and execute, and other has read only. A script runs only when it has x and you invoke it.
+`chmod -R` changes every entry. A wrong recursive change can make the whole tree world-readable. Try one file first, then read `ls -l`. A fourth digit holds special bits: setuid, setgid, and sticky. Learn the three digits first.
 
-## 2. Directory bits
+### x on a directory, and x on a file
 
-### 2.1 x means traverse
+A directory is a table of names. `r` means you can `ls`. `x` means you can use it as part of a path, so you can `cd` or open a known file. `w` means you can add or remove a name in that table. With only `r` and no `x`, names are visible and files do not open. With only `x` and no `r`, a known name opens and `ls` does not run. `x` on a file is for running a program. `x` on a directory is the gate.
 
-A directory is not the file content. It is a table of names. r means you can ls. x means you can use the directory as part of a path, so you can cd or open a known file inside. w means you can add or remove a name in that table. With only r and no x, you can see names but cannot open the files. With only x and no r, you can open a file by a known name but cannot run ls. This is a classic interview question. x on a file is for running a program. x on a directory is a gate.
+Write on a directory lets you remove a name inside it, even when the file is not yours. Delete is not writing the bytes. It is removing the name. The sticky bit limits that power. `/tmp` often shows `drwxrwxrwt`. The final `t` is sticky. In that directory you can remove your own name, not another user's, aside from the owner and root. Without sticky, a member of a shared folder can unlink someone else's file.
 
-Write on a directory lets you delete a file inside it, even when you do not own the file. Delete removes a name. It does not write the file bytes. So w on a directory is more power than w on the file. The sticky bit limits that power. /tmp often shows drwxrwxrwt. The final t is the sticky bit. In a sticky directory you can remove your own name, not another user's, aside from root and the directory owner. Without sticky, any member of a shared folder can unlink someone else's file. Set this bit on purpose for a team folder.
+`chmod u+x ~/demo/deploy.sh` gives the owner execute. `./deploy.sh` runs when the kernel treats it as a program. `bash deploy.sh` can run without `x`, because bash reads the file and interprets it. A shebang, such as `#!/bin/sh`, tells the kernel which program should read the file. A wrong shebang fails even when the permission is right. PATH does not search the current directory. That is why you write `./deploy.sh`, not only `deploy.sh`. The point is that a local file must not steal the name of a system command.
 
-### 2.2 Execute on a file
+### Owner and umask
 
-chmod u+x deploy.sh gives the owner execute. ./deploy.sh still runs only when you invoke it as a command. bash deploy.sh sometimes runs even without x, because bash reads the file and interprets it. The kernel does not execute it directly. Remember the difference. The kernel exec bit is one thing. Reading through an interpreter is another. A shebang, such as #!/bin/sh, tells the kernel which program should read this file. A wrong shebang fails the command even when the permission is correct. Look at ls -l first, then the first line.
+`chown dev:dev file` sets both owner and group. Group alone changes with `chown :dev`. A normal user cannot set the owner to someone else. That is root's work. `id` shows your user and groups. `ls -l` shows the file owner. Match the two, then read the mode. `chown` is ownership. `chmod` is the mode.
 
-PATH is the list of directories where the shell looks for a command. The current directory should not be on PATH. That is why you write ./deploy.sh, not only deploy.sh. Dot-slash means the file in this folder. Without dot-slash, the shell searches PATH and does not run your local file. This is a security choice, so a file in the current folder cannot steal the name of a system command. In an interview, say that you need both the x bit and PATH when you want to run a program by name.
+A program often asks to create a file as `666` and a directory as `777`. The kernel removes the umask and keeps the final mode. `umask 022` removes write for group and other. Remove that write from `666` and you get `644`. From `777` you get `755`. A new file does not gain execute by itself, because base `666` has no `x`. You need `chmod +x` separately. `umask 077` makes files `600` and directories `700`. Umask is a property of the process, not of the file. Another shell keeps the old value. Cron can have a different umask. Set umask in the script when the mode matters. For an exact mode, `chmod` afterward.
 
-## 3. Owner and umask
+`644` is common for a data file. `755` is for a program, so people can run it and cannot write it. `600` is for a secret. Do not paste `777`. A world-writable script can be changed by someone else and then run as you. A directory at `755` allows a name list. Keep a private folder at `700`. The name of a secret is information too. The fix for a wrong mode is `chmod`, not `rm`. Do not experiment on a production server. On `~/demo`, go from `644` to `754` and read the bits yourself.
 
-### 3.1 chown
+| | File | Directory |
+| --- | --- | --- |
+| What it is | The mode of the bytes | The mode of a table of names |
+| Syntax | `chmod 644 file` or `chmod u+x file` | `chmod 755 dir`, and a final `t` for sticky |
+| When to use | Read, write, or run a program | List, enter, or add and remove a name |
+| Speed or memory | `x` lets the kernel exec | `x` traverses the path, it does not list |
+| Common pitfall | `777` lets someone else change the script | `w` can remove another file's name |
 
-chown dev:dev file sets both the owner and the group to dev. Changing only the group is chgrp, or chown :dev. A normal user can change a file's group to a group they belong to, but cannot set the owner to another user. That is root's job. So on a shared server, do not run sudo chown casually. A wrong owner can lock you out of the file later if the mode is tight. First run id to see your user and groups. Then read the file owner with ls -l. Match the two.
+Pick `644` for a data file, `755` for a program, and `600` for a secret, because `x` on a directory means enter rather than run, and `777` opens the door to writes.
 
-When a process creates a file, the owner is the process user, and the group is often the process primary group. The setgid bit on a directory can give new files the directory's group. That is useful in team folders. The detail is that inheritance is separate from the mode. The mode comes from umask. The group can come from setgid. Do not mix them in one answer. In an interview, first say owner, group, and other. Then say chown is ownership and chmod is the mode. Then umask, which decides the starting mode of a new file.
+## Example
 
-### 3.2 umask subtracts
-
-A program often asks to create a file as 666 and a directory as 777. The kernel removes the umask and stores the final mode. umask 022 means remove the write bit for group and other. 666 without write for group and other becomes 644. 777 without that same write becomes 755. That is why a new file does not get execute by itself. The base 666 has no x at all. You chmod +x separately. umask 077 makes files 600 and directories 700. That is a tighter default when you are doing private work. The umask command shows the current value.
-
-umask is a property of the process, not of the file. If you change umask in a shell, new files from that shell change. Another shell keeps the old value. A cron job can have a different umask, so the same script can create a file with a different mode in two places. Set umask explicitly in the script when the mode matters. Afterward, use chmod for an exact mode if you want to be sure. Do not think of umask as the reverse of chmod. chmod sets an existing file. umask shapes a future create.
-
-## 4. What a wrong mode does
-
-### 4.1 A secret and 644
-
-Leaving a token or a private key at 644 is a common mistake. Other users on that machine can read the file. In the later SSH chapter, a private key must be 600, and SSH rejects a key with a loose mode. Apply the same idea to every secret file, whether or not it is SSH. If a directory is 755, the names can be listed. The name of a secret is information too. Keep a private folder at 700, so other can neither list nor enter. This is demo advice. Nobody measured the mode of a real company token here.
-
-A world-writable file, 666 or 777, is worse. Any user can change the content. If a script is 777, someone else can change your command and it still runs as you when you start it. So 755 is enough for a program: people can run it and cannot write it. A data file is 644. A secret is 600. A shared team directory can be something like 2775, setgid plus group write, but only after you understand groups. Start with 755 and 644. Do not copy-paste 777.
-
-### 4.2 How you check
-
-ls -l is the first look. stat file can show the numeric mode and the owner together. namei -l also shows the symbolic form along a path. In an interview you need the meaning of the bits more than the tool name. In one minute, say 644, 755, and 600, then separate r, w, and x on a directory from r, w, and x on a file. Then give the /tmp example of the sticky bit. Then say the result of umask 022. That is what an SDE or SDET is expected to know when they look at a log or a script on a server. You do not need to memorize kernel source.
-
-The fix for a wrong mode is chmod, not rm. First think who should read it. Then write the number. Then confirm with ls -l. Before a recursive change, look at the list with find. Do not experiment on a production server. On demo-notes in your home, go from 644 to 754 and read the bits yourself. The company box shows the idea, not the mode of their real file. If you need to remember the mode of an SSH key, the related chapter is ssh. There, a 700 directory and a 600 key come back.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-754 means rwxr-xr--. You will see 644 first. The owner and the time will differ on your machine. This is not the mode of a key file.
+In `~/demo` the script shows `644` first, then `754`. Owner and time will differ on your machine. This is not the mode of a key file. The text below is example output, not a live server.
 
 ```bash chmod-demo.sh
-mkdir -p "$HOME/demo-notes"
-printf '#!/bin/sh\necho demo\n' > "$HOME/demo-notes/deploy.sh"
-chmod 644 "$HOME/demo-notes/deploy.sh"
-ls -l "$HOME/demo-notes/deploy.sh"
-chmod 754 "$HOME/demo-notes/deploy.sh"
-ls -l "$HOME/demo-notes/deploy.sh"
+mkdir -p ~/demo
+printf '#!/bin/sh\necho demo\n' > ~/demo/deploy.sh
+chmod 644 ~/demo/deploy.sh
+ls -l ~/demo/deploy.sh
+chmod 754 ~/demo/deploy.sh
+ls -l ~/demo/deploy.sh
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
--rw-r--r-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo-notes/deploy.sh
--rwxr-xr-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo-notes/deploy.sh
+-rw-r--r-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh
+-rwxr-xr-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh
 ```
 
-umask belongs to the process. 022 is common. The output shows only the mask, not a file mode.
+`umask` shows the process, not the mode of a file. The text below is example output, not a live server.
 
 ```bash show-umask.sh
 umask
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 0022
 ```
 
-### 5.2 What you type next
+`754` means `rwxr-xr--`. `0022` means write for group and other is removed from a new file. The first line is `644`, and the second gives the owner execute.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. What is the difference between only `x` and only `r` on a directory, and why does `022` make a new file `644`?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: 644 is owner read and write, and everyone else can read. | Use this to translate the common data-file mode.
-line: On a directory, x means enter. On a file, x means run. | Use this when the same letter shows up in both places.
-line: Write on a directory can delete a name, unless the sticky bit is set. | Use this for the /tmp question.
-line: umask removes bits from the default. chmod sets an existing file. | Use this so the two commands stay apart.
-line: A secret file should be 600, not 644. | Use this before you copy a token into a file.
-line: I check ls -l after chmod, and I do not practice on a company server. | Use this to close a permissions answer.
+:::answer
+Only `x` enters by a known name, and does not list. Only `r` shows names, and does not open the file. Base `666` has no `x`. `022` removes write for group and other, so `644` remains.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating `chmod 777` as a safe default. Anyone can change the file.
+- Reading `x` on a directory as running a program. It means enter the path.
+- Mixing the owner slot with other. The kernel chooses only one slot.
+- Treating umask as `chmod` on an existing file. Umask shapes a future create.
+- Leaving a secret at `644`. Other users on that machine can read the file.
 
 ## Summary
 
-- **1. Three slots.** The first string in ls -l looks like ten characters. The first is the type. The next three are the user, the next three are the group, and the last three are other. -rw-r--r-- means a regular file, owner read and write, group read, other read. There is no execute anywhere. rwxr-xr-x means the owner can do all three, and the group and other can read and execute. A missing bit shows as a minus in that place. That minus is different from the type minus. The type is first. The bits come after it. In an interview, read the string from the left, not from the middle.
-- **2. Directory bits.** A directory is not the file content. It is a table of names. r means you can ls. x means you can use the directory as part of a path, so you can cd or open a known file inside. w means you can add or remove a name in that table. With only r and no x, you can see names but cannot open the files. With only x and no r, you can open a file by a known name but cannot run ls. This is a classic interview question. x on a file is for running a program. x on a directory is a gate.
-- **3. Owner and umask.** chown dev:dev file sets both the owner and the group to dev. Changing only the group is chgrp, or chown :dev. A normal user can change a file's group to a group they belong to, but cannot set the owner to another user. That is root's job. So on a shared server, do not run sudo chown casually. A wrong owner can lock you out of the file later if the mode is tight. First run id to see your user and groups. Then read the file owner with ls -l. Match the two.
-- **4. What a wrong mode does.** Leaving a token or a private key at 644 is a common mistake. Other users on that machine can read the file. In the later SSH chapter, a private key must be 600, and SSH rejects a key with a loose mode. Apply the same idea to every secret file, whether or not it is SSH. If a directory is 755, the names can be listed. The name of a secret is information too. Keep a private folder at 700, so other can neither list nor enter. This is demo advice. Nobody measured the mode of a real company token here.
-- **5. Edge.** Only one slot is chosen. Read for other does not give read to the owner when the owner slot lacks it.
+- **Slots.** Only one of user, group, and other applies. `r` is 4, `w` is 2, and `x` is 1.
+- **Numbers.** `644` is data, `755` is a program, and `600` is a secret. `u+x` does not touch the other bits.
+- **Directory.** `r` lists, `x` enters, and `w` adds or removes a name. The sticky bit stops another person's name.
+- **Run.** The kernel asks for `x`. `bash file` can run by reading. `./` is separate from PATH.
+- **Umask.** `022` makes a new file `644` and a directory `755`. It is a property of the process.
 
-## Practice Questions
+Next, Processes shows the PID, a background job, and SIGTERM and SIGKILL.
 
-1. How do you read 644 as bits?
+## Practice
 
-:::answer
-**Answer:** 6 is rw- for the owner, 4 is r-- for the group, and 4 is r-- for other.
-
-1. 4 is read, 2 is write, and 1 is execute.
-2. 6 means 4 plus 2, with no execute.
-3. In ls -l this shows as -rw-r--r--.
-4. The first minus is the type, not a permission.
-
-**Edges:** Only one slot is chosen. Read for other does not give read to the owner when the owner slot lacks it.
-:::
-
-2. Why is x on a directory different from x on a file?
+1. How do you write `-rwxr-xr--` as a number, and what can other not do?
 
 :::answer
-**Answer:** On a file, x starts a program. On a directory, x lets you enter through a path.
-
-1. On a directory, r lists names.
-2. On a directory, w creates or deletes names.
-3. r without x shows names and does not open files.
-4. x without r opens a known name and does not allow ls.
-
-**Edges:** w on a directory can delete a file you do not own, unless the sticky bit is set.
+The owner is `7`, the group is `5`, and other is `4`, so the mode is `754`. Other can read. Other cannot write and cannot execute. The group can read and execute, and cannot write. The type character is not part of this number.
 :::
 
-3. Why does umask 022 make a new file 644?
+2. What can happen on `/tmp` if the sticky bit is missing?
 
 :::answer
-**Answer:** A file starts from 666. 022 removes the write bit for group and other.
-
-1. A directory starts from 777 and becomes 755.
-2. The base 666 has no execute at all.
-3. Execute needs a separate chmod.
-4. umask belongs to the process, not to the file.
-
-**Edges:** umask 077 makes files 600. A cron umask can differ from your shell.
+Write on a directory allows removing a name, without writing the bytes of the file. Without the sticky bit, a member can unlink another user's file. `t` limits that: you can remove your own name, not someone else's, aside from the owner and root.
 :::
 
-4. Which of 600 and 644 would you choose for a secret?
-
-:::answer
-**Answer:** 600, because 644 gives read to other.
-
-1. A private key should be this tight.
-2. A directory at 700 blocks both list and enter.
-3. Anyone can change a 777 script.
-4. 755 lets people run a program and not write it.
-
-**Edges:** SSH rejects a loose private key. That rule is in a later chapter. The idea is the same.
-:::
-
-5. What does the sticky bit stop on /tmp?
-
-:::answer
-**Answer:** It stops you from unlinking another user's file, even when the directory is world-writable.
-
-1. A final t in ls shows sticky.
-2. Without sticky, directory w is a lot of power.
-3. Delete is not a write of the file content.
-4. Root and the directory owner can still remove names.
-
-**Edges:** In drwxrwxrwt the first d is the directory and the final t is sticky.
-:::
-
-6. What is the difference between chmod u+x and chmod 755?
-
-:::answer
-**Answer:** u+x only adds execute for the owner. 755 sets all three slots to an exact mode.
-
-1. A symbolic plus does not clear the other bits.
-2. A numeric mode replaces the whole string.
-3. -R changes everything in the tree.
-4. Try one file first.
-
-**Edges:** bash can read a file without x. The kernel asks for the exec bit when you use a ./ path.
-:::
-
-## Assignment
-
-In demo-notes in your home, create deploy.sh whose first line is #!/bin/sh and which echoes demo. Write down the starting mode from ls -l. chmod 644, then chmod 754, and translate both ls -l lines into bits: which slot can read, write, or execute. Try ./deploy.sh. Then chmod 600 and see that group read is gone. Print umask and create a new file to match its mode to the umask. Do not change the mode of a real key or a company file on a server.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-How do you read the permission string in ls -l?
+What do `644`, `755`, and `600` mean?
 ---
-The first character is the type: minus for a file, d for a directory, l for a symlink. Then nine bits sit in three slots: user, group, and other. Each slot is rwx. A minus means that bit is off. -rw-r--r-- is 644. rwxr-xr-x is 755.
-
-The kernel chooses one slot. If the owner matches, it uses the user slot, otherwise the group, otherwise other. The bits are not mixed. On a normal server, root can bypass the mode. Security modules can add more rules. In an interview, read from the left.
+`r` is 4, `w` is 2, and `x` is 1. `644` gives the owner read and write, and gives group and other only read. `755` also gives the owner execute, and gives the others read and execute. `600` gives read and write only to the owner. Keep a data file at `644`, a program at `755`, and a secret at `600`. Do not leave `777`, because anyone can change the content. The kernel chooses only one of the user, group, and other slots.
 :::
 
 :::qa
-How do 4, 2, and 1 become a mode number?
+How do `r`, `w`, and `x` on a directory differ from a file?
 ---
-Read is 4, write is 2, and execute is 1. The digit of a slot is their sum. 7 is all three, 6 is read and write, 5 is read and execute, 4 is read only, and 0 is nothing. The three digits are user, group, and other. chmod 644 sets the whole mode. chmod u+x adds one bit.
-
-A fourth digit can be setuid, setgid, or sticky. Learn that later. First make 644, 755, and 600 solid. Think before -R, because it changes the whole tree.
+A directory is a table of names. `r` lists, `x` enters the path, and `w` adds or removes a name. Only `r` shows names and does not open a file. Only `x` opens a file by a known name and does not let `ls` run. `x` on a file is for running a program. Write on a directory is delete, not an edit of the bytes. The sticky bit stops removal of another user's name.
 :::
 
 :::qa
-How do you remember directory permissions apart from file permissions?
+Why does `umask 022` make a new file `644`?
 ---
-A directory is a table of names. r is list, x is enter, and w is add or remove a name. On a file, r reads content, w changes content, and x starts a program. Directory r alone lets you see names and not open them. x alone opens a known path and does not allow ls.
-
-Directory write can delete a file even when you are not the owner. The sticky bit, the t on /tmp, stops that. Delete does not edit bytes. It removes a directory entry.
+A program often asks to create a file as `666` and a directory as `777`. The kernel removes the umask bits. `022` is write for group and other. `666` minus that write is `644`. `777` minus that same write is `755`. Base `666` has no execute, so a new file still needs `chmod +x`. Umask belongs to the process. Another shell or cron can keep a different value.
 :::
 
 :::qa
-How is umask different from chmod?
+How do `./deploy.sh` and `bash deploy.sh` differ in permission?
 ---
-chmod sets the mode of an existing file. umask removes bits from a future create. Programs ask for 666 on a file and 777 on a directory. umask 022 removes the write bit from group and other, so a file becomes 644 and a directory becomes 755. Execute is not in the base 666, so a script needs +x separately.
-
-umask belongs to the process. Two shells can differ. cron can differ. Set umask in an important script, or chmod afterward. 077 is a private default, 600 and 700.
+`./deploy.sh` asks the kernel to exec, so the `x` bit is required. The shebang says which interpreter should read the file. `bash deploy.sh` runs bash, and bash can read the file when read is allowed, even without `x`. PATH does not search the current directory, so `deploy.sh` alone does not run the local file. Dot-slash says the program is in this folder. The point is that a local name must not steal a system command.
 :::
-
-:::qa
-What mode would you keep on a secret file?
----
-600, so only the owner can read and write. 644 gives read to other. Keep the directory at 700 so the names are not listed either. Do not use 777 or 666, because anyone can change the content. 755 is enough for a script: run it, do not write it.
-
-This is a demo rule. I did not measure the mode of a company file. SSH rejects a private key with a loose mode. Use the same instinct for every token. The fix for the mode is chmod, not deleting the file.
-:::
-
-:::qa
-Why can a normal user not chown a file to someone else?
----
-Changing the owner hands the file to another user. A normal user cannot do that, or they could push quota or access onto someone else. Root can chown. You can change the group to a group you belong to, with chown :group or chgrp.
-
-Look at id and ls -l first. A wrong sudo chown can lock you out of the file. A setgid directory can give new files the folder's group. That is separate from umask. Say ownership and mode apart.
-:::
-

@@ -2,263 +2,147 @@
 title: "Network Commands"
 slug: network-commands
 section: git-devops
+description: "Address machine chunta hai, port program chunta hai, ss listener dikhata hai, aur curl ka HTTP status exit code se alag hai."
+tags: ["linux", "network", "ss", "curl"]
 code: none
-description: "Address aur port, ss se listening socket, curl ka HTTP status, aur ping ki seema."
-tags: [linux, network, ss, curl]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Network pe do numbers matter karte hain: address aur port. Address batata hai kaun si machine, ya us machine ka kaun sa interface. Port us address pe kaun sa program sun raha hai. 127.0.0.1 loopback hai, sirf is machine ke andar. 0.0.0.0 listen karte waqt ka matlab hai saare local IPv4 interfaces. DNS naam ko address mein badalta hai. HTTP aksar 80 ya 443 use karta hai. Aapka app 8080 pe ho sakta hai. Is chapter mein ss, curl, aur ping hain. ss listening sockets dikhata hai. curl HTTP status dikhata hai. ping ICMP bhejta hai, HTTP port nahi.
+App band lage aur asal mein galat port ya galat address ho, to aap process ko kill kar doge jo theek chal raha tha. Ping pass hone se HTTP port open prove nahi hota. Interviewer connection refused aur timeout, aur curl ke exit code aur HTTP status ka farq poochta hai. Asli job mein local health `127.0.0.1` pe sunti hai aur doosri machine se wahi address nahi khulta. Yeh chapter woh do numbers aur teen tools hain.
 
-curl ka exit code aur HTTP status alag hain. Bina --fail ke curl 404 page ko bhi success maan sakta hai, kyunki transfer poora ho gaya. HTTP 404 ka matlab server ne kaha path nahi hai. 200 ka matlab response bana. 500 ka matlab server fail hua. ping ka jawab na aana host down prove nahi karta, kyunki kai servers ICMP band karte hain. Port check ke liye curl ya ss use karo. Sample output example hai. example.com documentation domain hai. Yeh kisi company ka live latency number nahi hai.
+## Definition
 
-## 1. Address aur port
+Network pe do numbers matter karte hain. Address batata hai kaun si machine, ya us machine ka kaun sa interface. Port us address pe kaun sa program sun raha hai. Dono mil kar socket banate hain. `127.0.0.1` loopback hai, sirf is machine ke andar. Listen address `0.0.0.0` ka matlab hai saare local IPv4 interfaces. DNS naam ko address mein badalta hai.
 
-### 1.1 Naam, address, port
+Chhota example: `http://127.0.0.1:8080/health` isi machine ke port `8080` pe path `/health` maangta hai. Doosra laptop `127.0.0.1` se aapka app nahi khol sakta. Woh uska apna loopback hai.
 
-Browser mein example.com/path likhne pe pehle naam resolve hota hai, phir us address ke port 443 pe connection jaata hai, phir path HTTP request mein jaata hai. Teen steps hain. Naam galat ho to aap server tak pahunchte hi nahi. Address galat ho to doosri machine. Port galat ho to sahi machine pe koi sun nahi raha, ya koi aur program sun raha hai. Isliye connection refused aur timeout alag hain. Refused ka matlab packet pahuncha aur us port pe koi listener nahi. Timeout ka matlab jawab hi nahi aaya, firewall ya rasta beech mein kha gaya.
+## How it works
 
-127.0.0.1 hamesha local machine hai. Doosra laptop is address se aapka app nahi khol sakta. 0.0.0.0 ko browser mein destination mat samajhna. Listen address 0.0.0.0 ka matlab hai program har local IPv4 interface pe accept karega. :: IPv6 ka all-interfaces hai. localhost naam aksar 127.0.0.1 aur kabhi ::1 dono pe jaata hai. IPv4 aur IPv6 ko mix karne se aap sochte ho app band hai, jabki woh doosre protocol pe sun raha hai. ss dono dikha sakta hai. Pehle wahi chalao, phir guess karo.
+### Address, port, aur error ka matlab
 
-### 1.2 Kaun si file nahi, kaun sa socket
+Browser mein naam likhne pe pehle naam resolve hota hai, phir us address ke port pe connection jaata hai, phir path request mein jaata hai. Teen steps hain. Naam galat ho to aap server tak pahunchte hi nahi. Address galat ho to doosri machine. Port galat ho to sahi machine pe koi sun nahi raha, ya koi aur program sun raha hai. Connection refused ka matlab packet pahuncha aur us port pe listener nahi. Timeout ka matlab jawab hi nahi aaya. Firewall ya rasta beech mein kha gaya. Dono errors alag hain.
 
-Socket network ka endpoint hai. Program bind karta hai, phir listen karta hai, phir accept karta hai. ss yeh state dikhata hai. LISTEN waiting hai. ESTAB established connection hai. Local Address:Port aapki side hai. Peer doosri side hai. Listen pe peer aksar 0.0.0.0:* hota hai, kyunki abhi koi client nahi. Recv-Q aur Send-Q queue hai. Interview mein queue ke exact kernel formula ki zaroorat nahi. Itna kaafi hai ki LISTEN aur ESTAB alag hain, aur port local address ke saath milkar socket banata hai.
+`localhost` aksar `127.0.0.1` aur kabhi `::1` dono pe jaata hai. `::` IPv6 ka all-interfaces hai. Sirf IPv4 line dekh kar yeh mat maan lena ki app band hai. Program doosre protocol pe sun raha ho sakta hai. Ek port pe ek listener hota hai us address ke liye. Doosra program same `127.0.0.1:8080` pe bind kare to address already in use aata hai. Doosra port theek hai, ya purana process band karo. Pehle PID confirm karo. `8080` aur `4242` demo hain, kisi company ka live port nahi.
 
-Ek port pe ek listener hota hai us address ke liye. Doosra program same 127.0.0.1:8080 pe bind kare to address already in use aata hai. Doosra interface ya doosra port theek hai. Isliye 8080 busy ho to aap 8081 choose kar sakte ho, ya purana process band karte ho. Process chapter ka kill yahan kaam aata hai, lekin pehle ss se PID confirm karo. Bina PID ke port ko free karne ki koshish mat karo. Galat process band ho sakta hai. Sample PID 4242 phir se tutorial hai.
+Socket endpoint hai. Program bind karta hai, listen karta hai, phir accept. LISTEN waiting hai. ESTAB established connection hai. Listen pe peer aksar `0.0.0.0:*` hota hai, kyunki abhi client nahi. Recv-Q aur Send-Q queue hain. Interview mein kernel formula zaroori nahi. LISTEN aur ESTAB alag hain, itna kaafi hai.
 
-## 2. ss
+### ss aur process
 
-### 2.1 Flags
+`ss -lntp` roz ka command hai. `-l` listening. `-n` numeric, taaki DNS delay na ho. `-t` TCP. `-p` process, jo aksar extra permission maangta hai. Bina permission ke socket dikhta hai aur process column khali reh sakta hai. UDP ke liye `-u`. `netstat` purana command hai. Naye Linux pe `ss` seekho. State aur Local Address:Port yaad rakho. Spacing version pe badal sakti hai.
 
-ss -lntp roz ka command hai. -l listening. -n numeric, taaki DNS delay na ho. -t TCP. -p process name, jo aksar extra permission maangta hai. Bina permission ke socket dikhta hai aur process column khali reh sakta hai. UDP ke liye -u lagao, -t ki jagah ya saath. netstat purana command hai. Naye Linux pe ss seekho. netstat ho to bhi idea same hai: kaun sa port listen kar raha hai. Output ka exact spacing version pe badal sakta hai. State aur Local Address:Port columns yaad rakho.
+`ss -lnt sport = :8080` ek port tak simat sakta hai. Pehle bina filter ke list dekho. Established connections dekhni hon to `-l` hatao, warna sirf listeners dikhenge aur aap sochoge koi client nahi. Port busy ho to `ss -lntp` se process nikalo, `ps -p` se CMD confirm karo, phir `kill -15`. Phir `ss` dobara. IPv6 alag line ho sakti hai. Sirf `127.0.0.1` wali line hatane se `::` wali line reh sakti hai. `lsof -i :8080` bhi process dikha sakta hai jahan tool ho. Permission denied ko mystery mat banao. Woh process column chhupa raha hai.
 
-ss -s summary deta hai, kitne TCP connections hain. Woh count ek moment ka hai, traffic ka business metric nahi. ss dst ya src filters se aap ek port tak simat sakte ho, jaise ss -lnt sport = :8080. Syntax thoda alag lagta hai. Pehle bina filter ke list dekho. Phir ek port. Established connections dekhni hon to -l hata do, warna aap sirf listeners dekhoge aur sochoge ki koi client nahi. Yeh chhoti galti debug mein aksar hoti hai.
+### curl, ping, aur debug ka order
 
-### 2.2 Process se port
+`curl` body lata hai. `-s` progress band karta hai. `-S` errors dikhata hai. `-o /dev/null` body phenkta hai. `-w "%{http_code}"` status number print karwata hai. Bina `--fail` ke exit code `0` ho sakta hai jab server ne `404` bheja, kyunki bytes aa gaye. `--fail` HTTP 400 aur upar ko apni failure maanta hai aur exit `22` deta hai. Script mein `set -e` HTTP error pe tabhi rukega jab `-f` ho. `200` response bana. `404` path nahi. `500` server fail hua. Yeh business success nahi, is URL ka code hai.
 
-Port busy ho to ss -lntp se process nikalo. Phir ps -p PID -o pid,user,cmd se confirm karo ki yeh wahi demo hai. Phir kill -15. Phir ss dobara. Port gayab hona chahiye. Agar process gayab hai aur port ab bhi hai, to koi aur process ne use le liya, ya aap galat address dekh rahe ho. IPv6 alag line ho sakti hai. Sirf 127.0.0.1 wali line hatane se :: wali line reh sakti hai. Dono lines padho. Yahi reason hai ki numeric output useful hai. Naam localhost dono ko chhupa sakta hai.
+`-I` sirf headers maangta hai. Server HEAD na support kare to `405` aa sakta hai. `-L` redirects follow karta hai. Bina `-L` ke aap `301` pe ruk jaate ho. `-v` request dikhata hai. Headers mein token ho sakta hai, isliye verbose log share mat karo. `http://` port `80` assume karta hai. `https://` port `443`. Explicit port colon ke baad aata hai. Local HTTPS certificate error de sakta hai. `-k` check band karta hai. Use sirf apne demo pe, habit mat banao.
 
-lsof -i :8080 bhi port ka process dikha sakta hai, jahan lsof installed ho. ss kaafi hai is course ke liye. Dono ko root ke bina adhura dikh sakta hai. Permission denied ko mystery mat banao. Woh keh raha hai process column aapke user ko nahi dikhega. Socket phir bhi list ho sakta hai. Interview mein bolo: pehle ss se state aur port, phir ps se command, phir signal. Company ke production port numbers yahan invent nahi karne. 8080 demo hai.
+`ping -c 2 example.com` do ICMP packets bhejta hai. Bina `-c` ke ping chalta rehta hai. Time us packet ki RTT hai, users ka average nahi. Kai hosts ICMP band karte hain aur phir bhi HTTPS serve karte hain. Ping fail aur curl `200` ek saath ho sakte hain. Ulta bhi: ping pass aur port band. Health check us port aur path pe hota hai jahan app sunti hai. `example.com` documentation domain hai.
 
-## 3. curl
+Debug ka order yeh rakho. `ss -lnt` se dekho port kis address pe listen kar raha hai. Sirf `127.0.0.1` ho to doosri machine se nahi khulega. Phir curl se status lo. `200` ho to network us URL tak theek hai. `500` ho to app chal rahi hai aur request fail ho rahi hai. Connection refused ho to listener nahi. Timeout ho to rasta ya firewall. Ping is list mein aakhri hai. `curl: (6) Could not resolve host` naam ki failure hai. `getent hosts example.com` resolver use karta hai. Address mile aur curl fail ho to problem port ya HTTP ki hai, naam ki nahi.
 
-### 3.1 Status alag hai exit se
+| | `ss` | `curl` | `ping` |
+| --- | --- | --- | --- |
+| Kya hai | Local sockets ki list | HTTP request aur status | ICMP echo |
+| Syntax | `ss -lntp` | `curl -sS -o /dev/null -w "%{http_code}" URL` | `ping -c 2 example.com` |
+| Kab use karo | Kaun sa port sun raha hai | Is URL ka code kya hai | Packet jawab deta hai ya nahi |
+| Speed ya memory | Snapshot, DNS `-n` se rukta hai | Body `-o /dev/null` se phenki ja sakti hai | Do packets, port prove nahi |
+| Common pitfall | `-l` ke saath clients gayab | Bina `--fail` ke `404` pe exit `0` | ICMP band hone ko host down maan lena |
 
-curl URL ka response lata hai. -s silent hai, progress bar nahi. -S silent mein bhi errors dikhata hai. -o /dev/null body ko phenk deta hai. -w "%{http_code}" sirf status number print karwata hai. Isse aap 200, 404, ya 500 dekhte ho bina HTML ke. Bina --fail ke exit code 0 ho sakta hai jab server ne 404 bheja, kyunki bytes aa gaye. --fail ya -f pe curl HTTP 400 aur upar ko apni failure maanta hai aur exit 22 deta hai. Script mein set -e tabhi HTTP error pe rukega jab -f ho. Yeh bahut common interview point hai.
+Port aur HTTP ke liye `ss` phir `curl` choose karo, ping ko aakhri rakho, kyunki ping sirf ICMP dekhta hai aur listener ya status code nahi dikhata.
 
--I ya --head sirf headers maangta hai. Kabhi server HEAD support nahi karta aur 405 deta hai. Tab normal GET use karo. -v verbose hai, request aur TLS detail dikhata hai. Debug ke liye useful hai, production log mein mat chhodna, kyunki headers mein token ho sakta hai. -L redirects follow karta hai. Bina -L ke aap 301 ya 302 pe ruk jaate ho aur sochte ho server khali hai. Location header asli URL batata hai. Sample example.com ko follow karne ki zaroorat nahi. Status code ka matlab yaad rakho.
+## Example
 
-### 3.2 Local app ko kaise poochte hain
-
-curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/health local health ko poochta hai. Agar connection refused aaye, to us port pe koi sun nahi raha. Pehle ss -lnt. Agar timeout aaye, to aap galat address pe ho, jaise doosri machine ka private IP apne laptop se. 127.0.0.1 kabhi remote nahi hota. Health path 200 de sakta hai jab app up ho, aur 500 jab dependency fail ho. Status ko business success mat samajhna. Woh sirf is URL ka HTTP code hai. App khud decide karti hai ki 200 kab dena hai.
-
-HTTPS local pe certificate error de sakta hai. curl default mein verify karta hai. -k insecure hai, certificate check band karta hai. Use sirf apne local demo pe, kabhi company API pe habit mat banao. Sahi fix certificate ko trust karna hai, check hatana nahi. Is chapter mein HTTP example kaafi hai. TLS ka detail baad ke security topics mein aata hai. Yahan itna jaano ki https:// port 443 assume karta hai jab tak aap :8443 na likho. http:// 80 assume karta hai. Explicit port URL mein colon ke baad aata hai.
-
-## 4. ping ki seema
-
-### 4.1 ICMP echo
-
-ping -c 2 example.com do packets bhejta hai aur ruk jaata hai. Bina -c ke ping chalta rehta hai, Ctrl-C se ruko. Output mein address, sequence, ttl, aur time dikhta hai. Time us packet ki RTT hai, aapke users ka average nahi. TTL routing ka hint hai, is course ka focus nahi. Packet loss 0% is demo mein ho sakta hai aur aapke network pe nahi. Example output ko measurement mat kehna. Woh shape dikhane ke liye hai. Asli run aap khud karo aur apne numbers alag expect karo.
-
-Kai production hosts ICMP block karte hain aur phir bhi HTTPS serve karte hain. Ping fail, curl 200, dono ek saath ho sakte hain. Ulta bhi: ping pass aur port band. Isliye health check ping nahi hota. Health check us port aur path pe hota hai jahan app sunti hai. traceroute ya tracepath beech ke hops dikhata hai. Use naam tak jaan lo. Har hop ka samajhna is chapter se bahar hai. Interview mein teen tools ka kaam alag bolo: ss local sockets, curl HTTP, ping ICMP.
-
-### 4.2 Debug ka order
-
-App local hai aur browser fail ho raha hai. Pehle ss -lnt se dekho 8080 listen kar raha hai ya nahi, aur kis address pe. Sirf 127.0.0.1 pe hai to doosri machine se nahi khulega. Phir curl se status lo. 200 hai to network theek hai aur problem browser ya path mein hai. 500 hai to app chal rahi hai aur request fail ho rahi hai. Connection refused hai to process hi nahi sun raha. Timeout hai to rasta ya firewall. Ping ko is list mein step four rakho, step one nahi.
-
-DNS alag fail ho sakta hai. curl: (6) Could not resolve host ka matlab naam address mein nahi badla. Ping bhi usi naam pe fail hoga. Tab /etc/resolv.conf ya company DNS ki jagah, apne demo mein, getent hosts example.com try kar sakte ho. getent resolver use karta hai. nslookup ya dig bhi hain. Ek tool kaafi hai. Agar getent address deta hai aur curl nahi, to problem naam ki nahi, port ya HTTP ki hai. Tools ko stack ki layer se yaad karo, ek bag of commands ki tarah nahi.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Output ka shape example hai. Process column bina permission ke khali ho sakta hai. 8080 aur PID 4242 demo hain.
+Output ka shape example hai. Process column bina permission ke khali ho sakta hai. Neeche ka text example output hai, live server nahi.
 
 ```bash who-listens.sh
 ss -lntp
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 LISTEN 0      128        127.0.0.1:8080      0.0.0.0:*    users:(("demo",pid=4242,fd=3))
 ```
 
-example.com documentation domain hai. -w sirf HTTP code print karta hai. Bina --fail ke exit code 0 ho sakta hai chahe code 404 ho. Yeh live measurement nahi hai.
+`example.com` documentation domain hai. `-w` sirf HTTP code print karta hai. Neeche ka text example output hai, live server nahi.
 
 ```bash http-code.sh
 curl -sS -o /dev/null -w "%{http_code}\n" https://example.com
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 200
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line `127.0.0.1:8080` pe listener dikhati hai, PID `4242` ke saath. Doosri line `200` hai. Bina `--fail` ke exit code `0` ho sakta hai chahe code `404` ho. Yeh live measurement nahi hai.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Connection refused timeout se kaise alag hai, aur curl `404` pe exit `0` kab deta hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: An address picks the machine. A port picks the program. | Address machine chunta hai. Port program chunta hai.
-line: 127.0.0.1 is only this machine. It is not a remote address. | 127.0.0.1 sirf is machine ka hai. Woh remote address nahi hai.
-line: ss shows who is listening. I read the address and the port. | ss dikhata hai kaun sun raha hai. Main address aur port padhta hoon.
-line: curl can exit zero on a 404 unless I pass fail. | curl 404 pe bhi zero exit kar sakta hai jab tak main fail na doon.
-line: Ping checks ICMP. It does not prove the HTTP port is open. | Ping ICMP check karta hai. Woh HTTP port open hone ka proof nahi hai.
-line: Connection refused means no listener. Timeout means no answer. | Connection refused ka matlab listener nahi. Timeout ka matlab jawab nahi.
+:::answer
+Refused ka matlab us port pe listener nahi. Timeout ka matlab jawab nahi aaya. Bina `--fail` ke curl transfer complete hone pe `0` deta hai, chahe HTTP status `404` ho. `-f` use `22` banata hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- `127.0.0.1` ko remote address samajhna. Woh sirf is machine ka loopback hai.
+- `0.0.0.0` ko browser ka destination banana. Woh listen ka all-interfaces hai.
+- `ss -l` dekh kar yeh maan lena ki koi client nahi. `-l` sirf listeners dikhata hai.
+- `curl` ke exit `0` ko HTTP `200` samajhna. Bina `--fail` ke `404` bhi `0` ho sakta hai.
+- Ping ko health check banana. ICMP band hone pe bhi port `443` khula ho sakta hai.
 
 ## Summary
 
-- **1. Address aur port.** Browser mein example.com/path likhne pe pehle naam resolve hota hai, phir us address ke port 443 pe connection jaata hai, phir path HTTP request mein jaata hai. Teen steps hain. Naam galat ho to aap server tak pahunchte hi nahi. Address galat ho to doosri machine. Port galat ho to sahi machine pe koi sun nahi raha, ya koi aur program sun raha hai. Isliye connection refused aur timeout alag hain. Refused ka matlab packet pahuncha aur us port pe koi listener nahi. Timeout ka matlab jawab hi nahi aaya, firewall ya rasta beech mein kha gaya.
-- **2. ss.** ss -lntp roz ka command hai. -l listening. -n numeric, taaki DNS delay na ho. -t TCP. -p process name, jo aksar extra permission maangta hai. Bina permission ke socket dikhta hai aur process column khali reh sakta hai. UDP ke liye -u lagao, -t ki jagah ya saath. netstat purana command hai. Naye Linux pe ss seekho. netstat ho to bhi idea same hai: kaun sa port listen kar raha hai. Output ka exact spacing version pe badal sakta hai. State aur Local Address:Port columns yaad rakho.
-- **3. curl.** curl URL ka response lata hai. -s silent hai, progress bar nahi. -S silent mein bhi errors dikhata hai. -o /dev/null body ko phenk deta hai. -w "%{http_code}" sirf status number print karwata hai. Isse aap 200, 404, ya 500 dekhte ho bina HTML ke. Bina --fail ke exit code 0 ho sakta hai jab server ne 404 bheja, kyunki bytes aa gaye. --fail ya -f pe curl HTTP 400 aur upar ko apni failure maanta hai aur exit 22 deta hai. Script mein set -e tabhi HTTP error pe rukega jab -f ho. Yeh bahut common interview point hai.
-- **4. ping ki seema.** ping -c 2 example.com do packets bhejta hai aur ruk jaata hai. Bina -c ke ping chalta rehta hai, Ctrl-C se ruko. Output mein address, sequence, ttl, aur time dikhta hai. Time us packet ki RTT hai, aapke users ka average nahi. TTL routing ka hint hai, is course ka focus nahi. Packet loss 0% is demo mein ho sakta hai aur aapke network pe nahi. Example output ko measurement mat kehna. Woh shape dikhane ke liye hai. Asli run aap khud karo aur apne numbers alag expect karo.
-- **5. Edge.** ss dono lines dikha sakta hai. Ek line dekh kar yeh mat samajhna ki port band hai.
+- **Numbers.** Address machine chunta hai. Port program chunta hai. Dono mil kar socket hain.
+- **Errors.** Refused ka matlab listener nahi. Timeout ka matlab jawab nahi. DNS alag failure hai.
+- **ss.** `-lntp` listeners, numbers, TCP, aur process dikhata hai. `-l` clients chhupa deta hai.
+- **curl.** HTTP code `-w` se aata hai. `--fail` `400` aur upar ko exit failure banata hai.
+- **ping.** ICMP echo hai. Port open hone ka proof nahi. Debug mein yeh aakhri step hai.
 
-## Practice Questions
+Agle chapter SSH mein aap key, file mode, aur jump host padhoge.
 
-1. 127.0.0.1 aur 0.0.0.0 mein kya farq hai?
+## Practice
 
-:::answer
-**Jawab:** 127.0.0.1 sirf is machine ke andar hai. Listen pe 0.0.0.0 saare local IPv4 interfaces hai.
-
-1. Doosra laptop loopback se aapka app nahi khol sakta.
-2. 0.0.0.0 ko browser destination mat banao.
-3. :: IPv6 all-interfaces hai.
-4. localhost kabhi sirf ek protocol hota hai.
-
-**Edges:** ss dono lines dikha sakta hai. Ek line dekh kar yeh mat samajhna ki port band hai.
-:::
-
-2. Connection refused aur timeout alag kyun hain?
+1. App sirf `127.0.0.1:8080` pe listen kare to doosri machine se kyun nahi khulti?
 
 :::answer
-**Jawab:** Refused ka matlab packet pahuncha aur listener nahi tha. Timeout ka matlab jawab nahi aaya.
-
-1. Refused pe ss se port check karo.
-2. Timeout pe address ya rasta galat ho sakta hai.
-3. Firewall timeout jaisa dikh sakta hai.
-4. Ping is sawal ka jawab nahi hai.
-
-**Edges:** Address already in use ka matlab koi aur usi address aur port pe sun raha hai.
+`127.0.0.1` loopback hai. Packet is machine se bahar nahi jaata. Doosra laptop apna loopback dekhta hai, aapka nahi. Doosri machine se khulna ho to program us interface pe listen kare jo bahar se pahunch sake, `0.0.0.0` ya us machine ka address. Pehle `ss -lnt` se address padho.
 :::
 
-3. ss -lntp ke flags kya hain?
+2. `curl` ne `404` print kiya aur script `set -e` pe nahi ruki. Kyun?
 
 :::answer
-**Jawab:** -l listening, -n numeric, -t TCP, -p process.
-
-1. Process column permission maang sakta hai.
-2. UDP ke liye -u hai.
-3. -l hataoge to established bhi dikhega.
-4. netstat purana hai, idea same hai.
-
-**Edges:** ss -s ka count ek moment hai, traffic metric nahi.
+Bina `--fail` ke curl transfer complete hone ko success maanta hai. HTTP `404` body ke saath aa sakta hai, isliye exit code `0` rehta hai. `set -e` `0` pe nahi rukta. `-f` ya `--fail` status `400` aur upar ko exit `22` banata hai. Tab strict mode script rokta hai.
 :::
 
-4. curl 404 pe exit 0 kyun de sakta hai?
-
-:::answer
-**Jawab:** Bina --fail ke exit transfer ka hai. 404 page ke bytes aa gaye to transfer success hai.
-
-1. -w http_code status number dikhata hai.
-2. -f ya --fail 400 aur upar pe exit 22 deta hai.
-3. set -e tabhi rukta hai jab curl khud fail ho.
-4. -o /dev/null body chhupata hai.
-
-**Edges:** -L ke bina 301 pe aap ruk jaate ho. Location header agli URL hai.
-:::
-
-5. Ping pass hone se HTTP up kyun nahi maanna chahiye?
-
-:::answer
-**Jawab:** Ping ICMP check karta hai. HTTP alag port pe hota hai. Dono alag fail ho sakte hain.
-
-1. ICMP block hone pe ping fail aur curl 200 ho sakta hai.
-2. Ping pass aur port band bhi ho sakta hai.
-3. Health check us path pe hota hai jahan app sunti hai.
-4. -c 2 ping ko do packets pe rokta hai.
-
-**Edges:** Example output ka time aapka measurement nahi hai. Apna ping alag number dega.
-:::
-
-6. Local app debug ka pehla command kya hai?
-
-:::answer
-**Jawab:** ss -lnt, taaki pata chale port kis address pe listen kar raha hai.
-
-1. Sirf loopback ho to door se nahi khulega.
-2. Phir curl se HTTP code lo.
-3. 200 aur 500 alag problems hain.
-4. Ping ko aakhri hint rakho.
-
-**Edges:** Could not resolve host DNS ki problem hai. getent hosts naam check karta hai.
-:::
-
-## Assignment
-
-Apni machine pe ss -lnt chalao aur ek listening port likho: address, port, aur state. Agar koi local app na ho to sirf output ka shape note karo. Phir curl se https://example.com ka HTTP code -w se nikalo, -f ke bina aur -f ke saath, aur exit code $? turant save karke likho. Ping -c 2 example.com chalao aur ek line mein likho ki yeh HTTP health kyun nahi hai. Kisi company host ko scan mat karna. Sirf example.com ya apna localhost.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Address aur port ko alag kaise samjhaoge?
+Address aur port alag kya karte hain?
 ---
-Address machine ya interface chunta hai. Port us address pe program chunta hai. DNS naam ko address banata hai. 127.0.0.1 sirf local hai. Listen pe 0.0.0.0 saare IPv4 interfaces hain. URL ka path port nahi hai. Woh request ka hissa hai.
-
-Connection refused listener ki kami hai. Timeout jawab ki kami hai. Address already in use ka matlab wahi bind pehle se hai. Browser fail ho to pehle ss, phir curl. Ping ko ICMP tak rakho.
+Address machine ya interface chunta hai. Port us address pe program chunta hai. `127.0.0.1` sirf is machine ka loopback hai. Listen pe `0.0.0.0` saare local IPv4 interfaces ka matlab hai, browser ka destination nahi. Connection refused ka matlab us port pe listener nahi. Timeout ka matlab jawab nahi aaya. DNS fail ho to aap address tak pahunchte hi nahi. Ek port pe us address ka ek listener hota hai.
 :::
 
 :::qa
-ss -lntp kya dikhata hai?
+`ss -lntp` ke flags kya kehte hain?
 ---
-Listening TCP sockets, numeric addresses, aur agar permission ho to process. LISTEN wait hai. ESTAB khula connection hai, jo -l ki wajah se is command mein nahi aata. Local address aur port aapki bind hai.
-
-Process column khali ho sakta hai bina extra permission ke. netstat purana cousin hai. UDP ke liye -u hai. -l hataoge to clients bhi dikhenge. Count ko company metric mat banana. 8080 demo port hai.
+`-l` sirf listening sockets dikhata hai. `-n` numbers rakhta hai, taaki DNS rukawat na ho. `-t` TCP hai. `-p` process ka naam maangta hai, aur bina permission ke column khali reh sakta hai. Established clients dekhne hon to `-l` hatao. IPv4 aur IPv6 alag lines ho sakti hain. Sirf `127.0.0.1` wali line hatane se `::` wali line reh sakti hai. Port busy ho to pehle PID aur CMD confirm karo, phir signal.
 :::
 
 :::qa
-curl ka exit code HTTP status kyun nahi hota?
+curl ka exit code HTTP status se alag kyun hai?
 ---
-Exit batata hai transfer hua ya nahi. Server 404 page bhej de to bytes aa gaye, exit 0 ho sakta hai. Status -w http_code se dikhta hai. --fail 400 aur usse upar ko curl ki apni failure banata hai, exit 22. set -e wahi tab pakadta hai.
-
--I sirf headers hai. -L redirect follow karta hai. -v token chhupa sakta hai, use log mein mat chhodna. -k certificate check band karta hai. Use local demo tak rakho.
+Bina `--fail` ke curl success maanta hai jab bytes aa jaayen, chahe server ne `404` ya `500` bheja ho. `-w "%{http_code}"` status number print karwata hai. `--fail` HTTP `400` aur upar ko exit `22` banata hai. Tab `set -e` script rokta hai. `200` ka matlab response bana, business success nahi. `-L` ke bina aap redirect pe ruk jaate ho. `-k` certificate check band karta hai, aur use habit nahi banana.
 :::
 
 :::qa
-Ping se service health kyun nahi maante?
+Ping health check kyun nahi hai?
 ---
-Ping ICMP echo hai. Service TCP port aur HTTP path hai. Host ICMP block karke bhi 200 de sakta hai. Ping pass hote hue port band ho sakta hai. Health check curl us URL pe hota hai jahan app sunti hai.
-
--c count limit karta hai. Time ek packet ki RTT hai, user average nahi. Example output shape hai, aapka measurement nahi. traceroute beech ke hops dikhata hai. Use naam se jaano.
+Ping ICMP echo bhejta hai. Kai hosts ICMP band karte hain aur HTTPS phir bhi serve karte hain. Ping fail aur curl `200` ek saath ho sakte hain. Ping pass aur port band bhi ho sakta hai. Health check us port aur path pe hota hai jahan app sunti hai. Debug pehle `ss` se address aur port dekhta hai, phir curl se status, aur ping ko aakhri rakhta hai. `example.com` documentation domain hai, live measurement nahi.
 :::
-
-:::qa
-Localhost pe app door se kyun nahi khulti?
----
-Agar ss sirf 127.0.0.1:8080 dikhata hai, to listener loopback pe hai. Doosri machine us address tak nahi pahunch sakti. Program ko 0.0.0.0 ya us machine ke real interface pe bind karna padta hai, aur firewall ko port allow karna padta hai.
-
-Yeh config change hai, ping se nahi hota. Pehle ss se address confirm karo. Phir usi machine pe curl 127.0.0.1 se 200 dekho. Phir door se try karo. Timeout door se aaye to firewall ya bind address dono suspect hain.
-:::
-
-:::qa
-DNS fail ko port fail se kaise alag karte ho?
----
-curl Could not resolve host kahe to naam address nahi bana. getent hosts ya dig se resolver check karo. Agar address mil jaaye aur curl connection refused de, to DNS theek hai aur listener nahi hai. Timeout ho to rasta ya firewall.
-
-Ping bhi naam use karta hai, isliye DNS fail pe ping bhi fail hoga. Use HTTP ka proof mat banana. Layer yaad rakho: naam, phir address, phir port, phir HTTP status.
-:::
-

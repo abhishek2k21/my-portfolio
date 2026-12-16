@@ -247,7 +247,7 @@ Status 200 aur {"name":"Meera","fee":40}. Store ka pehla index 0 hai. Controller
 - **Khali.** Naya server index 0 pe 404 deta hai.
 - **Memory.** List process ke saath mar jati hai. Database course ka agla hissa hai.
 
-Aage entity aur repository card ko `ArrayList` ki jagah H2 mein rakhenge.
+Agla chapter OpenAPI hai, is API ka likha hua contract. Uske baad version aata hai. Phir entity card ko H2 mein rakhegi.
 
 ## Practice
 

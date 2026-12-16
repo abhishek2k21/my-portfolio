@@ -2,80 +2,59 @@
 title: "Git Objects"
 slug: git-objects
 section: git-devops
+description: "Git file ke bytes, folder ki listing, aur har save ko alag objects mein rakhta hai, aur id content se banti hai."
+tags: ["git", "blob", "tree", "commit"]
 code: none
-description: "Git blob, tree, aur commit ko alag objects mein kaise rakhta hai, aur branch sirf ek label kyun hai."
-tags: [git, blob, tree, commit]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Git aapke project ko latest files ki ek badi zip ki tarah nahi rakhta. Woh chhote objects ko hidden .git directory mein rakhta hai. Whiteboard pe teen objects yaad rakhne chahiye. Blob ek file ke bytes rakhta hai aur file ka naam nahi rakhta. Tree ek directory listing hai jo blobs aur doosri trees ko unke id se point karti hai. Commit ek root tree ko point karta hai, author, committer, aur message rakhta hai, aur parent commits ko point karta hai. Har object ki id us object ka hash hoti hai. Same bytes hamesha same id dete hain, isliye Git object ko copy karne ki jagah reuse kar sakta hai.
+`git commit` dabane se pehle yeh pata hona chahiye ki Git disk pe kya likhta hai. Bina iske aap sochoge ki har save poori folder ki nayi copy hai, aur rename ya same file do jagah rakhna mehnga lagega. Interviewer teen objects ka naam aur yeh poochta hai ki branch object hai ya nahi. Asli job mein do log same file alag branches pe rakhte hain, aur Git un bytes ko dubara copy nahi karta jab content same ho. Yeh chapter wahi storage hai.
 
-Agar aap sirf git save yaad rakhte ho to interview mein jawab dhundhla lagta hai. Teen naam bolo aur batao har ek kis ko point karta hai. Branch object nahi hai. Branch ek chhota movable label hai jisme ek commit hash likha hota hai. HEAD bhi ek pointer hai. Aksar woh current branch ka naam rakhta hai, aur woh branch current commit ka naam rakhti hai. Jab aap file badal kar commit karte ho, Git naya blob, naya tree, aur naya commit likhta hai. Purane objects tab tak rehte hain jab tak koi ref un tak pahunch sake. Is chapter mein hum plumbing commands se in objects ko dekhenge, lekin Docker ya server yahan start nahi hota.
+## Definition
 
-## 1. Teen objects
+Git content-addressed storage hai. Content-addressed ka matlab hai ki object ka naam uske andar ke bytes se banta hai, kisi badhte hue number se nahi. Teen objects is storage ke andar rehte hain. Blob file ke bytes hai, uska naam nahi. Tree ek folder ki listing hai: har entry mode, naam, aur kisi object ki id rakhti hai. Commit ek root tree ko point karta hai, author aur message rakhta hai, aur parent commits ko point karta hai.
 
-### 1.1 Blob kya rakhta hai
+Id us poore object ka hash hai. Same bytes hamesha same id dete hain. Chhota example: do files mein `hello` aur ek newline same ho, to dono ek hi blob share karti hain, chahe naam `menu.txt` ho ya `notes.txt`.
 
-Blob ek file ka content hai, uska naam nahi. Git blob ko compress karke .git/objects mein rakhta hai. Hash sirf raw file ka nahi hota. Git pehle ek header lagata hai, jaise blob, phir size, phir ek null byte, phir bytes, aur us pure object ka hash id banata hai. Isliye git hash-object ka result raw sha1sum se alag hota hai. Agar do files ke bytes same hain, chahe naam alag ho, dono ek hi blob share karti hain. Rename pe content nahi badla to naya blob nahi banta, sirf naya tree banta hai.
+## How it works
 
-Interview mein yeh galat line mat bolo ki Git har commit pe poori file ki nayi copy rakhta hai. Woh tabhi naya blob likhta hai jab bytes badle hon. Chhoti formatting change bhi bytes badal deti hai, isliye naya blob banta hai. Empty file ka bhi blob hota hai, kyunki size zero wala content bhi ek object hai. Blob ko aap directly edit nahi karte. Aap working tree mein file edit karte ho, phir Git naya object likhta hai. Purana blob tab tak disk pe reh sakta hai jab tak koi commit use kare ya garbage collection use hata de.
+### Teen objects aur unka hash
 
-### 1.2 Tree aur commit kisko point karte hain
+Blob sirf content hai. Git use `.git/objects` mein compress karke rakhta hai. Hash raw file ka `sha1sum` nahi hota. Git pehle header lagata hai: word `blob`, phir size, phir null byte, phir bytes. Us buffer ka hash id hai, isliye `git hash-object` aur raw checksum alag hain. Empty file ka bhi blob hota hai. Aap blob editor se nahi kholte. Working tree ki file badalti hai, aur naya object tab likhta hai jab bytes badle.
 
-Tree ek folder ka snapshot hai. Har entry mein mode, naam, aur object id hoti hai. Regular file ka mode 100644 hota hai, executable ka 100755, symlink ka 120000, aur folder ka 040000. Nested folder ek alag tree object hai. Root tree poore project ka top folder hai. Commit us root tree ki id rakhta hai, saari files ki list khud nahi rakhta. Jab aap git show chalate ho to Git commit se tree tak jaata hai, phir tree se blob tak, phir blob ke bytes dikhata hai. Yeh chain words mein yaad rakho.
+Ek character badla to naya blob banta hai. Sirf naam badla to blob reuse hota hai aur naya tree banta hai. Do tree entries ek hi blob id rakh sakti hain, isliye duplicate content poori extra copy nahi maangta.
 
-Commit object mein tree line, zero ya zyada parent lines, author, committer, aur message hota hai. Pehli commit ka parent nahi hota. Merge commit ke do ya zyada parents hote hain. Author aur committer alag ho sakte hain, jaise rebase ke baad, kyunki replay pe committer badal sakta hai. Message blank line ke baad aata hai. Branch is commit ka naam nahi hai. Branch ek ref hai jo is commit ki id ko hold karti hai. Agli commit nayi id leti hai aur branch label aage khisak jaata hai. Purani commit id tab bhi valid rehti hai.
+Tree names ka snapshot hai. Regular file ka mode `100644` hai, executable ka `100755`, symlink ka `120000`, aur folder ka `040000`. Nested folder alag tree hai. Commit files ki list khud nahi rakhta. Woh root tree ki id rakhta hai. `git show` commit se tree, tree se blob, phir bytes tak jaata hai.
 
-## 2. Object database
+Commit mein `tree` line, zero ya zyada `parent` lines, author, committer, aur message hote hain. Pehli commit ka parent nahi hota. Do parents ka matlab merge commit hai. Author aur committer alag ho sakte hain, kyunki change likhne wala aur object record karne wala do log ho sakte hain. Koi field badli to id badli. Git purana object edit nahi karta.
 
-### 2.1 Content address
+### Database aur reachability
 
-Git content-addressed storage hai. Id content se aati hai, kisi central counter se nahi. Aap object ko uski id se hi dhoondhte ho. Id badalni ho to content badalna padta hai. Isliye koi silently file ko object ke andar nahi badal sakta, kyunki id match nahi karegi. Default repos SHA-1 use karte hain. Naye repos SHA-256 use kar sakte hain. Interview mein algorithm ka naam lo, lekin design ko hash function se mat uljhao. Design yeh hai ki naam content se banta hai. Folder .git/objects/ab/cdef... pehle do hex digits ko directory banata hai.
+Id content se aati hai, isliye lookup usi id se hota hai. Bytes silently badle to id match nahi karti. Default repos SHA-1 use karte hain, kuch naye SHA-256. `.git/objects/ab/` pehle do hex digits ko directory banata hai. `hash-object` bina `-w` ke sirf id print karta hai. `cat-file -t` type batata hai aur `-p` pretty print. Yeh plumbing hai. status aur commit porcelain hain.
 
-hash-object bina -w ke object ko database mein likhta nahi hai. Woh sirf id print karta hai. cat-file tabhi kaam karta hai jab object repo mein maujood ho. Isliye example command mein -w hai. Yeh command aap tab chalao jab aap ek git repository ke andar ho. Id famous tutorial value hai, kyunki hello aur newline ka blob header ke saath wahi hash deta hai. Aapki doosri file ka hash alag hoga. Yahan koi company ka real commit id nahi hai. Hum sirf mechanism dekh rahe hain.
+Nayi commit aksar pehle loose object hoti hai. Bahut loose objects dheeme hote hain, isliye Git pack banata hai aur similar bytes ko delta ki tarah rakh sakta hai. `clone` aur `fetch` pack bhejte hain. Id wahi rehti hai. `git gc` unreachable objects hata sakta hai. Reachable ka matlab kisi ref se parent chain chalte hue wahan pahunchna hai. Reflog kuch din tak purani id ko pakde rakhta hai. Exact din config pe depend karte hain.
 
-### 2.2 Loose objects aur pack files
+### Ref, HEAD, aur index
 
-Jab aap commit karte ho, Git aksar pehle loose object likhta hai. Loose object .git/objects ke andar ek chhoti compressed file hai. Bahut saare loose objects dheeme ho jaate hain, isliye Git unhe pack file mein jod deta hai. Pack deltas use kar sakta hai, matlab similar objects ko diff ki tarah store karna. git clone aur git fetch packfiles bhejte hain, har object ko alag file ki tarah nahi. Aapko pack ka binary format yaad karne ki zaroorat nahi. Itna yaad rakho ki id wahi rehti hai, storage ka shape badal sakta hai.
+Branch object nahi hai. `refs/heads/main` mein sirf commit hash hota hai. `git switch -c feature` naya ref likhta hai aur files copy nahi karta. `main` convention hai. Tag bhi ref hai, lekin aksar ek commit pe rukta hai, jabki branch aage badhti hai. HEAD normally `ref: refs/heads/main` hota hai. Commit branch ko nayi id pe move karti hai. Raw id pe HEAD detached hota hai, aur nayi commit kisi branch ko move nahi karti. `git switch -c rescue` us point pe branch bana deta hai. `switch` branch badalta hai aur `restore` files. Purana `checkout` dono karta tha, isliye log file overwrite kar dete the.
 
-git gc garbage collection chalata hai. Jo object kisi ref se reachable nahi hai, woh pack se bahar reh sakta hai aur baad mein delete ho sakta hai. Reflog abhi bhi us object ko reachable rakh sakta hai, isliye galti se kiya hua commit turant gayab nahi hota. Reachable ka matlab hai branch, tag, ya HEAD se parent chain chalte hue us tak pahunchna. Force push ke baad purani commit remote se hat sakti hai, lekin local reflog mein kuch din reh sakti hai. gc ko roz haath se chalane ki aadat mat banao. Git khud chalata hai jab zaroorat hoti hai.
+Working tree disk pe files hain. Index agle commit ka snapshot hai. HEAD current commit hai. `git add` index update karta hai. `git commit` index se tree banata hai, working tree se seedha nahi, isliye unstaged change commit mein nahi jaata. `refs/remotes/origin/main` local branch nahi hai. `git fetch` us label ko update karta hai. Local branch tab hilti hai jab aap merge ya rebase karo. Same id wale objects share hote hain, isliye naya branch sasta hai.
 
-## 3. Refs aur HEAD
+| | Blob | Tree | Commit |
+| --- | --- | --- | --- |
+| Kya hai | File ke bytes, naam nahi | Folder ki listing | Ek save: tree, parents, author, message |
+| Syntax | `git cat-file -t <id>` type blob | Mode, naam, aur id, jaise `100644` | `tree`, `parent`, phir message |
+| Kab use karo | Content same hai ya nahi, yeh dekhna ho | Naam, rename, ya mode dekhna ho | History ka ek point dekhna ho |
+| Speed ya memory | Same bytes ek hi object, pack delta se aur chhota | Chhoti listing, files khud nahi | Chhota metadata, files tree ke through |
+| Common pitfall | Raw checksum ko Git id samajh lena | Naam blob ke andar dhundhna | Branch ko commit object samajh lena |
 
-### 3.1 Branch ek label hai
+Content dekhna ho to blob choose karo, naam dekhna ho to tree, aur save ka point dekhna ho to commit, kyunki teeno alag sawal hain aur ek object teeno kaam nahi karta.
 
-refs/heads/main ek file ho sakti hai jisme sirf commit hash ho, ya packed-refs mein ek line ho. Naya branch banana files ki copy nahi hai. git switch -c feature sirf ek naya ref likhta hai jo abhi wali commit ko point karta hai. main koi special object nahi hai. Yeh convention hai. Purana default naam master tha. Dono sirf refs hain. Tag bhi ek ref hai, lekin tag aksar ek commit pe tik kar rehta hai, jabki branch aage badhti hai. Annotated tag ek alag object bhi hota hai. Abhi branch aur HEAD ka farq kaafi hai.
+## Example
 
-HEAD normally ek symbolic ref hai, jaise ref: refs/heads/main. Jab aap commit karte ho, Git current branch ko nayi commit ki taraf move karta hai. HEAD phir bhi branch ko point karta rehta hai. Isliye log kehte hain ki aap main pe ho. Agar aap HEAD ko kisi purani commit ki raw id pe le jao, to aap detached HEAD pe ho. Tab commit branch ko move nahi karti, kyunki koi branch current nahi hai. Nayi commit sirf HEAD se judi hoti hai. Switch karte hi woh commit kho sakti hai, jab tak aapne branch na banayi ho.
-
-### 3.2 Detached HEAD
-
-Detached HEAD bura state nahi hai. Aap history dekhne ke liye purani commit pe jaate ho. Sirf nayi commit wahan karna risky hai agar aap branch nahi banate. git switch -c rescue us current commit pe branch bana deta hai, chahe HEAD detached ho. Uske baad woh commit reachable rehti hai. git checkout bhi yeh kaam karta tha. Aaj kal git switch aur git restore alag commands hain. switch branch badalta hai. restore files badalta hai. Interview mein purana checkout bhi accept hai, lekin naya split bolo taaki file restore aur branch switch mix na ho.
-
-Remote-tracking ref, jaise refs/remotes/origin/main, bhi ek label hai. Woh aapki local branch nahi hai. git fetch us label ko update karta hai. Aapki local main tab tak nahi hilti jab tak aap merge ya rebase na karo. Isliye fetch aur pull alag hain. pull fetch karke phir merge ya rebase karta hai. Objects tab tak share hote hain jab tak unki id same hai. Do log same blob ko alag commits mein use kar sakte hain. Yahi wajah hai ki Git history ko cheap tarike se branch kar sakta hai. Copy poori directory ki nahi hoti.
-
-## 4. Teen trees
-
-### 4.1 Working tree aur index
-
-Git ke teen trees yaad rakho, bhale hi tree word object ke liye bhi use hota hai. Working tree disk pe aapki files hain. Index, jise staging area bhi kehte hain, agle commit ka planned snapshot hai. HEAD woh commit hai jo abhi current hai. git add index ko update karta hai. git commit index se tree banata hai, working tree se directly nahi. Isliye jo change add nahi hua, woh commit mein nahi jaata. git status in teen ko compare karta hai. Staged ka matlab index HEAD se alag hai. Unstaged ka matlab working tree index se alag hai.
-
-git add -p hunks choose karne deta hai, poori file nahi. Yeh tab useful hai jab ek file mein do alag changes hon. Commit chhota aur ek topic ka hona chahiye, kyunki baad mein revert aur review easy hote hain. Yeh style rule hai, Git ka law nahi. Ek commit mein kai files ho sakti hain agar woh ek hi kaam karti hain. Empty commit bhi possible hai, lekin normally aapko uski zaroorat nahi. Agar status clean hai aur kuch staged nahi hai, to commit karne pe Git aapko rok deta hai, jab tak aap allow-empty na do.
-
-### 4.2 Plumbing commands
-
-Porcelain commands woh hain jo log roz chalate hain: status, commit, log, switch. Plumbing commands objects ko directly padhte hain: hash-object, cat-file, rev-parse, update-ref. Interview mein aapko plumbing se kaam chalana zaroori nahi, lekin unka naam mechanism samjhata hai. cat-file -t type batata hai, jaise blob, tree, ya commit. cat-file -p pretty print karta hai. Tree ka pretty print mode, type, hash, aur naam dikhata hai. Commit ka pretty print tree, parent, author, aur message dikhata hai. Yeh text storage format ka human view hai, raw binary nahi.
-
-rev-parse HEAD raw commit id deta hai. rev-parse --abbrev-ref HEAD branch ka naam deta hai, ya HEAD jab aap detached ho. HEAD^{tree} current commit ki root tree hai. Yeh syntax pehle commit resolve karta hai, phir uska tree nikalta hai. Example output mein hashes demo hain. Unhe kisi company ka real object mat samajhna. Jab aap khud command chalaoge, aapke repo ki ids alag hongi. Agar cat-file kehta hai ki object nahi mila, to ya to aap repo ke bahar ho, ya -w bhool gaye, ya id galat copy hui hai.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Pehle git init kiya hua repo chahiye. -w object ko save karta hai. Bina -w ke cat-file use nahi dhoondh paayega. Hash hello plus newline ka known blob id hai.
+`~/demo` mein `git init` karo, taaki commands ek repo ke andar chalein. Pehli command `hello` aur newline ka blob likhti hai. `-w` object save karta hai. Bina `-w` ke `cat-file` object nahi dhoondhega. Neeche ka text example output hai, live server nahi.
 
 ```bash blob-id.sh
 printf 'hello\n' | git hash-object -w --stdin
@@ -83,7 +62,7 @@ git cat-file -t ce013625030ba8dba906f756967f9e9ca394464a
 git cat-file -p ce013625030ba8dba906f756967f9e9ca394464a
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 ce013625030ba8dba906f756967f9e9ca394464a
@@ -91,14 +70,14 @@ blob
 hello
 ```
 
-HEAD^{tree} current commit ki root tree hai. Neeche ki hashes demo hain, kisi company ke real objects nahi.
+Doosri command current branch ka naam aur root tree dikhati hai. Hashes aapke repo mein alag honge. Neeche ka text example output hai, live server nahi.
 
 ```bash show-tree.sh
 git rev-parse --abbrev-ref HEAD
 git cat-file -p 'HEAD^{tree}'
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 main
@@ -106,165 +85,68 @@ main
 040000 tree 89abcdef0123456789abcdef0123456789abcdef    src
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli id wahi rehti hai jab bytes `hello` aur newline hon, kyunki hash content se banta hai. Doosri listing mode, type, id, aur naam dikhati hai. `README.md` blob hai. `src` tree hai. Branch ka naam `main` ref hai, object ki id nahi.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Naam blob mein hai ya tree mein, aur `hash-object` bina `-w` ke `cat-file` kyun fail ho sakta hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A blob stores file bytes, not the file name. | Blob bytes rakhta hai, naam nahi.
-line: A tree maps names to blobs and to other trees. | Tree naam ko blob aur tree se jodti hai.
-line: A commit points at one root tree and at its parents. | Commit root tree aur parents ko point karta hai.
-line: A branch is a movable label on a commit. | Branch commit pe ek hilne wala label hai.
-line: The index is the snapshot the next commit records. | Index agle commit ka snapshot hai.
-line: Same bytes always produce the same object id. | Same bytes hamesha same object id dete hain.
+:::answer
+Naam tree entry mein hota hai. Blob sirf bytes rakhta hai. Bina `-w` ke Git id print karta hai aur object database mein likhta nahi, isliye `cat-file` use nahi dhoondhta. Pehle `git init` chahiye, phir `-w`.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Har commit pe poori file ki nayi copy maan lena. Naya blob tab banta hai jab bytes badle hon.
+- `git hash-object` ko raw `sha1sum` samajhna. Git header aur null byte bhi hash karta hai.
+- Branch ko object bolna. Branch ek ref hai jisme commit id likhi hoti hai.
+- Working tree se seedha commit hona maan lena. Commit index ka snapshot likhta hai.
+- Detached HEAD pe commit karke switch kar dena, aur rescue branch na banana.
 
 ## Summary
 
-- **1. Teen objects.** Blob ek file ka content hai, uska naam nahi. Git blob ko compress karke .git/objects mein rakhta hai. Hash sirf raw file ka nahi hota. Git pehle ek header lagata hai, jaise blob, phir size, phir ek null byte, phir bytes, aur us pure object ka hash id banata hai. Isliye git hash-object ka result raw sha1sum se alag hota hai. Agar do files ke bytes same hain, chahe naam alag ho, dono ek hi blob share karti hain. Rename pe content nahi badla to naya blob nahi banta, sirf naya tree banta hai.
-- **2. Object database.** Git content-addressed storage hai. Id content se aati hai, kisi central counter se nahi. Aap object ko uski id se hi dhoondhte ho. Id badalni ho to content badalna padta hai. Isliye koi silently file ko object ke andar nahi badal sakta, kyunki id match nahi karegi. Default repos SHA-1 use karte hain. Naye repos SHA-256 use kar sakte hain. Interview mein algorithm ka naam lo, lekin design ko hash function se mat uljhao. Design yeh hai ki naam content se banta hai. Folder .git/objects/ab/cdef... pehle do hex digits ko directory banata hai.
-- **3. Refs aur HEAD.** refs/heads/main ek file ho sakti hai jisme sirf commit hash ho, ya packed-refs mein ek line ho. Naya branch banana files ki copy nahi hai. git switch -c feature sirf ek naya ref likhta hai jo abhi wali commit ko point karta hai. main koi special object nahi hai. Yeh convention hai. Purana default naam master tha. Dono sirf refs hain. Tag bhi ek ref hai, lekin tag aksar ek commit pe tik kar rehta hai, jabki branch aage badhti hai. Annotated tag ek alag object bhi hota hai. Abhi branch aur HEAD ka farq kaafi hai.
-- **4. Teen trees.** Git ke teen trees yaad rakho, bhale hi tree word object ke liye bhi use hota hai. Working tree disk pe aapki files hain. Index, jise staging area bhi kehte hain, agle commit ka planned snapshot hai. HEAD woh commit hai jo abhi current hai. git add index ko update karta hai. git commit index se tree banata hai, working tree se directly nahi. Isliye jo change add nahi hua, woh commit mein nahi jaata. git status in teen ko compare karta hai. Staged ka matlab index HEAD se alag hai. Unstaged ka matlab working tree index se alag hai.
-- **5. Edge.** Agar bytes ek character se bhi badle, to naya blob banta hai. Sirf naam badla ho to blob same reh sakta hai.
+- **Blob.** File ke bytes ka object hai, naam nahi, aur same bytes ek hi id dete hain.
+- **Tree.** Mode, naam, aur id ki listing hai, aur commit root tree ko point karta hai.
+- **Id.** Header plus bytes ka hash hai, isliye silent edit id match nahi karne deti.
+- **Ref.** Branch aur tag labels hain. HEAD aksar branch ko point karta hai, seedha commit ko nahi.
+- **Index.** Agle commit ka snapshot hai. `git add` use bharta hai, aur commit wahi tree likhta hai.
 
-## Practice Questions
+Agle chapter Commits and History mein aap commit ke fields, log graph, diff range, aur local reflog padhoge.
 
-1. File ka naam blob mein hota hai ya tree mein?
+## Practice
 
-:::answer
-**Jawab:** Naam tree mein hota hai. Blob sirf bytes rakhta hai.
-
-1. Blob ko file content ke object ki tarah samjho.
-2. Git header ke saath un bytes ka hash banata hai.
-3. Tree entry mein mode, naam, aur blob id hoti hai.
-4. Rename naya tree likhta hai aur blob reuse kar sakta hai.
-
-**Edges:** Agar bytes ek character se bhi badle, to naya blob banta hai. Sirf naam badla ho to blob same reh sakta hai.
-:::
-
-2. Commit kis object ko point karta hai?
+1. Do alag files ek blob kaise share kar sakti hain?
 
 :::answer
-**Jawab:** Commit root tree ko point karta hai, aur parents ko bhi.
-
-1. Root tree project ke top folder ka snapshot hai.
-2. Tree folders aur files ko unke ids se jodti hai.
-3. Pehli commit ka koi parent nahi hota.
-4. Merge commit ke do ya zyada parents hote hain.
-
-**Edges:** Author aur committer alag ho sakte hain. Dono fields commit object mein hoti hain, tree mein nahi.
+Jab bytes byte-for-byte same hon, header ke saath hash same hota hai, isliye Git ek hi object store karta hai. Naam aur folder id ko change nahi karte. Newline bhi byte hai, isliye `hello` aur `hello` bina newline do blobs hain.
 :::
 
-3. Do alag files ek blob kaise share kar sakti hain?
+2. HEAD, index, aur working tree mein kya farq hai?
 
 :::answer
-**Jawab:** Jab bytes same hon, id same hoti hai, isliye ek hi object store hota hai.
-
-1. Dono files ka content byte-for-byte same hona chahiye.
-2. Naam aur folder id ko change nahi karte.
-3. Do tree entries same blob id rakh sakti hain.
-4. Isliye duplicate content extra full copy nahi banata.
-
-**Edges:** Newline bhi byte hai. hello aur hello-with-newline alag blobs hain.
+Working tree disk pe aapki files hain. Index agle commit ka planned snapshot hai, jise `git add` update karta hai. HEAD current commit hai, aksar current branch ke through. Jo change add nahi hua, woh commit mein nahi jaata.
 :::
 
-4. Branch object kyun nahi hai?
-
-:::answer
-**Jawab:** Branch ek ref hai, yaani ek label jisme commit id likhi hoti hai.
-
-1. Object database mein blob, tree, aur commit rehte hain.
-2. refs/heads/main sirf us commit ki id rakhta hai.
-3. Naya branch files copy nahi karta.
-4. Agli commit label ko nayi id pe move karti hai.
-
-**Edges:** Tag bhi ref hai, lekin woh aksar ek hi commit pe rukta hai. Annotated tag alag object hota hai.
-:::
-
-5. HEAD, index, aur working tree mein kya farq hai?
-
-:::answer
-**Jawab:** HEAD last commit hai, index agla snapshot hai, working tree aapki files hain.
-
-1. Editor mein jo dikhta hai woh working tree hai.
-2. git add index ko update karta hai.
-3. git commit index se tree banata hai.
-4. Unstaged change working tree mein hai, index mein nahi.
-
-**Edges:** Agar aap file save karo lekin add na karo, commit us change ko ignore karega.
-:::
-
-6. hash-object bina -w ke cat-file kyun fail ho sakta hai?
-
-:::answer
-**Jawab:** Bina -w ke Git id print karta hai aur object ko save nahi karta.
-
-1. Id header plus bytes se compute hoti hai.
-2. -w loose object ko .git/objects mein likhta hai.
-3. cat-file sirf stored object padh sakta hai.
-4. Isliye sample command -w use karti hai.
-
-**Edges:** Aapko pehle se ek repository chahiye. Bilkul khali folder mein yeh commands tab tak fail hoti hain jab tak git init na ho.
-:::
-
-## Assignment
-
-Ek temporary folder banao aur git init karo. Ek file mein hello likho, newline ke saath, aur git hash-object -w --stdin se uska blob id nikalo. Phir cat-file -t aur cat-file -p chalao. Alag file mein wahi bytes rakho aur dobara hash nikalo. Dono ids same honi chahiye. Phir ek character badal kar teesri id nikalo. Apne notes mein teen line likho: blob kya rakhta hai, tree naam kahan rakhti hai, aur branch object kyun nahi hai. Kisi company ka real repo clone karke uske private hashes yahan mat likho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 Blob, tree, aur commit ko ek saath kaise samjhaoge?
 ---
-Blob file ke bytes ka object hai. Naam uske andar nahi hota. Tree directory hai: har entry mode, naam, aur kisi blob ya doosri tree ki id rakhti hai. Root tree poore project ka top hai. Commit us root tree ko point karta hai, author aur message rakhta hai, aur parent commits ko point karta hai. Pehli commit ka parent nahi hota. Merge commit ke kai parents hote hain.
-
-Jab content same rehta hai, id same rehti hai, isliye Git object ko dubara copy nahi karta. Naya commit aksar naye tree ke saath purane blobs ko reuse karta hai. Branch is chain ka object nahi hai. Branch ek label hai jo kisi commit id pe tikta hai aur agli commit pe move ho jaata hai.
+Blob file ke bytes ka object hai aur naam nahi rakhta. Tree directory listing hai: har entry mode, naam, aur kisi blob ya doosri tree ki id rakhti hai. Commit root tree ko point karta hai, author, committer, aur message rakhta hai, aur parent commits ko point karta hai. Pehli commit ka parent nahi hota. Same bytes same id dete hain, isliye naya commit purane blobs reuse kar sakta hai.
 :::
 
 :::qa
 Content addressing ka matlab kya hai?
 ---
-Content addressing ka matlab hai ki object ka naam uske content se banta hai, kisi incrementing number se nahi. Git header aur bytes ko hash karta hai. Same input hamesha same id deta hai. Agar koi stored bytes badal de, id match nahi karegi, isliye corruption pakdi ja sakti hai. Folder layout .git/objects mein pehle do hex digits se banta hai.
-
-Hash function detail hai. Purane repos SHA-1 use karte hain aur kuch naye SHA-256. Design dono mein same hai. hash-object bina -w ke sirf id batata hai. Object tab save hota hai jab -w ho ya koi commit use likhe. Pack files kai objects ko ek saath rakhte hain, lekin id nahi badalte.
+Object ka naam uske content se banta hai, kisi incrementing counter se nahi. Git header aur bytes ko hash karta hai, isliye same input hamesha same id deta hai. Stored bytes badle to id match nahi karegi. Default repos SHA-1 use karte hain aur kuch naye SHA-256. Pack files storage ka shape badalte hain, id nahi.
 :::
 
 :::qa
 Branch aur commit mein farq kya hai?
 ---
-Commit ek object hai. Usme tree, parents, author, committer, aur message hota hai. Uski id content se banti hai aur badalti nahi. Branch ek ref hai, jaise refs/heads/main, jisme sirf current commit ki id likhi hoti hai. Naya branch us id ki copy hai, files ki copy nahi.
-
-Jab aap commit karte ho, nayi commit object banti hai aur branch label us nayi id pe move hota hai. Purani commit tab bhi database mein rehti hai. HEAD aksar branch ka naam hota hai. Detached HEAD mein HEAD seedha commit id hold karta hai, isliye nayi commit kisi branch ko move nahi karti jab tak aap switch -c na karo.
+Commit ek object hai. Uski id content se banti hai aur badalti nahi. Branch ek ref hai, jaise `refs/heads/main`, jisme sirf current commit ki id likhi hoti hai. Naya branch us id ka label hai, files ki copy nahi. Jab aap commit karte ho, naya commit object banta hai aur branch label nayi id pe move hota hai. Purana object database mein rehta hai.
 :::
 
 :::qa
-Index kya store karta hai?
+Index kya store karta hai, aur commit use kaise padhta hai?
 ---
-Index, ya staging area, agle commit ka snapshot hai. git add wahan blob ids aur paths update karta hai. git commit us index se tree banata hai. Working tree ki wo changes jo add nahi hui, commit mein nahi aati. Isliye status do hisse dikhata hai: staged aur unstaged.
-
-Teen cheezein compare hoti hain. HEAD last commit hai. Index planned commit hai. Working tree editor wali files hain. git add -p ek file ke kuch hunks hi stage kar sakta hai. Yeh teen-tree picture batati hai ki save aur commit same step kyun nahi hain.
+Index agle commit ka planned snapshot hai, jise staging area bhi kehte hain. `git add` index ko update karta hai. `git commit` working tree se seedha tree nahi banata. Woh index se tree likhta hai. Isliye unstaged change, jo sirf working tree mein hai, commit mein nahi jaata. `git status` HEAD, index, aur working tree ko compare karke staged aur unstaged dikhata hai.
 :::
-
-:::qa
-Pack file high level pe kya hai?
----
-Loose object ek chhoti file hoti hai, ek object ke liye. Bahut saari loose files slow ho jaati hain. Pack file kai objects ko ek saath rakhti hai aur similar content ke liye deltas use kar sakti hai. git fetch aur git clone pack bhejte hain. Object ki id pack mein bhi wahi rehti hai.
-
-git gc unreachable objects ko hata sakta hai, lekin reflog unhe kuch time tak reachable rakhta hai. Aapko pack ka binary format likhne ki zaroorat nahi. Interview mein itna kaafi hai ki storage shape badal sakta hai aur content address nahi badalta.
-:::
-
-:::qa
-Detached HEAD pe commit karke switch karne se kya hota hai?
----
-Detached HEAD ka matlab hai HEAD kisi branch ko point nahi kar raha, seedha ek commit ko kar raha hai. Wahan nayi commit ban sakti hai. Woh commit HEAD se to judi hai, lekin kisi branch ref se nahi. Jaise hi aap doosri branch pe switch karte ho, HEAD us branch pe chala jaata hai.
-
-Nayi commit unreachable ho sakti hai. Reflog use abhi bhi dikha sakta hai, isliye turant delete nahi samajhna. git switch -c name us commit pe branch bana kar use bacha leta hai. History dekhne ke liye detached HEAD theek hai. Kaam save karna ho to pehle branch banao.
-:::
-

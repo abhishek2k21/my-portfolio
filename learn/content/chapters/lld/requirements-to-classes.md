@@ -2,26 +2,59 @@
 title: "Requirement se classes"
 slug: requirements-to-classes
 section: lld
-description: "Customer, order, aur dish nouns hain. Place verb hai. Pehli ticket idli 40 hai."
-tags: ["requirements","classes","nouns"]
+description: "customer aur order class bante hain, place method banta hai, quickly skip hota hai. Ticket order 12 idli 40 hai."
+tags: ["requirements", "classes", "nouns"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Requirement ek sentence hai. Design woh nouns hain jinhe aap classes banate ho aur woh verbs jinhe aap methods banate ho. Quickly jaise adverbs classes nahi hain. Agar aap yeh kaat chhod do, aap Manager class bana dete ho aur sentence ab bhi bani nahi.
+Requirement ek sentence hai. Design us sentence ke nouns aur verbs hain, Manager naam ki khaali class nahi. `quickly` jaisa word class nahi banta, kyunki uske paas na field hai na method. Interviewer pehla kaat maangta hai: kaun sa word class hai, kaun sa method, kaun sa skip. Asli job mein ticket tab banti hai jab noun ke paas id, naam, aur price hon, aur verb unhe ek line mein jode.
 
 ## Definition
 
-NounPick words pe chalta hai. customer, order, aur dish classes bante hain. place method banta hai. quickly chhoot jaata hai. DeskOrder phir woh kaat banata hai: ek customer woh order place karta hai jiska dish idli hai aur price 40. Printed ticket proof hai ki nouns fields ban gaye. Jis class ke paas fields na hon aur methods na hon woh noun hai jise aapne khatam nahi kiya.
+Noun jiske paas data ho class banta hai, aur verb jo us data ko badle method banta hai. English mein is kaat ko noun-verb analysis kehte hain. Jo word sirf tarika bataye, jaise `quickly`, woh skip hai. Uske liye class nahi banti. Khaali naam wala box sentence khatam nahi karta.
 
-Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
+Chhota example: `customer` class hai, `place` method hai, `quickly` skip hai, `order` class hai. Jo ticket banti hai uski line `order 12 idli 40` hai.
+
+## How it works
+
+### Pehle word ka kaam, phir class ka naam
+
+`NounPick.kind` ek word leta hai. `customer`, `restaurant`, `dish`, aur `order` `class` return karte hain. `place`, `add`, aur `cancel` `method` return karte hain. Baaki sab `skip` hai. `main` chaar words chalaata hai: `customer`, `place`, `quickly`, `order`. Print char lines hain: `customer class`, `place method`, `quickly skip`, `order class`.
+
+`quickly` isliye skip hai kyunki woh adverb hai. Woh batata hai kaam kitni jaldi hua. Woh kuch store nahi karta aur kuch badalta nahi. Usse class banaoge to box khaali hoga: na field, na method. `restaurant` list mein class hai, lekin is `main` ne use print nahi kiya. Method tayyar hai. Sample us word ko array mein nahi daalta.
+
+Yeh pehla program sirf label deta hai. Woh object nahi banata. Label galat ho to doosra program galat noun pakdega. Isliye kaat pehle hai, `new` baad mein. Jo word `skip` hai uske liye `new` likhna hi nahi.
+
+### Fields wahi hain jo sentence mein hain
+
+`PlateItem` ke paas `name` aur `price` hain. Dono `final` hain. Is sample mein plate banne ke baad badalte nahi. `FoodTicket` ke paas `id` aur ek `PlateItem` hai. `line` `"order "` + id + space + name + space + price return karti hai. `main` `new PlateItem("idli", 40)` karta hai, phir `new FoodTicket(12, plate)`. Print `order 12 idli 40` hai.
+
+`id` order ki identity hai. `idli` dish ka naam hai. `40` price hai. Price alag class nahi hai, kyunki `40` ka koi method nahi. Woh `PlateItem` ka field hai. Agar price pe baad mein tax ka rule aaye, tab alag class ki baat hai. Is sentence mein woh ek number hai. Dish class isliye hai kyunki naam aur price ek saath rehte hain. Order class isliye hai kyunki id us plate ko ek ticket se jaanta hai.
+
+`place` pehle program mein method label hai. Doosre program mein woh `main` ka `new FoodTicket` hai. Alag method `place` naam se is file mein nahi hai. Kaam wahi hai: ek customer ke order ko dish aur price ke saath bithana. Customer ka object is doosri file mein nahi hai. Pehli file ne `customer` ko class kaha. Doosri file ticket dikhati hai. Interview mein aap customer ko ticket ka maalik bana sakte ho. Yahan print sirf order ki line hai, taaki fields seedhe dikhein.
+
+### Verb naya noun nahi hai
+
+Agar agla sentence kahe ki kitchen order accept kare, `accept` ek aur method hai. Woh naya noun nahi. `kind` use tab `method` kahega jab word list mein ho. `cancel` pehle se method hai. Naya noun tab banta hai jab naya data aaye, jaise ek alag payment jiske paas apna id ho. Sirf ek aur kaam, bina naye data ke, purani class pe ek method hai.
+
+Do verbs ek class pe tab alag hain jab unke badalne ki wajah alag ho. `line` sirf print karti hai. Agar wahi class payment bhi kaate, format aur paise ka rule ek file mein chipak jaayenge. Is chapter ka sample itna chhota hai ki ticket sirf line banati hai. Payment yahan hai hi nahi.
+
+| | Noun | Verb | Adverb |
+| --- | --- | --- | --- |
+| Kya hai | Data ka maalik, class | Data badalne wala kaam, method | Tarika, skip |
+| Syntax | `class FoodTicket` | `line()` ya `place` | `quickly` par koi `new` nahi |
+| Kab use karo | Id, naam, ya price ho | Sentence kaam karwana chahe | Word sirf jaldi ya dheere kahe |
+| Speed ya memory | Ek object, uske fields | Ek call | Kuch allocate nahi |
+| Common pitfall | Price ko alag class bana dena | `quickly` ko method maan lena | Khaali Manager class bana dena |
+
+Field ho to class chuno. Kaam ho to method chuno. Sirf tarika ho to skip karo. `quickly` ke liye box mat banao.
 
 ## Example
 
-Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
-
-Sentence nouns aur verbs ke liye scan hoti hai. Quickly chhoot jaata hai. Place method rehta hai.
+Chaar words class, method, ya skip mein kya girenge? Output se pehle char lines guess karo.
 
 ```java NounPick.java run
 public class NounPick {
@@ -54,7 +87,9 @@ quickly skip
 order class
 ```
 
-Desk ek order place karta hai. Line order 12, dish idli, price 40 hai.
+`customer` aur `order` list ke class words hain. `place` method list mein hai. `quickly` dono lists mein nahi hai, isliye `skip`. `kind` object nahi banata. Woh sirf label return karta hai.
+
+Ab ek ticket. Id `12`, dish `idli`, price `40`. Line kya hogi? Output se pehle guess karo.
 
 ```java DeskOrder.java run
 class PlateItem {
@@ -97,90 +132,68 @@ public class DeskOrder {
 order 12 idli 40
 ```
 
-customer class, place method, quickly skip, order class padho. Yahi pehla program hai. Doosra program idli ka order 12, 40 pe place karta hai. Id order ki identity hai. Dish aur price fields hain, galti se print mein dali doosri class nahi. Agar sentence baad mein kahe ki kitchen order accept kare, accept doosra method hai. Woh naya noun nahi hai.
+`line` pehle `order `, phir id `12`, phir space, phir `idli`, phir space, phir `40` jodti hai. Naam aur price plate ke fields hain. Id ticket ka field hai. Price apni class nahi hai. `quickly` is line mein kahin nahi hai, kyunki pehle program ne use skip kiya.
 
-Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
+Khud try karo. `kind("cancel")` aur `kind("restaurant")` kya return karenge?
 
-## Dry run
-
-Nouns customer, order, aur dish rakho. Verb place ko method rakho. Adverb quickly chhodo kyunki woh data nahi hai. Us kaat ki ticket order 12 hai, dish idli, price 40. Id us ek order ki identity hai. Dish ka naam aur price uspe fields hain. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
+:::answer
+`cancel` `method` hai, kyunki woh doosri `if` mein hai. `restaurant` `class` hai, kyunki woh pehli `if` mein hai. Dono words `main` ke array mein nahi hain, isliye sample unhe print nahi karta. Method unhe pehle se jaanta hai.
+:::
 
 ## Common mistakes
 
-- Quickly naam ki class banana.
-- System naam ki ek class banana jo place, cook, aur print kare.
-- Price khona kyunki woh number tha, fancy noun nahi.
-- Sentence mein nouns aane se pehle database table se shuru karna.
+- `quickly` ko class bana dena. Uske paas field nahi hai.
+- Price `40` ko alag class bana dena, jab woh `PlateItem` ka ek number hai.
+- `place` ko naya noun maan lena. Woh kaam hai, data nahi.
+- Sirf class ka naam likhna aur id, naam, price na rakhna. Khaali box sentence complete nahi karta.
+- `kind` ke label ko hi object samajh lena. Pehli file print karti hai. Doosri file `new` karti hai.
 
 ## Summary
 
-- Nouns classes bante hain. Verbs methods bante hain. Adverbs chhoot jaate hain.
-- customer, order, aur dish rehte hain. quickly jaata hai.
-- place method hai, class nahi.
-- Pehli ticket order 12, idli, 40 hai.
-- Class ko fields ya methods chahiye. Sirf naam design nahi hai.
+- **Kaat.** `customer` aur `order` class hain. `place` method hai. `quickly` skip hai.
+- **Skip.** Adverb na data rakhta hai na kaam karta hai. Uske liye `new` nahi hai.
+- **Ticket.** `FoodTicket` id `12` rakhta hai aur `PlateItem` ko pakadta hai.
+- **Line.** Print `order 12 idli 40` hai. Naam aur price plate ke hain.
+- **Price field.** `40` ka apna method nahi hai, isliye woh class nahi bana.
+
+Agla chapter Parking lot hai, jahan ek spot ek plate rakhta hai ya khaali rehta hai.
 
 ## Practice
 
-1. Kaun sa word chhuta hai?
+1. `kind("fast")` kya return karega, aur us word ki class kyun nahi banti?
 
 :::answer
-quickly. Woh noun nahi hai aur woh verb nahi hai jise aap class pe rakh sako.
+`skip`. `fast` na pehli list mein hai na doosri mein. Woh `quickly` ki tarah tarika batata hai. Uske paas id, naam, ya price nahi. Class tab banti hai jab word data own kare. Method tab banta hai jab word `place`, `add`, ya `cancel` jaisa kaam ho. `fast` dono nahi hai.
 :::
 
-2. Pehli ticket kya hai?
+2. `new FoodTicket(7, new PlateItem("dosa", 50)).line()` kya print karega?
 
 :::answer
-order 12, dish idli, price 40.
-:::
-
-3. place kya hai?
-
-:::answer
-Method. Noun order hai. Verb place hai.
+`order 7 dosa 50`. `line` id, plate ka naam, aur plate ki price ko spaces se jodti hai. `7` ticket ka id hai. `dosa` aur `50` plate ke fields hain. `quickly` is string mein nahi aata. Price ab bhi field hai, alag class nahi.
 :::
 
 ## Interview Q&A
 
 :::qa
-Sentence kaise kaatte ho?
+quickly class kyun nahi hai?
 ---
-Nouns aur verbs underline karo. Adverbs aur adjectives chhodo jab tak woh asli data na hon, jaise price.
+`quickly` adverb hai. Woh batata hai kaam kitni jaldi hua. Woh id, naam, ya price store nahi karta, aur woh kisi field ko badalta nahi. `kind` use `skip` deta hai. Class us word ki banti hai jiske paas data ho, jaise `customer` aur `order`. Khaali Manager box sentence ko complete nahi karta.
 :::
 
 :::qa
-dish class hai ya field?
+place method hai aur order class hai. Farq kya hai?
 ---
-Is lesson mein ticket dish ka naam aur price order pe rakhta hai. Agar dishes ke baad apne menu rules hon, dish apni class kamati hai. Bolo aap kaun se version mein ho.
+`order` data own karta hai: ek id aur ek plate. `place` woh kaam hai jo ticket banata hai. Pehli file `place` ko `method` label deti hai. Doosri file woh kaam `new FoodTicket(12, plate)` se karti hai. Verb naya noun nahi banta. Naya noun tab aata hai jab naya data aaye, sirf naya kaam nahi.
 :::
 
 :::qa
-NounPick ne quickly ke liye kya print kiya?
+40 alag class kyun nahi hai?
 ---
-skip. Woh word type nahi banta. Printed line ek input pe rule hai. Printed line ek input pe rule hai.
+Is sentence mein `40` ek number hai. Uska koi method nahi. Woh `PlateItem` ka `price` field hai, `name` `idli` ke saath. `line` use seedha print karti hai: `order 12 idli 40`. Alag class tab banti jab price pe apna rule ho, jaise tax. Yeh chapter woh rule nahi chalata. Number field rehta hai.
 :::
 
 :::qa
-Id kis liye hai?
+Pehli file object kyun nahi banati?
 ---
-Identity. Order 12 ek order hai. Doosra place doosri id hogi. Printed line ek input pe rule hai.
+`NounPick` sirf label deta hai: class, method, ya skip. Galat label pe `new` galat box banata. `quickly` skip hai, isliye uska `new` hai hi nahi. `DeskOrder` tab `new` karta hai jab nouns pakke hon: plate ke paas naam aur price, ticket ke paas id. Print `order 12 idli 40` un fields ka proof hai.
 :::
-
-:::qa
-Is kaat ke baad agali class kya hai?
----
-Sirf woh noun jo sentence ko ab bhi chahiye. Manager mat jodo kyunki list chhoti dikhti hai.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

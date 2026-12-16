@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="hi" data-title-hi="OpenAPI docs — Spring Boot" data-title-en="OpenAPI docs — Spring Boot" data-desc-hi="OpenAPI path, method, aur required field likhta hai. Swagger UI us document ko draw karta hai. Document server nahi hai." data-desc-en="OpenAPI records the path, the method, and the required field. Swagger UI draws that document. The document is not the server." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>OpenAPI docs — Spring Boot</title>
+  <meta name="description" content="OpenAPI path, method, aur required field likhta hai. Swagger UI us document ko draw karta hai. Document server nahi hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-mvc/" data-chapter-link="spring/spring-mvc"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Spring MVC</span><span class="lang-en">Spring MVC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">11</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">12</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/xml-api/" data-chapter-link="spring/xml-api"><span class="num">13</span><span class="nav-title"><span class="lang-hi">XML API</span><span class="lang-en">XML API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-docs/" aria-current="page" data-chapter-link="spring/api-docs"><span class="num">17</span><span class="nav-title"><span class="lang-hi">OpenAPI docs</span><span class="lang-en">OpenAPI docs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-versioning/" data-chapter-link="spring/api-versioning"><span class="num">18</span><span class="nav-title"><span class="lang-hi">API versioning</span><span class="lang-en">API versioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">20</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">22</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" data-chapter-link="spring/testing-spring"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/security-jwt/" data-chapter-link="spring/security-jwt"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/actuator-and-logging/" data-chapter-link="spring/actuator-and-logging"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/docker-deploy/" data-chapter-link="spring/docker-deploy"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-service/" data-chapter-link="spring/project-library-service"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/microservices/" data-chapter-link="spring/microservices"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Microservices</span><span class="lang-en">Microservices</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/api-docs">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">OpenAPI docs</span><span class="lang-en">OpenAPI docs</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 17 of 29</p>
+      <p class="lede">OpenAPI path, method, aur required field likhta hai. Swagger UI us document ko draw karta hai. Document server nahi hai.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=openapi">openapi</a> <a class="tag" href="../../../search/?tag=swagger">swagger</a> <a class="tag" href="../../../search/?tag=contract">contract</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-teen-facts-file-mein-hain">Teen facts file mein hain</a></li><li><a href="#hi-swagger-ui-drawing-hai">Swagger UI drawing hai</a></li><li><a href="#hi-readme-document-aur-page">README, document, aur page</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Doosri team aapka method tab tak check nahi kar sakti jab tak path, HTTP method, aur required field ek file mein na hon. README ka paragraph insaan padhta hai, aur usme se shabd required gir sakta hai, kisi tool ke notice ke bina. Swagger UI us file ko form bana kar dikhata hai, aur woh drawing chal rahe server ka proof nahi hai. Interviewer contract aur method ke beech ka farak sunna chahta hai. Asli job mein GET <code>/cards</code> name required kehta hai, khali naam 400 hai, aur Meera 200 hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>OpenAPI ek aisa document hai jise machine padh sakti hai. Usme path, HTTP method, aur required fields likhe hote hain. English mein is document ko OpenAPI contract kehte hain. Swagger UI usi document ko page pe draw karta hai. Document chal raha server nahi hai. Server woh method hai jo request pe chalti hai. File badlo aur method na badlo, to drawing purani reh jaati hai.</p>
+<p>Chhota example: contract <code>GET /cards</code> kehta hai, aur field <code>name</code> required hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-teen-facts-file-mein-hain"><a href="#hi-teen-facts-file-mein-hain">Teen facts file mein hain</a></h3>
+<p>Contract teen cheezein lock karta hai. Path <code>/cards</code> hai. HTTP method GET hai. Field <code>name</code> required hai. Neeche ka JSON OpenAPI <code>3.0.3</code> ka chhota document hai. Yeh kisi chal rahe server ka response nahi hai. Yeh woh text hai jo tool padhta hai.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;openapi&quot;: &quot;3.0.3&quot;,
+  &quot;info&quot;: { &quot;title&quot;: &quot;Cards&quot;, &quot;version&quot;: &quot;1&quot; },
+  &quot;paths&quot;: {
+    &quot;/cards&quot;: {
+      &quot;get&quot;: {
+        &quot;parameters&quot;: [
+          { &quot;name&quot;: &quot;name&quot;, &quot;in&quot;: &quot;query&quot;, &quot;required&quot;: true, &quot;schema&quot;: { &quot;type&quot;: &quot;string&quot; } }
+        ],
+        &quot;responses&quot;: { &quot;200&quot;: { &quot;description&quot;: &quot;one card&quot; } }
+      }
+    }
+  }
+}</code></pre></figure>
+<p><code>openapi</code> version batata hai. <code>paths</code> ke neeche <code>/cards</code> hai. <code>get</code> HTTP method hai. <code>parameters</code> mein <code>name</code> query pe hai aur <code>required</code> true hai. Tool us call ko reject kar sakta hai jisme name na ho. README ki line &quot;name chahiye&quot; edit ho sakti hai, aur koi parser us giravat ko nahi pakadta. Program 1 yahi do facts print karta hai: <code>GET /cards</code>, phir <code>name required</code>. Woh file ko socket pe serve nahi karta.</p>
+<p>Program 2 us required rule ko do naam pe lagata hai. Khali string 400 hai. <code>Meera</code> 200 hai. Yeh wahi numbers hain jo validation chapter khali naam aur asli naam pe print karta hai. Yahan reason contract hai. Chal rahe method ki annotation validation wale chapter mein hai. Yeh chapter us annotation ko dobara nahi likhta. Document kehta hai name required, aur method check na kare, to UI ab bhi required dikhata hai aur server 200 de sakta hai. Woh farak hi bug hai.</p>
+<h3 id="hi-swagger-ui-drawing-hai"><a href="#hi-swagger-ui-drawing-hai">Swagger UI drawing hai</a></h3>
+<p><code>springdoc-openapi</code> document publish karta hai, aksar path <code>/v3/api-docs</code> pe. Swagger UI us file ko padh kar form draw karta hai. Method pe asli annotations <code>io.swagger.v3.oas.annotations.Operation</code> aur <code>@Parameter(required = true)</code> hain. Yahan woh import nahi hote, kyunki program plain JDK hai aur server start nahi hota.</p>
+<p>Drawing utni hi sach hai jitni file. Method hata do aur document chhod do, to UI ab bhi GET <code>/cards</code> dikhata hai. Method mein check jod do aur document purana chhod do, to UI name ko optional dikhata hai jabki server 400 de sakta hai. UI ka try button asli call hai. Yeh programs woh button nahi dabaate. Woh contract ki line aur rule ka status print karte hain.</p>
+<h3 id="hi-readme-document-aur-page"><a href="#hi-readme-document-aur-page">README, document, aur page</a></h3>
+<p>README ek paragraph hai. Shabd hil sakte hain. OpenAPI woh contract hai jise doosra program padh sakta hai. Swagger UI us contract ki tasveer hai. Tasveer method ko chalaati nahi. Isliye UI khol kar yeh mat kehna ki server wahi karta hai jo form dikha raha hai. Proof tab hai jab document ka required field aur method ka check ek hi naam <code>name</code> bolein.</p>
+<table><thead><tr><th></th><th>README paragraph</th><th>OpenAPI document</th><th>Swagger UI</th></tr></thead><tbody><tr><td>Kya hai</td><td>Insaan ke liye paragraph</td><td>Machine jo path, method, field padhe</td><td>Us document ka page</td></tr><tr><td>Syntax</td><td>seedhi lines</td><td><code>openapi</code> <code>3.0.3</code> JSON</td><td>page jo JSON padhe</td></tr><tr><td>Kab use karo</td><td>Kahani ek insaan ko</td><td>Doosra program check kare</td><td>Contract dekhna ho</td></tr><tr><td>Speed ya memory</td><td>Koi parse nahi</td><td>Chhoti JSON file</td><td>File draw karta hai, method nahi chalata</td></tr><tr><td>Common pitfall</td><td>required gir jaaye, tool na dekhe</td><td>File method se alag ho jaaye</td><td>Drawing ko server maan lena</td></tr></tbody></table>
+<p>Kaun sa chunoon? Doosre program ke liye OpenAPI document chuno kyunki path, method, aur required field usme likhe hain, README insaan ki kahani ke liye rakho, aur Swagger UI sirf dekhne ke liye kholo.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Contract ki do lines. Output se pehle guess karo.</p>
+<figure class="code"><figcaption><span>ReadContract.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ReadContract {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the contract records method, path, and that name is required</span>
+        String method = <span class="tok-s">&quot;GET&quot;</span>;
+        String path = <span class="tok-s">&quot;/cards&quot;</span>;
+        <span class="tok-k">boolean</span> nameRequired = <span class="tok-l">true</span>;
+        System.out.println(method + <span class="tok-s">&quot; &quot;</span> + path);
+        System.out.println(nameRequired ? <span class="tok-s">&quot;name required&quot;</span> : <span class="tok-s">&quot;name optional&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>GET /cards
+name required</code></pre></figure>
+<p>Pehli line method aur path hai. Doosri line required field hai. <code>nameRequired</code> true hai, isliye optional wali line nahi aati. Yeh print document ke facts hain. Koi port open nahi hota, aur Swagger UI yahan draw nahi hota.</p>
+<p>Ab khali naam, phir Meera. Dono status guess karo.</p>
+<figure class="code"><figcaption><span>NameStatus.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NameStatus {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a blank name fails the contract; Meera passes it</span>
+        System.out.println(status(<span class="tok-s">&quot;&quot;</span>));
+        System.out.println(status(<span class="tok-s">&quot;Meera&quot;</span>));
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> status(String name) {
+        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isBlank()) {
+            <span class="tok-k">return</span> <span class="tok-n">400</span>;
+        }
+        <span class="tok-k">return</span> <span class="tok-n">200</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>400
+200</code></pre></figure>
+<p>Khali string blank hai, isliye 400 hai. <code>Meera</code> mein letter hain, isliye 200 hai. Yeh rule wahi hai jo document <code>name</code> required se kehta hai. Yeh live server ka status code nahi hai. Method <code>status</code> number return karti hai, aur <code>main</code> use print karti hai. Spaces bhi blank hain, kyunki <code>isBlank</code> unhe bhi fail karta hai. Yeh program khali string bhejta hai.</p>
+<p>Khud try karo. Document name required kehta hai, aur method check nahi karti. UI kya dikhata hai, aur server kya de sakta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>UI required dikhata hai, kyunki woh document padhta hai, method nahi. Server 200 de sakta hai jab method khali naam ko jaane de. Document aur method alag ho sakte hain. Proof tab hai jab dono <code>name</code> ko required bolein. Drawing akeli server ko 400 nahi banati.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>README ki line ko contract maan lena. Tool us paragraph ko required field ki tarah nahi padhta.</li><li>Swagger UI ko yeh samajhna ki method sach mein maujood hai. UI file draw karta hai.</li><li>Document mein name required likhna aur method mein check na lagana. UI required dikhata hai, server 200 de sakta hai.</li><li>Method mein check laga kar document purana chhod dena. UI optional dikhata hai, server 400 de sakta hai.</li><li>In programs ke print ko live HTTP call samajhna. Yahan koi server start nahi hota.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Contract.</strong> OpenAPI path, HTTP method, aur required field ek file mein likhta hai.</li><li><strong>Machine.</strong> Doosra program us JSON ko padh sakta hai. README ka paragraph tool nahi padhta.</li><li><strong>Drawing.</strong> Swagger UI document ko form banata hai aur method ko khud nahi chalata.</li><li><strong>Gap.</strong> Document aur method alag ho sakte hain. UI purani file dikhata rehta hai.</li><li><strong>Name.</strong> Khali naam is rule pe 400 hai, aur Meera 200 hai, bina live server ke.</li></ul>
+<p>Agla chapter API versioning hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>ReadContract</code> kya print karta hai, aur woh server ka response kyun nahi hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pehli line <code>GET /cards</code> hai. Doosri line <code>name required</code> hai. Dono contract ke facts hain, <code>nameRequired</code> true hone se. Koi socket nahi khulta aur koi UI draw nahi hota. OpenAPI JSON wahi facts file ke roop mein rakhta hai. Print us file ka chhota padhna hai.</p></div></details>
+<ol start="2"><li><code>NameStatus</code> khali naam aur Meera pe kya print karta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pehle <code>400</code>, phir <code>200</code>. Khali string <code>isBlank</code> pe fail hoti hai, isliye status 400 hai. <code>Meera</code> mein letter hain, isliye status 200 hai. Yeh wahi required rule hai jo document name pe kehta hai. Number <code>main</code> ka print hai, kisi chal rahe server ka HTTP status nahi.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>OpenAPI document kya lock karta hai?</summary><div class="qa__a prose"><p>Woh path, HTTP method, aur required fields lock karta hai. Is chapter mein path /cards hai, method GET hai, aur name required hai. JSON openapi 3.0.3 hai, aur woh chal rahe server ka response nahi hai. Doosra program us file ko padh kar call check kar sakta hai. README ka paragraph wahi lock nahi hai, kyunki shabd gir sakte hain.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Swagger UI server kyun nahi hai?</summary><div class="qa__a prose"><p>Swagger UI OpenAPI file ko padh kar form draw karta hai. springdoc-openapi aksar /v3/api-docs pe woh file deta hai. Method hat jaaye aur file reh jaaye, to UI purana GET dikhata rehta hai. Try button asli call ho sakti hai. Is chapter ke programs woh button nahi dabaate. Woh contract ki line aur rule ka status print karte hain.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Khali naam 400 aur Meera 200 yahan kya kehte hain?</summary><div class="qa__a prose"><p>Yeh contract ke required name ka natija hai. Khali string fail hai, isliye 400. Meera pass hai, isliye 200. Validation chapter wahi numbers khali naam aur asli naam pe print karta hai. Yahan annotation dobara nahi likha gaya. Print ek method ka return hai, live server ka packet nahi.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Document required kahe aur method check na kare, to kya dikhta hai?</summary><div class="qa__a prose"><p>Swagger UI document padhta hai, isliye name required dikhta hai. Server method chalata hai, isliye woh 200 de sakta hai jab check ho hi nahi. Dono ka farak bug hai. Proof tab hai jab document aur method dono name ko required bolein. UI akela method ko badal nahi deta.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-library-api/"><span>Pichla</span><strong>Project: Library API</strong></a><a class="pager__next" href="../api-versioning/"><span>Agla</span><strong>API versioning</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 17 of 29</p>
+      <p class="lede">OpenAPI records the path, the method, and the required field. Swagger UI draws that document. The document is not the server.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=openapi">openapi</a> <a class="tag" href="../../../search/?tag=swagger">swagger</a> <a class="tag" href="../../../search/?tag=contract">contract</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-three-facts-live-in-the-file">Three facts live in the file</a></li><li><a href="#en-swagger-ui-is-a-drawing">Swagger UI is a drawing</a></li><li><a href="#en-a-readme-a-document-and-a-page">A README, a document, and a page</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>Another team cannot check your method until the path, the HTTP method, and the required field sit in one file. A person reads a README paragraph, and the word required can fall out of it with no tool noticing. Swagger UI turns that file into a form, and the drawing is not proof of the running server. An interviewer wants the gap between the contract and the method. Where you'll see this in a real job: GET <code>/cards</code> says name is required, a blank name is 400, and Meera is 200.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>OpenAPI is a document a machine can read. It records the path, the HTTP method, and the required fields. The English name for this document is an OpenAPI contract. Swagger UI draws that same document on a page. The document is not the running server. The server is the method that runs on a request. Change the file and leave the method, and the drawing stays old.</p>
+<p>Tiny example: the contract says <code>GET /cards</code>, and the field <code>name</code> is required.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-three-facts-live-in-the-file"><a href="#en-three-facts-live-in-the-file">Three facts live in the file</a></h3>
+<p>The contract locks three things. The path is <code>/cards</code>. The HTTP method is GET. The field <code>name</code> is required. The JSON below is a small OpenAPI <code>3.0.3</code> document. It is not a response from a running server. It is the text a tool reads.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;openapi&quot;: &quot;3.0.3&quot;,
+  &quot;info&quot;: { &quot;title&quot;: &quot;Cards&quot;, &quot;version&quot;: &quot;1&quot; },
+  &quot;paths&quot;: {
+    &quot;/cards&quot;: {
+      &quot;get&quot;: {
+        &quot;parameters&quot;: [
+          { &quot;name&quot;: &quot;name&quot;, &quot;in&quot;: &quot;query&quot;, &quot;required&quot;: true, &quot;schema&quot;: { &quot;type&quot;: &quot;string&quot; } }
+        ],
+        &quot;responses&quot;: { &quot;200&quot;: { &quot;description&quot;: &quot;one card&quot; } }
+      }
+    }
+  }
+}</code></pre></figure>
+<p><code>openapi</code> names the version. Under <code>paths</code> sits <code>/cards</code>. <code>get</code> is the HTTP method. Inside <code>parameters</code>, <code>name</code> is on the query and <code>required</code> is true. A tool can reject a call that omits name. A README line that says the name is needed can be edited, and no parser catches the loss. Program 1 prints those two facts: <code>GET /cards</code>, then <code>name required</code>. It does not serve the file on a socket.</p>
+<p>Program 2 applies that required rule to two names. An empty string is 400. <code>Meera</code> is 200. Those are the same numbers the validation chapter prints for a blank name and a real name. The reason here is the contract. The annotation on the running method lives in the validation chapter. This chapter does not write that annotation again. If the document says name is required and the method does not check, the UI still shows required and the server can still return 200. That gap is the bug.</p>
+<h3 id="en-swagger-ui-is-a-drawing"><a href="#en-swagger-ui-is-a-drawing">Swagger UI is a drawing</a></h3>
+<p><code>springdoc-openapi</code> publishes the document, often at <code>/v3/api-docs</code>. Swagger UI reads that file and draws a form. The real annotations on a method are <code>io.swagger.v3.oas.annotations.Operation</code> and <code>@Parameter(required = true)</code>. They are not imported here, because the program is plain JDK and no server starts.</p>
+<p>The drawing is only as true as the file. Delete the method and leave the document, and the UI still lists GET <code>/cards</code>. Add a check in the method and leave the document old, and the UI shows name as optional while the server can return 400. The try button on the UI is a real call. These programs do not press it. They print the contract line and the status the rule would give.</p>
+<h3 id="en-a-readme-a-document-and-a-page"><a href="#en-a-readme-a-document-and-a-page">A README, a document, and a page</a></h3>
+<p>A README is one paragraph. The words can move. OpenAPI is the contract another program can read. Swagger UI is a picture of that contract. The picture does not run the method. Do not open the UI and say the server does what the form shows. The proof is that the required field in the document and the check in the method both name <code>name</code>.</p>
+<table><thead><tr><th></th><th>README paragraph</th><th>OpenAPI document</th><th>Swagger UI</th></tr></thead><tbody><tr><td>What it is</td><td>A paragraph for a person</td><td>A machine reads path, method, and field</td><td>The page of that document</td></tr><tr><td>Syntax</td><td>plain lines</td><td><code>openapi</code> <code>3.0.3</code> JSON</td><td>a page that reads the JSON</td></tr><tr><td>When to use</td><td>A story for one person</td><td>Another program must check</td><td>You want to look at the contract</td></tr><tr><td>Performance or memory</td><td>No parse</td><td>A small JSON file</td><td>It draws the file and does not run the method</td></tr><tr><td>Common pitfall</td><td>required falls out and no tool sees it</td><td>The file drifts from the method</td><td>Treating the drawing as the server</td></tr></tbody></table>
+<p>Which one should you pick? Pick the OpenAPI document for another program because the path, the method, and the required field are written there, keep the README for the human story, and open Swagger UI only to look.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Two lines of the contract. Guess them before the output.</p>
+<figure class="code"><figcaption><span>ReadContract.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ReadContract {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the contract records method, path, and that name is required</span>
+        String method = <span class="tok-s">&quot;GET&quot;</span>;
+        String path = <span class="tok-s">&quot;/cards&quot;</span>;
+        <span class="tok-k">boolean</span> nameRequired = <span class="tok-l">true</span>;
+        System.out.println(method + <span class="tok-s">&quot; &quot;</span> + path);
+        System.out.println(nameRequired ? <span class="tok-s">&quot;name required&quot;</span> : <span class="tok-s">&quot;name optional&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>GET /cards
+name required</code></pre></figure>
+<p>The first line is the method and the path. The second line is the required field. <code>nameRequired</code> is true, so the optional line is not printed. This print is the facts of the document. No port opens, and Swagger UI is not drawn here.</p>
+<p>Now a blank name, then Meera. Guess both statuses.</p>
+<figure class="code"><figcaption><span>NameStatus.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NameStatus {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a blank name fails the contract; Meera passes it</span>
+        System.out.println(status(<span class="tok-s">&quot;&quot;</span>));
+        System.out.println(status(<span class="tok-s">&quot;Meera&quot;</span>));
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> status(String name) {
+        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isBlank()) {
+            <span class="tok-k">return</span> <span class="tok-n">400</span>;
+        }
+        <span class="tok-k">return</span> <span class="tok-n">200</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>400
+200</code></pre></figure>
+<p>An empty string is blank, so the status is 400. <code>Meera</code> has letters, so the status is 200. This rule is what the document says with <code>name</code> required. It is not a status code from a live server. The method <code>status</code> returns a number, and <code>main</code> prints it. Spaces are blank too, because <code>isBlank</code> fails them as well. This program sends an empty string.</p>
+<p>Try it yourself. The document says name is required, and the method does not check. What does the UI show, and what can the server return?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The UI shows required, because it reads the document, not the method. The server can return 200 when the method lets a blank name through. The document and the method can disagree. The proof is that both call <code>name</code> required. The drawing alone does not make the server return 400.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Treating a README line as the contract. A tool does not read that paragraph as a required field.</li><li>Believing Swagger UI means the method exists. The UI draws the file.</li><li>Writing name as required in the document and adding no check in the method. The UI shows required, and the server can return 200.</li><li>Adding the check in the method and leaving the document old. The UI shows optional, and the server can return 400.</li><li>Treating these prints as a live HTTP call. No server starts here.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Contract.</strong> OpenAPI writes the path, the HTTP method, and the required field in one file.</li><li><strong>Machine.</strong> Another program can read that JSON. A tool does not read a README paragraph.</li><li><strong>Drawing.</strong> Swagger UI turns the document into a form and does not run the method by itself.</li><li><strong>Gap.</strong> The document and the method can disagree. The UI keeps showing the old file.</li><li><strong>Name.</strong> A blank name is 400 on this rule, and Meera is 200, with no live server.</li></ul>
+<p>The next chapter is API versioning.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>ReadContract</code> print, and why is that not a server response?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The first line is <code>GET /cards</code>. The second line is <code>name required</code>. Both are facts of the contract, because <code>nameRequired</code> is true. No socket opens and no UI is drawn. The OpenAPI JSON keeps those same facts as a file. The print is a short reading of that file.</p></div></details>
+<ol start="2"><li>What does <code>NameStatus</code> print for a blank name and for Meera?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>First <code>400</code>, then <code>200</code>. An empty string fails <code>isBlank</code>, so the status is 400. <code>Meera</code> has letters, so the status is 200. This is the same required rule the document states for name. The number is a print from <code>main</code>, not an HTTP status from a running server.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does an OpenAPI document lock?</summary><div class="qa__a prose"><p>It locks the path, the HTTP method, and the required fields. In this chapter the path is /cards, the method is GET, and name is required. The JSON is openapi 3.0.3, and it is not a response from a running server. Another program can read that file and check a call. A README paragraph is not the same lock, because the words can fall out.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is Swagger UI not the server?</summary><div class="qa__a prose"><p>Swagger UI reads the OpenAPI file and draws a form. springdoc-openapi often serves that file at /v3/api-docs. If the method is gone and the file remains, the UI still shows the old GET. The try button can be a real call. The programs in this chapter do not press that button. They print the contract line and the status of the rule.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What do blank-name 400 and Meera 200 say here?</summary><div class="qa__a prose"><p>They are the result of the contract's required name. An empty string fails, so the status is 400. Meera passes, so the status is 200. The validation chapter prints those same numbers for a blank name and a real name. The annotation is not written again here. The print is a method return, not a packet from a live server.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What do you see when the document says required and the method does not check?</summary><div class="qa__a prose"><p>Swagger UI reads the document, so name shows as required. The server runs the method, so it can return 200 when the check is missing. That gap is the bug. The proof is that the document and the method both call name required. The UI alone does not change the method.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-library-api/"><span>Previous</span><strong>Project: Library API</strong></a><a class="pager__next" href="../api-versioning/"><span>Next</span><strong>API versioning</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

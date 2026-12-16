@@ -163,7 +163,7 @@ Try it yourself. GET `/desk` on `HelloDesk`. What are the two lines?
 - **Hours.** `/hours` returns open, the same shape, a second path.
 - **Text.** The body is a string. JSON is a later chapter.
 
-Next, the name can sit in the path, and the fee can sit in a query parameter.
+The next chapter is Spring MVC. It shows a view name beside a body. After that, the name can sit in the path.
 
 ## Practice
 

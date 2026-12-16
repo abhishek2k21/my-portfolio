@@ -2,26 +2,57 @@
 title: "Bill baantna"
 slug: splitwise
 section: lld
-description: "300 ko 3 se baantna 100 hai. 100 ko 3 se baantna 33 hai, remainder 1."
-tags: ["split","bill","remainder"]
+description: "300 ko 3 logon mein share 100 hai, remainder 0. 100 ko 3 mein share 33 hai, remainder 1."
+tags: ["split", "bill", "remainder"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Jo split remainder chupke gira de woh paise banata hai ya khota hai. 100 ko 3 se divide sabke liye 33 nahi hai bina bache ke. Class ko share aur remainder bolna hai, aur group ko bolna hai kisne pay kiya.
+Jo split bacha hua rupaya chhupa de, woh kisi ke paise kam kar deta hai. `100` ko `3` se divide karne pe har koi `33` nahi le sakta bina ek rupaya bache. Interviewer poochta hai `33` teen baar `100` kyun nahi bante, kaun pay karta hai, aur payer khud ko kyun nahi deta. Asli job mein share aur remainder dono line pe hote hain. Integer bill float se settled nahi hota.
 
 ## Definition
 
-GroupBill.settle share 100 return karta hai jab 300, 3 se divide ho. Main phir kahani ka naam leta hai: A ne 300 pay kiye, B A ko 100 dena hai, C A ko 100 dena hai. A pehle hi pay kar chuka, isliye A, A ko nahi dena. ShareMath integer share aur remainder return karta hai. 300 aur 3 hai share 100 remainder 0. 100 aur 3 hai share 33 remainder 1. Remainder woh rupaya hai jo aapne assign nahi kiya. Use print se hata dena kitab ko unbalanced chhupa deta hai.
+Equal split har insaan ka share aur bacha hua remainder dono batata hai. Yeh chapter integer rakhta hai. English mein bache hue hisse ko remainder kehte hain. Share `total / people` hai. Remainder `total % people` hai. Dono ka jod wapas total hona chahiye.
 
-Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
+Chhota example: `300` aur `3` pe share `100` hai, remainder `0`. `100` aur `3` pe share `33` hai, remainder `1`. `33` teen baar `99` hai, `100` nahi.
+
+## How it works
+
+### Integer divide fraction nahi banata
+
+`ShareMath.split` pehle `people <= 0` dekhta hai. True ho to `"no people"` return hota hai. Zero se divide exception hai. Method use chalne hi nahi deta. Sample zero log nahi bhejta. Phir `share = total / people` aur `remainder = total % people`. Dono `int` hain. `300 / 3` `100` hai. `300 % 3` `0` hai. `100 / 3` `33` hai. `100 % 3` `1` hai. Java positive integers pe division zero ki taraf kaat-ti hai. Remainder woh hissa hai jo share mein nahi gaya.
+
+`33 + 33 + 33` `99` hai. Bacha `1` remainder hai. `share * people + remainder` wapas `100` hota hai. Agar aap remainder print se hata do, kitab `99` dikhati hai aur bill `100` tha. Koi ek rupaya chhup jaata hai. Yeh file remainder report karti hai. Woh yeh nahi chunti ki extra rupaya B ko mile ya C ko. Woh faisla alag rule hai. Chhupana us faisle ko gayab kar deta hai.
+
+`double` se `100 / 3.0` `33.333...` banta hai. Paise aise settle nahi hote. Round ka rule alag chapter ka kaam hoga. Yahan `int` isliye hai taaki bacha hua hissa ek number bankar dikhe, chhote se fraction bankar na ghoome.
+
+### Payer khud ko nahi deta
+
+`GroupBill.settle` uneven bill ko `"uneven "` + total se mana karta hai, jab `total % people != 0`. Even bill `"share "` + `total / people` deta hai. `main` `settle(300, 3)` print karta hai. Woh `share 100` hai. Phir teen lines khud likhta hai: `A paid 300`, `B owes A 100`, `C owes A 100`. Yeh teen lines method ne calculate nahi ki. Kahani is `main` mein fixed hai: A ne poora bill diya, log teen hain, share `100` hai.
+
+A khud ko nahi deta, kyunki A ne `300` pehle hi pay kar diya. Har insaan ka hissa `100` hai. A ka `100` us `300` ke andar hai. B `100` dena hai. C `100` dena hai. `100 + 100` `200` hai, jo A ko wapas milta hai. A ka apna `100` plus yeh `200` wapas `300` hai. Agar A se phir `100` loge, A do baar pay karega. Sample A ko owes line nahi deta.
+
+`settle(100, 3)` is file mein chalta nahi. Woh `"uneven 100"` return karta, kyunki `100 % 3` `0` nahi. `GroupBill` adha share nahi deta. `ShareMath` wahi numbers pe share aur remainder dono deta hai. Do policies hain. Ek settle tab tak mana karti hai jab tak bill poora divide na ho. Doosri bacha hua rupaya dikhati hai. Interview mein bolo kaun si policy hai. Dono ko ek method mat banao jo kabhi `uneven` kahe aur kabhi remainder chhupa de.
+
+### Log zero hon to divide mat karo
+
+`people <= 0` dono classes mein pehle hai. `3` sample ka count hai. Negative count bhi divide ko todta hai. Return `"no people"` hai, number nahi. Isse caller ko pata chalta hai ki share `0` isliye nahi aaya kyunki bill `0` tha, balki log hi nahi the. `0` bill aur `3` log alag sawal hai: share `0`, remainder `0`. Woh valid split hai. Sample use nahi chalata. Zero log invalid input hai.
+
+| | Poora divide | Bacha hua hissa |
+| --- | --- | --- |
+| Kya hai | Remainder `0` hai | Remainder `0` nahi hai |
+| Syntax | `settle` `share 100` deta hai | `split` share aur remainder deta hai |
+| Kab use karo | Bill logon mein poora divide ho | Kitab ko bacha rupaya dikhana ho |
+| Speed ya memory | Ek `/` aur ek `%` | Wahi do operators, leftover dikhta hai |
+| Common pitfall | A se dubara share maang lena | Remainder hata kar bill settled keh dena |
+
+Bill poora divide ho to `settle` ka share chuno. Bacha dikhana ho to `split` chuno. Remainder ko print se mat girao.
 
 ## Example
 
-Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
-
-A ne 300 diye. Teen log baantte hain. B aur C har ek A ko 100 denge.
+A ne `300` diye. Teen log hain. Pehli line share kya hogi, aur B aur C kya denge? Output se pehle char lines guess karo.
 
 ```java SplitBill.java run
 class GroupBill {
@@ -57,7 +88,9 @@ B owes A 100
 C owes A 100
 ```
 
-300 poora divide hota hai. 100 ko 3 se divide karne pe remainder 1 bachta hai.
+`300 % 3` `0` hai, isliye uneven branch nahi chalti. `300 / 3` `100` hai. Agla teen print `main` ke fixed strings hain. A payer hai. B aur C har ek `100` denge. A ki owes line nahi hai.
+
+Ab do splits. `300` teen se, aur `100` teen se. Dono lines output se pehle guess karo.
 
 ```java ShareMath.java run
 public class ShareMath {
@@ -85,90 +118,68 @@ share 100 remainder 0
 share 33 remainder 1
 ```
 
-300 / 3 hai 100. share 100 print karo, phir A, B, aur C ki teen sentences. Phir 300 % 3 hai 0, isliye remainder 0. 100 / 3 hai 33 aur 100 % 3 hai 1. Kisi ko woh extra rupaya lena hoga, warna shares 100 pe wapas nahi judte. Yeh file remainder report karti hai. Woh insaan nahi chunti.
+Pehli line poori divide hoti hai. Doosri `100 / 3` `33` hai aur `100 % 3` `1` hai. `33` teen baar `99` hai. Bacha `1` remainder hai. Method yeh nahi kehta ki woh `1` kisko milega.
 
-Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
+Khud try karo. `split(100, 3)` ke numbers se `share * people + remainder` kya hai?
 
-## Dry run
-
-Even: share 100, A ne 300 pay kiye, B 100 dena hai, C 100 dena hai. Math: 300 pe remainder 0, 100 pe remainder 1. 33 plus 33 plus 33 hai 99, 100 nahi. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
+:::answer
+`33 * 3 + 1` `100` hai. Yahi total wapas aata hai. Sirf `33` teen baar `99` hai, isliye remainder chhupana bill ko ek rupaya chhota kar deta hai. Method insaan nahi chunta. Woh sirf `share 33 remainder 1` print karta hai.
+:::
 
 ## Common mistakes
 
-- Floating division use karke 33.33 ko settled rupaya kehna.
-- Remainder gira kar phir bhi kehna ki bill poori baant gayi.
-- A se phir charge karna jab A ne poora bill pay kar diya.
-- Extra rupaya kise mile yeh chunna bina yeh kahe ki aapne chuna.
+- `double` se `33.33` ko settled rupaya keh dena. Yeh chapter `int` rakhta hai.
+- Remainder hata kar kehna ki bill poori bant gayi. `99` `100` nahi hai.
+- A se phir `100` lena jab A ne `300` pehle hi pay kar diya.
+- Extra rupaya kisi ko de dena bina yeh kahe ki aapne chuna. `ShareMath` chunta nahi.
+- `settle` se uneven bill ka adha share nikalna. Woh method `"uneven 100"` kehta hai.
 
 ## Summary
 
-- 300 ko 3 se divide karne pe share 100 hai. Remainder 0 hai.
-- A ne 300 pay kiye. B aur C har ek A ko 100 denge.
-- 100 ko 3 se divide karne pe share 33 remainder 1 hai.
-- 33 teen baar 99 hai. Gayab rupaya remainder hai.
-- Math remainder report karta hai. Woh use assign nahi karta.
+- **Poora bill.** `300 / 3` share `100` hai. `300 % 3` remainder `0` hai.
+- **Kaun deta hai.** A ne `300` pay kiye. B aur C har ek A ko `100` dete hain. A khud ko nahi deta.
+- **Adhura bill.** `100 / 3` share `33` hai. Remainder `1` hai.
+- **Jod.** `33` teen baar `99` hai. Bacha rupaya remainder hai, chhupa hua hissa nahi.
+- **Do policies.** `settle` uneven ko mana karta hai. `split` share aur remainder dono dikhata hai.
+
+Agla chapter LRU cache hai, jahan get bhi use hai aur bhara box sabse purani key nikalta hai.
 
 ## Practice
 
-1. settle(300, 3) kya print karta hai?
+1. `GroupBill.settle(100, 3)` kya return karega? `ShareMath.split(100, 3)` usi input pe kya karega?
 
 :::answer
-share 100.
+`settle` `"uneven 100"` return karta hai, kyunki `100 % 3` `0` nahi hai. Woh share nahi deta. `split` `"share 33 remainder 1"` return karta hai. Dono `100` aur `3` dekhte hain. Ek policy settle rokti hai. Doosri bacha hua rupaya dikhati hai. `33` teen baar `99` hai.
 :::
 
-2. A ko kaun dena hai?
+2. Log `0` hon aur total `300` ho. `split` kya return karta hai, aur divide kyun nahi hota?
 
 :::answer
-B aur C, 100 har ek. A ne 300 pay kiye.
-:::
-
-3. 100 ko 3 se baantna kya hai?
-
-:::answer
-share 33 remainder 1.
+`"no people"`. `people <= 0` pehle check hai. `300 / 0` chalta hi nahi, kyunki zero se divide exception hai. Share `0` iska matlab nahi hai. Share `0` tab hota jab bill `0` ho aur log `3` hon. Zero log invalid input hai, zero bill nahi.
 :::
 
 ## Interview Q&A
 
 :::qa
-Integer division kyun?
+100 ko 3 se divide karne pe 33 kyun kaafi nahi?
 ---
-Is lesson mein rupaya poora number hai. 33.33 is model mein coin ki tarah nahi diya ja sakta.
+Integer division `100 / 3` ko `33` banati hai. `100 % 3` `1` hai. `33 + 33 + 33` `99` hai, `100` nahi. Bacha rupaya remainder hai. `share * people + remainder` wapas total deta hai. Remainder hataoge to kitab ek rupaya chhoti dikhegi. `ShareMath` `share 33 remainder 1` print karta hai aur yeh nahi chunta ki extra rupaya kisko mile.
 :::
 
 :::qa
-Remainder kis liye hai?
+A khud ko 100 kyun nahi deta?
 ---
-Bill ka woh hissa jo abhi kisi ko nahi diya. Use chhupao aur shares galat total judenge. Printed line ek input pe rule hai.
+A ne poora `300` pay kar diya. Har insaan ka share `100` hai, aur A ka hissa us payment ke andar hai. B A ko `100` deta hai. C A ko `100` deta hai. `200` wapas plus A ka apna `100` wapas `300` hai. A se phir `100` loge to A do baar pay karega. Sample A ki owes line print nahi karta.
 :::
 
 :::qa
-A, A ko kyun nahi dena?
+settle aur split ki policy alag kyun hai?
 ---
-A ne merchant ko pay kiya. Baaki A ko lautate hain. A ka apna share 300 mein pehle se tha.
+`GroupBill.settle` tab `"uneven "` plus total kehta hai jab remainder `0` na ho. Woh adha share return nahi karta. `300` aur `3` pe woh `share 100` deta hai. `ShareMath.split` hamesha share aur remainder dono print karta hai, `share 100 remainder 0` aur `share 33 remainder 1`. Ek method tab tak settle nahi karta jab tak bill na kate. Doosra bacha hua hissa dikhata hai.
 :::
 
 :::qa
-File kya karne se mana karti hai?
+Float 33.33 kyun nahi?
 ---
-Chunna ki kaun sa dost extra rupaya lega. Woh product rule hai jo aapko bolna hai, chhupa modulo nahi.
+`100 / 3.0` lambi fraction hai. Paise us fraction pe seedha settle nahi hote. Round ka rule alag faisla hai, aur yeh chapter use nahi chalata. `int` division remainder ko ek number bana kar dikhati hai. `1` gayab nahi hota. Kitab `share * people + remainder` se total check kar sakti hai. Float woh check chhupa deta hai.
 :::
-
-:::qa
-Baad ki class kya hai?
----
-Kisne kise pay kiya uska ledger. Share method hisaab rehta hai. Ledger record hai. Printed line ek input pe rule hai.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

@@ -2,94 +2,75 @@
 title: "Merge Conflicts"
 slug: merge-conflicts
 section: git-devops
+description: "Conflict ka matlab Git ne guess karne se mana kar diya, markers teen hain, aur git add hi path ko resolved mark karta hai."
+tags: ["git", "conflict", "merge", "rebase"]
 code: none
-description: "Conflict markers ka matlab, merge aur rebase mein ours aur theirs ka farq, aur file ko resolved kaise mark karte hain."
-tags: [git, conflict, merge, rebase]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Conflict ka matlab Git toot gaya, yeh nahi hai. Matlab dono branches ne same region ko alag tarah badla, aur Git akela decide nahi karna chahta. Woh file mein markers chhod deta hai aur aapse kehta hai ki final text aap chuno. Markers teen hain. <<<<<<< se upar wala hissa shuru hota hai, ======= beech hai, aur >>>>>>> doosra hissa khatam karta hai. In teeno lines ko final file mein rehna nahi chahiye. Kabhi ek side sahi hoti hai, kabhi dono ke tukde milakar nayi line banani padti hai. Commit tab tak mat karo jab tak markers gayab na hon.
+Conflict ka matlab Git toot gaya, yeh nahi hai. Matlab dono branches ne same region alag tarike se badla, aur Git akela final text nahi chunna chahta. Markers commit mein reh jaayen to woh text production tak ja sakta hai, kyunki Git un characters ko valid file maan leta hai. Asli job mein do log ek hi file chhu te hain, aur review tabhi aage badhti hai jab final text dono changes ka matlab rakhe. Yeh chapter wahi rukna aur aage badhna hai.
 
-Merge aur rebase dono markers use karte hain, lekin ours aur theirs ke naam same nahi rehte. Jab aap main pe khade hokar feature merge karte ho, ours main hai aur theirs feature hai. Rebase mein Git pehle onto branch pe jaata hai aur aapki commit ko replay karta hai, isliye ours onto branch hai aur theirs aapki commit hai. Is ulat-pher ko yaad rakho, kyunki git checkout --ours galat side rakh sakta hai. Status unmerged paths dikhata hai. git add resolved file ko mark karta hai. Phir merge ho to commit ya merge --continue, rebase ho to rebase --continue. Samajh na aaye to --abort.
+## Definition
 
-## 1. Markers
+Conflict tab hota hai jab Git do diffs ko bina guess ke jod nahi sakta. Woh file mein teen markers chhod deta hai aur index mein us path ko teen stages pe rakhata hai. `<<<<<<<` pehli side shuru karta hai, `=======` beech hai, aur `>>>>>>>` doosri side khatam karta hai. In teeno lines ko final file mein rehna nahi chahiye. `git add` resolved file ko normal stage pe laata hai. Sirf save karna kaafi nahi.
 
-### 1.1 Teen lines
+Chhota example: `main` pe `rice` hai aur `feature/menu` ne usi line ko `dal` kar diya. Git dono text dikhata hai. Aap `rice`, `dal`, ya dono rakhte ho, markers hataate ho, phir add karte ho.
 
-Ek conflict block aise dikhta hai. Pehli line <<<<<<< HEAD ya koi branch naam. Uske baad woh text jo current side chahti hai. Phir =======. Phir doosri side ka text. Phir >>>>>>> feature/menu. HEAD ka matlab yahan operation ke hisaab se badalta hai, isliye label padho, assume mat karo. Kai blocks ek hi file mein ho sakte hain. Har block ko alag resolve karo. Editor ke buttons bhi yahi teen hisse dikhate hain: current, incoming, aur dono. Button dabane se pehle code padho, kyunki dono buttons galat ho sakte hain agar asal jawab mix hai.
+## How it works
 
-Markers ko comment samajh kar chhod dena sabse common bug hai. Code compile ho bhi jaaye agar marker string ke andar aa jaaye, lekin logic toota rehta hai. git diff --check conflict markers aur kuch whitespace errors dikhata hai. Commit se pehle use chalao. Final file mein <<<<<<< jaisa text tabhi rehna chahiye jab aap sach mein woh characters store karna chahte ho, jo lagbhag kabhi nahi hota. Tests chalao. Menu file ho to dono dishes rehni chahiye ya ek, product rule se, Git ke rule se nahi. Git sirf text jodta hai. Meaning aap dete ho.
+### Markers aur index ki stages
 
-### 1.2 Index ki teen stages
+Ek block pehli line `<<<<<<< HEAD` ya branch naam se shuru hota hai. Uske baad current side ka text, phir `=======`, phir doosri side, phir `>>>>>>> feature/menu`. HEAD ka matlab operation pe badalta hai, isliye label padho. Kai blocks ek file mein ho sakte hain. Har block alag resolve hota hai. Editor ke buttons current, incoming, aur both dikhate hain. Button se pehle code padho, kyunki mix hi sahi jawab ho sakta hai.
 
-Conflict ke time index us path ko ek normal entry ki tarah nahi rakhta. Woh teen stages rakhta hai. Stage 1 base hai, stage 2 ours, stage 3 theirs. git ls-files -u yeh unmerged entries dikhata hai. Working tree mein markers wali file aapke padhne ke liye hai. Jab aap final text likh kar git add karte ho, Git us file ko stage 0 pe normal entry bana deta hai aur upar ki stages hata deta hai. Yahi resolved ka matlab hai. Sirf file save karna kaafi nahi. Add ke bina Git ab bhi path ko unmerged maanta hai.
+Markers ko comment samajh kar chhod dena common bug hai. `git diff --check` leftover markers dikhata hai. Commit se pehle use chalao. Git aapko markers ke saath commit karne se nahi rokta. Woh commit valid object hai. Tests aur aankhen markers pakadte hain, Git ka commit command nahi. Product rule batata hai ki `rice` aur `dal` dono rehne chahiye ya ek. Git sirf text jodta hai.
 
-git checkout --ours -- menu.txt working tree ko stage 2 se bhar deta hai. --theirs stage 3 se bharta hai. Uske baad bhi git add chahiye. Yeh tab theek hai jab poori file ek side ki honi chahiye, jaise generated file. Source code mein aksar mix chahiye, isliye checkout se poori file mat phenko. git show :1:menu.txt base dikhata hai, :2: ours, :3: theirs. Colon-number syntax stage choose karti hai. Yeh plumbing useful hai jab markers confuse karen. Aap base dekh kar decide kar sakte ho ki line add hui thi ya delete.
+Conflict ke time index us path ko ek normal entry ki tarah nahi rakhta. Stage 1 base hai, stage 2 ours, stage 3 theirs. `git ls-files -u` unmerged entries dikhata hai. Working tree mein markers wali file padhne ke liye hai. Final text likh kar `git add` karo. Git use stage 0 pe normal entry bana deta hai aur upar ki stages hata deta hai. Yahi resolved ka matlab hai. `git show :1:menu.txt` base hai, `:2:` ours, `:3:` theirs. Base dekh kar pata chalta hai ki line add hui thi ya delete.
 
-## 2. Ours aur theirs
+`git checkout --ours -- menu.txt` working tree ko stage 2 se bharta hai. `--theirs` stage 3 se. Uske baad bhi `git add` chahiye. Yeh tab theek hai jab poori file ek side ki honi chahiye, jaise generated file. Source mein aksar mix chahiye, isliye poori file mat phenko.
 
-### 2.1 Merge pe naam seedhe hain
+### Ours merge pe seedha hai, rebase pe ulta
 
-git switch main aur phir git merge feature/menu. Is merge mein HEAD main hai. Marker ka upar wala hissa main ka text hai. Neeche wala feature/menu ka text hai. --ours main rakhega. --theirs feature rakhega. Yeh tabhi sahi hai jab aap sach mein poori file ek branch se lena chahte ho. Menu example mein main pe rice hai aur feature pe dal add hai. Agar dono chahiye to aap rice aur dal dono rakho aur markers hatao. Git yeh product decision nahi karega. Aapke tests yeh decision check kar sakte hain.
+`git switch main` ke baad `git merge feature/menu`. Is merge mein HEAD `main` hai. Marker ke upar wala hissa `main` hai, neeche wala feature. `--ours` `main` rakhega. `--theirs` feature rakhega. Feature pe khade hokar `main` ko merge karo to ours feature ban jaata hai, aur first parent bhi feature. Log often yeh maante hain ki ours hamesha `main` hai. Woh galat hai. Ours current checkout hai, operation ke hisaab se. Team rule yeh rakho ki feature `main` mein merge hoti hai, isliye conflict `main` pe hota hai.
 
-Agar aap ulta karo, feature pe khade hokar main ko merge karo, to ours feature ban jaata hai. First parent bhi feature ban jaati hai. Isliye conflict ke dauran branch ka naam status mein padho. Log often yeh assume karte hain ki ours hamesha main hai. Woh galat hai. Ours hamesha current checkout hai, operation ke hisaab se. Team rule yeh rakho ki feature ko main mein merge karte hain, isliye conflict main pe hota hai aur ours main hota hai. Ulta merge conflict ko aur history ko dono ko confuse karta hai.
+`git rebase origin/main` feature branch pe chalao. Git internally onto branch checkout karta hai aur aapki har commit ko cherry-pick karta hai. Cherry-pick mein current side woh hai jiske upar patch lag raha hai. Isliye `--ours` `origin/main` hai aur `--theirs` aapki commit hai. `--ours` isliye chalaoge kyunki yeh meri branch hai, to aap apna kaam phenk doge. Marker ke labels padho. `feature/menu` wala hissa aapka hai, chahe command use theirs kahe. Source file kholo, dono blocks padho, final text likho.
 
-### 2.2 Rebase pe naam ulat jaate hain
+### Continue, aur jo line conflict nahi
 
-git rebase origin/main feature branch pe chalao. Git internally origin/main ko checkout karta hai aur aapki har commit ko cherry-pick karta hai. Cherry-pick mein current side woh hai jiske upar patch lag raha hai, yaani origin/main. Isliye --ours origin/main hai. Aapki commit, jo patch la rahi hai, --theirs hai. Yeh logon ko sabse zyada phasata hai. Agar aap soch kar --ours chala doge kyunki yeh meri branch hai, to aap apna kaam phenk doge aur main ka text rakh loge. Marker ke labels padho. feature/menu wala hissa aapka hai, chahe command use theirs kahe.
+`git status` operation ka naam likhta hai. Merging ho to `git merge --continue` ya `git commit`, jab koi unmerged path na bache. Merge commit ke do parents rehte hain. Rebasing ho to `git rebase --continue`, jo agla patch lagata hai. Galat continue fail hoti hai. Beech mein khali `git commit` rebase ke andar extra commit bana sakta hai. File delete karni ho to `git rm path`. Modify/delete conflict mein ek side ne file badli aur doosri ne hatayi. Status `deleted by us` ya `deleted by them` likh sakta hai. Us aur them wahi ours aur theirs hain.
 
-Isliye main advice yeh hai ki --ours aur --theirs ko shortcut mat banao jab tak file chhoti generated na ho. Source file kholo, dono blocks padho, base yaad karo, aur final text likho. Phir markers ki search karo. Phir git add. Phir sahi continue. Rebase mein agla commit phir conflict kar sakti hai. Har stop pe wahi discipline. Agar aap thak jao to --abort, branch chhoti karo, aur dubara shuru karo. Lambi rebase ko beech mein adhoora chhod kar naya merge shuru mat karo. Ek operation khatam karo.
+Binary file mein lines nahi hoti, isliye markers nahi aate. Git poori file unmerged chhod deta hai. Aap ek side choose karke add karte ho. Rename/rename mein dono ne alag naam de diya. Aap naam choose karte ho. Directory conflict tab hota hai jab ek side ne folder banaya aur doosri ne usi naam ki file. Mode change bhi conflict hai, kyunki executable bit tree entry mein hota hai. Resolution hamesha index ko stage 0 pe laana hai. Sirf file khol kar yeh mat maan lena ki conflict nahi, kyunki `<<<<<<<` nahi dikha.
 
-## 3. Resolved mark karna
+Resolution ke baad `git diff --check`, phir test ya aankhon se padho, phir `git status`. Koi unmerged path nahi honi chahiye. `git merge --abort` ya `git rebase --abort` shuru wali state pe lautata hai. Abort se pehle resolved text copy kar lo agar mehnat lagi ho. Do operations ek saath mat chalao. Lambi branch roz base se door rahe to same files badalne ka chance badh jaata hai. Chhota farq resolve karna aasan hai. Ek giant file conflicts ko invite karti hai.
 
-### 3.1 add aur continue
+| | Merge on `main` | Rebase onto `origin/main` |
+| --- | --- | --- |
+| Kya hai | Dono branches ka ek combine | Har commit ka alag replay |
+| Syntax | `git merge --continue` ya `git commit` | `git rebase --continue` |
+| Kab use karo | Ours `main` hai, theirs feature | Ours onto branch hai, theirs aapki commit |
+| Speed ya memory | Ek stop, ek combined tree | Har commit pe alag stop ho sakta hai |
+| Common pitfall | Ours ko hamesha `main` maan lena | `--ours` se apna kaam phenk dena |
 
-git status clearly kehta hai ki operation kya hai. Agar merging likha hai to git commit ya git merge --continue. Dono merge ko khatam karte hain jab koi unmerged path na bache. Merge commit ke do parents rehte hain. Agar rebasing likha hai to git rebase --continue, jo agla patch lagata hai ya rebase khatam karta hai. Galat continue command fail hoti hai ya kuch nahi karti. Message ko padho. Khali git commit rebase ke beech extra commit bana sakta hai. Yeh wahi galti hai jo interactive rebase mein bhi hoti hai.
+Source file mein markers padh kar final text likho, `--ours` tabhi choose karo jab poori file ek side ki ho, kyunki rebase pe ours aapki feature nahi hoti.
 
-Agar resolution file ko delete karna hai, git rm path use karo. Add se aap file ko wapas laate ho. rm se aap deletion ko resolution maante ho. Modify/delete conflict yahi hota hai: ek side ne file badli, doosri ne hatayi. Aapko choose karna hai. Status both modified, deleted by us, ya deleted by them likh sakta hai. Us aur them wahi ours aur theirs hain. Phir se operation dekho. Binary file mein markers nahi aate, kyunki lines nahi hoti. Git poori file ko unmerged chhod deta hai. Aap ek side choose karke add karte ho.
+## Example
 
-### 3.2 Check aur test
-
-Resolution ke baad teen cheezein karo. Pehli, git diff --check. Woh conflict markers report karta hai. Doosri, project ka test ya kam se kam file ko aankhon se padho. Teesri, git status. Koi unmerged path nahi honi chahiye. Phir continue. Agar aap markers ke saath commit kar doge, to woh commit valid Git commit hai. Git aapko nahi rokta. Baad mein woh markers production tak ja sakte hain. Isliye check aapki zimmedari hai. CI mein bhi yahi check daal sakte ho, lekin local pe pehle pakdo.
-
-git merge --abort ya git rebase --abort operation ko shuru wali state pe le jaata hai, agar aapne beech mein alag commits na jodi hon. Abort se pehle apna resolved text copy kar lo agar usme mehnat lagi ho, kyunki working tree purani ho sakti hai. Do operations ek saath mat chalao. Agar status merging kehta hai to pehle use khatam karo, phir rebase socho. Tool jaise mergetool ek editor khol sakta hai. Woh bhi akhir mein wahi add expect karta hai. Tool resolution ko automatic mat samjho.
-
-## 4. Jo line conflict nahi hai
-
-### 4.1 Rename aur delete
-
-Git rename ko aksar delete plus add ki tarah detect karta hai jab content similar ho. Agar dono branches ne ek file ko alag naam de diya, to rename/rename conflict hota hai. Aap decide karte ho kaun sa naam rahega, ya dono files rakhenge ya nahi. Modify/delete mein ek taraf kaam hai aur doosri taraf file gayab hai. Kaam rakhna ho to add. Hataana ho to rm. In conflicts mein hamesha line markers nahi dikhte. Status ki unmerged list hi sach hai. Sirf file khol kar yeh mat socho ki conflict nahi hai kyunki <<<<<<< nahi dikha.
-
-Directory conflict tab hota hai jab ek side ne folder banaya aur doosri ne usi naam ki file. Filesystem dono ko ek saath nahi rakh sakta. Aap ek naam badalte ho. Submodule ya mode change bhi conflict ho sakta hai, jaise ek side ne executable bit lagayi. Mode tree entry mein hota hai, sirf bytes mein nahi. ls-files -u mode bhi dikha sakta hai. Interview mein itna kaafi hai ki conflict sirf same line nahi hota. Path, mode, aur delete bhi conflict hain. Resolution hamesha index ko normal stage 0 pe laana hai.
-
-### 4.2 Dobara hone se bachna
-
-Conflict tool ki kami nahi hoti, late integration ki hoti hai. Agar feature mahine tak main se alag rahe, to same files badalne ka chance badh jaata hai. Roz ya kuch din mein rebase ya merge se base update karo. Yeh chapter rebase ko force nahi kar raha. Woh team policy hai. Point yeh hai ki chhota farq resolve karna aasan hai. Ek hi file mein sab kuch rakhna, jaise ek giant menu file, conflicts ko invite karta hai. Alag files alag logon ko alag regions deti hain. Yeh design advice hai, Git ka flag nahi.
-
-Jab conflict ho, message mein blame mat likho. Dono changes valid ho sakte hain. Final text woh hai jo product ko sahi rakhe. Apne resolution ko chhoti commit message mein kyun samjhao, khaas kar jab aapne dono sides ko mix kiya ho. Reviewer ko markers nahi, decision chahiye. Aur sample output ko company ka incident mat banao. Rice aur dal demo hain. Asli menu, asali prices, aur asali customer files is lesson mein nahi aati.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh tab dikhta hai jab main pe merge adhoora ho. UU ka matlab unmerged, dono ne file badli. File ke markers example hain.
+`~/demo` mein `main` pe merge adhoora hai aur `menu.txt` unmerged hai. `UU` ka matlab dono ne file badli. Neeche ka text example output hai, live server nahi.
 
 ```bash see-conflict.sh
 git status --short
 git diff --check
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 UU menu.txt
 menu.txt:1: leftover conflict marker
 ```
 
-Pehle file mein se markers hata chuke ho. add stage 0 likhta hai. continue tabhi chalta hai jab koi unmerged path na bache.
+Markers hata chuke ho. `add` stage 0 likhta hai. Neeche ka text example output hai, live server nahi.
 
 ```bash mark-resolved.sh
 git add menu.txt
@@ -97,171 +78,74 @@ git diff --check
 git merge --continue
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 [main 9f8e7d6] Merge branch 'feature/menu'
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehla output unmerged path aur leftover marker dikhata hai. Doosra tab aata hai jab koi unmerged path na bache aur merge commit ban jaaye. Rebase ho to continue command alag hai.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. File save karne ke baad bhi status unmerged kyun rehta hai, aur rebase pe theirs kaun hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A conflict means both sides changed the same region. Git will not guess. | Conflict ka matlab hai dono sides ne same region badla. Git guess nahi karega.
-line: I remove the three marker lines before I commit. | Commit se pehle main teeno marker lines hata deta hoon.
-line: git add marks the path resolved. Saving the file is not enough. | git add path ko resolved mark karta hai. File save karna kaafi nahi.
-line: During a merge on main, ours is main and theirs is the feature. | main pe merge ke dauran ours main hai aur theirs feature hai.
-line: During a rebase, ours is the branch I am rebasing onto. | Rebase ke dauran ours woh branch hai jiske upar main rebase kar raha hoon.
-line: If I am unsure, I abort instead of committing the markers. | Agar main unsure hoon, to markers commit karne ki jagah abort karta hoon.
+:::answer
+Save working tree badalta hai. Index ki stages tab hat-ti hain jab `git add` stage 0 likhe. Rebase pe theirs aapki commit hai, kyunki Git onto branch ko current maan kar patch lagata hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Teen marker lines commit mein chhod dena. Git unhe valid text maan leta hai.
+- Sirf save karke continue karna. Bina `git add` ke path unmerged rehti hai.
+- Ours ko hamesha `main` maan lena. Rebase pe ours onto branch hai.
+- `--ours` se poori source file replace kar dena jab jawab dono sides ka mix ho.
+- `<<<<<<<` na dikhe to conflict nahi maan lena. Delete, rename, aur binary bhi unmerged hote hain.
 
 ## Summary
 
-- **1. Markers.** Ek conflict block aise dikhta hai. Pehli line <<<<<<< HEAD ya koi branch naam. Uske baad woh text jo current side chahti hai. Phir =======. Phir doosri side ka text. Phir >>>>>>> feature/menu. HEAD ka matlab yahan operation ke hisaab se badalta hai, isliye label padho, assume mat karo. Kai blocks ek hi file mein ho sakte hain. Har block ko alag resolve karo. Editor ke buttons bhi yahi teen hisse dikhate hain: current, incoming, aur dono. Button dabane se pehle code padho, kyunki dono buttons galat ho sakte hain agar asal jawab mix hai.
-- **2. Ours aur theirs.** git switch main aur phir git merge feature/menu. Is merge mein HEAD main hai. Marker ka upar wala hissa main ka text hai. Neeche wala feature/menu ka text hai. --ours main rakhega. --theirs feature rakhega. Yeh tabhi sahi hai jab aap sach mein poori file ek branch se lena chahte ho. Menu example mein main pe rice hai aur feature pe dal add hai. Agar dono chahiye to aap rice aur dal dono rakho aur markers hatao. Git yeh product decision nahi karega. Aapke tests yeh decision check kar sakte hain.
-- **3. Resolved mark karna.** git status clearly kehta hai ki operation kya hai. Agar merging likha hai to git commit ya git merge --continue. Dono merge ko khatam karte hain jab koi unmerged path na bache. Merge commit ke do parents rehte hain. Agar rebasing likha hai to git rebase --continue, jo agla patch lagata hai ya rebase khatam karta hai. Galat continue command fail hoti hai ya kuch nahi karti. Message ko padho. Khali git commit rebase ke beech extra commit bana sakta hai. Yeh wahi galti hai jo interactive rebase mein bhi hoti hai.
-- **4. Jo line conflict nahi hai.** Git rename ko aksar delete plus add ki tarah detect karta hai jab content similar ho. Agar dono branches ne ek file ko alag naam de diya, to rename/rename conflict hota hai. Aap decide karte ho kaun sa naam rahega, ya dono files rakhenge ya nahi. Modify/delete mein ek taraf kaam hai aur doosri taraf file gayab hai. Kaam rakhna ho to add. Hataana ho to rm. In conflicts mein hamesha line markers nahi dikhte. Status ki unmerged list hi sach hai. Sirf file khol kar yeh mat socho ki conflict nahi hai kyunki <<<<<<< nahi dikha.
-- **5. Edge.** Markers ko comment samajh kar mat chhodo. git diff --check unhe pakad sakta hai.
+- **Markers.** `<<<<<<<`, `=======`, aur `>>>>>>>` final file mein nahi rehne chahiye.
+- **Stages.** Stage 1 base hai, 2 ours, 3 theirs. `git add` stage 0 likh kar unhe hatata hai.
+- **Merge.** `main` pe merge ho to ours `main` hai aur theirs feature.
+- **Rebase.** Ours onto branch hai aur theirs aapki commit. Labels padho, assume mat karo.
+- **Check.** `git diff --check` markers dikhata hai. Abort shuru wali tip pe lautata hai.
 
-## Practice Questions
+Agle chapter Pull Requests mein aap host pe review, checks, aur teen merge styles padhoge.
 
-1. Conflict markers ki teen lines kaun si hain?
+## Practice
 
-:::answer
-**Jawab:** <<<<<<< side start karta hai, ======= beech hai, >>>>>>> side khatam karta hai.
-
-1. Upar wala text current side hai.
-2. Neeche wala text incoming side hai.
-3. Teeno lines final file se hatni chahiye.
-4. Kai blocks ek file mein ho sakte hain.
-
-**Edges:** Markers ko comment samajh kar mat chhodo. git diff --check unhe pakad sakta hai.
-:::
-
-2. git add conflict mein kya karta hai?
+1. `git add` conflict mein kya badalta hai jo file save nahi badalta?
 
 :::answer
-**Jawab:** Woh final file ko stage 0 pe rakhta hai aur unmerged stages hata deta hai.
-
-1. Stage 1 base, 2 ours, 3 theirs hota hai.
-2. Sirf editor mein save karna resolved nahi hai.
-3. git ls-files -u unmerged entries dikhata hai.
-4. Uske baad hi continue kaam karta hai.
-
-**Edges:** Delete resolution ke liye git add nahi, git rm use hota hai.
+Save working tree ki file likhta hai. Index ab bhi stage 1, 2, aur 3 rakh sakta hai, isliye status unmerged dikhata hai. `git add` final text ko stage 0 ki normal entry bana deta hai aur un stages ko hata deta hai. Continue tabhi chalti hai jab koi unmerged path na bache.
 :::
 
-3. Merge mein ours aur theirs kaun hain?
+2. Modify/delete conflict mein markers kyun nahi dikhte?
 
 :::answer
-**Jawab:** Ours current branch hai. Theirs woh branch hai jise aap merge kar rahe ho.
-
-1. main pe khade ho to ours main hai.
-2. feature/menu incoming hai to woh theirs hai.
-3. Feature pe khade hokar main merge karo to ours feature ban jaata hai.
-4. --ours poori file us stage se likhta hai.
-
-**Edges:** Source code mein poori file ek side se lena aksar galat hota hai. Mix chahiye.
+Ek side ne file badli aur doosri ne naam hata diya. Lines ka overlap nahi, path ka conflict hai. Status `deleted by us` ya `deleted by them` likhta hai. Kaam rakhna ho to `git add`, hataana ho to `git rm`. Binary file pe bhi markers nahi aate, kyunki Git lines tod nahi sakta.
 :::
 
-4. Rebase conflict mein ours kyun ulat lagta hai?
-
-:::answer
-**Jawab:** Git onto branch pe khada hokar aapki commit cherry-pick karta hai, isliye ours onto hai.
-
-1. Aapki patch theirs kehti hai.
-2. --ours se aap apna feature kaam phenk sakte ho.
-3. Marker ka branch naam padho.
-4. Phir git rebase --continue.
-
-**Edges:** Merge ka continue command rebase pe mat chalao. Status operation batata hai.
-:::
-
-5. Binary file ka conflict line markers kyun nahi dikhata?
-
-:::answer
-**Jawab:** Binary mein lines nahi hoti, isliye Git poori file ko unmerged chhod deta hai.
-
-1. Aap ek side choose karte ho.
-2. checkout --ours ya --theirs file bhar sakta hai.
-3. Phir bhi git add zaroori hai.
-4. Status unmerged list sach maano.
-
-**Edges:** Modify/delete mein bhi markers nahi ho sakte. rm ya add se choose karo.
-:::
-
-6. Abort se pehle kya copy karna chahiye?
-
-:::answer
-**Jawab:** Woh resolved text jisme mehnat lagi ho, kyunki working tree purani state pe laut sakti hai.
-
-1. merge --abort merge ko shuru pe le jaata hai.
-2. rebase --abort rebase ko shuru pe le jaata hai.
-3. Galat operation ka abort kaam nahi karta.
-4. Doosre insaan ka adhoora rebase mat abort karo.
-
-**Edges:** Abort ke baad status clean hona chahiye aur branch purani tip pe honi chahiye.
-:::
-
-## Assignment
-
-Demo repo mein main aur feature/menu dono pe menu.txt ki same line ko alag text do. main pe merge chalao aur markers dekho. Final file mein rice aur dal dono rakho, teeno marker lines hatao, git diff --check chalao, git add karo, aur merge commit khatam karo. Phir doosra demo banao aur feature pe rebase karke dekho ki status rebasing kehta hai. Us baar --ours ko tab tak mat dabao jab tak aap marker ka label na padh lo. Kisi shared remote ya company repo pe conflict practice mat karna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Conflict markers ko kaise padhte hain?
+Conflict ka matlab kya hai, aur markers kaun se hain?
 ---
-<<<<<<< se ek side shuru hoti hai, ======= beech hai, aur >>>>>>> doosri side khatam karta hai. Upar ka text current side hai aur neeche ka incoming side. HEAD ka matlab operation pe depend karta hai. Kai blocks ek file mein ho sakte hain, har ek ko alag resolve karo. Teeno marker lines final file mein nahi rehni chahiye.
-
-Editor ke current aur incoming buttons yahi sides hain. Dono galat ho sakte hain agar jawab mix hai. git diff --check bache markers pakad sakta hai. Markers ke saath commit Git ke liye valid hai, isliye aapko khud rokna padega. Tests meaning check karte hain, sirf syntax nahi.
+Conflict ka matlab hai dono sides ne same region alag tarike se badla, aur Git final text guess nahi karta. `<<<<<<<` pehli side shuru karta hai, `=======` beech hai, aur `>>>>>>>` doosri side khatam karta hai. In teeno lines ko commit se pehle hatao. `git diff --check` leftover markers dikhata hai. Git markers ke saath bhi commit bana leta hai, isliye check aapki zimmedari hai.
 :::
 
 :::qa
-Index ki stages conflict mein kya rakhti hain?
+Index ki teen stages kya rakhti hain?
 ---
-Unmerged path ki teen stages hoti hain. Stage 1 common ancestor hai, stage 2 ours hai, aur stage 3 theirs hai. git ls-files -u unhe dikhata hai. Working tree ki marked file aapke liye hai. git add final bytes ko stage 0 ki normal entry bana deta hai aur upar ki stages hata deta hai. Bina add ke path unmerged rehta hai.
-
-git show :1:path base dikhata hai, :2: ours, :3: theirs. Yeh tab useful hai jab aap yeh samajhna chahte ho ki line add hui ya delete. checkout --ours stage 2 se file bharta hai, phir bhi add chahiye. Delete ko git rm se mark karo.
+Stage 1 merge-base hai, stage 2 ours, aur stage 3 theirs. `git ls-files -u` unhe dikhata hai. `git show :1:menu.txt` base dikhata hai. Working tree markers wali file padhne ke liye hai. `git add` final bytes ko stage 0 pe likhta hai aur upar ki stages hata deta hai. Bina add ke Git path ko unmerged maanta hai, chahe aapne file save kar li ho.
 :::
 
 :::qa
-Merge aur rebase mein ours alag kyun hai?
+Merge aur rebase mein ours aur theirs kyun ulat jaate hain?
 ---
-Merge mein aap jis branch pe khade ho, wahi ours hai, aur jo branch aap andar la rahe ho, woh theirs hai. main pe feature merge karo to ours main hai. Rebase mein Git onto branch checkout karke aapki commit cherry-pick karta hai. Current side onto ban jaati hai, isliye ours origin/main ho sakta hai aur aapki apni patch theirs.
-
---ours ko meri branch mat samjho. Marker ka naam padho. Galat side poori file ko replace kar deti hai. Source mein aksar mix chahiye. Sirf generated ya binary file mein poori side choose karo.
+`main` pe `git merge feature/menu` chalao to ours `main` hai aur theirs feature. Rebase pe Git pehle onto branch checkout karta hai aur aapki commit ko cherry-pick karta hai. Current side onto branch hai, isliye `--ours` `origin/main` hai aur `--theirs` aapki commit. Apni line ko ours maan kar checkout karoge to apna kaam phenk doge. Labels padho, aur source file mein mix khud likho.
 :::
 
 :::qa
-File resolve hone ke baad kaun si command chalti hai?
+Line markers ke bina conflict kaise hota hai?
 ---
-Pehle git diff --check aur git status. Koi unmerged path nahi bachni chahiye, aur add ho chuka hona chahiye. Agar status merging kehta hai to git merge --continue ya git commit. Agar rebasing kehta hai to git rebase --continue. Galat command operation ko khatam nahi karti.
-
-Rebase ki agali commit phir conflict kar sakti hai. Har baar wahi steps. Abort tab lo jab aap shuru wali tip pe wapas jaana chaho. Abort se pehle mehnat wala text copy kar lo. Do operations ek saath mat kholo.
+Modify/delete mein ek side ne file badli aur doosri ne hatayi. Rename/rename mein dono ne alag naam de diya. Binary file mein lines nahi hoti, isliye markers nahi bante. Directory conflict tab hota hai jab ek naam file bhi ho aur folder bhi. Status ki unmerged list sach hai. Resolution `git add` ya `git rm` se index ko stage 0 pe laana hai, phir sahi continue.
 :::
-
-:::qa
-Modify/delete conflict kya hota hai?
----
-Ek branch ne file ko edit kiya aur doosri ne usi path ko delete kar diya. Git yeh decide nahi karta ki kaam zinda rahe ya file hate. Aksar line markers nahi dikhte. Status deleted by us ya deleted by them kehta hai. Kaam rakhna ho to file wapas lakar git add karo. Hataana ho to git rm karo.
-
-Rename/rename mein dono sides ne alag naam chun liya. Directory conflict mein ek side pe folder hai aur doosri pe usi naam ki file. In sab ka resolution index ko normal banana hai. Sirf <<<<<<< dhoondhna poori list nahi hai.
-:::
-
-:::qa
-Conflicts ko kam kaise rakhen, bina golden tool ke?
----
-Conflict late integration se badhta hai. Chhoti branch ko aksar main ke saath sync karo, chahe team rebase use kare ya merge. Same giant file ko do logon ke beech mat baanto agar ho sake. Alag files alag regions deti hain. Yeh design hai.
-
-Jab conflict ho, blame ki jagah product ka sahi text likho. Message mein kyun likho. Sample rice aur dal demo hain. Company ki asli file, price, ya customer data is exercise mein nahi aati. CI mein diff --check daal sakte ho, lekin pehli pakad local hai.
-:::
-

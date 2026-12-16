@@ -474,7 +474,7 @@ Chain GET /cards/** ko permitAll rakhti hai. POST anyRequest ke through authenti
 - **Health.** `200` hai aur status `UP` hai, groups ke saath.
 - **Errors.** Khali naam `400` aur `name` hai. Id `9` `404` aur `missing` hai.
 
-Is course ka agla kaam isi service ko aur courses ke saath jodna hai. Abhi yahi stack kaafi hai: JPA, validation, advice, JWT, health, aur ek slice test.
+Agla chapter microservices hai. Ek app kai apps ban sakti hai, har ek apna kaam aur apna data.
 
 ## Practice
 

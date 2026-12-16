@@ -2,87 +2,70 @@
 title: "Commits and History"
 slug: commits-history
 section: git-devops
+description: "Commit graph kaise padha jaata hai, do dots aur teen dots ka diff kya badalta hai, aur reflog local kyun rehta hai."
+tags: ["git", "log", "diff", "reflog"]
 code: none
-description: "Commit object kya rakhta hai, log graph kaise padhte hain, aur diff range aur reflog ka matlab kya hai."
-tags: [git, log, diff, reflog]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-History ek lambi notebook nahi hai jisme sirf last line matter karti ho. Git mein history commits ka directed graph hai. Har commit apni parent commits ko point karti hai, isliye aap hamesha present se past ki taraf chalte ho. git log us graph ko walk karta hai. Linear history mein har commit ka ek parent hota hai. Merge commit ke do parents hote hain, isliye graph wahan split dikhta hai. Is chapter mein hum commit ke fields, log ke useful flags, diff ke do dots aur teen dots, aur reflog ko dekhenge. Reflog clone ke saath nahi jaata. Yeh aapki machine ki local diary hai.
+History last line ki notebook nahi hai. Git commits ka directed graph hai, aur aap hamesha ab se peeche ki taraf chalte ho. Sirf `git log --oneline` yaad ho to author aur committer, do dots aur teen dots, aur reflog ka jawab adhoora rehta hai. Asli job mein koi kahega ki purana code gayab ho gaya, aur pehla step us machine ka reflog dekhna hai. Yeh chapter wahi graph padhna sikhata hai.
 
-Interview mein log --oneline yaad hona kaafi nahi hai. Aapko batana chahiye ki author aur committer alag kyun ho sakte hain, HEAD~2 aur HEAD^2 alag kyun hain, aur git diff A...B merge-base se kyun compare karta hai. Yeh teen sawal roz ke review mein bhi aate hain. Jab koi kahe ki purana code gayab ho gaya, pehle reflog dekho, phir yeh mat socho ki Git ne commit mita di. Unreachable commit baad mein gc se hat sakti hai, lekin aksar woh abhi bhi local diary mein hoti hai. Numbers aur hashes yahan demo hain. Kisi company ka real changelog yahan nahi hai.
+## Definition
 
-## 1. Commit ke fields
+Commit history ek directed graph hai. Har commit apni parent commits ko point karti hai, isliye walk hamesha present se past ki taraf jaata hai. `git log` us graph ko chalta hai. Linear line mein har commit ka ek parent hota hai. Merge commit ke do parents hote hain, isliye graph wahan do lines ko ek node pe milata hai.
 
-### 1.1 Tree, parents, aur message
+Chhota example: `HEAD~2` pehli parent ki pehli parent hai. `HEAD^2` sirf tab maujood hai jab current commit merge ho, aur woh doosri parent hai. Dono likhne mein milte hain, kaam alag hai.
 
-git cat-file -p HEAD commit ko text ki tarah dikhata hai. Pehli line tree hoti hai. Uske baad parent lines aati hain. Phir author aur committer aate hain, naam, email, aur timestamp ke saath. Ek khali line ke baad message hota hai. Yeh pretty view hai. Disk pe object compressed hota hai. Pehli commit mein parent line hoti hi nahi. Do parents ka matlab hai yeh merge commit hai. Teesra parent bhi possible hai, jaise octopus merge, lekin roz ki life mein do parents kaafi hain. Message ko subject aur body mein todna team ko review mein madad karta hai.
+## How it works
 
-Achha message batata hai kyun, sirf kya file badli. Kya to diff khud dikha deta hai. Kyun baad mein yaad nahi rehta. Ek line ka subject 50 se 72 characters ke aas paas rakho, taaki log mein kata na dikhe. Body mein ticket id ho sakti hai agar team use karti hai, lekin fake metric ya private customer data mat likho. Commit message ko baad mein rebase -i se reword kiya ja sakta hai, lekin usse commit id badal jaati hai. Isliye shared commit ka message casually mat badlo.
+### Commit ke andar kya likha hai
 
-### 1.2 Author aur committer
+`git cat-file -p HEAD` commit ko text ki tarah dikhata hai. Pehli line `tree` hoti hai, phir `parent` lines, phir author aur committer naam, email, aur timestamp ke saath. Khali line ke baad message aata hai. Yeh pretty view hai. Disk pe object compressed rehta hai. Pehli commit mein parent line hoti hi nahi. Teesra parent bhi possible hai, jaise octopus merge, lekin roz ki life mein do parents kaafi hain.
 
-Zyada tar commits mein author aur committer same insaan hote hain, kyunki aapne khud commit kiya. Cherry-pick ya rebase ke baad author purana reh sakta hai aur committer woh ban jaata hai jisne replay kiya. Timestamp bhi do hote hain. Author date original ho sakti hai. Committer date replay ka time ho sakta hai. Isliye git log default author date dikhata hai, aur kabhi kabhi order aapko ajeeb lagta hai. git log --pretty=fuller dono dates dikhata hai. Interview mein yeh farq bolo, kyunki log sirf ek naam dekhte hain.
+Achha message batata hai kyun. Kya to diff khud dikha deta hai. Kyun baad mein yaad nahi rehta, isliye subject chhota rakho, taaki `log` mein kata na dikhe. Body mein ticket id ho sakti hai jab team use karti hai. Private customer data message mein mat likho. Message commit object ka hissa hai, isliye reword se id badal jaati hai.
 
-Email user.name aur user.email se aata hai. Galat email se bani commit ko rewrite kiye bina theek nahi kar sakte, kyunki email commit object ka hissa hai. Local config repo ke andar rakho agar aap ek machine pe do identities use karte ho. Global config poore user ke liye hai. Yahan koi company email invent nahi karni. Apna example address use karo, jaise dev@example.com. example.com documentation ke liye reserved domain hai. Private mail ko sample output mein mat daalo.
+Zyada tar commits mein author aur committer same insaan hote hain. Jab koi aur us object ko dubara record kare, author purana reh sakta hai aur committer naya ban jaata hai. Author date aur committer date bhi alag ho sakti hain. `git log` default author date dikhata hai, isliye order kabhi ajeeb lagta hai. `git log --pretty=fuller` dono dates dikhata hai. Email `user.name` aur `user.email` se aata hai. Galat email object ke andar hai, isliye rewrite ke bina theek nahi hoti. Sample mein `dev@example.com` use karo. `example.com` documentation domain hai.
 
-## 2. Log padhna
+### Log, show, aur blame
 
-### 2.1 Graph aur decorate
+`git log --oneline --graph --decorate -5` paanch commits ko chhota dikhata hai. `--oneline` ek line hai. `--graph` parent relation ASCII se dikhata hai. `--decorate` HEAD, branch, aur tag ke naam chipkata hai. `-5` count hai, date nahi. `git log -p` poora diff dikhata hai. `git log -- path` sirf us path ko chhune wali commits dikhata hai. Rename ke liye `--follow` alag flag hai, warna purana naam us list se gir sakta hai.
 
-git log --oneline --graph --decorate -5 last paanch commits ko chhota dikhata hai. --oneline ek line per commit hai. --graph ASCII lines se parent relation dikhata hai. --decorate HEAD, branch, aur tag ke naam commit ke saath chipkaata hai. -5 count hai, date nahi. Sirf itna dekhna kaafi nahi jab bug purana ho. git log -p patch dikhata hai, yaani poora diff. git log -- path/file sirf us path ko chhune wali commits dikhata hai. Yeh follow history hai, file ka poora biography nahi, kyunki rename ke liye --follow alag flag hai.
+`git show HEAD` message aur diff dikhata hai. `git show HEAD:path` us commit ki tree se file nikalta hai, working tree ko badle bina. `git show --stat --oneline -1` pehle yeh batata hai kaun si files chhui hain. `--name-only` review checklist ke liye kaafi hota hai. Yeh counts Git ke diff numbers hain, kisi product ka metric nahi. Merge commit pe `git show` combined diff dikha sakta hai. `git show -m` har parent ke against alag diff dikhata hai.
 
-git show HEAD us commit ka message aur diff dikhata hai. git show HEAD:path file ka woh version nikalta hai jo us commit ki tree mein tha, working tree ko badle bina. Yeh tab kaam aata hai jab aap purana function dekhna chahte ho. git blame path har line ke saath last commit dikhata hai. Blame yeh nahi kehta ki idea pehli baar kisne socha. Woh sirf yeh kehta hai ki line last kis commit ne chhui. Move aur copy ke liye blame adhoora ho sakta hai. Use ek hint ki tarah lo, final judgment ki tarah nahi.
+`git blame path` har line ke saath last commit dikhata hai. Woh yeh nahi kehta ki idea pehli baar kisne socha. Woh sirf yeh kehta hai ki line last kis commit ne chhui. Move aur copy pe blame adhoora ho sakta hai. `git log -S 'functionName'` pickaxe hai: woh commits jisme us string ke count badla. `-G` regex se patch search karta hai. Order yeh rakho: pehle graph, phir stat, phir patch, phir blame jab ek line chahiye.
 
-### 2.2 Ek commit ka patch
+### Range, tilde, aur reflog
 
-Poora patch kabhi bahut lamba hota hai. git show --stat --oneline -1 pehle yeh batata hai kaun si files chhui hain aur kitni lines badli hain. Phir aap decide karte ho ki poora diff dekhna hai ya nahi. --name-only review checklist ke liye kaafi hota hai. Yeh counts Git ke apne diff numbers hain, kisi product ke business numbers nahi. Unhe company metric mat banao. Agar commit merge hai, to git show default mein combined diff dikha sakta hai, jo normal patch se alag lagta hai. git show -m har parent ke against alag diff dikhata hai.
+`git diff A B` aur `git diff A..B` seedha A ki tree se B ki tree tak ka patch hain. Beech ki journey matter nahi karti. `git diff A...B` teen dots pehle `merge-base(A, B)` nikalta hai, woh sabse recent commit jo dono ki ancestor hai, phir base se B tak diff karta hai. Review ka diff aksar yahi hota hai: target ki purani history dobara dikhaye bina feature ka kaam. `git merge-base A B` woh base print karta hai. Ek extra dot matlab badal deta hai.
 
-git log -S 'functionName' pickaxe search hai. Woh commits dikhata hai jinme us string ke occurrences ka count badla. Yeh text search se zyada precise ho sakta hai jab aap yeh dhundh rahe ho ki function add ya delete kab hua. -G regex se patch ko search karta hai. Dono flags yaad rakhne layak hain, lekin pehle simple log -- path seekh lo. History padhne ka order yeh rakho: oneline graph, phir stat, phir poora patch, phir blame agar line chahiye.
+`HEAD~1` aur `HEAD^1` pehli parent hain, isliye same hain. Tilde first-parent chain pe chalti hai. `HEAD^2` doosri parent hai, aur normal commit pe Git error deta hai kyunki doosri parent hai hi nahi. `git log --first-parent` side branch ki chhoti commits chhupa kar release line dikhata hai. `git log A..B` woh commits hain jo B se reachable hain aur A se nahi. Yeh set hai, tree diff nahi. Dono commands mein dots dikhte hain, kaam alag hai.
 
-## 3. Diff ranges
+`git reflog` HEAD ke moves dikhata hai: commit, switch, reset. `HEAD@{1}` pichhli position hai. Galat reset ke baad `git switch -c rescue HEAD@{1}` us point pe branch bana deta hai. Yeh diary local hai. `git clone` reflog copy nahi karta. Doosre laptop pe wahi lines nahi milengi. Purani entries expire hoti hain, aksar kuch hafte ya mahine, phir unreachable commit `gc` se hat sakti hai. Number ko law mat banao.
 
-### 3.1 Do dots aur teen dots
+`git reset --soft` sirf branch pointer move karta hai, index aur files staged rehte hain. Default mixed pointer aur index ko us commit pe le jaata hai, working tree chhod deta hai. `--hard` teeno ko us commit jaisa bana deta hai. Jo kaam kabhi commit hi nahi hua, hard reset use overwrite kar sakta hai, aur reflog us unsaved edit ko nahi bachata. Roz ki file undo ke liye `git restore -- path` pointer ko move nahi karta.
 
-git diff A B, ya git diff A..B, seedha A wali tree se B wali tree tak ka patch hai. Dono commits ke beech ki journey matter nahi karti. Sirf dono endpoints matter karte hain. git diff A...B teen dots use karta hai. Git pehle merge-base(A, B) nikalta hai, yaani woh sabse recent commit jo dono ki ancestor hai. Phir woh base se B tak diff karta hai. Pull request ka diff aksar yahi hota hai: target branch se feature branch ka kaam, target ki purani history ko dobara dikhaye bina. Yeh distinction interview mein bahut baar poochha jaata hai.
+| | Do dots `A..B` | Teen dots `A...B` |
+| --- | --- | --- |
+| Kya hai | A ki tree se B ki tree tak seedha patch | Merge-base se B tak ka patch |
+| Syntax | `git diff A..B` | `git diff A...B` |
+| Kab use karo | Do endpoints ka farq chahiye | Review mein sirf ek side ka kaam chahiye |
+| Speed ya memory | Dono taraf ke changes ek patch mein aa sakte hain | Sirf B side, isliye patch chhota rehta hai |
+| Common pitfall | Review mein target ki history bhi dikh jaati hai | Ek dot kam likh dena aur matlab badal jaana |
 
-Agar dono branches ne ek doosre ke baad alag commits ki hain, to do-dot diff un dono taraf ke changes ko mix karke dikha sakta hai. Teen-dot diff sirf B side ka kaam dikhata hai. Isliye review ke time teen dots zyada useful hote hain. Command line pe dots ka count dekh lo. Ek extra dot matlab badal deta hai. git merge-base A B woh base commit print karta hai. Use khud chala kar dekho jab diff ajeeb lage. Yahan bhi hashes demo hain. Apne repo pe command chalao aur output compare karo.
+Review ke time teen dots choose karo, kyunki woh feature side dikhate hain aur target branch ki purani history ko dobara patch mein nahi laate.
 
-### 3.2 Tilde aur caret
+## Example
 
-HEAD~1 current commit ki pehli parent hai. HEAD~2 us parent ki pehli parent hai. Tilde hamesha first-parent chain pe chalti hai. HEAD^1 bhi pehli parent hai, isliye HEAD~1 aur HEAD^1 same hain. HEAD^2 sirf tab exist karti hai jab commit ke do parents hon. Woh doosri parent hai, yaani jo branch merge hui. First parent woh branch hai jispe aap the jab merge hua, aksar main. git log --first-parent sirf wahi line dikhata hai aur side branch ki chhoti commits ko chhupa deta hai. Yeh release history padhne ka saaf tareeka hai.
-
-Agar aap HEAD^2 ko ek normal commit pe use karo to Git error dega, kyunki doosri parent hai hi nahi. Yeh error yaad rakhne layak hai. Iska matlab syntax galat nahi, commit merge nahi hai. Range A..B log mein alag matlab rakhta hai diff se. git log A..B woh commits hain jo B se reachable hain aur A se nahi. Yeh set difference hai, tree diff nahi. Interview mein bolo ki log range commits choose karta hai aur diff range trees compare karta hai. Dono mein dots dikhte hain, kaam alag hai.
-
-## 4. Reflog local hai
-
-### 4.1 HEAD ki diary
-
-git reflog HEAD ke moves dikhata hai: commit, switch, rebase, reset. Har line ke paas ek short id hoti hai, jaise HEAD@{1}. Woh previous position hai. Agar aapne galat reset kiya, reflog se purani id mil sakti hai. Phir git switch -c rescue HEAD@{1} us point pe branch bana deta hai. Yeh recovery local hai. Doosre laptop pe wahi reflog nahi milega. git clone reflog ko copy nahi karta. Isliye team chat mein yeh mat kehna ki remote pe bhi wahi diary hai. Remote pe sirf woh refs hain jo push hue hain.
-
-Reflog forever nahi rehta. Git purani entries expire karta hai, aksar 90 din ke order pe, aur unreachable commits uske baad gc se hat sakti hain. Exact days config pe depend karte hain, isliye number ko law mat banao. Idea yeh hai ki recovery window hoti hai, permanent archive nahi. Shared branch ko bigadne ke baad reflog sirf us machine pe madad karega jisne move kiya. Doosre logon ke paas woh commit tabhi hai jab unhone use fetch kiya tha. Isliye published history ko rewrite karna mehnga padta hai.
-
-### 4.2 Reset aur recover
-
-git reset teen modes mein yaad rakho. --soft sirf branch pointer ko move karta hai. Index aur files waise hi rehte hain, isliye changes staged reh jaate hain. Default mixed hai. Woh pointer aur index ko us commit pe le jaata hai, lekin working tree ki files rehne deta hai. --hard teeno ko us commit jaisa bana deta hai. Jo uncommitted kaam HEAD aur index mein nahi tha, woh hard reset se ja sakta hai. Reflog commit moves ko bacha sakta hai. Woh un edits ko nahi bachata jo kabhi commit hi nahi hue, agar hard reset unhe overwrite kar de.
-
-git restore aur git switch reset se safe hain jab aap sirf ek file ya branch badalna chahte ho. reset branch pointer ko move kar sakta hai, isliye galat argument se aap history ki current position badal dete ho. Naye git mein reset ko tab use karo jab aap sach mein pointer move karna chahte ho. Roz ki file undo ke liye git restore -- path better hai. Interview mein teen modes ka table bolo, phir yeh warning do ki hard reset uncommitted work ko discard karta hai. Demo repo pe try karo, kisi shared branch pe nahi.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh demo history hai. Aapke repo ke hashes aur messages alag honge. Graph tab dikhta hai jab merge ya branch ho.
+`~/demo` ek local repo hai jisme `main` aur `feature/menu` hon. Hashes aapke repo mein alag honge. Neeche ka text example output hai, live server nahi.
 
 ```bash read-log.sh
 git log --oneline --graph --decorate -5
 git show --stat --oneline -1
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 * a1b2c3d (HEAD -> main) Add menu cache
@@ -93,14 +76,14 @@ a1b2c3d Add menu cache
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
 
-Teen dots merge-base se feature tak diff karte hain. Do dots seedha main ki tree se feature ki tree tak jaate hain.
+Teen dots merge-base se feature tak diff karte hain. Neeche ka text example output hai, live server nahi.
 
 ```bash diff-range.sh
 git merge-base main feature/menu
 git diff main...feature/menu
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 c7d8e9f0123456789abcdef0123456789abcdef01
@@ -113,165 +96,68 @@ index 1111111..2222222 100644
 +dal
 ```
 
-### 5.2 Aap agla kya type karte ho
+Graph parent lines dikhata hai. Stat ek file aur ek insertion batata hai. Teen-dot diff sirf `dal` wali line dikhata hai, `main` ki purani history nahi.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. `HEAD~1` aur `HEAD^2` same kab hote hain, aur reflog doosre laptop pe kyun nahi milta?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A commit stores one tree, its parents, and the message. | Commit ek tree, parents, aur message rakhta hai.
-line: The log walks parent links from now back to the past. | Log parent links ko ab se past tak walk karta hai.
-line: Two dots compare two trees. Three dots start at the merge base. | Do dots do trees compare karte hain. Teen dots merge base se start hote hain.
-line: HEAD~2 follows the first parent twice. HEAD^2 is the second parent. | HEAD~2 pehli parent ko do baar follow karta hai. HEAD^2 doosri parent hai.
-line: The reflog is local. A clone does not copy it. | Reflog local hai. Clone use copy nahi karta.
-line: A hard reset can discard work that was never committed. | Hard reset woh kaam hata sakta hai jo kabhi commit nahi hua.
+:::answer
+`HEAD~1` aur `HEAD^1` pehli parent hain, isliye same hain. `HEAD^2` doosri parent hai, isliye woh same nahi. Reflog us machine ki diary hai. `git clone` use copy nahi karta.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- `git log A..B` ko `git diff A..B` samajhna. Log commits choose karta hai, diff trees compare karta hai.
+- Teen dots ko do dots ki tarah padhna. Ek extra dot merge-base se compare karta hai.
+- Author date ko committer date samajhna. Replay pe dono alag ho sakte hain.
+- Reflog ko remote pe maujood maan lena. Woh sirf us machine pe hai jisne HEAD move kiya.
+- `git reset --hard` se uncommitted edit bhi gayab ho sakta hai, aur reflog use nahi bachata.
 
 ## Summary
 
-- **1. Commit ke fields.** git cat-file -p HEAD commit ko text ki tarah dikhata hai. Pehli line tree hoti hai. Uske baad parent lines aati hain. Phir author aur committer aate hain, naam, email, aur timestamp ke saath. Ek khali line ke baad message hota hai. Yeh pretty view hai. Disk pe object compressed hota hai. Pehli commit mein parent line hoti hi nahi. Do parents ka matlab hai yeh merge commit hai. Teesra parent bhi possible hai, jaise octopus merge, lekin roz ki life mein do parents kaafi hain. Message ko subject aur body mein todna team ko review mein madad karta hai.
-- **2. Log padhna.** git log --oneline --graph --decorate -5 last paanch commits ko chhota dikhata hai. --oneline ek line per commit hai. --graph ASCII lines se parent relation dikhata hai. --decorate HEAD, branch, aur tag ke naam commit ke saath chipkaata hai. -5 count hai, date nahi. Sirf itna dekhna kaafi nahi jab bug purana ho. git log -p patch dikhata hai, yaani poora diff. git log -- path/file sirf us path ko chhune wali commits dikhata hai. Yeh follow history hai, file ka poora biography nahi, kyunki rename ke liye --follow alag flag hai.
-- **3. Diff ranges.** git diff A B, ya git diff A..B, seedha A wali tree se B wali tree tak ka patch hai. Dono commits ke beech ki journey matter nahi karti. Sirf dono endpoints matter karte hain. git diff A...B teen dots use karta hai. Git pehle merge-base(A, B) nikalta hai, yaani woh sabse recent commit jo dono ki ancestor hai. Phir woh base se B tak diff karta hai. Pull request ka diff aksar yahi hota hai: target branch se feature branch ka kaam, target ki purani history ko dobara dikhaye bina. Yeh distinction interview mein bahut baar poochha jaata hai.
-- **4. Reflog local hai.** git reflog HEAD ke moves dikhata hai: commit, switch, rebase, reset. Har line ke paas ek short id hoti hai, jaise HEAD@{1}. Woh previous position hai. Agar aapne galat reset kiya, reflog se purani id mil sakti hai. Phir git switch -c rescue HEAD@{1} us point pe branch bana deta hai. Yeh recovery local hai. Doosre laptop pe wahi reflog nahi milega. git clone reflog ko copy nahi karta. Isliye team chat mein yeh mat kehna ki remote pe bhi wahi diary hai. Remote pe sirf woh refs hain jo push hue hain.
-- **5. Edge.** Octopus merge ke do se zyada parents ho sakte hain. Roz ke kaam mein do kaafi hain.
+- **Graph.** Har commit parents ko point karti hai, aur `git log` present se past ki taraf chalta hai.
+- **Fields.** Tree, parents, author, committer, aur message id ka hissa hain, isliye email rewrite maangti hai.
+- **Log.** `--graph` relation dikhata hai, `--stat` files, aur blame sirf last touch batata hai.
+- **Dots.** Do dots endpoints compare karte hain. Teen dots merge-base se ek side tak jaate hain.
+- **Reflog.** Local diary hai. `--soft` pointer hilata hai, `--hard` uncommitted kaam bhi overwrite kar sakta hai.
 
-## Practice Questions
+Agle chapter Branching and Merging mein aap branch label, fast-forward, aur three-way merge padhoge.
 
-1. Merge commit mein kitne parents hote hain?
+## Practice
 
-:::answer
-**Jawab:** Merge commit ke kam se kam do parents hote hain. Pehli commit ke zero hote hain.
-
-1. Normal commit ek parent ko point karti hai.
-2. Merge do lines of work ko jodti hai.
-3. Pehli parent aksar woh branch hai jispe aap the.
-4. Doosri parent woh branch hai jo merge hui.
-
-**Edges:** Octopus merge ke do se zyada parents ho sakte hain. Roz ke kaam mein do kaafi hain.
-:::
-
-2. HEAD~2 aur HEAD^2 mein kya farq hai?
+1. `git diff main feature/menu` aur `git diff main...feature/menu` mein kya farq hai?
 
 :::answer
-**Jawab:** Tilde first-parent chain pe chalti hai. Caret doosri parent choose karti hai.
-
-1. HEAD~1 aur HEAD^1 dono pehli parent hain.
-2. HEAD~2 pehli parent ki pehli parent hai.
-3. HEAD^2 sirf merge commit pe hoti hai.
-4. Normal commit pe HEAD^2 error deta hai.
-
-**Edges:** git log --first-parent side branch ki chhoti commits chhupa kar main line dikhata hai.
+Do dots, ya bina dots ke diff, `main` ki tree se feature ki tree tak seedha patch hai. Teen dots pehle merge-base nikalte hain aur base se feature tak diff karte hain. Review mein teen dots isliye chahiye kyunki target ki purani history patch mein nahi aati.
 :::
 
-3. git diff A..B aur git diff A...B alag kyun hain?
+2. Galat `git reset` ke baad purani commit kahan se milti hai?
 
 :::answer
-**Jawab:** Do dots endpoints compare karte hain. Teen dots merge-base se B tak diff karte hain.
-
-1. A..B seedha A ki tree se B ki tree tak hai.
-2. Teen dots pehle git merge-base jaisa base nikalte hain.
-3. Phir diff base se B tak hota hai.
-4. Review mein teen dots feature ka kaam alag dikhate hain.
-
-**Edges:** Agar dono branches aage badhi hon, do-dot diff dono taraf ke changes mix kar sakta hai.
+`git reflog` HEAD ki pichhli position `HEAD@{1}` dikhata hai. `git switch -c rescue HEAD@{1}` us point pe branch bana deta hai. Yeh sirf us machine pe hai. `--hard` se jo edit kabhi commit nahi hua, woh reflog mein nahi milta.
 :::
 
-4. Author aur committer kab alag hote hain?
-
-:::answer
-**Jawab:** Rebase ya cherry-pick pe author purana reh sakta hai aur committer replay karne wala ban sakta hai.
-
-1. Dono fields commit object ke andar hoti hain.
-2. Normal local commit mein dono same hote hain.
-3. Replay author date ko bhi alag rakh sakta hai.
-4. git log --pretty=fuller dono dates dikhata hai.
-
-**Edges:** Email commit ka hissa hai. Galat email theek karne ke liye rewrite chahiye, aur rewrite id badal deta hai.
-:::
-
-5. Reflog clone ke saath kyun nahi jaata?
-
-:::answer
-**Jawab:** Reflog local HEAD moves ki diary hai. Git use push ya clone nahi karta.
-
-1. Har switch, commit, reset, aur rebase ek line likh sakte hain.
-2. HEAD@{1} pichhli position ka naam hai.
-3. Doosre laptop pe wahi file nahi hoti.
-4. Remote pe sirf pushed refs hoti hain.
-
-**Edges:** Entries expire hoti hain. Recovery window hai, permanent backup nahi.
-:::
-
-6. git reset --hard aur --soft mein kya farq hai?
-
-:::answer
-**Jawab:** Soft sirf branch pointer move karta hai. Hard pointer, index, aur working tree teeno ko badal deta hai.
-
-1. Soft changes ko staged chhod deta hai.
-2. Mixed, jo default hai, index ko bhi move karta hai.
-3. Hard files ko us commit jaisa overwrite kar deta hai.
-4. Uncommitted edits hard reset mein ja sakti hain.
-
-**Edges:** Reflog committed moves ko bacha sakta hai. Woh un edits ko nahi bachata jo kabhi commit nahi hue aur hard reset ne overwrite kar diya.
-:::
-
-## Assignment
-
-Ek demo repo banao jisme teen commits hon. git log --oneline --graph --decorate chalao aur har commit ka parent apne words mein likho. Phir git show --stat -1 aur git rev-parse HEAD~1 chalao. Ek merge banao taaki ek commit ke do parents hon, aur HEAD^2 ko sirf us merge pe try karo. Normal commit pe wahi command ka error bhi note karo. Reflog mein apni switch aur commit lines dhoondo. Kisi company ka repository use mat karna. Hashes apne demo ke likho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Commit object ke andar kya hota hai?
+Author aur committer alag kyun ho sakte hain?
 ---
-Commit object ek root tree ki id rakhta hai, zero ya zyada parent ids, author, committer, aur message. Author aur committer ke saath timestamp hota hai. Message khali line ke baad aata hai. Pehli commit ka parent nahi hota. Merge commit ke do ya zyada parents hote hain. Id in fields se banti hai, isliye message ya email badalne se id badal jaati hai.
-
-Tree files ki list khud commit ke andar text ki tarah nahi hoti. Commit sirf root tree ko point karta hai, aur tree names ko blobs se jodti hai. git cat-file -p HEAD yeh structure pretty text mein dikhata hai. Disk pe wahi object compressed hota hai.
+Author woh hai jisne change likha, aur committer woh hai jisne commit object record kiya. Aap khud commit karo to dono same hote hain. Jab koi aur us change ko dubara record kare, author purana reh sakta hai aur committer naya ban jaata hai. Dates bhi do hoti hain. `git log` default author date dikhata hai, aur `--pretty=fuller` dono dikhata hai.
 :::
 
 :::qa
-git log graph ko kaise walk karta hai?
+`HEAD~2` aur `HEAD^2` mein kya farq hai?
 ---
-Log current commit se start karta hai aur parent pointers ko peeche follow karta hai. Linear history ek seedhi chain hai. Merge pe do parents hote hain, isliye --graph wahan do lines dikhata hai. --oneline ek short line hai. --decorate branch aur tag ke naam chipkaata hai. -n count limit karta hai.
-
-git log -- path sirf un commits ko dikhata hai jinme woh path badla. Rename ke liye --follow chahiye. git log -p patch dikhata hai. git log --first-parent side branch ki detail chhupa kar us line ko dikhata hai jispe merges hue. Yeh saare views ek hi graph ke hain.
+Tilde first-parent chain pe chalti hai, isliye `HEAD~2` pehli parent ki pehli parent hai. `HEAD^1` bhi pehli parent hai, isliye `HEAD~1` aur `HEAD^1` same hain. `HEAD^2` doosri parent hai, aur woh tabhi exist karti hai jab commit merge ho. Normal commit pe Git error deta hai kyunki doosri parent hai hi nahi. `git log --first-parent` sirf pehli parent ki line dikhata hai.
 :::
 
 :::qa
-Do-dot aur three-dot diff ko kaise yaad rakhen?
+Reflog remote pe kyun nahi hota?
 ---
-git diff A..B do trees ka seedha farq hai, A se B tak. Beech ki commits matter nahi karti. git diff A...B pehle merge-base nikalta hai, phir us base se B tak diff karta hai. Pull request aksar teen-dot shape dikhati hai, taaki target branch ki purani history review mein dobara na aaye.
-
-Agar A aur B dono aage badhe hain, do-dot diff dono taraf ke changes ek patch mein mila sakta hai. Teen-dot sirf B ka naya kaam dikhata hai. git merge-base A B woh base print kar deta hai. Log ki range A..B alag cheez hai: woh commits ka set hai, tree diff nahi.
+Reflog us machine ki diary hai jahan HEAD move hua: commit, switch, ya reset. `HEAD@{1}` pichhli position hai. `git clone` yeh diary copy nahi karta, isliye doosre laptop pe wahi lines nahi milti. Purani entries expire hoti hain, phir unreachable commit `gc` se hat sakti hai. Published history ko rewrite karna isliye mehnga hai, kyunki recovery sirf us machine pe hai jisne move kiya.
 :::
 
 :::qa
-Reflog reset ke baad kaise madad karta hai?
+`git reset` ke teen modes kya karte hain?
 ---
-Reflog HEAD ki purani positions rakhta hai. Galat git reset ke baad bhi HEAD@{1} ya koi purani line us commit ko point kar sakti hai jahan aap the. git switch -c rescue HEAD@{1} us point ko branch bana deta hai, isliye woh commit reachable reh jaati hai. Yeh tabhi kaam karta hai jab move isi machine pe hua ho.
-
-Clone aur push reflog ko copy nahi karte. Entries baad mein expire hoti hain. Hard reset un edits ko nahi bachata jo kabhi commit hi nahi hue. Committed history ke liye reflog recovery window hai. Use permanent backup mat samjho, aur shared branch pe reset try mat karo.
+`--soft` sirf branch pointer ko move karta hai. Index aur working tree waise hi rehte hain, isliye changes staged reh jaate hain. Mixed, jo default hai, pointer aur index ko us commit pe le jaata hai aur files rehne deta hai. `--hard` teeno ko us commit jaisa bana deta hai. Jo kaam commit nahi hua, hard reset use hata sakta hai. File wapas lane ke liye `git restore` pointer ko move nahi karta.
 :::
-
-:::qa
-git show aur git log -p mein kya farq hai?
----
-git show ek commit dikhata hai, default mein HEAD, uska message aur patch. git log -p kai commits ke patches dikhata hai, parent chain walk karke. Jab aapko latest change dekhna ho to show kaafi hai. Jab aapko sequence dekhni ho to log -p use karo, aksar path limit ke saath.
-
-Merge commit pe show combined diff dikha sakta hai. git show -m har parent ke against alag diff deta hai. --stat dono commands ke saath chal sakta hai aur sirf file counts dikhata hai. Woh counts business metrics nahi hain. Woh sirf is patch ke line counts hain.
-:::
-
-:::qa
-Pehli parent kyun khaas hai?
----
-Jab aap main pe khade hokar feature ko merge karte ho, merge commit ki pehli parent main ki purani tip hoti hai. Doosri parent feature ki tip hoti hai. git log --first-parent isi convention se sirf main line dikhata hai. Tilde bhi isi chain pe chalti hai, isliye HEAD~3 teen first parents peeche hai, teen arbitrary commits nahi.
-
-Yeh tab toot ta hai jab log ulta merge karte hain, jaise feature ke andar main ko merge karke phir fast-forward. Tab first parent woh nahi jo aap soch rahe the. Isliye team ko merge direction fix rakhni chahiye. History ka matlab parents ke order pe depend karta hai.
-:::
-

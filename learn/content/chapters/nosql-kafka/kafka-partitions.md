@@ -2,32 +2,65 @@
 title: "Partition aur offset"
 slug: kafka-partitions
 section: nosql-kafka
-description: "Partition topic ka ordered tukda hai. Offset us tukde mein 0 se shuru hota hai. Same key same tukde par rehti hai."
-tags: [kafka, partition, offset, key]
+description: "Partition topic ka ordered tukda hai. Offset us tukde mein 0 se shuru hota hai. Same key same tukde par rehti hai. Koi broker process nahi chal raha."
+tags: ["kafka", "partition", "offset", "key"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Partition topic ka ek ordered tukda hai. Ek topic kai partitions rakh sakta hai taaki kai machines likh sakein. Offset usi partition ke andar message ki position hai, aur har partition apna offset 0 se shuru karta hai. Doosre partition ka offset 0 pehle partition ka offset 0 nahi hai. Amazon ka order pipeline yeh file nahi hai. Program concept-model hai. Broker nahi chal raha.
+Ek topic kai machines par likh sake, isliye uske kai ordered tukde hote hain. Sirf offset 0 kehna adhoora hai jab do tukde hon, kyunki dono ka 0 alag message hai. Order tab toot-ta hai jab ek order ki events alag tukdon par chale jaayein. Interviewer address, key, aur hash ki seema maangta hai. Asli job mein order id ek hi partition choosti hai, taaki created hamesha paid se pehle usi list mein rahe.
 
-Pehla program do slices dikhata hai. Partition 0 par a phir c, isliye offsets 0 aur 1, next offset 2. Partition 1 par sirf b, offset 0, next offset 1. Doosra program key ko partition choon-ta hai. Formula abs(hashCode) % n hai, n 2. order-1 hamesha partition 0, order-2 hamesha partition 1. Yeh Kafka ka murmur2 nahi hai. Yeh Java ka hashCode hai. Asli broker alag hash use karta hai. Idea same hai: same key, same slice.
+## Definition
 
-:::diagram
-title: Ek partition, offset order
-caption: Partition 0 ke records offset order mein rehte hain. Is teaching map mein key 12 hamesha partition 0 use karta hai. Key 7 partition 1 use karta hai. Dono partitions ka ek order nahi hai.
-lane: key 12 | partition 0 | offset 0 | offset 1
-lane: key 7 | partition 1 | offset 0
-:::
+Partition topic ka ek ordered tukda hai. Offset usi partition ke andar message ki position hai, aur English mein ise offset kehte hain. Har partition apna offset 0 se shuru karta hai. Doosre partition ka offset 0 pehle partition ka offset 0 nahi hai. Address do numbers ka hai: partition aur offset.
 
-## 1. Do tukde
+Chhota example: partition 0 par `a` phir `c` hai, next offset 2. Partition 1 par sirf `b` hai, next offset 1. Key `order-1` dono baar partition 0 par jaati hai.
 
-### 1.1 Har tukde ka offset
+## How it works
 
-PartitionOffsetDemo do arrays hai. Pehla a aur c. Doosra sirf b. Loop partition number aur uske andar ka offset print karta hai. next partition 0 offset=2 isliye hai kyunki do messages hain. next partition 1 offset=1 kyunki ek message hai. Aap offset ko topic-wide mat samajhna. Address do numbers ka hai: partition aur offset. Sirf offset 0 kehna adhoora hai jab do slices hon. Interview mein dono likho.
+### Har tukde ka apna offset
 
-Order sirf ek partition ke andar hai. a hamesha c se pehle hai partition 0 par. b aur a ke beech koi promise nahi, kyunki woh alag slices hain. Agar aapka business a ke baad hi b maange, unhe ek hi partition par rakho. Kai partitions tab lo jab order alag keys ka ho. Yahi agla section hai. Abhi itna: parallelism order ko tod sakta hai agar aap use slices ke across maango.
+Pehla program do arrays hai. Pehla `a` aur `c`. Doosra sirf `b`. Loop partition number aur uske andar ka offset print karta hai. Next partition 0 offset 2 isliye hai kyunki do messages hain. Next partition 1 offset 1 hai kyunki ek message hai. Sirf offset 0 kehna adhoora hai. Interview mein dono numbers likho.
 
-Partition 0 par offsets 0 aur 1 hain. Partition 1 par offset 0 alag hai.
+Order sirf ek partition ke andar hai. `a` hamesha `c` se pehle hai partition 0 par. `b` aur `a` ke beech koi promise nahi, kyunki woh alag lists hain. Business ko `a` ke baad hi `b` chahiye to unhe ek hi partition par rakho. Kai partitions tab lo jab order alag keys ka ho. Parallelism order ko tod sakta hai agar aap use slices ke across maango.
+
+Partition count ek faisla hai. Zyada partitions zyada parallel readers dete hain, kyunki aam model mein ek reader ek partition padhta hai. Kam partitions order ko ek jagah rakhte hain. Hamare paas 2 hain, taaki mod 2 dikhe. 2 padhai hai. Hazaar bolna guess hai. Count us parallelism se aata hai jo aap chahte ho, aur order ki zarurat se. Dono ko ek number mein chhupao mat.
+
+Count badalna keys ko naye partition par bhej sakta hai. Purana `order-1` partition 0 par tha. Naya count use 1 par bhej sakta hai. Purani history 0 par reh jaati hai aur nayi 1 par. Reader dono jagah dekhe bina order toot jaata hai. Count ko halka mat badlo. Demo count 2 fixed hai.
+
+### Key slice choosti hai
+
+Partition `abs(hashCode) % n` hai, `n` 2. `order-1` dono baar partition 0. `order-2` partition 1. Yeh deterministic hai. Random nahi. Kafka ka default partitioner murmur2 hai, Java `hashCode` nahi. Mat kehna ki broker yahi `hashCode` use karta hai. Kehna: same key same partition, hash se. Hamara hash Java ka `hashCode` hai. Asli client par number alag ho sakta hai. Idea pass hona chahiye. Count formula ka hissa hai. Count 3 hota to `n` 3 hota aur numbers badal jaate.
+
+Null key, ya key na ho, to broker round-robin kar sakta hai. Tab `order-1` ki do events alag partitions par ja sakti hain aur order tut jaata hai. Jahan order chahiye, key do. Key order id ho, user id nahi, agar aap ek order ki events ka order chahte ho. User id key hogi to us user ke saare orders ek partition par judenge. Kabhi theek hai. Kabhi ek partition bhaari ho jaata hai. Key ka matlab bolo.
+
+Hot key ka matlab hai ek key itni garam ki uska partition akele kaam kare aur doosre araam karen. Parallelism ka fayda khatam. Ise size compare karke dekho, guess se nahi. Hamare teen calls mein yeh nahi dikhta. Order id aksar chhoti hoti hai. Country jaisi broad key ek desh ka saara traffic ek slice par le jaati hai. Key itni broad mat banao. Key beech mein mat badlo. Kabhi user id, kabhi order id, do slices bana degi. Ek key choose karo. Version event mein rakho, key mein nahi, jab tak version order ka hissa na ho.
+
+### Padhna bhi do numbers se
+
+Reader ko partition 0 offset 1 do to message `c` hai. Partition 1 offset 1 abhi hai hi nahi. Next 1 ka matlab hai offset 0 likha ja chuka hai aur 1 khali hai. Galat partition par sahi offset galat message hai ya missing. Commit bhi dono numbers yaad rakhe. Sirf offset commit karna kai slices par bhatakta hai. Group ke saath commit agle chapter mein aayega.
+
+Lag har partition ka alag hota hai. Formula next offset minus reader offset hai. Partition 0 ka next 2 hai aur reader 0 hai, to lag 2 hai. Partition 1 ka next 1 hai aur reader 0 hai, to lag 1 hai. Dono ka jod 3 hai. Average ek atke hue slice ko chhupa sakta hai. Yeh metric yahan print nahi hota.
+
+Rebalance ka matlab hai partitions ko readers ke beech dubara baantna. Koi reader chala gaya to uska partition doosre ke paas chala jaata hai. Naya reader committed offset se aage badhta hai. Purana commit ho to kuch messages do baar process honge. Woh delivery wala at-least-once hai. Yahan sirf naam hai. Code agle chapter mein hai. Ek partition ek time par ek group mein ek reader ke paas hota hai. Do readers ek hi partition padhen to order aur double work dono hote hain. Do groups hon to dono poori topic padhte hain. Woh agla faisla hai.
+
+| | Ek partition | Same key | Null key |
+| --- | --- | --- | --- |
+| Kya hai | Ek ordered list | Hash se ek slice | Round-robin |
+| Syntax | offset 0 phir 1 | `abs(hashCode) % 2` | key missing |
+| Kab use karo | Ek hi order chahiye | Ek order id ki events | Order ki zarurat na ho |
+| Speed ya memory | Parallel readers kam | Ek hot key slice bhaari | Events alag slices par |
+| Common pitfall | Sirf offset bolna | Count beech mein badalna | `order-1` ka order tutna |
+
+Kaun sa chunoon? Ek order ki events ka order chahiye to same order id, fixed count, aur `abs(hashCode) % n`. Yeh murmur2 nahi hai. Order ki zarurat na ho tab bhi null key mat chhodo. Key do.
+
+Comment `concept-model` hai. Do arrays aur ek sum hain. Koi port nahi khula. Koi broker process nahi chal raha. Replication aur disk yahan nahi hain. Count 2 padhai hai.
+
+## Example
+
+Do slices alag offsets rakhte hain. Partition 1 ka next 2 hai ya 1, guess karo.
 
 ```java PartitionOffsetDemo.java run
 public class PartitionOffsetDemo {
@@ -44,6 +77,7 @@ public class PartitionOffsetDemo {
 }
 ```
 
+Partition 0 ki doosri line `c` hai ya `b`? Guess karo.
 **Expected output**
 
 ```output
@@ -54,21 +88,9 @@ partition 1 offset 0 b
 next partition 1 offset=1
 ```
 
-### 1.2 Kitne partitions
+Partition 0 par `a` phir `c` hai. Next 2 hai. Partition 1 par `b` offset 0 hai. Woh pehle slice ka offset 0 nahi hai. Next 1 hai, isliye offset 1 abhi khali hai. Address partition plus offset hai.
 
-Partition count ek faisla hai. Zyada partitions zyada parallel readers dete hain, kyunki ek reader ek partition padhta hai is aam model mein. Kam partitions order ko ek jagah rakhte hain. Hamare paas 2 hain, taaki mod 2 dikhe. Production number yahan nahi hai. 2 padhai hai. Hazaar bolna guess hai. Interview mein bolo: count us parallelism se aata hai jo aap chahte ho, aur order ki zarurat se. Dono ko ek number mein chhupao mat.
-
-Count badalna keys ko naye partition par bhej sakta hai. Purana order-1 partition 0 par tha, naya count use 1 par bhej de. Purani history 0 par reh jaati hai aur nayi 1 par. Reader dono jagah dekhe bina order toot jaata hai. Isliye count ko halka mat badlo. Jab badlo, plan bolo. Is demo mein count 2 fixed hai. Hum use beech mein nahi badalte.
-
-## 2. Key slice choosti hai
-
-### 2.1 abs(hash) mod n
-
-KeyToPartitionDemo order-1, order-2, aur phir order-1 chalata hai. Partition abs(hashCode) % n hai, n 2. order-1 dono baar partition 0. order-2 partition 1. Yeh deterministic hai. Random nahi. Kafka ka default partitioner murmur2 hai, Java hashCode nahi. Interview mein mat kehna ki broker yahi hashCode use karta hai. Kehna: same key same partition, hash se. Hamara hash Java ka hashCode hai.
-
-Null key, ya key na ho, to broker round-robin kar sakta hai. Tab order-1 ki do events alag partitions par ja sakti hain aur order tut jaata hai. Isliye jahan order chahiye, key do. Key order id ho, user id nahi, agar aap ek order ki events ka order chahte ho. User id key hogi to us user ke saare orders ek partition par judenge, jo kabhi theek hai aur kabhi ek partition ko bhaari bana deta hai. Key ka matlab bolo.
-
-order-1 hamesha partition 0 hai. order-2 partition 1 hai. abs(hashCode) % 2, Kafka murmur2 nahi.
+`order-1` do baar chalta hai. Doosri baar partition badlega ya 0 rahega, guess karo.
 
 ```java KeyToPartitionDemo.java run
 public class KeyToPartitionDemo {
@@ -84,6 +106,7 @@ public class KeyToPartitionDemo {
 }
 ```
 
+Teesri line 0 hai ya 1? Guess karo.
 **Expected output**
 
 ```output
@@ -92,189 +115,68 @@ order-2 -> partition 1
 order-1 -> partition 0
 ```
 
-### 2.2 Hot key
+`order-1` dono baar 0 hai. `order-2` 1 hai. Formula `abs(hashCode) % 2` hai. Yeh Kafka murmur2 nahi hai. Same key same slice par rehti hai. Count 2 fixed hai, isliye teesri call hilti nahi.
 
-Hot key ka matlab hai ek key itni garam ki uska partition akele kaam kare aur doosre araam karen. Parallelism ka fayda khatam. Ise dekhne ka tarika size compare karna hai, guess nahi. Hamare teen keys mein yeh nahi dikhta. Naam yaad rakho. Agar order id key hai aur ek order par hazaar events nahi hain, hot key kam hai. Agar key country hai aur ek country sab traffic le jaaye, partition ek reh jaata hai. Key ko itna broad mat banao.
+Khud try karo. `order-1` ki do events ek baar user id se bhejo aur ek baar order id se. Order kya hota hai?
 
-Key badalne se order tut sakta hai. order-1 ko kabhi user id se bhejna aur kabhi order id se, do slices bana dega. Ek key choose karo aur us par tike raho. Version event mein rakho, key mein nahi, jab tak version order ka hissa na ho. Yeh chhote niyam hai. Demo teen calls mein key stable hai. order-1 do baar 0 deta hai. Wahi test.
-
-## 3. Padhna bhi slice se
-
-### 3.1 Address do numbers
-
-Reader ko partition 0 offset 1 do to message c hai. Partition 1 offset 1 abhi hai hi nahi, next 1 hai, matlab offset 0 likha ja chuka hai aur 1 khali hai. Galat partition par sahi offset galat message hai ya missing. Isliye commit bhi dono numbers yaad rakhe. Sirf offset commit karna kai slices par bhatakta hai. Agla chapter group ke saath commit ka idea layega. Yahan address seekho.
-
-Lag bhi har partition ka alag hota hai. Formula next offset minus reader offset hai. Partition 0 ka next 2 hai aur reader 0 hai, to lag 2 hai. Partition 1 ka next 1 hai aur reader 0 hai, to lag 1 hai. Dono ka jod 3 hai. Average ek atke hue slice ko chhupa sakta hai. Yeh metric yahan print nahi hota, sirf hisaab hai.
-
-### 3.2 Rebalance ka naam
-
-Rebalance ka matlab hai partitions ko readers ke beech dubara baantna. Koi reader chala gaya to uska partition doosre ke paas chala jaata hai. Naya reader committed offset se aage badhta hai. Agar commit purana hai to kuch messages do baar process honge. Yeh delivery chapter ka at-least-once hai. Yahan sirf naam hai. Code agle chapter mein hai, do members aur ek ke jaane ka print. Abhi partitions ko address samjho.
-
-Ek partition ek time par ek group mein ek reader ke paas hota hai, aam model mein. Do readers ek hi partition padhen to order aur double work dono hote hain. Isliye group ke andar share hota hai, copy nahi. Do groups hon to dono poori topic padhte hain. Woh agla faisla hai. Is section mein ek hi baat: slice ka owner ek hota hai jab aap ek baar process karna chahte ho.
-
-## 4. Hash ko jhoot mat bolo
-
-### 4.1 Paper par jod
-
-Students broker ka source padhe bina hash ka naam lete hain aur phir output galat predict karte hain. Hamara program predict karta hai kyunki sum chhota hai. order-1 do baar 0. Yeh test hai. Jab aap asli client chalao, partition number alag ho sakta hai. Idea pass hona chahiye, number hamesha yahi nahi. Comment concept-model yahi seema hai. Page ko pata chalega yeh broker nahi hai.
-
-Partition count 2 formula ka hissa hai. Mod 2 isliye n 2 hai. Count 3 hota to n 3 hota aur numbers badal jaate. Isliye count change keys ko hilata hai. Demo count ko constant rakhta hai. Aap output ko formula se alag mat yaad karo. Formula yaad karo: abs(hashCode) % n. Phir number khud nikal aayega.
-
-### 4.2 Agla group hai
-
-Partition chapter ka hisaab: do slices, alag offsets, order-1 hamesha 0, order-2 hamesha 1. Address partition plus offset hai. Hot key ek slice ko bhaari karti hai. Count fixed rakho jab tak plan na ho. Agla chapter consumer group hai. Wahan kai readers partitions baantte hain, aur doosra group wahi log dubara padhta hai.
-
-Interview mein pehle ek partition ke andar order bolo, phir slices ke beech order mat bolo. Phir key ka example order-1 do baar. Phir yeh ki hamara sum broker ka hash nahi hai. Teen lines. Amazon jaisa system keys ko slices par rakh sakta hai. Hum unka partition count nahi likh rahe.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A partition is an ordered slice. Each slice has its own offset starting at 0. | Partition ek ordered tukda hai. Har tukde ka offset 0 se shuru hota hai.
-line: Partition 0 offset 1 is not partition 1 offset 1. | Partition 0 offset 1, partition 1 offset 1 nahi hai.
-line: The same key stays on the same partition. order-1 stays on 0. | Same key same partition par rehti hai. order-1 0 par rehta hai.
-line: abs(hashCode) % 2 is not the broker murmur2. | abs(hashCode) % 2 broker ka murmur2 nahi hai.
-line: There is no order promise between two partitions. | Do partitions ke beech order ka promise nahi hai.
-line: A hot key makes one slice busy and the others idle. | Hot key ek slice ko busy karti hai aur baaki ko khali.
+:::answer
+Do slices ban sakte hain. Created ek partition par jaayega aur paid doosre par. Unke beech order ka promise nahi. Ek key choose karo, order id, aur us par tike raho. Null key bhi round-robin se yahi tod sakti hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Sirf offset bolna jab do slices hon. Address partition aur offset dono hai.
+- `hashCode` ko broker ka murmur2 keh dena. Number asli client par alag ho sakta hai.
+- Null key chhod dena jahan ek order ka order chahiye. Events alag slices par jaate hain.
+- Count 2 ko beech mein 3 kar dena. Purani history purane slice par reh jaati hai.
+- Lag ko ek average mein chhupa dena. Partition 0 par 2 aur partition 1 par 1 alag hain.
 
 ## Summary
 
-- **1. Do tukde.** PartitionOffsetDemo do arrays hai. Pehla a aur c. Doosra sirf b. Loop partition number aur uske andar ka offset print karta hai. next partition 0 offset=2 isliye hai kyunki do messages hain. next partition 1 offset=1 kyunki ek message hai. Aap offset ko topic-wide mat samajhna. Address do numbers ka hai: partition aur offset. Sirf offset 0 kehna adhoora hai jab do slices hon. Interview mein dono likho.
-- **2. Key slice choosti hai.** KeyToPartitionDemo order-1, order-2, aur phir order-1 chalata hai. Partition abs(hashCode) % n hai, n 2. order-1 dono baar partition 0. order-2 partition 1. Yeh deterministic hai. Random nahi. Kafka ka default partitioner murmur2 hai, Java hashCode nahi. Interview mein mat kehna ki broker yahi hashCode use karta hai. Kehna: same key same partition, hash se. Hamara hash Java ka hashCode hai.
-- **3. Padhna bhi slice se.** Reader ko partition 0 offset 1 do to message c hai. Partition 1 offset 1 abhi hai hi nahi, next 1 hai, matlab offset 0 likha ja chuka hai aur 1 khali hai. Galat partition par sahi offset galat message hai ya missing. Isliye commit bhi dono numbers yaad rakhe. Sirf offset commit karna kai slices par bhatakta hai. Agla chapter group ke saath commit ka idea layega. Yahan address seekho.
-- **4. Hash ko jhoot mat bolo.** Students broker ka source padhe bina hash ka naam lete hain aur phir output galat predict karte hain. Hamara program predict karta hai kyunki sum chhota hai. order-1 do baar 0. Yeh test hai. Jab aap asli client chalao, partition number alag ho sakta hai. Idea pass hona chahiye, number hamesha yahi nahi. Comment concept-model yahi seema hai. Page ko pata chalega yeh broker nahi hai.
-- **5. Edge.** Sirf offset bolna adhoora hai.
+- **Address.** Partition 0 offset 1 message `c` hai. Partition 1 offset 0 message `b` hai. Dono 0 alag hain.
+- **Key.** `order-1` dono baar partition 0 hai. Formula `abs(hashCode) % 2` hai, murmur2 nahi.
+- **Order.** Ek slice ke andar `a` `c` se pehle hai. Do slices ke beech promise nahi.
+- **Count.** 2 padhai ke liye fixed hai. Badalne se purani key naye slice par ja sakti hai.
+- **Lag.** Next minus reader offset. P0 par 2 aur P1 par 1, total 3. Average ek slice chhupa sakta hai.
 
-## Practice Questions
+Agla chapter Consumer group hai, jahan kai readers partitions baantte hain aur doosra group wahi log dubara padhta hai.
 
-1. Partition 0 aur 1 ka next offset kya hai?
+## Practice
 
-:::answer
-**Jawab:** P0 ka 2, kyunki a aur c. P1 ka 1, kyunki sirf b.
-
-1. Offset har slice mein 0 se shuru hota hai.
-2. P1 ka 0, P0 ka 0 nahi hai.
-3. Address do numbers hain.
-
-**Edges:** Sirf offset bolna adhoora hai.
-:::
-
-2. order-1 do baar kis partition par jaata hai?
+1. Partition 0 aur partition 1 ka next offset kya hai?
 
 :::answer
-**Jawab:** Partition 0. order-2 partition 1 par jaata hai.
-
-1. abs(hashCode) % 2.
-2. Yeh Kafka ka murmur hash nahi hai.
-3. Same key same slice.
-
-**Edges:** Null key order tod sakti hai.
+Partition 0 ka next 2 hai, kyunki `a` aur `c` hain. Partition 1 ka next 1 hai, kyunki sirf `b` hai. Offset har slice mein 0 se shuru hota hai. Sirf offset bolna adhoora hai.
 :::
 
-3. Do partitions ke beech order kyun nahi hai?
+2. `order-1` do baar kis partition par jaata hai?
 
 :::answer
-**Jawab:** Woh alag lists hain. a aur b ka promise nahi.
-
-1. Ek slice ke andar a c se pehle hai.
-2. Business ko ek order chahiye to ek partition.
-3. Parallelism across slices order tod sakta hai.
-
-**Edges:** Key wahi rakho jiska order chahiye.
+Partition 0 par. `order-2` partition 1 par jaata hai. Formula `abs(hashCode) % 2` hai. Yeh Kafka ka murmur hash nahi hai. Same key same slice. Null key order tod sakti hai.
 :::
 
-4. Hot key kya karti hai?
-
-:::answer
-**Jawab:** Ek partition bhaari ho jaata hai aur baaki araam karte hain.
-
-1. Country jaisi broad key yeh kar sakti hai.
-2. Order id aksar chhoti hoti hai.
-3. Size compare karo, guess nahi.
-
-**Edges:** Key beech mein mat badlo.
-:::
-
-5. Lag ka formula kya hai?
-
-:::answer
-**Jawab:** Next offset minus reader offset, har partition par.
-
-1. P0 next 2 reader 0, lag 2.
-2. P1 next 1 reader 0, lag 1.
-3. Total 3. Ek slice chhupao mat.
-
-**Edges:** Metric is program mein print nahi hota.
-:::
-
-6. Count 2 ko 3 karne par kya hilta hai?
-
-:::answer
-**Jawab:** Mod badalta hai, purani key naye slice par ja sakti hai.
-
-1. Purani history purane slice par rehti hai.
-2. Plan ke bina count mat badlo.
-3. Demo count fixed hai.
-
-**Edges:** Formula: sum, remainder by count.
-:::
-
-## Assignment
-
-Do arrays se partition 0 aur 1 banao, messages a,c aur b. Har offset aur next offset print karo. Phir order-1 aur order-2 ka partition abs(hashCode) % 2 se nikalo aur order-1 ko do baar chalao. Comment mein likho yeh broker ka hash nahi hai, aur do slices ke beech order nahi hai. Socket mat kholo.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 Partition aur offset ka address kya hai?
 ---
-Partition kaun si list hai. Offset us list ka index hai, 0 se. Partition 0 offset 1 message c hai. Partition 1 ka offset 0 message b hai. Dono offset 0 alag messages hain.
-
-Sirf offset bolna adhoora hai jab slices kai hon. Commit dono numbers yaad rakhe. Galat slice par sahi offset galat message hai.
+Partition kaun si list hai. Offset us list ka index hai, 0 se. Partition 0 offset 1 message `c` hai. Partition 1 offset 0 message `b` hai. Dono offset 0 alag messages hain. Sirf offset bolna adhoora hai jab slices kai hon. Commit dono numbers yaad rakhe. Galat slice par sahi offset galat message hai.
 :::
 
 :::qa
 Same key same partition kyun rakhte hain?
 ---
-Taaki us key ki events ka order ek list mein rahe. order-1 do baar partition 0 par jaata hai is demo mein. Do slices ke beech order ka promise nahi.
-
-Key order id ho jab ek order ka order chahiye. Null key round-robin karke order tod sakti hai. Key beech mein mat badlo.
+Taaki us key ki events ka order ek list mein rahe. `order-1` do baar partition 0 par jaata hai is demo mein. Do slices ke beech order ka promise nahi. Key order id ho jab ek order ka order chahiye. Null key round-robin karke order tod sakti hai. Key beech mein mat badlo.
 :::
 
 :::qa
 Yeh hashCode Kafka ka murmur2 kyun nahi hai?
 ---
-Broker murmur2 use karta hai. Hamara picker abs(hashCode) % n hai. Asli client par partition number alag ho sakta hai. Idea same hai, number hamesha yahi nahi.
-
-Count formula ka hissa hai. n 2 isliye hai kyunki partitions 2 hain. Count badloge to keys hilengi. Demo count fixed rakhta hai.
+Broker murmur2 use karta hai. Hamara picker `abs(hashCode) % n` hai. Asli client par partition number alag ho sakta hai. Idea same hai, number hamesha yahi nahi. Count formula ka hissa hai. `n` 2 isliye hai kyunki partitions 2 hain. Count badloge to keys hilengi. Demo count fixed rakhta hai.
 :::
 
 :::qa
 Hot key parallelism ko kaise khatam karti hai?
 ---
-Ek key ka partition akele kaam karta hai, baaki khali rehte hain. Country jaisi broad key yeh karti hai. Order id aksar chhoti hoti hai.
-
-Size compare karke dekho, guess se nahi. Hamare teen calls mein yeh nahi dikhta. Naam tab bolo jab ek slice bhaari ho.
+Ek key ka partition akele kaam karta hai, baaki khali rehte hain. Country jaisi broad key yeh karti hai. Order id aksar chhoti hoti hai. Size compare karke dekho, guess se nahi. Hamare teen calls mein yeh nahi dikhta. Lag bhi har slice ka alag hai, average se chhupa mat dena.
 :::
-
-:::qa
-Lag ko ek number mein kyun nahi chhipana?
----
-Har partition ka lag alag hai. P0 par 2 aur P1 par 1, total 3. Average ek atke hue slice ko chhupa sakta hai. Formula next minus reader offset hai.
-
-Metric is program mein print nahi hota. Hisaab itna hai. Rebalance purane commit se doosra reader aage badhata hai. Woh agla chapter hai.
-:::
-
-:::qa
-Yeh broker kyun nahi hai?
----
-Do arrays aur ek sum hain. Port nahi khula. Comment concept-model hai. Replication aur disk yahan nahi.
-
-Count 2 padhai hai. Company ka partition count nahi. Hash ka naam tab lo jab source wahi ho. Yahan sum hai.
-:::
-

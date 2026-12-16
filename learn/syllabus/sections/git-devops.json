@@ -10,74 +10,86 @@
       "slug": "git-objects",
       "title": "Git Objects",
       "summary": "Blob, tree, commit, hash, refs, aur index.",
-      "summaryEn": "Blobs, trees, commits, hashes, refs, and the index."
+      "summaryEn": "Blobs, trees, commits, hashes, refs, and the index.",
+      "status": "ready"
     },
     {
       "slug": "commits-history",
       "title": "Commits and History",
       "summary": "Commit fields, log, diff ranges, aur local reflog.",
-      "summaryEn": "Commit fields, the log, diff ranges, and the local reflog."
+      "summaryEn": "Commit fields, the log, diff ranges, and the local reflog.",
+      "status": "ready"
     },
     {
       "slug": "branching-merging",
       "title": "Branching and Merging",
       "summary": "Branch pointer, fast-forward, merge-base, aur merge commit.",
-      "summaryEn": "Branch pointers, fast-forward, the merge base, and the merge commit."
+      "summaryEn": "Branch pointers, fast-forward, the merge base, and the merge commit.",
+      "status": "ready"
     },
     {
       "slug": "rebase",
       "title": "Rebase",
       "summary": "Replay, nayi ids, golden rule, aur --force-with-lease.",
-      "summaryEn": "Replay, new ids, the golden rule, and --force-with-lease."
+      "summaryEn": "Replay, new ids, the golden rule, and --force-with-lease.",
+      "status": "ready"
     },
     {
       "slug": "merge-conflicts",
       "title": "Merge Conflicts",
       "summary": "Markers, ours versus theirs, git add, aur abort.",
-      "summaryEn": "Markers, ours versus theirs, git add, and abort."
+      "summaryEn": "Markers, ours versus theirs, git add, and abort.",
+      "status": "ready"
     },
     {
       "slug": "github-prs",
       "title": "Pull Requests",
       "summary": "Host review, checks, protection, aur teen merge styles.",
-      "summaryEn": "Host review, checks, protection, and three merge styles."
+      "summaryEn": "Host review, checks, protection, and three merge styles.",
+      "status": "ready"
     },
     {
       "slug": "linux-files",
       "title": "Linux Files",
       "summary": "Paths, cp mv rm, read aur search, inodes.",
-      "summaryEn": "Paths, cp mv rm, reading and search, and inodes."
+      "summaryEn": "Paths, cp mv rm, reading and search, and inodes.",
+      "status": "ready"
     },
     {
       "slug": "permissions",
       "title": "Permissions",
       "summary": "User group other, numbers, directory bits, umask.",
-      "summaryEn": "User, group, other, numbers, directory bits, and umask."
+      "summaryEn": "User, group, other, numbers, directory bits, and umask.",
+      "status": "ready"
     },
     {
       "slug": "processes",
       "title": "Processes",
       "summary": "ps, jobs, signals, zombie aur orphan.",
-      "summaryEn": "ps, jobs, signals, zombies, and orphans."
+      "summaryEn": "ps, jobs, signals, zombies, and orphans.",
+      "status": "ready"
     },
     {
       "slug": "shell-scripting",
       "title": "Shell Scripting",
       "summary": "Shebang, strict mode, quotes, aur exit codes.",
-      "summaryEn": "Shebang, strict mode, quotes, and exit codes."
+      "summaryEn": "Shebang, strict mode, quotes, and exit codes.",
+      "status": "ready"
     },
     {
       "slug": "network-commands",
       "title": "Network Commands",
       "summary": "Ports, ss, curl, aur ping.",
-      "summaryEn": "Ports, ss, curl, and ping."
+      "summaryEn": "Ports, ss, curl, and ping.",
+      "status": "ready"
     },
     {
       "slug": "ssh",
       "title": "SSH",
       "summary": "Keys, known_hosts, 600 mode, aur jump host.",
-      "summaryEn": "Keys, known_hosts, mode 600, and a jump host."
+      "summaryEn": "Keys, known_hosts, mode 600, and a jump host.",
+      "status": "ready"
     }
   ],
-  "status": "soon"
+  "status": "secondary"
 }

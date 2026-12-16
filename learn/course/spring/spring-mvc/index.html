@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Spring MVC — Spring Boot" data-title-en="Spring MVC — Spring Boot" data-desc-hi="Spring MVC ek request leta hai, ek method chunta hai, aur view ka naam ya body return karta hai." data-desc-en="Spring MVC takes one request, picks a method, and returns a view name or a body." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Spring MVC — Spring Boot</title>
+  <meta name="description" content="Spring MVC ek request leta hai, ek method chunta hai, aur view ka naam ya body return karta hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-mvc/" aria-current="page" data-chapter-link="spring/spring-mvc"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Spring MVC</span><span class="lang-en">Spring MVC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">11</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">12</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/xml-api/" data-chapter-link="spring/xml-api"><span class="num">13</span><span class="nav-title"><span class="lang-hi">XML API</span><span class="lang-en">XML API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-docs/" data-chapter-link="spring/api-docs"><span class="num">17</span><span class="nav-title"><span class="lang-hi">OpenAPI docs</span><span class="lang-en">OpenAPI docs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-versioning/" data-chapter-link="spring/api-versioning"><span class="num">18</span><span class="nav-title"><span class="lang-hi">API versioning</span><span class="lang-en">API versioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">20</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">22</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" data-chapter-link="spring/testing-spring"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/security-jwt/" data-chapter-link="spring/security-jwt"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/actuator-and-logging/" data-chapter-link="spring/actuator-and-logging"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/docker-deploy/" data-chapter-link="spring/docker-deploy"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-service/" data-chapter-link="spring/project-library-service"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/microservices/" data-chapter-link="spring/microservices"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Microservices</span><span class="lang-en">Microservices</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/spring-mvc">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Spring MVC</span><span class="lang-en">Spring MVC</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 9 of 29</p>
+      <p class="lede">Spring MVC ek request leta hai, ek method chunta hai, aur view ka naam ya body return karta hai.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=mvc">mvc</a> <a class="tag" href="../../../search/?tag=dispatcher">dispatcher</a> <a class="tag" href="../../../search/?tag=controller">controller</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-ek-servlet-saari-requests-leta-hai">Ek servlet saari requests leta hai</a></li><li><a href="#hi-view-name-aur-body-alag-kaam-hain">View name aur body alag kaam hain</a></li><li><a href="#hi-httpservlet-bytes-khud-likhta-hai">HttpServlet bytes khud likhta hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Ek request kabhi page maangti hai aur kabhi seedha text, aur dono ka jawab alag shape mein jaata hai. View name ko body samajh lo to caller ko page ka naam milta hai, card ka text nahi. Body ko view name samajh lo to server Meera naam ki file dhoondhta hai aur page miss ho jaati hai. Interviewer DispatcherServlet, <code>@Controller</code>, aur <code>@RestController</code> ka farak sunna chahta hai. Asli job mein path home view home deta hai, aur path missing 404 deta hai, bina naye server ke.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Spring MVC ek HTTP request ko ek method tak le jaata hai. Method ya to view ka naam return karti hai, ya body. English mein is flow ko Spring MVC kehte hain. Jo object har request pehle leta hai, uska naam DispatcherServlet hai.</p>
+<p>View ka naam woh string hai jisse page dhoondha jaata hai. Body woh text hai jo caller seedha padhta hai. <code>@Controller</code> view ka naam deta hai. <code>@ResponseBody</code> aur <code>@RestController</code> return value ko body mein likhte hain. String khud yeh farak nahi batati. Annotation batati hai.</p>
+<p>Chhota example: path home view home return karta hai. Path missing 404 return karta hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-ek-servlet-saari-requests-leta-hai"><a href="#hi-ek-servlet-saari-requests-leta-hai">Ek servlet saari requests leta hai</a></h3>
+<p>Embedded server socket sunta hai. Woh har request method ko seedha nahi deta. Woh request DispatcherServlet ko deta hai. Yeh ek hi servlet object hai. Uska kaam method chunna hai. Card ka niyam uske andar nahi likha hota.</p>
+<p>Chunav teen kadam mein hota hai. Pehle servlet path aur HTTP method padhta hai, jaise GET aur <code>/home</code>. Phir RequestMappingHandlerMapping un methods ko dekhta hai jinpe mapping likhi hai. Jo method path aur HTTP method dono se mile, wahi chuna jaata hai. HandlerAdapter us method ko call karta hai. Aap method ko naya servlet nahi banate. Servlet ek rehta hai.</p>
+<p>Har path alag HttpServlet ho to har nayi screen pe naya class aur naya <code>doGet</code> likhna padta. DispatcherServlet ki registration ek baar hoti hai. Naya path naya method hai. Container ko us method ka pata nahi. Mapping ko pata hai. Koi method na mile to call hoti hi nahi. Controller ke andar ka catch us 404 ko nahi pakadta, kyunki catch tab chalta hai jab method shuru ho chuki ho. Program 1 woh shabd print karta hai. Server start nahi hota.</p>
+<h3 id="hi-view-name-aur-body-alag-kaam-hain"><a href="#hi-view-name-aur-body-alag-kaam-hain">View name aur body alag kaam hain</a></h3>
+<p>Method <code>String</code> return karti hai. <code>String</code> yeh nahi kehti ki woh page ka naam hai ya caller ka text. Annotation kehti hai.</p>
+<p><code>@Controller</code> class pe ho to <code>String</code> logical view name hai. <code>home</code> HTML nahi hai. ViewResolver us naam se page dhoondhta hai. InternalResourceViewResolver prefix aur suffix jod kar file ka rasta banata hai. ModelAndView wahi idea ek object mein hai: view ka naam, aur woh values jo page baad mein print kare. Program sirf naam print karta hai.</p>
+<p><code>@ResponseBody</code> method pe ho to return value body hai. ViewResolver call nahi hota. StringHttpMessageConverter us <code>String</code> ko response ke bytes mein likhta hai. <code>@RestController</code> class pe <code>@Controller</code> aur <code>@ResponseBody</code> dono laga deta hai, isliye har method body likhti hai. Course pehle se <code>@RestController</code> tab use karta hai jab caller ko text chahiye. Yeh chapter us sample ko dobara nahi chalata.</p>
+<p>Fork isliye hai kyunki page ko template chahiye aur API caller value chahta hai. <code>@Controller</code> ke saath <code>Meera</code> return karo to resolver Meera naam ki view dhoondhta hai. Page na ho to caller ko woh string body ki tarah nahi milti. <code>@RestController</code> ke saath <code>home</code> return karo to caller ko letters home milte hain, page nahi. Return type dono baar <code>String</code> hai. Faisla annotation se hota hai.</p>
+<p>Program 1 path <code>home</code> pe view name <code>home</code> deta hai. Path <code>missing</code> pe koi method nahi, isliye <code>404</code> hai. Program 2 <code>writeBody</code> se <code>Meera</code> rakhta hai, bina suffix ke. <code>viewFile</code> <code>card.html</code> banata hai. Suffix ek hi jagah jodo. Method mein bhi <code>.html</code> ho aur resolver mein bhi, to file <code>card.html.html</code> dhoondhi jaati hai.</p>
+<h3 id="hi-httpservlet-bytes-khud-likhta-hai"><a href="#hi-httpservlet-bytes-khud-likhta-hai">HttpServlet bytes khud likhta hai</a></h3>
+<p><code>jakarta.servlet.http.HttpServlet</code> raw type hai. Aap <code>doGet</code> override karte ho, <code>response.getWriter</code> se text likhte ho, aur status khud set karte ho. View name us flow mein nahi hota. Ek servlet, ek pattern. DispatcherServlet usi family ka front object hai. Controller methods servlets nahi hain. Raw HttpServlet tab chuno jab Spring MVC us request pe ho hi nahi. Course ka text <code>@RestController</code> pe rehta hai. Page <code>@Controller</code> pe rehta hai.</p>
+<table><thead><tr><th></th><th>@Controller</th><th>@RestController</th><th>HttpServlet</th></tr></thead><tbody><tr><td>Kya hai</td><td>Method view ka naam deti hai</td><td>Method return value body mein likhi jaati hai</td><td>Aap response khud likhte ho</td></tr><tr><td>Syntax</td><td><code>@Controller</code>, return <code>&quot;home&quot;</code></td><td><code>@RestController</code> ya <code>@ResponseBody</code></td><td><code>extends HttpServlet</code>, <code>doGet</code></td></tr><tr><td>Kab use karo</td><td>Template se HTML page</td><td>Caller jo text padhe</td><td>Jab Spring MVC us request pe na ho</td></tr><tr><td>Speed ya memory</td><td>View lookup, template padhta hai</td><td>Lookup skip, bytes seedha</td><td>Lookup nahi, routing aap likhte ho</td></tr><tr><td>Common pitfall</td><td>String ko body samajhna</td><td>Page expect karna</td><td>Har path ke liye naya servlet</td></tr></tbody></table>
+<p>Kaun sa chunoon? API ke liye <code>@RestController</code> chuno kyunki caller body padhta hai, page ke liye <code>@Controller</code> chuno kyunki use template chahiye, aur HttpServlet tab chuno jab Spring MVC us request pe ho hi nahi.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Path home aur path missing. Dono lines guess karo, output se pehle.</p>
+<figure class="code"><figcaption><span>ViewDispatch.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ViewDispatch {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// path home returns the view name; a missing path is 404</span>
+        System.out.println(dispatch(<span class="tok-s">&quot;home&quot;</span>));
+        System.out.println(dispatch(<span class="tok-s">&quot;missing&quot;</span>));
+    }
+
+    <span class="tok-k">static</span> String dispatch(String path) {
+        <span class="tok-k">if</span> (<span class="tok-s">&quot;home&quot;</span>.equals(path)) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;home&quot;</span>;
+        }
+        <span class="tok-k">return</span> <span class="tok-s">&quot;404&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>home
+404</code></pre></figure>
+<p>Pehli line view name <code>home</code> hai. Method chuni gayi, aur return value page ka logical naam hai, HTML nahi. Doosri line <code>404</code> hai. <code>missing</code> pe koi branch nahi hai, isliye method jaisa koi handler nahi milta. DispatcherServlet bhi aise path pe method call nahi karta. Yahan koi port nahi khulta. Dono shabd <code>main</code> ke print hain, taaki chunav dikhe.</p>
+<p>Ab body aur page file. Pehli line body hai. Doosri view file hai. Guess karo.</p>
+<figure class="code"><figcaption><span>BodyVersusView.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BodyVersusView {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a body keeps the value; a view name becomes the page file</span>
+        System.out.println(writeBody(<span class="tok-s">&quot;Meera&quot;</span>));
+        System.out.println(viewFile(<span class="tok-s">&quot;card&quot;</span>));
+    }
+
+    <span class="tok-k">static</span> String writeBody(String value) {
+        <span class="tok-k">return</span> value;
+    }
+
+    <span class="tok-k">static</span> String viewFile(String name) {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot;.html&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera
+card.html</code></pre></figure>
+<p><code>writeBody(&quot;Meera&quot;)</code> <code>Meera</code> deta hai. Letters waise ke waise rehte hain, kyunki body writer suffix nahi jodta. <code>@ResponseBody</code> yahi karta hai. <code>viewFile(&quot;card&quot;)</code> <code>card.html</code> deta hai. Woh page file ka naam hai, caller ko bheja hua text nahi. Agar yeh return <code>@RestController</code> ke neeche hota, to client <code>card.html</code> letters padhta, file nahi khulti. Annotation hi batati hai ki kaun si line body hai aur kaun si page.</p>
+<p>Khud try karo. <code>writeBody(&quot;home&quot;)</code> kya dega, aur <code>viewFile(&quot;home&quot;)</code> kya dega?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>writeBody(&quot;home&quot;)</code> <code>home</code> deta hai. Woh body ka text hai. <code>viewFile(&quot;home&quot;)</code> <code>home.html</code> deta hai. Woh page file hai. Dono mein letters home hain, kaam alag hai. <code>@ResponseBody</code> pehli line jaisa rakhta hai. <code>@Controller</code> doosri line jaisa page dhoondhta hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>@Controller</code> ki <code>String</code> ko body samajhna. Resolver page dhoondhta hai, caller ko raw text nahi milta.</li><li><code>@RestController</code> se HTML page expect karna. Caller ko return value ka text milta hai, template nahi.</li><li>Jis path pe method na ho uspe bhi 200 expect karna. Woh <code>404</code> hai, aur method ke andar ka catch nahi chalta.</li><li>Har controller ko alag HttpServlet bana dena. Ek DispatcherServlet saari mappings sambhalta hai.</li><li>Suffix method mein bhi jodna aur resolver mein bhi. Page <code>card.html.html</code> dhoondhi jaati hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Front servlet.</strong> DispatcherServlet har request leta hai aur mapping se ek method chunta hai.</li><li><strong>View name.</strong> <code>@Controller</code> ki <code>String</code> page ka logical naam hai, body ka text nahi.</li><li><strong>Body.</strong> <code>@ResponseBody</code> aur <code>@RestController</code> return value ko response mein likhte hain.</li><li><strong>Missing path.</strong> Jis path pe method na ho woh <code>404</code> hai, kyunki method call hoti hi nahi.</li><li><strong>Raw servlet.</strong> HttpServlet bytes khud likhta hai, jab Spring MVC us request pe ho hi nahi.</li></ul>
+<p>Agla chapter Path aur request params hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>ViewDispatch</code> path <code>missing</code> pe kya print karta hai, aur method kyun nahi chalti?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Print <code>404</code> hai. <code>home</code> ke alawa koi branch nahi hai, isliye koi handler nahi milta. DispatcherServlet bhi aise path pe method call nahi karta. Controller ke andar ka catch isliye nahi chalta kyunki method shuru hi nahi hoti. Program server start kiye bina woh shabd print karta hai.</p></div></details>
+<ol start="2"><li>Class <code>@Controller</code> hai aur method <code>Meera</code> return karti hai. Caller ko kya milta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Caller ko body <code>Meera</code> nahi milti. Return value view ka naam hai, isliye resolver Meera naam ki page dhoondhta hai. Page na ho to raw string phir bhi body nahi banti. Body tab banti hai jab <code>@ResponseBody</code> ya <code>@RestController</code> laga ho. Course ka text wala API wahi annotation use karta hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>DispatcherServlet kya karta hai?</summary><div class="qa__a prose"><p>Woh front servlet hai. Har HTTP request pehle usi pe aati hai. RequestMappingHandlerMapping path aur HTTP method se method chunta hai, aur HandlerAdapter us method ko call karta hai. Koi method na mile to 404 hota hai aur aapka method chalta hi nahi. Yeh chapter woh chunav print karta hai, server start nahi karta.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>@Controller aur @RestController mein farak kya hai?</summary><div class="qa__a prose"><p>@Controller ki String logical view name hai. ViewResolver us naam se page dhoondhta hai. @RestController us class pe @ResponseBody bhi laga deta hai, isliye return value body mein likhi jaati hai aur view lookup nahi hota. Dono String return kar sakte hain. Annotation batati hai ki woh naam hai ya text. Course ka text API @RestController use karta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Path missing ho to 404 kyun hai, 200 kyun nahi?</summary><div class="qa__a prose"><p>200 tab hota hai jab koi method aam taur pe return kare. missing pe koi mapping nahi hai, isliye HandlerAdapter kisi method ko call hi nahi karta. Controller ke andar likha hua catch nahi chalta. ViewDispatch doosri line 404 print karta hai. Woh shabd status ka naam hai, kisi socket ka packet nahi.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Raw HttpServlet kab likhoge, aur DispatcherServlet se uska kya rishta hai?</summary><div class="qa__a prose"><p>HttpServlet tab likhte ho jab Spring MVC us request pe ho hi nahi aur aap response.getWriter se bytes khud likhna chahte ho. Wahan view name nahi hota aur har path ka servlet alag hota hai. DispatcherServlet khud ek servlet hai, front wala. Aapke controller methods servlets nahi hain. Is course ka text @RestController pe rehta hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../rest-controller/"><span>Pichla</span><strong>REST controller</strong></a><a class="pager__next" href="../path-and-params/"><span>Agla</span><strong>Path aur request params</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 9 of 29</p>
+      <p class="lede">Spring MVC takes one request, picks a method, and returns a view name or a body.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=mvc">mvc</a> <a class="tag" href="../../../search/?tag=dispatcher">dispatcher</a> <a class="tag" href="../../../search/?tag=controller">controller</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-one-servlet-takes-every-request">One servlet takes every request</a></li><li><a href="#en-a-view-name-and-a-body-do-different-work">A view name and a body do different work</a></li><li><a href="#en-an-httpservlet-writes-the-bytes-itself">An HttpServlet writes the bytes itself</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>One request sometimes asks for a page and sometimes asks for plain text, and the two answers leave in different shapes. Treat a view name as a body and the caller receives the page name, not the card text. Treat a body as a view name and the server looks for a file named Meera and the page is missing. An interviewer wants the difference between DispatcherServlet, <code>@Controller</code>, and <code>@RestController</code>. Where you'll see this in a real job: path home returns the view home, and path missing returns 404, with no new server.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Spring MVC carries one HTTP request to one method. The method returns either a view name or a body. The English name for this flow is Spring MVC. The object that takes every request first is called DispatcherServlet.</p>
+<p>A view name is the string used to find a page. A body is the text the caller reads directly. <code>@Controller</code> returns a view name. <code>@ResponseBody</code> and <code>@RestController</code> write the return value into the body. The string itself does not say which one it is. The annotation does.</p>
+<p>Tiny example: path home returns the view home. Path missing returns 404.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-one-servlet-takes-every-request"><a href="#en-one-servlet-takes-every-request">One servlet takes every request</a></h3>
+<p>The embedded server listens on a socket. It does not hand each request straight to a method. It hands the request to DispatcherServlet. That is one servlet object. Its job is to choose a method. The card rule is not written inside it.</p>
+<p>The choice has three steps. First the servlet reads the path and the HTTP method, such as GET and <code>/home</code>. Then RequestMappingHandlerMapping looks at the methods that carry a mapping. The method that matches both the path and the HTTP method is the one that runs. HandlerAdapter calls that method. You do not turn the method into a new servlet. The servlet stays one.</p>
+<p>A separate HttpServlet for every path would mean a new class and a new <code>doGet</code> for every screen. DispatcherServlet is registered once. A new path is a new method. The container does not know that method. The mapping does. When no method matches, the call never starts. A catch inside the controller does not see that 404, because the catch runs only after the method has started. Program 1 prints that word. No server starts.</p>
+<h3 id="en-a-view-name-and-a-body-do-different-work"><a href="#en-a-view-name-and-a-body-do-different-work">A view name and a body do different work</a></h3>
+<p>The method returns a <code>String</code>. A <code>String</code> does not say whether it is a page name or the caller's text. The annotation says that.</p>
+<p>With <code>@Controller</code> on the class, the <code>String</code> is a logical view name. <code>home</code> is not HTML. A ViewResolver looks up a page by that name. InternalResourceViewResolver joins a prefix and a suffix to build a file path. ModelAndView is the same idea in one object: the view name, and the values the page will print later. The program prints only the name.</p>
+<p>With <code>@ResponseBody</code> on the method, the return value is the body. The ViewResolver is not called. StringHttpMessageConverter writes that <code>String</code> into the response bytes. <code>@RestController</code> puts both <code>@Controller</code> and <code>@ResponseBody</code> on the class, so every method writes a body. The course already uses <code>@RestController</code> when the caller wants text. This chapter does not run that sample again.</p>
+<p>The fork exists because a page needs a template and an API caller wants the value. Return <code>Meera</code> under <code>@Controller</code> and the resolver looks for a view named Meera. When the page is absent, the caller does not receive that string as the body. Return <code>home</code> under <code>@RestController</code> and the caller receives the letters home, not a page. The return type is <code>String</code> both times. The annotation makes the choice.</p>
+<p>Program 1 returns the view name <code>home</code> for path <code>home</code>. Path <code>missing</code> has no method, so the result is <code>404</code>. Program 2 keeps <code>Meera</code> from <code>writeBody</code>, with no suffix. <code>viewFile</code> builds <code>card.html</code>. Add the suffix in one place. Put <code>.html</code> in the method and again in the resolver, and the lookup looks for <code>card.html.html</code>.</p>
+<h3 id="en-an-httpservlet-writes-the-bytes-itself"><a href="#en-an-httpservlet-writes-the-bytes-itself">An HttpServlet writes the bytes itself</a></h3>
+<p><code>jakarta.servlet.http.HttpServlet</code> is the raw type. You override <code>doGet</code>, write text with <code>response.getWriter</code>, and set the status yourself. That flow has no view name. One servlet, one pattern. DispatcherServlet is the front object in that same family. Controller methods are not servlets. Choose a raw HttpServlet when Spring MVC is not on that request. Text in this course stays on <code>@RestController</code>. A page stays on <code>@Controller</code>.</p>
+<table><thead><tr><th></th><th>@Controller</th><th>@RestController</th><th>HttpServlet</th></tr></thead><tbody><tr><td>What it is</td><td>The method returns a view name</td><td>The return value is written into the body</td><td>You write the response yourself</td></tr><tr><td>Syntax</td><td><code>@Controller</code>, return <code>&quot;home&quot;</code></td><td><code>@RestController</code> or <code>@ResponseBody</code></td><td><code>extends HttpServlet</code>, <code>doGet</code></td></tr><tr><td>When to use</td><td>An HTML page from a template</td><td>A caller that reads text</td><td>When Spring MVC is not on that request</td></tr><tr><td>Performance or memory</td><td>A view lookup reads a template</td><td>The lookup is skipped, bytes go out directly</td><td>No lookup, you write the routing</td></tr><tr><td>Common pitfall</td><td>Treating the string as the body</td><td>Expecting a page</td><td>A new servlet for every path</td></tr></tbody></table>
+<p>Which one should you pick? Pick <code>@RestController</code> for an API because the caller reads the body, pick <code>@Controller</code> for a page because it needs a template, and pick HttpServlet when Spring MVC is not on that request.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Path home and path missing. Guess both lines before the output.</p>
+<figure class="code"><figcaption><span>ViewDispatch.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ViewDispatch {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// path home returns the view name; a missing path is 404</span>
+        System.out.println(dispatch(<span class="tok-s">&quot;home&quot;</span>));
+        System.out.println(dispatch(<span class="tok-s">&quot;missing&quot;</span>));
+    }
+
+    <span class="tok-k">static</span> String dispatch(String path) {
+        <span class="tok-k">if</span> (<span class="tok-s">&quot;home&quot;</span>.equals(path)) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;home&quot;</span>;
+        }
+        <span class="tok-k">return</span> <span class="tok-s">&quot;404&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>home
+404</code></pre></figure>
+<p>The first line is the view name <code>home</code>. A method was chosen, and the return value is the logical name of a page, not HTML. The second line is <code>404</code>. There is no branch for <code>missing</code>, so no handler is found. DispatcherServlet does not call a method for a path like that either. No port opens here. Both words are prints from <code>main</code>, so the choice is visible.</p>
+<p>Now the body and the page file. The first line is the body. The second is the view file. Guess them.</p>
+<figure class="code"><figcaption><span>BodyVersusView.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BodyVersusView {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a body keeps the value; a view name becomes the page file</span>
+        System.out.println(writeBody(<span class="tok-s">&quot;Meera&quot;</span>));
+        System.out.println(viewFile(<span class="tok-s">&quot;card&quot;</span>));
+    }
+
+    <span class="tok-k">static</span> String writeBody(String value) {
+        <span class="tok-k">return</span> value;
+    }
+
+    <span class="tok-k">static</span> String viewFile(String name) {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot;.html&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera
+card.html</code></pre></figure>
+<p><code>writeBody(&quot;Meera&quot;)</code> returns <code>Meera</code>. The letters stay as they are, because a body writer does not add a suffix. That is what <code>@ResponseBody</code> does. <code>viewFile(&quot;card&quot;)</code> returns <code>card.html</code>. That is the page file name, not text sent to the caller as a body. If this return sat under <code>@RestController</code>, the client would read the letters <code>card.html</code> and no file would open. The annotation is what says which line is the body and which line is the page.</p>
+<p>Try it yourself. What does <code>writeBody(&quot;home&quot;)</code> return, and what does <code>viewFile(&quot;home&quot;)</code> return?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>writeBody(&quot;home&quot;)</code> returns <code>home</code>. That is body text. <code>viewFile(&quot;home&quot;)</code> returns <code>home.html</code>. That is a page file. Both contain the letters home, and the jobs differ. <code>@ResponseBody</code> keeps the first line. <code>@Controller</code> looks up a page the way the second line does.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Treating a <code>@Controller</code> <code>String</code> as the body. The resolver looks for a page, and the caller does not get the raw text.</li><li>Expecting an HTML page from <code>@RestController</code>. The caller receives the text of the return value, not a template.</li><li>Expecting 200 on a path that has no method. That result is <code>404</code>, and a catch inside the method does not run.</li><li>Turning every controller into its own HttpServlet. One DispatcherServlet handles the mappings.</li><li>Adding the suffix in the method and again in the resolver. The lookup looks for <code>card.html.html</code>.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Front servlet.</strong> DispatcherServlet takes every request and chooses one method from the mappings.</li><li><strong>View name.</strong> A <code>String</code> from <code>@Controller</code> is the logical name of a page, not body text.</li><li><strong>Body.</strong> <code>@ResponseBody</code> and <code>@RestController</code> write the return value into the response.</li><li><strong>Missing path.</strong> A path with no method is <code>404</code>, because the method is never called.</li><li><strong>Raw servlet.</strong> An HttpServlet writes the bytes itself when Spring MVC is not on that request.</li></ul>
+<p>The next chapter is Path and request params.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>ViewDispatch</code> print for path <code>missing</code>, and why does the method not run?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The print is <code>404</code>. There is no branch other than <code>home</code>, so no handler is found. DispatcherServlet does not call a method for a path like that either. A catch inside the controller does not run, because the method never starts. The program prints that word without starting a server.</p></div></details>
+<ol start="2"><li>The class is <code>@Controller</code> and the method returns <code>Meera</code>. What does the caller receive?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The caller does not receive a body <code>Meera</code>. The return value is a view name, so the resolver looks for a page named Meera. When the page is absent, the raw string is still not the body. The body is written when <code>@ResponseBody</code> or <code>@RestController</code> is present. The text API in this course uses that annotation.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does DispatcherServlet do?</summary><div class="qa__a prose"><p>It is the front servlet. Every HTTP request arrives there first. RequestMappingHandlerMapping chooses a method from the path and the HTTP method, and HandlerAdapter calls that method. When no method matches, the result is 404 and your method never runs. This chapter prints that choice and does not start a server.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the difference between @Controller and @RestController?</summary><div class="qa__a prose"><p>A String from @Controller is a logical view name. A ViewResolver looks up a page by that name. @RestController also places @ResponseBody on the class, so the return value is written into the body and the view lookup does not run. Both can return a String. The annotation says whether that string is a name or text. The text API in this course uses @RestController.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is a missing path 404, and not 200?</summary><div class="qa__a prose"><p>200 is what you get when a method returns in the normal way. missing has no mapping, so HandlerAdapter never calls a method. A catch written inside the controller does not run. The second line of ViewDispatch prints 404. That word is the name of the status, not a packet on a socket.</p></div></details>
+<details class="note qa" id="en-q4"><summary>When would you write a raw HttpServlet, and how does DispatcherServlet relate to it?</summary><div class="qa__a prose"><p>You write an HttpServlet when Spring MVC is not on that request and you want to write the bytes yourself with response.getWriter. There is no view name there, and each path is its own servlet. DispatcherServlet is itself a servlet, the front one. Your controller methods are not servlets. The text in this course stays on @RestController.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../rest-controller/"><span>Previous</span><strong>REST controller</strong></a><a class="pager__next" href="../path-and-params/"><span>Next</span><strong>Path and request params</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,94 +1,73 @@
 ---
-title: Processes
+title: "Processes"
 slug: processes
 section: git-devops
+description: "A process is a running program, a PID identifies it, and SIGTERM asks for a clean exit while SIGKILL gives no chance."
+tags: ["linux", "process", "ps", "kill"]
 code: none
-description: "PID, ps, background jobs, and SIGTERM versus SIGKILL. The difference between a zombie and an orphan."
-tags: [linux, process, ps, kill]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A process is a running program. It has its own address space, a PID, and a PPID. PID is the process id. PPID is the parent's id. When you run a command in a shell, the shell is the parent and the command is the child. ps shows the process list. ps -ef is the Unix style: all processes, full format. ps aux also lists them, with BSD style arguments. Both are acceptable in an interview. PID 1 is often systemd, which can adopt other processes when their parent exits. This is not a Docker container. This is the process table of one Linux machine.
+A signal to the wrong number stops someone else's work, and sending `kill -9` first means the process never closes its files. A PID is reused, so remembering only the number is not enough. An interviewer asks how SIGTERM differs from SIGKILL, and how a zombie differs from an orphan. Where you'll see this in a real job is when you read the command name first, send 15, and think about 9 only after a few seconds. This chapter is one Linux process table.
 
-A foreground command holds the shell until it finishes. An ampersand, &, starts it in the background and the shell gives you the prompt back. jobs lists those background tasks. fg brings one to the front. Ctrl-Z does not kill the process. It sends SIGTSTP, which means pause. bg continues it in the background. kill sends a signal. The default is SIGTERM, number 15, which asks the process to exit. SIGKILL, number 9, cannot be caught. Try 15 first. Use 9 when the process is ignoring 15. The demo PID 4242 is a tutorial number, not a live process at a company.
+## Definition
 
-## 1. PID and the list
+A process is a running program. It has its own address space, a PID, and a PPID. PID is the process id. PPID is the id of the parent. When you run a command in the shell, the shell is the parent and the command is the child. `ps` shows a snapshot of the process list. A signal talks to the process. The default signal is SIGTERM, number 15, which asks it to leave. SIGKILL, number 9, cannot be caught.
 
-### 1.1 What ps shows
+A tiny example: `sleep 30 &` frees the shell and leaves a background process. `jobs` shows that shell's number. `ps` shows the PID of the same work. The two numbers are not the same.
 
-The columns of ps -ef include UID, PID, PPID, time, and CMD. UID is which user. A TTY of ? means the process is not attached to a terminal. TIME is CPU time, not wall clock. CMD can include arguments, so you can see whether this is demo-worker or some other binary. ps aux also shows a CPU percentage and a memory percentage. That percentage is for that moment, not a company SLA. top or htop is a live view. ps is a snapshot. In an interview, say the difference between a snapshot and a live view.
+## How it works
 
-A PID can be reused after the old process has exited. So do not kill a number until you have read the CMD. The wrong PID might belong to another user, and you cannot signal it if it is not yours. Root can signal anyone. Stay with your own user. pgrep finds a PID by name. pkill sends a signal by name. Both are convenient and both are dangerous if the pattern is too wide. Look at the list with pgrep first, then kill one PID. Use pkill by pattern only when you are sure.
+### The list, the parent, and PID 1
 
-### 1.2 The parent and PID 1
+`ps -ef` is the unix style: UID, PID, PPID, time, and CMD. UID is which user. A TTY of `?` means the process is not attached to a terminal. TIME is CPU time, not wall clock. `ps aux` shows CPU and memory at one moment. That percentage is not an SLA. `top` is a live view. `ps` is a snapshot. A PID is reused after the old process has finished. Do not send a signal from the number until you have read CMD. Another user's process will not take your signal. Root can signal anyone. Stay with your own user.
 
-Every process has a parent, except PID 1. When a child exits, the parent should wait, so the kernel can hand over the exit status. The shell does this, which is why you get a status after the prompt returns. If the parent does not wait, the child can become a zombie. That is a later section. pstree -p shows the tree with numbers. In a long tree you can see who started whom. That is the first debug step when you want to know why a process is still alive. Someone started it, and that someone is the parent.
+`pgrep` finds a PID by name. `pkill` sends a signal by name. Both are dangerous when the pattern is too wide. Look at the `pgrep` list first, then signal one PID. Every process has a parent, except PID 1. When a child finishes, the parent should wait, so the kernel can hand over the exit status. The shell does this. `pstree -p` shows the tree. Do not send `kill -9` to PID 1. It is the root of userspace. Killing it can make the machine unstable. PID 1 inside a container is a different story. That belongs to a later course. Here, remember a normal process table.
 
-Do not remove PID 1 with kill -9. It is the root of userspace after boot. Killing it can make the machine unstable or act like a reboot. In this course, signaling PID 1 is off limits. You signal your own demo-worker. PID 1 inside a container is a different story, because your app can become PID 1 there and can ignore signals if it does not behave like a proper init. That point belongs to the Docker chapter. Here, remember a normal Linux process table.
+### Foreground, background, and the signal
 
-## 2. Foreground and background
+`sleep 30` holds the shell. `sleep 30 &` returns the prompt at once. `jobs` shows this shell's job numbers, such as `[1]`, with state Running or Stopped. `fg %1` brings it to the front. `bg %1` continues a stopped job in the background. These numbers are not PIDs. In another terminal `jobs` can be empty, because the job table belongs to that shell. The process still shows in `ps`.
 
-### 2.1 Ampersand and jobs
+Ctrl-C sends SIGINT to the foreground. Most programs exit. Ctrl-Z sends SIGTSTP, which is a pause. The process stays in memory and does not take CPU until `fg` or `bg`. Ctrl-D is not a signal. It is EOF on the terminal. Do not mix the three. When the shell closes, children can receive SIGHUP. `nohup` makes the process ignore hangup, so it can keep running after logout. `nohup` is not a service manager. `&` only frees the shell. On a crash the process ends. Starting it again is a supervisor's job.
 
-sleep 30 holds the shell for thirty seconds. sleep 30 & gives the prompt back at once. The shell keeps job control. The jobs list shows a number, such as [1], and a state of Running or Stopped. fg %1 brings that job to the foreground. bg %1 continues a stopped job in the background. These numbers are not PIDs. They are job numbers of this shell. In another terminal, jobs can be empty, because the job table belongs to that shell. The process still shows up in ps. Keep job control and the process table apart.
+`kill 4242` and `kill -15 4242` are the same. A careful program catches TERM, closes files, flushes buffers, and then exits. `kill -9` tells the kernel to remove it at once. The program gets no chance. An open file can be left half written. Send 15 first, wait a few seconds, look with `ps -p`, and only then use 9. A successful `kill` often prints nothing. Run `ps` again. Another user gets Operation not permitted. A wrong PID gets No such process. `kill -l` shows the names. 1 is SIGHUP, 2 is SIGINT, 9 is SIGKILL, 15 is SIGTERM, and SIGTSTP is the stop. Some daemons reload config on HUP. Do not assume that.
 
-Ctrl-C sends SIGINT to the foreground process. Most programs exit on it. Ctrl-Z sends SIGTSTP, which is a pause. The process stays in memory and does not take CPU until you fg or bg it. Ctrl-D is not a signal. It is EOF on the terminal, such as ending cat. Do not mix the three. A background process can still be tied to the terminal. When you close the shell, the shell can send SIGHUP to the children. nohup makes the command ignore that hangup, so the process can keep running after logout. Do not treat nohup as a replacement for a service manager.
+### Zombie, orphan, and which process is yours
 
-### 2.2 Which process is yours
+A zombie, state Z or defunct, is a finished process. The kernel keeps the exit status until the parent waits. A zombie takes almost no CPU or memory. It takes a PID slot. `kill -9` does not remove it, because it is already dead. The fix is in the parent: the parent waits, or the parent exits. When the parent exits, children go to PID 1, and PID 1 waits and reaps the zombie. Killing the parent with 9 is a last option, and only when it is yours.
 
-On a shared machine, another user's worker is not yours. Look at UID in ps. Confirm your own user with id. Then take only the PID whose CMD you recognize. In the demo the name is demo-worker. If the CMD is java or node and the arguments show your jar, still think before you signal. One process can hold many threads. ps can show one line by default. Threads are not separate processes. They share the address space. kill signals the process, not a random thread, unless you specifically choose a tid. For everyday work the PID is enough.
+An orphan is different. An orphan is a live process whose parent has died. PID 1 adopts it. An orphan is running. A zombie is not running. 9 is useless on a zombie. 15 on an orphan can be a normal exit. The STAT column of `ps` shows the difference. Threads are not separate processes. They share an address space. For ordinary work the PID is enough.
 
-Background does not mean the process will stand back up after a crash. & only frees the shell. On a crash the process is gone. Starting it again needs a supervisor, such as a systemd service. This chapter does not write that supervisor. Those are later production tools. Here you are learning to see a process, stop it, and leave it in the background. If you close an SSH session and want the process to remain, use nohup or a proper service. & alone is not enough, because a hangup can kill it.
+Remember the sequence. Write the PID and CMD from `ps`. Check your user with `id`. Send `kill -15`. Wait two or three seconds. Look again with `ps -p`. If it is gone, the work is done. If it is still there, then 9. If STAT is Z, do not send 9. Find the parent. `4242` is a tutorial PID, not the number of a live company process. With two terminals, `jobs` shows only in the shell that ran `&`. On a server, use `ps` and `pstree`.
 
-## 3. Signals
+| | SIGTERM `15` | SIGKILL `9` |
+| --- | --- | --- |
+| What it is | A request to leave, and the program can catch it | The kernel removes it at once, and it cannot be caught |
+| Syntax | `kill -15 4242` or just `kill 4242` | `kill -9 4242` |
+| When to use | First, so files and buffers can close | When the process is still alive after 15 |
+| Speed or memory | A short wait, and a clean exit | Immediate, and a file can be left half written |
+| Common pitfall | Treating silence as exit, and not looking at `ps` again | Sending 9 to a zombie, which is already dead |
 
-### 3.1 15 first, 9 later
+Pick SIGTERM first, and SIGKILL only when the process is still there after 15, because 9 gives no chance to clean up and a zombie never receives that signal.
 
-kill 4242 and kill -15 4242 are the same. The default is TERM. A good program catches it, closes files, flushes buffers, and then exits. kill -9 4242 tells the kernel to remove the process at once. The program gets no chance. Open files can stay half written. A lock can stick. So use 15 first, wait a few seconds, look with ps to see whether the PID is gone, and only then use 9. A successful kill is silent. No output means the signal was delivered, not that the process accepted it and exited cleanly. Run ps again.
+## Example
 
-You can send only the signals you have a right to send. Killing another user produces Operation not permitted. A wrong PID produces No such process. Both errors are useful. Do not ignore them. kill -l lists signal names. Worth remembering: 1 is SIGHUP, 2 is SIGINT, 9 is SIGKILL, 15 is SIGTERM, and SIGTSTP is the stop. HUP means the terminal went away, and the process often exits. Some daemons reload config on HUP. Do not assume that. Read the process documentation. Do not treat demo-worker as a reload example.
-
-### 3.2 A zombie does not die from kill
-
-A zombie, defunct or state Z in ps, is a finished process. The kernel keeps the exit status until the parent waits. A zombie uses almost no CPU or memory. It holds a PID slot. kill -9 cannot remove it, because it is already dead. A signal does not arrive at a dead process. The fix belongs to the parent: fix the parent so it waits, or stop the parent. When the parent exits, the children go to PID 1, and PID 1 waits and reaps the zombie. Killing the parent with 9 is a last option, and only when it is yours and you understand the side effect.
-
-An orphan is different. An orphan is a live process whose parent has exited. PID 1 adopts it. An orphan is running. A zombie is not running. Do not mix the two words in an interview. A zombie is dead and the entry remains. An orphan is alive and has a new parent. Treating both with kill -9 in the same way is wrong. 9 does nothing useful to a zombie. 15 to an orphan can be its normal exit, because it is still running code. The STAT column of ps shows this difference.
-
-## 4. Stopping with care
-
-### 4.1 Identify first
-
-Remember a short sequence. From ps, write down the PID and the CMD. From id, see your user. Send kill -15. Wait two or three seconds. Look at that PID again with ps -p. If it is gone, you are done. If it is alive, read the logs and let it exit gracefully if it can. Only then use -9. If STAT is Z, do not send -9. Find the parent. This sequence is the same in production, except there you tell the team first and you touch only the process that belongs to your incident. Here you practice on a demo PID.
-
-nice and renice change priority, not a signal. You do not always have to kill a high CPU process. Sometimes lowering its priority is enough. That is extra detail. The core answer is still signals. For memory, RSS and VSZ show up in ps aux. Do not call them an exact leak until you profile. One snapshot is one number. A trend needs several snapshots. The goal of this chapter is not to collect numbers. It is to identify the process and send the right signal.
-
-### 4.2 The limit of job control
-
-If you opened two terminals, jobs from the first does not show in the second. ps shows in both, according to permissions. So do not SSH to a server and look for jobs when another session started the process. Use ps and pstree. tmux or screen can keep a session after logout. They sit one level above job control. Know their names. The detail can wait. For now it is enough that & is a feature of your current shell, not the machine's service manager.
-
-For practice, run sleep 300 &, look at jobs, find the PID in ps, send kill -15, and confirm with ps. Making a zombie can be hard without a small C program. Explaining a zombie in words is enough for an interview. Do not create one on purpose in production. An orphan means stopping the parent while the child stays alive. Do that carefully in a demo, and do not touch PID 1. Do not copy a company process list. 4242 is a tutorial.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-4242 is a tutorial PID. Confirm the CMD with ps first. The PID of sleep on your machine will differ. This is not a company process list.
+Looking from `~/demo` is the practice. `4242` is a tutorial PID. Confirm CMD first. The PID of `sleep` will differ on your machine. The text below is example output, not a live server.
 
 ```bash see-process.sh
 ps -ef
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 UID          PID    PPID  C STIME TTY          TIME CMD
 dev         4242    4100  0 10:00 ?        00:00:00 demo-worker
 ```
 
-Use -15 first. A successful kill often prints nothing. The second ps can show only the header when the process is already gone.
+Send `-15` first. When the signal is delivered, often nothing is printed. The text below is example output, not a live server.
 
 ```bash stop-demo.sh
 ps -p 4242 -o pid,stat,cmd
@@ -96,7 +75,7 @@ kill -15 4242
 ps -p 4242 -o pid,stat,cmd
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
   PID STAT CMD
@@ -104,165 +83,68 @@ Example output, not run in CI:
   PID STAT CMD
 ```
 
-### 5.2 What you type next
+The first `ps` shows state S, which means sleeping. The second is header-only because the process is gone. Do not treat empty output as exit until the second `ps` has been read.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why is `[1]` from `jobs` not a PID, and why does a zombie not leave on `kill -9`?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A process is a running program with a PID and a parent. | Use this as the opening definition.
-line: I read the command name before I send a signal. | Use this before kill.
-line: SIGTERM asks the process to exit. SIGKILL does not let it clean up. | Use this to justify 15 before 9.
-line: A zombie is already dead. kill -9 does not reap it. | Use this when someone wants to kill a Z state.
-line: An orphan is still running. PID 1 adopted it. | Use this so zombie and orphan stay apart.
-line: Ampersand frees the shell. It is not a service manager. | Use this when a background job dies on logout.
+:::answer
+`[1]` is this shell's job number. The PID is in `ps`. A zombie is already finished. The kernel keeps the entry until the parent waits. A signal does not reach a dead process.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Sending a signal to a PID without reading CMD. A PID is reused.
+- Running `kill -9` first. The process never closes its files.
+- Treating the empty output of `kill` as exit. Run `ps -p` again.
+- Treating a zombie as an orphan. A zombie is a dead entry. An orphan is a live process.
+- Treating `&` as a service. SIGHUP can kill it on logout.
 
 ## Summary
 
-- **1. PID and the list.** The columns of ps -ef include UID, PID, PPID, time, and CMD. UID is which user. A TTY of ? means the process is not attached to a terminal. TIME is CPU time, not wall clock. CMD can include arguments, so you can see whether this is demo-worker or some other binary. ps aux also shows a CPU percentage and a memory percentage. That percentage is for that moment, not a company SLA. top or htop is a live view. ps is a snapshot. In an interview, say the difference between a snapshot and a live view.
-- **2. Foreground and background.** sleep 30 holds the shell for thirty seconds. sleep 30 & gives the prompt back at once. The shell keeps job control. The jobs list shows a number, such as [1], and a state of Running or Stopped. fg %1 brings that job to the foreground. bg %1 continues a stopped job in the background. These numbers are not PIDs. They are job numbers of this shell. In another terminal, jobs can be empty, because the job table belongs to that shell. The process still shows up in ps. Keep job control and the process table apart.
-- **3. Signals.** kill 4242 and kill -15 4242 are the same. The default is TERM. A good program catches it, closes files, flushes buffers, and then exits. kill -9 4242 tells the kernel to remove the process at once. The program gets no chance. Open files can stay half written. A lock can stick. So use 15 first, wait a few seconds, look with ps to see whether the PID is gone, and only then use 9. A successful kill is silent. No output means the signal was delivered, not that the process accepted it and exited cleanly. Run ps again.
-- **4. Stopping with care.** Remember a short sequence. From ps, write down the PID and the CMD. From id, see your user. Send kill -15. Wait two or three seconds. Look at that PID again with ps -p. If it is gone, you are done. If it is alive, read the logs and let it exit gracefully if it can. Only then use -9. If STAT is Z, do not send -9. Find the parent. This sequence is the same in production, except there you tell the team first and you touch only the process that belongs to your incident. Here you practice on a demo PID.
-- **5. Edge.** ps is a snapshot. top is a live view. The percentage is for that moment, not an SLA.
+- **PID.** A process is a running program. The parent is the PPID. Read CMD before a signal.
+- **Jobs.** `&` frees the shell. The number from `jobs` is not a PID. Another terminal does not show it.
+- **Stop.** Ctrl-C is SIGINT, Ctrl-Z is a pause, and Ctrl-D is EOF. The three are different.
+- **15 then 9.** SIGTERM asks for a clean exit. SIGKILL gives no chance. Send 15, then `ps`.
+- **Zombie.** It is a finished entry until the parent waits. `kill -9` does not reap it.
 
-## Practice Questions
+Next, Shell Scripting shows the shebang, `set -euo pipefail`, and quotes.
 
-1. What are PID and PPID?
+## Practice
 
-:::answer
-**Answer:** PID is this process id. PPID is its parent's id.
-
-1. The shell is often the parent of your command.
-2. ps -ef shows these columns.
-3. A PID can be reused, so read the CMD.
-4. PID 1 is often systemd.
-
-**Edges:** ps is a snapshot. top is a live view. The percentage is for that moment, not an SLA.
-:::
-
-2. What is the difference between & and Ctrl-Z?
+1. Why can `kill` look successful while printing nothing, and how do you confirm?
 
 :::answer
-**Answer:** & starts a process in the background. Ctrl-Z pauses a foreground process.
-
-1. jobs shows the shell's job numbers, not PIDs.
-2. fg brings a job to the front.
-3. bg runs a stopped job in the background.
-4. Another terminal has a different jobs table.
-
-**Edges:** Ctrl-C is SIGINT, Ctrl-Z is SIGTSTP, and Ctrl-D is EOF. All three are different.
+When the signal is delivered, `kill` often stays quiet. That is not proof of a clean exit. Run `ps -p 4242` again. If there is no line under the header, the process is gone. If the state is Z, the process is already dead, and 9 does not remove it.
 :::
 
-3. What is the difference between SIGTERM and SIGKILL?
+2. How is an orphan different from a zombie?
 
 :::answer
-**Answer:** 15 asks the process to exit cleanly. 9 is removed by the kernel at once and the program cannot catch it.
-
-1. kill without a number is 15.
-2. Use 15 first, then ps, then 9 only if you need it.
-3. A silent kill means the signal was delivered, not a clean exit.
-4. Another user can produce Operation not permitted.
-
-**Edges:** SIGHUP often comes from logout. Some daemons treat it as reload. Do not assume.
+An orphan is a live process whose parent has died. PID 1 adopts it, and 15 can ask it for a normal exit. A zombie is the entry of a finished process. The parent did not wait. It takes almost no CPU, and it takes a PID slot. `kill -9` does not reap a zombie.
 :::
 
-4. Why does kill -9 not remove a zombie?
-
-:::answer
-**Answer:** A zombie has already exited. The leftover entry is waiting for the parent to wait.
-
-1. STAT Z or defunct shows a zombie.
-2. It uses almost no CPU.
-3. Fix the parent or stop the parent.
-4. PID 1 reaps the zombie when the parent exits.
-
-**Edges:** An orphan is alive and PID 1 becomes its new parent. A zombie is dead.
-:::
-
-5. Why can a background process die on logout?
-
-:::answer
-**Answer:** The shell can send SIGHUP to the children. & does not turn them into a service.
-
-1. nohup makes the process ignore HUP.
-2. A supervisor such as systemd can restart after a crash.
-3. jobs does not show in another session.
-4. Find the process with ps.
-
-**Edges:** tmux or screen can keep a session after logout. They are separate from the job table.
-:::
-
-6. What do you confirm before a signal?
-
-:::answer
-**Answer:** The CMD, the arguments, and the UID. Then 15. Then use ps to see whether the PID is gone.
-
-1. A PID can be reused.
-2. Look at the list with pgrep first.
-3. A wide pkill pattern is dangerous.
-4. Do not signal PID 1 in this course.
-
-**Edges:** If STAT is Z, -9 is useless. Find the parent.
-:::
-
-## Assignment
-
-On your own machine, run sleep 300 &. Write the job number from jobs. From ps -ef, find its PID and PPID and confirm the CMD is sleep. Send kill -15 to that PID. Then show with ps -p that the process is gone. In a separate note, write in your own words what SIGTERM asks for, why SIGKILL is last, why a zombie does not die from 9, and how an orphan differs from a zombie. Do not signal PID 1. Do not copy ps output from a company server.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the difference between a process and a program?
+What is the difference between SIGTERM and SIGKILL?
 ---
-A program is a file on disk, such as a binary or a script. A process is a running instance of that program, with its own address space, PID, and PPID. One program can create many processes. ps shows processes, not files.
-
-The shell is the parent when you run a command. PID 1 is often systemd. You do not kill it. ps -ef is a snapshot. top is live. Do not call a percentage an SLA. Read the CMD, not only the number, because a PID is reused.
+SIGTERM is number 15 and it is the default. A careful program catches it, closes files, and then exits. SIGKILL is number 9. The kernel removes the process at once, and the program cannot catch the signal. Send 15 first, wait a few seconds, look with `ps`, and only then use 9. `kill` can stay quiet when the signal is delivered. Do not treat empty output as exit. 9 is useless on a zombie, because it is already dead.
 :::
 
 :::qa
-How do you separate foreground, background, and stop?
+What is the difference between a zombie and an orphan?
 ---
-The foreground blocks the shell. & starts in the background and returns the prompt. jobs, fg, and bg are that shell's job table. Ctrl-Z is a pause, SIGTSTP, not a kill. bg runs that paused job in the background. Ctrl-C is SIGINT. Ctrl-D is EOF.
-
-A job number is not a PID. jobs does not show in another terminal. ps does. Logout can send SIGHUP. nohup makes the process ignore it. & is not a service manager. On a crash the process does not stand itself back up.
+A zombie is a finished process. The kernel keeps the exit status until the parent waits. It takes almost no CPU, it takes a PID slot, and `kill -9` does not remove it. An orphan is a live process whose parent has died. PID 1 adopts it. SIGTERM on an orphan can be a normal exit. Do not treat the two the same way. The STAT column shows Z for a zombie.
 :::
 
 :::qa
-In which order do you use kill -15 and kill -9?
+What do `jobs` and `ps` show that is different?
 ---
-Use 15 first. That is SIGTERM. The program can close files and exit. Wait two seconds and look with ps -p. If the process is still alive and you know it is stuck, then use 9. SIGKILL cannot be caught, so cleanup does not happen.
-
-Kill can be silent. That means the signal was sent, not that the exit was clean. The wrong user gets a permission error. The wrong PID gets No such process. Do not touch PID 1. Confirm the CMD first.
+`jobs` shows this shell's job numbers, such as `[1]`, and the state Running or Stopped. That is not a PID. The list can be empty in another terminal. `ps` shows the process table, with PID and CMD, according to permissions. `&` frees the shell. It does not start the process again after a crash. When the shell closes, SIGHUP can kill the child. `nohup` makes hangup ignored, and it does not replace a service manager.
 :::
 
 :::qa
-Define a zombie and an orphan.
+What do you confirm before a signal?
 ---
-A zombie is a finished process whose parent has not waited. In ps the state is Z or defunct. It does not take CPU. It holds a PID slot. kill -9 does not remove it. The parent should wait, or after the parent exits PID 1 reaps it.
-
-An orphan is a live process whose parent has exited. PID 1 adopts it. An orphan is still running code. It can be stopped with 15. The two words are different. A zombie is a dead entry. An orphan is a living process.
+Write the PID and CMD from `ps`, and check your user with `id`. Another user's process will not take your signal. A PID is reused, so the number alone is not enough. Then `kill -15`, a short wait, then `ps -p`. If the state is Z, find the parent and do not send 9. Do not signal PID 1. The tutorial number `4242` is not the number of a live company process.
 :::
-
-:::qa
-How do you use pgrep and pkill safely?
----
-pgrep shows PIDs for a pattern. Run that first and confirm the CMD. Then kill -15 one PID. pkill sends the signal directly. A wide pattern, such as only java, can hit many processes. Use it only after you have seen the list.
-
-Stay inside your UID. Another user's process is not your incident. In production, tell the team. Here, practice on sleep or demo-worker. Do not copy a company ps listing.
-:::
-
-:::qa
-How do you avoid mixing a thread and a process in ps?
----
-A process has its own PID and address space. Threads share the work inside that process and share memory. ps often shows one line for one process. A thread id can be different, but everyday kill goes to the PID.
-
-A parent and a child are separate processes. pstree shows their relationship. A job number is not a replacement for that relationship. Use ps first, then the signal. Stopping only one thread is advanced. Process level is enough for this chapter.
-:::
-

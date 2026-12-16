@@ -2,25 +2,67 @@
 title: "Store kaise chunen"
 slug: choosing-a-store
 section: nosql-kafka
-description: "Balance ke liye table, badalte menu ke liye document, session ke liye key, events ke liye log. Server nahi chal raha."
-tags: [nosql, sql, redis, kafka]
+description: "Balance table mein, badalta menu document mein, session ek key mein, aur events log mein. Koi database process nahi chal raha."
+tags: ["nosql", "sql", "redis", "kafka"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Store choose karne ka sawal product ka naam nahi hai. Sawal yeh hai ki data par kya karna hai. Balance sahi rehna chahiye jab kai updates hon, to table. Menu ka shape badle aur ek screen ek read chahe, to document. Sirf ek key se latest value, to key-value. Purani events dubara padhni hon, to log. Myntra ka catalog yeh file nahi hai. Program concept-model hai. Koi database server nahi chal raha.
+Product ka naam pehle bol doge to sawal baad mein dhoondhna padega. Balance galat ho jaaye to bill galat hai. Menu ka shape har hafte badle to table ki migration dukhti hai. Session har request par table se aaye to woh read slow ho jaati hai. Interviewer job pehle maangta hai, naam baad mein. Asli job mein ek order row bhi hai aur document bhi, par source ek rehta hai aur bill copy se nahi banta.
 
-Pehla program chaar jobs ko chaar stores se jodata hai. Doosra program ek hi order ko row aur document dono tarah dikhata hai, phir kehta hai kab row aur kab document. Dono sach ho sakte hain alag sawalon par. Ek order ki balance update row mein seedhi hai. Poora menu ek read mein document mein seedha hai. Dono ko ek store mein jabran daalna ek sawal ko mehnga karta hai.
+## Definition
 
-## 1. Chaar jobs
+Store choose karne ka sawal yeh hai ki data par kya karna hai. English mein ise choosing a store kehte hain. Balance sahi rehna chahiye jab kai updates hon, to table. Menu ka shape badle aur ek screen ek read chahe, to document. Sirf ek key se latest value, to key-value. Purani events dubara padhni hon, to log.
 
-### 1.1 Job pehle
+Chhota example: `o1` Asha total 180 ek row hai. Wahi id document mein `items=idli` hai. Dono prints ek order ki hain, do sawal hain.
 
-PickStoreDemo chaar lines deta hai. Balances that must stay correct go to relational tables, kyunki transaction aur constraints hain. Menu whose shape changes goes to a document store, kyunki fields har document par same nahi. Session lookup by one key goes to key-value, kyunki andar ki query nahi chahiye. Fan out order events goes to a log, kyunki kai readers dubara padhenge. Chaar lines, chaar faisle. Koi port nahi.
+## How it works
 
-Ek project mein chaaron ko day one par mat kholna. Sabse bada sawal pehle. Agar balance hi business hai, table se shuru karo aur session baad mein Redis ho sakta hai jab load aaye. Chaar databases chaar failures hain. Jab ek sawal dukhne lage, tab doosra store. Yeh pehle NoSQL chapter ki baat thi, yahan job ke saath. Naya store tab jab current store sawal ko mehnga kare, fashion se nahi.
+### Job pehle, naam baad mein
 
-Chaar jobs chaar stores se judti hain: table, document, key-value, aur log.
+Chaar jobs chaar stores se judti hain. Jo balance sahi rehna chahiye, woh relational table mein jaata hai, kyunki transaction aur constraints hain. Jis menu ka shape badalta hai, woh document store mein jaata hai, kyunki fields har document par same nahi. Session ek key se key-value mein jaata hai, kyunki andar ki query nahi chahiye. Order events kai readers ko dena log hai, kyunki woh dubara padhenge. Koi port nahi khulta.
+
+Naye project par chaaron ko day one par mat kholna. Sabse bada sawal pehle. Balance hi business ho to table se shuru karo. Session baad mein key-value ho sakta hai jab load aaye. Chaar databases chaar failures hain. Doosra store tab jodo jab pehla sawal mehnga kare. Fashion se nahi.
+
+Har store ka ek bura sawal yaad rakho. Table par bahut flexible nested menu document mein seedha baithta hai. Document par shared balance baar baar update hona lost update ka risk hai. Key-value par price range har value padhti hai. Log par sirf latest session dhoondhna offset se chalna hai, seedha key nahi. Graph is chaar jobs mein nahi hai. Roz ka catalog aksar graph nahi maangta. Do ya teen hop, jaise kaun si cheezein aksar saath kharidi gayin, tab graph ya careful SQL. Ek hop foreign key hai.
+
+### Ek order, do sawal, ek source
+
+Row mein total 180 hai, items nahi. Document mein items idli hai, balance ka constraint nahi. Row tab chuno jab join aur balance update ho. Document tab chuno jab ek read poora menu de. Data ek hai, sawal do hain. Ek copy doosri se ban sakti hai, par source ek honi chahiye. Do sources do sach banate hain.
+
+Sync do stores ke beech event se ho sakta hai. Table update, phir log par event, phir document update. Yeh at least once ho sakta hai, isliye document update idempotent honi chahiye. Bina id ke doosri event menu ko do baar badal degi. Jab sync likho, `pay-9` jaisi id use karo. Is program mein sync ka code nahi hai. Sirf do shapes hain.
+
+Balance ka source table hai. Menu screen document se padh sakti hai agar thodi purani price chal jaaye. Bill banate waqt table se padho, document se nahi, warna galat total. Yeh denormalize ka trade hai. Screen ke neeche likh sakte ho ki price kuch second purani ho sakti hai. Bill par woh line mat likho.
+
+Session ka source key-value ho sakta hai kyunki loss bardasht hai. User dubara login karega. Balance ka source key-value nahi, kyunki eviction cache mein data loss hai. Log history ka source hai, latest balance ka nahi, jab tak aap saari events dubara na jodo. Woh jodna har request par mat chalao.
+
+### Doosra store signal maangta hai
+
+Pehla store jab tak sawal seedha kare, use rakho. Session har request par table se aaye aur slow ho, tab key-value. Menu ki nayi field har hafte table badalne ko kahe, tab document lo. Order events kai services ko chahiye aur table poll ho, tab log. Signal ke bina doosra store resume ke liye hai. Tool ka naam signal ke baad bolo.
+
+Doosra store backup, monitor, aur on-call badhata hai. Chhoti team ke liye ek table kai stores se zyada door tak chal sakta hai. JSON column table ke andar menu rakh sakta hai jab tak load alag na ho. Yeh beech ka rasta hai. Seedha cluster mat jump karo.
+
+Consistency ka matlab yahan yeh hai ki do reads ek jaise hon ya nahi. Balance par strong chahiye. Menu par stale chal sakta hai. Cache lagane se har screen strong nahi rehti. Cache stale laata hai. Screen ke hisaab se bolo. Poori app ko strong ya poori app ko eventual mat kehdo. Eventual ka matlab der se mil jaayega. Kabhi nahi yeh nahi. Kitni der, yahan number nahi.
+
+Table ki transaction kai rows ko ek saath sahi rakhti hai. Document ka ek document atomic ho sakta hai. Kai documents kai engines mein ek transaction nahi hote. Balance jo kai rows chhue, table. Menu jo ek document ho, document. Kai documents ka balance ek transaction maange to aap table ki taraf jaa rahe ho.
+
+Log product se shuru karte hain. Ulta karo. Sawal events dubara padhna hai, shape log hai, product Kafka ho sakta hai ya koi aur log. Redis tab jab key-value chahiye. Mongo tab jab document chahiye. Postgres tab jab table chahiye. Naam badal sakta hai. Shape sawal se judi rehti hai. Version aur license is chapter mein nahi hain. Programs un products ko import nahi karte. Comment `concept-model` hai. Koi database process nahi chal raha.
+
+| | Table | Document | Key-value | Log |
+| --- | --- | --- | --- | --- |
+| Kya hai | Rows, joins, transaction | Flexible fields, ek read | Ek key, latest value | Append-only events |
+| Syntax | `total=180` wali row | `items=idli` | session ek key | fan out order events |
+| Kab use karo | Balance sahi rehna ho | Menu ka shape badle | Loss chale, jaise login | Kai readers dubara padhen |
+| Speed ya memory | Kai rows ek saath | Poora document uth-ta hai | Badi value har get par | History tab tak jab retention ho |
+| Common pitfall | Har hafte naya column | Shared balance lost update | Price ki range | Latest value offset se |
+
+Kaun sa chunoon? Balance table. Badalta menu document, ya pehle JSON column. Session key-value. Events log. Doosra store tab jab pehla dukhe.
+
+## Example
+
+Chaar jobs chaar lines hain. Session key-value hai ya log, guess karo.
 
 ```java PickStoreDemo.java run
 public class PickStoreDemo {
@@ -34,6 +76,7 @@ public class PickStoreDemo {
 }
 ```
 
+Teesri line key-value hai ya table? Guess karo.
 **Expected output**
 
 ```output
@@ -43,21 +86,9 @@ job=session lookup by one key -> key-value
 job=fan out order events -> log
 ```
 
-### 1.2 Bura sawal
+Balance table hai. Badalta menu document hai. Session ek key hai. Events log hain. Koi cluster nahi chala. Product ka naam in lines mein nahi hai. Shape hai.
 
-Har store ka ek bura sawal yaad rakho. Table par bahut flexible nested menu kabhi behtar document hai. Document par shared balance baar baar update hona lost update ka risk hai. Key-value par price range har value padhti hai. Log par sirf latest session dhoondhna offset se chalna padta hai, seedha key nahi. Bura sawal bolo to aap sirf sales pitch nahi de rahe. Aap choose kar rahe ho.
-
-Graph is list mein nahi hai kyunki roz ka Myntra jaisa catalog aksar graph nahi maangta. Jab sawal do teen hop ka ho, jaise kaun si cheez aksar saath kharidi gayi, tab graph ya careful SQL. Ek hop foreign key hai. Graph ko chaar jobs mein jabran mat daalo. Paanchva tab jab walk hi sawal ho.
-
-## 2. Row ya document
-
-### 2.1 Wahi order, do prints
-
-SqlOrDocDemo pehle row print karta hai, phir document. Row mein total 180 hai, items nahi. Document mein items idli hai, balance ka constraint nahi. Phir do lines: row choose karo jab join aur balance update ho. Document choose karo jab ek read poora menu de. Dono prints ek hi order ki hain. Matlab data ek hai, sawal do hain. Aap ek copy rakh sakte ho jo dusre se bani ho, par source ek honi chahiye. Do sources do sach banate hain.
-
-Sync do stores ke beech event se ho sakta hai. Table update, phir log par event, phir document update. Yeh at least once ho sakta hai, isliye document update idempotent honi chahiye. Delivery chapter yahi tha. Yahan code mein sync nahi hai. Sirf do shapes. Jab aap sync likho, pay-9 jaisa id use karo. Bina id ke doosri event menu ko do baar badal degi.
-
-Ek order row aur document dono hai. Row balance ke liye, document poore menu ke liye.
+Ek order do tarah se print hota hai. Row mein items hain ya total, guess karo.
 
 ```java SqlOrDocDemo.java run
 public class SqlOrDocDemo {
@@ -71,6 +102,7 @@ public class SqlOrDocDemo {
 }
 ```
 
+Document line total 180 hai ya items idli? Guess karo.
 **Expected output**
 
 ```output
@@ -80,189 +112,68 @@ choose row when you join and update a balance
 choose document when one read should return the whole menu
 ```
 
-### 2.2 Source ek
+Dono ki id `o1` hai. Row total rakhti hai, balance update ke liye. Document items rakhta hai, ek read ke liye. Bill row se bano. Screen document se chal sakti hai agar price thodi purani ho. Do sources mat kholo.
 
-Balance ka source table hai. Menu screen document se padh sakti hai agar thodi purani price chal jaaye. Bill banate waqt table se padho, document se nahi, warna galat total. Yeh denormalize wala trade hai. Chhupao mat. Screen ke neeche likh sakte ho ki price kuch second purani ho sakti hai. Bill par woh line mat likho. Bill ko source chahiye.
+Khud try karo. Balance Redis mein rakh do, kyunki session wahan chal gaya. Eviction par kya hota hai?
 
-Session ka source Redis ho sakta hai kyunki loss bardasht hai: user dubara login karega. Balance ka source Redis nahi, kyunki eviction data loss hai cache mein, table mein nahi. Log source of history hai, source of latest balance nahi, jab tak aap saari events dubara na jodo. Jodna alag job hai. Use har request par mat chalao.
-
-## 3. Ek se zyada
-
-### 3.1 Dukh ka signal
-
-Pehla store jab tak sawal seedha kare, use rakho. Session har request par table se aaye aur slow ho, tab key-value. Menu ki nayi field har hafte ALTER maange, tab document socho. Order events kai services ko chahiye aur table poll ho, tab log. Signal ke bina Redis aur Kafka dono rakhna resume ke liye hai. Interview mein signal bolo. Tool ka naam signal ke baad.
-
-Doosra store operability ka kharcha hai. Backup, monitor, aur on-call badhte hain. Chhote team ke liye ek Postgres kai NoSQL se zyada door tak chal sakta hai. JSON column bhi table ke andar menu rakh sakta hai jab tak load alag na ho. Yeh beech ka rasta hai. Use bolo. Seedha cluster mat jump karo.
-
-### 3.2 Consistency alag hai
-
-Consistency ka matlab yahan yeh hai ki do reads ek jaise hon ya nahi. Balance par strong chahiye. Menu par stale chal sakta hai. Ek hi database strong nahi banata har cheez ko agar aap cache laga do. Cache stale laata hai. Bolo screen ke hisaab se. Poori app ko strong ya poori app ko eventual mat kehdo. Eventual ka matlab hai der se mil jaayega, kabhi nahi yeh nahi. Der kitni hai, number yahan nahi.
-
-Transactions table mein kai rows ko ek saath sahi rakhte hain. Document ka ek document atomic ho sakta hai, kai documents nahi, kai engines mein. Isliye balance jo kai rows chhuye, table. Menu jo ek document ho, document. Yeh pehle wale embed faisle se milta hai. Kai documents ka balance ek transaction maange to aap phir table ki taraf jaa rahe ho.
-
-## 4. Naam baad mein
-
-### 4.1 Product map nahi hai
-
-Log product se shuru karte hain: hum Kafka lenge. Phir sawal dhoondhte hain. Ulta karo. Sawal events dubara padhna hai, shape log hai, product Kafka ho sakta hai ya koi aur log. Redis tab jab key-value chahiye. Mongo tab jab document chahiye. Postgres tab jab table chahiye. Naam badal sakta hai. Shape sawal se judi rehti hai. Interview mein shape pehle likho.
-
-Version aur license is chapter mein nahi hain. Ek version bol kar purana feature assume mat karo. Hamare programs un products ko import nahi karte. Woh Java prints hain. Concept-model comment hai. Jab aap driver lagao, yahi chaar lines checklist hain. Driver syntax alag chapter maangta hai. Yahan faisla hai.
-
-### 4.2 NoSQL yahin band
-
-Is module ka ant: chaar NoSQL shapes, document embed, filter aur projection, Redis types, cache lock rate, topic, partition, group, delivery, aur yeh choice. Koi bhi program broker ya database process nahi hai. Sab concept-model hain jahan server ki zarurat thi. Agla module CS fundamentals hai: process, memory, network. Wahan bhi chhota Java trace hoga, cluster nahi.
-
-Interview mein ek minute ka jawab: balance table, menu document, session key, events log. Phir ek bura sawal har ek ka. Phir yeh ki doosra store tab jab pehla dukhe. Myntra jaisa system aise alag data rakh sakta hai. Hum unka database count nahi likh rahe. Chaar lines kaafi hain.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A balance that must stay correct belongs in a table. | Jo balance sahi rehna chahiye, woh table mein hai.
-line: A menu whose shape changes belongs in a document. | Jis menu ka shape badle, woh document mein hai.
-line: A session is one key. A log is for reading events again. | Session ek key hai. Log events dubara padhne ke liye hai.
-line: I will not open four databases on day one. | Main day one par chaar databases nahi kholunga.
-line: A bill reads the source. A screen may read a copy. | Bill source padhta hai. Screen copy padh sakti hai.
-line: The product name comes after the shape. | Product ka naam shape ke baad aata hai.
+:::answer
+Eviction balance mita sakti hai. Session ka loss chal jaata hai, user dubara login karega. Paisa ka source table hai. Log bhi latest balance nahi hai jab tak saari events na jodo. Woh jod har request par mat chalao.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Product ke naam se shuru karna, phir sawal dhoondhna. Shape pehle likho.
+- Day one par chaar databases khol dena. Pehla store jab tak seedha kare, use rakho.
+- Bill ko document se padhna jab price thodi purani ho sakti hai. Bill source se banta hai.
+- Balance ko key-value mein rakhna. Eviction copy hata deti hai.
+- Do stores ke sync ko bina id ke chhod dena. Doosri event menu do baar badal deti hai.
 
 ## Summary
 
-- **1. Chaar jobs.** PickStoreDemo chaar lines deta hai. Balances that must stay correct go to relational tables, kyunki transaction aur constraints hain. Menu whose shape changes goes to a document store, kyunki fields har document par same nahi. Session lookup by one key goes to key-value, kyunki andar ki query nahi chahiye. Fan out order events goes to a log, kyunki kai readers dubara padhenge. Chaar lines, chaar faisle. Koi port nahi.
-- **2. Row ya document.** SqlOrDocDemo pehle row print karta hai, phir document. Row mein total 180 hai, items nahi. Document mein items idli hai, balance ka constraint nahi. Phir do lines: row choose karo jab join aur balance update ho. Document choose karo jab ek read poora menu de. Dono prints ek hi order ki hain. Matlab data ek hai, sawal do hain. Aap ek copy rakh sakte ho jo dusre se bani ho, par source ek honi chahiye. Do sources do sach banate hain.
-- **3. Ek se zyada.** Pehla store jab tak sawal seedha kare, use rakho. Session har request par table se aaye aur slow ho, tab key-value. Menu ki nayi field har hafte ALTER maange, tab document socho. Order events kai services ko chahiye aur table poll ho, tab log. Signal ke bina Redis aur Kafka dono rakhna resume ke liye hai. Interview mein signal bolo. Tool ka naam signal ke baad.
-- **4. Naam baad mein.** Log product se shuru karte hain: hum Kafka lenge. Phir sawal dhoondhte hain. Ulta karo. Sawal events dubara padhna hai, shape log hai, product Kafka ho sakta hai ya koi aur log. Redis tab jab key-value chahiye. Mongo tab jab document chahiye. Postgres tab jab table chahiye. Naam badal sakta hai. Shape sawal se judi rehti hai. Interview mein shape pehle likho.
-- **5. Edge.** Menu isliye table nahi, agar shape roz badle aur ek read chahiye.
+- **Job.** Balance table, badalta menu document, session key-value, aur events log.
+- **Source.** Ek order do prints ho sakta hai. Bill table se banta hai. Screen copy padh sakti hai.
+- **Bura sawal.** Shared balance document par, range key-value par, aur latest session log par seedha nahi.
+- **Signal.** Doosra store tab aata hai jab pehla slow ho, migration dukhe, ya poll ho.
+- **Eventual.** Der se milta hai, kabhi nahi yeh nahi. Balance strong chahiye. Menu stale chal sakta hai.
 
-## Practice Questions
+Agla chapter Cassandra hai, jahan partition key machine choosti hai aur table ek query ke liye banti hai.
 
-1. Balance kis store mein rakhoge?
+## Practice
 
-:::answer
-**Jawab:** Relational table, kyunki updates sahi rehni chahiye.
-
-1. Transaction kai rows ko ek saath rakhta hai.
-2. Redis eviction balance ke liye loss hai.
-3. Document par shared balance lost update ka risk hai.
-
-**Edges:** Menu isliye table nahi, agar shape roz badle aur ek read chahiye.
-:::
-
-2. Session Redis mein kyun chal sakta hai?
+1. Balance kis store mein rakhoge, aur session kahan chal sakta hai?
 
 :::answer
-**Jawab:** Loss bardasht hai. User dubara login karega. Ek key ki latest value hai.
-
-1. Andar ki range query nahi chahiye.
-2. Balance yahan nahi rakhna.
-3. TTL words mein hai, is program mein clock nahi.
-
-**Edges:** Source of session Redis ho sakta hai. Source of money nahi.
+Balance relational table mein, kyunki updates sahi rehni chahiye. Session key-value mein chal sakta hai, kyunki loss par user dubara login karega. Redis eviction balance ke liye loss hai. Document par shared balance lost update ka risk hai.
 :::
 
-3. Events log par kyun?
+2. Ek order row aur document dono kyun ho sakta hai?
 
 :::answer
-**Jawab:** Kai readers dubara padh sakte hain. Pop unhe nahi dega.
-
-1. Latest balance log ko har request par mat jodo.
-2. Fan out ka matlab kai services ko dena.
-3. Delivery duplicate ho sakta hai.
-
-**Edges:** Id ke bina doosri event do baar badlegi.
+Sawaal do hain. Balance update row hai. Poora menu ek read document hai. Id `o1` dono par hai. Source ek rakho. Bill document se mat padho. Screen purani price dikha sakti hai. Do sources do sach hain.
 :::
 
-4. Ek order row aur document dono kyun ho sakta hai?
-
-:::answer
-**Jawab:** Sawaal do hain. Balance update row. Poora menu ek read document.
-
-1. Source ek rakho.
-2. Bill document se mat padho.
-3. Screen purani price dikha sakti hai.
-
-**Edges:** Do sources do sach hain.
-:::
-
-5. Doosra store kab jodoge?
-
-:::answer
-**Jawab:** Jab pehla sawal mehnga ho: slow session, hafta hafta migration, poll hota table.
-
-1. Day one par chaar mat kholna.
-2. JSON column beech ka rasta hai.
-3. Operations ka kharcha badhta hai.
-
-**Edges:** Signal ke bina Redis fashion hai.
-:::
-
-6. Eventual ka matlab kabhi nahi kyun nahi?
-
-:::answer
-**Jawab:** Der se mil jaata hai. Kitni der, yahan number nahi.
-
-1. Balance strong chahiye.
-2. Menu stale chal sakta hai.
-3. Poori app ko ek shabd mat do.
-
-**Edges:** Cache stale laata hai, table strong nahi bana deta har screen ko.
-:::
-
-## Assignment
-
-Chaar lines print karo: balance to table, changing menu to document, session to key-value, events to log. Phir ek order ko row total 180 aur document items idli dono tarah dikhao. Comment mein ek bura sawal likho key-value ke liye, jaise price range. Socket mat kholo. Company ka database count mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 Store choose karne ka pehla sawal kya hai?
 ---
-Data par kya karna hai. Balance sahi rakhna table. Menu ka shape badalna aur ek read document. Ek key ki latest value key-value. Purani events dubara log.
-
-Product ka naam baad mein aata hai. Kafka tab jab log chahiye. Redis tab jab key chahiye. Naam se shuru karoge to sawal dhoondhne lagenge. Shape pehle likho.
+Data par kya karna hai. Balance sahi rakhna table. Menu ka shape badalna aur ek read document. Ek key ki latest value key-value. Purani events dubara log. Product ka naam baad mein aata hai. Kafka tab jab log chahiye. Redis tab jab key chahiye. Naam se shuru karoge to sawal dhoondhne lagenge. Shape pehle likho.
 :::
 
 :::qa
 Ek order do stores mein kyun dikhta hai?
 ---
-Kyunki sawal do hain. Row total update ke liye. Document items ek read ke liye. Dono prints ek hi id o1 hain. Source ek hona chahiye.
-
-Bill table se bano. Screen document se chal sakti hai agar price thodi purani ho. Do sources do sach hain. Sync ho to event id lagao, varna do baar badlega.
+Kyunki sawal do hain. Row total update ke liye. Document items ek read ke liye. Dono prints ek hi id `o1` hain. Source ek hona chahiye. Bill table se bano. Screen document se chal sakti hai agar price thodi purani ho. Sync ho to event id lagao, varna do baar badlega.
 :::
 
 :::qa
-Redis balance ka source kyun nahi?
+Key-value balance ka source kyun nahi?
 ---
-Eviction copy hata deta hai. Balance ka hona zaroori hai. Session ka loss chal jaata hai, user dubara login karega. Isliye session Redis mein ho sakta hai, balance nahi.
-
-Log bhi latest balance ka source nahi jab tak aap saari events na jodo. Woh jodna har request par mat chalao. Table source hai jahan update sahi rehna ho.
-:::
-
-:::qa
-Doosra database day one par kyun nahi?
----
-Backup, monitor, aur failure badhte hain. Jab tak pehla store sawal seedha kare, use rakho. Slow session ya hafta hafta ALTER signal hai.
-
-JSON column table ke andar menu rakh sakta hai jab tak load alag na ho. Seedha cluster jump mat karo. Signal ke bina naya store fashion hai.
+Eviction copy hata deta hai. Balance ka hona zaroori hai. Session ka loss chal jaata hai, user dubara login karega. Isliye session key-value mein ho sakta hai, balance nahi. Log bhi latest balance ka source nahi jab tak aap saari events na jodo. Woh jodna har request par mat chalao. Table source hai jahan update sahi rehna ho.
 :::
 
 :::qa
 Eventual ka matlab kya hai?
 ---
-Der se do reads mil jaate hain. Kabhi nahi yeh nahi. Kitni der, is chapter mein number nahi. Balance par strong chahiye. Menu stale chal sakta hai.
-
-Cache lagane se table ki strong consistency har screen par nahi rehti. Screen ke hisaab se bolo. Poori app ko ek shabd mat do.
+Der se do reads mil jaate hain. Kabhi nahi yeh nahi. Kitni der, is chapter mein number nahi. Balance par strong chahiye. Menu stale chal sakta hai. Cache lagane se table ki strong consistency har screen par nahi rehti. Screen ke hisaab se bolo. Poori app ko ek shabd mat do.
 :::
-
-:::qa
-Yeh chapter kisi company ka architecture kyun nahi hai?
----
-Chaar lines aur do prints hain. Koi server nahi. Comment concept-model hai. Database count invent nahi kiya.
-
-Faisla phir bhi use ho sakta hai: job se shape, shape se naam. Myntra jaisa system alag data rakh sakta hai. Hum unka diagram nahi likh rahe.
-:::
-

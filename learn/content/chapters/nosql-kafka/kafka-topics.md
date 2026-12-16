@@ -2,32 +2,63 @@
 title: "Topic ek log hai"
 slug: kafka-topics
 section: nosql-kafka
-description: "Topic append-only list hai. Offset message ki position hai, 0 se. Broker nahi chal raha."
-tags: [kafka, topic, offset, log]
+description: "Topic append-only list hai. Offset message ki position hai, 0 se. Yeh memory ki list hai. Koi broker process nahi chal raha."
+tags: ["kafka", "topic", "offset", "log"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Kafka ka topic ek naam wali log hai. Log ka matlab hai messages sirf aage judte hain, beech mein update nahi hote. Offset us message ki position hai, 0 se shuru. Pehla message offset 0 hai, doosra offset 1. Partition topic ka ek ordered tukda hai. Is chapter mein ek hi tukda hai, taaki offset seedha dikhe. Agla chapter kai partitions lega. Flipkart ka order bus yeh file nahi hai. Program concept-model hai. Koi broker nahi chal raha.
+Redis list pop par message hata deti hai. Ek naya reader purani history nahi dekh paata. Order events ko kai log dubara padhna chahte hain, aur beech mein update chhupana unka hisaab tod deta hai. Interviewer offset 0, replay, aur retention maangta hai, clock ke bina. Bina is idea ke naya reader khali log dekhta hai. Asli job mein order-created aur order-paid log ke end par judte hain, aur har reader apna offset khud yaad rakhta hai.
 
-Pehla program order-created aur order-paid append karta hai aur offset 0 aur 1 print karta hai. Doosra program naya reader ban kar 0 se replay karta hai aur batata hai agla offset 2 hoga. Redis list pop karti thi. Topic pop nahi karta. Message log mein rehta hai jab tak retention use mitaaye. Retention is program mein time nahi hai. Sirf yeh hai ki reader ke padhne se message nahi mit-ta.
+## Definition
 
-:::diagram
-title: Topic ke andar ordered partitions
-caption: Topic ek named log hai. Partition uske andar ordered lane hai. Producer ek record ek partition mein append karta hai. Do partitions ka ek shared order nahi hota.
-lane: producer | topic orders | partition 0
-lane: producer | topic orders | partition 1
-:::
+Kafka ka topic ek naam wali log hai. Log ka matlab hai messages sirf aage judte hain. Beech mein update nahi hote. Offset us message ki position hai, aur English mein ise offset kehte hain. Woh 0 se shuru hota hai. Pehla message offset 0 hai. Doosra offset 1 hai. Partition topic ka ek ordered tukda hai. Is chapter mein ek hi tukda hai, isliye offset seedha dikhta hai.
 
-## 1. Append only
+Chhota example: `order-created` offset 0 par hai aur `order-paid` offset 1 par. Naya reader 0 se dono padhta hai. Agla offset 2 hai.
 
-### 1.1 Offset 0 aur 1
+## How it works
 
-TopicLogDemo ek ArrayList hai. Pehle order-created, phir order-paid. Loop index ko offset kehta hai. Print offset 0 order-created aur offset 1 order-paid. Beech mein set nahi hai. Aap offset 0 ko badal nahi sakte bina log ko todhe. Yeh immutability ka chhota roop hai. Galat event aaye to naya event bhejo, jaise order-cancelled, purana mat mitao. Readers jo pehle padh chuke hain unke paas purana event rehna chahiye. Update chhupaoge to unka hisaab bigdega.
+### End par jodo, beech mein mat badlo
 
-Offset integer hai aur badhta hai. Gap is chhote model mein nahi hai. Asli broker kabhi gap de sakta hai. Interview mein mat kehna ki offset hamesha 0, 1, 2 lagatar hi hoga har cluster par. Kehna: position badhti hai, peeche nahi. Hamara print lagatar hai kyunki ek list hai. Do producers ek saath likhen to order alag ho sakta hai. Yahan ek thread hai.
+Topic ek `ArrayList` jaisa hai is model mein. Pehle `order-created`, phir `order-paid`. Loop index ko offset kehta hai. Beech mein `set` nahi hai. Aap offset 0 ko badal nahi sakte bina log ko todhe. Yeh immutability ka chhota roop hai. Galat event aaye to naya event bhejo, jaise `order-cancelled`. Purana mat mitao. Jo reader pehle padh chuka hai, uske paas purana event rehna chahiye. Update chhupaoge to uska hisaab bigdega.
 
-Do events append hote hain. Offset 0 created hai aur offset 1 paid hai.
+Offset integer hai aur aage badhta hai. Is chhote model mein gap nahi hai. Asli broker kabhi gap dikha sakta hai. Mat kehna ki har cluster par numbers hamesha 0, 1, 2 lagatar honge. Kehna: position aage badhti hai, peeche nahi. Hamara print lagatar hai kyunki ek list hai. Do producers ek saath likhen to order alag ho sakta hai. Yahan ek thread hai.
+
+Topic ka naam subject hai. `orders` mein order events. `payments` mein payment events. Dono ko ek topic mein daaloge to har reader dono ko filter karega. Alag topic alag retention bhi de sakta hai. Hamare print mein naam string ke andar hai, alag variable nahi. Ek list ek subject hai. Key abhi nahi hai. Key baad ke chapter mein partition choose karegi. Yahan offset hi address hai. Reader kehta hai: mujhe offset 1 do. Woh `order-paid` hai.
+
+### Padhne se message nahi mit-ta
+
+Naya reader `replay from 0` karta hai, phir `read 0 order-created`, `read 1 order-paid`, phir `live tail next offset=2`. Live tail ka matlab hai naya message yahin aayega. Purane messages gaye nahi. Redis `LPOP` message hata deta hai. Kafka consumer padh kar bhi message chhodta hai. Queue ek reader ko message dekar hata deti hai. Log kai readers ko wahi message deti hai. Yeh interview ki ek line hai.
+
+Har reader apna offset yaad rakhta hai. Ek reader 1 tak pahunch chuka ho to woh 2 se aage badhega. Doosra reader 0 se shuru ho sakta hai. Topic unka offset nahi mitaata. Is program mein doosra reader hi hai. Apna offset group ke saath rakhna agle chapter ka kaam hai. Yahan itna hai ki log poori hai.
+
+Retention policy batati hai message kitni der rahe. Saat din ya ek size. Uske baad offset gayab ho sakta hai. Yeh pop nahi hai. Yeh expiry hai. Hamare paas expiry nahi hai, isliye replay hamesha 0 se chalta hai. Log tab tak poori hai jab tak retention use rakhe. Forever mat kehna. Disk sasti nahi hoti. Compact topic alag hai. Usme ek key ka latest message rehta hai, purane versions hat sakte hain. Hamara topic compact nahi hai. Dono events rehte hain. Compact tab lo jab latest state chahiye, history nahi. History chahiye to kuch mat hatao.
+
+### Log aur reader alag hain
+
+Topic ko pata nahi kaun padh raha hai. Woh sirf offset se message deta hai. Reader khud yaad rakhe ki woh kahan tak pahuncha. Yeh Redis list se ulta hai, jahan pop reader aur store ko ek kar deta hai. Alag rakhne ka fayda yeh hai ki naya reader purani history padh sakta hai. Nuksan yeh hai ki koi reader offset na badlaye to woh peeche reh jaata hai. Lag baad ka metric hai. Yahan metric nahi hai. Log aur reader do cheezein hain.
+
+Producer woh hai jo append karta hai. Consumer woh hai jo padhta hai. Consumer group, jo kai consumers ko partitions baantta hai, agle chapters mein aayega. Is chapter mein ek reader hai. Use group mat kaho. Ek reader poori list padh sakta hai. Group tab chahiye jab kaam baantna ho aur ek message ek baar process ho.
+
+Ek list ke andar order fixed hai. `order-created` offset 0 par hai aur `order-paid` offset 1 par. Shuru se chalne wala reader 1 ko 0 se pehle nahi dekhega. Do partitions ke beech order ka promise nahi hota. Woh agla chapter hai. Kai slices par 0 hamesha 1 se pehle dikhega, yeh mat kehna. Ek list par haan.
+
+| | Redis list | Kafka topic |
+| --- | --- | --- |
+| Kya hai | Pop par message hat-ta hai | Append-only log, padhne par rehta hai |
+| Syntax | `LPOP` left se nikalta hai | offset 0, phir offset 1 |
+| Kab use karo | Ek reader, agla item | Kai readers, purani history |
+| Speed ya memory | Message ek baar jaata hai | Retention tak disk par rehta hai |
+| Common pitfall | Doosra reader use nahi dekhta | Forever maan lena, ya beech mein update |
+
+Kaun sa chunoon? Sirf agla item ek reader ko dena ho to Redis list. Wahi event kai readers ko, aur baad mein 0 se, dena ho to topic.
+
+Dono files memory ki list hain. Koi socket nahi. Comment `concept-model` hai. Koi broker process nahi chal raha. Add turant return karta hai. Disk flush nahi. Process khatam, list khatam. Durability broker ka kaam hai. Replication is chapter mein nahi. Ek copy hai. Yeh program crash ke baad messages nahi rakhta.
+
+## Example
+
+Do events end par judte hain. Offset 0 par paid hai ya created, guess karo.
 
 ```java TopicLogDemo.java run
 public class TopicLogDemo {
@@ -43,6 +74,7 @@ public class TopicLogDemo {
 }
 ```
 
+Pehli line offset 0 par kaun sa event hai? Guess karo.
 **Expected output**
 
 ```output
@@ -50,21 +82,9 @@ offset 0 order-created
 offset 1 order-paid
 ```
 
-### 1.2 Naam topic ka hai
+Pehla append offset 0 hai. Doosra offset 1 hai. Beech mein koi update nahi hua. Galat event aaye to use mitao mat. Naya event bhejo. Ek list ke andar order pakka hai.
 
-Topic ka naam subject hai. orders mein order events. payments mein payment events. Dono ko ek topic mein daaloge to har reader dono ko filter karega. Alag topic alag retention bhi de sakta hai. Hamare print mein topic ka naam string order-created ke andar hai, alag variable nahi. Idea yeh hai ki ek list ek subject hai. Doosra subject doosri list. Company ka topic count yahan nahi hai.
-
-Key abhi nahi hai. Key baad mein partition choose karegi. Is chapter mein sab messages ek hi list mein hain, order ke saath. Key ke bina bhi log sahi hai jab ek hi slice ho. Agla chapter key se slice choose karega. Yahan offset hi address hai. Reader kehta hai: mujhe offset 1 do. Woh order-paid hai.
-
-## 2. Replay
-
-### 2.1 Padhne se message nahi mit-ta
-
-TopicRetainDemo pehle replay from 0 print karta hai, phir read 0 order-created, read 1 order-paid, phir live tail next offset=2. Live tail ka matlab hai naya message yahin aayega. Purane messages gaye nahi. Redis LPOP message hata deta hai. Kafka consumer padh kar bhi message chhodta hai. Yeh farq interview mein ek line hai. Queue ek reader ko message dekar hata deti hai. Log kai readers ko wahi message deti hai.
-
-Har reader apna offset yaad rakhta hai. Ek reader 1 tak pahunch chuka ho to woh 2 se aage badhega. Doosra reader 0 se shuru ho sakta hai. Topic unka offset nahi mitaata. Is program mein doosra reader hi hai, pehla khatam ho chuka maan lo. Apna offset rakhna agle consumer chapter ka kaam hai, group ke saath. Yahan sirf yeh hai ki log poori hai.
-
-Naya reader 0 se dono events padhta hai. Agla offset 2 hai. Message delete nahi hota.
+Naya reader shuru se padhta hai. Agla offset 1 hoga ya 2, guess karo.
 
 ```java TopicRetainDemo.java run
 public class TopicRetainDemo {
@@ -78,6 +98,7 @@ public class TopicRetainDemo {
 }
 ```
 
+Live tail 2 hai ya log khali ho gayi? Guess karo.
 **Expected output**
 
 ```output
@@ -87,189 +108,68 @@ read 1 order-paid
 live tail next offset=2
 ```
 
-### 2.2 Retention alag sawal hai
+Reader 0 se dono messages padhta hai. Log khali nahi hoti. Next offset 2 hai kyunki do messages hain. Naya message wahi aayega. Redis pop hota to pehla read message hata deta. Yahan nahi hata.
 
-Retention policy batati hai message kitni der rahe. Saat din ya ek size. Uske baad offset gayab ho sakta hai aur purana reader wahan se nahi padh paayega. Yeh pop nahi hai. Yeh expiry hai. Hamare paas expiry nahi hai, isliye replay hamesha 0 se chalta hai. Interview mein bolo: log tab tak poori hai jab tak retention use rakhe. Hamesha forever mat kehna. Disk sasti nahi hoti.
+Khud try karo. Offset 0 par `order-cancelled` likh kar purana `order-created` mita do. Purana reader kya kho deta hai?
 
-Compact topic alag hai. Usme ek key ka latest message rehta hai, purane versions hat sakte hain. Hamara topic compact nahi hai. Dono events rehte hain, chahe key same ho. Compact tab socho jab aap latest state chahte ho, history nahi. History chahiye to delete mat karo. Yeh do policies hain. Ek program mein ek policy. Hamari policy: kuch mat hatao.
-
-## 3. Reader alag hai
-
-### 3.1 Log writer ka kaam
-
-Topic ko pata nahi kaun padh raha hai. Woh sirf offset se message deta hai. Reader khud yaad rakhe ki woh kahan tak pahuncha. Yeh Redis list se ulta hai, jahan pop reader aur store ko ek kar deta hai. Alag rakhne ka fayda yeh hai ki naya reader purani history padh sakta hai. Nuksan yeh hai ki koi reader offset na badlaye to woh peeche reh jaata hai. Lag baad ka metric hai. Yahan metric nahi hai. Sirf idea: log aur reader do cheezein hain.
-
-Producer woh hai jo append karta hai. Consumer woh hai jo padhta hai. Dono shabd yahan itne hain. Consumer group, jo kai consumers ko partitions baantta hai, agle chapters mein define hoga. Is chapter mein ek reader hai. Use group mat bulao. Ek reader poori list padh sakta hai. Group tab chahiye jab ek list kai logon mein baantni ho aur ek message ek hi baar process ho.
-
-### 3.2 Order ek list mein
-
-Ek partition, ya is demo ki ek list, ke andar order fixed hai. order-created offset 0 par hai aur order-paid offset 1 par. Reader 0 ke bina 1 ko pehle nahi dekhega agar woh shuru se chale. Do partitions ke beech order ka promise nahi hota. Woh agla chapter hai. Yahan mat bolna ki kai machines par bhi 0 hamesha 1 se pehle dikhega. Ek list par haan. Kai slices par nahi.
-
-Key same rakhne se ek slice par order banta hai. order-1 ki saari events ek partition par. Abhi key hai hi nahi, ek list hai, isliye order apne aap hai. Jab aap do lists banao, key ke bina order tut sakta hai. Agla program key dikhayega. Is chapter ko ek list par khatam karo.
-
-## 4. Broker nahi chala
-
-### 4.1 Concept model
-
-Dono files mein concept-model comment hai. Koi socket nahi. Aap log aur offset seekh rahe ho. Jab aap Kafka local chalao, produce aur consume yahi do messages dikhayenge agar aap ek partition rakho. Replication, jo message ki copies hain, is chapter mein nahi. Ek copy hai. Leader aur follower tab padho jab aap machine girne ki baat karo. Abhi ek list girti nahi.
-
-Acknowledged write, jo producer ko tab pata chale jab log ne likh liya, yahan nahi hai. Hamara add turant return karta hai, memory mein. Disk flush nahi. Interview mein mat kehna ki yeh program crash ke baad messages rakhta hai. Nahi rakhta. Process khatam, list khatam. Durability broker ka kaam hai. Yahan shape hai.
-
-### 4.2 Agla slice hai
-
-Topic chapter ka hisaab: offset 0 created, offset 1 paid, replay 0 se, next offset 2. Padhne se delete nahi hota. Ek list ke andar order hai. Partition ka naam aa chuka hai: topic ka ordered tukda. Agle chapter mein do tukde honge aur offset har tukde mein 0 se shuru hoga. Consumer group uske baad. Abhi ek reader hai.
-
-Interview mein Redis list aur Kafka topic ka ek farq bolo: pop versus rehte raho. Phir offset 0 aur 1 likho. Phir bolo retention forever nahi hoti, is demo mein clock nahi hai. Flipkart jaisa system order events append kar sakta hai. Hum unke topic names nahi likh rahe, sirf shape likh rahe hain.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A topic is an append-only log. Offset 0 is the first message. | Topic append-only log hai. Offset 0 pehla message hai.
-line: A read does not delete the message. A new reader can start at 0. | Padhne se message nahi mit-ta. Naya reader 0 se shuru kar sakta hai.
-line: A partition is one ordered slice of a topic. | Partition topic ka ek ordered tukda hai.
-line: Retention is expiry, not a pop. This demo has no clock. | Retention expiry hai, pop nahi. Is demo mein clock nahi hai.
-line: The producer appends. The consumer reads. There is no group yet. | Producer append karta hai. Consumer padhta hai. Group abhi nahi hai.
-line: This list is in memory. It is not a broker. | Yeh list memory mein hai. Yeh broker nahi hai.
+:::answer
+Woh pehla event kho deta hai. Log sirf aage badhti hai. Galat khabar ke liye naya event bhejo, offset 2 par. Jo reader offset 0 padh chuka hai, uske hisaab mein created rehna chahiye. Beech ka update us hisaab ko tod deta hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Galat event ko mita dena. Naya event bhejo, purana rehne do.
+- Padhne ko pop samajhna. Topic message chhodta hai, Redis list hataati hai.
+- Retention ko forever keh dena. Time ya size ke baad offset gayab ho sakta hai.
+- Is chhote model ke lagatar 0, 1, 2 ko har broker ka rule bana dena. Position aage badhti hai.
+- Ek reader ko consumer group keh dena. Group baad mein aata hai, jab kaam baantna ho.
 
 ## Summary
 
-- **1. Append only.** TopicLogDemo ek ArrayList hai. Pehle order-created, phir order-paid. Loop index ko offset kehta hai. Print offset 0 order-created aur offset 1 order-paid. Beech mein set nahi hai. Aap offset 0 ko badal nahi sakte bina log ko todhe. Yeh immutability ka chhota roop hai. Galat event aaye to naya event bhejo, jaise order-cancelled, purana mat mitao. Readers jo pehle padh chuke hain unke paas purana event rehna chahiye. Update chhupaoge to unka hisaab bigdega.
-- **2. Replay.** TopicRetainDemo pehle replay from 0 print karta hai, phir read 0 order-created, read 1 order-paid, phir live tail next offset=2. Live tail ka matlab hai naya message yahin aayega. Purane messages gaye nahi. Redis LPOP message hata deta hai. Kafka consumer padh kar bhi message chhodta hai. Yeh farq interview mein ek line hai. Queue ek reader ko message dekar hata deti hai. Log kai readers ko wahi message deti hai.
-- **3. Reader alag hai.** Topic ko pata nahi kaun padh raha hai. Woh sirf offset se message deta hai. Reader khud yaad rakhe ki woh kahan tak pahuncha. Yeh Redis list se ulta hai, jahan pop reader aur store ko ek kar deta hai. Alag rakhne ka fayda yeh hai ki naya reader purani history padh sakta hai. Nuksan yeh hai ki koi reader offset na badlaye to woh peeche reh jaata hai. Lag baad ka metric hai. Yahan metric nahi hai. Sirf idea: log aur reader do cheezein hain.
-- **4. Broker nahi chala.** Dono files mein concept-model comment hai. Koi socket nahi. Aap log aur offset seekh rahe ho. Jab aap Kafka local chalao, produce aur consume yahi do messages dikhayenge agar aap ek partition rakho. Replication, jo message ki copies hain, is chapter mein nahi. Ek copy hai. Leader aur follower tab padho jab aap machine girne ki baat karo. Abhi ek list girti nahi.
-- **5. Edge.** Galat event ko mitao mat. Naya event bhejo.
+- **Append.** `order-created` offset 0 hai aur `order-paid` offset 1 hai. Beech mein update nahi hota.
+- **Replay.** Naya reader 0 se dono padhta hai. Next offset 2 hai. Message delete nahi hota.
+- **Retention.** Expiry time ya size hai, pop nahi. Is demo mein clock nahi hai.
+- **Reader.** Har reader apna offset rakhta hai. Topic ko pata nahi kaun padh raha hai.
+- **Memory.** Yeh list crash ke baad nahi bachti. Durability broker ka kaam hai, yahan shape hai.
 
-## Practice Questions
+Agla chapter Partition aur offset hai, jahan har tukde ka offset 0 se shuru hota hai aur same key same tukde par rehti hai.
 
-1. Do events ke offset kya hain?
+## Practice
 
-:::answer
-**Jawab:** order-created offset 0. order-paid offset 1.
-
-1. Append sirf end par hota hai.
-2. Beech mein update nahi.
-3. Agla offset 2 hoga.
-
-**Edges:** Galat event ko mitao mat. Naya event bhejo.
-:::
-
-2. Naya reader kya karta hai?
+1. Do events ke offset kya hain, aur agla offset kya hoga?
 
 :::answer
-**Jawab:** 0 se dono messages padhta hai. Log khali nahi hoti.
-
-1. Redis LPOP hata deta hai.
-2. Topic padhne par nahi hataata.
-3. Live tail agla offset 2 hai.
-
-**Edges:** Har reader apna offset rakhta hai.
+`order-created` offset 0 hai. `order-paid` offset 1 hai. Agla likhne wala offset 2 hai. Append sirf end par hota hai. Galat event ko mitao mat. Naya event bhejo.
 :::
 
-3. Partition is chapter mein kya hai?
+2. Naya reader message kyun nahi mitaata?
 
 :::answer
-**Jawab:** Topic ka ek ordered tukda. Yahan ek tukda hai, isliye ek list.
-
-1. Offset usi tukde ke andar 0 se badhta hai.
-2. Kai tukdon ke beech order ka promise nahi.
-3. Woh agla chapter hai.
-
-**Edges:** Key abhi nahi hai.
+Topic padhne par message rakhta hai. Redis `LPOP` hata deta hai. Naya reader 0 se dono events dekhta hai. Live tail agla offset 2 hai. Har reader apna offset rakhta hai. Queue ek reader ko dekar mita deti hai.
 :::
 
-4. Retention pop se alag kaise hai?
-
-:::answer
-**Jawab:** Retention time ya size ke baad expiry hai. Pop reader ke padhte hi hata deta hai.
-
-1. Is demo mein clock nahi hai.
-2. Replay hamesha 0 se chalta hai.
-3. Forever mat kehna.
-
-**Edges:** Compact topic latest key rakhta hai. Hamara compact nahi hai.
-:::
-
-5. Producer aur consumer kaun hain?
-
-:::answer
-**Jawab:** Producer append karta hai. Consumer padhta hai. Group abhi nahi.
-
-1. Ek reader poori list padh sakta hai.
-2. Group tab jab baantna ho.
-3. Topic ko pata nahi kaun padh raha hai.
-
-**Edges:** Lag metric yahan nahi hai.
-:::
-
-6. Crash ke baad message kyun nahi bachta?
-
-:::answer
-**Jawab:** List memory mein hai. Disk flush nahi. Durability broker ka kaam hai.
-
-1. Add turant return karta hai.
-2. Process khatam, list khatam.
-3. Replication is chapter mein nahi.
-
-**Edges:** Shape dikh rahi hai, cluster nahi.
-:::
-
-## Assignment
-
-Ek list mein order-created aur order-paid append karo aur offset 0 aur 1 print karo. Phir 0 se replay karo aur next offset 2 print karo. Beech mein message update mat karo. Comment mein likho pop aur retention alag hain, aur is program mein clock nahi hai. Socket mat kholo.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Topic aur Redis list mein farq kya hai?
+Topic aur Redis list mein farak kya hai?
 ---
-Redis list pop par message hata deti hai. Topic padhne par message rakhta hai. Kai readers wahi offset 0 aur 1 padh sakte hain. Queue ek reader ko dekar mita deti hai.
-
-Offset position hai, 0 se. Log sirf aage badhti hai. Galat event ko mitao mat. Naya event bhejo, jaise cancelled. Purana reader apna hisaab na tode.
+Redis list pop par message hata deti hai. Topic padhne par message rakhta hai. Kai readers wahi offset 0 aur 1 padh sakte hain. Queue ek reader ko dekar mita deti hai. Offset position hai, 0 se. Log sirf aage badhti hai. Galat event ko mitao mat. Naya event bhejo, jaise cancelled.
 :::
 
 :::qa
 Offset kya hai?
 ---
-Ek message ki position us ordered tukde mein, 0 se shuru. Pehla event 0, doosra 1, agla likhne wala 2. Position peeche nahi jaati.
-
-Is chhote model mein gap nahi hai. Asli broker gap de sakta hai. Mat kehna ki har cluster par numbers hamesha lagatar honge. Kehna: aage badhte hain.
-:::
-
-:::qa
-Partition ka pehla matlab kya hai?
----
-Topic ka ek ordered tukda. Is chapter mein ek tukda hai, isliye ek list aur uske andar order pakka hai. Kai tukdon ke beech order ka promise nahi.
-
-Agla chapter do tukde dikhayega aur har tukde ka offset 0 se shuru hoga. Key same slice choose karegi. Abhi key nahi hai.
+Ek message ki position us ordered tukde mein, 0 se shuru. Pehla event 0 hai, doosra 1, aur agla likhne wala 2. Position peeche nahi jaati. Is chhote model mein gap nahi hai. Asli broker gap dikha sakta hai. Mat kehna ki har cluster par numbers hamesha lagatar honge. Kehna: woh aage badhte hain.
 :::
 
 :::qa
 Replay 0 se kyun chal raha hai?
 ---
-Is demo mein retention expiry nahi hai. Message delete nahi hota. Naya reader poori list dekh sakta hai. Next offset 2 hai kyunki do messages hain.
-
-Asli retention time ya size ke baad mita sakti hai. Forever mat bolo. Compact topic alag hai, latest key rakhta hai. Hamara compact nahi.
-:::
-
-:::qa
-Consumer group is chapter mein kyun nahi hai?
----
-Ek reader poori list padh sakta hai. Group tab chahiye jab kaam baantna ho aur ek message ek baar process ho. Woh definition agle chapter mein aayegi, partitions ke saath.
-
-Producer append karta hai. Consumer padhta hai. Topic ko pata nahi kaun padh raha hai. Reader apna offset khud rakhta hai.
+Is demo mein retention expiry nahi hai. Message delete nahi hota. Naya reader poori list dekh sakta hai. Next offset 2 hai kyunki do messages hain. Asli retention time ya size ke baad mita sakti hai. Forever mat bolo. Compact topic alag hai, latest key rakhta hai. Hamara compact nahi.
 :::
 
 :::qa
 Yeh Kafka broker kyun nahi hai?
 ---
-ArrayList memory mein hai. Port nahi khula. Crash ke baad list nahi bachti. Durability aur replication broker ke hain. Comment concept-model hai.
-
-Shape sach hai: append, offset, replay. Company ka topic name yahan nahi hai. Ek list ko cluster mat kehna.
+`ArrayList` memory mein hai. Port nahi khula. Crash ke baad list nahi bachti. Durability aur replication broker ke hain. Comment `concept-model` hai. Shape sach hai: append, offset, replay. Ek list ko cluster mat kehna. Producer append karta hai aur consumer padhta hai.
 :::
-

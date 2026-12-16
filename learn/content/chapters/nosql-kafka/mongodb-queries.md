@@ -2,31 +2,65 @@
 title: "Filter aur projection"
 slug: mongodb-queries
 section: nosql-kafka
-description: "Asha ke orders chuno, sum 250 nikalo, aur document se sirf name aur price rakho. Server nahi chal raha."
-tags: [mongodb, filter, projection, query]
+description: "Filter Asha ki rows choosta hai aur sum 250 banata hai. Projection sirf name aur price rakhti hai. Koi Mongo process nahi chal raha."
+tags: ["mongodb", "filter", "projection", "query"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Query ke do hisse hain. Filter batata hai kaun se documents aayenge. Projection batati hai unme se kaun se fields aayenge. Is chapter mein teen orders hain: o1 Asha 180, o2 Kabir 40, o3 Asha 70. Filter user Asha par chalta hai. Match do hain, sum 250. Projection ek alag example mein chef aur spice hata kar sirf name aur price chhodti hai. Swiggy ka order store yeh nahi hai. Loop concept-model hai. Mongo server nahi chal raha.
+Teen orders mein Kabir ka 40 bhi jud jaaye to sum 290 ban jaata hai, aur woh Asha ka total nahi hai. Chef ka naam client tak chala jaaye to screen ko extra data milta hai. Dono bugs alag hain. Pehla galat rows hai. Doosra extra fields hai. Interviewer filter, projection, aur index ko alag naam se maangta hai. Asli job mein order screen pehle yeh poochti hai kaun si rows aayengi, phir yeh kaun se fields response mein rahenge.
 
-Filter galat ho to aap Kabir ka 40 bhi jod loge aur sum 290 ho jaayega. Projection galat ho to aap chef ka naam client tak bhej doge, jo screen ko chahiye hi nahi. Dono bugs alag hain. Pehla data galat hai. Doosra data extra hai. Interview mein inhe ek shabd query mat bana dena. Do naam rakho. Index ka zikr yahan sirf itna hai ki bina index ke filter har document padhta hai. Hum index file nahi bana rahe.
+## Definition
 
-## 1. Filter
+Query ke do hisse hain. Filter batata hai kaun se documents aayenge. Projection batati hai un documents mein se kaun se fields aayenge. English mein inhe filter aur projection kehte hain. Filter SQL ke `WHERE` jaisa hai, table ke bina. Projection column list jaisi hai.
 
-### 1.1 Kaun si row
+Chhota example: `o1` Asha 180 aur `o3` Asha 70 match hain. `o2` Kabir 40 bahar hai. Count 2 hai aur sum 250 hai. Idli ki project line sirf `name` aur `price` rakhti hai.
 
-Filter ek condition hai jo har document par lagti hai. Yahan condition user equals Asha hai. o1 pass, o2 fail, o3 pass. Fail wali row sum mein nahi jaati. Yeh SQL ke WHERE jaisa hai, table ke bina. Print match o1 amount=180 aur match o3 amount=70 isi condition ka natija hai. Kabir ki line print nahi hoti. Agar aap condition bhool jao, teenon ka sum 290 hai, jo galat sawal ka jawab hai. Sahi sawal Asha ka total hai.
+## How it works
 
-Condition ko string compare par rakho jab tak type same ho. Asha aur asha alag ho sakte hain agar case alag ho. Is data mein spelling same hai. Interview mein bolo: equality tabhi sach hai jab type aur case match karein. Number 180 string 180 nahi hai. Hamare amounts strings hain file mein aur parse int se number bante hain. Woh jaan bujh kar hai taaki aap dekh sako ki document se aaya hua text number nahi hota jab tak aap use na badlo.
+### Filter rows choosta hai
 
-### 1.2 Count aur sum
+Filter ek condition hai jo har document par lagti hai. Yahan condition user equals Asha hai. `o1` pass hota hai, `o2` fail hota hai, `o3` pass hota hai. Fail wali row sum mein nahi jaati. Match lines `o1` amount 180 aur `o3` amount 70 hain. Kabir ki line print nahi hoti. Condition bhool jao to teenon ka sum 290 hai. Woh galat sawal ka jawab hai. Sahi sawal Asha ka total hai.
 
-FindOrderDemo aakhri line count=2 sum=250 print karta hai. Count yeh pakadta hai ki do orders the, ek nahi. Sum yeh pakadta hai ki amounts sahi jude. Sirf sum 250 ho aur count 1 ho to shayad ek order 250 ka aa gaya, jo data nahi hai. Sirf count 2 ho aur sum 0 ho to amounts parse nahi hue. Dono asserts rakho. Yeh test ka shape hai. Aggregation ka naam yahin se aata hai: kai documents se ek number. Mongo mein yeh aggregate pipeline hoti. Yahan loop hai.
+Equality tabhi sach hai jab type aur case match karein. `Asha` aur `asha` alag ho sakte hain. Is data mein spelling same hai. Number 180 string `"180"` nahi hai. Hamare amounts file mein strings hain aur `parseInt` se number bante hain. Yeh jaan bujh kar hai. Document se aaya hua text number nahi hota jab tak aap use badlo nahi.
 
-Group by user bhi isi loop ka agla kadam hai. Abhi hum ek user fix karke chale. Agar saare users ka sum chahiye, map mein user se total jodo. Kabir 40, Asha 250. Woh alag print hoga. Is program mein nahi hai. Bolo ki filter pehle ek group choos sakta hai, phir sum. Dono ko ek saath likhna padhta hai jab report ho. Screen ek user ki hai to filter kaafi hai. Report sab users ki hai to group chahiye.
+Count aur sum dono chahiye. Sirf sum 250 aur count 1 ho to shayad ek order 250 ka aa gaya, jo is data mein nahi hai. Count 2 aur sum 0 ho to amounts number nahi bane. Dono checks rakho. Kai documents se ek number ko aggregation kehte hain. Mongo mein yeh aggregate pipeline hoti. Yahan loop hai. Group by user isi loop ka agla kadam hai, aur is program mein nahi hai. Ek user ki screen ko filter kaafi hai. Sab users ki report ko group chahiye. Asha 250 hogi aur Kabir 40.
 
-Asha ki do rows ka count 2 hai aur sum 250. Kabir ki row sum mein nahi jaati.
+### Projection fields kaat-ti hai
+
+Projection woh field list hai jo response mein rehti hai. Full line `name=idli price=40 chef=hidden spice=mild` hai. Project line `name=idli price=40` hai. `hidden` isliye hai kyunki client ko chef nahi chahiye. Yeh koi secret password nahi hai. Spice screen par nahi hai. Bhejoge to extra bytes jaayenge. Kabhi chef ka naam private hota hai. Projection use response se hata sakti hai. Yeh security ka poora tarika nahi, kyunki koi aur query chef maang sakti hai. Phir bhi default response chhota rakho.
+
+Projection filter nahi hai. Woh rows nahi hataati. Woh fields hatati hai. Agar total ke liye price chahiye aur aap price hata do, sum toot jaata hai. Is example mein sum nahi hai. Filter wale program mein projection nahi hai, kyunki amount sum ke liye chahiye. Dono programs jaan bujh kar alag hain.
+
+Bade document par projection isliye hai kyunki embed poora menu uthati hai. Aap dosa ka naam aur price chahte ho, chef nahi. Projection uthi hui cheez ko response se kaatati hai. Har engine par yeh sach nahi ki disk se kam padha jaata hai. Kuch engines poora document padhte hain aur baad mein fields hataate hain. Interview mein mat kehna ki projection hamesha disk kam padhti hai. Kehna: response chhota hota hai. Disk wala hissa engine par depend karta hai.
+
+Include aur exclude do styles hain. Include sirf name aur price bhejta hai. Exclude sab bhejta hai par chef hataata hai. Include safer hai jab document mein naye fields aate rahen. Naya secret field exclude list mein nahi hoga aur leak ho jaayega. Default include rakho. Hamara print include hai. Exclude ka code nahi hai.
+
+### Index speed hai, correctness nahi
+
+Hamara loop teen documents padhta hai. Yeh theek hai. Wahi loop das lakh documents par har query mein das lakh padhega. Index ek alag structure hai jo user Asha se seedha `o1` aur `o3` tak pahunchata hai. Hum index nahi bana rahe, kyunki teen rows par fayda dikhega nahi aur koi server nahi hai. Correctness filter se aati hai. Speed index se aa sakti hai. Index galat filter ko sahi nahi banata. Woh galat rows tez laata hai. Index usi field par hona chahiye jis par filter hai. Name par index user ki query ko nahi bachata. Projection index ko replace nahi karti. Teen shabd alag rakho: filter rows hai, projection fields hai, index speed hai.
+
+Sort is program mein nahi hai. Idea yeh hai. Asha ki rows 180 aur 70 hain. Descending sort 180 pehle dikhata hai. Limit 1 sirf 180 rakhti hai. Limit filter se pehle lagaoge to Kabir ki row aa sakti hai. Order yeh hai: filter, phir sort, phir limit. SQL bhi yahi sochti hai, chahe likhne ka order alag dikhe. Mongo pipeline mein jo order aap likhte ho wahi chalta hai. Galat order galat top hai.
+
+Skip aur limit paging ke liye hain. Page size 2 ho to page 2 ke liye skip 2 aur limit 2. Badi skip mehngi hoti hai kyunki engine chhode hue documents ginta hai. Is chapter mein paging ka code nahi hai. Pehle sahi rows, phir unka page.
+
+| | Filter | Projection | Index |
+| --- | --- | --- | --- |
+| Kya hai | Kaun si rows aayengi | Kaun se fields rahenge | Kis field se seedha pahunch |
+| Syntax | user equals Asha | include name aur price | user field par index |
+| Kab use karo | Asha ka sum 250 | Chef client tak na jaaye | Bahut rows, sahi field |
+| Speed ya memory | Bina index har document | Response chhota, disk engine par | Galat field par scan poori rehti hai |
+| Common pitfall | Bhoolne par sum 290 | Price hataoge to sum tootega | Galat rows tez aa jaati hain |
+
+Kaun sa chunoon? Rows ka sawal filter hai. Fields ka sawal projection hai, include style se. Speed ka sawal index hai, usi field par jo filter use kare.
+
+User ki string ko query mein join mat karo. Is loop mein text sirf `equals` se compare hota hai. Asli driver mein filter ko object rakho. Yeh poora injection chapter nahi hai. Find wala program Mongo driver nahi hai. Arrays hain. Comment `concept-model` hai. Koi port nahi khula.
+
+## Example
+
+Teen orders mein Asha ki do rows hain. Sum 250 hai ya 290, guess karo.
 
 ```java FindOrderDemo.java run
 public class FindOrderDemo {
@@ -47,6 +81,7 @@ public class FindOrderDemo {
 }
 ```
 
+Count 2 hoga ya 3, aur sum 250 hoga ya 290? Guess karo.
 **Expected output**
 
 ```output
@@ -55,15 +90,9 @@ match o3 amount=70
 count=2 sum=250
 ```
 
-## 2. Projection
+`o1` pass hota hai, 180 judta hai. `o2` fail hota hai, 40 bahar rehta hai. `o3` pass hota hai, 70 judta hai. 180 plus 70 = 250 hai. Count 2 isliye hai ki do rows judin. Text `parseInt` se number bana. String jodne par `"180" + "70"` galat hota.
 
-### 2.1 Kaun se fields
-
-Projection field list hai jo response mein rahegi. Full line name=idli price=40 chef=hidden spice=mild hai. Project line name=idli price=40 hai. Chef isliye hidden shabd hai kyunki hum use secret nahi bata rahe, sirf yeh ki client ko nahi chahiye. Spice mild screen par nahi hai. Bhejoge to extra bytes aur extra jaankari. Kabhi chef ka naam private hota hai. Projection use rok sakti hai. Yeh security ka poora tarika nahi, kyunki koi aur query chef maang sakti hai. Phir bhi default response chhota rakho.
-
-Projection filter nahi hai. Woh rows nahi hataati. Woh columns hatati hai. Agar aap sirf name chahte ho aur price bhi chahiye total ke liye, price mat hatao. Galat projection sum ko tod deti hai kyunki amount gayab hai. Is example mein sum nahi hai, sirf do fields. Filter wale program mein projection nahi hai, saari fields sum ke liye hain. Dono programs jaan bujh kar alag hain. Ek sawal ek file.
-
-Full line mein chef aur spice hain. Project line mein sirf name aur price rehte hain.
+Full line mein chef hai. Project line use rakhegi ya hata degi, guess karo.
 
 ```java ProjectFieldsDemo.java run
 public class ProjectFieldsDemo {
@@ -75,6 +104,7 @@ public class ProjectFieldsDemo {
 }
 ```
 
+Doosri line mein chef bachega ya nahi? Guess karo.
 **Expected output**
 
 ```output
@@ -82,189 +112,68 @@ full name=idli price=40 chef=hidden spice=mild
 project name=idli price=40
 ```
 
-### 2.2 Client ko kam bhejo
+Full line chaar fields hai. Project line do fields hai. Chef aur spice response se gaye. Rows nahi hati. Yeh include hai. Naya field apne aap nahi jaayega jab tak aap use list mein na likho.
 
-Bade document ka projection isliye hai kyunki embed poora menu uthati hai. Aap dosa ka naam aur price chahte ho, chef nahi. Projection uthi hui cheez ko kaatati hai, disk se kam padhti hai yeh har engine par sach nahi. Kuch engines phir bhi poora document padhte hain aur baad mein fields hataate hain. Cost alag ho sakti hai. Interview mein mat kehna ki projection hamesha disk kam padhti hai. Kehna: response chhota hota hai. Disk wala hissa engine par depend karta hai.
+Khud try karo. Limit 1 filter se pehle lagao, aur pehli row Kabir ki ho. Top par kaun aayega?
 
-Include aur exclude do styles hain. Include: sirf name aur price. Exclude: sab bhejo par chef hatao. Include safer hai jab document mein naye fields aate rahen. Naya secret field exclude list mein nahi hoga aur leak ho jaayega. Isliye default include rakho, jo chahiye wahi likho. Hamara print include hai. Exclude ka code nahi hai. Naam bolo taaki aap style choose kar sako.
-
-## 3. Index ka zikr
-
-### 3.1 Bina index
-
-Hamara loop teen documents padhta hai. Yeh theek hai. Wahi loop das lakh documents par har query mein das lakh padhega. Index ek alag structure hai jo user Asha se seedha o1 aur o3 tak pahunchata hai, baaki rows chhode bina. Hum index nahi bana rahe, kyunki server nahi hai aur teen rows par fayda dikhega nahi. Interview mein yeh farq bolo: correctness filter se aati hai, speed index se aa sakti hai. Index galat filter ko sahi nahi banata. Woh sirf tez karta hai.
-
-Galat field par index bekaar hai. Agar aap name par index banao aur query user par ho, scan phir bhi poori hai. Index us field par hona chahiye jo filter use kare. Projection index ko replace nahi karti. Woh alag sawal hai. Teen shabd alag rakho: filter, projection, index. Ek slide par teeno ko query mat likho. Asha ka sum filter hai. Chef hatana projection hai. User se seedha pahunchna index hai.
-
-### 3.2 Sort aur limit
-
-Is program mein sort nahi hai. Idea yeh hai. Asha ki rows 180 aur 70 hain. Sort descending 180 pehle dikhayega. Limit 1 sirf 180 rakhega. Limit filter se pehle lagaoge to Kabir ki row aa sakti hai, jo sawal nahi tha. Order: filter, phir sort, phir limit. SQL bhi yahi sochta hai, chahe likhne ka order alag dikhe. Mongo pipeline mein order wahi hai jo aap likhte ho. Galat order galat top hai. Numbers chhote hain, galti badi hai.
-
-Skip aur limit paging ke liye hain. Page 2 ke liye skip 2 limit 2, agar page size 2 ho. Badi skip mehngi hoti hai kyunki engine phir bhi chhode hue documents ginta hai. Is chapter mein paging nahi hai. Naam itna hai ki aap filter ke baad socho. Pehle sahi rows, phir unka page. Page pehle aur filter baad mein ulta hai.
-
-## 4. Loop hi query hai
-
-### 4.1 Concept model phir se
-
-FindOrderDemo Mongo driver nahi hai. Arrays hain. Comment concept-model hai. Aap condition aur jodna seekh rahe ho. Jab aap asli shell chalaoge, find ka filter wahi condition hogi aur project wahi field list. Syntax badlega, sawal nahi. Syntax ratne se pehle sawal bolo: kaun si rows, kaun se fields, kaun sa number. Phir syntax. Ulta order mein aap query likh doge jo compile ho aur Kabir ko jod le.
-
-Injection jaisa bug tab aata hai jab aap user ki string ko query mein jod do bina alag kiye. Asha theek hai. Agar user aisa text bheje jo condition tod de, filter galat ho jaati hai. Is loop mein woh text sirf equals se compare hota hai, joda nahi jaata. Yeh safe chhota model hai. Asli driver mein bhi filter ko object rakho, string join mat karo. Itna bolna kaafi hai. Poora injection chapter nahi.
-
-### 4.2 Agla Redis hai
-
-Query chapter ka hisaab: teen orders, Asha ki do, sum 250, Kabir bahar. Projection idli se chef aur spice hatati hai. Index speed hai, correctness nahi. Sort filter ke baad. Yeh Mongo server nahi tha. Agla chapter Redis hai: string, list, hash, set, sorted set. Woh bhi concept-model hoga. Key-value wahan detail mein aayega. Yahan document ka filter tha.
-
-Interview mein ek chhota table bolo. Filter rows. Projection fields. Index speed. Phir number 250 likho aur poochho count kya hona chahiye. Agar woh 1 bole to data dobara dikhao. Do asserts ki aadat yahin se aati hai. Swiggy jaisa system aise orders chhun sakta hai. Hum unki query copy nahi kar rahe.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A filter chooses rows. Asha's two orders sum to 250. | Filter rows choosta hai. Asha ke do orders ka sum 250 hai.
-line: A projection chooses fields. The chef does not go to the client. | Projection fields choosti hai. Chef client tak nahi jaata.
-line: An index makes a filter fast. It does not make a wrong filter right. | Index filter ko tez karta hai. Galat filter ko sahi nahi banata.
-line: I filter first, then I sort, then I limit. | Pehle filter, phir sort, phir limit.
-line: I assert both the count and the sum. | Main count aur sum dono assert karta hoon.
-line: This loop is a concept model. It is not a Mongo server. | Yeh loop concept-model hai. Yeh Mongo server nahi hai.
+:::answer
+Kabir aa sakta hai, kyunki limit ne pehli row rakh li, filter se pehle. Sahi order filter, phir sort, phir limit hai. Asha ki rows 180 aur 70 hain. Descending mein top 180 hai. Limit 1 uske baad sirf 180 rakhti hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Filter bhool kar teenon ka sum 290 nikalna, aur use Asha ka total keh dena.
+- Sirf sum assert karna. Count 1 aur sum 250 is data ka nahi hai.
+- Projection ko filter samajhna. Woh rows nahi hataati, fields hatati hai.
+- Exclude list purani rakhna, taaki naya secret field leak ho jaaye.
+- Limit ko filter se pehle lagana, phir Kabir ko top samajh lena.
 
 ## Summary
 
-- **1. Filter.** Filter ek condition hai jo har document par lagti hai. Yahan condition user equals Asha hai. o1 pass, o2 fail, o3 pass. Fail wali row sum mein nahi jaati. Yeh SQL ke WHERE jaisa hai, table ke bina. Print match o1 amount=180 aur match o3 amount=70 isi condition ka natija hai. Kabir ki line print nahi hoti. Agar aap condition bhool jao, teenon ka sum 290 hai, jo galat sawal ka jawab hai. Sahi sawal Asha ka total hai.
-- **2. Projection.** Projection field list hai jo response mein rahegi. Full line name=idli price=40 chef=hidden spice=mild hai. Project line name=idli price=40 hai. Chef isliye hidden shabd hai kyunki hum use secret nahi bata rahe, sirf yeh ki client ko nahi chahiye. Spice mild screen par nahi hai. Bhejoge to extra bytes aur extra jaankari. Kabhi chef ka naam private hota hai. Projection use rok sakti hai. Yeh security ka poora tarika nahi, kyunki koi aur query chef maang sakti hai. Phir bhi default response chhota rakho.
-- **3. Index ka zikr.** Hamara loop teen documents padhta hai. Yeh theek hai. Wahi loop das lakh documents par har query mein das lakh padhega. Index ek alag structure hai jo user Asha se seedha o1 aur o3 tak pahunchata hai, baaki rows chhode bina. Hum index nahi bana rahe, kyunki server nahi hai aur teen rows par fayda dikhega nahi. Interview mein yeh farq bolo: correctness filter se aati hai, speed index se aa sakti hai. Index galat filter ko sahi nahi banata. Woh sirf tez karta hai.
-- **4. Loop hi query hai.** FindOrderDemo Mongo driver nahi hai. Arrays hain. Comment concept-model hai. Aap condition aur jodna seekh rahe ho. Jab aap asli shell chalaoge, find ka filter wahi condition hogi aur project wahi field list. Syntax badlega, sawal nahi. Syntax ratne se pehle sawal bolo: kaun si rows, kaun se fields, kaun sa number. Phir syntax. Ulta order mein aap query likh doge jo compile ho aur Kabir ko jod le.
-- **5. Edge.** Bina filter ke sum 290 hai, galat sawal.
+- **Filter.** Asha ki do rows aati hain, Kabir bahar rehta hai, aur sum 250 hota hai.
+- **Count.** Count 2 aur sum 250 dono chahiye, kyunki akela 250 ek galat order se bhi aa sakta hai.
+- **Projection.** Idli se name aur price rehte hain. Chef aur spice client tak nahi jaate.
+- **Index.** Index tez karta hai. Galat condition ko sahi nahi banata.
+- **Order.** Pehle filter, phir sort, phir limit. Limit pehle galat top de sakti hai.
 
-## Practice Questions
+Agla chapter Redis ke types hai, jahan string, list, hash, set, aur sorted set alag sawal ke liye hain.
 
-1. Asha ke orders ka count aur sum kya hai?
+## Practice
 
-:::answer
-**Jawab:** Count 2 aur sum 250. Kabir ka 40 bahar hai.
-
-1. o1 180 aur o3 70 match hain.
-2. o2 skip hota hai.
-3. 180 plus 70 = 250.
-
-**Edges:** Bina filter ke sum 290 hai, galat sawal.
-:::
-
-2. Projection is idli document par kya chhodti hai?
+1. Asha ke orders ka count aur sum kya hai, aur bina filter ke sum kya hota?
 
 :::answer
-**Jawab:** name aur price. chef aur spice hat jaate hain.
-
-1. Full line mein chaar fields hain.
-2. Project line mein do hain.
-3. Yeh rows nahi hataati.
-
-**Edges:** Include style safer hai jab naye fields aate hon.
+Count 2 hai aur sum 250 hai. `o1` 180 aur `o3` 70 hain. Kabir ka 40 bahar hai. Bina filter ke teenon ka sum 290 hai, jo galat sawal hai. Amount string se int banta hai, string jod nahi.
 :::
 
-3. Index filter ko sahi kaise nahi banata?
+2. Is idli document par projection kya chhodti hai?
 
 :::answer
-**Jawab:** Index tez karta hai. Galat condition phir bhi galat rows laati hai, jaldi.
-
-1. User par index tab kaam aata hai jab filter user par ho.
-2. Name par index user query ko nahi bachata.
-3. Teen rows par hum index nahi bana rahe.
-
-**Edges:** Correctness filter se aati hai.
+Name aur price rehte hain. Chef aur spice hat jaate hain. Full line mein chaar fields hain aur project line mein do. Yeh rows nahi hataati. Include style safer hai, kyunki naya field tabhi jaata hai jab aap use likho.
 :::
 
-4. Sort aur limit ka order kya hai?
-
-:::answer
-**Jawab:** Pehle filter, phir sort, phir limit. Limit pehle Kabir ko la sakti hai.
-
-1. 180 descending mein 70 se pehle hai.
-2. Limit 1 sirf top rakhti hai.
-3. Pipeline mein likha hua order hi chalta hai.
-
-**Edges:** Paging skip badi hone par mehngi hai.
-:::
-
-5. Count aur sum dono kyun assert karte hain?
-
-:::answer
-**Jawab:** Sirf sum 250 ek galat order se bhi aa sakta hai. Count 2 do rows pakadta hai.
-
-1. Count 1 aur sum 250 data nahi hai.
-2. Count 2 aur sum 0 parse fail hai.
-3. Dono milkar aggregation ka test hain.
-
-**Edges:** Text ko int mein badlo, string jod mat karo.
-:::
-
-6. User string ko query mein join kyun nahi karte?
-
-:::answer
-**Jawab:** Equals se compare karo. String join condition tod sakti hai.
-
-1. Asha is loop mein safe hai.
-2. Asli driver mein filter object rakho.
-3. Yeh poora injection chapter nahi hai.
-
-**Edges:** Concept-model server nahi hai.
-:::
-
-## Assignment
-
-Teen orders likho: o1 Asha 180, o2 Kabir 40, o3 Asha 70. Filter Asha par count aur sum print karo, 2 aur 250. Phir ek document idli ka full line aur project line print karo, chef aur spice bina. Comment mein likho ki limit filter se pehle kyun galat hai. Koi socket mat kholo. Amount ko string jodna mat, int banao.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 Filter aur projection alag kaise hain?
 ---
-Filter rows choosta hai. Asha ki do rows aati hain, Kabir ki nahi. Projection fields choosti hai. Idli se name aur price rehte hain, chef aur spice nahi.
-
-Galat filter sum 290 bana deta hai. Galat projection extra naam bhej deti hai ya amount hata kar sum tod deti hai. Dono bugs alag hain. Ek shabd query mein mat gholo.
+Filter rows choosta hai. Asha ki do rows aati hain aur Kabir ki nahi. Projection fields choosti hai. Idli se name aur price rehte hain, chef aur spice nahi. Galat filter sum 290 bana deta hai. Galat projection extra naam bhej deti hai ya amount hata kar sum tod deti hai. Dono bugs alag hain.
 :::
 
 :::qa
 250 ke saath count kyun chahiye?
 ---
-Sirf 250 ek order se bhi aa sakta hai. Count 2 batata hai ki o1 aur o3 dono jude. Count 2 aur sum 0 ka matlab amounts number nahi bane.
-
-Test mein dono assert karo. Aggregation kai documents se ek number hai. Yahan woh loop hai, Mongo pipeline nahi. Sawal same hai.
+Sirf 250 ek order se bhi aa sakta hai. Count 2 batata hai ki `o1` aur `o3` dono jude. Count 2 aur sum 0 ka matlab amounts number nahi bane. Test mein dono assert karo. Aggregation kai documents se ek number hai. Yahan woh loop hai, Mongo pipeline nahi.
 :::
 
 :::qa
 Index kya karta hai aur kya nahi?
 ---
-Index user Asha se seedha uski rows tak jaa sakta hai, baaki scan chhode bina. Woh galat condition ko sahi nahi banata. Galat rows tez aa jaati hain.
-
-Index usi field par hona chahiye jis par filter hai. Name ka index user ki query nahi bachata. Teen rows par hum index nahi bana rahe kyunki fayda dikhega nahi.
+Index user Asha se seedha uski rows tak jaa sakta hai, baaki scan chhode bina. Woh galat condition ko sahi nahi banata. Galat rows tez aa jaati hain. Index usi field par hona chahiye jis par filter hai. Name ka index user ki query nahi bachata. Teen rows par hum index nahi bana rahe, kyunki fayda dikhega nahi.
 :::
 
 :::qa
 Limit ko filter se pehle kyun nahi lagate?
 ---
-Limit pehli kai rows rakh leti hai, jo Kabir ki ho sakti hain. Pehle Asha ki rows chuno, phir sort karo, phir top rakho. 180 phir 70 descending hai.
-
-Mongo pipeline mein jo order aap likhte ho wahi chalta hai. SQL andar se reorder kar sakti hai, soch phir bhi filter pehle hai. Galat order galat top hai.
+Limit pehli kai rows rakh leti hai, jo Kabir ki ho sakti hain. Pehle Asha ki rows chuno, phir sort karo, phir top rakho. Descending mein 180 phir 70 hai. Mongo pipeline mein jo order aap likhte ho wahi chalta hai. Galat order galat top hai. Badi skip paging ko mehnga karti hai, kyunki engine chhode hue documents ginta hai.
 :::
-
-:::qa
-Include projection exclude se safer kyun hai?
----
-Include sirf likhe hue fields bhejta hai. Naya secret field apne aap nahi jaata. Exclude list purani hai to naya field leak ho sakta hai.
-
-Projection security ka poora tarika nahi, kyunki doosri query chef maang sakti hai. Phir bhi default response chhota rakho. Hamara print include hai.
-:::
-
-:::qa
-Yeh find asli Mongo query kyun nahi hai?
----
-Arrays aur if hain. Port nahi khula. Comment concept-model hai. Syntax baad mein aayega. Pehle rows, fields, aur number 250.
-
-Jab shell chalao, filter wahi condition hogi. String join mat karna user text ke saath. Equals ya filter object rakho. Company ki query copy nahi hai.
-:::
-

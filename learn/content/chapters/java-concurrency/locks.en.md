@@ -2,47 +2,78 @@
 title: "Locks"
 slug: locks
 section: java-concurrency
-description: "ReentrantLock needs lock and unlock. The same thread must unlock once per lock."
-tags: ["reentrant-lock","unlock","hold-count"]
+description: "ReentrantLock asks for lock and unlock. finally keeps the unlock from being skipped. The same thread unlocks once per lock."
+tags: ["reentrant-lock", "unlock", "hold-count"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-synchronized releases the monitor when the block ends, including when the block throws. ReentrantLock does not. You call lock, and you must call unlock, or every later thread waits. The usual shape is lock, try, and unlock in finally. The lock is also reentrant. A method that locks can call another method that locks the same ReentrantLock on the same thread. The hold count goes up, and it must come back down. This chapter prints 100 from two locked adds, then prints the hold count 2, 1, 0 so the second unlock is visible.
+A `synchronized` block releases the monitor when the block ends, including on an exception. A `ReentrantLock` does not release itself. You call `lock`, and you have to write `unlock`, or every later thread stops on that lock. An interviewer asks about `finally`, the hold count, and the fair flag. Where you'll see this in a real job, one method calls another method that takes the same lock, and one forgotten `unlock` stops the whole queue.
 
 ## Definition
 
-new ReentrantLock() builds an unfair lock. Unfair means a barging thread may acquire the lock even if another thread has been waiting. The constructor argument true asks for a fair lock, which favors the longest waiter under contention. Fairness is not the default, and these files use the default. lock() waits until the lock is free, and it is not interruptible while it waits. lockInterruptibly() is the form that can be interrupted. A sample that blocks forever on lock would hang the build, so LockAdds only locks when it can finish, and both threads unlock in finally. After both joins the lock is not held, so isLocked() prints false. getHoldCount() counts holds by the current thread. HoldCount locks twice on main, prints 2, unlocks once, prints 1, unlocks again, and prints 0. One unlock does not clear a hold count of 2. tryLock() returns immediately instead of waiting. It is the tool when you would rather skip the work than block. It is not in these two files.
+A `ReentrantLock` is a lock you take with `lock` and release with `unlock`. In English it is an explicit lock. The same thread can take it again. Each `lock` raises the hold count, and each `unlock` lowers it. At zero the lock is free. Another thread stays inside `lock()` until then. Tiny example: two `lock` calls and one `unlock` move the count from `2` to `1`. One `unlock` does not clear it.
 
-Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
+## How it works
+
+### lock, try, finally, unlock
+
+The usual shape is this. Call `lock.lock()`. Change the shared field in `try`. Call `unlock` in `finally`. `finally` is there so `unlock` still runs when the body throws. Without `finally`, an exception leaves the lock held. The next `lock()` never returns. This chapter does not run that hang. `LockAdds` gives both threads a `finally`, joins both, then prints `100` and `false` from `isLocked()`. `false` means no thread holds it.
+
+`unlock` must come from the thread that holds the lock. An `unlock` from another thread throws `IllegalMonitorStateException`. You need one `unlock` for each `lock`. One missing `unlock` leaves the count at `1`. The lock is not free.
+
+An unlock happens-before the next `lock` on that same lock. The first thread's write is visible to the second thread after `lock()` returns. That is the same order a monitor gives. The `+=` stays inside `try` so the read and the write share one hold.
+
+### Hold count and reentrancy
+
+`getHoldCount()` counts the holds of the current thread. It does not report another thread's count. `HoldCount` calls `lock` twice on `main`. The first print is `2`. After one `unlock` it is `1`. The second `unlock` leaves `0`. There is no second thread in that file, so there is no wait. The same thread can take the lock twice so a method that holds it can call another method that calls `lock` on the same `ReentrantLock`. Without reentrancy that call would stick on its own lock. The outer method unlocks once per lock it took, besides the inner unlock.
+
+`isLocked()` reports a hold by any thread. `isHeldByCurrentThread()` reports only the caller. At the end of the sample `isLocked()` is false, because both `finally` blocks have run.
+
+### Fair, tryLock, and Condition
+
+`new ReentrantLock()` builds an unfair lock. Unfair means a thread can take the lock ahead of a thread that is already waiting, if it arrives as the lock is released. Pass `true` to the constructor and the lock is fair. A fair lock hands the lock to the oldest waiter first, and that bookkeeping can make it slower. These files keep the default. Fairness does not change the print here, because the total of the two adds does not depend on order.
+
+`lock()` does not respond to an interrupt while it waits. `lockInterruptibly()` throws `InterruptedException` on an interrupt. `tryLock()` does not wait. `true` means the lock was taken. `false` means someone else holds it, and you can do other work. Between two threads, a `false` from `tryLock` can depend on the clock. This chapter does not print that race.
+
+`newCondition()` returns a `Condition`. `await` sleeps and releases the lock, in the same way `wait` does. `signal` wakes, in the same way `notify` does. A flag and a `while` still belong there. These samples do not run a `Condition`. Their output comes from `lock` and `unlock`, not from waiting on a signal.
+
+| | synchronized | ReentrantLock |
+| --- | --- | --- |
+| What it is | A block's monitor, released at the end | A lock with `lock` and `unlock` |
+| Syntax | `synchronized (obj) { }` | `lock.lock()` and `unlock` in `finally` |
+| When to use | The whole critical section is one block | You need `tryLock`, a fair flag, or several conditions |
+| Speed or memory | The JVM monitor | One lock object, plus a hold count |
+| Common pitfall | Treating two objects as one lock | Forgetting `finally`, so the count stays at one |
+
+Which one should you pick? Use `synchronized` when the block should always release. Use `ReentrantLock` when you need `tryLock` or separate conditions, and put one `unlock` in `finally` for each `lock`.
 
 ## Example
 
-Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
-
-Two threads add 50 under one ReentrantLock. unlock is in finally. The lines are 100 and false.
+Two threads add `50` under one `ReentrantLock`. `unlock` is in `finally`. Guess both lines.
 
 ```java LockAdds.java run
-// The build checks this run.
 import java.util.concurrent.locks.ReentrantLock;
 public class LockAdds {
     static final ReentrantLock lock = new ReentrantLock();
-    static int plates = 0;
+    static int score = 0;
     public static void main(String[] args) throws Exception {
+        // both adds unlock in finally, and the print is after both joins
         Thread a = new Thread(() -> add(50));
         Thread b = new Thread(() -> add(50));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println(plates);
+        System.out.println(score);
         System.out.println(lock.isLocked());
     }
     static void add(int n) {
         lock.lock();
         try {
-            plates += n;
+            score += n;
         } finally {
             lock.unlock();
         }
@@ -57,13 +88,15 @@ public class LockAdds {
 false
 ```
 
-The same thread locks twice. The hold count prints 2, then 1, then 0.
+The thread that returns from `lock()` first adds `50`. `finally` releases the lock. The other thread reads `50` and writes `100`. Both joins happen before the print. `isLocked()` is `false` because the hold count is zero. The total does not depend on which thread takes the lock first.
+
+The same thread locks twice. Guess the three numbers.
 
 ```java HoldCount.java run
-// The build checks this run.
 import java.util.concurrent.locks.ReentrantLock;
 public class HoldCount {
     public static void main(String[] args) {
+        // two locks on one thread need two unlocks before the count is 0
         ReentrantLock lock = new ReentrantLock();
         lock.lock();
         lock.lock();
@@ -84,90 +117,68 @@ public class HoldCount {
 0
 ```
 
-LockAdds starts at 0. Whichever thread acquires the lock adds 50 and unlocks in finally, even if the add were to throw. The other thread then adds 50. main joins both and prints 100, then prints false because nobody holds the lock. HoldCount never starts a second thread. main locks, locks again, and the count is 2. The first unlock leaves the count at 1, so the same thread still holds the lock. The second unlock leaves 0. If you deleted the second unlock, the count would stay 1 and a later thread that called lock() would wait. That hang is not in the file.
+The first `lock` makes the count `1`. The second makes it `2`. The first `unlock` leaves `1`, so this same thread still holds the lock. The second `unlock` makes it `0`. One `unlock` does not clear two holds. Remove the second `unlock` and the next thread that calls `lock()` waits. That hang is not in this file.
 
-Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
+Try it yourself. Remove the second `unlock` in `HoldCount`. What is the last `getHoldCount()`, and is the lock free?
 
-## Dry run
-
-Two adds: 0, then 50, then 100, then isLocked is false. Hold count: lock, lock, print 2, unlock, print 1, unlock, print 0. The false on the second line of LockAdds is not a failed add. It is the lock standing open after both finally blocks.
+:::answer
+The last count is `1`. One `unlock` removes one of the two holds. The lock is free when the count is `0`. The next thread that calls `lock()` will wait. The sample keeps the second `unlock`, and that wait does not run here.
+:::
 
 ## Common mistakes
 
-- Calling lock and leaving unlock off the finally path.
-- Unlocking once after locking twice. The hold count is still 1.
-- Assuming new ReentrantLock() is fair. Fairness is the true argument, and it is not the default.
-- Using a blocking lock() in a sample that may never be released. The build would wait with it.
+- Leaving `unlock` outside `finally`. After an exception the lock stays held.
+- Calling `lock` twice and `unlock` once. The count stays at `1`.
+- Calling `unlock` from the other thread. That throws `IllegalMonitorStateException`.
+- Treating a `false` from `tryLock` as the same on every run. It depends on whether the lock was free at that moment.
+- Treating `getHoldCount` as the other thread's count. It is the current thread's number.
 
 ## Summary
 
-- ReentrantLock stays held until unlock. Put unlock in finally.
-- The no-argument constructor is unfair. Fairness is an explicit true.
-- lock waits and does not respond to interrupt. lockInterruptibly does.
-- The same thread may lock twice. HoldCount prints 2, then 1, then 0.
-- LockAdds prints 100 and then false, because both threads unlocked.
+- **Explicit unlock.** A `ReentrantLock` does not release at the end of a block. Write `unlock` in `finally`.
+- **Hold count.** The same thread raises the count on each `lock`, and needs that many `unlock` calls.
+- **Happens-before.** `unlock` happens before the next `lock`, so `LockAdds` prints `100`.
+- **Free at the end.** After both joins, `isLocked()` is `false`.
+- **Fair and tryLock.** The default is unfair. `tryLock` does not wait, and its `false` is not printed here.
+
+The next chapter is Atomics. There one add is one step, and `volatile` does not make that step atomic.
 
 ## Practice
 
-1. What are the two lines from LockAdds?
+1. What are the two lines of `LockAdds`, and what does `false` mean?
 
 :::answer
-100 and false. The adds total 100. isLocked() is false after both finally blocks unlock.
+The first line is `100`. Both threads add `50` on one lock, and `main` prints after both joins. The second line is `false`. `isLocked()` is false when every thread's hold count is zero. Both `finally` blocks have already called `unlock`.
 :::
 
-2. What does HoldCount print after the first unlock?
+2. Why does `HoldCount` print `2`, then `1`, then `0`?
 
 :::answer
-1. Two locks and one unlock leave one hold. The second unlock is what prints 0.
-:::
-
-3. Is a new ReentrantLock fair?
-
-:::answer
-No. The no-argument constructor does not guarantee an order among waiters. Pass true only when you want the fair policy.
+Two `lock` calls set the current thread's count to `2`. The first `unlock` makes it `1`, so the lock is still held by that thread. The second `unlock` makes it `0`. One `unlock` does not drop two holds at once.
 :::
 
 ## Interview Q&A
 
 :::qa
-How is ReentrantLock different from synchronized on the way out?
+How is ReentrantLock different from synchronized?
 ---
-synchronized releases the monitor when the block exits, including on an exception. ReentrantLock releases only when you call unlock. finally is how you match that promise.
+`synchronized` releases the monitor at the end of the block, including on an exception. A `ReentrantLock` releases when you call `unlock`. The usual shape is `lock`, `try`, and `unlock` in `finally`. Without `finally`, an exception leaves the lock held, and the next thread keeps waiting.
 :::
 
 :::qa
-What does getHoldCount count?
+What does the hold count say?
 ---
-Holds by the current thread, not holds by every thread. After two locks on main the count is 2. A different thread would see its own count.
+`getHoldCount()` counts the current thread's `lock` calls that have not been matched by `unlock`. Two `lock` calls make the count `2`. One `unlock` leaves it at `1`. The lock is free when the count is `0`. Another thread's count is not in this method.
 :::
 
 :::qa
-What does isLocked mean in the sample?
+Why can the same thread lock twice?
 ---
-It is true when any thread holds the lock. LockAdds prints false because both threads have unlocked before the print.
+A method that holds the lock can call another method that takes the same lock. Without reentrancy that call would stick on its own wait. Each `lock` needs one `unlock`. The outer unlock comes after the inner unlock, once the nested call has returned.
 :::
 
 :::qa
-What is barging?
+What do a fair lock and tryLock do?
 ---
-An unfair lock may grant the lock to a thread that just arrived, ahead of a thread that already waits. That is the default ReentrantLock policy.
+The default lock is unfair, so a thread can take the lock ahead of an older waiter. `new ReentrantLock(true)` gives the lock to the waiter that has waited longest. `tryLock` does not wait. `true` means the lock was taken. `false` means someone else holds it now. These samples do not print fairness or `tryLock`, because the total does not depend on them.
 :::
-
-:::qa
-When would you choose tryLock?
----
-When waiting is worse than skipping. tryLock returns false immediately if the lock is held. The adds in this chapter need the lock, so they call lock and unlock.
-:::
-
-## Problems
-
-Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

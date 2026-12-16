@@ -2,31 +2,63 @@
 title: "Filter and projection"
 slug: mongodb-queries
 section: nosql-kafka
-description: "Choose Asha's orders, compute sum 250, and keep only name and price from a document. No server is running."
-tags: [mongodb, filter, projection, query]
+description: "A filter keeps Asha's rows and the sum is 250. A projection keeps only name and price. No Mongo process is running."
+tags: ["mongodb", "filter", "projection", "query"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A query has two parts. The filter says which documents come back. The projection says which fields of those documents come back. In this chapter there are three orders: o1 Asha 180, o2 Kabir 40, and o3 Asha 70. The filter runs on user Asha. Two rows match, and the sum is 250. In a separate example the projection drops chef and spice and keeps only name and price. This is not an order store from Swiggy. The loop is a concept model. A Mongo server is not running.
+If Kabir's 40 is added in with the three orders, the sum becomes 290, and that is not Asha's total. If the chef's name reaches the client, the screen gets extra data. The two bugs differ. The first is the wrong rows. The second is extra fields. An interviewer asks for filter, projection, and index as separate names. Where you'll see this in a real job, an order screen first asks which rows will arrive, then which fields will stay in the response.
 
-If the filter is wrong you will also add Kabir's 40 and the sum becomes 290. If the projection is wrong you will send the chef's name to the client, which the screen does not need. These bugs differ. The first is wrong data. The second is extra data. In an interview, do not collapse them into one word, query. Keep two names. The mention of an index here is only this: without an index the filter reads every document. We are not building an index file.
+## Definition
 
-## 1. Filter
+A query has two parts. The filter says which documents come back. The projection says which fields of those documents come back. The English names are filter and projection. A filter is like `WHERE` in SQL, without a table. A projection is like a column list.
 
-### 1.1 Which row
+A small example: `o1` Asha 180 and `o3` Asha 70 match. `o2` Kabir 40 stays out. The count is 2 and the sum is 250. The project line for idli keeps only `name` and `price`.
 
-A filter is a condition applied to every document. Here the condition is user equals Asha. o1 passes, o2 fails, and o3 passes. A failed row does not enter the sum. This is like WHERE in SQL, without a table. The print match o1 amount=180 and match o3 amount=70 is the result of that condition. Kabir's line does not print. If you forget the condition, the sum of all three is 290, which is the answer to the wrong question. The right question is Asha's total.
+## How it works
 
-Keep the condition as a string compare while the type is the same. Asha and asha can differ if the case differs. In this data the spelling matches. In an interview, say: equality is true only when type and case match. The number 180 is not the string 180. Our amounts are strings in the file and become numbers through parse int. That is on purpose, so you see that text coming out of a document is not a number until you convert it.
+### A filter chooses rows
 
-### 1.2 Count and sum
+A filter is a condition applied to every document. Here the condition is user equals Asha. `o1` passes, `o2` fails, and `o3` passes. A failed row does not enter the sum. The match lines are `o1` amount 180 and `o3` amount 70. Kabir's line does not print. If you forget the condition, the sum of all three is 290. That is the answer to the wrong question. The right question is Asha's total.
 
-FindOrderDemo prints a last line count=2 sum=250. Count catches that there were two orders, not one. Sum catches that the amounts added correctly. If the sum is 250 and the count is 1, maybe one order of 250 arrived, which is not the data. If the count is 2 and the sum is 0, the amounts were not parsed. Keep both asserts. That is the shape of the test. The name aggregation comes from here: one number from many documents. In Mongo this would be an aggregate pipeline. Here it is a loop.
+Equality is true only when type and case match. `Asha` and `asha` can differ. In this data the spelling matches. The number 180 is not the string `"180"`. Our amounts are strings in the file and become numbers through `parseInt`. That is on purpose. Text coming out of a document is not a number until you convert it.
 
-Group by user is the next step of this same loop. Right now we run with one user fixed. If you want every user's sum, add into a map from user to total. Kabir would be 40 and Asha 250. That is a different print. It is not in this program. Say that a filter can choose one group first, then the sum. You have to write both together when the output is a report. A screen of one user only needs a filter. A report of all users needs a group.
+You want both the count and the sum. Sum 250 with count 1 could be one order of 250, which is not this data. Count 2 and sum 0 means the amounts did not become numbers. Keep both checks. One number from many documents is aggregation. In Mongo that is an aggregate pipeline. Here it is a loop. A report of every user needs a group. Asha would be 250 and Kabir 40. That group is not in this program. A screen of one user only needs the filter.
 
-Asha's two rows have count 2 and sum 250. Kabir's row does not enter the sum.
+### A projection cuts fields
+
+A projection is the list of fields that stay in the response. The full line is `name=idli price=40 chef=hidden spice=mild`. The project line is `name=idli price=40`. The word `hidden` is there because the client does not need the chef. It is not a secret password. Spice is not on the screen. If you send it, extra bytes go out. Sometimes a chef's name is private. A projection can drop it from the response. This is not a complete security method, because another query can ask for the chef. Even so, keep the default response small.
+
+A projection is not a filter. It does not remove rows. It removes fields. If you need price for a total and you drop price, the sum breaks. This example has no sum. The filter program has no projection, because the amount is there for the sum. The two programs are separate on purpose.
+
+Projection on a large document exists because embed lifts the whole menu. You want the dosa name and price, not the chef. Projection cuts what was lifted out of the response. It is not true on every engine that less is read from disk. Some engines still read the whole document and drop fields afterwards. In an interview, do not say that a projection always reads less from disk. Say the response becomes smaller. The disk part depends on the engine.
+
+Include and exclude are two styles. Include sends only name and price. Exclude sends everything except it drops chef. Include is safer when new fields keep arriving on the document. A new secret field will not be on the exclude list and will leak. Keep include as the default. Our print is include. There is no exclude code.
+
+### An index is speed, not correctness
+
+Our loop reads three documents. That is fine. The same loop on a million documents will read a million on every query. An index is a separate structure that goes from user Asha straight to `o1` and `o3`. We are not building an index, because three rows will not show the benefit and there is no server. Correctness comes from the filter. Speed can come from an index. An index does not make a wrong filter right. It brings the wrong rows quickly. The index should be on the field the filter uses. An index on name does not save a query on user. A projection does not replace an index. Keep three words apart: filter is rows, projection is fields, and index is speed.
+
+There is no sort in this program. Asha's rows are 180 and 70. A descending sort shows 180 first, and limit 1 keeps only 180. Limit before the filter can bring Kabir. The order is filter, then sort, then limit. In a Mongo pipeline the written order is the order that runs. Skip and limit page after the filter. A large skip is expensive because the engine still counts dropped documents. There is no paging code here.
+
+| | Filter | Projection | Index |
+| --- | --- | --- | --- |
+| What it is | Which rows come back | Which fields stay | A direct path from one field |
+| Syntax | user equals Asha | include name and price | an index on the user field |
+| When to use | Asha's sum of 250 | The chef should not reach the client | Many rows, on the right field |
+| Speed or memory | Without an index, every document | A smaller response, disk depends on the engine | The wrong field still scans everything |
+| Common pitfall | Forget it and the sum is 290 | Drop price and the sum breaks | The wrong rows arrive quickly |
+
+Which one should you pick? A question about rows is a filter. A question about fields is a projection, in the include style. A question about speed is an index, on the same field the filter uses.
+
+Do not join the user's string into the query. In this loop the text is only compared with `equals`. In a real driver, keep the filter as an object. This is not a full injection chapter. The find program is not a Mongo driver. It is arrays. The comment says `concept-model`. No port opened.
+
+## Example
+
+Asha has two of the three orders. Is the sum 250 or 290? Guess.
 
 ```java FindOrderDemo.java run
 public class FindOrderDemo {
@@ -47,6 +79,7 @@ public class FindOrderDemo {
 }
 ```
 
+Will the count be 2 or 3, and will the sum be 250 or 290? Guess.
 **Expected output**
 
 ```output
@@ -55,15 +88,9 @@ match o3 amount=70
 count=2 sum=250
 ```
 
-## 2. Projection
+`o1` passes and 180 is added. `o2` fails and 40 stays out. `o3` passes and 70 is added. 180 plus 70 is 250. The count is 2 because two rows were added. Text became a number through `parseInt`. Adding the strings `"180"` and `"70"` would be wrong.
 
-### 2.1 Which fields
-
-A projection is the list of fields that stay in the response. The full line is name=idli price=40 chef=hidden spice=mild. The project line is name=idli price=40. The word hidden is there because we are not telling a secret. We are saying the client does not need it. Spice mild is not on the screen. If you send it, that is extra bytes and extra information. Sometimes a chef's name is private. A projection can stop it. This is not a complete security method, because another query can ask for the chef. Even so, keep the default response small.
-
-A projection is not a filter. It does not remove rows. It removes columns. If you want only the name and you also need the price for a total, do not drop the price. A wrong projection breaks the sum because the amount is gone. This example has no sum, only two fields. The filter program has no projection, because all those fields are for the sum. The two programs are separate on purpose. One question, one file.
-
-The full line has chef and spice. The project line keeps only name and price.
+The full line has a chef. Will the project line keep it or drop it? Guess.
 
 ```java ProjectFieldsDemo.java run
 public class ProjectFieldsDemo {
@@ -75,6 +102,7 @@ public class ProjectFieldsDemo {
 }
 ```
 
+Will chef remain on the second line? Guess.
 **Expected output**
 
 ```output
@@ -82,189 +110,68 @@ full name=idli price=40 chef=hidden spice=mild
 project name=idli price=40
 ```
 
-### 2.2 Send less to the client
+The full line has four fields. The project line has two fields. Chef and spice left the response. No row was removed. This is include. A new field does not go out by itself until you write it on the list.
 
-Projection on a large document exists because embed lifts the whole menu. You want the dosa name and price, not the chef. Projection cuts what was lifted. It is not true on every engine that less is read from disk. Some engines still read the whole document and drop fields afterwards. The cost can differ. In an interview, do not say that a projection always reads less from disk. Say: the response becomes smaller. The disk part depends on the engine.
+Try it yourself. Apply limit 1 before the filter, and let the first row be Kabir's. Who shows up as the top?
 
-Include and exclude are two styles. Include: only name and price. Exclude: send everything except drop chef. Include is safer when new fields keep arriving on the document. A new secret field will not be on the exclude list and will leak. So keep include as the default. Write only what you need. Our print is include. There is no exclude code. Say the name so you can choose a style.
-
-## 3. A mention of an index
-
-### 3.1 Without an index
-
-Our loop reads three documents. That is fine. The same loop on a million documents will read a million on every query. An index is a separate structure that goes from user Asha straight to o1 and o3, without visiting the other rows. We are not building an index, because there is no server and three rows will not show the benefit. In an interview, say this split: correctness comes from the filter, and speed can come from an index. An index does not make a wrong filter right. It only makes it fast.
-
-An index on the wrong field is useless. If you build an index on name and the query is on user, the scan is still full. The index should be on the field the filter uses. A projection does not replace an index. It is a different question. Keep three words apart: filter, projection, index. Do not write all three as query on one slide. Asha's sum is a filter. Dropping the chef is a projection. Reaching straight from the user is an index.
-
-### 3.2 Sort and limit
-
-There is no sort in this program. The idea is this. Asha's rows are 180 and 70. A descending sort shows 180 first. Limit 1 keeps only 180. If you apply limit before the filter, Kabir's row can appear, which was not the question. The order is filter, then sort, then limit. SQL thinks this way too, even if the written order looks different. In a Mongo pipeline the order is the order you write. The wrong order is the wrong top. The numbers are small. The mistake is large.
-
-Skip and limit are for paging. For page 2, skip 2 and limit 2, if the page size is 2. A large skip is expensive because the engine still counts the documents it drops. There is no paging in this chapter. The name is enough so you think after the filter. Correct rows first, then their page. A page first and a filter later is backwards.
-
-## 4. The loop is the query
-
-### 4.1 Concept model again
-
-FindOrderDemo is not a Mongo driver. It is arrays. The comment says concept-model. You are learning the condition and the addition. When you run a real shell, the find filter will be this same condition and project will be this same field list. The syntax will change. The question will not. Before you memorize syntax, say the question: which rows, which fields, which number. Then the syntax. In the reverse order you will write a query that compiles and still adds Kabir.
-
-A bug like injection appears when you join the user's string into the query without keeping it separate. Asha is fine. If a user sends text that breaks the condition, the filter becomes wrong. In this loop that text is only compared with equals. It is not concatenated. This is a safe small model. In a real driver too, keep the filter as an object. Do not join strings. Saying this is enough. It is not a full injection chapter.
-
-### 4.2 Next is Redis
-
-The account of the query chapter: three orders, two for Asha, sum 250, Kabir left out. The projection drops chef and spice from idli. An index is speed, not correctness. Sort comes after the filter. This was not a Mongo server. The next chapter is Redis: string, list, hash, set, and sorted set. That will also be a concept model. Key-value will get detail there. Here the topic was a document filter.
-
-In an interview, say one small table. Filter is rows. Projection is fields. Index is speed. Then write the number 250 and ask what the count should be. If they say 1, show the data again. The habit of two asserts starts here. We are not copying their query.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A filter chooses rows. Asha's two orders sum to 250. | Kabir stays out.
-line: A projection chooses fields. The chef does not go to the client. | Include name and price.
-line: An index makes a filter fast. It does not make a wrong filter right. | Three rows need no index yet.
-line: I filter first, then I sort, then I limit. | Do not limit first.
-line: I assert both the count and the sum. | Two checks.
-line: This loop is a concept model. It is not a Mongo server. | No port.
+:::answer
+Kabir can show up, because limit kept the first row before the filter. The right order is filter, then sort, then limit. Asha's rows are 180 and 70. In descending order the top is 180. Limit 1 after that keeps only 180.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Forgetting the filter, adding all three to 290, and calling that Asha's total.
+- Asserting only the sum. Count 1 and sum 250 is not this data.
+- Treating a projection as a filter. It does not remove rows. It removes fields.
+- Leaving an old exclude list, so a new secret field leaks.
+- Applying limit before the filter, then treating Kabir as the top.
 
 ## Summary
 
-- **1. Filter.** A filter is a condition applied to every document. Here the condition is user equals Asha. o1 passes, o2 fails, and o3 passes. A failed row does not enter the sum. This is like WHERE in SQL, without a table. The print match o1 amount=180 and match o3 amount=70 is the result of that condition. Kabir's line does not print. If you forget the condition, the sum of all three is 290, which is the answer to the wrong question. The right question is Asha's total.
-- **2. Projection.** A projection is the list of fields that stay in the response. The full line is name=idli price=40 chef=hidden spice=mild. The project line is name=idli price=40. The word hidden is there because we are not telling a secret. We are saying the client does not need it. Spice mild is not on the screen. If you send it, that is extra bytes and extra information. Sometimes a chef's name is private. A projection can stop it. This is not a complete security method, because another query can ask for the chef. Even so, keep the default response small.
-- **3. A mention of an index.** Our loop reads three documents. That is fine. The same loop on a million documents will read a million on every query. An index is a separate structure that goes from user Asha straight to o1 and o3, without visiting the other rows. We are not building an index, because there is no server and three rows will not show the benefit. In an interview, say this split: correctness comes from the filter, and speed can come from an index. An index does not make a wrong filter right. It only makes it fast.
-- **4. The loop is the query.** FindOrderDemo is not a Mongo driver. It is arrays. The comment says concept-model. You are learning the condition and the addition. When you run a real shell, the find filter will be this same condition and project will be this same field list. The syntax will change. The question will not. Before you memorize syntax, say the question: which rows, which fields, which number. Then the syntax. In the reverse order you will write a query that compiles and still adds Kabir.
-- **5. Edge.** Without the filter the sum is 290, which is the wrong question.
+- **Filter.** Asha's two rows come in, Kabir stays out, and the sum is 250.
+- **Count.** You want both count 2 and sum 250, because 250 alone can also come from one wrong order.
+- **Projection.** Name and price stay on idli. Chef and spice do not reach the client.
+- **Index.** An index makes the read fast. It does not make a wrong condition right.
+- **Order.** Filter first, then sort, then limit. Limit first can give the wrong top.
 
-## Practice Questions
+The next chapter is Redis types, where a string, a list, a hash, a set, and a sorted set each answer a different question.
 
-1. What are the count and the sum of Asha's orders?
+## Practice
+
+1. What are the count and the sum of Asha's orders, and what is the sum without the filter?
 
 :::answer
-**Answer:** Count 2 and sum 250. Kabir's 40 stays out.
-
-1. o1 at 180 and o3 at 70 match.
-2. o2 is skipped.
-3. 180 plus 70 equals 250.
-
-**Edges:** Without the filter the sum is 290, which is the wrong question.
+The count is 2 and the sum is 250. `o1` is 180 and `o3` is 70. Kabir's 40 stays out. Without the filter the sum of all three is 290, which is the wrong question. The amount becomes an int from text. It is not string addition.
 :::
 
 2. What does the projection leave on this idli document?
 
 :::answer
-**Answer:** name and price. chef and spice go away.
-
-1. The full line has four fields.
-2. The project line has two.
-3. This does not remove rows.
-
-**Edges:** The include style is safer when new fields arrive.
+Name and price stay. Chef and spice go away. The full line has four fields and the project line has two. This does not remove rows. The include style is safer, because a new field goes out only when you write it.
 :::
 
-3. How does an index fail to make a filter correct?
-
-:::answer
-**Answer:** An index makes it fast. A wrong condition still brings the wrong rows, quickly.
-
-1. An index on user helps when the filter is on user.
-2. An index on name does not save a user query.
-3. On three rows we are not building an index.
-
-**Edges:** Correctness comes from the filter.
-:::
-
-4. What is the order of sort and limit?
-
-:::answer
-**Answer:** Filter first, then sort, then limit. Limit first can bring Kabir.
-
-1. 180 comes before 70 in descending order.
-2. Limit 1 keeps only the top.
-3. In a pipeline the written order is the order that runs.
-
-**Edges:** Paging with a large skip is expensive.
-:::
-
-5. Why assert both count and sum?
-
-:::answer
-**Answer:** A sum of 250 alone can come from one wrong order. Count 2 catches two rows.
-
-1. Count 1 and sum 250 is not this data.
-2. Count 2 and sum 0 is a parse failure.
-3. Together they are the test of the aggregation.
-
-**Edges:** Convert text to int. Do not add strings.
-:::
-
-6. Why not join the user string into the query?
-
-:::answer
-**Answer:** Compare with equals. A string join can break the condition.
-
-1. Asha is safe in this loop.
-2. In a real driver, keep the filter as an object.
-3. This is not a full injection chapter.
-
-**Edges:** The concept model is not a server.
-:::
-
-## Assignment
-
-Write three orders: o1 Asha 180, o2 Kabir 40, and o3 Asha 70. On a filter for Asha, print count and sum, 2 and 250. Then print a full line and a project line for an idli document, without chef and spice. In a comment, say why limit before the filter is wrong. Do not open a socket. Do not add amounts as strings. Convert them to int.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 How are filter and projection different?
 ---
-A filter chooses rows. Asha's two rows come in and Kabir's does not. A projection chooses fields. Name and price stay on idli, and chef and spice do not.
-
-A wrong filter makes the sum 290. A wrong projection sends an extra name or drops the amount and breaks the sum. The bugs differ. Do not stir them into one word, query.
+A filter chooses rows. Asha's two rows come in and Kabir's does not. A projection chooses fields. Name and price stay on idli, and chef and spice do not. A wrong filter makes the sum 290. A wrong projection sends an extra name or drops the amount and breaks the sum. The bugs differ.
 :::
 
 :::qa
 Why do you want the count along with 250?
 ---
-250 alone can also come from one order. Count 2 says that o1 and o3 both added. Count 2 and sum 0 means the amounts did not become numbers.
-
-Assert both in the test. Aggregation is one number from many documents. Here that is a loop, not a Mongo pipeline. The question is the same.
+250 alone can also come from one order. Count 2 says that `o1` and `o3` both added. Count 2 and sum 0 means the amounts did not become numbers. Assert both in the test. Aggregation is one number from many documents. Here that is a loop, not a Mongo pipeline.
 :::
 
 :::qa
 What does an index do, and what does it not do?
 ---
-An index can go from user Asha straight to her rows, without scanning the rest. It does not make a wrong condition right. The wrong rows arrive quickly.
-
-The index should be on the field the filter uses. An index on name does not save a query on user. On three rows we are not building an index, because the benefit will not show.
+An index can go from user Asha straight to her rows, without scanning the rest. It does not make a wrong condition right. The wrong rows arrive quickly. The index should be on the field the filter uses. An index on name does not save a query on user. On three rows we are not building an index, because the benefit will not show.
 :::
 
 :::qa
 Why not apply limit before the filter?
 ---
-Limit keeps the first few rows, which might be Kabir's. First choose Asha's rows, then sort, then keep the top. Descending is 180 then 70.
-
-In a Mongo pipeline the order you write is the order that runs. SQL may reorder inside, and the thinking is still filter first. The wrong order is the wrong top.
+Limit keeps the first few rows, which might be Kabir's. First choose Asha's rows, then sort, then keep the top. Descending is 180 then 70. In a Mongo pipeline the order you write is the order that runs. The wrong order is the wrong top. A large skip makes paging expensive, because the engine still counts the documents it drops.
 :::
-
-:::qa
-Why is an include projection safer than exclude?
----
-Include sends only the fields you wrote. A new secret field does not go out by itself. If the exclude list is old, a new field can leak.
-
-A projection is not a complete security method, because another query can ask for the chef. Even so, keep the default response small. Our print is include.
-:::
-
-:::qa
-Why is this find not a real Mongo query?
----
-There are arrays and an if. No port opened. The comment says concept-model. Syntax comes later. First the rows, the fields, and the number 250.
-
-When you run a shell, the filter will be this same condition. Do not join strings with the user text. Keep equals or a filter object. This is not a copy of a company's query.
-:::
-

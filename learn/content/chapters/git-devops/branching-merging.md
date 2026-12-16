@@ -2,80 +2,63 @@
 title: "Branching and Merging"
 slug: branching-merging
 section: git-devops
+description: "Branch ek movable label hai, fast-forward sirf label hilata hai, aur three-way merge teen trees se naya commit likhta hai."
+tags: ["git", "branch", "merge", "fast-forward"]
 code: none
-description: "Branch sirf pointer hai, fast-forward aur three-way merge alag kyun hain, aur merge commit ke do parents kya kehte hain."
-tags: [git, branch, merge, fast-forward]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Branch banana project ki copy nahi hai. git switch -c feature/menu ek naya ref likhta hai jo abhi wali commit ko point karta hai. Files wahi rehti hain. Isliye branch sasti hai aur aap kai features ko alag labels pe rakh sakte ho. Merge ka kaam un labels ko ek history mein jodna hai. Kabhi Git sirf label aage khiska deta hai. Use fast-forward kehte hain. Kabhi dono taraf naye commits hote hain, to Git merge-base se teen-way merge karta hai aur ek nayi merge commit likh sakta hai. Is chapter mein yahi do raaste hain.
+Branch banana project ki copy nahi hai, aur merge hamesha naya commit nahi banata. Yeh farq na ho to aap har feature ke liye alag folder banaoge, ya har merge pe extra commit expect karoge. Interviewer fast-forward aur three-way merge ka farq poochta hai, aur pehli parent ka matlab bhi. Asli job mein do log alag labels pe kaam karte hain, phir un labels ko ek history mein jodte hain. Yeh chapter wahi join hai.
 
-Roz ke kaam mein pehle yeh dekho ki aap kis branch pe ho. HEAD branch ka naam hona chahiye, detached hash nahi, agar aap naya kaam save kar rahe ho. Phir feature branch banao, commit karo, aur main pe wapas aakar merge karo. --no-ff ek merge commit force karta hai jab aap history mein yeh dikhana chahte ho ki feature alag line thi. --ff-only merge ko tab rok deta hai jab fast-forward possible na ho. Yeh flags team policy hain, Git ka ek hi sahi jawab nahi. Conflict agle chapter mein hai. Yahan assume karo ki same lines dono taraf nahi badli.
+## Definition
 
-## 1. Branch ek pointer hai
+Branch ek movable label hai jo ek commit id pe tikta hai. `git switch -c feature/menu` naya ref likhta hai aur HEAD ko us ref pe le jaata hai. Files copy nahi hoti. Merge un labels ko ek history mein jodta hai. Kabhi Git sirf label aage khiska deta hai. Use fast-forward kehte hain. Kabhi dono taraf naye commits hote hain, to Git teen trees se naya merge commit likhta hai.
 
-### 1.1 Copy nahi, label
+Chhota example: `feature/menu` aur `main` ek hi commit pe khade ho sakte hain. Disk pe do project folders nahi bante. `.git/objects` wahi objects share karta hai.
 
-git branch feature/menu bhi ref bana deta hai, lekin aapko us branch pe switch nahi karta. git switch -c dono kaam ek saath karta hai: ref likhta hai aur HEAD ko us ref pe le jaata hai. Uske baad aapki nayi commits us label ko aage badhati hain. main wahi commit pe ruk jaata hai jab tak aap wapas switch na karo. Isliye do labels ek hi commit pe khade ho sakte hain. Disk pe do alag project folders nahi bante. .git/objects wahi objects share karta hai. Yahi wajah hai ki hazaron branches ek repo mein practical hain.
+## How it works
 
-Branch ka naam team ki convention hai. feature/menu, fix/empty-cart, ya release/1.2 sab valid ho sakte hain. Slash sirf naam ka hissa hai, alag folder ka magic nahi, bhale hi Git refs ko folders ki tarah store kar sake. main special object nahi hai. Purana default master tha. Jo branch protected hai, woh host ki setting hai, Git object nahi. Local machine pe aap main ko bhi move kar sakte ho. Remote protection agle pull-request chapter mein aati hai. Yahan local pointer samjho.
+### Label, switch, aur restore
 
-### 1.2 switch aur restore
+`git branch feature/menu` ref bana deta hai, lekin aapko us branch pe switch nahi karta. `git switch -c` dono kaam ek saath karta hai. Uske baad nayi commits us label ko aage badhati hain, aur `main` wahi commit pe ruk jaata hai. Do labels ek hi commit pe khade ho sakte hain. Slash naam ka hissa hai. Git refs ko folders ki tarah store kar sakta hai, lekin slash alag magic nahi hai. `main` special object nahi hai. Jo branch protected hai, woh host ki setting hai, local object nahi.
 
-git switch main tab kaam karta hai jab working tree saaf ho, ya jab changes us branch pe bhi apply ho sakte hon. Agar local edit conflict karegi, Git switch rok deta hai. Pehle commit karo, ya git stash se edits side mein rakho. stash ek temporary commit jaisa stack hai. Baad mein git stash pop un edits ko wapas lata hai. Stash ko backup mat samjho. Woh bhi local hai aur galat pop se conflict ho sakta hai. Interview mein switch ko branch change bolo aur restore ko file change bolo.
+`git switch` tab kaam karta hai jab working tree saaf ho, ya jab edits doosri branch pe bhi apply ho sakein. Conflict kare to Git switch rok deta hai. Pehle commit karo, ya `git stash` se edits side mein rakho. Stash local stack hai. `git stash pop` unhe wapas lata hai, aur galat pop khud conflict kar sakta hai. Stash ko backup mat samjho.
 
-git checkout ab bhi chalta hai, lekin woh branch switch aur file restore dono ke liye use hota tha. Isliye log galat argument se apni file overwrite kar dete the. Naya split is galti ko kam karta hai. git restore --source=HEAD -- menu.txt file ko last commit jaisa kar deta hai. Bina --source ke restore index se file likhta hai. Yeh uncommitted edit ko hata sakta hai. Command chalate waqt path ko -- ke baad likho, taaki Git use branch naam na samjhe. Purani aadat ho to checkout seekho, lekin naye naam prefer karo.
+`git checkout` ab bhi chalta hai, lekin woh branch switch aur file restore dono ke liye use hota tha. Galat argument file overwrite kar deta tha. `git switch` branch badalta hai. `git restore --source=HEAD -- menu.txt` file ko last commit jaisa kar deta hai. Bina `--source` ke restore index se likhta hai, isliye uncommitted edit hat sakti hai. Path ko `--` ke baad likho, taaki Git use branch naam na samjhe.
 
-## 2. Fast-forward
+### Fast-forward aur `--no-ff`
 
-### 2.1 Sirf label aage badhta hai
+Fast-forward tab hota hai jab `main` seedha feature ki history ke peeche ho. Feature ne woh commits ki hain jo `main` ke baad aati hain, aur `main` pe koi nayi commit nahi hai. Git `main` ke pointer ko feature ki tip pe move kar deta hai. Koi merge commit nahi banti. Objects pehle se maujood hain. Sirf ref badalta hai. History ke shape mein result wahi hai jaise aapne seedha `main` pe commit kiya ho.
 
-Fast-forward tab hota hai jab main seedha feature ki history ke peeche ho. Matlab feature ne woh commits ki hain jo main ke baad aati hain, aur main pe koi nayi commit nahi hai. Git main ke pointer ko feature ki tip pe move kar deta hai. Koi merge commit nahi banti. Objects pehle se maujood hain. Sirf ref badalta hai. Yeh tab common hai jab aapne feature banaya, kisi aur ne main ko touch nahi kiya, aur aap wapas merge karte ho. Result wahi hota hai jaise aapne seedha main pe commit kiya ho, history ke shape mein.
+`git merge --ff-only` yahi case allow karta hai. Fast-forward possible na ho to command fail ho jaati hai, chupke merge commit nahi banati. Yeh tab useful hai jab aap seedhi history chahte ho. Default merge fast-forward kar deta hai jab woh possible ho, aur three-way tab karta hai jab dono taraf commits hon. Yeh mat kaho ki har merge ek merge commit banata hai.
 
-git merge --ff-only yahi case allow karta hai. Agar fast-forward possible na ho to command fail ho jaati hai, silent merge commit nahi banati. Yeh tab useful hai jab aap rebase workflow use karte ho aur galat merge commit nahi chahte. Default merge fast-forward kar deta hai jab woh possible ho, aur three-way merge tab karta hai jab dono taraf commits hon. Apni team ka default jaan lo. Interview mein yeh mat bolo ki har merge ek merge commit banata hai. Woh sirf tab hai jab fast-forward nahi hota, ya jab aap --no-ff dete ho.
+`git merge --no-ff feature/menu` hamesha merge commit banata hai, chahe fast-forward possible ho. Pehli parent current branch ki purani tip hoti hai. Doosri parent feature ki tip hoti hai. Baad mein `git log --first-parent` sirf `main` line dikhata hai, aur feature ek boundary ki tarah dikhti hai. Extra commit history ko thodi lambi banati hai. Dono choices valid hain. Team ek policy rakhe, taaki kabhi ff aur kabhi no-ff mix na ho. Message edit se id badalti hai, isliye push ke baad casually reword mat karo.
 
-### 2.2 Merge commit force karna
+### Teen trees aur do parents
 
-git merge --no-ff feature/menu hamesha ek merge commit banata hai, chahe fast-forward possible ho. Pehli parent main ki purani tip hoti hai. Doosri parent feature ki tip hoti hai. Baad mein git log --first-parent sirf main line dikhata hai, aur aap dekh sakte ho ki ek feature ek commit ki tarah land hui. Yeh tab pasand kiya jaata hai jab release notes ko feature boundaries chahiye. Extra commit history ko thodi noisy banati hai. Dono choices valid hain. Policy ek honi chahiye, taaki kabhi ff aur kabhi no-ff mix na ho.
+Three-way merge do latest files nahi, teen trees use karta hai. Pehli merge-base hai, woh commit jahan se dono lines judi thin. Doosri ours hai, current branch. Teesri theirs hai, jo branch aap merge kar rahe ho. Git base se ours tak ka diff aur base se theirs tak ka diff nikalta hai, phir dono ko jodta hai. Alag jagah badli hon to dono changes lag jaate hain. Same lines badli hon to command ruk jaati hai. Sirf do latest files compare karoge to yeh pata nahi chalega ki line kisne add ki aur kisne hatayi. Base wahi missing information hai.
 
-Merge commit ka message Git khud suggest karta hai, jaise Merge branch feature/menu. Aap use edit kar sakte ho. Message se id badalti hai, isliye baad mein casually reword mat karna agar commit push ho chuki ho. Merge ke time Git ort strategy use karta hai. Yeh purani recursive strategy ki jagah ka modern default hai. Aapko strategy ka code yaad nahi karna. Itna kaafi hai ki Git dono sides ke diffs ko merge-base se combine karta hai. Agar same lines change hui hon to command ruk jaati hai. Woh agla chapter hai.
+`git merge-base main feature/menu` id print karta hai. Beech mein aur merges hue hon to base itni seedhi nahi rehti. Aapko algorithm ka proof nahi dena. Yeh batana hai ki base ke bina Git safely combine nahi karta, aur rukna iska matlab nahi ki Git toota. Matlab dono ne same region chhua. Conflict ke markers agle chapters ka topic hain.
 
-## 3. Three-way merge
+Jab fast-forward possible nahi, merge naya commit banata hai. Uski tree combined result hai. Pehli parent current branch hai, doosri incoming branch. Working tree aur index us result pe aa jaate hain jab conflict na ho. Aapko alag `git commit` nahi dena padta. `--no-commit` files jod kar commit aapke hawale chhod deta hai, taaki aap pehle test kar sako. Default strategy ka naam `ort` hai. Purani recursive strategy ki jagah yeh modern default hai. Naam yaad rakhna optional hai. Zaroori yeh hai ki Git base se dono diffs jodta hai.
 
-### 3.1 Merge base
+Do parents baad ke revert aur bisect ke liye matter karte hain. `git revert` ek merge commit pe `-m 1` maangta hai, yaani pehli parent ko mainline maan kar undo karo. Galat `-m` history ko ulta kar sakta hai. Isliye feature ko `main` mein merge karo, taaki first parent release line rahe. `git branch -d feature/menu` tabhi delete karta hai jab Git ko lage ki branch merge ho chuki hai. `-D` woh check chhod deta hai. Merge commit commits ko pakde rakhti hai, isliye label hatane se code gayab nahi hota. Remote delete alag command hai: `git push origin --delete feature/menu`.
 
-Three-way merge teen trees use karta hai, do nahi. Pehli tree merge-base hai. Doosri ours hai, yaani current branch. Teesri theirs hai, yaani jo branch aap merge kar rahe ho. Git base se ours tak ka diff nikalta hai aur base se theirs tak ka diff. Phir dono diffs ko combine karta hai. Agar alag jagah badli hain, dono changes lag jaate hain. Agar same lines badli hain, conflict hota hai. Sirf do latest files compare karna galat hota, kyunki phir yeh pata nahi chalta ki line kisne add ki aur kisne hatayi. Base woh missing information hai.
+| | Fast-forward | `--no-ff` merge commit |
+| --- | --- | --- |
+| Kya hai | Label ko feature ki tip pe khiskana | Naya commit jiske do parents hon |
+| Syntax | `git merge` jab `main` peeche ho, ya `--ff-only` | `git merge --no-ff feature/menu` |
+| Kab use karo | Seedhi history chahiye aur koi side commit na ho | Feature ki boundary log mein dikhani ho |
+| Speed ya memory | Koi naya object nahi, sirf ref update | Ek chhota commit object extra |
+| Common pitfall | Har merge ko merge commit maan lena | Kabhi ff aur kabhi no-ff mix kar dena |
 
-Merge-base usually woh commit hai jahan se feature alag hui thi. Agar beech mein aur merges hue hon, to base itni simple nahi rehti. git merge-base main feature/menu id print kar deta hai. Use tab dekho jab merge ajeeb lage. Recursive history mein kabhi ek se zyada base candidates hote hain. Git unhe handle karta hai. Aapko algorithm ka proof nahi dena. Aapko yeh batana hai ki base ke bina Git safely combine nahi kar sakta. Aur yeh batana hai ki conflict ka matlab Git toota nahi. Matlab dono insaanon ne same region chhua.
+Seedhi personal history ho to fast-forward choose karo, aur feature ki boundary chahiye to `--no-ff`, kyunki pehli choice naya object nahi likhti aur doosri first-parent line saaf rakhti hai.
 
-### 3.2 Dono taraf ka kaam
+## Example
 
-Jab fast-forward possible nahi hota, merge ek nayi commit banata hai. Uski tree combined result hai. Uski pehli parent current branch hai aur doosri parent incoming branch. Working tree us combined tree jaisa ho jaata hai agar conflict na ho. Index bhi update ho jaata hai. Aapko alag se commit command nahi deni padti, kyunki merge khud commit karta hai jab sab clean ho. Agar aap --no-commit doge to Git files jod dega aur commit aapke hawale chhod dega. Yeh tab useful hai jab aap result ko ek baar test karna chahte ho.
-
-Merge ke baad feature branch delete karna safe hai agar uski commits merge se reachable hon. git branch -d feature/menu tabhi delete karta hai jab Git ko lage ki branch merge ho chuki hai. -D bina us check ke delete karta hai. Remote branch alag hai. git push origin --delete feature/menu remote label hatata hai. Objects tab tak rehte hain jab tak koi ref unhe pakde. Merge commit unhe pakad ke rakhti hai. Isliye branch delete karne se feature ka code gayab nahi hota, jab merge commit main pe maujood ho.
-
-## 4. Merge ke baad
-
-### 4.1 Do parents ka matlab
-
-Do parents isliye matter karte hain kyunki baad ka revert aur bisect unpe depend karta hai. git revert ek merge commit pe -m 1 maangta hai, yaani pehli parent ko mainline maan kar undo karo. Galat -m history ko ulta kar sakta hai. Bisect bhi parents ko follow karta hai jab woh bug dhundhta hai. Agar aap merge ki direction ulti rakhte ho, first parent woh nahi rehti jo release line hai. Isliye feature ko main mein merge karo, aur main ko feature mein baar baar merge karke phir fast-forward karne se bachna seekho. Team rule simple rakho.
-
-git log --oneline --graph merge ke baad do lines ko ek node pe milta dikhata hai. Woh node merge commit hai. Uski tree already combined hai, isliye us node pe files ka ek hi version hai. Parents batate hain ki woh version kin do histories se aaya. Graph ko padhte waqt star ya line ko commit samjho aur label ko ref samjho. Demo output mein strategy ka naam ort aa sakta hai. Use yaad rakhna optional hai. Zaroori yeh hai ki merge ne naya commit object banaya ya sirf pointer move kiya.
-
-### 4.2 Branch delete karna
-
-Local branch delete karne se commits tab tak nahi mit-ti jab tak woh kisi aur ref se reachable hon. Agar aapne merge nahi kiya aur -D use kiya, to commits reflog mein kuch time reh sakti hain aur phir unreachable ho sakti hain. Isliye -D se pehle git log us branch ka dekh lo. -d safer default hai. Git khud kehta hai ki branch fully merged nahi hai. Us warning ko ignore mat karo jab tak aap jaan boojh kar kaam na phenk rahe ho. Shared remote branch delete karna team ko affect karta hai. Pehle poochho.
-
-git status aur git branch aapko yeh batate hain ki aap kahan ho. git branch -vv upstream tracking bhi dikhata hai, jaise origin/feature/menu. Tracking ka matlab hai pull aur push ka default remote branch. Tracking ref khud remote-tracking ref hai, jo fetch update karta hai. Use apni local branch se mat uljhao. Local feature/menu tab tak nahi hilti jab tak aap merge, rebase, ya pull na karo. Yeh chapter local merge pe rukta hai. Remote review pull request chapter mein hai. Conflict markers bhi agle chapter mein khulenge.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Pehle feature/menu pe commit hona chahiye aur working tree saaf honi chahiye. Output tab aata hai jab merge commit banti hai. Fast-forward pe ort wali line nahi aati.
+`~/demo` mein `feature/menu` pe commit ho aur working tree saaf ho. Neeche ka text example output hai, live server nahi.
 
 ```bash merge-feature.sh
 git switch main
@@ -83,7 +66,7 @@ git merge --no-ff feature/menu
 git log --oneline --graph --decorate -3
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 Switched to branch 'main'
@@ -93,181 +76,84 @@ Merge made by the 'ort' strategy.
 *   e1f2a3b (HEAD -> main) Merge branch 'feature/menu'
 |\
 | * a1b2c3d (feature/menu) Add dal
-|/ 
+|/
 * c7d8e9f Start order service
 ```
 
---ff-only tab fail hota hai jab dono branches alag commits rakhte hon. Yahi safety hai agar aap merge commit nahi chahte.
+`--ff-only` tab fail hota hai jab dono branches alag commits rakhein. Neeche ka text example output hai, live server nahi.
 
 ```bash ff-only.sh
 git merge --ff-only feature/menu
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 fatal: Not possible to fast-forward, aborting.
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehla output naya merge commit dikhata hai, do parents ke saath. Doosra output commit nahi banata. Fast-forward possible na ho to command ruk jaati hai.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Fast-forward pe naya commit kyun nahi banta, aur `-d` aur `-D` mein kya farq hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A branch is a label on a commit, not a copy of the folder. | Branch commit pe label hai, folder ki copy nahi.
-line: A fast-forward only moves the branch pointer. | Fast-forward sirf branch pointer ko move karta hai.
-line: A three-way merge needs the base, ours, and theirs. | Three-way merge ko base, ours, aur theirs chahiye.
-line: The first parent is the branch you were on. | Pehli parent woh branch hai jispe aap the.
-line: --no-ff records a merge even when a fast-forward is possible. | --no-ff merge record karta hai jab fast-forward possible ho.
-line: Deleting a merged branch removes the label, not the commits. | Merged branch delete karna label hatata hai, commits nahi.
+:::answer
+Fast-forward sirf `main` ke label ko feature ki tip pe move karta hai. Objects pehle se hain. `-d` tab delete karta hai jab branch merge ho chuki ho. `-D` woh check chhod deta hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Branch ko files ki copy samajhna. Naya ref sirf commit id likhta hai.
+- Har merge ko merge commit bolna. Fast-forward sirf pointer hilata hai.
+- `git checkout` se file restore aur branch switch mix kar dena. `switch` aur `restore` alag hain.
+- Feature ko ulta `main` se merge karke first parent bigaad dena. Release line pehli parent honi chahiye.
+- Bina merge ke `-D` chala dena. Uncommitted ref ke bina commits jaldi unreachable ho sakti hain.
 
 ## Summary
 
-- **1. Branch ek pointer hai.** git branch feature/menu bhi ref bana deta hai, lekin aapko us branch pe switch nahi karta. git switch -c dono kaam ek saath karta hai: ref likhta hai aur HEAD ko us ref pe le jaata hai. Uske baad aapki nayi commits us label ko aage badhati hain. main wahi commit pe ruk jaata hai jab tak aap wapas switch na karo. Isliye do labels ek hi commit pe khade ho sakte hain. Disk pe do alag project folders nahi bante. .git/objects wahi objects share karta hai. Yahi wajah hai ki hazaron branches ek repo mein practical hain.
-- **2. Fast-forward.** Fast-forward tab hota hai jab main seedha feature ki history ke peeche ho. Matlab feature ne woh commits ki hain jo main ke baad aati hain, aur main pe koi nayi commit nahi hai. Git main ke pointer ko feature ki tip pe move kar deta hai. Koi merge commit nahi banti. Objects pehle se maujood hain. Sirf ref badalta hai. Yeh tab common hai jab aapne feature banaya, kisi aur ne main ko touch nahi kiya, aur aap wapas merge karte ho. Result wahi hota hai jaise aapne seedha main pe commit kiya ho, history ke shape mein.
-- **3. Three-way merge.** Three-way merge teen trees use karta hai, do nahi. Pehli tree merge-base hai. Doosri ours hai, yaani current branch. Teesri theirs hai, yaani jo branch aap merge kar rahe ho. Git base se ours tak ka diff nikalta hai aur base se theirs tak ka diff. Phir dono diffs ko combine karta hai. Agar alag jagah badli hain, dono changes lag jaate hain. Agar same lines badli hain, conflict hota hai. Sirf do latest files compare karna galat hota, kyunki phir yeh pata nahi chalta ki line kisne add ki aur kisne hatayi. Base woh missing information hai.
-- **4. Merge ke baad.** Do parents isliye matter karte hain kyunki baad ka revert aur bisect unpe depend karta hai. git revert ek merge commit pe -m 1 maangta hai, yaani pehli parent ko mainline maan kar undo karo. Galat -m history ko ulta kar sakta hai. Bisect bhi parents ko follow karta hai jab woh bug dhundhta hai. Agar aap merge ki direction ulti rakhte ho, first parent woh nahi rehti jo release line hai. Isliye feature ko main mein merge karo, aur main ko feature mein baar baar merge karke phir fast-forward karne se bachna seekho. Team rule simple rakho.
-- **5. Edge.** git branch naam bana deta hai lekin switch nahi karta. -c dono karta hai.
+- **Label.** Branch ek ref hai. `git switch -c` use likhta hai aur files copy nahi karta.
+- **Fast-forward.** Jab `main` seedha peeche ho, Git sirf label aage karta hai aur naya commit nahi likhta.
+- **`--ff-only`.** Fast-forward na ho to command fail hoti hai, chupke merge commit nahi banati.
+- **Three-way.** Base, ours, aur theirs teen trees hain. Same lines pe command rukti hai.
+- **Parents.** Pehli parent current branch hai. `-d` merged branch hatata hai, `-D` bina check ke.
 
-## Practice Questions
+Agle chapter Rebase mein aap commits ko naye base pe replay karoge, aur nayi ids kyun banti hain yeh dekhenge.
 
-1. Naya branch files kyun copy nahi karta?
+## Practice
 
-:::answer
-**Jawab:** Branch ek ref hai jo existing commit id store karta hai. Objects pehle se database mein hain.
-
-1. git switch -c ref likhta hai aur HEAD ko uspe le jaata hai.
-2. Working tree tab tak same rehti hai jab tak commits na hon.
-3. Do branches ek hi commit pe khadi ho sakti hain.
-4. Nayi commit sirf us branch ko move karti hai jo current hai.
-
-**Edges:** git branch naam bana deta hai lekin switch nahi karta. -c dono karta hai.
-:::
-
-2. Fast-forward kab hota hai?
+1. Fast-forward aur `--no-ff` history ko kaise alag dikhate hain?
 
 :::answer
-**Jawab:** Jab current branch seedha target ki ancestor ho, Git sirf pointer move karta hai.
-
-1. Koi naya merge object nahi banta.
-2. History ek seedhi line rehti hai.
-3. --ff-only isi case ko allow karta hai.
-4. Agar dono taraf commits hon to fast-forward fail hota hai.
-
-**Edges:** --no-ff fast-forward possible hone pe bhi merge commit banata hai.
+Fast-forward `main` ke pointer ko feature ki tip pe le jaata hai. Koi naya commit object nahi banta. `--no-ff` hamesha merge commit banata hai. Pehli parent purani `main` tip hai aur doosri feature ki tip. `git log --first-parent` us boundary ko dikha sakta hai.
 :::
 
-3. Three-way merge teen trees kaun si hain?
+2. Three-way merge sirf do latest files kyun nahi compare karta?
 
 :::answer
-**Jawab:** Merge-base, current branch, aur incoming branch.
-
-1. Base woh common ancestor hai jahan histories mili thin.
-2. Git base se ours aur base se theirs ke diffs nikalta hai.
-3. Alag regions dono lag jaate hain.
-4. Same lines pe conflict hota hai.
-
-**Edges:** Sirf do latest files compare karna yeh nahi batata ki line add hui ya delete hui.
+Do latest files se yeh pata nahi chalta ki line kisne add ki aur kisne hatayi. Merge-base teesri tree hai, woh commit jahan se dono lines alag huin. Git base se har side ka diff nikalta hai aur unhe jodta hai. Same region pe woh aapse ruk kar poochta hai.
 :::
 
-4. Merge commit ki pehli parent kaun hoti hai?
-
-:::answer
-**Jawab:** Woh branch jispe aap khade the jab merge hua, aksar main.
-
-1. Doosri parent incoming feature hoti hai.
-2. git log --first-parent pehli line dikhata hai.
-3. git revert -m 1 pehli parent ko mainline maanta hai.
-4. Ulti direction first parent ka matlab badal deti hai.
-
-**Edges:** Feature ke andar main ko merge karke phir fast-forward karna first-parent story ko ulta kar sakta hai.
-:::
-
-5. git branch -d aur -D mein kya farq hai?
-
-:::answer
-**Jawab:** -d tab delete karta hai jab branch merged ho. -D bina us check ke delete karta hai.
-
-1. Merged commits merge commit se reachable rehti hain.
-2. -D uncommitted-to-a-branch kaam ko reflog pe chhod sakta hai.
-3. Remote branch local -d se nahi hatt-ti.
-4. git push origin --delete remote label hatata hai.
-
-**Edges:** Shared remote branch delete karne se pehle team se confirm karo. Local demo branch pe practice karo.
-:::
-
-6. switch aur restore ko alag kyun rakha gaya?
-
-:::answer
-**Jawab:** Purana checkout branch bhi badalta tha aur file bhi. Galat argument se file overwrite ho jaati thi.
-
-1. switch sirf HEAD aur branch ke liye hai.
-2. restore file ko HEAD ya index se likhta hai.
-3. Path ko -- ke baad likho.
-4. checkout ab bhi chalta hai, lekin mix hai.
-
-**Edges:** Dirty working tree pe switch ruk sakta hai. Pehle commit ya stash karo.
-:::
-
-## Assignment
-
-Demo repo mein main pe ek commit rakho. feature/menu banao, ek line add karke commit karo, phir main pe switch karke git merge feature/menu chalao. Dekho ki fast-forward hua ya nahi. Phir naya demo banao jisme main aur feature dono pe alag commits hon, aur merge ko dobara chalao. git log --oneline --graph --decorate se parents likho. --no-ff ek baar try karo. Branch ko -d se delete karo aur confirm karo ki merge commit se file ab bhi dikhti hai. Kisi shared remote pe yeh mat karna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Branch ko pointer kyun kehte hain?
+Branch copy kyun nahi hai?
 ---
-Branch ek file ya packed-refs ki line hai jisme commit id hoti hai. Naya branch us id ko doosri jagah likh deta hai. Files aur blobs copy nahi hote. Jab aap commit karte ho, Git naya commit object banata hai aur current branch ki id update kar deta hai. Doosri branches wahi purani id pe reh jaati hain.
-
-Isliye branch sasta hai. Hazaron labels ek object database share kar sakte hain. main koi alag type nahi hai. Protected branch host ki rule hai. Local Git ko pata hi nahi ki remote ne push rok rakha hai, jab tak push reject na ho.
+Branch ek ref hai, jaise `refs/heads/feature/menu`, jisme sirf commit id likhi hoti hai. `git switch -c` woh ref likhta hai aur HEAD ko uspe le jaata hai. Files aur objects share rehte hain, isliye do labels ek hi commit pe khade ho sakte hain. `main` special object nahi hai. Yeh convention hai. Protected branch host ki setting hai, Git ka alag object type nahi.
 :::
 
 :::qa
-Fast-forward aur real merge mein kya farq hai?
+Fast-forward kab hota hai, aur `--ff-only` kya rokta hai?
 ---
-Fast-forward mein current branch target ki ancestor hoti hai. Git sirf pointer aage karta hai. Naya commit object nahi banta. History seedhi rehti hai. Real merge tab hota hai jab dono branches ne alag commits ki hon. Git teen trees ko combine karta hai aur ek merge commit likhta hai jiske do parents hote hain.
-
---ff-only fast-forward ke alawa kuch allow nahi karta. --no-ff fast-forward possible hone pe bhi merge commit banata hai. Default beech ka hai: ho sake to pointer move karo, warna merge commit banao. Team ko ek policy chahiye.
+Fast-forward tab hota hai jab current branch incoming branch ki history ke seedha peeche ho. Git sirf label ko tip pe move karta hai. Naya merge commit nahi banta. `--ff-only` yahi case allow karta hai. Dono taraf naye commits hon to command fail ho jaati hai, chupke three-way merge nahi karti. Default merge possible ho to fast-forward karta hai, aur warna teen trees se jodta hai.
 :::
 
 :::qa
-Merge-base kyun zaroori hai?
+Three-way merge teen trees kyun maangta hai?
 ---
-Agar Git sirf do latest files dekhe, to yeh nahi pata ki ek line base mein thi aur kisne hatayi, ya base mein nahi thi aur kisne add ki. Merge-base teesri tree hai. Git base se ours aur base se theirs ke diffs banata hai. Alag regions safely combine ho jaate hain. Same region pe conflict padta hai.
-
-git merge-base main feature id print karta hai. Usually woh woh commit hai jahan feature bani thi. Beech ke merges se base mushkil ho sakti hai, lekin idea same rehta hai. Conflict ka matlab tool fail nahi hua. Matlab dono ne same hisse ko chhua.
+Pehli tree merge-base hai, doosri current branch, teesri incoming branch. Git base se har side ka diff nikalta hai. Alag jagah badli hon to dono changes lag jaate hain. Sirf do latest files se add aur delete ka farq nahi padta. Same lines pe command rukti hai. Rukna iska matlab nahi ki Git toota. Matlab dono ne same region chhua, aur final text aap dete ho.
 :::
 
 :::qa
-Merge ke baad feature branch delete karna safe kab hai?
+Merge commit ke do parents ka matlab kya hai?
 ---
-Jab feature ki commits merge commit se reachable hon, tab label hatane se code nahi mit-ta. git branch -d yahi check karta hai. git push origin --delete remote label hatata hai, local objects ko nahi, jab tak remote history unhe pakde. -D check chhod deta hai. Bina merge ke -D kaam ko sirf reflog mein chhod sakta hai.
-
-Shared branch delete karne se pehle team se baat karo. Local demo pe -d practice karo. Delete ke baad git log main se file dekho. Woh merge ki tree mein honi chahiye.
+Pehli parent woh branch hai jispe aap the, aksar `main`. Doosri parent woh branch hai jo merge hui. `git log --first-parent` sirf pehli line dikhata hai. `git revert` merge commit pe `-m 1` maangta hai taaki undo pehli parent ko mainline maane. Galat number history ko ulta kar sakta hai. Isliye feature ko release branch mein merge karo, ulta nahi. `-d` merged label hatata hai, aur merge commit code ko reachable rakhti hai.
 :::
-
-:::qa
-ort strategy kya hai, kitna jaanna hai?
----
-ort Git ka modern default merge strategy hai. Purana default recursive tha. Dono ka kaam three-way merge hai: base, ours, aur theirs ko combine karna. Aapko source code yaad nahi karna. Interview mein naam optional hai. Zaroori yeh hai ki Git line-level diffs ko base se jodta hai aur same region pe ruk jaata hai.
-
-Strategy tab badalti hai jab aap -s do. Roz ke merge mein default chhod do. Agar output mein Merge made by the ort strategy dikhe, to samjho merge commit ban gayi aur fast-forward nahi hua.
-:::
-
-:::qa
-Dirty tree pe switch kyun rukta hai?
----
-Switch branch badalta hai aur working tree ko us branch ki files jaisa karta hai. Agar aapki unsaved ya uncommitted edits us change se takraati hain, Git unhe overwrite nahi karta. Woh ruk jaata hai. Aap commit kar sakte ho, ya git stash se edits side mein rakh sakte ho, phir switch kar sakte ho.
-
-Stash temporary local stack hai, backup nahi. Pop conflict bhi kar sakta hai. Jo edits conflict nahi kartin, kabhi switch unhe saath le jaata hai. Phir bhi status dekho. Aur restore ko switch se alag rakho. restore file likhta hai, branch nahi badalta.
-:::
-

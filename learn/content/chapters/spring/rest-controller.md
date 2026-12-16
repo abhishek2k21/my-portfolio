@@ -163,7 +163,7 @@ Khud try karo. `HelloDesk` pe GET `/desk`. Do lines kya hain?
 - **Hours.** `/hours` open return karta hai, wahi shape, doosra path.
 - **Text.** Body string hai. JSON baad ka chapter hai.
 
-Aage naam path mein baith sakta hai, aur fee query parameter mein.
+Agla chapter Spring MVC hai. Woh view name aur body ka farak dikhata hai. Uske baad naam path mein baithta hai.
 
 ## Practice
 

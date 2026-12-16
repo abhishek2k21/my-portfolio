@@ -2,26 +2,61 @@
 title: "Vending machine"
 slug: vending-machine
 section: lld
-description: "Price 20, insert 50, refund 30. Cancel returns the coins, and a second cancel returns 0."
-tags: ["vending","refund","state"]
+description: "The price is 20, insert 50, and the refund is 30. Cancel returns the whole box, and a second cancel returns 0."
+tags: ["vending", "refund", "state"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-A vending machine is a small state machine you can hold in one field: how many coins are in the box. Vend and cancel are the only ways that field returns to zero, and they do different jobs. If both paths can forget to clear the coins, the next customer buys with the previous customer's money.
+The state of a vending machine is one field: how many coins are in the box. Vend and cancel both bring that field back to zero, and the work is different. Vend keeps the price and gives the change, and cancel returns the whole box without giving the item. An interviewer asks why the second cancel is 0. Where you'll see this in a real job: without clearing the box, the next customer buys with the previous customer's coins.
 
 ## Definition
 
-CoinMachine stores a price and a coin total. insert adds and reports the total. vend refuses when the total is below the price and leaves the coins in the box. When the total is enough, vend computes refund as coins minus price, sets coins to 0, and returns the refund. CancelTill has no price. cancel returns whatever is in the box and sets it to 0. A second cancel returns 0 because the field is already empty. The two classes are two states of the same idea: give the coins back, either after a sale or instead of a sale.
+The coin box is one number, and only vend or cancel brings it back to zero. The English term for this number is the machine state. Vend gives the item only when the coins are not short of the price. The refund is `coins - price`. Cancel returns whatever is in the box.
 
-Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
+Tiny example: price `20`, insert `50`, the lines are `inserted 50` then `item refund 30`. On cancel, insert `15` and the first refund is `15` and the second is `0`.
+
+## How it works
+
+### Vend gives the change and zeros the box
+
+`CoinMachine` takes the price from the constructor, and `coins` starts at `0`. `insert` does `coins += amount` and returns `"inserted "` plus coins. Two inserts add together. The sample inserts `50` once, so the line is `inserted 50`.
+
+`vend` first checks `coins < price`. When that is true it returns `"need "` plus `(price - coins)`. The coins stay in the field. Short money does not give the item, and it does not empty the box either. A later insert can join that same total. The sample does not run this branch. `50` is not less than `20`.
+
+When the coins are enough, `refund = coins - price`. `50 - 20` is `30`. Then `coins = 0`. The return is `"item refund "` plus the refund. The line is `item refund 30`. The price does not go back. It is the sale. Only the change goes out. The box is zero so the next customer does not find `30` still sitting there. If you forget the clear, the next `vend` gives another item from those same coins.
+
+A second `vend` after a successful one returns `need 20`, because the coins are `0` and the price is `20`. The sample does not make that third call. The rule comes from the field, not from a separate flag. Whether the item was given is visible from the compare of coins and price.
+
+### Cancel returns the whole box and does not know the price
+
+`CancelTill` has no price at all. `insert` returns `"coin "` plus coins. For `15` the line is `coin 15`. `cancel` first sets `back = coins`, then `coins = 0`, then `"refund "` plus back. The order saves the number, clears the field, then returns the saved number. If you clear first, the refund becomes `0` while `15` was in the box.
+
+The first cancel is `refund 15`. The second cancel finds `back` equal to `0`, because the first call already zeroed the field. The line is `refund 0`. That is not an error. It is the proof that the coins already left. The method does not say "already cancelled". It reads the field. The field is `0`, so the print is `0`.
+
+Cancel does not compute change, because there was no sale. All `15` comes back. Vend keeps `20` out of `50` and gives `30`. Both end at zero. The arithmetic in the middle is different. `CancelTill` has no price so the cancel rule does not mix with the sale price.
+
+### Short coins do not vend
+
+On `coins < price` there is no item line. `insert(10)` with price `20` makes `vend` say `need 10`. The `10` stays in the box. A second `insert(10)` makes the total `20`, then vend gives refund `0` and the item. This file does not run those two inserts. The formula is the same: the refund is `coins - price`, and there is no refund when the coins are short.
+
+Do not make the price the refund. Returning the price `20` on an insert of `50` is wrong. The customer needs `30`, and the machine needs `20`. The code returns `coins - price`, not the price. Then the box is `0`. The machine has no separate field for "money kept". The sale shows because the refund is the change, not the whole insert.
+
+| | Vend | Cancel |
+| --- | --- | --- |
+| What it is | A sale, change is `coins - price` | No sale, the whole box comes back |
+| Syntax | `coins = 0` and `item refund` | `back = coins` then `coins = 0` |
+| When to use | The coins are not short of the price | The item was not taken, the user stopped |
+| Speed or memory | One subtract, one clear | One clear, no subtract |
+| Common pitfall | Refunding the price itself | Returning the number and leaving the coins in the field |
+
+Pick vend when the coins cover the price. Pick cancel when there is no sale. Both set `coins` to `0`.
 
 ## Example
 
-Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
-
-Cola costs 20. Insert 50. The machine vends and refunds 30.
+Cola costs `20`. What is the refund after inserting `50`? Guess both lines before the output.
 
 ```java VendRefund.java run
 class CoinMachine {
@@ -64,7 +99,9 @@ inserted 50
 item refund 30
 ```
 
-Insert 15 and cancel. The refund is 15. Cancel again and the refund is 0.
+`insert` sets the coins to `50`. `50 < 20` is false. The refund is `30`. Then the coins are `0`. The line says both the item and the change. The price `20` is not printed. It left the box and stayed with the sale.
+
+Now cancel. Insert `15`, cancel, then cancel again. Guess the three lines before the output.
 
 ```java CancelRefund.java run
 class CancelTill {
@@ -101,156 +138,68 @@ refund 15
 refund 0
 ```
 
-Insert 50 into a machine priced at 20. The line is inserted 50. vend sees 50 is at least 20, refunds 30, and the box is 0. If you vend again you would hear need 20, because nothing remains. The cancel file inserts 15, refunds 15, and the next cancel refunds 0. The coins were taken out on the first cancel.
+`insert` says the total is `15`. The first `cancel` saves `15`, sets the field to `0`, and returns `refund 15`. The second `cancel` reads `0`. `refund 0` is there because the first call already took the coins out. There is no price in this file.
 
-An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
+Try it yourself. With price `20`, after only `insert(10)`, what does `vend` return, and how many coins remain?
 
-## Dry run
-
-50 inserted. 50 minus 20 is 30. Box cleared. Cancel: 15 in, 15 out, 0 on the next cancel. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
+:::answer
+`need 10`. `10 < 20` is true, so the refund branch does not run. The coins stay at `10`. The box does not go to zero. A later `insert(10)` makes the total `20`. Vend then returns `item refund 0`, because the change is `20 - 20`.
+:::
 
 ## Common mistakes
 
-- Vending without clearing the coin field.
-- Refunding the price instead of coins minus price.
-- Cancel returning the coins and leaving them in the box.
-- Treating a short insert as a vend. The file would print need, not item.
+- Forgetting `coins = 0` on vend, so the next customer buys with the leftover coins.
+- Returning the price instead of `coins - price`. On `50` the change is `30`, not `20`.
+- Returning the number on cancel and leaving the coins in the field. The second cancel would return `15` again.
+- Treating a short insert as an item. When `coins < price` the line is `need`.
+- Treating the second cancel as an error. `refund 0` means the box was already empty.
 
 ## Summary
 
-- The coin field is the state. Vend and cancel are the exits.
-- Price 20 and insert 50 print inserted 50, then item refund 30.
-- The refund is 50 minus 20, and the box returns to 0.
-- Cancel of 15 prints refund 15. The next cancel prints refund 0.
-- A short insert does not vend. The coins stay until cancel or a later coin.
+- **State.** The coin field is the state. Vend and cancel bring it to zero.
+- **Change.** Price `20` and insert `50` print `inserted 50`, then `item refund 30`.
+- **Clear.** The refund is `50 - 20`, and the box becomes `0` so the next customer cannot buy with it.
+- **Cancel.** The first cancel of `15` is `refund 15`. The second is `refund 0`.
+- **Need.** Short coins do not give the item. The field stays until cancel or enough coins arrive.
+
+The next course is the Java Concurrency course, where more than one piece of work runs at the same time.
 
 ## Practice
 
-1. What is the refund when the price is 20 and the insert is 50?
+1. After `insert(50)` and `vend`, what does a second `vend` return? How many coins are there?
 
 :::answer
-30. The line is item refund 30.
+`need 20`. The first vend returned refund `30` and set `coins = 0`. `0 < 20` is true. The item is not given again. After `need`, the coins stay `0`, because the short branch does not write the field. The clear mattered so this second vend cannot give an item from the leftover `30`.
 :::
 
-2. What does the second cancel print?
+2. On a `CancelTill`, after `insert(15)`, if you clear the field before `cancel`, what is the first refund line?
 
 :::answer
-refund 0. The first cancel already emptied the box.
-:::
-
-3. What happens if you vend with fewer coins than the price?
-
-:::answer
-The method returns need and the difference. It does not clear the box. This file shows the enough-coins path.
+`refund 0`. `cancel` starts with `back = coins`. If the field is already `0`, `back` is `0`. The sample saves first, then clears, so the line is `refund 15`. Clearing before the return, without the save, does not give the customer their `15`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does a private balance protect?
+Why is the refund 30 when 50 was inserted and the price is 20?
 ---
-The pay rule. The wallet goes from 100 to 60 and then blocks. A public field could skip pay.
+`vend` sees that `50 < 20` is false. `refund = coins - price`, which is `30`. Then `coins = 0`. The line is `item refund 30`. The price does not go back. It is the sale. The change goes out. If you return the price itself, the customer gets `20` and the account of the `30` is wrong. The box is zero, so the next customer does not buy with these coins.
 :::
 
 :::qa
-What do the bike and the cab share?
+Why does the second cancel return 0?
 ---
-The fare method. The bike returns 30. The cab returns 88. The caller holds a Ride. The printed line is the rule on one input.
+The first `cancel` sets `back = 15`, sets `coins = 0`, and returns `refund 15`. The second call finds `back` equal to `0`, because the field was already cleared. The line is `refund 0`. That is not a separate error string. It is the same field. `CancelTill` does not know a price, so it does not compute change. It returns the whole box, or `0` when the box is empty.
 :::
 
 :::qa
-Which class checks an amount, and which prints a line?
+Why is there no item when the coins are short?
 ---
-AmountGate checks. ReceiptLine prints. Zero is reject. One hundred becomes ok order-12 100.
+When `coins < price`, `vend` returns `"need "` plus the gap that is left. `insert(10)` with price `20` is `need 10`. The coins stay at `10`. That branch does not zero the field. A later insert can join. When the total reaches `20`, the refund is `0` and the item is given. Calling short money an item gives the sale without the price.
 :::
 
 :::qa
-What does the checkout desk depend on?
+Why do both vend and cancel set the box to zero?
 ---
-PayPort. Main passes a card lane or a wallet lane. The desk prints card 100 or wallet 100 without naming the vendor inside charge.
+After either one the box must be empty, or the next customer buys with the previous coins. Vend zeros the box because the change has left and the price stayed with the sale. Cancel zeros the box because the whole box went back and there was no sale. The work is different. The final field is `0` in both. The second cancel shows that `0` as `refund 0`.
 :::
-
-:::qa
-What are the three parts of the Cart box?
----
-The name Cart, the field itemCount, and the method addItem. Asha's link then holds two ids, 12 and 13.
-:::
-
-:::qa
-What does the meal desk do with soup?
----
-It refuses it. veg is veg thali. egg is egg thali. soup is refused soup. The printed line is the rule on one input.
-:::
-
-:::qa
-What is 250 paise, and what is 99?
----
-2 rupees, and 0 rupees. Integer division by 100 drops the remainder. The wrap then turns shirt 800 into shirt+wrap 840.
-:::
-
-:::qa
-What do the two fare plans print?
----
-bike 30 and auto 52. One publish of Show-12 reaches an inbox and a banner. The printed line is the rule on one input.
-:::
-
-:::qa
-Which words survive the sentence cut?
----
-customer, order, and dish are classes. place is a method. quickly is skipped. The ticket is order 12, idli, 40.
-:::
-
-:::qa
-What is the parking invariant?
----
-One plate or none. A1 parks KA01AB1234 and refuses the next car. A wrong leave is missing. The right leave frees the bay.
-:::
-
-:::qa
-How is a missing seat different from a taken seat?
----
-B9 is no seat. A1 booked for Neha is taken on the second try. A2 stays free. The printed line is the rule on one input.
-:::
-
-:::qa
-What does press 9 do?
----
-It prints reject 9 and does not move the floor. Press 3 goes from 0 to 3. Direction is up, down, or stay.
-:::
-
-:::qa
-What is left over when 100 is split by 3?
----
-share 33 remainder 1. 300 split by 3 is share 100 with remainder 0. A paid, so B and C owe A.
-:::
-
-:::qa
-Why does put 3 evict 2?
----
-get 1 made key 1 recent. Capacity is 2, so the older key is 2. A miss such as get 9 does not insert.
-:::
-
-:::qa
-Where does square 14 send the token?
----
-To 7. Square 3 sends it to 11. A roll from 18 by 5 stays at 18 because 23 is past 20. The printed line is the rule on one input.
-:::
-
-:::qa
-What must vend and cancel both do to the coin field?
----
-Set it to 0 after they return the money. Price 20 and insert 50 refund 30. Cancel of 15 refunds 15, and the next cancel refunds 0.
-:::
-
-## Problems
-
-Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

@@ -168,7 +168,7 @@ Khud try karo. GET `/card` ki body kya hai?
 - **Order.** Components declaration order mein likhte hain. Map woh vaada nahi karta.
 - **Ghadi.** Koi timestamp nahi. Line stable hai.
 
-Aage `@NotBlank` khali naam ko method chalne se pehle rokta hai.
+Agla chapter XML hai, JSON jaisa hi ek body, tags ke saath. Uske baad `@NotBlank` khali naam rokta hai.
 
 ## Practice
 

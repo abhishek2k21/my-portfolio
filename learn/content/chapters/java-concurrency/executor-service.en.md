@@ -2,34 +2,63 @@
 title: "ExecutorService"
 slug: executor-service
 section: java-concurrency
-description: "A single-thread pool runs tasks in order. shutdown lets the process end. Future.get returns 100."
-tags: ["executor","future","shutdown"]
+description: "A pool accepts a task. Future.get waits for the result. shutdown lets the worker exit with the process."
+tags: ["executor", "future", "shutdown"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-new Thread for every request builds a worker you then have to join, and a forgotten thread can keep the process up. A pool owns the workers. You submit a task. You shut the pool down when no more tasks should be accepted. Future is the handle for a result that is not ready yet. get waits on the caller. It does not run the task on the caller. A single-thread pool also gives you an order: tasks run one at a time, in the order they were submitted. That is why PoolOrder can print first and then second without a lock in the tasks.
+`new Thread` on every request builds a new stack, and a forgotten non-daemon worker keeps the process up. A pool owns the workers. You submit a task, take the result from a `Future`, and shut the pool down. An interviewer asks for the split between `shutdown` and `shutdownNow`, and for the exception from `get`. Where you'll see this in a real job, one server runs many requests on a small list of workers, instead of a new thread for every click.
 
 ## Definition
 
-Executors.newSingleThreadExecutor() creates a pool with one worker thread. That thread is not a daemon. If you never shut the pool down, the process can stay alive after main returns. PoolResult calls shutdown in a finally block so the worker can exit after the task. shutdown rejects new tasks and still runs tasks that were already submitted. shutdownNow tries to interrupt running tasks and drops tasks that have not started. These files use shutdown, not shutdownNow, because the tasks should finish. submit returns a Future. Future.get waits for the result and returns it. If the task throws, get throws ExecutionException, and the task's exception is the cause. PoolResult's task returns 40 + 60, so get prints 100. PoolOrder submits two prints and then shutdown, then awaitTermination. The single worker runs the first task to completion before the second, so the output is first, then second. awaitTermination returns true here well inside two seconds. The file prints late only if it does not.
+An `ExecutorService` is a queue of tasks and the set of workers that run that queue. In English it is a pool. `submit` places a task on the queue and returns a `Future`. `Future.get` holds the caller until the task's result arrives. `shutdown` rejects new tasks and lets the tasks already queued finish. The worker that runs the task is not the caller. The pool can reuse that worker for the next task. Tiny example: submit `40 + 60`, `get` returns `100`, and `finally` shuts the pool down.
 
-Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
+## How it works
+
+### The worker is not in your hands
+
+`Executors.newSingleThreadExecutor()` builds one worker. That thread is not a daemon. After `main` returns it can keep the process alive until `shutdown`. `PoolResult` calls `shutdown` in `finally` after `get`, even if `get` throws. `shutdown` rejects a later `submit`. Tasks that were already submitted still run. `shutdownNow` tries to interrupt the running task and returns the list of tasks that never started. These files use `shutdown`, not `shutdownNow`, because both tasks should finish. The hang with no `shutdown` does not run here. A build would keep waiting on that process.
+
+`newFixedThreadPool` builds several workers. Two workers do not promise submission order. The second task can run on a free worker while the first task is still busy. That is why the line `first` then `second` comes from one worker. A two-worker program is not here, because its print order is not the same on every run.
+
+### A Future is the wait for the result
+
+`submit` can take a `Callable`, which returns a value. The task in `PoolResult` returns `40 + 60`. `get` waits for that `100` and gives it to `main`. If the task throws, `get` throws `ExecutionException`, and the task's exception is `getCause()`. The sample does not throw, so the line is simply `100`. `get` does not run the task on the caller. The worker runs it. The caller only waits.
+
+The result of a side-effect task is the printed word. `PoolOrder` submits two prints, then calls `get` on both futures. One worker starts the second task only after the first task has returned. The first line is `first`. The second line is `second`. `get` does not create that order. The single worker's queue does. `get` holds `main` until those prints have happened, and `shutdown` then lets the worker leave. There is no timed wait here. The output does not depend on a clock.
+
+`submit` of a `Runnable` also returns a `Future`. Its `get` returns `null`, because no value was produced. The sample does not print that `null`. That `get` is only the wait.
+
+### The rule from before start still holds
+
+A task can see what the caller wrote before `submit`. The task's writes happen-before `get` returns. That is the same order as `join`, for the case where you do not hold the `Thread` object. Reading a shared field before `get` is the same race as reading it before `join`. `PoolResult` does not use a shared field. The result is the return value, and `get` brings it back.
+
+A pool does not replace `Thread` when there is one small job and you `join` it yourself. A pool is for many tasks whose workers should be reused. A new `Thread` per task builds a stack again and again. One worker runs many tasks one after another.
+
+| | new Thread | ExecutorService |
+| --- | --- | --- |
+| What it is | One task, one worker, you call join | A queue and workers, you call submit |
+| Syntax | `start` and `join` | `submit`, `get`, `shutdown` |
+| When to use | One worker, and you hold its object | Many tasks, and the workers are reused |
+| Speed or memory | A new stack on every start | Workers stay with the queue |
+| Common pitfall | Leaving a non-daemon running | Forgetting `shutdown`, so the process stays up |
+
+Which one should you pick? Use a pool, `get`, then `shutdown` when many tasks share a small worker list. A plain `Thread` is enough for one thread you `join` yourself.
 
 ## Example
 
-Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
-
-submit returns a Future. get waits for 40 + 60. shutdown runs in finally.
+`submit` hands over the calculation. `get` waits for the result. `shutdown` is in `finally`. Guess the line.
 
 ```java PoolResult.java run
-// The build checks this run.
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 public class PoolResult {
     public static void main(String[] args) throws Exception {
+        // get waits for 100, and shutdown lets the worker exit
         ExecutorService pool = Executors.newSingleThreadExecutor();
         try {
             Future<Integer> future = pool.submit(() -> 40 + 60);
@@ -47,21 +76,25 @@ public class PoolResult {
 100
 ```
 
-One worker runs the queue in submission order, so the lines are first and then second.
+The worker computes `100`. `get` gives that number to `main`. The print comes after that. `finally` shuts the pool down, so the non-daemon worker does not sit there holding the process. Remove `get` and `main` does not have `100`.
+
+One worker runs the queue in submission order. Guess both lines.
 
 ```java PoolOrder.java run
-// The build checks this run.
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Future;
 public class PoolOrder {
     public static void main(String[] args) throws Exception {
+        // one worker runs the queued tasks in submission order
         ExecutorService pool = Executors.newSingleThreadExecutor();
-        pool.submit(() -> System.out.println("first"));
-        pool.submit(() -> System.out.println("second"));
-        pool.shutdown();
-        if (!pool.awaitTermination(2, TimeUnit.SECONDS)) {
-            System.out.println("late");
+        try {
+            Future<?> first = pool.submit(() -> System.out.println("first"));
+            Future<?> second = pool.submit(() -> System.out.println("second"));
+            first.get();
+            second.get();
+        } finally {
+            pool.shutdown();
         }
     }
 }
@@ -74,90 +107,68 @@ first
 second
 ```
 
-PoolResult's caller submits the addition and then blocks in get. The worker computes 100. get returns that 100 to main, which prints it. The finally block then shuts the pool down. If get were omitted, main could print nothing useful and, without shutdown, the worker thread could keep the process running. PoolOrder does not need a Future because the result is the printed word. Submission order is the queue order. The single thread cannot run second before first has returned. A pool of two threads would not give you that promise. awaitTermination is the wait that replaces join when you do not hold the worker Thread yourself.
+The first task prints `first` and returns. Only then does that same worker run `second`. Two workers do not give this order. Both `get` calls hold `main` until the prints have happened. `shutdown` lets the worker exit.
 
-Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
+Try it yourself. Remove `shutdown` from `PoolResult` and let `main` return. Why does the process not stop at once?
 
-## Dry run
-
-Result: submit 40 + 60, get returns 100, print 100, shutdown. Order: queue first, queue second, the one worker prints first, then second, shutdown, awaitTermination returns. There is no third line unless the wait exceeds two seconds, and this task does not.
+:::answer
+The worker in a single-thread pool is not a daemon. Without `shutdown`, that thread keeps the process alive even after `main` has returned. `shutdown` stops new tasks and lets the worker exit after the work. The sample puts `shutdown` in `finally` for that reason.
+:::
 
 ## Common mistakes
 
-- Forgetting shutdown on a pool of non-daemon threads. The process can stay up.
-- Calling shutdownNow when you still need the queued tasks to run.
-- Expecting two pool threads to print in submission order. Only one worker gives that order.
-- Ignoring ExecutionException from get. The task failed, and the cause is inside it.
+- Forgetting `shutdown` on a non-daemon pool. The process stays up after `main`.
+- Calling `shutdownNow` when the queued tasks should still run.
+- Expecting submission order from two workers. That order comes from one worker.
+- Looking for the task's exception without the `ExecutionException` from `get`. The cause is inside it.
+- Reading a shared field the task writes, before `get`. `get` is that wait.
 
 ## Summary
 
-- A pool owns the worker threads. You submit tasks instead of calling new Thread.
-- shutdown rejects new work and finishes what was already submitted.
-- Future.get waits and returns the value, or throws ExecutionException.
-- One worker runs tasks in submission order. PoolOrder prints first, then second.
-- awaitTermination waits for the pool. It is the join you use when you do not hold the Thread.
+- **Pool.** An `ExecutorService` keeps a queue of tasks and reuses workers.
+- **get.** `Future.get` waits for the result. `PoolResult` prints `100`.
+- **One worker.** A single-thread pool runs `first`, then `second`.
+- **shutdown.** New tasks stop, queued tasks finish, and the worker can exit.
+- **shutdownNow.** It tries to interrupt and returns tasks that did not start. These samples do not use it.
+
+The next chapter is Concurrent collections. There a `ConcurrentHashMap` keeps a merge on one key atomic.
 
 ## Practice
 
-1. What does PoolResult print, and which call returns the number?
+1. Where does `PoolResult` print `100` from, and which block holds `shutdown`?
 
 :::answer
-It prints 100. future.get() returns 40 + 60. shutdown is in finally so the worker can exit.
+The task returns `40 + 60`. `get` waits for that result and gives `100` to `main`. `shutdown` is in `finally`, so the pool still closes if `get` throws. The worker is not a daemon, so `shutdown` is what lets the process stop.
 :::
 
-2. Why does PoolOrder print first before second?
+2. Why can `PoolOrder` not print `second` before `first`?
 
 :::answer
-The pool has one thread. It finishes the first submitted task before it starts the second.
-:::
-
-3. What does shutdown refuse?
-
-:::answer
-New tasks. Tasks already submitted still run. shutdownNow is the call that tries to stop work instead.
+The pool has one worker. It runs the queue in submission order. The second task starts only after the first has returned, and the first print happens before that return. Two workers do not make this promise. Both `get` calls let `main` move on after the prints.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why can a pool keep the JVM alive?
+What does an ExecutorService do that new Thread does not?
 ---
-The worker from newSingleThreadExecutor is not a daemon. shutdown, or close on the executor, is what lets that worker finish and the process exit.
+`new Thread` builds a new stack for each task, and you call `join`. A pool reuses workers and keeps tasks on a queue. `submit` returns a `Future`. `get` is the wait for the result. When the work is done, `shutdown` lets the worker exit.
 :::
 
 :::qa
 What is the difference between shutdown and shutdownNow?
 ---
-shutdown stops accepting tasks and runs the ones already queued. shutdownNow also tries to interrupt tasks that are running and skips tasks that have not started.
+`shutdown` rejects new tasks and runs the ones already submitted. `shutdownNow` tries to interrupt the running task and returns the tasks that never started. These samples use `shutdown`, because both `first` and `second` should finish.
 :::
 
 :::qa
-Where does the task run, and where does get run?
+How does Future.get surface an exception?
 ---
-The task runs on the pool thread. get runs on the caller and only waits. Printing inside get's caller is not the same thread as the task.
+If the task throws, `get` throws `ExecutionException`. The task's exception is `getCause()`. `get` does not run the task on the caller. The worker runs it, and the caller waits. `PoolResult` does not throw, so the line is `100`.
 :::
 
 :::qa
-What does awaitTermination wait for?
+Why does a single-thread pool give an order?
 ---
-It waits until existing tasks end after a shutdown, or until the timeout. PoolOrder uses two seconds, and these two prints finish inside that.
+One worker runs one task at a time, in the order of `submit`. The second task does not start before the first returns. That is why `PoolOrder` prints `first` and then `second`. A pool with two workers does not give that order. The sample keeps the one worker.
 :::
-
-:::qa
-How do you see a task exception?
----
-Future.get throws ExecutionException. Call getCause on it to see the exception the task threw. A Future you never read can hide that failure.
-:::
-
-## Problems
-
-Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

@@ -1,141 +1,175 @@
 ---
-title: "Microservices, Feign, WebClient, discovery"
+title: "Microservices"
 slug: microservices
 section: spring
-description: "Microservices ko ek chhota example se samjho, kyunki order aur payment alag services hain aur client timeout ke saath call karta hai."
-tags: ["microservices","webclient","discovery"]
-code: none
+description: "Microservice ek app hai jo ek kaam aur apna data rakhti hai. Monolith har kaam ek app mein rakhta hai."
+tags: ["microservices", "monolith", "gateway"]
+code: java
+template: concept
 ---
 
 ## Why it matters
 
-food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file KitchenClientConfig.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
+Place aur pay ek hi process mein hon to pay ka rukna place ko bhi rok sakta hai. Alag app ek kaam rakhti hai, apna data rakhti hai, aur doosri app se network pe baat karti hai. Pay down ho to caller ek baar rukta hai. Interviewer monolith, apna database, timeout, aur gateway ka farak sunna chahta hai. Asli job mein place `placed` deta hai, pay up ho to `paid` aata hai, aur pay down ho to `stop` aata hai.
 
 ## Definition
 
-Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. KitchenClientConfig.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
+Microservice ek app hai jo ek kaam aur us kaam ka data rakhti hai, aur doosri app se network pe baat karti hai. Monolith ek app hai jo har kaam rakhta hai. English mein in dono ko microservice aur monolith kehte hain.
 
-:::diagram
-title: Do services, alag data
-caption: Gateway orders ko call karta hai. Orders ek event publish karta hai. Inventory woh event padhta hai. Is picture mein dono services ek database share nahi karti.
-lane: gateway | orders | topic order-placed | inventory
-:::
+Network call hi unke beech ki saajhi boundary hai. Ek doosre ka table nahi likhte.
+
+Chhota example: place `placed` deta hai. Pay up ho to `paid` aata hai. Pay down ho to `stop` aata hai.
+
+## How it works
+
+### Ek kaam, apna data
+
+Monolith mein place aur pay ek hi app ke methods hain, aur ek hi database hai. Pay ruk jaaye, ya usme bug aa jaaye, to wahi process place ko bhi rok sakti hai. Microservice mein order app sirf orders rakhti hai. Pay app sirf payments rakhti hai. Order ka database order ke tables rakhta hai. Pay ka database pay ke tables rakhta hai. Koi doosre ke table pe SQL nahi chalata.
+
+Saajha database isliye galat hai kyunki pay ek column badle to order ki query toot sakti hai. Aapke paas do processes honge aur data ka ek hi owner. Network call hi saajhi boundary rehni chahiye. Order apni row likhta hai. Pay apni row likhta hai. Beech mein sirf ek chhota text jaata hai, placed ke baad charge ka sawal.
+
+### Timeout, aur stop
+
+`RestClient` woh Spring type hai jo doosri app ko call bhejta hai. `SimpleClientHttpRequestFactory` connect timeout aur read timeout rakhta hai. Connect us host ke liye hai jo socket accept hi na kare. Read us host ke liye hai jo socket accept kare aur bytes kabhi na bheje. Limit poori ho to call khatam hoti hai. Caller `stop` print karta hai. Woh pay ko dobara call nahi karta.
+
+Dobara call karna, loop mein, outage ko chhupa deta hai aur threads ko wait pe latka deta hai. Program 2 mein koi loop nahi hai. `charge(false)` pay down ka stand-in hai. Koi socket nahi khulta. `stop` ek baar print hota hai aur method return karti hai.
+
+### Gateway ek darwaza hai
+
+Client order ka host aur pay ka host alag se yaad nahi rakhta. Woh ek host call karta hai. Spring Cloud Gateway woh front door hai. Ek route `/orders` ko order app pe bhejta hai. Doosra route `/payments` ko pay app pe bhejta hai. Client ko har host ki list nahi chahiye. Gateway ke peeche apps badal sakti hain, aur client ka URL wahi rehta hai.
+
+Yeh programs gateway start nahi karte. Program 1 pehle `placed` print karta hai, phir `paid`, kyunki pay up hai. Pehle place, phir charge. Pehle charge karo to aap us card ka paisa le sakte ho jo record hi nahi hua. Program 2 sirf down pay dikhata hai, isliye line `stop` hai. Place ki line us sawal mein nahi hai.
+
+| | monolith | microservices |
+| --- | --- | --- |
+| Kya hai | Ek app, har kaam, ek database | Ek app, ek kaam, apna database, network call |
+| Syntax | Do methods, ek process | `RestClient` call, alag process |
+| Kab use karo | Place aur pay ek saath badlen | Pay ka data aur release alag rahe |
+| Speed ya memory | Ek process, koi network nahi | Do processes, timeout ke saath ek call |
+| Common pitfall | Pay ka bug place ko bhi rok de | Do apps ek hi database share kar len |
+
+Kaun sa chunoon? Jab place aur pay ek saath badlen to ek app rakho, aur jab pay apna data aur apna release maange to alag karo aur call pe timeout rakho taaki down pay `stop` de.
 
 ## Example
 
-Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
+Place, phir pay up. Dono lines guess karo.
 
-```java project:src/main/java/dev/learn/foodorder/config/KitchenClientConfig.java
-package dev.learn.foodorder.config;
+```java PlaceAndPay.java run
+public class PlaceAndPay {
+    public static void main(String[] args) {
+        // order places the card; pay is up, so the charge is paid
+        System.out.println(place());
+        System.out.println(charge(true));
+    }
 
-import java.time.Duration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.web.client.RestClient;
+    static String place() {
+        return "placed";
+    }
 
-@Configuration
-public class KitchenClientConfig {
-
-    @Bean
-    RestClient kitchenClient() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofMillis(200));
-        factory.setReadTimeout(Duration.ofMillis(500));
-        return RestClient.builder()
-                .baseUrl("http://127.0.0.1:9")
-                .requestFactory(factory)
-                .build();
+    static String charge(boolean up) {
+        if (!up) {
+            return "stop";
+        }
+        return "paid";
     }
 }
 ```
 
- KitchenClientConfig.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
+**Expected output**
 
-List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
+```output
+placed
+paid
+```
 
-Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
+Pehli line order app ka jawab hai. Card record ho gaya. Doosri line pay app ka jawab hai, kyunki `charge(true)` up hai. Order pehle hai, charge baad mein. Koi socket nahi khulta. Dono shabd do kaam ke hain, ek process ke do side effects nahi.
 
-Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. KitchenClientConfig.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
+Ab pay down hai. Ek line guess karo. Doosri call nahi honi chahiye.
 
-## Dry run
+```java PayDown.java run
+public class PayDown {
+    public static void main(String[] args) {
+        // pay is down, so the caller stops once and does not call again
+        System.out.println(charge(false));
+    }
 
-Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
+    static String charge(boolean up) {
+        if (!up) {
+            return "stop";
+        }
+        return "paid";
+    }
+}
+```
+
+**Expected output**
+
+```output
+stop
+```
+
+`charge(false)` turant `stop` return karta hai. Koi loop nahi hai, isliye `stop` ek baar print hota hai. Timeout ka matlab yahi hai: intezaar ki limit poori hui, jawab nahi aaya, caller ruk gaya. `paid` is path pe nahi aata.
+
+Khud try karo. Pay down hai aur aap `charge` ko do baar call kar do. Is chapter ka program kya karta hai?
+
+:::answer
+Woh ek baar `stop` print karta hai aur return kar jaata hai. Doosri call nahi hai. Loop outage ko chhupa deta aur threads ko wait pe latka deta. Timeout ke baad jawab `stop` hai. `paid` tab hai jab pay up ho.
+:::
 
 ## Common mistakes
 
-- KitchenClientConfig.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
-- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
-- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
-- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
+- Do apps ko ek hi database pe rakhna. Column badle to doosri app ki query toot-ti hai.
+- Timeout ke bina call rakhna. Down pay caller ko hamesha ke liye rok sakta hai.
+- Pay down pe loop chalana. Ek `stop` kaafi hai. Doosri call is program mein nahi hai.
+- Charge ko place se pehle karna. Paisa us card ka kat sakta hai jo record hi nahi hua.
+- Client ko har app ka host dena. Gateway ek front door hai. Yeh programs use start nahi karte.
 
 ## Summary
 
-- KitchenClientConfig.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
-- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
-- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
-- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
-- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
+- **Ek kaam.** Microservice ek app hai jo ek job aur uska data rakhti hai. Monolith har job ek app mein rakhta hai.
+- **Apna database.** Order apne tables likhta hai. Pay apne tables likhta hai. SQL saajha nahi hota.
+- **Timeout.** `RestClient` call ki limit hoti hai. Limit ke baad caller `stop` print karta hai.
+- **Ek baar.** Pay down pe loop nahi chalta. `stop` ek line hai.
+- **Gateway.** Spring Cloud Gateway ek front door hai. Client har host yaad nahi rakhta.
+
+Agla chapter Low Level Design course hai.
 
 ## Practice
 
-1. food-order test KitchenClientConfig.java ke baare mein kya sabit karta hai?
+1. `PlaceAndPay` kya print karta hai, aur place charge se pehle kyun hai?
 
 :::answer
-Maven test Spring context boot karta hai aur API call karta hai. KitchenClientConfig.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
+Pehle `placed`, phir `paid`. Order card record karta hai, phir pay up hone pe charge `paid` deta hai. Pehle charge karo to paisa us card ka kat sakta hai jo record nahi hua. Dono lines do apps ke jawab hain. Koi server start nahi hota.
 :::
 
-2. Token na ho to status kya hai, aur dish khaali ho to?
+2. Pay down ho to `PayDown` kya print karta hai, aur doosri call kyun nahi hai?
 
 :::answer
-Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
-:::
-
-3. Order ke page pe item names kyun aate hain?
-
-:::answer
-OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
+Print `stop` hai. `charge(false)` ek baar woh shabd return karta hai. Loop nahi hai, isliye doosri line nahi aati. Timeout ke baad caller rukta hai. `paid` tab hota jab pay up ho. Yeh print socket ka packet nahi hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-KitchenClientConfig.java kahan rehta hai?
+Microservice aur monolith mein farak kya hai?
 ---
-Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+Monolith ek app hai jo place aur pay dono rakhta hai, aksar ek database ke saath. Microservice ek app hai jo ek kaam aur uska data rakhti hai, aur doosri app se network pe baat karti hai. Pay ka bug monolith mein place ko bhi rok sakta hai. Alag app mein order apna table likhta hai aur pay apna. Saajha database woh alagpan khatam kar deta hai.
 :::
 
 :::qa
-Yeh project kaun se annotations sach mein use karta hai?
+Apna database kyun hai?
 ---
-OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
+Order sirf apne tables likhta hai. Pay sirf apne tables likhta hai. Koi doosre pe SQL nahi chalata. Saajha database pe pay ka column badle to order ki query toot sakti hai. Tab do processes hain aur data ka ek owner hai. Network call hi saajhi boundary hai. RestClient us call ko bhejta hai.
 :::
 
 :::qa
-Flyway yahan kya karta hai?
+Timeout ke baad stop kyun, loop kyun nahi?
 ---
-V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
+SimpleClientHttpRequestFactory connect timeout aur read timeout rakhta hai. Limit poori ho aur pay ne bytes na bheje, to call khatam hoti hai. Caller stop print karta hai aur dobara call nahi karta. Loop outage ko chhupa deta hai aur threads ko wait pe latka deta. PayDown mein koi loop nahi hai. stop ek baar aata hai.
 :::
 
 :::qa
-JWT filter faisla kaise karta hai?
+API gateway kya karta hai?
 ---
-Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
+Spring Cloud Gateway ek front door hai. Client ek host call karta hai. Ek route /orders ko order app pe bhejta hai, aur doosra /payments ko pay app pe. Client har host ki list nahi rakhta. Yeh programs gateway start nahi karte. Woh placed, paid, aur stop print karte hain, jo apps ke jawab hain.
 :::
-
-:::qa
-Stale version pe kya fail hota hai?
----
-KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
-
-1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
-2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
-3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
-4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
-5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
-6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

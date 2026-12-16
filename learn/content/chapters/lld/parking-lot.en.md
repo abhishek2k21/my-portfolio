@@ -2,26 +2,57 @@
 title: "Parking lot"
 slug: parking-lot
 section: lld
-description: "Spot A1 takes one plate and refuses the next. The right plate frees the bay."
-tags: ["parking","spot","invariant"]
+description: "Spot A1 takes one plate and the next plate hears full. The right plate leaves, and the wrong plate hears missing."
+tags: ["parking", "spot", "invariant"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-A parking lot is the smallest design with an invariant you can say in one breath: a spot is empty or it holds one plate. Everything else, floors and gates, hangs off that sentence. If two cars can occupy A1, the rest of the diagram is fiction.
+You should be able to say the parking-lot rule in one breath: a spot is empty, or it holds one plate. Two cars on one code make the rest of the drawing useless. An interviewer asks whether a second park overwrites the field or refuses, and whether a wrong leave clears the plate or leaves it. Where you'll see this in a real job: the spot itself owns the plate. The lot only reaches that spot from a code.
 
 ## Definition
 
-ParkSpot stores a code and a plate. park writes the plate only when the field is null. Otherwise it returns full and the code. LeaveBay adds leave. leave clears the plate only when the argument equals the stored plate. A wrong plate returns missing and the car stays. After a real leave, the next park succeeds. The lot, when you grow it, is a map from code to spot. The rule does not move up to the lot. The spot still owns the plate.
+One parking spot holds one plate, or it holds nothing. The English term for this rule is an invariant. `park` writes the plate only when the field is empty. `leave` clears the field only when the argument `equals` the stored plate.
 
-Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
+Tiny example: `KA01AB1234` is `parked` at spot `A1`. The next plate hears `full A1`. The field stays on the first plate. The second plate is not written over the first.
+
+## How it works
+
+### One field, one fact
+
+`ParkSpot` has a `code` and a `car`. `car` starts as `null`, because the constructor does not set it. `park` first checks `car != null`. If a plate is already there, the method returns `"full "` plus the code. There is no assignment. If the field is empty, `car = plate` runs and the return is `"parked "` plus the plate plus `" at "` plus the code.
+
+`main` first parks `KA01AB1234`. The line is `parked KA01AB1234 at A1`. Then it parks `KA02CD5678`. The field is not null, so the line is `full A1`. The second plate never entered the field. `A1` is still `KA01AB1234`. Overwrite is refused because two plates on one spot leave you unable to say which car drives out. The invariant stays one string: `null` or one plate. A third state, such as a list of two plates, does not exist in this class.
+
+### Leave clears only when the plate matches
+
+`LeaveBay` is a separate class, so the leave rule shows in its own file. `park` here returns `"busy"` on an occupied spot, not `"full "` plus the code. On an empty spot the return is `"parked "` plus the plate, without `at` and without the code. The first line of the sample is `parked MH12XY1001`.
+
+`leave` puts two checks in one condition: `car == null` or `!car.equals(plate)`. Both return `"missing"`. The field does not change. The matching plate does `car = null` and returns `"left "` plus the plate. `equals` looks at the letters. `==` looks at two string objects. Plates are text, so the check is `equals`.
+
+`main` first parks `MH12XY1001`. Then it leaves with `MH99ZZ0000`. The letters do not match, so the line is `missing`. The field is still `MH12XY1001`. Then it leaves with the right plate. The line is `left MH12XY1001`. The field is `null`. Then `MH12XY1002` parks, because the empty check passes. The line is `parked MH12XY1002`. After a wrong leave the next park would be `busy`, because the old plate is still there. The sample does not show that line. It shows the park that follows the correct leave.
+
+### The spot is the owner, not the lot
+
+If the lot writes "A1 free" in a separate string while the spot's `car` still holds a plate, the two facts can drift. In this chapter the fact lives in the spot's field. The code is the spot's name, not the plate. Many spots can later be a map from code to spot. The rule does not climb onto that map. Each spot checks its own `car`. The map only finds the spot. That is later growth. One spot is enough here, because the invariant shows on one object.
+
+The messages in the two classes differ on purpose. `ParkSpot` says the code when full, `full A1`. `LeaveBay` says only `busy` when full. Both say the second plate did not enter. In an interview, pick one word and let every spot use it. These files are separate so the park-only rule and the leave rule can be read apart.
+
+| | Empty spot | Occupied spot |
+| --- | --- | --- |
+| What it is | `car` is `null` | `car` is one plate |
+| Syntax | `car = plate` and `parked` | `full` or `busy`, no assignment |
+| When to use | The first car arrives | A second car arrives on the same code |
+| Speed or memory | One null check | The same one check, no list |
+| Common pitfall | Forgetting to set null after leave | The second plate replaces the first |
+
+When it is empty, write `park`. When it is occupied, refuse and keep the old plate. Do not write the second plate into the field.
 
 ## Example
 
-Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
-
-A1 parks KA01AB1234. The next plate on A1 is full.
+What will the first plate and the second plate hear at `A1`? Guess both lines before the output.
 
 ```java ParkCar.java run
 class ParkSpot {
@@ -58,7 +89,9 @@ parked KA01AB1234 at A1
 full A1
 ```
 
-A wrong plate is missing. The right plate leaves. The next car parks.
+The first call finds the field empty. `car` becomes `KA01AB1234`. The line also says the code. The second call finds `car != null`. There is no assignment. The line is `full A1`. `KA02CD5678` is not in the field.
+
+Now leave. A wrong plate, the right plate, then a new plate. Guess the four lines before the output.
 
 ```java LeaveSpot.java run
 class LeaveBay {
@@ -107,90 +140,68 @@ left MH12XY1001
 parked MH12XY1002
 ```
 
-First car parks at A1 and the line is parked KA01AB1234 at A1. Second car gets full A1. On the bay, MH12XY1001 parks. A different plate hears missing. The matching plate hears left MH12XY1001. MH12XY1002 then parks. The field was nulled, so the spot could accept again.
+The first line is the park. The second is `missing`, because `MH99ZZ0000` does not `equals` the stored plate. The field was not cleared. The third line is the right plate, and `car` becomes `null`. The fourth line is the new plate, because the spot was empty again. `busy` does not appear in this run.
 
-An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
+Try it yourself. `MH12XY1001` is parked on a `LeaveBay`, and you call `park("MH12XY1002")` before `leave("MH12XY1001")`. What does that park return?
 
-## Dry run
-
-A1 empty, park KA01AB1234, A1 full, second park refused. Bay parks MH12XY1001, wrong leave is missing, right leave clears it, next park is MH12XY1002. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
+:::answer
+`busy`. The field is still `MH12XY1001`, not `null`. `park` does not assign. `MH12XY1002` does not enter. Only after the correct `leave` does the next `park` hear `parked`.
+:::
 
 ## Common mistakes
 
-- Letting the lot overwrite a spot that already has a plate.
-- Freeing a spot when the leaving plate does not match.
-- Storing the car only on the lot and leaving the spot unaware.
-- Using the spot code as the plate.
+- Overwriting `car` with the second plate. The sample says `full A1` and the old plate stays.
+- Setting `car = null` on the wrong plate. `missing` does not touch the field.
+- Comparing plates with `==`. Letters use `equals`.
+- Writing free or full in a separate lot string, when the fact is the spot's `car`.
+- Treating `full A1` and `busy` as two messages of one class. These are two files, and the messages differ.
 
 ## Summary
 
-- A spot holds one plate or none.
-- The first park prints parked KA01AB1234 at A1. The second prints full A1.
-- A wrong plate prints missing and the car stays.
-- The matching plate prints left, and the next car can park.
-- The spot owns the rule. The lot is a map of spots.
+- **One plate.** A spot is `null` or one `car`. A second plate does not assign.
+- **A1.** `KA01AB1234` is `parked`. `KA02CD5678` hears `full A1`.
+- **Wrong leave.** `MH99ZZ0000` is `missing`. `MH12XY1001` stays in the field.
+- **Right leave.** `left MH12XY1001` sets the field to `null`. Then `MH12XY1002` can park.
+- **Owner.** The plate is the spot's field. The code is only the spot's name.
+
+The next chapter is Booking one seat, where a seat is free or booked in one person's name.
 
 ## Practice
 
-1. What does the second park on A1 print?
+1. After `KA01AB1234` on `ParkSpot` `A1`, what does a second `park("KA01AB1234")` return? What does the field hold?
 
 :::answer
-full A1. The first plate is still there.
+`full A1`. After the first call `car` is not null, even when the plate has the same letters. The method does not assign the second time. The field stays `KA01AB1234`. The same letters are still not a second booking. The empty check does not look at `equals`. It only looks at `null`.
 :::
 
-2. What does a wrong leave print?
+2. What does `leave("MH12XY1001")` return on an empty `LeaveBay`, and why does the field not change?
 
 :::answer
-missing. The stored plate is unchanged.
-:::
-
-3. What has to be true before MH12XY1002 parks?
-
-:::answer
-The previous plate left, so the field is null.
+`missing`. The condition `car == null` is true, so the method returns before `equals` matters. The line `car = null` does not run, and the field was already null. `leave` says `left` only when the stored plate `equals` the argument.
 :::
 
 ## Interview Q&A
 
 :::qa
-Where does the one-car rule live?
+What is the invariant of this spot?
 ---
-On the spot, in the null check. A lot method that ignores the spot can break it. The printed line is the rule on one input.
+`car` is either `null` or one plate. `park` writes only when the field is null. A second call on `ParkSpot` returns `full` plus the code, such as `full A1`, and the old plate stays. A list of plates does not exist in this class. Two cars on one code would leave you unable to say which car should leave.
 :::
 
 :::qa
-Why match the plate on leave?
+Why is a wrong leave missing, and why does the field stay?
 ---
-Otherwise anyone can clear A1. missing is the refusal. The printed line is the rule on one input.
+`leave` returns `missing` when `car == null` or `!car.equals(plate)`. `MH99ZZ0000` does not match the letters of `MH12XY1001`. The assignment `car = null` is not on that branch. The right plate returns `left MH12XY1001` and clears the field. After that, `MH12XY1002` can park. After a wrong leave the next park is `busy`.
 :::
 
 :::qa
-What is the lot once there are many spots?
+Why equals, and not ==?
 ---
-A map from code to spot. Find the spot, then call park or leave on it. The printed line is the rule on one input.
+A plate is a `String`. `==` asks whether two variables are one object. `equals` asks about the letters. Two different string objects can hold the same plate text. Leave needs the text, not the identity. `MH12XY1001` is `left` only when the letters match. The wrong letters are `missing`.
 :::
 
 :::qa
-What did full A1 not do?
+Why does the spot own the plate, and not the lot?
 ---
-It did not replace KA01AB1234. The assignment is skipped. The printed line is the rule on one input.
+The fact lives in one field, `car`. If the lot writes free in a separate string while the spot still holds a plate, the two drift apart. The code is the name of the spot. A map of many spots can later find a spot from a code. The rule stays in each spot's `park` and `leave`. The map does not overwrite the plate.
 :::
-
-:::qa
-What is the next class after one spot?
----
-A floor or a lot that finds a free spot. Do not put that search inside ParkSpot. The printed line is the rule on one input.
-:::
-
-## Problems
-
-Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

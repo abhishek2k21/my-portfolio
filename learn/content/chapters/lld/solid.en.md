@@ -2,26 +2,59 @@
 title: "SOLID"
 slug: solid
 section: lld
-description: "The amount check is not the receipt. Checkout depends on PayPort, and the lane is passed in."
-tags: ["solid","interface","single-responsibility"]
+description: "The amount check is one class and the receipt is another. Checkout depends on PayPort, and the lane is passed in."
+tags: ["solid", "interface", "single-responsibility"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-A checkout class that validates, prints, and also knows every payment vendor will change every week for a different reason. SOLID is five ways to stop that. You do not need a poster. You need to see one split and one interface in a program that prints.
+A checkout class that checks the amount, writes the receipt, and knows every payment vendor changes for a different reason every week. An interviewer asks for five letters. The sample only needs one split and one small interface. Where you'll see this in a real job: the checkout desk does not write a vendor class name inside itself. It takes a port, and `main` passes a card lane or a wallet lane in from outside.
 
 ## Definition
 
-S is one reason to change. AmountGate decides reject or ok. ReceiptLine formats a line. They do not share a class. O means you add a new lane by a new class, not by editing a switch inside the desk. L means a subclass must not surprise the caller of the parent method. I means a small interface. PayPort has pay, not a kitchen of unused methods. D means the desk depends on PayPort, and main passes CardLane or WalletLane. The desk does not say new CardLane.
+SOLID is the name of five rules that let a class change for one reason. The English term is SOLID. The caller does not build the concrete class with `new` on the inside. It takes a small interface, and the real object arrives from outside.
 
-Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
+Tiny example: `AmountGate` says `reject` for amount `0` and `ok` for `100`. `ReceiptLine` is a separate class. It writes `order-12 100`. The check and the print do not sit in one class.
+
+## How it works
+
+### One reason, one class
+
+S is short for single responsibility. One reason to change. The amount rule says an amount of `0` or less is `reject`, and anything else is `ok`. The receipt rule says how a name and a number join into one line. Those are two reasons. `AmountGate.check` only looks at `amount <= 0`. It does not know the name. `ReceiptLine.line` only returns `name + " " + amount`. It does not know that zero is a reject.
+
+`main` first prints `gate.check(0)`. That is `reject`. Then it joins `gate.check(100)` to `receipt.line("order-12", 100)` with one space. The check returns `ok`. The line returns `order-12 100`. The space in the middle is added by `main`, not by the receipt. The full print is `ok order-12 100`. If the format changes, only `ReceiptLine` changes. If the zero rule changes, only `AmountGate` changes. Putting both in one class makes every edit a risk for both readers.
+
+### A new lane is a new class
+
+O is short for open-closed. New behaviour arrives as a new class. The old desk source stays closed. `PayPort` has one method, `pay(int amount)`. `CardLane` returns `card ` plus the amount. `WalletLane` returns `wallet ` plus the amount. `CheckoutDesk` holds a `PayPort` field. `charge` only calls `port.pay(amount)`. The words `card` and `wallet` are not inside the desk.
+
+A new lane, such as a UPI lane, is a new class that implements `PayPort`. The desk file stays as it was. `main` passes the new object. That is why the switch is not written inside the desk. A switch opens the old file for every new lane. A class keeps that file closed.
+
+L is short for Liskov. A caller that holds the parent type should not get a surprise from the child. `PayPort` promises that `pay` returns a string. Both lanes do that. If `WalletLane.pay` threw on a positive amount, the desk that calls `port.pay` would break. The caller read the interface, not a throw. A child does not shrink the parent's contract. It does not hide an extra rule, such as even amounts only, on the child.
+
+### A small interface, and depend on the abstraction
+
+I is short for interface segregation. The interface is only as wide as the caller uses. `PayPort` has only `pay`. Refund, invoice, and email are not on it. If those methods were on the interface, every lane would write an empty body. A card lane that does not refund would still owe the compiler a method. A small interface exists so a lane implements only the work the desk calls. A second job can be a second interface. Do not glue it on here.
+
+D is short for dependency inversion. The higher class does not depend on the lower concrete class. Both depend on the interface. `CheckoutDesk` does not `new` a `CardLane`. The constructor takes a `PayPort`. `main` calls `new CheckoutDesk(new CardLane()).charge(100)`. The print is `card 100`. The same desk with `new WalletLane()` returns `wallet 100`. The desk source is the same both times. Composition sits in `main`. If the desk itself wrote `new CardLane()`, a wallet test would require an edit of the desk. The test and the new vendor would then stick to one file.
+
+`charge` does not check the amount again. In this chapter validation belongs to `AmountGate`. Payment belongs to `PayPort`. The two programs are separate files, so one object does not run both rules together. In an interview you can join them: gate first, then the port. Here the prints stay apart so each rule shows on its own line.
+
+| | PayPort | CardLane inside the desk |
+| --- | --- | --- |
+| What it is | The desk calls an interface | The desk builds the concrete class |
+| Syntax | `CheckoutDesk(PayPort port)` | `new CardLane()` inside a desk method |
+| When to use | The lane can change | The lane is truly one class and never changes |
+| Speed or memory | One virtual call | A direct call, with no swap |
+| Common pitfall | Filling the interface with unused methods | A wallet test has to edit the desk |
+
+Pick `PayPort` when the lane can change, because the desk source stays the same. Pick a concrete `new` when the class truly never changes.
 
 ## Example
 
-Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
-
-Amount 0 is reject. Amount 100 is ok, and the receipt line is a different class.
+What will amount `0` hear from the gate, and what full line will amount `100` make with the receipt? Guess both lines before the output.
 
 ```java ReceiptSplit.java run
 class AmountGate {
@@ -57,7 +90,9 @@ reject
 ok order-12 100
 ```
 
-The desk calls PayPort. A card lane and a wallet lane both answer charge(100).
+`check(0)` is `reject`, because `0 <= 0` is true. `check(100)` is `ok`. `line` returns `order-12 100`. `main` joins a space in the middle, so the second line is `ok order-12 100`. The gate did not see the name. The receipt did not see the zero rule.
+
+Now two desks. One holds a card lane, one holds a wallet lane. What will `charge(100)` say? Guess both lines before the output.
 
 ```java CheckoutPort.java run
 interface PayPort {
@@ -104,90 +139,68 @@ card 100
 wallet 100
 ```
 
-check(0) prints reject. check(100) prints ok, then the receipt class prints the name and the amount, so the full line is ok order-12 100. The second file builds two desks. One is given a card lane and prints card 100. One is given a wallet lane and prints wallet 100. CheckoutDesk.charge only calls port.pay. Swap the object in main and the desk source stays still.
+The first desk holds a `CardLane`. `pay` returns `card 100`. The second desk holds a `WalletLane`. `pay` returns `wallet 100`. `CheckoutDesk.charge` is only `port.pay` both times. What changed is the argument in `main`, not the desk body.
 
-An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
+Try it yourself. What does `new CheckoutDesk(new CardLane()).charge(40)` return?
 
-## Dry run
-
-Zero is reject. One hundred passes the gate and the receipt adds the label, so you see ok order-12 100. Then card 100. Then wallet 100. The desk class is the same object shape both times. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
+:::answer
+`card 40`. The lane joins the amount into the string. The desk does not format the amount again. `40` did not pass through the gate, because this is the second file and `charge` does not validate.
+:::
 
 ## Common mistakes
 
-- Putting the receipt text inside the amount check.
-- Teaching the desk the words card and wallet. Those words belong on the lanes.
-- A giant interface with methods only one lane uses.
-- A subclass that throws on a method the parent promised to answer.
+- Putting the receipt text inside `AmountGate.check`, so the format and the rule change together.
+- Teaching the desk the words `card` and `wallet`. Those words live on the lanes.
+- Putting methods on the interface that only one lane uses.
+- Making a child throw from a method the parent promised would return a string.
+- Writing `new CardLane()` inside the desk, then editing the desk for a wallet.
 
 ## Summary
 
-- AmountGate checks. ReceiptLine formats. Two reasons, two classes.
-- Zero prints reject. One hundred prints ok order-12 100.
-- CheckoutDesk depends on PayPort. Main passes the lane.
-- Card prints card 100. Wallet prints wallet 100. The desk did not change.
-- A new lane is a new class, not a new branch inside the desk.
+- **One reason.** `AmountGate` checks the amount, and `ReceiptLine` only builds the line of name and number.
+- **Reject.** Amount `0` is `reject`. Amount `100` with the receipt prints `ok order-12 100`.
+- **Port.** `CheckoutDesk` takes a `PayPort`. `charge` only calls `port.pay`.
+- **Lane.** Card returns `card 100`. Wallet returns `wallet 100`. The desk source stays the same.
+- **Contract.** The child returns a string from `pay`. It does not break the parent promise with a throw.
+
+The next chapter is UML, where a class box shows the name, the field, and the method.
 
 ## Practice
 
-1. What does check(0) print?
+1. What does `AmountGate.check(-5)` return, and why does `ReceiptLine` not run for this question?
 
 :::answer
-reject. The receipt class is not asked.
+The return is `reject`. `-5 <= 0` is true, so the `ok` branch does not run. The receipt is a separate class and this call never uses it. Format code is not part of the validation rejection.
 :::
 
-2. What do the two desks print?
+2. If you write `if` inside `CheckoutDesk` to detect a card port, what has to be edited for a new UPI lane?
 
 :::answer
-card 100 and wallet 100.
-:::
-
-3. Who constructs the lane?
-
-:::answer
-main. The desk only stores the PayPort it was given.
+The desk file opens, because the new word has to join that `if`. In the `PayPort` design, UPI is a new class that implements `pay`. `main` passes it to the constructor. `charge` stays as it is, only `port.pay(amount)`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the single responsibility in the first file?
+Where does single responsibility show in this sample?
 ---
-The gate decides. The receipt formats. A change to the words on the receipt does not edit the gate.
+`AmountGate` only decides whether the amount is greater than `0`. `ReceiptLine` only joins a name and a number into one line. The two have different reasons to change. A change to the zero rule changes the gate. A change to the line format changes the receipt. One class that holds both makes every edit touch both jobs.
 :::
 
 :::qa
-What is dependency inversion here?
+How does open-closed apply to the desk?
 ---
-The desk names the interface. The concrete card or wallet is injected. High-level checkout does not depend on a vendor class.
+A new payment lane is a new class that implements `PayPort`. `CheckoutDesk.charge` is not edited. It keeps calling `port.pay`. `main` passes the new object. A switch inside the desk that knows `card` and `wallet` opens the old file for every new lane. The class file stays closed, and a new class opens.
 :::
 
 :::qa
-What would break Liskov?
+How is dependency inversion different from depending on the concrete class?
 ---
-A lane whose pay throws for a normal amount, while PayPort promised a string. Callers of the desk would have to know the lane.
+`CheckoutDesk` does not `new` a `CardLane`. The constructor takes a `PayPort`. A card `charge(100)` returns `card 100`. The same desk with a wallet returns `wallet 100`. The desk source is the same. If the desk itself wrote `new CardLane()`, a wallet run would require an edit of the desk. The higher class depends on the interface, not on the lower class.
 :::
 
 :::qa
-Why is PayPort one method?
+Why are Liskov and a small interface different rules?
 ---
-The desk only needs pay. Extra methods force every lane to pretend it can do work it does not do.
+Liskov says a child must not surprise a caller that holds the parent. `pay` promises a string, so a lane does not throw on a positive amount. A small interface is a separate point. `PayPort` has only `pay`, so every lane does not have to write an empty refund or email body. One rule is about substitution. The other rule is about the width of the interface.
 :::
-
-:::qa
-How do you add a voucher lane?
----
-A new class that implements pay. Main passes it. CheckoutDesk stays as it is. The printed line is the rule on one input.
-:::
-
-## Problems
-
-Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

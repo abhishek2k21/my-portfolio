@@ -131,7 +131,7 @@ Khud try karo. Do threads ek desk pe `synchronized add` call karti hain, phir do
 - **Join.** Dono threads print se pehle khatam hoti hain. Total 2 hai.
 - **Split.** File program aur counter program dono ka output stable hai.
 
-Yeh Java Core track ka aakhir hai. Note, file, aur count. Har ek pichhle chapter ke tool se.
+Agla chapter design patterns hai. Note, file, aur count yahin rukte hain. Pattern un classes ka naam hai.
 
 ## Practice
 

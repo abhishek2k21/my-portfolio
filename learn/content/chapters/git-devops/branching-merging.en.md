@@ -2,80 +2,63 @@
 title: "Branching and Merging"
 slug: branching-merging
 section: git-devops
+description: "A branch is a movable label, a fast-forward only moves the label, and a three-way merge writes a new commit from three trees."
+tags: ["git", "branch", "merge", "fast-forward"]
 code: none
-description: "A branch is only a pointer, why a fast-forward differs from a three-way merge, and what the two parents of a merge commit say."
-tags: [git, branch, merge, fast-forward]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Creating a branch is not a copy of the project. git switch -c feature/menu writes a new ref that points at the current commit. The files stay where they are. That is why a branch is cheap and you can keep several features on separate labels. A merge joins those labels into one history. Sometimes Git only slides the label forward. That is a fast-forward. Sometimes both sides have new commits, so Git does a three-way merge from the merge base and can write a new merge commit. Those are the two paths in this chapter.
+Creating a branch is not a copy of the project, and a merge does not always write a new commit. Miss that split and you will make a new folder for every feature, or you will expect an extra commit on every merge. An interviewer asks how a fast-forward differs from a three-way merge, and what the first parent means. Where you'll see this in a real job is when two people work on separate labels and then join those labels into one history. This chapter is that join.
 
-In daily work, first check which branch you are on. HEAD should name a branch, not a detached hash, when you are saving new work. Then create the feature branch, commit, and come back to main to merge. --no-ff forces a merge commit when you want history to show that the feature was its own line. --ff-only refuses the merge when a fast-forward is not possible. These flags are team policy. Git does not have one single correct answer. Conflicts are in the next chapter. Here, assume the same lines were not edited on both sides.
+## Definition
 
-## 1. A branch is a pointer
+A branch is a movable label that sits on one commit id. `git switch -c feature/menu` writes a new ref and points HEAD at that ref. The files are not copied. A merge joins those labels into one history. Sometimes Git only slides the label forward. That is a fast-forward. Sometimes both sides have new commits, and Git writes a new merge commit from three trees.
 
-### 1.1 A label, not a copy
+A tiny example: `feature/menu` and `main` can stand on the same commit. Two project folders do not appear on disk. `.git/objects` shares the same objects.
 
-git branch feature/menu also creates the ref, but it does not switch you onto that branch. git switch -c does both jobs at once: it writes the ref and moves HEAD onto that ref. After that, your new commits move that label forward. main stays on the old commit until you switch back. Two labels can therefore stand on one commit. Git does not create two project folders on disk. .git/objects shares the same objects. That is why thousands of branches are practical in one repository.
+## How it works
 
-A branch name is a team convention. feature/menu, fix/empty-cart, or release/1.2 can all be valid. A slash is only part of the name, not a special folder trick, even though Git may store refs like folders. main is not a special object. The older default was master. A protected branch is a setting on the host, not a Git object. On your machine you can still move main. Remote protection comes in the pull-request chapter. Here, understand the local pointer.
+### Label, switch, and restore
 
-### 1.2 switch and restore
+`git branch feature/menu` creates the ref and does not switch you onto it. `git switch -c` does both. After that, new commits move that label forward, and `main` stays on the old commit. Two labels can stand on one commit. A slash is part of the name. Git can store refs as folders, but the slash is not extra magic. `main` is not a special object. A protected branch is a setting on the host, not a local object.
 
-git switch main works when the working tree is clean, or when the local edits can also apply on that branch. If a local edit would conflict, Git refuses the switch. Commit first, or set the edits aside with git stash. A stash is a stack of temporary commits. git stash pop brings those edits back later. Do not treat the stash as a backup. It is local too, and a wrong pop can conflict. In an interview, call switch a branch change and restore a file change.
+`git switch` works when the working tree is clean, or when the edits also apply on the other branch. If they would conflict, Git stops the switch. Commit first, or set the edits aside with `git stash`. A stash is a local stack. `git stash pop` brings them back, and a wrong pop can conflict on its own. Do not treat a stash as a backup.
 
-git checkout still works, but it used to mean both a branch switch and a file restore. People therefore overwrote a file with the wrong argument. The newer split reduces that mistake. git restore --source=HEAD -- menu.txt makes the file match the last commit. Without --source, restore writes the file from the index. That can remove an uncommitted edit. Put the path after -- so Git does not treat it as a branch name. Learn checkout if you already have the habit, but prefer the newer names.
+`git checkout` still runs, but it used to both switch branches and restore files. A wrong argument overwrote a file. `git switch` changes the branch. `git restore --source=HEAD -- menu.txt` makes the file match the last commit. Without `--source`, restore writes from the index, so an uncommitted edit can disappear. Put the path after `--` so Git does not read it as a branch name.
 
-## 2. Fast-forward
+### Fast-forward and `--no-ff`
 
-### 2.1 Only the label moves forward
+A fast-forward happens when `main` is a direct ancestor of the feature. The feature has the commits that come after `main`, and `main` has no new commit of its own. Git moves the `main` pointer to the tip of the feature. No merge commit is written. The objects already exist. Only the ref changes. In the shape of history, the result matches a commit made straight on `main`.
 
-A fast-forward happens when main is directly behind the feature. The feature has the commits that come after main, and main has no new commit of its own. Git moves the main pointer to the tip of the feature. No merge commit is created. The objects already exist. Only the ref changes. This is common when you created the feature, nobody else touched main, and you merge back. The result looks, in the shape of history, as if you had committed on main directly.
+`git merge --ff-only` allows only that case. If a fast-forward is not possible, the command fails and does not quietly write a merge commit. That is useful when you want a straight history. The default merge fast-forwards when it can, and does a three-way merge when both sides have commits. Do not say that every merge writes a merge commit.
 
-git merge --ff-only allows only that case. If a fast-forward is not possible, the command fails instead of quietly creating a merge commit. That is useful in a rebase workflow when you do not want a surprise merge commit. The default merge fast-forwards when it can, and does a three-way merge when both sides have commits. Learn your team's default. Do not say in an interview that every merge creates a merge commit. That happens only when a fast-forward is impossible, or when you pass --no-ff.
+`git merge --no-ff feature/menu` always writes a merge commit, even when a fast-forward is possible. The first parent is the old tip of the current branch. The second parent is the tip of the feature. Later, `git log --first-parent` shows only the `main` line, and the feature shows up as a boundary. The extra commit makes history a little longer. Both choices are valid. A team should keep one policy, so ff and no-ff do not mix. Editing the message changes the id, so do not reword it casually after the push.
 
-### 2.2 --no-ff
+### Three trees and two parents
 
-git merge --no-ff feature/menu always creates a merge commit, even when a fast-forward is possible. The first parent is the old tip of main. The second parent is the tip of the feature. Later, git log --first-parent shows only the main line, and you can see each feature land as one commit. Teams prefer this when release notes need feature boundaries. The extra commit makes history a little noisy. Both choices are valid. The policy should be consistent, so fast-forward and --no-ff do not mix at random.
+A three-way merge uses three trees, not two latest files. The first is the merge base, the commit where the two lines were joined. The second is ours, the current branch. The third is theirs, the branch you are merging. Git takes the diff from the base to ours and the diff from the base to theirs, then combines them. Changes in different places both apply. Changes on the same lines make the command stop. Two latest files alone cannot tell who added a line and who removed it. The base is that missing information.
 
-Git suggests a merge commit message, such as Merge branch feature/menu. You can edit it. The message changes the id, so do not casually reword it later if the commit has been pushed. At merge time Git uses the ort strategy. That is the modern default in place of the older recursive strategy. You do not need to memorize the strategy code. It is enough that Git combines the diffs of both sides from the merge base. If the same lines changed, the command stops. That is the next chapter.
+`git merge-base main feature/menu` prints the id. If more merges happened in between, the base is less direct. You do not need to prove the algorithm. You need to say that Git cannot combine safely without the base, and that a stop does not mean Git broke. It means both sides touched the same region. The conflict markers belong to later chapters.
 
-## 3. Three-way merge
+When a fast-forward is not possible, the merge writes a new commit. Its tree is the combined result. The first parent is the current branch, and the second is the incoming branch. The working tree and the index move to that result when there is no conflict. You do not run a separate `git commit`. `--no-commit` joins the files and leaves the commit to you, so you can test first. The default strategy name is `ort`. It replaced the older recursive strategy. Remembering the name is optional. What matters is that Git joins the two diffs from the base.
 
-### 3.1 The merge base
+Two parents matter for a later revert and for bisect. `git revert` on a merge commit asks for `-m 1`, which means undo with the first parent as the mainline. The wrong `-m` can turn history around. Merge the feature into `main`, so the first parent stays the release line. `git branch -d feature/menu` deletes only when Git believes the branch is merged. `-D` skips that check. The merge commit keeps the commits reachable, so removing the label does not remove the code. A remote delete is a different command: `git push origin --delete feature/menu`.
 
-A three-way merge uses three trees, not two. The first tree is the merge base. The second is ours, the current branch. The third is theirs, the branch you are merging in. Git takes the diff from the base to ours and the diff from the base to theirs. It then combines the two diffs. If different places changed, both edits apply. If the same lines changed, you get a conflict. Comparing only the two latest files would be wrong, because you would not know who added a line and who removed it. The base is that missing information.
+| | Fast-forward | `--no-ff` merge commit |
+| --- | --- | --- |
+| What it is | Sliding the label to the feature tip | A new commit with two parents |
+| Syntax | `git merge` when `main` is behind, or `--ff-only` | `git merge --no-ff feature/menu` |
+| When to use | When you want a straight history and no side commit | When the feature boundary should show in the log |
+| Speed or memory | No new object, only a ref update | One extra small commit object |
+| Common pitfall | Assuming every merge is a merge commit | Mixing ff and no-ff with no policy |
 
-The merge base is usually the commit where the feature split away. If more merges happened in between, the base is less obvious. git merge-base main feature/menu prints the id. Look at it when a merge looks strange. In a recursive history there are sometimes several base candidates. Git handles them. You do not need to prove the algorithm. You need to say that without a base Git cannot combine the edits safely. You also need to say that a conflict does not mean Git is broken. It means both people touched the same region.
+Pick a fast-forward for a straight personal history, and `--no-ff` when you want the feature boundary, because the first writes no new object and the second keeps the first-parent line clear.
 
-### 3.2 Work on both sides
+## Example
 
-When a fast-forward is not possible, the merge creates a new commit. Its tree is the combined result. Its first parent is the current branch and its second parent is the incoming branch. The working tree matches that combined tree when there is no conflict. The index is updated too. You do not type a separate commit command, because the merge commits by itself when everything is clean. If you pass --no-commit, Git combines the files and leaves the commit to you. That is useful when you want to test the result once.
-
-After the merge, deleting the feature branch is safe if its commits are reachable from the merge. git branch -d feature/menu deletes only when Git believes the branch is merged. -D deletes without that check. The remote branch is separate. git push origin --delete feature/menu removes the remote label. Objects stay as long as some ref holds them. The merge commit holds them. Deleting the branch therefore does not erase the feature code, as long as the merge commit is on main.
-
-## 4. After the merge
-
-### 4.1 What two parents mean
-
-Two parents matter because a later revert and bisect depend on them. git revert of a merge commit asks for -m 1, which means treat the first parent as the mainline and undo the other side. The wrong -m can turn history around. Bisect also follows parents while it searches for a bug. If you reverse the merge direction, the first parent is no longer the release line. Merge the feature into main, and be careful about repeatedly merging main into the feature and then fast-forwarding. Keep the team rule simple.
-
-After a merge, git log --oneline --graph shows two lines meeting at one node. That node is the merge commit. Its tree is already combined, so the files have one version at that node. The parents say which two histories produced that version. When you read the graph, treat a star or a line as a commit and a label as a ref. Demo output may name the ort strategy. Remembering that name is optional. What matters is whether the merge created a new commit object or only moved a pointer.
-
-### 4.2 Deleting a branch
-
-Deleting a local branch does not erase commits while they stay reachable from another ref. If you never merged and you use -D, the commits can sit in the reflog for a while and then become unreachable. Look at git log of that branch before -D. -d is the safer default. Git itself says the branch is not fully merged. Do not ignore that warning unless you mean to throw the work away. Deleting a shared remote branch affects the team. Ask first.
-
-git status and git branch tell you where you are. git branch -vv also shows upstream tracking, such as origin/feature/menu. Tracking means the default remote branch for pull and push. The tracking ref is a remote-tracking ref, which fetch updates. Do not confuse it with your local branch. Local feature/menu does not move until you merge, rebase, or pull. This chapter stops at the local merge. Remote review is in the pull-request chapter. Conflict markers open in the next chapter too.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-The feature/menu branch needs a commit first, and the working tree should be clean. This output appears when Git creates a merge commit. A fast-forward does not print the ort line.
+In `~/demo`, `feature/menu` already has a commit and the working tree is clean. The text below is example output, not a live server.
 
 ```bash merge-feature.sh
 git switch main
@@ -83,7 +66,7 @@ git merge --no-ff feature/menu
 git log --oneline --graph --decorate -3
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 Switched to branch 'main'
@@ -93,181 +76,84 @@ Merge made by the 'ort' strategy.
 *   e1f2a3b (HEAD -> main) Merge branch 'feature/menu'
 |\
 | * a1b2c3d (feature/menu) Add dal
-|/ 
+|/
 * c7d8e9f Start order service
 ```
 
---ff-only fails when the two branches hold different commits. That is the safety check when you do not want a merge commit.
+`--ff-only` fails when the two branches hold different commits. The text below is example output, not a live server.
 
 ```bash ff-only.sh
 git merge --ff-only feature/menu
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 fatal: Not possible to fast-forward, aborting.
 ```
 
-### 5.2 What you type next
+The first output shows a new merge commit with two parents. The second output writes no commit. If a fast-forward is not possible, the command stops.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why does a fast-forward write no new commit, and what is the difference between `-d` and `-D`?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A branch is a label on a commit, not a copy of the folder. | Use this when someone thinks a branch duplicates the project.
-line: A fast-forward only moves the branch pointer. | Use this when no merge commit appears.
-line: A three-way merge needs the base, ours, and theirs. | Use this when someone compares only the two latest files.
-line: The first parent is the branch you were on. | Use this before talking about revert -m.
-line: --no-ff records a merge even when a fast-forward is possible. | Use this when the team wants feature boundaries.
-line: Deleting a merged branch removes the label, not the commits. | Use this when someone fears the code vanished.
+:::answer
+A fast-forward only moves the `main` label to the feature tip. The objects already exist. `-d` deletes when the branch is merged. `-D` skips that check.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating a branch as a copy of the files. A new ref stores only a commit id.
+- Calling every merge a merge commit. A fast-forward only moves a pointer.
+- Mixing file restore and branch switch in `git checkout`. `switch` and `restore` are separate.
+- Merging `main` into the feature and spoiling the first parent. The release line should be the first parent.
+- Running `-D` with no merge. Without a ref, those commits can become unreachable quickly.
 
 ## Summary
 
-- **1. A branch is a pointer.** git branch feature/menu also creates the ref, but it does not switch you onto that branch. git switch -c does both jobs at once: it writes the ref and moves HEAD onto that ref. After that, your new commits move that label forward. main stays on the old commit until you switch back. Two labels can therefore stand on one commit. Git does not create two project folders on disk. .git/objects shares the same objects. That is why thousands of branches are practical in one repository.
-- **2. Fast-forward.** A fast-forward happens when main is directly behind the feature. The feature has the commits that come after main, and main has no new commit of its own. Git moves the main pointer to the tip of the feature. No merge commit is created. The objects already exist. Only the ref changes. This is common when you created the feature, nobody else touched main, and you merge back. The result looks, in the shape of history, as if you had committed on main directly.
-- **3. Three-way merge.** A three-way merge uses three trees, not two. The first tree is the merge base. The second is ours, the current branch. The third is theirs, the branch you are merging in. Git takes the diff from the base to ours and the diff from the base to theirs. It then combines the two diffs. If different places changed, both edits apply. If the same lines changed, you get a conflict. Comparing only the two latest files would be wrong, because you would not know who added a line and who removed it. The base is that missing information.
-- **4. After the merge.** Two parents matter because a later revert and bisect depend on them. git revert of a merge commit asks for -m 1, which means treat the first parent as the mainline and undo the other side. The wrong -m can turn history around. Bisect also follows parents while it searches for a bug. If you reverse the merge direction, the first parent is no longer the release line. Merge the feature into main, and be careful about repeatedly merging main into the feature and then fast-forwarding. Keep the team rule simple.
-- **5. Edge.** git branch creates the name but does not switch. -c does both.
+- **Label.** A branch is a ref. `git switch -c` writes it and does not copy files.
+- **Fast-forward.** When `main` is directly behind, Git only moves the label and writes no new commit.
+- **`--ff-only`.** If a fast-forward is impossible, the command fails and does not write a quiet merge commit.
+- **Three-way.** Base, ours, and theirs are three trees. The command stops on the same lines.
+- **Parents.** The first parent is the current branch. `-d` removes a merged branch, and `-D` skips the check.
 
-## Practice Questions
+Next, Rebase shows how commits are replayed onto a new base, and why the new ids appear.
 
-1. Why does a new branch not copy the files?
+## Practice
 
-:::answer
-**Answer:** A branch is a ref that stores an existing commit id. The objects are already in the database.
-
-1. git switch -c writes the ref and moves HEAD onto it.
-2. The working tree stays the same until new commits exist.
-3. Two branches can stand on the same commit.
-4. A new commit moves only the branch that is current.
-
-**Edges:** git branch creates the name but does not switch. -c does both.
-:::
-
-2. When does a fast-forward happen?
+1. How do a fast-forward and `--no-ff` show different history?
 
 :::answer
-**Answer:** When the current branch is a direct ancestor of the target, Git only moves the pointer.
-
-1. No new merge object is created.
-2. History stays one straight line.
-3. --ff-only allows only this case.
-4. If both sides have commits, a fast-forward fails.
-
-**Edges:** --no-ff creates a merge commit even when a fast-forward is possible.
+A fast-forward moves the `main` pointer to the feature tip. No new commit object is written. `--no-ff` always writes a merge commit. The first parent is the old `main` tip and the second is the feature tip. `git log --first-parent` can show that boundary.
 :::
 
-3. Which three trees does a three-way merge use?
+2. Why does a three-way merge not compare only the two latest files?
 
 :::answer
-**Answer:** The merge base, the current branch, and the incoming branch.
-
-1. The base is the common ancestor where the histories split.
-2. Git takes the diff from the base to ours and from the base to theirs.
-3. Different regions both apply.
-4. The same lines produce a conflict.
-
-**Edges:** Comparing only the two latest files does not say whether a line was added or deleted.
+Two latest files cannot tell who added a line and who removed it. The merge base is the third tree, the commit where the two lines split. Git takes the diff from the base to each side and joins them. On the same region it stops and asks you.
 :::
 
-4. Who is the first parent of a merge commit?
-
-:::answer
-**Answer:** The branch you were standing on when the merge happened, often main.
-
-1. The second parent is the incoming feature.
-2. git log --first-parent shows the first line.
-3. git revert -m 1 treats the first parent as the mainline.
-4. The reverse direction changes what the first parent means.
-
-**Edges:** Merging main into the feature and then fast-forwarding can reverse the first-parent story.
-:::
-
-5. What is the difference between git branch -d and -D?
-
-:::answer
-**Answer:** -d deletes when the branch is merged. -D deletes without that check.
-
-1. Merged commits stay reachable from the merge commit.
-2. -D can leave work only in the reflog.
-3. A remote branch is not removed by a local -d.
-4. git push origin --delete removes the remote label.
-
-**Edges:** Confirm with the team before deleting a shared remote branch. Practice on a local demo branch.
-:::
-
-6. Why were switch and restore split apart?
-
-:::answer
-**Answer:** The older checkout changed branches and files. The wrong argument could overwrite a file.
-
-1. switch is only for HEAD and branches.
-2. restore writes a file from HEAD or from the index.
-3. Write the path after --.
-4. checkout still works, but it is mixed.
-
-**Edges:** A switch can stop on a dirty working tree. Commit or stash first.
-:::
-
-## Assignment
-
-In a demo repository, keep one commit on main. Create feature/menu, add one line, commit, switch back to main, and run git merge feature/menu. See whether it fast-forwarded. Then make a new demo where main and the feature both have different commits, and run the merge again. Write the parents from git log --oneline --graph --decorate. Try --no-ff once. Delete the branch with -d and confirm that the file is still visible from the merge commit. Do not do this on a shared remote.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Why do people call a branch a pointer?
+Why is a branch not a copy?
 ---
-A branch is a file or a packed-refs line that holds a commit id. A new branch writes that id in a second place. Files and blobs are not copied. When you commit, Git creates a new commit object and updates the id stored by the current branch. Other branches stay on the old id.
-
-That is why a branch is cheap. Thousands of labels can share one object database. main is not a different type. A protected branch is a host rule. Local Git does not know the remote is blocking pushes until a push is rejected.
+A branch is a ref, such as `refs/heads/feature/menu`, that stores only a commit id. `git switch -c` writes that ref and points HEAD at it. Files and objects stay shared, so two labels can stand on one commit. `main` is not a special object. It is a convention. A protected branch is a setting on the host, not a separate Git object type.
 :::
 
 :::qa
-What is the difference between a fast-forward and a real merge?
+When does a fast-forward happen, and what does `--ff-only` stop?
 ---
-In a fast-forward, the current branch is an ancestor of the target. Git only moves the pointer. No new commit object is created. History stays straight. A real merge happens when both branches have different commits. Git combines three trees and writes a merge commit with two parents.
-
---ff-only allows nothing except a fast-forward. --no-ff creates a merge commit even when a fast-forward is possible. The default sits in the middle: move the pointer when you can, otherwise create a merge commit. A team needs one policy.
+A fast-forward happens when the current branch is a direct ancestor of the incoming branch. Git only moves the label to the tip. No merge commit is written. `--ff-only` allows only that case. If both sides have new commits, the command fails and does not quietly run a three-way merge. The default merge fast-forwards when it can, and otherwise joins the three trees.
 :::
 
 :::qa
-Why is the merge base necessary?
+Why does a three-way merge need three trees?
 ---
-If Git looked only at the two latest files, it would not know whether a line was in the base and someone removed it, or it was absent from the base and someone added it. The merge base is the third tree. Git builds the diff from the base to ours and from the base to theirs. Different regions combine safely. The same region becomes a conflict.
-
-git merge-base main feature prints the id. It is usually the commit where the feature started. Merges in between can make the base harder, but the idea stays the same. A conflict does not mean the tool failed. It means both sides touched the same part.
+The first tree is the merge base, the second is the current branch, and the third is the incoming branch. Git takes the diff from the base to each side. Changes in different places both apply. Two latest files alone cannot tell an add from a delete. On the same lines the command stops. A stop does not mean Git broke. It means both sides touched the same region, and you supply the final text.
 :::
 
 :::qa
-When is it safe to delete the feature branch after a merge?
+What do the two parents of a merge commit mean?
 ---
-When the feature commits are reachable from the merge commit, removing the label does not erase the code. git branch -d performs that check. git push origin --delete removes the remote label, not the local objects, while remote history still holds them. -D skips the check. Without a merge, -D can leave the work only in the reflog.
-
-Talk to the team before deleting a shared branch. Practice -d on a local demo. After the delete, look at the file from git log on main. It should still be in the merge tree.
+The first parent is the branch you were on, often `main`. The second parent is the branch that was merged. `git log --first-parent` shows only the first line. `git revert` on a merge commit asks for `-m 1` so the undo treats the first parent as the mainline. The wrong number can turn history around. Merge the feature into the release branch, not the other way. `-d` removes a merged label, and the merge commit keeps the code reachable.
 :::
-
-:::qa
-What is the ort strategy, and how much should you know?
----
-ort is Git's modern default merge strategy. The older default was recursive. Both do a three-way merge: combine the base, ours, and theirs. You do not need to memorize the source code. The name is optional in an interview. What matters is that Git joins line-level diffs from the base and stops on the same region.
-
-The strategy changes only when you pass -s. Leave the default for an everyday merge. If the output says Merge made by the ort strategy, the merge created a commit and did not fast-forward.
-:::
-
-:::qa
-Why does a switch stop on a dirty tree?
----
-A switch changes the branch and makes the working tree match that branch's files. If your unsaved or uncommitted edits would collide with that change, Git does not overwrite them. It stops. You can commit, or set the edits aside with git stash, and then switch.
-
-A stash is a temporary local stack, not a backup. A pop can also conflict. When edits do not conflict, a switch sometimes carries them along. Check status anyway. Keep restore separate from switch. restore writes a file and does not change the branch.
-:::
-

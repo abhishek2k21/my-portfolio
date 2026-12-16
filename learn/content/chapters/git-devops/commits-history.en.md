@@ -2,87 +2,70 @@
 title: "Commits and History"
 slug: commits-history
 section: git-devops
+description: "How to read the commit graph, what two dots and three dots change in a diff, and why the reflog stays local."
+tags: ["git", "log", "diff", "reflog"]
 code: none
-description: "What a commit object stores, how to read the log graph, and what a diff range and the reflog mean."
-tags: [git, log, diff, reflog]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-History is not a long notebook where only the last line matters. In Git, history is a directed graph of commits. Each commit points at its parent commits, so you always walk from the present toward the past. git log walks that graph. In a linear history every commit has one parent. A merge commit has two parents, so the graph shows a join there. This chapter covers the fields inside a commit, the useful log flags, the two-dot and three-dot diff, and the reflog. The reflog does not travel with a clone. It is a local diary on your machine.
+History is not a notebook where only the last line matters. Git stores commits as a directed graph, and you always walk from now back into the past. Remembering only `git log --oneline` leaves the author and the committer, two dots and three dots, and the reflog half answered. Where you'll see this in a real job is when someone says old code vanished, and the first step is the reflog on that machine. This chapter is how you read that graph.
 
-Remembering log --oneline is not enough for an interview. You should be able to say why the author and the committer can differ, why HEAD~2 and HEAD^2 are different, and why git diff A...B compares from the merge base. Those three questions also show up in everyday review. When someone says old code vanished, look at the reflog first, and do not assume Git erased the commit. An unreachable commit can be removed later by gc, but it is often still in the local diary. Numbers and hashes here are demos. This is not a real changelog from a company.
+## Definition
 
-## 1. Fields of a commit
+Commit history is a directed graph. Each commit points at its parent commits, so a walk always goes from the present toward the past. `git log` walks that graph. On a linear line each commit has one parent. A merge commit has two parents, so the graph joins two lines at that node.
 
-### 1.1 Tree, parents, and message
+A tiny example: `HEAD~2` is the first parent of the first parent. `HEAD^2` exists only when the current commit is a merge, and it is the second parent. The two spellings look alike and do different work.
 
-git cat-file -p HEAD shows a commit as text. The first line is the tree. Parent lines come next. Then come the author and the committer, with a name, an email, and a timestamp. The message follows a blank line. This is the pretty view. On disk the object is compressed. The first commit has no parent line at all. Two parents mean this is a merge commit. A third parent is possible, as in an octopus merge, but two parents are enough for daily work. Splitting the message into a subject and a body helps a team during review.
+## How it works
 
-A good message says why, not only which file changed. The diff already shows what. The reason is what people forget later. Keep a one-line subject near 50 to 72 characters so the log does not cut it off. The body can hold a ticket id if the team uses one, but do not put a fake metric or private customer data in it. A commit message can be reworded later with rebase -i, but that changes the commit id. Do not casually rewrite the message of a shared commit.
+### What is written inside a commit
 
-### 1.2 Author and committer
+`git cat-file -p HEAD` shows the commit as text. The first line is `tree`, then `parent` lines, then author and committer with name, email, and timestamp. The message comes after a blank line. That is the pretty view. On disk the object stays compressed. The first commit has no parent line. A third parent is possible, as in an octopus merge, but two parents are enough for ordinary work.
 
-On most commits the author and the committer are the same person, because you made the commit yourself. After a cherry-pick or a rebase, the author can stay the original person and the committer becomes the person who replayed it. There are two timestamps as well. The author date can stay original. The committer date can be the time of the replay. git log shows the author date by default, so the order can look surprising. git log --pretty=fuller shows both dates. Say this difference in an interview, because people often see only one name.
+A useful message says why. The diff already shows what. The reason is what you forget later, so keep the subject short enough that `log` does not cut it. A ticket id can sit in the body when the team uses one. Do not put private customer data in the message. The message is part of the commit object, so a reword changes the id.
 
-The email comes from user.name and user.email. You cannot fix a commit made with the wrong email without a rewrite, because the email is part of the commit object. Keep a local config inside the repo if you use two identities on one machine. The global config is for the whole user account. Do not invent a company email here. Use your own example address, such as dev@example.com. example.com is a domain reserved for documentation. Do not put a private mailbox in sample output.
+On most commits the author and the committer are the same person. When someone else records that object again, the author can stay the same and the committer becomes the new person. The author date and the committer date can differ too. `git log` shows the author date by default, which is why the order sometimes looks odd. `git log --pretty=fuller` shows both dates. The email comes from `user.name` and `user.email`. A wrong email is inside the object, so it stays until a rewrite. In a sample, use `dev@example.com`. `example.com` is a documentation domain.
 
-## 2. Reading the log
+### Log, show, and blame
 
-### 2.1 Graph and decorate
+`git log --oneline --graph --decorate -5` shows five commits in a short form. `--oneline` is one line. `--graph` draws the parent relation in ASCII. `--decorate` sticks HEAD, branch, and tag names on the commit. `-5` is a count, not a date. `git log -p` shows the full diff. `git log -- path` shows only commits that touched that path. `--follow` is a separate flag for a rename, or the old name can fall out of the list.
 
-git log --oneline --graph --decorate -5 shows the last five commits in a short form. --oneline is one line per commit. --graph shows parent relationships with ASCII lines. --decorate sticks HEAD, branch, and tag names onto the commit. -5 is a count, not a date. That short view is not enough when the bug is old. git log -p shows the patch, meaning the full diff. git log -- path/file shows only commits that touch that path. That is follow-the-path history, not a full biography of the file, because renames need the separate --follow flag.
+`git show HEAD` shows the message and the diff. `git show HEAD:path` reads the file from that commit's tree without changing the working tree. `git show --stat --oneline -1` first says which files were touched. `--name-only` is enough for a review checklist. These counts are Git's diff numbers, not a product metric. On a merge commit, `git show` can show a combined diff. `git show -m` shows a separate diff against each parent.
 
-git show HEAD shows that commit's message and diff. git show HEAD:path prints the version of the file stored in that commit's tree, without changing the working tree. That helps when you want to read an old function. git blame path shows the last commit beside each line. Blame does not say who first thought of the idea. It only says which commit last touched the line. Blame can be incomplete across moves and copies. Treat it as a hint, not as a final judgment.
+`git blame path` shows the last commit beside each line. It does not say who first thought of the idea. It only says which commit last touched the line. Blame can be incomplete across a move or a copy. `git log -S 'functionName'` is the pickaxe: commits where the count of that string changed. `-G` searches the patch with a regex. Keep this order: graph, then stat, then patch, then blame when you need one line.
 
-### 2.2 The patch of one commit
+### Range, tilde, and the reflog
 
-A full patch is sometimes very long. git show --stat --oneline -1 first tells you which files were touched and how many lines changed. You then decide whether to read the full diff. --name-only is enough for a review checklist. Those counts are Git's own diff numbers, not business numbers from a product. Do not turn them into a company metric. If the commit is a merge, git show can print a combined diff by default, which looks different from a normal patch. git show -m prints a separate diff against each parent.
+`git diff A B` and `git diff A..B` are a straight patch from the tree of A to the tree of B. The journey between them does not matter. `git diff A...B` with three dots first finds `merge-base(A, B)`, the most recent commit that is an ancestor of both, then diffs from that base to B. A review diff is often this: the feature work, without showing the old history of the target again. `git merge-base A B` prints that base. One extra dot changes the meaning.
 
-git log -S 'functionName' is the pickaxe search. It shows commits where the number of occurrences of that string changed. That can be more precise than a text search when you are looking for the moment a function was added or deleted. -G searches the patch with a regular expression. Both flags are worth remembering, but learn a simple log -- path first. Read history in this order: the oneline graph, then the stat, then the full patch, then blame if you need one line.
+`HEAD~1` and `HEAD^1` are the first parent, so they match. Tilde walks the first-parent chain. `HEAD^2` is the second parent, and on a normal commit Git errors because that parent does not exist. `git log --first-parent` hides the small commits of a side branch and shows the release line. `git log A..B` is the commits reachable from B and not from A. That is a set, not a tree diff. Both commands show dots, and the work differs.
 
-## 3. Diff ranges
+`git reflog` shows moves of HEAD: commit, switch, reset. `HEAD@{1}` is the previous position. After a wrong reset, `git switch -c rescue HEAD@{1}` creates a branch at that point. This diary is local. `git clone` does not copy the reflog. The other laptop will not have the same lines. Old entries expire, often after weeks or months, and then an unreachable commit can disappear in `gc`. Do not treat the number as a law.
 
-### 3.1 Two dots and three dots
+`git reset --soft` moves only the branch pointer, and the index and files stay staged. The default mixed mode moves the pointer and the index to that commit and leaves the working tree. `--hard` makes all three match that commit. Work that was never committed can be overwritten by a hard reset, and the reflog does not save that unsaved edit. For an ordinary file undo, `git restore -- path` does not move the pointer.
 
-git diff A B, or git diff A..B, is the patch from the tree of A to the tree of B. The journey between the two commits does not matter. Only the two endpoints matter. git diff A...B uses three dots. Git first finds merge-base(A, B), the most recent commit that is an ancestor of both. It then diffs from that base to B. A pull request diff is often this shape: the work on the feature branch since it left the target, without reprinting the old history of the target. Interviewers ask for this distinction often.
+| | Two dots `A..B` | Three dots `A...B` |
+| --- | --- | --- |
+| What it is | A straight patch from the tree of A to the tree of B | A patch from the merge base to B |
+| Syntax | `git diff A..B` | `git diff A...B` |
+| When to use | When you need the difference of two endpoints | When a review should show only one side |
+| Speed or memory | Changes from both sides can land in one patch | Only the B side, so the patch stays smaller |
+| Common pitfall | A review also shows the history of the target | Writing one dot too few and changing the meaning |
 
-If both branches have new commits after they split, a two-dot diff can mix changes from both sides. A three-dot diff shows only the work on the B side. That is why three dots are more useful during review. Look at the dot count on the command line. One extra dot changes the meaning. git merge-base A B prints that base commit. Run it yourself when a diff looks strange. Hashes here are demos too. Run the command in your own repository and compare the output.
+For a review, pick three dots, because they show the feature side and do not pull the old history of the target branch back into the patch.
 
-### 3.2 Tilde and caret
+## Example
 
-HEAD~1 is the first parent of the current commit. HEAD~2 is the first parent of that parent. A tilde always walks the first-parent chain. HEAD^1 is also the first parent, so HEAD~1 and HEAD^1 are the same commit. HEAD^2 exists only when the commit has two parents. It is the second parent, the branch that was merged in. The first parent is the branch you were on when you merged, often main. git log --first-parent shows only that line and hides the small commits of the side branch. That is a clean way to read release history.
-
-If you use HEAD^2 on a normal commit, Git reports an error, because a second parent does not exist. That error is worth remembering. It does not mean the syntax is nonsense. It means the commit is not a merge. The range A..B has a different meaning in the log than in diff. git log A..B is the commits reachable from B and not reachable from A. That is a set difference, not a tree diff. In an interview, say that a log range selects commits and a diff range compares trees. Both use dots, and the jobs differ.
-
-## 4. The reflog is local
-
-### 4.1 A diary of HEAD
-
-git reflog shows moves of HEAD: commit, switch, rebase, reset. Each line has a short id, such as HEAD@{1}. That is a previous position. If you reset to the wrong place, the reflog can still hold the old id. git switch -c rescue HEAD@{1} then creates a branch at that point. This recovery is local. The same reflog will not be on another laptop. git clone does not copy the reflog. Do not tell a team chat that the remote has the same diary. The remote has only the refs that were pushed.
-
-The reflog does not last forever. Git expires old entries, often on the order of 90 days, and unreachable commits can be removed by gc after that. The exact number of days depends on config, so do not treat a number as a law. The idea is that there is a recovery window, not a permanent archive. After you damage a shared branch, the reflog helps only on the machine that made the move. Other people still have the commit only if they fetched it. That is why rewriting published history is expensive.
-
-### 4.2 Reset and recover
-
-Remember git reset in three modes. --soft only moves the branch pointer. The index and the files stay as they are, so the changes remain staged. The default is mixed. It moves the pointer and the index to that commit, but leaves the working-tree files in place. --hard makes all three match that commit. Work that was never in HEAD or the index can disappear in a hard reset. The reflog can save commit moves. It does not save edits that were never committed if a hard reset overwrites them.
-
-git restore and git switch are safer than reset when you only want to change one file or one branch. reset can move the branch pointer, so a wrong argument changes where history currently sits. In modern Git, use reset when you really intend to move that pointer. For an everyday file undo, git restore -- path is the better command. In an interview, say the table of three modes, then add the warning that a hard reset discards uncommitted work. Try it in a demo repository, not on a shared branch.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This is a demo history. Hashes and messages in your repository will differ. The graph shows a fork when a merge or a branch exists.
+`~/demo` is a local repo that has `main` and `feature/menu`. The hashes will differ in your repo. The text below is example output, not a live server.
 
 ```bash read-log.sh
 git log --oneline --graph --decorate -5
 git show --stat --oneline -1
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 * a1b2c3d (HEAD -> main) Add menu cache
@@ -93,14 +76,14 @@ a1b2c3d Add menu cache
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
 
-Three dots diff from the merge base to the feature. Two dots go directly from the tree of main to the tree of the feature.
+Three dots diff from the merge base to the feature. The text below is example output, not a live server.
 
 ```bash diff-range.sh
 git merge-base main feature/menu
 git diff main...feature/menu
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 c7d8e9f0123456789abcdef0123456789abcdef01
@@ -113,165 +96,68 @@ index 1111111..2222222 100644
 +dal
 ```
 
-### 5.2 What you type next
+The graph shows parent lines. The stat reports one file and one insertion. The three-dot diff shows only the `dal` line, not the old history of `main`.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. When are `HEAD~1` and `HEAD^2` the same, and why is the reflog missing on another laptop?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A commit stores one tree, its parents, and the message. | Use this as the short definition of a commit.
-line: The log walks parent links from now back to the past. | Use this when someone expects the log to start at the first commit.
-line: Two dots compare two trees. Three dots start at the merge base. | Use this when a review diff looks larger than the branch.
-line: HEAD~2 follows the first parent twice. HEAD^2 is the second parent. | Use this when the two spellings get mixed.
-line: The reflog is local. A clone does not copy it. | Use this when someone hopes the remote still has their reset.
-line: A hard reset can discard work that was never committed. | Use this before suggesting reset --hard.
+:::answer
+`HEAD~1` and `HEAD^1` are the first parent, so they match. `HEAD^2` is the second parent, so it is not the same. The reflog is the diary of that machine. `git clone` does not copy it.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating `git log A..B` as `git diff A..B`. Log selects commits, and diff compares trees.
+- Reading three dots as two dots. The extra dot compares from the merge base.
+- Treating the author date as the committer date. A replay can split them.
+- Assuming the reflog exists on the remote. It exists only on the machine that moved HEAD.
+- A `git reset --hard` can also drop an uncommitted edit, and the reflog does not save it.
 
 ## Summary
 
-- **1. Fields of a commit.** git cat-file -p HEAD shows a commit as text. The first line is the tree. Parent lines come next. Then come the author and the committer, with a name, an email, and a timestamp. The message follows a blank line. This is the pretty view. On disk the object is compressed. The first commit has no parent line at all. Two parents mean this is a merge commit. A third parent is possible, as in an octopus merge, but two parents are enough for daily work. Splitting the message into a subject and a body helps a team during review.
-- **2. Reading the log.** git log --oneline --graph --decorate -5 shows the last five commits in a short form. --oneline is one line per commit. --graph shows parent relationships with ASCII lines. --decorate sticks HEAD, branch, and tag names onto the commit. -5 is a count, not a date. That short view is not enough when the bug is old. git log -p shows the patch, meaning the full diff. git log -- path/file shows only commits that touch that path. That is follow-the-path history, not a full biography of the file, because renames need the separate --follow flag.
-- **3. Diff ranges.** git diff A B, or git diff A..B, is the patch from the tree of A to the tree of B. The journey between the two commits does not matter. Only the two endpoints matter. git diff A...B uses three dots. Git first finds merge-base(A, B), the most recent commit that is an ancestor of both. It then diffs from that base to B. A pull request diff is often this shape: the work on the feature branch since it left the target, without reprinting the old history of the target. Interviewers ask for this distinction often.
-- **4. The reflog is local.** git reflog shows moves of HEAD: commit, switch, rebase, reset. Each line has a short id, such as HEAD@{1}. That is a previous position. If you reset to the wrong place, the reflog can still hold the old id. git switch -c rescue HEAD@{1} then creates a branch at that point. This recovery is local. The same reflog will not be on another laptop. git clone does not copy the reflog. Do not tell a team chat that the remote has the same diary. The remote has only the refs that were pushed.
-- **5. Edge.** An octopus merge can have more than two parents. Two are enough for everyday work.
+- **Graph.** Each commit points at parents, and `git log` walks from the present toward the past.
+- **Fields.** Tree, parents, author, committer, and message are part of the id, so an email needs a rewrite.
+- **Log.** `--graph` shows the relation, `--stat` shows files, and blame only reports the last touch.
+- **Dots.** Two dots compare endpoints. Three dots go from the merge base to one side.
+- **Reflog.** It is a local diary. `--soft` moves the pointer, and `--hard` can also overwrite uncommitted work.
 
-## Practice Questions
+Next, Branching and Merging shows the branch label, a fast-forward, and a three-way merge.
 
-1. How many parents does a merge commit have?
+## Practice
 
-:::answer
-**Answer:** A merge commit has at least two parents. The first commit in a repository has zero.
-
-1. A normal commit points at one parent.
-2. A merge joins two lines of work.
-3. The first parent is usually the branch you were on.
-4. The second parent is the branch that was merged in.
-
-**Edges:** An octopus merge can have more than two parents. Two are enough for everyday work.
-:::
-
-2. What is the difference between HEAD~2 and HEAD^2?
+1. What is the difference between `git diff main feature/menu` and `git diff main...feature/menu`?
 
 :::answer
-**Answer:** A tilde walks the first-parent chain. A caret selects the second parent.
-
-1. HEAD~1 and HEAD^1 are both the first parent.
-2. HEAD~2 is the first parent of the first parent.
-3. HEAD^2 exists only on a merge commit.
-4. On a normal commit, HEAD^2 produces an error.
-
-**Edges:** git log --first-parent hides the small commits of a side branch and shows the main line.
+Two dots, or a diff with no dots, is a straight patch from the tree of `main` to the tree of the feature. Three dots first find the merge base and then diff from that base to the feature. A review wants three dots because the old history of the target does not enter the patch.
 :::
 
-3. Why are git diff A..B and git diff A...B different?
+2. After a wrong `git reset`, where does the old commit come from?
 
 :::answer
-**Answer:** Two dots compare the endpoints. Three dots diff from the merge base to B.
-
-1. A..B goes directly from the tree of A to the tree of B.
-2. Three dots first find a base, the same idea as git merge-base.
-3. The diff then runs from that base to B.
-4. During review, three dots show the feature work on its own.
-
-**Edges:** If both branches moved forward, a two-dot diff can mix changes from both sides.
+`git reflog` shows the previous position of HEAD as `HEAD@{1}`. `git switch -c rescue HEAD@{1}` creates a branch at that point. This exists only on that machine. An edit that was never committed, and that `--hard` removed, is not in the reflog.
 :::
 
-4. When do the author and the committer differ?
-
-:::answer
-**Answer:** On a rebase or a cherry-pick, the author can stay original and the committer can become the person who replayed it.
-
-1. Both fields live inside the commit object.
-2. On a normal local commit the two are the same.
-3. A replay can also keep a different author date.
-4. git log --pretty=fuller shows both dates.
-
-**Edges:** The email is part of the commit. Fixing a wrong email needs a rewrite, and a rewrite changes the id.
-:::
-
-5. Why does the reflog not travel with a clone?
-
-:::answer
-**Answer:** The reflog is a local diary of HEAD moves. Git does not push it or clone it.
-
-1. Each switch, commit, reset, and rebase can write a line.
-2. HEAD@{1} is the name of a previous position.
-3. The same file is not on another laptop.
-4. The remote has only the refs that were pushed.
-
-**Edges:** Entries expire. There is a recovery window, not a permanent backup.
-:::
-
-6. What is the difference between git reset --hard and git reset --soft?
-
-:::answer
-**Answer:** Soft only moves the branch pointer. Hard changes the pointer, the index, and the working tree.
-
-1. Soft leaves the changes staged.
-2. Mixed, which is the default, also moves the index.
-3. Hard overwrites files so they match that commit.
-4. Uncommitted edits can disappear in a hard reset.
-
-**Edges:** The reflog can save committed moves. It does not save edits that were never committed and that a hard reset overwrote.
-:::
-
-## Assignment
-
-Create a demo repository with three commits. Run git log --oneline --graph --decorate and write, in your own words, the parent of each commit. Then run git show --stat -1 and git rev-parse HEAD~1. Make a merge so one commit has two parents, and try HEAD^2 only on that merge. Also note the error from the same command on a normal commit. Find your switch and commit lines in the reflog. Do not use a company repository. Write the hashes from your own demo.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is inside a commit object?
+Why can the author and the committer differ?
 ---
-A commit object stores the id of one root tree, zero or more parent ids, an author, a committer, and a message. The author and the committer each have a timestamp. The message comes after a blank line. The first commit has no parent. A merge commit has two or more parents. The id is derived from these fields, so changing the message or the email changes the id.
-
-The list of files is not stored as plain text inside the commit. The commit only points at the root tree, and the tree links names to blobs. git cat-file -p HEAD shows this structure as pretty text. On disk that same object is compressed.
+The author is the person who wrote the change, and the committer is the person who recorded the commit object. When you commit it yourself, they match. When someone else records that change again, the author can stay the same and the committer becomes the new person. There are two dates as well. `git log` shows the author date by default, and `--pretty=fuller` shows both.
 :::
 
 :::qa
-How does git log walk the graph?
+What is the difference between `HEAD~2` and `HEAD^2`?
 ---
-The log starts at the current commit and follows parent pointers backward. A linear history is one straight chain. A merge has two parents, so --graph draws two lines there. --oneline is one short line. --decorate attaches branch and tag names. -n limits the count.
-
-git log -- path shows only commits that changed that path. Renames need --follow. git log -p shows the patch. git log --first-parent hides the detail of a side branch and shows the line where the merges landed. All of these views are the same graph.
+Tilde walks the first-parent chain, so `HEAD~2` is the first parent of the first parent. `HEAD^1` is also the first parent, so `HEAD~1` and `HEAD^1` match. `HEAD^2` is the second parent, and it exists only when the commit is a merge. On a normal commit Git errors because that second parent does not exist. `git log --first-parent` shows only the first-parent line.
 :::
 
 :::qa
-How should you remember a two-dot diff versus a three-dot diff?
+Why is the reflog not on the remote?
 ---
-git diff A..B is the direct difference of two trees, from A to B. The commits in between do not matter. git diff A...B first finds the merge base, then diffs from that base to B. A pull request often shows the three-dot shape, so the old history of the target branch does not appear again in review.
-
-If both A and B moved forward, a two-dot diff can mix changes from both sides into one patch. Three dots show only the new work on B. git merge-base A B prints that base. The log range A..B is a different thing: it is a set of commits, not a tree diff.
+The reflog is the diary of the machine where HEAD moved: a commit, a switch, or a reset. `HEAD@{1}` is the previous position. `git clone` does not copy this diary, so the other laptop does not have the same lines. Old entries expire, and then an unreachable commit can disappear in `gc`. Rewriting published history is expensive because recovery exists only on the machine that moved HEAD.
 :::
 
 :::qa
-How does the reflog help after a reset?
+What do the three modes of `git reset` do?
 ---
-The reflog keeps older positions of HEAD. After a wrong git reset, HEAD@{1} or another old line can still point at the commit where you were. git switch -c rescue HEAD@{1} turns that point into a branch, so the commit stays reachable. This works only when the move happened on this machine.
-
-Clone and push do not copy the reflog. Entries expire later. A hard reset does not save edits that were never committed. For committed history, the reflog is a recovery window. Do not treat it as a permanent backup, and do not experiment with reset on a shared branch.
+`--soft` moves only the branch pointer. The index and the working tree stay as they are, so the changes remain staged. Mixed, which is the default, moves the pointer and the index to that commit and leaves the files. `--hard` makes all three match that commit. Work that was never committed can be removed by a hard reset. To bring a file back, `git restore` does not move the pointer.
 :::
-
-:::qa
-What is the difference between git show and git log -p?
----
-git show prints one commit, HEAD by default, with its message and patch. git log -p prints patches for many commits by walking the parent chain. When you want the latest change, show is enough. When you want the sequence, use log -p, often with a path limit.
-
-On a merge commit, show can print a combined diff. git show -m gives a separate diff against each parent. --stat works with both commands and shows only file counts. Those counts are not business metrics. They are only the line counts of this patch.
-:::
-
-:::qa
-Why is the first parent special?
----
-When you stand on main and merge a feature, the first parent of the merge commit is the old tip of main. The second parent is the tip of the feature. git log --first-parent uses that convention to show only the main line. A tilde walks that same chain, so HEAD~3 is three first parents back, not three arbitrary commits.
-
-This breaks when people merge in the other direction, for example by merging main into the feature and then fast-forwarding. Then the first parent is not the one you expected. A team should keep the merge direction consistent. The meaning of history depends on the order of the parents.
-:::
-

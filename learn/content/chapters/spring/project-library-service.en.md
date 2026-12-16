@@ -474,7 +474,7 @@ The chain marks GET /cards/** as permitAll. POST goes through anyRequest and is 
 - **Health.** The status is `200` and the body status is `UP`, with the groups.
 - **Errors.** A blank name is `400` and `name`. Id `9` is `404` and `missing`.
 
-The next work is to join this service with the other courses. This stack is enough for now: JPA, validation, advice, JWT, health, and a slice test.
+The next chapter is microservices. One app can become several apps, each with its own job and its own data.
 
 ## Practice
 

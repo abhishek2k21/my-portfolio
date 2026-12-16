@@ -131,7 +131,7 @@ Try it yourself. Two threads call `synchronized add` on one desk, then both join
 - **Join.** Both threads finish before the print. The total is 2.
 - **Split.** The file program and the counter program each have a stable output.
 
-This is the end of the Java Core track. A note, a file, and a count, each from a tool in an earlier chapter.
+The next chapter is design patterns. The note, the file, and the count stop here. A pattern is a name for those classes.
 
 ## Practice
 

@@ -1,81 +1,62 @@
 ---
-title: Rebase
+title: "Rebase"
 slug: rebase
 section: git-devops
+description: "Rebase replays commits onto a new base, so the id changes, and a force push on a shared branch can drop someone else's work."
+tags: ["git", "rebase", "history", "force-with-lease"]
 code: none
-description: "Rebase replays commits onto a new base, why the hashes change, and why a force push on a shared branch is dangerous."
-tags: [git, rebase, history, force-with-lease]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Rebase means taking your commits and applying them again on a new base. If your feature branch started from an old tip of main, and main moved ahead, git rebase origin/main replays the commits that are unique to your branch onto the new tip of origin/main. Each replay creates a new commit id, because the parent changed and the commit object content changed. The end result in the files is often the same as a merge, but the shape of history becomes a straight line. There is no merge commit. The old commits stay in the database until no ref holds them.
+When `main` moves ahead and your feature branch started from the old tip, your work is tested on the old base. Rebase applies that work again on the new tip. The files often end up like a merge, but the history becomes a straight line and every commit id changes. Where you'll see this in a real job is when a commit someone already pulled gets rebased and force-pushed, and their work disappears from the branch. This chapter is that replay, and when to leave it alone.
 
-Rebase is the right tool when the commits exist only on your local branch and nobody else has pulled them. Do not rebase a commit that other people already use. Their history will no longer match your new ids. The push then needs a force update. --force-with-lease is safer than --force, because it fails when the remote moved ahead after your last fetch. It is still a rewrite. Do not force-push main or master. If a conflict appears, rebase stops. Fix it and use --continue, or use --abort to return to the state from before the rebase.
+## Definition
 
-## 1. What a replay does
+Rebase means picking up your commits and applying them again on a new base. `git rebase origin/main` finds the commits that are on the current branch and not reachable from `origin/main`. It applies their patches on the new tip, in the old order, one by one. Each replay writes a new commit object, because the parent changed. The old ids stay in the database until some ref still holds them.
 
-### 1.1 Unique commits
+A tiny example: the feature has two commits and `main` gained one new commit. After the rebase those two changes sit in a straight line on the tip of `main`, with new ids. No merge commit is written.
 
-git rebase origin/main finds the commits on your current branch that are not reachable from origin/main. It applies those patches onto the new base, one by one, in the old order. If a patch applies cleanly, Git writes a new commit. The author name often stays the same. You become the committer, and the committer date can be now. That is why the time order in the log can look odd. The parent pointer is the tip of origin/main for the first new commit, then the new commits chain together. The old ids are not visible from HEAD, but the reflog still knows them.
+## How it works
 
-Run git fetch origin before a rebase. Without a fetch, origin/main is your old copy, and you replay onto a stale base. fetch updates the remote-tracking ref. It does not move your local main until you merge or rebase. Many people stay on the feature branch, run git rebase origin/main, and later fast-forward main. The --rebase flag of pull is the same idea: fetch first, then rebase. Use git pull --rebase origin main when you want the current branch to stay straight on top of remote main.
+### Why a replay changes the id
 
-### 1.2 Why the id changes
+A commit id is built from the tree, the parents, the author, the committer, and the message. Rebase changes the parent, so the id must change, even when the diff looks the same. The tree can change too when the base has new lines and the patch joins them. This is not a label slide. A fast-forward slides a label. Rebase writes new objects. The author name often stays. You become the committer, and the committer date can be now. That is why the time order in the log sometimes looks odd.
 
-A commit id is built from the tree, the parents, the author, the committer, and the message. Rebase changes the parent, so the id must change, even when the diff looks the same. The tree can change too if the base has new lines and the patch combines with them. Do not say that rebase only slides a label. A fast-forward slides a label. Rebase writes new objects. git range-diff is the tool that compares the old commits with the new ones, but for an interview it is enough that the ids are new and the old objects remain until they become unreachable.
+Run `git fetch origin` before the rebase. Without a fetch, `origin/main` is your old copy, and you replay onto the old base. `fetch` updates the remote-tracking ref. Local `main` does not move yet. Many people stay on the feature and run `git rebase origin/main`, then fast-forward `main`. `git pull --rebase` fetches first, then rebases. When the patch applies cleanly, a new commit appears. The old ids are gone from HEAD, but the reflog still knows them.
 
-If you pass --abort during a rebase, Git moves the branch back to the tip from before the rebase. That is reliable when you left the working tree clean before starting. Do not insert extra manual commits in the middle. --continue works after conflicts are resolved and added to the index. --skip drops the current commit. Skip is dangerous when you think the patch is useless but it actually holds a necessary line. Read the patch before you skip.
+### Only your history, and the interactive list
 
-## 2. Rebase and merge
+A merge does not rewrite published history. It adds a new commit with two parents. Rebase straightens the story, as if the feature had always started from the latest `main`. A straight line is easier to read in review. It is harder later to see which commits were reviewed together, unless the pull request record is stored apart. Rebasing local commits before the push is common, so you test on the latest base.
 
-### 2.1 Different shape, often the same result
+The rule is this: rewrite only history that only you have. A shared branch where two people commit, rebased and force-pushed, can drop their commits from that label. If the branch is only yours and you pushed it as a backup, an update you thought through is a different case. If another developer started from that branch, talk first, or use a merge.
 
-A merge does not rewrite published history. It adds a new commit with two parents. You can see when the feature split and when it joined. Rebase straightens that story, as if the feature had always started from the latest main. A straight line is easier to read in review. Later it is harder to see which commits were reviewed together, unless a merge commit or the pull request record remains. The host stores the pull request separately. Git itself has no pull-request object.
+`git rebase -i origin/main` opens a todo list. `pick` keeps the commit. `reword` changes the message. `squash` joins it into the previous commit and keeps the message. `fixup` joins it and drops the message. `drop` removes it. `edit` stops in the middle. Every choice writes new ids. Squashing small local commits into one clean commit helps review. On a public branch that breaks the rule. A `git commit` in the middle, without `--continue`, can create an extra commit. Status says rebase in progress. Do not delete the directory by hand. Use `--abort`.
 
-Rebasing local commits before a push is common. You test your work on top of the latest main. Rebasing a shared branch where two people are committing, then force-pushing, can overwrite their commits. The golden rule is this: rewrite only history that exists only on your machine. If the branch is yours alone and you pushed it as a backup, updating it with a lease can be acceptable. If another developer started from that branch, use a merge or talk to them first.
+### Lease, continue, and abort
 
-### 2.2 Interactive rebase
+A normal `git push` is rejected when the remote has commits you do not have. After a rebase your branch is no longer a descendant of the old remote tip, so a normal push fails. `--force` removes that check and writes the remote label to your new tip. Commits that existed only on the remote disappear from that branch. `--force-with-lease` pushes only when the remote is still on the id you saw at the last fetch. If someone else pushed, the command stops. Fetch, then look at their work.
 
-git rebase -i origin/main opens a todo list in an editor. pick keeps the commit. reword changes the message. squash and fixup fold a commit into the previous one. fixup throws the message away. drop removes the commit. edit stops in the middle so you can change the content. Every choice creates new ids. Do this while the commits are not yet final for review. An interactive rebase on a public branch breaks the same golden rule. Squashing small local commits into one clean commit helps review, because the reviewer does not have to read the typo-fix commits.
+Lease is not magic safety. If you fetch and then run lease without reading their commits, the expected id is already updated, and you can still overwrite their work. Do not force `main`, `master`, or a release branch. Host protection can reject the force. Local Git does not guarantee that. A tag stays on the old id after a rebase until you move the tag too. Moving a release tag can break consumers. A signed commit signs the old bytes, so the new commit must be signed again.
 
-Autosquash can fold fixup! commits by itself during rebase -i --autosquash. That is an advanced habit. Understand a normal squash first. If you run git commit during a rebase without --continue, you can create an extra commit that was not in the todo list. Status shows that a rebase is in progress. Read that message. A .git/rebase-merge directory, or a similar one, means the operation is unfinished. Do not delete it by hand. Use --abort. Removing the directory by hand can leave the repository stuck in the middle.
+In a conflict the markers match a merge. During a rebase Git first checks out the onto branch and cherry-picks your commit. So `--ours` means the branch you are rebasing onto, and `--theirs` means the commit being replayed. Treating your line as ours is wrong. Read the file. Remove the markers, test, `git add`, then `git rebase --continue`. `--skip` drops the current patch. Read the patch before you skip, because a needed line can sit in it. `--abort` returns the branch to the tip from before the rebase, when the working tree started clean. Abort can wipe unsaved text in the conflict file.
 
-## 3. Shared commits
+Cherry-pick is a copy of one commit. Rebase is a series of cherry-picks. Revert is the reverse patch. All three write a new id. None of them edits an old object in place.
 
-### 3.1 Force and lease
+| | Merge | Rebase |
+| --- | --- | --- |
+| What it is | A new commit, two parents, old ids unchanged | A replay of unique commits, new ids |
+| Syntax | `git merge feature/menu` | `git rebase origin/main` |
+| When to use | Shared history that other people already use | Only your local commits, before the push |
+| Speed or memory | One extra commit, old objects unchanged | A new object per replay, old ones kept while a ref holds them |
+| Common pitfall | A long graph where the feature boundary is hard to see | `--force` on a shared branch drops someone else's work |
 
-A normal git push is rejected when the remote has commits you do not have. That is the fast-forward rule on remote refs. After a rebase, your branch is no longer a descendant of the old remote tip, so a normal push fails. --force removes that check and writes the remote label to your new tip. Commits that existed only on the remote disappear from that branch. --force-with-lease pushes only when the remote is still on the id you saw at the last fetch. If someone else pushed, the command stops. Fetch and look at their work.
+Pick rebase only for your own unpushed commits, and merge on a shared branch, because rebase writes new ids and other people stay stuck on the old ones.
 
-A lease is not magic safety either. If you fetch and then force-with-lease without looking at their commits, you can still overwrite their work, because the expected id has been updated. A lease means an expected value. You set that expected value consciously when you push after a careful fetch. Do not make it a blind habit. And do not force main, master, or a release branch. Those should have protection that rejects a force update. Protection lives on the host. Local Git does not guarantee it.
+## Example
 
-### 3.2 When not to rebase
-
-A tag sits on a commit. If you rebase that commit, the tag stays on the old id unless you move the tag too. Moving a release tag can break consumers, because they already downloaded that id. After a release, a fix is a new commit, not a rewrite of the old one. Signed commits also break on rebase, because the signature covers the old bytes. The new commit has to be signed again. That matters when a team checks signatures.
-
-If you rebase a shared branch by mistake, do not force-push immediately. Tell the team. The reflog can still find the old tip. Do not assume a normal push means everything is fine while the remote is still old. People who are on the old ids have to sync with the new history, often by rebasing their own local commits too. That coordination is expensive. Keep the rule clear in advance: a feature branch is either personal or shared. Rebase is fine on a personal branch. A merge is fine on a shared branch.
-
-## 4. Stop or continue
-
-### 4.1 Continue after a conflict
-
-Conflict markers during a rebase are the same markers you see in a merge. The difference is that the names ours and theirs feel reversed. During a rebase, Git first checks out the onto branch and cherry-picks your commit. So --ours means the branch you are rebasing onto, and --theirs means the commit being replayed. Thinking of your own feature line as theirs is odd, but that is what the command does. Read the file. Do not run a blind --theirs. Remove the markers, test, git add, then git rebase --continue.
-
-git status says a rebase is in progress and lists unmerged paths. --continue fails while any unmerged path remains. If the resolution is to delete the file, mark that with git rm. After --continue, Git tries the next patch. One rebase can hold several conflicts, because each commit is its own patch. In a merge you combine once. In a rebase you combine on every commit. Rebasing a long branch every day can therefore be tiring. Keep the branch short.
-
-### 4.2 Abort puts it back
-
-If the conflict does not make sense, --abort is the right choice. You return to the branch tip from before the rebase. You can then choose a merge, or start the rebase again after you understand the base. Abort does not keep edits you typed into the conflict file and did not add, so decide first. Do not --abort another person's rebase on a shared machine. Read status first. If the message names another operation, such as a merge or a cherry-pick, use that operation's abort. git merge --abort will not stop a rebase.
-
-Cherry-pick copies one commit onto the current branch. A rebase is a series of cherry-picks. A cherry-pick conflict also ends with --continue or --abort. Revert applies the inverse patch of a commit. Revert can conflict too if later commits touched the same lines. Keep ids and parents in mind for all three. Cherry-pick creates a new id. Revert creates a new id. Rebase creates many new ids. None of them edits an old object in place. Git always writes a new object.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-Fetch first so origin/main is current. This output is for patches that apply cleanly. On a conflict the command stops and status looks different.
+In `~/demo`, fetch first, then rebase the personal branch `feature/menu`. Do not run this on `main`. The text below is example output, not a live server.
 
 ```bash rebase-feature.sh
 git fetch origin
@@ -83,185 +64,88 @@ git switch feature/menu
 git rebase origin/main
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 Switched to branch 'feature/menu'
 Successfully rebased and updated refs/heads/feature/menu.
 ```
 
-This is only for a personal feature branch. Do not run it on main. The lease fails when the remote changed after your last fetch.
+Lease fails when the remote changed after the last fetch. The text below is example output, not a live server.
 
 ```bash lease-push.sh
 git push --force-with-lease origin feature/menu
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 To origin
  + a1b2c3d...b2c3d4e feature/menu -> feature/menu (forced update)
 ```
 
-### 5.2 What you type next
+The first output appears when the patches apply cleanly. The second writes the remote label to the new id. The `+` shows a forced update. This is for a personal branch.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why does rebase change the id, and when is lease still unsafe right after a fetch?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Rebase replays my commits onto a new base and writes new ids. | Use this as the one-sentence definition.
-line: A fast-forward moves a label. A rebase writes new commits. | Use this when the two get mixed.
-line: I only rebase commits that nobody else has pulled. | Use this to state the golden rule.
-line: Force-with-lease checks the remote id I last fetched. | Use this instead of offering a bare force push.
-line: During a rebase, ours is the branch I am rebasing onto. | Use this before touching --ours.
-line: If the conflict is unclear, I abort and return to the old tip. | Use this when you are tempted to delete the rebase directory.
+:::answer
+The id is built from the parents, and the new base changes the parent. Lease checks the expected id. If the fetch already updated that expected id and you did not read the new commits, lease can overwrite them.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating rebase as a fast-forward. A fast-forward moves a label. Rebase writes new objects.
+- Rebasing onto `origin/main` without `git fetch`. That ref can be an old remote-tracking copy.
+- Running `--force` on a shared branch. Unique commits on the remote leave that label.
+- Treating `--ours` as your feature during a rebase. Ours is the onto branch.
+- Using `--skip` without reading the patch. A needed line can sit in that commit.
 
 ## Summary
 
-- **1. What a replay does.** git rebase origin/main finds the commits on your current branch that are not reachable from origin/main. It applies those patches onto the new base, one by one, in the old order. If a patch applies cleanly, Git writes a new commit. The author name often stays the same. You become the committer, and the committer date can be now. That is why the time order in the log can look odd. The parent pointer is the tip of origin/main for the first new commit, then the new commits chain together. The old ids are not visible from HEAD, but the reflog still knows them.
-- **2. Rebase and merge.** A merge does not rewrite published history. It adds a new commit with two parents. You can see when the feature split and when it joined. Rebase straightens that story, as if the feature had always started from the latest main. A straight line is easier to read in review. Later it is harder to see which commits were reviewed together, unless a merge commit or the pull request record remains. The host stores the pull request separately. Git itself has no pull-request object.
-- **3. Shared commits.** A normal git push is rejected when the remote has commits you do not have. That is the fast-forward rule on remote refs. After a rebase, your branch is no longer a descendant of the old remote tip, so a normal push fails. --force removes that check and writes the remote label to your new tip. Commits that existed only on the remote disappear from that branch. --force-with-lease pushes only when the remote is still on the id you saw at the last fetch. If someone else pushed, the command stops. Fetch and look at their work.
-- **4. Stop or continue.** Conflict markers during a rebase are the same markers you see in a merge. The difference is that the names ours and theirs feel reversed. During a rebase, Git first checks out the onto branch and cherry-picks your commit. So --ours means the branch you are rebasing onto, and --theirs means the commit being replayed. Thinking of your own feature line as theirs is odd, but that is what the command does. Read the file. Do not run a blind --theirs. Remove the markers, test, git add, then git rebase --continue.
-- **5. Edge.** The tree can change too if new lines on the base combine with the patch.
+- **Replay.** Rebase applies unique commits on a new base and writes a new object at each step.
+- **Id.** A new parent means a new id, even when the diff looks the same. The author can stay, and the committer can change.
+- **Rule.** Rewrite only history nobody else has pulled. Keep a merge on a shared line.
+- **Lease.** `--force-with-lease` checks the last fetched id. Right after a fetch, without reading, it is not safety.
+- **Stop.** On a conflict, add and `--continue`. If you cannot tell, `--abort` returns the old tip.
 
-## Practice Questions
+Next, Merge Conflicts shows the markers, ours and theirs, and how to mark a file resolved.
 
-1. Why does rebase change the commit id?
+## Practice
 
-:::answer
-**Answer:** The parent is part of the commit object. A new parent produces a new hash.
-
-1. Rebase applies the patches of the unique commits onto the new base.
-2. It writes a new object and does not edit the old one.
-3. The author can stay and the committer can change.
-4. The old id can still be found in the reflog.
-
-**Edges:** The tree can change too if new lines on the base combine with the patch.
-:::
-
-2. How does the history shape of rebase differ from merge?
+1. Why does a normal `git push` fail after a rebase?
 
 :::answer
-**Answer:** A merge keeps a join commit with two parents. A rebase makes a straight line.
-
-1. A merge does not rewrite published commits.
-2. A rebase creates new ids.
-3. The end result in the files can often be the same.
-4. A team needs one policy.
-
-**Edges:** A straight line shows less about which commits were reviewed together.
+A remote ref moves forward only when your tip is a descendant of its old tip. Rebase writes new ids, so your branch is no longer on that descendant chain. A normal push is rejected. An update needs a force, and on a personal branch `--force-with-lease` checks the expected id.
 :::
 
-3. What is the golden rule?
+2. In a rebase conflict, whose file is `--ours`?
 
 :::answer
-**Answer:** Rewrite only history that other people are not already using.
-
-1. Local unpushed commits are fine to rebase.
-2. A force push on a shared branch can erase other people's work.
-3. Do not rebase a commit that a release tag already names.
-4. If the branch is shared, talk first.
-
-**Edges:** A signed commit becomes invalid after a rebase, because the signature covers the old bytes.
+Git first checks out the onto branch and cherry-picks your commit. `--ours` is the side of the branch you are replaying onto, often `origin/main`. `--theirs` is your commit. If you check out ours because you think it is your line, you throw your own work away.
 :::
 
-4. What is the difference between --force and --force-with-lease?
-
-:::answer
-**Answer:** Force always overwrites the remote label. A lease does it only when the remote is still on the expected id.
-
-1. After a rebase, a normal push is not a fast-forward.
-2. --force removes that check.
-3. A lease compares against the id from the last fetch.
-4. Do not run either of them on main.
-
-**Edges:** A lease can still overwrite someone else's work if you fetch and then push without reading.
-:::
-
-5. Who is ours during a rebase conflict?
-
-:::answer
-**Answer:** Ours is the branch you are rebasing onto, not your feature.
-
-1. Git checks out the onto branch and cherry-picks your commit.
-2. Theirs is the commit being replayed.
-3. Read the file. Do not run a blind flag.
-4. After git add, run git rebase --continue.
-
-**Edges:** During a merge, ours is the current branch. During a rebase, the names flip.
-:::
-
-6. When should you use --abort?
-
-:::answer
-**Answer:** When the conflict does not make sense and you want the tip from before the rebase.
-
-1. --abort moves the branch pointer back.
-2. The working tree should have been clean at the start.
-3. Do not delete the rebase directory by hand.
-4. merge --abort does not stop a rebase.
-
-**Edges:** Read status. If the operation is a cherry-pick, use cherry-pick --abort.
-:::
-
-## Assignment
-
-Create two local branches. Add an extra commit on main after the feature already has one commit. On the feature, run git rebase main, using that as the base the way you would after a fetch. Use git log --oneline --graph to see that the line is straight and the ids changed. Then find the old tip in the reflog. A second time, change the same line on both sides on purpose, fix the file, add it, and run --continue. Read --force-with-lease only against a demo remote of your own. Do not run it on main. Do not rebase a company's shared repository.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does rebase do in simple words?
+How does the shape of history differ between rebase and merge?
 ---
-Rebase finds the commits on your branch that are not on the new base, and applies their patches onto that base one by one. Each clean patch becomes a new commit. The id changes because the parent changed. History looks straight, without a merge commit. The old commits can be found from the reflog until they expire.
-
-Fetch first, or you replay onto a stale origin/main. The author often stays the same and you become the committer. At the end the files can look like a merge, but the objects are new. A fast-forward only moves a pointer. Rebase writes objects.
+A merge adds a new commit with two parents, and the old ids stay as they were. Rebase replays your unique commits onto a new base and writes a new object at each step. The files often match at the end. The graph becomes a straight line, as if the feature had started from the latest base. Rebase on published commits splits the history of people who still have the old ids.
 :::
 
 :::qa
-When is rebase fine, and when is it not?
+Why does the commit id change during rebase?
 ---
-Rebase is fine when the commits live only on your local or personal backup branch. You can straighten them before a push. Rebase is not fine when other developers have started work from those commits, or when a release tag sits on that id. A force push splits their history away from your new ids.
-
-Keep a merge on a shared branch, or get a written team rule first. Never practice a force push on main. If you make a mistake, tell the team and show the old tip from the reflog. Do not quietly force a second time.
+The id is built from the tree, the parents, the author, the committer, and the message. Rebase changes the parent, so the id must change, even when the patch looks the same. The author often stays and the committer becomes the person who replayed it. Old objects stay in the database while the reflog or some ref holds them. A fast-forward does not do this. It only slides a label.
 :::
 
 :::qa
-What does --force-with-lease protect?
+What is the difference between `--force` and `--force-with-lease`?
 ---
-A normal push succeeds on the remote only when it is a fast-forward. After a rebase your tip is not a descendant of the old remote tip, so the push is rejected. --force removes that check and overwrites the label. --force-with-lease overwrites only when the remote is still on the id you expect, usually the id from the last fetch.
-
-If someone pushed in between and you have not fetched, the lease stops. If you fetch and push without reading, the lease will not save you. A lease is an expected value, not a replacement for thinking. Do not use it on main.
+Both write the remote branch to your new tip when a normal push is rejected. `--force` does not check an expected id, so commits that existed only on the remote can leave that label. `--force-with-lease` pushes only when the remote is still on the id you saw at the last fetch. If someone else pushed in between, the command stops. After a fetch, lease can still overwrite if you never read their commits.
 :::
 
 :::qa
-What are squash and fixup in an interactive rebase?
+When should you not rebase?
 ---
-git rebase -i opens a todo list. squash folds a commit into the previous one and lets you keep a message. fixup also folds it but throws that commit's message away. reword only changes the message. drop removes the commit from the new history. Every action changes the id.
-
-This is a tool for cleaning personal commits before review. Do not run it on public history. Do not run a random git commit in the middle. If status says a rebase is in progress, use --continue or --abort. Do not delete the rebase directory by hand.
+Do not rebase a commit that other people already use. Their ids will not match your new ids. A release tag stays on the old id, and moving the tag can break consumers. A signed commit signs the old bytes. Do not force `main` or a release branch. If a conflict does not make sense, `--abort` returns the old tip. On a shared branch a new merge commit costs less than a rewrite.
 :::
-
-:::qa
-How do you tell a rebase conflict apart from a merge conflict?
----
-The markers look the same. The status message is different: rebase in progress, or merging. During a rebase, ours is the branch you are rebasing onto, and theirs is your commit being replayed. During a merge, when you stand on main, ours is main and theirs is the feature.
-
-Read the file. Use --ours or --theirs only when you want the whole file from one side. Then git add, then git rebase --continue. Each commit is a separate patch, so the next conflict can appear again. If it does not make sense, --abort.
-:::
-
-:::qa
-How are cherry-pick and rebase related?
----
-Cherry-pick applies one commit's patch onto the current branch as a new commit. Rebase does that for every commit that is not on the base, in order. Both create new ids. Both stop on a conflict and accept --continue or --abort.
-
-Revert is the inverse patch, as a new commit. Revert can conflict too. None of these edit an old object. If you want to copy one bug fix onto a release branch without the whole feature line, cherry-pick is the right tool. If you want the whole branch straight on the latest main, choose rebase or merge.
-:::
-

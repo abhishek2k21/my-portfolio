@@ -2,37 +2,68 @@
 title: "Race and synchronized"
 slug: race-and-synchronized
 section: java-concurrency
-description: "Two reads of 0 can both write 50. The same lock makes the two adds print 100."
-tags: ["race","synchronized","happens-before"]
+description: "Two reads can keep the same old number. One monitor carries both updates to 100."
+tags: ["race", "synchronized", "happens-before"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Two cooks read a slip that says 0. Each adds 50 in their head and writes 50. The slip ends at 50, and one cook's work vanished. That is a lost update. The program does not throw. A green test can hide it, because a lucky schedule still prints 100. synchronized is the door on that slip. One thread holds the lock, does the read and the write, and releases the lock. The other thread waits. The counter then moves from 0 to 50 to 100. This chapter shows the lost update as a fixed trace, then the locked adds that print 100.
+In Java Core, `synchronized` turned two entries into `2`. Here that rule is open: `+=` is three steps, and another thread can step into the middle. The program throws no exception. One lucky run can print `100` while the race is still there. An interviewer asks about a lost update and about which object the monitor is. Where you'll see this in a real job, two requests read one balance and both write that same new balance, so one payment disappears.
 
 ## Definition
 
-plates += 50 is three steps: read the int, add 50, write the int back. If two threads do those steps on the same field with no happens-before between them, both can read 0 and both can write 50. LostUpdateSim performs that interleaving on purpose, on one thread, so the output is 50 every time. A real race is the same steps on two threads, and one run can still print 100. One lucky 100 is not a proof. synchronized (lock) means the running thread acquires that object's monitor. Another thread that synchronizes on the same object waits. An unlock on a monitor happens-before every later lock on that same monitor. The lock is the object's identity. A different object is a different lock, and two different locks do not exclude each other. The same thread may enter a monitor it already holds. That is reentrancy. LockedAdds uses one lock for both adds, then joins, and prints 100.
+A race means two threads work on one shared variable with no happens-before between them. A lost update is the usual shape. Both read the old value. Both write a new value from that old value. One write erases the other. In English this compound action is a read-modify-write. `score += 50` reads, adds `50`, and writes back. `synchronized` is the monitor of one object, and one thread at a time finishes those three steps on it. Tiny trace: when both reads keep `0`, the final value stays `50`.
 
-Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
+## How it works
+
+### Three steps, one slot
+
+`+=` is not one machine instruction. The compiler splits it into a load, an add, and a store. One thread can load `0`, the other can load `0`, and both can store `50`. The slot is left at `50`. The second `50` was never added. `LostUpdateSim` writes that interleaving on purpose, on one thread. The output is `50` on every run. Two real threads can still leave `100`, when the first store happens before the second load. That lucky `100` is not proof. The proof is a program where the second thread cannot load before the first thread has stored.
+
+One store of an `int` does not tear. You will not see half a number. Java keeps a single `int` write atomic. What is not atomic is reading and then writing from that read. Two stores into two fields are not one story either. The first field can be new while the second is still old. This chapter's counter is one field.
+
+### The monitor is an object
+
+`synchronized (lock)` makes the running thread acquire the monitor of `lock`. Another thread that uses `synchronized` on that same object waits. When the block ends, the monitor is released, whether the block returns or throws. An unlock happens-before every later lock of that same monitor. What the first thread wrote inside the block, the next thread can read inside the block. `LockedAdds` gives both adds one `lock`. Whatever the order, the first add writes `50` and the second writes `100`. Both joins come before the print.
+
+The lock is not the variable's type. The lock is the object's identity. Two calls to `new Object()` are two monitors. If the two threads synchronize on different objects, both can enter and both can read `0`. The sample keeps one `static final` object so the identity does not change. The lock of a `synchronized` method is `this`. The lock of a static `synchronized` method is the class object. An instance method and the class lock are different. Two threads, one in the instance method and one in the static method, do not wait for each other.
+
+The same thread can take the monitor again. That is reentrancy. An outer `synchronized` and an inner `synchronized`, on the same object and the same thread, do not wait the second time. The hold lasts until the outer block ends. The other thread stays outside until then. That count shows up as a number in the `ReentrantLock` chapter. Here the point is that a thread does not stall on its own lock.
+
+### Locking only the write is not enough
+
+If the read sits outside the lock and only the store sits inside, both threads may already have read `0`. The lock will order the stores, and both stores can still write `50`. The whole read-modify-write belongs in one block. Two blocks, even on the same lock, still let the other thread in between if you read in the first block and write in the second. Keep the three steps in one block.
+
+The print is outside the lock. It is still safe, because both joins happen before the print. `join` gives `main` an order through the worker's unlock. Without `join`, the print can see the old `0`, even when the lock inside was right. A shared read that is neither on the lock nor after `join` can still be a race.
+
+`synchronized` is not `join`. The lock excludes: one thread inside, the other outside. `join` waits for termination. Both tools are in this program, for different jobs. The lock keeps the adds from overlapping. `join` places the print after both adds.
+
+| | Lost update | synchronized block |
+| --- | --- | --- |
+| What it is | Two reads, one old value, one write erased | One thread on one object, the whole read-modify-write |
+| Syntax | `score += 50` on two threads | `synchronized (lock) { score += 50; }` |
+| When to use | To show that a compound step can split | A shared counter that must keep every add |
+| Speed or memory | No extra object, and the result can be wrong | The monitor sits on that object |
+| Common pitfall | Treating one lucky `100` as proof | Synchronizing on two different objects |
+
+Which one should you pick? For a shared `+=`, use `synchronized` on one object. Use a second object only when it is a second counter.
 
 ## Example
 
-Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
-
-Both reads capture 0. The second write stores 50. The first write of 50 is gone. This file does the interleaving on one thread so the lost update is stable.
+Both reads keep `0`. The second store writes `50` from that same `0`. Guess the last line. This trace is on one thread so the number is the same on every run.
 
 ```java LostUpdateSim.java run
-// The build checks this run.
 public class LostUpdateSim {
     public static void main(String[] args) {
-        int plates = 0;
-        int readA = plates;
-        int readB = plates;
-        plates = readA + 50;
-        plates = readB + 50;
-        System.out.println(plates);
+        // both reads keep 0, so the second write leaves 50
+        int score = 0;
+        int readA = score;
+        int readB = score;
+        score = readA + 50;
+        score = readB + 50;
+        System.out.println(score);
     }
 }
 ```
@@ -43,21 +74,23 @@ public class LostUpdateSim {
 50
 ```
 
-Both threads add 50 inside synchronized on one lock, then main joins them.
+`readA` and `readB` are both `0`. The first store writes `50`. The second store writes `0 + 50` again. The first `50` is erased. The expected `100` is never built in this trace. A real race runs these steps on two threads, and luck can still leave `100`. The `50` in this file shows the steps with that luck removed.
+
+Both threads add `50` inside one monitor. `main` joins both and then prints. Guess the line.
 
 ```java LockedAdds.java run
-// The build checks this run.
 public class LockedAdds {
-    static int plates = 0;
+    static int score = 0;
     static final Object lock = new Object();
     public static void main(String[] args) throws Exception {
-        Thread a = new Thread(() -> { synchronized (lock) { plates += 50; } });
-        Thread b = new Thread(() -> { synchronized (lock) { plates += 50; } });
+        // both adds take the same monitor, then both joins happen before the print
+        Thread a = new Thread(() -> { synchronized (lock) { score += 50; } });
+        Thread b = new Thread(() -> { synchronized (lock) { score += 50; } });
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println(plates);
+        System.out.println(score);
     }
 }
 ```
@@ -68,47 +101,44 @@ public class LockedAdds {
 100
 ```
 
-Walk the lost update with numbers. plates is 0. readA stores 0. readB stores 0. The first assignment writes 0 + 50. The second assignment writes 0 + 50 again. The printed value is 50, and the expected 100 never existed in this trace. Now walk the lock. Thread A or thread B acquires lock first. It adds 50. It releases the lock. The other thread acquires the same lock and adds 50. main joins both, so the print sees 100. The print is outside the lock and is still safe here because it is after both joins. A read that did not share the lock and did not join could still be a race.
+The thread that takes the monitor first reads `0`, writes `50`, and releases the lock. The other thread takes that lock, reads `50`, and writes `100`. Happens-before runs from the unlock to the next lock. The print is after both joins, so `100` is visible. Which thread entered first does not change the total.
 
-Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
+Try it yourself. In `LockedAdds`, write `new Object()` for thread `b` instead of `lock`. Does `100` stay certain on every run?
 
-## Dry run
-
-Lost update: start at 0, both readers keep 0, both writers store 50, print 50. Locked adds: start at 0, the first thread to enter the monitor writes 50, the second writes 100, both joins return, print 100. The monitor in the second file is the one object named lock. A second object would be a second door, and the lost update could return.
+:::answer
+It does not. Two objects are two monitors. Both threads can read `0` together and both can write `50`. Exclusion is on the object that both `synchronized` blocks use. The sample keeps one `static final` object for that reason.
+:::
 
 ## Common mistakes
 
-- Treating one run that printed 100 as proof that the race is gone.
-- Synchronizing on two different objects and expecting one door.
-- Leaving the read outside the block and only locking the write.
-- Calling synchronized a join. The lock excludes. join waits for termination.
+- Treating one run that prints `100` as proof that the race is gone.
+- Writing `synchronized` on two different objects and expecting one door.
+- Leaving the read outside the block and locking only the store.
+- Treating `synchronized` as `join`. The lock excludes. `join` waits until the thread has finished.
+- Treating the instance lock and the class lock as one lock. A static method locks a different object.
 
 ## Summary
 
-- plates += 50 is a read, an add, and a write. Two threads can both read 0.
-- The fixed trace prints 50. A lucky real race can still print 100.
-- synchronized acquires one object's monitor. A different object is a different lock.
-- Unlock happens-before a later lock on that same monitor.
-- LockedAdds prints 100 because both adds use one lock and main joins both threads.
+- **Three steps.** `score += 50` is a load, an add, and a store. Two threads can both read the old number.
+- **Fixed trace.** When both reads keep `0`, the print is `50`. A lucky race can still leave `100`.
+- **One monitor.** `synchronized` locks one object. A second object is a second lock.
+- **Happens-before.** An unlock happens-before the next lock of that same monitor.
+- **Print after join.** `LockedAdds` prints `100` when both adds use one lock and both joins have returned.
+
+The next chapter is wait and notify. There a thread releases the lock and sleeps until a condition is true.
 
 ## Practice
 
-1. What does LostUpdateSim print, and which write survives?
+1. What does `LostUpdateSim` print, and which write is left?
 
 :::answer
-It prints 50. Both reads saw 0, so the second write stores 50 and the first write of 50 is replaced.
+It prints `50`. Both reads saw `0`. The second store writes `50` and replaces the first `50`. The second `50` was never added. The trace is on one thread so every run gives this line.
 :::
 
-2. What does LockedAdds print?
+2. Why does `LockedAdds` print `100`, whichever order the threads run in?
 
 :::answer
-It prints 100. Each thread adds 50 while holding the same lock, and main prints after both joins.
-:::
-
-3. Why is a different lock object not enough?
-
-:::answer
-Exclusion is per object. Two threads that synchronize on two objects can still both read 0 and both write 50.
+Both `+=` operations sit inside one `lock`. The first thread writes `50` and releases the monitor. The second reads `50` and writes `100`. Both joins happen before the print. Whichever thread takes the monitor first, the total stays `100`.
 :::
 
 ## Interview Q&A
@@ -116,42 +146,23 @@ Exclusion is per object. Two threads that synchronize on two objects can still b
 :::qa
 What is a lost update?
 ---
-Both threads read the old value and both write a new value computed from that old value. One write replaces the other. The counter can stay at 50 when the story expected 100.
+Both threads read the old value and both write a new value from that old value. One store replaces the other store. The counter can stop at `50` when both adds wanted `100`. A single `int` store does not tear. What tears is the compound step of reading and then writing.
 :::
 
 :::qa
 Why does the lost-update file use one thread?
 ---
-So the interleaving is the lesson, not a schedule. The output is 50 on every run. A real race would sometimes print 100, and the build could not check a single fence.
+So the interleaving is the lesson, not the schedule. The output is `50` on every run. Two real threads sometimes print `100`. A build cannot treat a lucky line as the right answer. The fixed trace shows the steps a race can hide.
 :::
 
 :::qa
 What does synchronized actually lock?
 ---
-It locks the monitor of one object. The variable's type is not the lock. Two instances mean two monitors.
+It locks the monitor of one object. The variable's type is not the lock. Two `new Object()` calls mean two monitors. An instance method locks `this`. A static method locks the class object. Those are different locks.
 :::
 
 :::qa
-What is the happens-before for a monitor?
+What is the monitor's happens-before, and is it reentrant?
 ---
-An unlock happens-before every subsequent lock of that same monitor. Actions inside the first block are visible to the thread that later enters the same block.
+An unlock happens-before every later lock of that same monitor. The write from the first block is visible to the next block. The thread that holds the monitor can enter again on the same object. The other thread stays outside until the outer block ends.
 :::
-
-:::qa
-Is synchronized reentrant?
----
-Yes. The thread that holds the monitor can enter it again. A different thread cannot enter until the hold count returns to zero.
-:::
-
-## Problems
-
-Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

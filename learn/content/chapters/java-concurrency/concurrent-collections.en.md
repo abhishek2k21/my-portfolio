@@ -2,40 +2,67 @@
 title: "Concurrent collections"
 slug: concurrent-collections
 section: java-concurrency
-description: "merge adds 50 and 50 on one key. putIfAbsent keeps 100 and rejects a null value."
-tags: ["concurrent-hash-map","merge","put-if-absent"]
+description: "merge adds 50 and 50 on one key. putIfAbsent keeps the first value, and a null value is rejected."
+tags: ["concurrent-hash-map", "merge", "put-if-absent"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-A HashMap is the wrong shared fridge. Two threads that put at the same time can lose entries, and the JDK does not promise a clean exception. ConcurrentHashMap is built for concurrent put, get, and merge. One key's merge is atomic: two cooks adding 50 plates of dosa end at 100, not at a torn write. The map does not make a story of two keys atomic, and it does not make check-then-act safe. if (!map.containsKey(k)) map.put(k, v) can still interleave. putIfAbsent and compute close that gap. The map also refuses null keys and null values. That rejection is a NullPointerException, and the sample prints it as null rejected.
+A `HashMap` was not built for `put` from two threads. Entries can disappear, and the JDK does not promise a clean exception. A `ConcurrentHashMap` is built for concurrent `put`, `get`, and `merge`. It does not lock the whole table on every call. An interviewer asks about check-then-act and about a null value. Where you'll see this in a real job, two requests add to one subject's score, and a `put` after `containsKey` can erase one score with the other.
 
 ## Definition
 
-ConcurrentHashMap allows concurrent readers and writers. Retrievals reflect the most recently completed update for a key. merge(key, value, remapping) inserts value when the key is absent. When the key is present it replaces the old value with the function of the old value and the new one. That combination for one key is atomic. MergePlates merges Integer.sum of 50 twice on dosa and prints 100. putIfAbsent stores the value only when the key is absent and returns the previous value, or null when there was none. PutIfAbsent prints null for the first call, then 100 for the second call, because 100 was already stored and 50 is ignored. map.put("idli", null) throws NullPointerException. The catch prints null rejected, and dosa is still 100. An iterator over this map is weakly consistent. It does not throw ConcurrentModificationException the way HashMap's iterator does, and it may or may not show an update that happens during the iteration. Do not call that a snapshot.
+A `ConcurrentHashMap` is a map that many threads can read and write together, without locking the whole map. In English a retrieval is weakly consistent: a read of one key shows the latest completed update of that key. `merge` makes the insert and the update of one key one atomic step. Tiny example: two merges of `50` on the key `math` make `get` return `100`, and a `null` value throws `NullPointerException`.
 
-Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
+## How it works
+
+### merge is atomic on one key
+
+`merge(key, value, remapping)` inserts `value` when the key is absent. When the key is present, it passes the old value and the new value to the function and replaces the slot with the result. `Integer::sum` adds the two numbers. `MergeScores` merges `50` onto `math` from two threads. The first call does not find the key and stores `50`. The second finds `50` and stores `100`. That combination is atomic for one key, so you do not get the lost update of two old reads. Both joins happen before `get`. Whichever merge runs first, the line stays `100`.
+
+A story of two keys is not atomic. `math` can already be updated while `lab` is still old. When both keys must change together, you need one structure that changes both numbers in one swap. This chapter does not change a second key in that same step. The boundary here is one key.
+
+### putIfAbsent and null
+
+`putIfAbsent(key, value)` stores the value when the key is absent. The return is the previous value, or `null` when nothing was there. `PutIfAbsent` prints `null` on the first call, because `String.valueOf` turns that `null` into the word `null`. The second call returns `100` and leaves `50` unused. The slot stays `100`. `map.put("lab", null)` throws `NullPointerException`. A `HashMap` accepts one null key and null values. A `ConcurrentHashMap` rejects both, because `null` here also means "there was no previous value". The catch prints `null rejected`. `math` is still `100`.
+
+`containsKey` followed by `put` is check-then-act. Two threads can both see the key as absent. Both can `put`. The second `put` erases the first. The map being concurrent does not make that pair safe. `putIfAbsent` keeps one winner. `compute` also runs a whole function atomically on one key. The sample shows `putIfAbsent`, because the return value says what was already there.
+
+### The iterator is not a snapshot
+
+An iterator of this map does not throw `ConcurrentModificationException`, the way a `HashMap` iterator does. An update during the iteration may or may not show up. That is weakly consistent. Do not call it a snapshot. `size()` should not be a program's decision while other threads are writing. The docs say `size` can be a transient state, fine for monitoring, not for control. The sample does not print `size`. It calls `get`, after `join`, on one key.
+
+`Collections.synchronizedMap` wraps the whole map in one lock. Every call takes that lock, and you still have to hold the same lock around an iteration. A `ConcurrentHashMap` lets writes on different buckets proceed together more often. You still need an atomic method for one key. The wrapper does not give you a step like `merge`.
+
+| | HashMap | ConcurrentHashMap |
+| --- | --- | --- |
+| What it is | A map for one thread | Reads and writes from many threads |
+| Syntax | `put` | `merge`, `putIfAbsent` |
+| When to use | Only one thread writes | Two requests update one key |
+| Speed or memory | A simple table | Updates without locking the whole map |
+| Common pitfall | `put` from two threads | A separate `put` after `containsKey` |
+
+Which one should you pick? Use a `HashMap` when one thread writes. Use a `ConcurrentHashMap` when two threads change one key, and do the compound step with `merge` or `putIfAbsent`.
 
 ## Example
 
-Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
+Two threads merge `50` into the key `math`. Guess the line after the joins.
 
-Two threads merge 50 into the key dosa. The map prints 100.
-
-```java MergePlates.java run
-// The build checks this run.
+```java MergeScores.java run
 import java.util.concurrent.ConcurrentHashMap;
-public class MergePlates {
+public class MergeScores {
     public static void main(String[] args) throws Exception {
-        ConcurrentHashMap<String, Integer> menu = new ConcurrentHashMap<>();
-        Thread a = new Thread(() -> menu.merge("dosa", 50, Integer::sum));
-        Thread b = new Thread(() -> menu.merge("dosa", 50, Integer::sum));
+        // two merges on one key add 50 and 50, and the print is after both joins
+        ConcurrentHashMap<String, Integer> marks = new ConcurrentHashMap<>();
+        Thread a = new Thread(() -> marks.merge("math", 50, Integer::sum));
+        Thread b = new Thread(() -> marks.merge("math", 50, Integer::sum));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println(menu.get("dosa"));
+        System.out.println(marks.get("math"));
     }
 }
 ```
@@ -46,23 +73,25 @@ public class MergePlates {
 100
 ```
 
-The first putIfAbsent stores 100 and returns null. The second returns 100. A null value is rejected.
+The first merge finds `math` absent and stores `50`. The second finds `50` and stores `50 + 50`. Because the step is atomic, the two `50`s do not erase each other. `get` is after both joins.
+
+The first `putIfAbsent` stores `100`. The second returns the old value. `null` is rejected. Guess the four lines.
 
 ```java PutIfAbsent.java run
-// The build checks this run.
 import java.util.concurrent.ConcurrentHashMap;
 public class PutIfAbsent {
     public static void main(String[] args) {
-        ConcurrentHashMap<String, Integer> menu = new ConcurrentHashMap<>();
-        System.out.println(String.valueOf(menu.putIfAbsent("dosa", 100)));
-        System.out.println(menu.putIfAbsent("dosa", 50));
+        // the first put stores 100, the second keeps it, and a null value is rejected
+        ConcurrentHashMap<String, Integer> marks = new ConcurrentHashMap<>();
+        System.out.println(String.valueOf(marks.putIfAbsent("math", 100)));
+        System.out.println(marks.putIfAbsent("math", 50));
         try {
-            menu.put("idli", null);
+            marks.put("lab", null);
             System.out.println("stored");
         } catch (NullPointerException ex) {
             System.out.println("null rejected");
         }
-        System.out.println(menu.get("dosa"));
+        System.out.println(marks.get("math"));
     }
 }
 ```
@@ -76,90 +105,68 @@ null rejected
 100
 ```
 
-Merge does not depend on which thread enters first. The first merge finds no dosa and stores 50. The second merge finds 50 and stores 50 + 50. join happens before the print, so the line is 100. PutIfAbsent is one thread so the returns are ordered. String.valueOf of the first null return prints the word null. The second call returns the stored 100, so the next line is 100. The null put does not change the map. The last line reads dosa and prints 100. containsKey followed by put would not have this promise. Two threads can both see the key absent and both put. putIfAbsent is the call that keeps one winner.
+The first return is `null`, which means there was no value yet. `String.valueOf` prints the word `null`. The second call returns the stored `100`, so `50` is ignored. The null put on `lab` does not change the map. The last line reads `math` and prints `100`. This file is one thread, so the returns stay in order.
 
-Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
+Try it yourself. Two threads run `if (!marks.containsKey("math")) marks.put("math", 50)`. Does a `ConcurrentHashMap` make that pair safe?
 
-## Dry run
-
-merge: absent, store 50, then present, store 100, print 100. putIfAbsent: no previous value, print null, store 100. Second putIfAbsent: previous value is 100, print 100, leave 50 unused. Null put: throw, print null rejected. Read dosa: print 100. The word null on the first line is an empty previous value, not a stored null.
+:::answer
+It does not. Both threads can see the key as absent, then both can `put`. The second `put` replaces the first. `putIfAbsent` or `merge` keeps the check and the write in one call. A separate `containsKey` does not make that promise.
+:::
 
 ## Common mistakes
 
-- Sharing a HashMap across threads that put. The class does not promise a safe concurrent update.
-- Checking containsKey and then calling put. That pair is still a race on ConcurrentHashMap.
-- Storing a null value. ConcurrentHashMap throws NullPointerException.
-- Treating the iterator as a snapshot. It is weakly consistent and may miss a concurrent update.
+- Sharing a `HashMap` with threads that call `put`. The class does not promise a concurrent update.
+- Checking `containsKey` and then calling `put`. That pair is still a race on this map.
+- Calling the iterator a snapshot. An update in the middle may or may not appear, and there is no exception.
+- Trying to store a `null` value. You get `NullPointerException`, which a `HashMap` would not throw for a null value.
+- Calling two `merge` calls on two keys one atomic story. The boundary is one key.
 
 ## Summary
 
-- ConcurrentHashMap allows concurrent put and get. HashMap does not promise that.
-- merge on one key is atomic. Two merges of 50 print 100.
-- putIfAbsent returns null the first time and the old value the second time.
-- A null value throws NullPointerException. The sample prints null rejected.
-- containsKey then put is still a race. The iterator is not a snapshot.
+- **One key.** `merge` stores the value when the key is absent and replaces it with the function when it is present. Two `50`s become `100`.
+- **putIfAbsent.** The first call returns `null` and stores `100`. The second returns `100`.
+- **null.** Both a null key and a null value are rejected. The sample prints `null rejected`.
+- **Check-then-act.** A separate `put` after `containsKey` is still a race.
+- **Weak iterator.** Iteration does not throw, and it is not a snapshot. `get` stays after `join`.
+
+The next chapter is Deadlock and livelock. There a circle of waits breaks with one lock order.
 
 ## Practice
 
-1. What does MergePlates print?
+1. Why does `MergeScores` print `100`, whichever thread merges first?
 
 :::answer
-100. Two atomic merges add 50 and 50 on the key dosa, and main prints after both joins.
+The first `merge` finds `math` absent and stores `50`. The second adds `50` on that same key and stores `100`. `merge` on one key is atomic, so the two `50`s do not erase each other. Both joins happen before `get`.
 :::
 
-2. What are the four lines from PutIfAbsent?
+2. Why is the third line of `PutIfAbsent` not `stored`?
 
 :::answer
-null, 100, null rejected, and 100. The first insert had no previous value. The second call kept 100. The null put threw. dosa is still 100.
-:::
-
-3. Why is containsKey followed by put still unsafe?
-
-:::answer
-Both threads can see the key missing, and both can put. putIfAbsent or compute keeps a single decision for that key.
+`put("lab", null)` throws `NullPointerException`. The catch prints `null rejected`. The map does not keep a null value. `math` still holds `100`, so the last line is `100`. The second `putIfAbsent` never replaced it with `50`.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why not share a HashMap?
+How is ConcurrentHashMap different from HashMap?
 ---
-Concurrent put on HashMap is not a supported use. Entries can be lost. ConcurrentHashMap is the map whose put, get, and merge are specified for concurrent callers.
+A `HashMap` makes no promise about `put` from two threads. Entries can disappear, and an exception is not guaranteed. A `ConcurrentHashMap` is built for concurrent reads and writes. `merge` and `putIfAbsent` on one key are atomic. A null key and a null value are both rejected.
 :::
 
 :::qa
-What is atomic in merge?
+What does merge do on one key?
 ---
-The read of one key and the write of its replacement. Two merges of dosa cannot tear that key. A merge of dosa and a merge of idli are still two keys.
+When the key is absent, it stores the new value. When the key is present, it combines the old value and the new value with the function and stores the result. `Integer::sum` turns two `50`s into `100`. A second key is not part of that step. After both joins, `get` shows that `100`.
 :::
 
 :::qa
-What does putIfAbsent return?
+Why is put after containsKey still a race?
 ---
-The previous value, or null if the key was absent. A null return means this call stored the value. A non-null return means the map kept the old one.
+Two threads can both see the key as absent in the check. Then both can `put`, and the second erases the first. The map being concurrent does not make that pair one call. `putIfAbsent` keeps the check and the store in one step, and it returns the previous value.
 :::
 
 :::qa
-Are nulls allowed?
+Why is the iterator not a snapshot?
 ---
-No. A null key or a null value throws NullPointerException. The sample catches the null value and prints null rejected.
+The iterator does not throw `ConcurrentModificationException`. An update that happens during the iteration may or may not appear. That is called weakly consistent. `size` can also be a transient state while other threads are writing. The sample reads one key with `get`, after `join`.
 :::
-
-:::qa
-What does weakly consistent mean?
----
-The iterator does not fail the way HashMap's iterator fails on a concurrent change, and it does not promise to show every update that happens while you iterate.
-:::
-
-## Problems
-
-Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
-
-1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
-2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
-3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
-4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
-5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
-6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
-7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
-8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

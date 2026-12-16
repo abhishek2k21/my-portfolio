@@ -452,6 +452,46 @@
       "summary": "Note file mein Meera hai. Do threads mil kar total 2 banati hain.",
       "summaryEn": "The note file holds Meera. Two threads together total 2.",
       "status": "ready"
+    },
+    {
+      "slug": "design-patterns",
+      "title": "Design patterns",
+      "titleEn": "Design Patterns",
+      "summary": "Pattern ordinary classes ke shape ka naam hai. Strategy price 100 pe 85 aur 100 deta hai.",
+      "summaryEn": "A pattern is a name for a shape of ordinary classes. Strategy turns a price of 100 into 85 and 100.",
+      "status": "ready"
+    },
+    {
+      "slug": "java-8-to-21",
+      "title": "Java 8 se 21",
+      "titleEn": "Java 8 to 21",
+      "summary": "Java 8 lambdas laaya. Java 11, 17, aur 21 LTS hain. Har release ke tools alag hain.",
+      "summaryEn": "Java 8 added lambdas. Java 11, 17, and 21 are the LTS releases. Each release added its own tools.",
+      "status": "ready"
+    },
+    {
+      "slug": "maven-gradle",
+      "title": "Maven aur Gradle",
+      "titleEn": "Maven and Gradle",
+      "summary": "Build tool pom ya build file se library lata hai, compile karta hai, aur test chala sakta hai.",
+      "summaryEn": "A build tool reads a pom or a build file, fetches libraries, compiles, and can run tests.",
+      "status": "ready"
+    },
+    {
+      "slug": "junit-mockito",
+      "title": "JUnit aur Mockito",
+      "titleEn": "JUnit and Mockito",
+      "summary": "Test ek chhota program hai jo galat result pe fail kehta hai. Fake object calls ginta hai.",
+      "summaryEn": "A test is a small program that says fail when the result is wrong. A fake object counts calls.",
+      "status": "ready"
+    },
+    {
+      "slug": "profiling",
+      "title": "Profiling",
+      "titleEn": "Profiling",
+      "summary": "Profiler batata hai time kis method mein gaya. Andaza nahi, sample.",
+      "summaryEn": "A profiler shows which method spent the time. You sample, you do not guess.",
+      "status": "ready"
     }
   ],
   "track": "sde",

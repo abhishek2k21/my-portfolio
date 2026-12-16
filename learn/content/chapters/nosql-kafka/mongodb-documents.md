@@ -2,39 +2,63 @@
 title: "Document aur embed"
 slug: mongodb-documents
 section: nosql-kafka
-description: "Ek restaurant document ke andar menu rakho, aur shared city ko reference se alag rakho. Server nahi chal raha."
-tags: [mongodb, document, embed, reference]
+description: "Chhota menu restaurant document ke andar rakho. Shared city ko sirf id se point karo. Koi Mongo process nahi chal raha."
+tags: ["mongodb", "document", "embed", "reference"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Document database, MongoDB jaisi, collections rakhti hai. Collection kai documents ki list hai. Document ek JSON jaisa record hai jismein fields aur arrays ho sakte hain. Is chapter mein ek restaurant Annapurna hai, id r1, aur uske andar menu array hai: idli 40 aur dosa 70. Dosa ki price ek read mein 70 milti hai. Zomato ka menu database yeh nahi hai. Program concept-model hai. Koi Mongo server nahi chal raha.
+Ek restaurant screen naam, menu, aur shehar ek saath dikhana chahti hai. Menu us restaurant ka hai aur chhota hai, isliye woh document ke andar reh sakta hai. Shehar kai restaurants ka hai, isliye copy har document mein rename tod deti hai. Galat jagah par ek read sasti dikhti hai aur update mehnga ho jaata hai. Interviewer embed, reference, aur lost update maangta hai. Asli job mein menu screen yeh do sawal pehle poochti hai: yeh data kiska hai, aur yeh kitna bada hai.
 
-Doosra faisla embed aur reference ka hai. Embed ka matlab hai chhoti cheez document ke andar rakhna, jaise menu. Reference ka matlab hai sirf id rakhna, jaise city id c9, aur naam doosri jagah se padhna. Pune kai restaurants ka shehar ho sakta hai. Use har menu mein copy karna update ko todta hai. Isliye city reference hai aur menu embed hai. Doosra program yahi do lines dikhata hai.
+## Definition
 
-## 1. Collection aur document
+Document database, MongoDB jaisi, collections rakhti hai. Collection kai documents ki list hai. Document ek JSON jaisa record hai, aur English mein ise document kehte hain. Embed ka matlab hai chhoti apni cheez usi record ke andar rakhna. Reference ka matlab hai sirf id rakhna, aur naam doosri jagah se padhna.
 
-### 1.1 Id aur fields
+Chhota example: restaurant `r1` Annapurna ke andar menu hai, idli 40 aur dosa 70. City id `c9` reference hai, aur doosri read Pune deti hai.
 
-Collection ko folder samjho aur document ko us folder ki ek file. File ka naam id hai, r1. Andar name aur menu hain. Id ko name mat banao. Annapurna ka spelling badal sakta hai, id nahi. Do restaurants ka naam same ho sakta hai, id nahi. Yeh primary key jaisa hai, bina SQL ke shabd ke. Print collection restaurants aur doc id=r1 name=Annapurna yahi batata hai. Koi index file nahi bani. Hum sirf padh rahe hain ki id alag hai.
+## How it works
 
-Document ka size ek limit ke andar rehna chahiye. Bahut bada menu, hazaar items, ek document ko bhaari bana deta hai. Har read poora document uthati hai is simple model mein. Isliye embed chhoti list ke liye hai. Badi list alag collection mein jaati hai aur reference se judti hai. Hamare paas do items hain, idli aur dosa. Embed sahi hai. Hazaar items par yeh faisla badal jaata hai. Number invent mat karo. Do chhota hai, hazaar bada hai, beech ka sawal team ka hai.
+### Id stable rehti hai, menu andar rehta hai
 
-### 1.2 Array andar
+Collection ko folder samjho aur document ko us folder ki ek file. File ka naam id hai, `r1`. Andar name aur menu hain. Id ko naam mat banao. Annapurna ka spelling badal sakta hai. Id nahi badalti. Do restaurants ka naam same ho sakta hai. Id same nahi ho sakti. Yeh primary key jaisa hai, bina SQL ke shabd ke. Price ko bhi id mat banao. Price badalti hai. Id stable rehti hai.
 
-Embedded array ka matlab hai items restaurant ke bina is read mein nahi aate. Aap restaurant kholo, menu mil gaya. Doosri query nahi. Print embedded menu[0] idli 40 aur menu[1] dosa 70 yahi hai. Index 0 pehla hai. Price number hai, string nahi. Agar koi document price ko 40 string rakh de, sum tootega. Application check yahin aati hai. Database is model mein check nahi karti. Concept-model sirf print karta hai.
+Embedded array ka matlab hai items is read mein restaurant ke bina nahi aate. Aap restaurant kholo, menu mil gaya. Doosri query nahi. Index 0 pehla item hai. Price number hai, string nahi. Agar koi document price ko `"40"` string rakh de, sum toot jaata hai. Application check yahin aati hai. Is model ki database woh check nahi karti. Item ko apni id do jab aap use baad mein update karna chahte ho, jaise dosa. Index se update bhatakta hai agar array ka order badle. Do items ki fixed list index se chal sakti hai. Badalti list item id se chalti hai. Dono ko ek rule mat banao.
 
-Array ke andar item ko bhi id do jab aap use baad mein update karna chahte ho, jaise dosa ki price. Index se update karna bhatakta hai agar order badle. Item id d1 rakho. Hamare print mein index hai, kyunki list do ki hai aur order fixed hai. Interview mein bolo: chhoti fixed list index se chal sakti hai, badalti list item id se. Dono ko ek rule mat banao.
+Document ka size ek limit ke andar rehna chahiye. Bahut bada menu, hazaar items, ek document ko bhaari bana deta hai. Is simple model mein har read poora document uthati hai. Isliye embed chhoti list ke liye hai. Badi list alag collection mein jaati hai aur reference se judti hai. Do items chhote hain. Hazaar bada hai. Beech ka number team ka sawal hai. Number invent mat karo.
 
-## 2. Ek read
+### Ek read ka fayda aur poore write ka cost
 
-### 2.1 70 seedha milta hai
+Dosa ki price restaurant ke bahar kisi table mein nahi hai. Jo log har dish ko alag row rakhte hain, unhe do reads chahiye. Embed ek read kaafi karti hai jab list chhoti ho. Nuksan yeh hai ki aap sirf dosa chahte ho aur poora menu uth jaata hai. Do items par yeh sasta hai. Hazaar items par mehnga. Embed ek screen ke liye hai, analytics ke liye nahi jahan aap saari dosa ka average chahte ho. Average ke liye items alag collection mein seedhe hain. Projection agle chapter mein fields kaategi. Yahan poora document hi read hai.
 
-MenuDocumentDemo aakhri line read dosa price=70 print karta hai. Woh array ke doosre item se aati hai. Koi network round nahi. Ek object, ek loop. Asli Mongo mein yeh ek find hogi aur projection ho sakti hai. Yahan loop hi find hai. Point yeh hai ki price restaurant ke bahar kisi table mein nahi hai. Jo log har dish ko alag row rakhte hain, unhe do reads chahiye. Embed ek read kaafi karti hai jab list chhoti ho.
+Update ka rule yeh hai, chahe is program mein update code na ho. Dosa ki price 80 karni ho to poora document padho, array mein dosa dhoondo, number badlo, aur document likho. Do log ek saath likhen to ek ki price mit sakti hai. Yeh lost update hai. Asli database version ya lock rakhti hai. Hamare paas woh code nahi hai. Embed update poore document ka write hai, ek column ka nahi. Do writers hon to version ki baat karo.
 
-Ek read ka nuksan yeh hai ki aap sirf dosa chahte ho aur poora menu uth jaata hai. Do items par yeh sasta hai. Hazaar items par mehnga. Projection agle chapter mein fields kaategi. Abhi poora document hi read hai. Interview mein yeh cost bolo. Sirf fayda mat bolo. Embed ek screen ke liye hai, analytics ke liye nahi jahan aap saari dosas ka average chahte ho. Average ke liye items alag collection mein seedhe hain.
+Menu ko har restaurant mein copy karna tab theek hai jab menu us restaurant ka ho. Annapurna ka menu uska apna hai, isliye embed. Ek global dish catalog, jise sau restaurants share karen, embed mat karo. Price ek jagah badlegi aur sau copies purani reh jaayengi. Woh reference ya alag collection ka kaam hai.
 
-Restaurant r1 ke andar idli 40 aur dosa 70 hain. Dosa ki price 70 milti hai.
+### Owner, size, aur copy
+
+Reference tab hai jab kai documents ek cheez share karen. City id `c9` kai restaurants ki Pune hai. Ek read menu laati hai. Doosri read city name laati hai. Do reads ka cost tab theek hai jab city kam badalti hai. City ko har document mein copy karoge to Pune ka naam badalne par har restaurant likhna padega.
+
+Reference tod sakta hai. `c9` delete ho jaaye aur restaurant use pakde rahe. Yeh dangling id hai. Application ya to city ko tab tak delete na kare jab tak koi restaurant use kare, ya read par missing city handle kare. Foreign key SQL mein yeh rok sakti hai. Document model mein yeh aksar application ka kaam hai. Embed mein yeh cost nahi, kyunki menu restaurant ke andar hi marta hai. Embed composition jaisa hai. Reference association jaisi hai.
+
+| | Embed | Reference |
+| --- | --- | --- |
+| Kya hai | Chhoti apni cheez document ke andar | Sirf id, naam doosri jagah |
+| Syntax | `menu[1]` dosa 70 | `city id=c9`, doosri read |
+| Kab use karo | Owner yahi document ho aur list chhoti ho | Kai documents ek cheez share karen |
+| Speed ya memory | Ek read, poora document uth-ta hai | Do reads, shared row ek jagah rehti hai |
+| Common pitfall | Hazaar items, ya do writers ka lost update | Dangling id, ya rename ki purani copy |
+
+Kaun sa chunoon? Menu is restaurant ka hai aur do items hain, isliye embed. City kai restaurants ki hai, isliye reference.
+
+Denormalize ka matlab jaan bujh kar copy rakhna hai, taaki read tez ho. City ka naam restaurant par copy ho sakta hai agar rename saal mein ek baar ho aur purani copy chal jaaye. Woh reference nahi. Woh copy hai. Menu screen purana naam dikha sakti hai to copy theek ho sakti hai. Bill par sahi shehar zaroori ho to ek source rakho. Trade chhupao mat.
+
+Dono programs comment mein `concept-model` likhte hain. Koi Mongo port nahi khula. Index, replica, aur shard is chapter mein nahi hain. Pehle shape. Jab aap apni machine par Mongo lagao, yahi owner aur size ka sawal documents par lagana.
+
+## Example
+
+Restaurant `r1` ke andar do prices hain. Dosa ki price 40 hai ya 70, guess karo.
 
 ```java MenuDocumentDemo.java run
 public class MenuDocumentDemo {
@@ -49,6 +73,7 @@ public class MenuDocumentDemo {
 }
 ```
 
+Aakhri line 40 print karegi ya 70? Guess karo.
 **Expected output**
 
 ```output
@@ -59,21 +84,9 @@ embedded menu[1] dosa 70
 read dosa price=70
 ```
 
-### 2.2 Update ek document par
+Collection ka naam restaurants hai. Id `r1` hai aur naam Annapurna hai. Index 0 par idli 40 hai. Index 1 par dosa 70 hai. Aakhri line usi array se 70 padhti hai. Koi network round nahi hai. Price restaurant ke bahar nahi hai.
 
-Is program mein update nahi hai, par rule yeh hai. Dosa ki price 80 karni ho to aap poora document padho, array mein dosa dhoondo, number badlo, document likho. Do log ek saath likhen to ek ki price mit sakti hai. Yeh lost update hai. Asli database version ya lock rakhti hai. Hamare paas woh nahi hai. Interview mein bolo: embed update poore document ka write hai, ek column ka nahi. Do writers hon to version rakho. Abhi ek writer hai.
-
-Menu ko har restaurant mein copy karna tab theek hai jab menu us restaurant ka ho. Ek global dish catalog, jise sau restaurants share karen, embed mat karo. Price ek jagah badlegi aur sau copies purani reh jaayengi. Woh reference ya alag collection ka kaam hai. Annapurna ka menu uska apna hai, isliye embed. Catalog hota to id se reference. Sentence alag, shape alag.
-
-## 3. Embed ya reference
-
-### 3.1 City shared hai
-
-EmbedVsRefDemo chaar lines deta hai. Menu embed hai kyunki woh restaurant ke saath padha jaata hai. City id c9 reference hai kyunki kai restaurants Pune share karte hain. Ek read menu laati hai, idli 40 aur dosa 70. Doosri read city name Pune laati hai. Do reads ka cost tab theek hai jab city kam badalti hai aur kai log use karte hain. Ek read mein city copy karoge to Pune ka naam badalne par har restaurant likhna padega.
-
-Reference tod sakta hai. c9 delete ho jaaye aur restaurant use pakde rahe. Yeh dangling id hai. Application ya to city ko delete na kare jab tak koi restaurant use kare, ya read par missing city handle kare. Foreign key SQL mein yeh rok sakti hai. Document model mein yeh aksar application ka kaam hai. Bolo yeh cost. Embed mein yeh cost nahi, kyunki menu restaurant ke andar hi marta hai. Composition jaisa hai. Reference association jaisi hai.
-
-Menu embed hai. City c9 reference hai aur doosri read Pune deti hai.
+Menu andar hai aur city bahar hai. Doosri read ka naam Pune hai ya Mumbai, guess karo.
 
 ```java EmbedVsRefDemo.java run
 public class EmbedVsRefDemo {
@@ -87,6 +100,7 @@ public class EmbedVsRefDemo {
 }
 ```
 
+City ki line Pune hai ya sirf id? Guess karo.
 **Expected output**
 
 ```output
@@ -96,175 +110,68 @@ one read returns idli 40 and dosa 70
 second read returns city name=Pune
 ```
 
-### 3.2 Kab copy theek hai
+Pehli line embed hai. Doosri line sirf id `c9` hai. Teesri line ek read mein dono dishes hai. Chauthi line doosri read ka naam hai. Menu restaurant ke saath aaya. City alag se aayi, kyunki kai restaurants Pune share karte hain.
 
-Rule do sawal hai. Kya yeh cheez is document ki hai? Menu haan, embed. Kya yeh kai documents ki hai? City haan, reference. Teesra sawal size ka hai. Apna menu bhi hazaar lines ka ho to embed bhaari hai. Tab apna hone ke baad bhi alag collection. Rule ko ek line mein mat sameto. Do sawal hain: owner aur size. Interview mein dono bolo. Sirf owner bolo to bada menu phans jaayega.
+Khud try karo. `raw` document mein dosa 70 hai aur aap `dosa = 80` sirf ek local number par likh dete ho, document ko wapas na likho. Agli read kya dikhayegi?
 
-Denormalize ka matlab jaan bujh kar copy rakhna hai, taaki read tez ho. City ka naam restaurant par copy kar sakte ho agar rename saal mein ek baar ho aur aap purani copy se guzara kar sako. Yeh reference nahi, copy hai. Cost yeh hai ki naam galat reh sakta hai. Agar menu screen purana naam dikha sakti hai, copy theek hai. Agar bill par sahi shehar zaroori hai, reference ya ek hi source rakho. Sahi data aur tez read ka yeh trade hai. Chhupao mat.
-
-## 4. Jo server nahi karta
-
-### 4.1 Concept model
-
-Dono programs comment mein concept-model likhte hain. Page isse jaan jaati hai ki yeh verified production driver nahi hai. Aap seekh rahe ho embed aur reference. Aap Mongo shell nahi chala rahe. Jab aap apni machine par Mongo lagao, tab yahi faisla documents par lagana. Tab tak print hi syllabus hai. Galat claim, jaise humne cluster join kiya, mat likhna.
-
-Index, replica, aur shard is chapter mein nahi hain. Unke bina bhi embed ka faisla ho jaata hai. Unhe baad mein jodna, jab read slow ho. Pehle shape. Agla chapter queries hai: Asha ke orders ka filter aur sirf name aur price ki projection. Wahan bhi server nahi chalega. Loop hi query hai. Filter ka matlab hai kaun se documents, projection ka matlab hai kaun se fields.
-
-### 4.2 Ek line ka faisla
-
-Yaad rakho: r1 Annapurna, menu idli 40 dosa 70, dosa ki price ek read mein 70. City c9 doosri read mein Pune. Embed composition jaisa hai. Reference association jaisi hai aur toot sakti hai. Update poore document ka hai. Do writers par version ki baat karo, code abhi nahi. Zomato jaisa system aisa menu rakh sakta hai. Hum unka schema nahi likh rahe, sirf yeh do sawal likh rahe hain.
-
-Interview mein pehle ek read ka fayda bolo, phir poora document uthne ki cost, phir shared city ki copy kyun galat ho sakti hai. Teen lines, poora jawab. Sirf embed achha hai mat bolo. Achha kis sawal par, yeh batao. Document chapter yahin band hota hai, aur agla chapter filter aur projection lega.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A collection holds documents. The id is r1, not the restaurant name. | Collection documents rakhti hai. Id r1 hai, restaurant ka naam nahi.
-line: The menu is embedded, so dosa at 70 comes back in one read. | Menu embed hai, isliye dosa 70 ek read mein milta hai.
-line: The city is a reference, because many restaurants share Pune. | City reference hai, kyunki kai restaurants Pune share karte hain.
-line: An embed update writes the whole document. | Embed update poora document likhta hai.
-line: A large menu should not stay embedded only because it is owned. | Bada menu sirf isliye embed na rahe kyunki woh apna hai.
-line: This print is a concept model. No Mongo port is open. | Yeh print concept-model hai. Koi Mongo port nahi khula.
+:::answer
+Agli read ab bhi 70 dikhayegi. Embed ka naya price tab tak document par nahi hai jab tak poora document likha na jaaye. Local number document ko khud edit nahi karta. Do writers hon to woh poora write ek dusre ki price mita sakta hai. Is program mein woh update code nahi hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Id ko restaurant ka naam ya price bana dena. Dono badalte hain, id nahi badalti.
+- Hazaar items ka menu sirf isliye embed karna kyunki woh is restaurant ka hai. Size alag sawal hai.
+- Shared city ko har document mein copy karna, phir Pune ka rename adhura reh jaata hai.
+- Price ko string rakhna. Sum toot jaata hai. Application ko number check chahiye.
+- Do writers ka poora document write bina version ke chhod dena. Ek price mit sakti hai.
 
 ## Summary
 
-- **1. Collection aur document.** Collection ko folder samjho aur document ko us folder ki ek file. File ka naam id hai, r1. Andar name aur menu hain. Id ko name mat banao. Annapurna ka spelling badal sakta hai, id nahi. Do restaurants ka naam same ho sakta hai, id nahi. Yeh primary key jaisa hai, bina SQL ke shabd ke. Print collection restaurants aur doc id=r1 name=Annapurna yahi batata hai. Koi index file nahi bani. Hum sirf padh rahe hain ki id alag hai.
-- **2. Ek read.** MenuDocumentDemo aakhri line read dosa price=70 print karta hai. Woh array ke doosre item se aati hai. Koi network round nahi. Ek object, ek loop. Asli Mongo mein yeh ek find hogi aur projection ho sakti hai. Yahan loop hi find hai. Point yeh hai ki price restaurant ke bahar kisi table mein nahi hai. Jo log har dish ko alag row rakhte hain, unhe do reads chahiye. Embed ek read kaafi karti hai jab list chhoti ho.
-- **3. Embed ya reference.** EmbedVsRefDemo chaar lines deta hai. Menu embed hai kyunki woh restaurant ke saath padha jaata hai. City id c9 reference hai kyunki kai restaurants Pune share karte hain. Ek read menu laati hai, idli 40 aur dosa 70. Doosri read city name Pune laati hai. Do reads ka cost tab theek hai jab city kam badalti hai aur kai log use karte hain. Ek read mein city copy karoge to Pune ka naam badalne par har restaurant likhna padega.
-- **4. Jo server nahi karta.** Dono programs comment mein concept-model likhte hain. Page isse jaan jaati hai ki yeh verified production driver nahi hai. Aap seekh rahe ho embed aur reference. Aap Mongo shell nahi chala rahe. Jab aap apni machine par Mongo lagao, tab yahi faisla documents par lagana. Tab tak print hi syllabus hai. Galat claim, jaise humne cluster join kiya, mat likhna.
-- **5. Edge.** Bada menu hone par embed dubara socho.
+- **Id.** `r1` stable hai. Annapurna ka spelling badal sakta hai, aur price id nahi ban sakti.
+- **Embed.** Idli 40 aur dosa 70 ek read mein aate hain, kyunki menu chhota hai aur is restaurant ka hai.
+- **Reference.** City `c9` kai restaurants ki hai, isliye naam doosri read se aata hai.
+- **Write.** Embed update poora document likhta hai, aur do writers par ek price mit sakti hai.
+- **Size.** Hazaar items par apna menu bhi bhaari hai. Do items par embed sahi hai.
 
-## Practice Questions
+Agla chapter Filter aur projection hai, jahan Asha ke orders ka sum 250 banega aur chef client tak nahi jaayega.
 
-1. Dosa ki price is document mein kya hai?
+## Practice
 
-:::answer
-**Jawab:** 70. Woh menu ke doosre item par hai.
-
-1. Idli 40 pehli hai.
-2. Ek read kaafi hai.
-3. Id r1 hai, naam Annapurna hai.
-
-**Edges:** Price ko id mat banao.
-:::
-
-2. Menu embed kyun hai aur city reference kyun?
+1. Is document mein dosa ki price kya hai, aur id kya hai?
 
 :::answer
-**Jawab:** Menu is restaurant ka hai aur chhota hai. City kai restaurants ki hai.
-
-1. Copy of Pune har document mein rename todti hai.
-2. Doosri read city name laati hai.
-3. Dangling id ho sakti hai.
-
-**Edges:** Bada menu hone par embed dubara socho.
+Dosa ki price 70 hai, menu ke doosre item par. Idli 40 pehli hai. Id `r1` hai aur naam Annapurna hai. Price ko id mat banao. Ek read kaafi hai kyunki list do items ki hai.
 :::
 
-3. Embed update kya likhta hai?
+2. Menu embed kyun hai aur city reference kyun hai?
 
 :::answer
-**Jawab:** Poora document. Ek column nahi.
-
-1. Dosa dhoondo, price badlo, document likho.
-2. Do writers par ek price mit sakti hai.
-3. Version ya lock asli database rakhti hai.
-
-**Edges:** Is program mein update code nahi hai.
+Menu is restaurant ka hai aur chhota hai, isliye embed ek read deta hai. City kai restaurants ki hai, isliye `c9` reference hai aur doosri read Pune deti hai. Har document mein Pune ki copy rename tod deti hai. `c9` delete ho to dangling id ho sakti hai.
 :::
 
-4. Index se item update kab bhatakta hai?
-
-:::answer
-**Jawab:** Jab array ka order badle. Tab item id rakho.
-
-1. Do items ki fixed list index se chal sakti hai.
-2. Badalti list id se.
-3. Dono ko ek rule mat banao.
-
-**Edges:** Price number rakho, string nahi.
-:::
-
-5. Denormalize aur reference mein farq kya hai?
-
-:::answer
-**Jawab:** Denormalize jaan bujh kar copy hai. Reference id hai aur naam ek jagah hai.
-
-1. Copy tez read deti hai aur purana naam de sakti hai.
-2. Bill par sahi shehar chahiye to ek source rakho.
-3. Trade chhupao mat.
-
-**Edges:** Menu screen purana naam dikha sakti hai to copy theek ho sakti hai.
-:::
-
-6. Yeh Mongo server kyun nahi hai?
-
-:::answer
-**Jawab:** Koi port nahi. Print concept-model hai. Embed ka faisla bina cluster ke ho jaata hai.
-
-1. Index aur shard baad mein, jab read slow ho.
-2. Agla chapter filter hai.
-3. Schema invent mat karo.
-
-**Edges:** r1 aur c9 padhai ki ids hain.
-:::
-
-## Assignment
-
-Ek concept-model document likho: restaurant r1, naam Annapurna, menu mein idli 40 aur dosa 70. Dosa ki price print karo. City ko embed mat karo. City id c9 rakho aur alag map se Pune print karo. Comment mein likho ki hazaar items par aap embed kyun chhodoge. Koi socket mat kholo. Price ko string mat rakhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Embed aur reference ka faisla kaise karo?
+Embed aur reference ka faisla kaise karte ho?
 ---
-Do sawal. Kya data is document ka hai aur chhota hai? Menu haan, embed. Kya kai documents share karte hain? City haan, reference. Size bhi dekho. Hazaar lines ka apna menu bhi bhaari hai.
-
-Embed ek read deta hai aur poora document update hota hai. Reference doosri read maangta hai aur dangling id ho sakti hai. Dono costs bolo. Sirf ek read mat bolo.
+Do sawal hain. Kya data is document ka hai aur chhota hai? Menu haan, isliye embed. Kya kai documents share karte hain? City haan, isliye reference. Size alag se dekho. Hazaar lines ka apna menu bhi bhaari hai. Embed ek read deta hai aur update poora document likhta hai. Reference doosri read maangta hai aur id latak sakti hai.
 :::
 
 :::qa
 Document ki id naam kyun nahi hoti?
 ---
-Annapurna ka spelling badal sakta hai. Id r1 nahi badalti. Do restaurants ka naam same ho sakta hai. Id same nahi ho sakti. Yeh primary key jaisa hai.
-
-Price ko bhi id mat banao. Price badalti hai. Id stable rehti hai. Print mein id aur name alag hain.
-:::
-
-:::qa
-Ek read ka nuksan kya hai?
----
-Aap sirf dosa chahte ho aur poora menu uth jaata hai. Do items par sasta hai. Hazaar par mehnga. Analytics, jaise saari dosa ka average, alag collection mein seedha hai.
-
-Projection agle chapter mein fields kaategi. Abhi poora document hi read hai. Fayda aur cost dono bolo.
+Annapurna ka spelling badal sakta hai. Id `r1` nahi badalti. Do restaurants ka naam same ho sakta hai, id same nahi ho sakti. Yeh primary key jaisa hai. Price ko bhi id mat banao, kyunki price badalti hai. Print mein id aur name alag hain.
 :::
 
 :::qa
 Lost update embed par kaise hota hai?
 ---
-Do log poora document padhte hain, alag price badalte hain, aur dono likhte hain. Jo baad mein likhe, uski price rehti hai. Doosri mit jaati hai.
-
-Asli database version rakhti hai. Is model mein woh code nahi hai. Interview mein rule bolo: embed ka write poora document hai. Do writers hon to version.
+Do log poora document padhte hain, alag price badalte hain, aur dono likhte hain. Jo baad mein likhe, uski price rehti hai. Doosri mit jaati hai. Asli database version rakhti hai. Is model mein woh code nahi hai. Rule yeh hai ki embed ka write poora document hai, ek column nahi.
 :::
 
 :::qa
-Denormalize kab theek hai?
+Denormalize aur reference mein farak kya hai?
 ---
-Jab copy jaan bujh kar ho, read tez chahiye, aur purana naam chal jaaye. Menu screen purana shehar dikha sakti hai to copy theek ho sakti hai.
-
-Bill par sahi shehar zaroori ho to ek source rakho. Copy ko reference mat bolo. Trade chhupa hai to bug ban jaata hai.
+Denormalize jaan bujh kar copy hai, taaki read tez ho. Reference id hai aur naam ek jagah rehta hai. Copy purana naam dikha sakti hai. Menu screen purana shehar dikha sakti hai to copy theek ho sakti hai. Bill par sahi shehar zaroori ho to ek source rakho. Copy ko reference mat kaho.
 :::
-
-:::qa
-Yeh chapter MongoDB ka driver kyun nahi hai?
----
-Koi server nahi, koi port nahi. Java objects shape dikhate hain. Comment concept-model hai. Cluster join karne ka claim jhoot hoga.
-
-Faisla phir bhi asli hai: chhota apna menu embed, shared city reference. Jab aap Mongo lagao, yahi sawal documents par lagana. Index baad mein.
-:::
-

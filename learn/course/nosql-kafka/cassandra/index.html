@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Cassandra wide column — NoSQL, Redis &amp; Kafka" data-title-en="Cassandra wide columns — NoSQL, Redis &amp; Kafka" data-desc-hi="Partition key machine choosti hai. Clustering columns us partition ke andar cells ko order karti hain. Join nahi hota. Koi Cassandra process nahi chal raha." data-desc-en="The partition key chooses the machine. Clustering columns order the cells inside that partition. There is no join. No Cassandra process is running." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Cassandra wide column — NoSQL, Redis &amp; Kafka</title>
+  <meta name="description" content="Partition key machine choosti hai. Clustering columns us partition ke andar cells ko order karti hain. Join nahi hota. Koi Cassandra process nahi chal raha.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a><ol class="chapter-nav"><li><a href="../../../course/nosql-kafka/nosql-kinds/" data-chapter-link="nosql-kafka/nosql-kinds"><span class="num">01</span><span class="nav-title"><span class="lang-hi">NoSQL ke chaar roop</span><span class="lang-en">Four kinds of NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-documents/" data-chapter-link="nosql-kafka/mongodb-documents"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Document aur embed</span><span class="lang-en">Documents and embed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-queries/" data-chapter-link="nosql-kafka/mongodb-queries"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-types/" data-chapter-link="nosql-kafka/redis-types"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-patterns/" data-chapter-link="nosql-kafka/redis-patterns"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Cache, lock, rate</span><span class="lang-en">Cache, lock, and rate</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-topics/" data-chapter-link="nosql-kafka/kafka-topics"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Topic ek log hai</span><span class="lang-en">A topic is a log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-partitions/" data-chapter-link="nosql-kafka/kafka-partitions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Partition aur offset</span><span class="lang-en">Partition and offset</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-consumer-groups/" data-chapter-link="nosql-kafka/kafka-consumer-groups"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-delivery/" data-chapter-link="nosql-kafka/kafka-delivery"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/choosing-a-store/" data-chapter-link="nosql-kafka/choosing-a-store"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/cassandra/" aria-current="page" data-chapter-link="nosql-kafka/cassandra"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Cassandra wide column</span><span class="lang-en">Cassandra wide columns</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/rabbitmq/" data-chapter-link="nosql-kafka/rabbitmq"><span class="num">12</span><span class="nav-title"><span class="lang-hi">RabbitMQ broker</span><span class="lang-en">RabbitMQ the broker</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/activemq/" data-chapter-link="nosql-kafka/activemq"><span class="num">13</span><span class="nav-title"><span class="lang-hi">ActiveMQ aur JMS</span><span class="lang-en">ActiveMQ and JMS</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="nosql-kafka/cassandra">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Cassandra wide column</span><span class="lang-en">Cassandra wide columns</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">NoSQL, Redis &amp; Kafka</a> · Chapter 11 of 13</p>
+      <p class="lede">Partition key machine choosti hai. Clustering columns us partition ke andar cells ko order karti hain. Join nahi hota. Koi Cassandra process nahi chal raha.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=cassandra">cassandra</a> <a class="tag" href="../../../search/?tag=partition-key">partition-key</a> <a class="tag" href="../../../search/?tag=wide-column">wide-column</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-partition-key-machine-choosti-hai">Partition key machine choosti hai</a></li><li><a href="#hi-join-nahi-isliye-ek-query-ek-table">Join nahi, isliye ek query ek table</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Document poora record ek saath laata hai. Table join se do shehar ki Asha ko jod leta hai. Cassandra mein wahi naam do partition keys par do rows hai, aur koi join unhe nahi milata. Query pehle likho, table baad mein, varna read time par jawab nahi banta. Interviewer partition key, clustering, aur ONE versus QUORUM maangta hai. Asli job mein user42 ka name aur city ek hi machine group par rehte hain, kyunki partition key wahi machine choosti hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Cassandra ek wide-column store hai. English mein ise wide-column store kehte hain. Partition key woh column hai jo batati hai row kis machine par rahegi. Clustering columns usi partition ke andar cells ko order karti hain. Join nahi hota. Isliye table ek query ke liye banti hai, kai queries ke liye ek shared shape nahi.</p>
+<p>Chhota example: partition <code>user42</code> par <code>name=Asha</code> aur <code>city=Pune</code> hain. Wahi naam <code>pune</code> aur <code>delhi</code> dono partition keys par ho to rows 2 hain. Kuch unhe nahi jodta.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-partition-key-machine-choosti-hai"><a href="#hi-partition-key-machine-choosti-hai">Partition key machine choosti hai</a></h3>
+<p>Wide-column ka matlab hai ek partition key ke neeche kai cells. Cell ka naam aur value alag se likhe jaate hain. Khali cell store nahi hota. <code>user42</code> par sirf name aur city hain, isliye read wahi do cells laati hai. Partition key <code>user42</code> cluster ko batati hai yeh row kin machines par copy hogi. Same partition key ki saari cells unhi machines par rehti hain. Alag key alag machine group par ja sakti hai.</p>
+<p>Clustering columns us partition ke andar order deti hain. <code>user42</code> ke cells name phir city is order mein aate hain, kyunki store ne wahi order rakha. Time clustering ho to events purane se naye, ya naye se purane, jaise aapne table banate waqt likha. Order read ke time sort se nahi aata. Woh likhte waqt fix hota hai. Isliye galat clustering baad mein poori table dubara likhwati hai.</p>
+<p>Query ko partition key chahiye. Bina key ke har machine padhni padti hai. Is model mein woh scan nahi hai. <code>user42</code> seedha apni row deta hai. Hot partition tab banta hai jab ek key bahut badi ho, jaise ek desh ki saari events. Do cells chhoti row hai. Hazaar cells ek machine ko bhaari kar dete hain. Key itni broad mat banao.</p>
+<h3 id="hi-join-nahi-isliye-ek-query-ek-table"><a href="#hi-join-nahi-isliye-ek-query-ek-table">Join nahi, isliye ek query ek table</a></h3>
+<p><code>pune</code> partition par Asha hai aur <code>delhi</code> partition par bhi Asha hai. Dono rows ka size 2 hai. Koi join unhe ek naam ki list mein nahi milata. Relational table <code>WHERE name = Asha</code> se dono shehar jod leti. Cassandra woh sawal tabhi seedha karti hai jab name partition key ho, ya aapne doosri table pehle se us query ke liye likhi ho. Ek query, ek table. Yeh rule isliye hai kyunki read time par join engine nahi baitha.</p>
+<p>Document store ek JSON record laata hai, menu ki tarah. Relational table rows ko join karti hai aur balance ko transaction mein rakhti hai. Cassandra tab lo jab ek key se ordered cells chahiye, aur join nahi. Screen ka poora nested menu document mein seedha hai. Kai rows ka balance table mein seedha hai. User ki timeline, jahan partition user id ho aur clustering time ho, Cassandra ka sawal hai.</p>
+<p>Delete cell ko turant nahi mitaata. Woh tombstone likhta hai, aur woh marker compaction tak rehta hai taaki baad ki read purani value wapas na le aaye.</p>
+<p>Replication factor batata hai ek partition ki kitni copies cluster rakhta hai. Factor teen ka matlab teen machines woh partition rakhti hain, isliye ek machine down ho to data ab bhi wahan hai.</p>
+<p>Consistency <code>ONE</code> ek replica ke jawab par laut aata hai, isliye read tez hai aur stale ho sakti hai. <code>QUORUM</code> replicas ki majority ka wait karta hai, isliye jawab naya hota hai aur wait lamba hota hai.</p>
+<table><thead><tr><th></th><th>Cassandra</th><th>Document store</th><th>Relational table</th></tr></thead><tbody><tr><td>Kya hai</td><td>Wide-column, partition key machine choosti hai</td><td>Poora JSON record</td><td>Rows aur joins</td></tr><tr><td>Syntax</td><td>partition <code>user42</code>, cells name aur city</td><td>embed menu andar</td><td><code>WHERE name = Asha</code></td></tr><tr><td>Kab use karo</td><td>Ek key, ordered cells, koi join nahi</td><td>Ek screen, ek read</td><td>Balance aur kai rows</td></tr><tr><td>Speed ya memory</td><td>Key se seedha, wide partition bhaari</td><td>Poora document uth-ta hai</td><td>Join read par kaam karta hai</td></tr><tr><td>Common pitfall</td><td>Do keys ki Asha judti nahi</td><td>Shared balance</td><td>Har query ke liye naya column</td></tr></tbody></table>
+<p>Kaun sa chunoon? Query ek partition key se ordered cells maange aur join na maange, to Cassandra. Poora menu ek read mein chahiye to document. Kai rows ka balance chahiye to relational table.</p>
+<p>Table query se pehle likho. &quot;Asha naam ki saari rows&quot; chahiye aur partition key city hai, to woh sawal do rows dega aur unhe nahi jodega. Doosri table banao jiski partition key name ho, agar woh doosri query roz ki hai. Dono tables ko app likhe. Database join nahi karegi.</p>
+<p>Comment <code>concept-model</code> hai. Java map hai. Koi Cassandra process nahi chal raha. Compaction, factor, aur quorum yahan numbers print nahi karte. Woh do-do sentences ka rule hain.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Partition <code>user42</code> ke do cells hain. Pehli line name hai ya city, guess karo.</p>
+<figure class="code"><figcaption><span>WideRowDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> WideRowDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model: partition user42 holds name and city. No Cassandra process.</span>
+        java.util.Map&lt;String, String&gt; user42 = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;();
+        user42.put(<span class="tok-s">&quot;name&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>);
+        user42.put(<span class="tok-s">&quot;city&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;name=&quot;</span> + user42.get(<span class="tok-s">&quot;name&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;city=&quot;</span> + user42.get(<span class="tok-s">&quot;city&quot;</span>));
+    }
+}</code></pre></figure>
+<p>Pehli line <code>Asha</code> hai ya <code>Pune</code>? Guess karo. <strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name=Asha
+city=Pune</code></pre></figure>
+<p>Partition key <code>user42</code> hai. Clustering order name phir city hai, isi map ke insert order se. Dono cells usi partition par hain, isliye ek hi machine group unhe rakhega. Khali cell print nahi hua. Koi Cassandra process nahi chala.</p>
+<p>Wahi naam do shehron mein hai. Print 1 hoga ya 2, guess karo.</p>
+<figure class="code"><figcaption><span>NoJoinDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NoJoinDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model: the same name under two partition keys is two rows. Nothing joins them.</span>
+        java.util.Map&lt;String, String&gt; byCity = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;();
+        byCity.put(<span class="tok-s">&quot;pune&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>);
+        byCity.put(<span class="tok-s">&quot;delhi&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(byCity.size());
+    }
+}</code></pre></figure>
+<p>Size 1 hai kyunki naam same hai, ya 2 hai kyunki keys alag hain? Guess karo. <strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><code>pune</code> aur <code>delhi</code> do partition keys hain. Dono par naam Asha hai. Size 2 hai. Koi join un do rows ko ek list mein nahi milata. Name se saari Asha chahiye to name ko partition key banao, ya doosri table likho. Yeh map woh join nahi karta.</p>
+<p>Khud try karo. Teesri key <code>mumbai</code> par bhi Asha daal do. Size kya hogi, aur koi line un teeno ko name se nahi jodegi?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Size 3 hogi. Teen partition keys teen rows hain, chahe naam same ho. Cassandra unhe join nahi karegi. Name wali query ke liye alag table chahiye jiski partition key name ho. Is program mein woh doosri table nahi hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Query ke bina table likh dena, phir read time par join dhoondhna. Join hai hi nahi.</li><li>City ko partition key bana kar naam se saari Asha maangna. Do rows alag rehti hain.</li><li>Partition ko itna broad banana ki ek desh ki saari events ek machine par aa jaayein.</li><li>Delete ko turant gayab samajhna. Tombstone compaction tak rehta hai.</li><li><code>ONE</code> ko hamesha naya jawab maan lena. Ek replica stale ho sakta hai. <code>QUORUM</code> majority ka wait karta hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Partition key.</strong> <code>user42</code> machine group choosti hai. Name aur city usi partition par hain.</li><li><strong>Clustering.</strong> Cells us partition ke andar likhe hue order mein aate hain, read time sort se nahi.</li><li><strong>No join.</strong> <code>pune</code> aur <code>delhi</code> par Asha do rows hain. Size 2 hai. Kuch unhe nahi jodta.</li><li><strong>Ek query.</strong> Table us ek sawal ke liye banti hai. Doosri query doosri table maangti hai.</li><li><strong>Copies.</strong> Replication factor copies ginta hai. <code>ONE</code> tez aur stale ho sakta hai. <code>QUORUM</code> majority ka wait karta hai.</li></ul>
+<p>Agla chapter RabbitMQ hai, jahan exchange queue tak route karta hai aur message ek consumer ke ack par hat-ta hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Partition <code>user42</code> par name aur city kya hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>name=Asha</code> aur <code>city=Pune</code>. Dono cells ek partition key par hain, isliye ek machine group unhe rakhta hai. Clustering order name phir city hai. Koi Cassandra process nahi chala.</p></div></details>
+<ol start="2"><li><code>pune</code> aur <code>delhi</code> dono par Asha ho to print kya hai, aur join kyun nahi hota?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Print 2 hai. Do partition keys do rows hain, chahe naam same ho. Cassandra un rows ko join nahi karti. Name se saari Asha chahiye to name partition key wali alag table likho.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Partition key aur clustering column mein farak kya hai?</summary><div class="qa__a prose"><p>Partition key batati hai row kis machine par rahegi. <code>user42</code> ki name aur city usi group par hain. Clustering columns us partition ke andar cells ka order fix karti hain. Order read time par sort se nahi aata. Galat clustering baad mein table dubara likhwati hai. Bina partition key ke query har machine padhti hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Cassandra join kyun nahi karti?</summary><div class="qa__a prose"><p>Read time par join engine nahi baitha. <code>pune</code> aur <code>delhi</code> par Asha do alag rows hain, size 2, aur koi unhe nahi jodta. Table ek query ke liye likhi jaati hai. Name se saari Asha chahiye to name ko partition key banao, ya doosri table rakho. Relational table woh join read par kar leti hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Tombstone aur replication factor kya hain?</summary><div class="qa__a prose"><p>Tombstone delete ka marker hai. Woh cell ko turant nahi mitaata, compaction tak rehta hai, taaki purani value wapas na aaye. Replication factor ek partition ki copies ginta hai. Factor teen ka matlab teen machines woh data rakhti hain, isliye ek machine down ho to copy ab bhi hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>ONE aur QUORUM mein farak kya hai?</summary><div class="qa__a prose"><p>ONE ek replica ke jawab par laut aata hai. Read tez hai aur stale ho sakti hai. QUORUM replicas ki majority ka wait karta hai. Jawab naya hota hai aur wait lamba hota hai. Is chapter ka program woh wait print nahi karta. Yeh do sentences ka rule hai, cluster nahi.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../choosing-a-store/"><span>Pichla</span><strong>Store kaise chunen</strong></a><a class="pager__next" href="../rabbitmq/"><span>Agla</span><strong>RabbitMQ broker</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">NoSQL, Redis &amp; Kafka</a> · Chapter 11 of 13</p>
+      <p class="lede">The partition key chooses the machine. Clustering columns order the cells inside that partition. There is no join. No Cassandra process is running.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=cassandra">cassandra</a> <a class="tag" href="../../../search/?tag=partition-key">partition-key</a> <a class="tag" href="../../../search/?tag=wide-column">wide-column</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-partition-key-chooses-the-machine">The partition key chooses the machine</a></li><li><a href="#en-no-join-so-one-query-is-one-table">No join, so one query is one table</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A document brings the whole record at once. A table joins Asha from two cities into one answer. In Cassandra that same name under two partition keys is two rows, and nothing joins them. Write the query first and the table second, or the answer is not there at read time. An interviewer asks for the partition key, clustering, and ONE versus QUORUM. Where you'll see this in a real job, user42's name and city stay on one machine group, because the partition key chooses that machine.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Cassandra is a wide-column store. That is the English name. The partition key is the column that says which machine holds the row. Clustering columns order the cells inside that partition. There are no joins. So the table is built for one query, not as one shared shape for many queries.</p>
+<p>A small example: partition <code>user42</code> holds <code>name=Asha</code> and <code>city=Pune</code>. If the same name sits under the partition keys <code>pune</code> and <code>delhi</code>, the row count is 2. Nothing joins those rows.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-partition-key-chooses-the-machine"><a href="#en-the-partition-key-chooses-the-machine">The partition key chooses the machine</a></h3>
+<p>Wide-column means many cells under one partition key. Each cell's name and value are written apart. An empty cell is not stored. <code>user42</code> has only name and city, so a read brings those two cells. The partition key <code>user42</code> tells the cluster which machines will hold a copy of this row. Every cell with that same key stays on those machines. A different key can land on a different machine group.</p>
+<p>Clustering columns give the order inside that partition. The cells of <code>user42</code> come back as name then city, because the store kept that order. If the clustering column is time, events come back oldest first or newest first, the way you declared the table. The order does not come from a sort at read time. It is fixed when you write. The wrong clustering makes you write the table again later.</p>
+<p>A query needs the partition key. Without the key, every machine has to be read. This model does not do that scan. <code>user42</code> returns its row directly. A hot partition appears when one key is huge, such as every event for one country. Two cells are a small row. A thousand cells make one machine heavy. Do not make the key that broad.</p>
+<h3 id="en-no-join-so-one-query-is-one-table"><a href="#en-no-join-so-one-query-is-one-table">No join, so one query is one table</a></h3>
+<p>Asha is on the <code>pune</code> partition and Asha is also on the <code>delhi</code> partition. The size of those two rows is 2. No join gathers them into one list of the name. A relational table can use <code>WHERE name = Asha</code> and combine both cities. Cassandra makes that question direct only when name is the partition key, or when you already wrote a second table for that query. One query, one table. The rule exists because no join engine sits there at read time.</p>
+<p>A document store brings one JSON record, such as a menu. A relational table joins rows and keeps a balance inside a transaction. Take Cassandra when you want ordered cells from one key, and you do not want a join. A whole nested menu in one read fits a document. A balance across many rows fits a table. A user's timeline, with the user id as the partition key and time as clustering, is a Cassandra question.</p>
+<p>A delete does not wipe the cell at once. It writes a marker called a tombstone, and that marker stays until compaction so a later read does not bring the old value back.</p>
+<p>Replication factor is how many copies of a partition the cluster keeps. Factor three means three machines hold that partition, so one machine can be down and the data is still there.</p>
+<p>ONE returns after a single replica answers, so the read is fast and can be stale. QUORUM waits for a majority of the replicas, so the answer is newer and the wait is longer.</p>
+<table><thead><tr><th></th><th>Cassandra</th><th>Document store</th><th>Relational table</th></tr></thead><tbody><tr><td>What it is</td><td>Wide-column, the partition key chooses the machine</td><td>A whole JSON record</td><td>Rows and joins</td></tr><tr><td>Syntax</td><td>partition <code>user42</code>, cells name and city</td><td>an embedded menu</td><td><code>WHERE name = Asha</code></td></tr><tr><td>When to use</td><td>One key, ordered cells, no join</td><td>One screen, one read</td><td>A balance and many rows</td></tr><tr><td>Speed or memory</td><td>Direct from the key, a wide partition is heavy</td><td>The whole document is lifted</td><td>The join does the work at read time</td></tr><tr><td>Common pitfall</td><td>Asha under two keys is not combined</td><td>A shared balance</td><td>A new column for every query</td></tr></tbody></table>
+<p>Which one should you pick? If the query wants ordered cells from one partition key and does not want a join, pick Cassandra. If you want a whole menu in one read, pick a document. If you want a balance across many rows, pick a relational table.</p>
+<p>Write the table before you hope for the query. If you want every row named Asha and the partition key is the city, you get two rows and nothing joins them. Build a second table whose partition key is the name, when that second query is daily. The application writes both tables. The database will not join them.</p>
+<p>The comment says <code>concept-model</code>. It is a Java map. No Cassandra process is running. Compaction, the factor, and quorum do not print numbers here. They are the two-sentence rules above.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Partition <code>user42</code> has two cells. Is the first line the name or the city? Guess.</p>
+<figure class="code"><figcaption><span>WideRowDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> WideRowDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model: partition user42 holds name and city. No Cassandra process.</span>
+        java.util.Map&lt;String, String&gt; user42 = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;();
+        user42.put(<span class="tok-s">&quot;name&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>);
+        user42.put(<span class="tok-s">&quot;city&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;name=&quot;</span> + user42.get(<span class="tok-s">&quot;name&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;city=&quot;</span> + user42.get(<span class="tok-s">&quot;city&quot;</span>));
+    }
+}</code></pre></figure>
+<p>Is the first line <code>Asha</code> or <code>Pune</code>? Guess. <strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name=Asha
+city=Pune</code></pre></figure>
+<p>The partition key is <code>user42</code>. The clustering order is name then city, the insert order of this map. Both cells sit on that one partition, so one machine group will hold them. An empty cell did not print. No Cassandra process ran.</p>
+<p>The same name is in two cities. Will the print be 1 or 2? Guess.</p>
+<figure class="code"><figcaption><span>NoJoinDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NoJoinDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model: the same name under two partition keys is two rows. Nothing joins them.</span>
+        java.util.Map&lt;String, String&gt; byCity = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;();
+        byCity.put(<span class="tok-s">&quot;pune&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>);
+        byCity.put(<span class="tok-s">&quot;delhi&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(byCity.size());
+    }
+}</code></pre></figure>
+<p>Is the size 1 because the name matches, or 2 because the keys differ? Guess. <strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><code>pune</code> and <code>delhi</code> are two partition keys. Both hold the name Asha. The size is 2. No join gathers those two rows into one list. If you want every Asha by name, make name the partition key, or write a second table. This map does not do that join.</p>
+<p>Try it yourself. Put Asha under a third key, <code>mumbai</code>, as well. What will the size be, and will any line join the three by name?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The size will be 3. Three partition keys are three rows, even when the name matches. Cassandra will not join them. A query by name needs another table whose partition key is the name. This program does not build that second table.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Writing the table before the query, then looking for a join at read time. There is no join.</li><li>Making city the partition key and then asking for every Asha by name. The two rows stay apart.</li><li>Making a partition so broad that every event for one country lands on one machine.</li><li>Treating a delete as gone at once. The tombstone stays until compaction.</li><li>Treating ONE as always a fresh answer. One replica can be stale. QUORUM waits for a majority.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Partition key.</strong> <code>user42</code> chooses the machine group. Name and city sit on that same partition.</li><li><strong>Clustering.</strong> Cells inside the partition come back in the written order, not from a sort at read time.</li><li><strong>No join.</strong> Asha under <code>pune</code> and <code>delhi</code> is two rows. The size is 2. Nothing joins them.</li><li><strong>One query.</strong> The table is built for that one question. A second query wants a second table.</li><li><strong>Copies.</strong> Replication factor counts copies. ONE is fast and can be stale. QUORUM waits for a majority.</li></ul>
+<p>The next chapter is RabbitMQ, where an exchange routes to a queue and the message leaves when one consumer acks.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What are the name and the city on partition <code>user42</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>name=Asha</code> and <code>city=Pune</code>. Both cells share one partition key, so one machine group holds them. The clustering order is name then city. No Cassandra process ran.</p></div></details>
+<ol start="2"><li>If Asha is under both <code>pune</code> and <code>delhi</code>, what prints, and why is there no join?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The print is 2. Two partition keys are two rows, even when the name matches. Cassandra does not join those rows. If you want every Asha by name, write a separate table whose partition key is the name.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between a partition key and a clustering column?</summary><div class="qa__a prose"><p>The partition key says which machine holds the row. The name and city of <code>user42</code> stay on that group. Clustering columns fix the order of cells inside that partition. The order does not come from a sort at read time. The wrong clustering makes you write the table again later. A query without the partition key reads every machine.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why does Cassandra not join?</summary><div class="qa__a prose"><p>No join engine sits there at read time. Asha under <code>pune</code> and Asha under <code>delhi</code> are two rows, size 2, and nothing gathers them. The table is written for one query. If you want every Asha by name, make name the partition key, or keep a second table. A relational table does that join at read time.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What are a tombstone and a replication factor?</summary><div class="qa__a prose"><p>A tombstone is the marker a delete writes. It does not wipe the cell at once, and it stays until compaction so the old value does not come back. Replication factor counts the copies of one partition. Factor three means three machines hold that data, so one machine can be down and a copy is still there.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is the difference between ONE and QUORUM?</summary><div class="qa__a prose"><p>ONE returns after one replica answers. The read is fast and can be stale. QUORUM waits for a majority of the replicas. The answer is newer and the wait is longer. This chapter's program does not print that wait. Those are two-sentence rules, not a running cluster.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../choosing-a-store/"><span>Previous</span><strong>How to choose a store</strong></a><a class="pager__next" href="../rabbitmq/"><span>Next</span><strong>RabbitMQ the broker</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

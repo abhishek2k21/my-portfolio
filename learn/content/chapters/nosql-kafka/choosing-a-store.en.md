@@ -2,25 +2,67 @@
 title: "How to choose a store"
 slug: choosing-a-store
 section: nosql-kafka
-description: "A table for a balance, a document for a menu that changes shape, a key for a session, and a log for events. No server is running."
-tags: [nosql, sql, redis, kafka]
+description: "A balance goes in a table, a menu that changes shape goes in a document, a session goes in one key, and events go in a log. No database process is running."
+tags: ["nosql", "sql", "redis", "kafka"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The question of choosing a store is not the product name. The question is what you do to the data. If a balance must stay correct when many updates happen, use a table. If a menu's shape changes and one screen wants one read, use a document. If you only need the latest value by one key, use key-value. If old events must be read again, use a log. This file is not a catalog from Myntra. The program is a concept model. No database server is running.
+If you say the product name first, you have to hunt for the question afterwards. If the balance goes wrong, the bill is wrong. If the menu's shape changes every week, a table migration starts to hurt. If the session comes from the table on every request, that read becomes slow. An interviewer wants the job first and the name later. Where you'll see this in a real job, one order is both a row and a document, but the source stays one and the bill is not built from the copy.
 
-The first program joins four jobs to four stores. The second program shows one order as both a row and a document, then says when to use the row and when the document. Both can be true for different questions. A balance update on one order is direct in a row. A whole menu in one read is direct in a document. Forcing both into one store makes one question expensive.
+## Definition
 
-## 1. Four jobs
+The question of choosing a store is what you do to the data. The English name is choosing a store. If a balance must stay correct when many updates happen, use a table. If a menu's shape changes and one screen wants one read, use a document. If you only need the latest value by one key, use key-value. If old events must be read again, use a log.
 
-### 1.1 The job first
+A small example: `o1` Asha total 180 is a row. The same id is `items=idli` in a document. Both prints are one order, and they are two questions.
 
-PickStoreDemo prints four lines. Balances that must stay correct go to relational tables, because of transactions and constraints. A menu whose shape changes goes to a document store, because fields are not the same on every document. A session lookup by one key goes to key-value, because you do not need a query inside. Fan out of order events goes to a log, because many readers will read again. Four lines, four decisions. No port.
+## How it works
 
-Do not open all four on day one of a project. The biggest question first. If the balance is the business, start with a table, and a session can become Redis later when load arrives. Four databases are four failures. When one question starts to hurt, then a second store. This was the point of the first NoSQL chapter, now with the job. A new store arrives when the current store makes the question expensive, not because of fashion.
+### The job first, the name later
 
-Four jobs join four stores: a table, a document, key-value, and a log.
+Four jobs join four stores. A balance that must stay correct goes to a relational table, because of transactions and constraints. A menu whose shape changes goes to a document store, because fields are not the same on every document. A session by one key goes to key-value, because you do not need a query inside. Giving order events to many readers is a log, because they will read again. No port opens.
+
+Do not open all four on day one. The biggest question first. If the balance is the business, start with a table, and a session can become key-value when load arrives. Add a second store when the first one makes the question expensive.
+
+Remember one bad question for each store. A flexible nested menu fits a document. A shared balance on a document risks a lost update. A price range on key-value reads every value. The latest session on a log means walking offsets. A graph is not one of these four jobs. Use it at two or three hops, such as items often bought together. One hop is a foreign key.
+
+### One order, two questions, one source
+
+The row has total 180, and no items. The document has items idli, and no balance constraint. Choose the row when you join and update a balance. Choose the document when one read should return the whole menu. The data is one. The questions are two. A copy can be built from the other, but the source must be one. Two sources make two truths.
+
+A sync between two stores can be an event, and it can be at least once, so the document update should be idempotent. Without an id the second event changes the menu twice. Use an id such as `pay-9`. This program has no sync code.
+
+The source of the balance is the table. A menu screen can read the document if a slightly old price is acceptable. When you make a bill, read the table, not the document, or the total is wrong. This is the denormalize trade. You can write under the screen that the price can be a few seconds old. Do not write that line on a bill.
+
+The source of a session can be key-value because a loss is acceptable. The user will log in again. The source of a balance is not key-value, because eviction is data loss in a cache. A log is the source of history, not of the latest balance, unless you replay every event. Do not run that replay on every request.
+
+### A second store needs a signal
+
+Keep the first store while it makes the question direct. If the session comes from the table on every request and it is slow, then key-value. If a new menu field asks the table to change every week, then a document. If order events are needed by many services and the table is polled, then a log. Without a signal, a second store is for a resume. Say the tool name after the signal.
+
+A second store grows backup, monitoring, and on-call. For a small team one table can go further, and a JSON column can hold a menu until the load is separate. Do not jump straight to a cluster.
+
+Consistency here means whether two reads match. A balance wants strong. A menu can be stale. A cache brings a stale screen, so say it per screen. Do not call the whole app strong or eventual. Eventual means a match after a delay, not never. There is no number for how long.
+
+A table transaction keeps many rows correct together. One document can be atomic. Many documents are not one transaction in many engines. A balance that touches many rows belongs in a table. A menu that is one document belongs in a document. If a balance across many documents wants one transaction, you are heading back to a table.
+
+Start from the question, not the product. Reading events again is a log, and the product can be Kafka or another log. Redis is for key-value, Mongo for a document, and Postgres for a table. The name can change. Version and license are not here. The comment says `concept-model`. No database process is running.
+
+| | Table | Document | Key-value | Log |
+| --- | --- | --- | --- | --- |
+| What it is | Rows, joins, a transaction | Flexible fields, one read | One key, the latest value | Append-only events |
+| Syntax | a row with `total=180` | `items=idli` | a session as one key | fan out of order events |
+| When to use | The balance must stay correct | The menu shape changes | A loss is acceptable, such as login | Many readers will read again |
+| Speed or memory | Many rows together | The whole document is lifted | A large value is copied on every get | History lasts while retention keeps it |
+| Common pitfall | A new column every week | A lost update on a shared balance | A price range | The latest value by walking offsets |
+
+Which one should you pick? A balance is a table. A menu that changes shape is a document, or a JSON column first. A session is key-value. Events are a log. A second store arrives when the first one hurts.
+
+## Example
+
+Four jobs are four lines. Is the session key-value or a log? Guess.
 
 ```java PickStoreDemo.java run
 public class PickStoreDemo {
@@ -34,6 +76,7 @@ public class PickStoreDemo {
 }
 ```
 
+Is the third line key-value or a table? Guess.
 **Expected output**
 
 ```output
@@ -43,21 +86,9 @@ job=session lookup by one key -> key-value
 job=fan out order events -> log
 ```
 
-### 1.2 The bad question
+The balance is a table. A menu that changes shape is a document. The session is one key. The events are a log. No cluster ran. The product name is not on these lines. The shape is.
 
-Remember one bad question for each store. A very flexible nested menu on a table is sometimes better as a document. A shared balance updated again and again on a document risks a lost update. A price range on key-value reads every value. Finding only the latest session on a log means walking offsets, not a direct key. If you say the bad question, you are not giving a sales pitch. You are choosing.
-
-A graph is not in this list because a daily catalog like a storefront often does not ask for a graph. When the question is two or three hops, such as which things are often bought together, then a graph or careful SQL. One hop is a foreign key. Do not force a graph into the four jobs. A fifth arrives when the walk itself is the question.
-
-## 2. A row or a document
-
-### 2.1 The same order, two prints
-
-SqlOrDocDemo prints the row first, then the document. The row has total 180, not the items. The document has items idli, not a balance constraint. Then two lines: choose a row when you join and update a balance. Choose a document when one read should return the whole menu. Both prints are one order. The data is one and the questions are two. You can keep a copy built from the other, but the source should be one. Two sources become two truths.
-
-A sync between two stores can happen by an event. Update the table, then an event on the log, then update the document. That can be at least once, so the document update should be idempotent. That was the delivery chapter. There is no sync in the code here. Only two shapes. When you write the sync, use an id like pay-9. Without an id the second event will change the menu twice.
-
-One order is both a row and a document. The row is for a balance, the document for the whole menu.
+One order prints two ways. Does the row hold items or a total? Guess.
 
 ```java SqlOrDocDemo.java run
 public class SqlOrDocDemo {
@@ -71,6 +102,7 @@ public class SqlOrDocDemo {
 }
 ```
 
+Is the document line total 180 or items idli? Guess.
 **Expected output**
 
 ```output
@@ -80,189 +112,68 @@ choose row when you join and update a balance
 choose document when one read should return the whole menu
 ```
 
-### 2.2 One source
+Both have id `o1`. The row keeps the total, for a balance update. The document keeps the items, for one read. Build the bill from the row. The screen can use the document if the price can be a little old. Do not open two sources.
 
-The source of a balance is the table. A menu screen can read a document if a slightly old price is acceptable. When you build a bill, read the table, not the document, or the total is wrong. This is the denormalize trade. Do not hide it. Under a screen you can say the price can be a few seconds old. Do not write that line on a bill. A bill needs the source.
+Try it yourself. Put the balance in Redis, because the session already worked there. What happens on eviction?
 
-The source of a session can be Redis because a loss is acceptable: the user will log in again. The source of a balance is not Redis, because eviction is data loss in a cache, not in a table. A log is the source of history, not the source of the latest balance, unless you fold every event again. Folding is a separate job. Do not run it on every request.
-
-## 3. More than one
-
-### 3.1 The signal of pain
-
-Keep the first store while it makes the question direct. If a session comes from a table on every request and it is slow, then key-value. If a new menu field asks for ALTER every week, then think about a document. If order events are needed by many services and the table is polled, then a log. Keeping both Redis and Kafka without a signal is for a resume. In an interview, say the signal. The tool name comes after the signal.
-
-A second store is an operations cost. Backup, monitoring, and on-call all grow. For a small team one Postgres can go further than many NoSQL stores. A JSON column can also keep a menu inside a table until the load is different. That is a middle path. Say it. Do not jump straight to a cluster.
-
-### 3.2 Consistency is separate
-
-Consistency here means whether two reads match. A balance wants strong. A menu can be stale. One database does not make everything strong if you add a cache. A cache brings stale. Say it per screen. Do not call the whole app strong or the whole app eventual. Eventual means it will match after a delay, not never. How long the delay is, there is no number here.
-
-Transactions in a table keep many rows correct together. One document can be atomic, and many documents are not, on many engines. So a balance that touches many rows wants a table. A menu that is one document wants a document. This meets the earlier embed decision. If a balance across many documents asks for one transaction, you are walking back toward a table.
-
-## 4. The name comes later
-
-### 4.1 It is not a product map
-
-People start from the product: we will take Kafka. Then they look for a question. Reverse it. The question is reading events again, the shape is a log, and the product can be Kafka or another log. Redis when you need key-value. Mongo when you need a document. Postgres when you need a table. The name can change. The shape stays tied to the question. In an interview, write the shape first.
-
-Versions and licenses are not in this chapter. Do not assume an old feature by naming one version. Our programs do not import those products. They are Java prints. The comment says concept-model. When you add a driver, these four lines are the checklist. Driver syntax wants a different chapter. Here the decision is the point.
-
-### 4.2 NoSQL ends here
-
-The end of this module: four NoSQL shapes, document embed, filter and projection, Redis types, cache lock and rate, topic, partition, group, delivery, and this choice. No program is a broker or a database process. They are concept models where a server would have been needed. The next module is CS fundamentals: process, memory, and the network. There will be a small Java trace there too, not a cluster.
-
-A one minute interview answer: balance in a table, menu in a document, session in a key, events in a log. Then one bad question for each. Then a second store only when the first one hurts. We are not writing their database count. Four lines are enough.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A balance that must stay correct belongs in a table. | Transactions.
-line: A menu whose shape changes belongs in a document. | One read.
-line: A session is one key. A log is for reading events again. | Do not pop the log.
-line: I will not open four databases on day one. | Wait for the pain.
-line: A bill reads the source. A screen may read a copy. | One truth.
-line: The product name comes after the shape. | Question first.
+:::answer
+Eviction can delete the balance. A lost session is acceptable, and the user logs in again. The source of money is the table. A log is not the latest balance either, unless you replay every event. Do not run that replay on every request.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Starting from the product name, then hunting for a question. Write the shape first.
+- Opening four databases on day one. Keep the first store while it makes the question direct.
+- Reading the bill from the document when the price can be a little old. The bill is built from the source.
+- Keeping the balance in key-value. Eviction removes the copy.
+- Leaving a sync between two stores without an id. The second event changes the menu twice.
 
 ## Summary
 
-- **1. Four jobs.** PickStoreDemo prints four lines. Balances that must stay correct go to relational tables, because of transactions and constraints. A menu whose shape changes goes to a document store, because fields are not the same on every document. A session lookup by one key goes to key-value, because you do not need a query inside. Fan out of order events goes to a log, because many readers will read again. Four lines, four decisions. No port.
-- **2. A row or a document.** SqlOrDocDemo prints the row first, then the document. The row has total 180, not the items. The document has items idli, not a balance constraint. Then two lines: choose a row when you join and update a balance. Choose a document when one read should return the whole menu. Both prints are one order. The data is one and the questions are two. You can keep a copy built from the other, but the source should be one. Two sources become two truths.
-- **3. More than one.** Keep the first store while it makes the question direct. If a session comes from a table on every request and it is slow, then key-value. If a new menu field asks for ALTER every week, then think about a document. If order events are needed by many services and the table is polled, then a log. Keeping both Redis and Kafka without a signal is for a resume. In an interview, say the signal. The tool name comes after the signal.
-- **4. The name comes later.** People start from the product: we will take Kafka. Then they look for a question. Reverse it. The question is reading events again, the shape is a log, and the product can be Kafka or another log. Redis when you need key-value. Mongo when you need a document. Postgres when you need a table. The name can change. The shape stays tied to the question. In an interview, write the shape first.
-- **5. Edge.** A menu is not a table for that reason, if the shape changes daily and you want one read.
+- **Job.** A balance is a table, a menu that changes shape is a document, a session is key-value, and events are a log.
+- **Source.** One order can have two prints. The bill is built from the table. A screen can read a copy.
+- **Bad question.** A shared balance on a document, a range on key-value, and the latest session is not direct on a log.
+- **Signal.** A second store arrives when the first is slow, a migration hurts, or a poll appears.
+- **Eventual.** It matches after a delay, and that is not never. A balance wants strong. A menu can be stale.
 
-## Practice Questions
+The next chapter is Cassandra, where the partition key chooses the machine and the table is built for one query.
 
-1. Which store would you use for a balance?
+## Practice
 
-:::answer
-**Answer:** A relational table, because updates must stay correct.
-
-1. A transaction keeps many rows together.
-2. Redis eviction is a loss for a balance.
-3. A shared balance on a document risks a lost update.
-
-**Edges:** A menu is not a table for that reason, if the shape changes daily and you want one read.
-:::
-
-2. Why can a session live in Redis?
+1. Where will you keep a balance, and where can a session live?
 
 :::answer
-**Answer:** A loss is acceptable. The user will log in again. It is the latest value of one key.
-
-1. You do not need a range query inside.
-2. Do not keep a balance here.
-3. TTL is in words. This program has no clock.
-
-**Edges:** Redis can be the source of a session. Not the source of money.
+A balance belongs in a relational table, because updates must stay correct. A session can live in key-value, because on a loss the user logs in again. Eviction is a loss for a balance. A shared balance on a document risks a lost update.
 :::
 
-3. Why do events go on a log?
+2. Why can one order be both a row and a document?
 
 :::answer
-**Answer:** Many readers can read again. A pop will not give them that.
-
-1. Do not fold the log into the latest balance on every request.
-2. Fan out means giving it to many services.
-3. Delivery can duplicate.
-
-**Edges:** Without an id the second event will change things twice.
+There are two questions. A balance update is the row. The whole menu in one read is the document. The id `o1` is on both. Keep one source. Do not read the bill from the document. A screen can show an old price. Two sources are two truths.
 :::
 
-4. Why can one order be both a row and a document?
-
-:::answer
-**Answer:** There are two questions. A balance update is a row. A whole menu in one read is a document.
-
-1. Keep one source.
-2. Do not read a bill from the document.
-3. A screen can show an old price.
-
-**Edges:** Two sources are two truths.
-:::
-
-5. When will you add a second store?
-
-:::answer
-**Answer:** When the first question is expensive: a slow session, a weekly migration, a polled table.
-
-1. Do not open four on day one.
-2. A JSON column is a middle path.
-3. The operations cost grows.
-
-**Edges:** Redis without a signal is fashion.
-:::
-
-6. Why does eventual not mean never?
-
-:::answer
-**Answer:** It matches after a delay. How long, there is no number here.
-
-1. A balance wants strong.
-2. A menu can be stale.
-3. Do not give the whole app one word.
-
-**Edges:** A cache brings stale. A table does not make every screen strong.
-:::
-
-## Assignment
-
-Print four lines: balance to a table, a changing menu to a document, a session to key-value, and events to a log. Then show one order as both a row with total 180 and a document with items idli. In a comment, write one bad question for key-value, such as a price range. Do not open a socket. Do not write a company's database count.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the first question when choosing a store?
+What is the first question when you choose a store?
 ---
-What you do to the data. Keeping a balance correct is a table. A menu whose shape changes and one read is a document. The latest value of one key is key-value. Old events again are a log.
-
-The product name comes after. Kafka when you need a log. Redis when you need a key. If you start from the name you will go looking for a question. Write the shape first.
+What you do to the data. Keeping a balance correct is a table. A menu whose shape changes, plus one read, is a document. The latest value of one key is key-value. Old events read again are a log. The product name comes later. Kafka when you need a log. Redis when you need a key. If you start from the name, you will hunt for a question. Write the shape first.
 :::
 
 :::qa
 Why does one order appear in two stores?
 ---
-Because there are two questions. The row total is for an update. The document items are for one read. Both prints share id o1. There should be one source.
-
-Build the bill from the table. A screen can use the document if the price can be a little old. Two sources are two truths. If you sync, add an event id, or it will change twice.
+Because there are two questions. The row total is for the update. The document items are for one read. Both prints share id `o1`. The source must be one. Build the bill from the table. The screen can use the document if the price can be a little old. If there is a sync, attach an event id, or it will change twice.
 :::
 
 :::qa
-Why is Redis not the source of a balance?
+Why is key-value not the source of a balance?
 ---
-Eviction removes the copy. A balance must exist. A lost session is acceptable. The user will log in again. So a session can live in Redis, and a balance should not.
-
-A log is also not the source of the latest balance unless you fold every event. Do not run that fold on every request. A table is the source where an update must stay correct.
-:::
-
-:::qa
-Why not a second database on day one?
----
-Backup, monitoring, and failures all grow. Keep the first store while it makes the question direct. A slow session or a weekly ALTER is a signal.
-
-A JSON column can keep a menu inside a table until the load is different. Do not jump straight to a cluster. A new store without a signal is fashion.
+Eviction removes the copy. The balance has to exist. A lost session is acceptable, and the user logs in again. So a session can live in key-value, and a balance cannot. A log is not the source of the latest balance either, unless you replay every event. Do not run that replay on every request. The table is the source where the update must stay correct.
 :::
 
 :::qa
 What does eventual mean?
 ---
-After a delay, two reads match. It does not mean never. How long, there is no number in this chapter. A balance wants strong. A menu can be stale.
-
-Adding a cache means the table's strong consistency does not remain on every screen. Say it per screen. Do not give the whole app one word.
+Two reads match after a delay. It does not mean never. How long, this chapter has no number. A balance wants strong. A menu can be stale. Adding a cache does not keep the table's strong consistency on every screen. Say it per screen. Do not give the whole app one word.
 :::
-
-:::qa
-Why is this chapter not a company's architecture?
----
-There are four lines and two prints. No server. The comment says concept-model. A database count was not invented.
-
-The decision can still be used: from the job to the shape, from the shape to the name. We are not writing their diagram.
-:::
-

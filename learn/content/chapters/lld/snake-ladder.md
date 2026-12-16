@@ -2,26 +2,59 @@
 title: "Saanp aur seedhi"
 slug: snake-ladder
 section: lld
-description: "Square 14 token ko 7 bhejta hai. 20 se aage ka roll nahi hilta. Square 3, 11 pe chadhta hai."
-tags: ["snake","ladder","board"]
+description: "Square 14 token ko 7 bhejta hai. 8 pe koi jump nahi. 20 se aage ka roll token ko nahi hilata. Square 3 seedhi se 11 hai."
+tags: ["snake", "ladder", "board"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Board ek map hai, ifs ki chain nahi. Square ya to jump karta hai ya nahi. Token roll jodta hai, aakhri square ke paar jaane se mana karta hai, phir board se poochta hai woh square asal mein kahan girta hai. Saanp aur seedhi same tarah ke jump hain, disha alag hai.
+Board ek map hai, alag if ki lambi chain nahi. Square ya to kisi aur square pe jump karta hai, ya wahi rehta hai. Token roll jodta hai, aakhri square ke paar jaane se mana karta hai, phir board se poochta hai woh square kahan girta hai. Interviewer poochta hai saanp aur seedhi alag class kyun nahi. Asli job mein ek link ka direction stored number hai, alag type nahi.
 
 ## Definition
 
-SnakeBoard head se tail store karta hai. land tail return karta hai jab square key ho, warna square khud. 14, 7 pe jaata hai. 8, 8 rehta hai. JumpPath.step roll jodta hai. Agar yog 20 se bada ho, token nahi hilta. Warna jump map lagta hai. 10 plus 4 hai 14, aur 14, 7 se milta hai. 1 plus 2 hai 3, aur 3, 11 se milta hai. 18 plus 5 hai 23, jo 20 se aage hai, isliye result ab bhi 18 hai.
+Board square se uske next square ka map hai. English mein is link ko jump kehte hain. Entry ho to token wahan jaata hai. Entry na ho to token usi square pe rehta hai. Roll aakhri square se aage nikal jaaye to token hilta hi nahi.
 
-Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
+Chhota example: `14` ka jump `7` hai. `8` ka koi entry nahi, isliye `8` rehta hai. `18` pe roll `5` total `23` hai, jo `20` se bada hai, isliye token `18` pe rehta hai.
+
+## How it works
+
+### Ek map, do dishaayein
+
+`SnakeBoard` `HashMap` rakhta hai, head se tail. `snake(14, 7)` `put` karta hai. `land` `jump.get(square)` karta hai. `null` ho to square khud return hota hai. Entry ho to tail return hota hai. `land(14)` `7` hai. `land(8)` `8` hai. `8` error nahi hai. Bina entry wala square normal land hai.
+
+Saanp aur seedhi same `put` hain. `14` se `7` neeche hai. `3` se `11` upar hai. Class ke paas sign nahi hai. Disha woh number hai jo aapne store kiya. Do classes, ek snake aur ek ladder, token ko yeh jaanne pe majboor karti hain ki kaun sa type hai. Map token ko sirf next number deta hai. Doosra `put` usi head pe pehli entry ko replace kar deta hai. Sample ek head pe ek hi link rakhta hai.
+
+`HashMap` iteration ka order fixed nahi hota. Yeh program map ko poora print nahi karta. Woh `get` se ek square maangta hai. Output deterministic rehta hai. Poora map print karoge to order har run badal sakta hai. Isliye lines `14 -> 7` aur `8 -> 8` hain, map ka dump nahi.
+
+### End check jump se pehle
+
+`JumpPath.step` pehle `raw = token + roll` karta hai. `raw > 20` ho to method `token` return karta hai. Jump map us branch pe dekha hi nahi jaata. `20` aakhri square hai. `23` board pe hai hi nahi. Agar aap pehle `get(23)` karo, aap us square ka jump lagaoge jahan token pahuncha hi nahi. Check pehle isliye hai.
+
+`raw > 20` strict hai. `raw == 20` andar jaata hai. `18 + 2` `20` hota aur jump hota agar `20` pe entry ho. Sample yeh roll nahi karta. `18 + 5` `23` hai, isliye `step(18, 5)` `18` return karta hai. Token wahi rehta hai. Roll barbaad hota hai, piche nahi jaata aur aage bhi nahi.
+
+`10 + 4` `14` hai. `14` `20` se bada nahi. `get(14)` `7` hai. Print `token 7` hai. `1 + 2` `3` hai. `get(3)` `11` hai. Print `token 11` hai. Seedhi aur saanp ek hi `link` method se judte hain. `link(14, 7)` aur `link(3, 11)`.
+
+### Ek hop, doosra nahi
+
+`land` aur `step` ek baar `get` karte hain. `14` `7` deta hai. Agar `7` pe bhi koi entry hoti, yeh code use follow nahi karta. Return `7` hai, `get(7)` nahi. Chain alag rule hogi. Is file mein ek hop hai. Interview mein bolo: ek lookup, phir rukna. Doosri jump tab hoti jab method apne return pe dubara `land` call kare. Woh call yahan nahi hai.
+
+`SnakeSlide` roll nahi karta. Woh sirf `land` dikhata hai. `TokenMove` roll jodta hai, end check karta hai, phir ek hop. Dono map `HashMap` hain. Pehli file method ka naam `snake` hai. Doosri file ka naam `link` hai, kyunki wahi method seedhi bhi rakhta hai. Kaam `put` hi hai.
+
+| | Jump square | Plain square |
+| --- | --- | --- |
+| Kya hai | Map next number rakhta hai | `get` `null` hai |
+| Syntax | `jump.put(14, 7)` | `return square` |
+| Kab use karo | Saanp ya seedhi ho | Square seedha land ho |
+| Speed ya memory | Ek entry, ek `get` | Ek `get`, koi extra object nahi |
+| Common pitfall | Doosri hop maan lena | `8` ko error samajhna |
+
+Entry ho to next number chuno. Entry na ho to square khud chuno. `20` ke paar roll pe map dekho hi mat.
 
 ## Example
 
-Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
-
-14 se 7 tak saanp. Square 8 pe koi jump nahi.
+`14` aur `8` kahan girenge? Dono lines output se pehle guess karo.
 
 ```java SnakeSlide.java run
 class SnakeBoard {
@@ -58,7 +91,9 @@ public class SnakeSlide {
 8 -> 8
 ```
 
-10 se roll 4, 14 pe lagta hai aur 7 pe fisalta hai. 1 se roll 2 seedhi se 11 pe jaata hai. 18 se roll 5, 20 paar karta, isliye token rukta hai.
+`get(14)` `7` hai, isliye pehli line `14 -> 7` hai. `get(8)` `null` hai, isliye method square khud return karta hai. `8 -> 8` error nahi hai. Yeh file roll nahi jodti.
+
+Ab teen rolls. `10` se `4`, `1` se `2`, `18` se `5`. Teen lines output se pehle guess karo.
 
 ```java TokenMove.java run
 class JumpPath {
@@ -102,90 +137,68 @@ token 11
 token 18
 ```
 
-Saanp wali file sirf land karti hai. Woh roll nahi karti. 14 se 7 banta hai. 8 se 8. Move wali file roll karti hai. token 7, token 11, token 18. Seedhi aur saanp link share karte hain. Disha sirf woh number hai jo aapne store kiya, neeche ya upar.
+`10 + 4` `14` hai, jump `7` hai. `1 + 2` `3` hai, jump `11` hai. `18 + 5` `23` hai, jo `20` se bada hai. Method `18` return karta hai. `get(23)` chalta hi nahi. Seedhi aur saanp dono `link` se aaye.
 
-Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
+Khud try karo. `step(8, 2)` is path pe kya hai? `10` pe koi link nahi.
 
-## Dry run
-
-14, 7 se milta hai. 8 apne aap se milta hai. 10+4, 14 pe girta hai phir 7. 1+2, 3 pe girta hai phir 11. 18+5 hai 23, mana, token 18 pe rehta hai. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
+:::answer
+`10`. `8 + 2` `10` hai. `10` `20` se bada nahi. `get(10)` `null` hai, isliye method `raw` return karta hai. Yeh plain land hai, `8 -> 8` jaisa. Jump tab hota jab `14` ya `3` pe gire.
+:::
 
 ## Common mistakes
 
-- Saanp aur seedhi ko do classes banana jinhe token ko jaanna pade.
-- 20 ke paar jaana aur phir doosre rule se wapas aana.
-- Aakhri square check karne se pehle jump lagana.
-- Yeh bhoolna ki bina entry wala square normal land hai.
+- Saanp aur seedhi ko do classes banana jinhe token ko type poochna pade.
+- `20` ke paar nikal kar phir jump lagana. `23` board pe hai hi nahi.
+- End check se pehle `get` karna. Token us square pe gaya hi nahi.
+- `8` ko missing error maan lena. Bina entry wala square wahi rehta hai.
+- `7` pe doosri jump maan lena. Yeh code ek `get` karta hai, chain nahi.
 
 ## Summary
 
-- Jump square se square ka map hai. Saanp aur seedhi dono entries hain.
-- 14, 7 pe girta hai. 8, 8 pe girta hai.
-- 10 plus 4, 7 banta hai kyunki 14 saanp hai.
-- 1 plus 2, 11 banta hai kyunki 3 seedhi hai.
-- 20 se aage ka roll token ko wahin chhodta hai. Print token 18 hai.
+- **Ek map.** Head se tail `put` hota hai. `14` `7` deta hai. `8` `8` rehta hai.
+- **Disha.** `3` se `11` upar hai aur `14` se `7` neeche. Dono `link` hain, alag class nahi.
+- **End pehle.** `raw > 20` pe token nahi hilta. `18 + 5` `23` hai, return `18` hai.
+- **Ek hop.** `10 + 4` `14` pe girta hai aur `7` pe rukta hai. `get(7)` nahi hota.
+- **Plain square.** `null` ka matlab error nahi. Matlab yahin raho.
+
+Agla chapter Vending machine hai, jahan coin box vend ya cancel se zero pe lautata hai.
 
 ## Practice
 
-1. 14 kahan girta hai?
+1. `step(16, 4)` kya return karega jab `20` pe koi link na ho?
 
 :::answer
-7. Yahi saanp hai.
+`20`. `16 + 4` `20` hai. `20 > 20` false hai, isliye token nahi rukta. `get(20)` `null` hai, isliye return `20` hai. `>` barabar ko bahar nahi maanta. `21` hota to token `16` pe rehta, kyunki `21 > 20` true hai aur map dekha nahi jaata.
 :::
 
-2. 10 se roll 4 kahan khatam hota hai?
+2. `snake(14, 7)` ke baad `snake(14, 3)` ho. `land(14)` kya hai?
 
 :::answer
-7 pe. Raw square 14 hai, phir jump.
-:::
-
-3. 18 se roll 5 ka kya hota hai?
-
-:::answer
-Token 18 pe rehta hai. 23, 20 se aage hai.
+`3`. Doosra `put` usi key pe pehli value ko replace kar deta hai. Map ek head pe ek tail rakhta hai. `7` gayab ho jaata hai. Sample aisa doosra put nahi karta. Ek head, ek next square. Doosri entry pehli ko mita deti hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Ek map kyun?
+Saanp aur seedhi alag class kyun nahi?
 ---
-Token ek sawal poochta hai: yeh square mujhe kahan bhejta hai? Neeche ya upar bhejne ki wajah value hai, doosra type nahi.
+Dono ek hi kaam hain: is square se us square. `14` se `7` neeche hai. `3` se `11` upar hai. `JumpPath.link` dono ko `put` karta hai. Token ko type nahi poochna padta. Woh `get` se next number leta hai, ya square khud. Alag class token ko yeh jaanne pe majboor karegi ki saanp hai ya seedhi. Map woh farak number mein rakhta hai.
 :::
 
 :::qa
-Overshoot kab check hota hai?
+18 plus 5 token ko 18 pe kyun chhodta hai?
 ---
-Jump se pehle. Jo roll 20 paar kare woh us square ka saanp nahi dekhta jahan aap pahunche hi nahi.
+`raw` `23` hai. Check `raw > 20` true hai, isliye method purana `token` return karta hai. `jump.get(23)` chalta hi nahi. Token us square pe gaya hi nahi, isliye wahan ka jump lagna jhoot hota. Roll barbaad hota hai. Token piche nahi jaata. `20` barabar hota to check fail hota aur land hota, kyunki operator `>` hai.
 :::
 
 :::qa
-Bina entry wala square kya hai?
+Square 8 error kyun nahi hai?
 ---
-Aap wahin rehte ho. 8, 8 return karta hai. Printed line ek input pe rule hai. Printed line ek input pe rule hai.
+`land` `get` karta hai. `8` pe entry nahi hai, isliye `next` `null` hai aur method square khud return karta hai. Print `8 -> 8` hai. Missing key ka matlab normal land hai, crash nahi. Jump tab hai jab `put` ho, jaise `14` se `7`. Plain square board ka hissa hai.
 :::
 
 :::qa
-Kya jump ki chain ho sakti hai?
+14 se 7 ke baad 7 pe aur jump kyun nahi?
 ---
-Yeh map stored square return karta hai aur us square ko phir nahi dekhta. Saanp se doosre saanp ke liye woh loop chahiye jo aapne nahi likha.
+`get(14)` ek baar hota hai aur `7` return hota hai. Method `7` pe dubara `get` nahi karta. Agar `7` pe bhi entry hoti, yeh file use follow nahi karti. Ek hop rule hai. Chain tab hoti jab return pe phir `land` call ho. Woh call yahan nahi hai. `token 7` aakhri square hai is roll ka.
 :::
-
-:::qa
-Board ka kaam aur token ka kaam kya hai?
----
-Board map ka maalik hai. Token current square aur 20 ke rule ka maalik hai. Printed line ek input pe rule hai.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

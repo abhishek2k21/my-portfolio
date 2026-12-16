@@ -2,26 +2,59 @@
 title: "Adapter aur decorator"
 slug: structural-patterns
 section: lld
-description: "250 paise 2 rupees bante hain aur 99, 0 bante hain. Wrap 800 ki shirt mein 40 jodta hai."
-tags: ["adapter","decorator","structural"]
+description: "250 paise rupees 2 bante hain, aur 99 paise rupees 0. Wrap shirt 800 mein 40 jodta hai."
+tags: ["adapter", "decorator", "structural"]
 code: java
+template: concept
 ---
 
 ## Why it matters
 
-Aapke paas pehle se till hai jo paise ginta hai. Naya code rupees chahta hai. Till ko dubara likhna brute path hai. Adapter unke beech khada hota hai aur convert karta hai. Decorator alag hai: shirt shirt rehti hai, aur wrap shirt class ko edit kiye bina price jodta hai.
+Purana till paise nahi, seedha rupees maangta hai, aur naya caller paise bhejta hai. Till ko dubara likhoge to purane caller tootenge jo pehle se rupees dete hain. Wrap alag sawal hai: shirt ki class ko chhue bina price badhani hai. Interviewer yeh poochta hai ki wrap shirt ka subclass kyun nahi hai. Asli job mein purani API ke aage ek chhoti class khadi hoti hai, aur purani file band rehti hai.
 
 ## Definition
 
-RupeeAdapter.price paise ko 100 se divide karta hai. Integer division remainder gira deta hai, isliye 250 se 2 banta hai aur 99 se 0. Naya caller paise nahi dekhta. GiftWrap ek item rakhta hai aur is lesson mein 40 jodta hai. Shirt akeli shirt 800 print karti hai. Wrapped shirt shirt+wrap 840 print karti hai. Wrap Shirt ka subclass nahi hai. Woh ek item ko wrap karta hai jo price bata sake.
+Structural pattern nayi class ko purane object ke aage rakhta hai, taaki purani class edit na ho. English term structural pattern hai. Adapter do method shapes ke beech convert karta hai. Decorator wahi interface rakhta hai aur extra kaam jodta hai.
 
-Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
+Chhota example: `250` paise `rupees 2` bante hain. `99` paise `rupees 0` bante hain, kyunki integer division remainder gira deta hai. Shirt `800` hai. Wrap ke baad `shirt+wrap 840` hai.
+
+## How it works
+
+### Adapter units badalta hai, till nahi
+
+`LegacyTill.collectRupees` jo rupees aaye wahi return karta hai. Woh paise nahi jaanta. `PaisePay` naya interface hai. `pay` paise leta hai aur string deta hai. `TillAdapter` till ko field mein rakhta hai. `pay` pehle `paise / 100` karta hai, phir `till.collectRupees` call karta hai, phir `"rupees "` jodta hai.
+
+`250 / 100` integer division mein `2` hai. Remainder `50` gir jaata hai. `99 / 100` `0` hai, kyunki `99` `100` se chhota hai. Java positive integers pe remainder ko neeche ki taraf nahi, zero ki taraf kaat-ti hai. Yahan dono positive hain, isliye `99` ek rupee nahi banta. Round up chahiye hota to `50` jod kar divide karte. Yeh file woh nahi karti. `99` ka print `rupees 0` hai. Galat ummeed `rupees 1` hai.
+
+Adapter isliye hai kyunki doosri class ka contract alag hai. Purana method `collectRupees(int rupees)` hai. Naya method `pay(int paise)` hai. Caller naya interface pakadta hai: `PaisePay pay = new TillAdapter(new LegacyTill())`. Till ki file mein paise ka shabd nahi aata. Naye caller ko `/ 100` har jagah nahi likhna. Conversion ek class mein hai. Till ko edit karoge to jo purana code `collectRupees(2)` likhta hai, woh achanak paise samajh baithega aur `2` ko `2` paise maan lega. Adapter dono duniya ko alag rakhta hai.
+
+### Decorator subclass nahi, wrapper hai
+
+`PricedItem` `price()` aur `label()` maangta hai. `PlainShirt` `800` aur `shirt` deta hai. `WrapFee` andar ek `PricedItem` rakhta hai. `price` `inner.price() + 40` hai. `label` `inner.label() + "+wrap"` hai. Shirt class mein `40` kahin nahi hai. Wrap class mein `800` kahin nahi hai. `800` shirt se aata hai, `40` wrap se.
+
+`main` pehle plain shirt print karta hai: `shirt 800`. Phir `new WrapFee(plain)` print karta hai: `shirt+wrap 840`. `840` `800 + 40` hai. Wrap ne `800` replace nahi kiya. Usne joda. Plain variable ab bhi `800` dikhata hai, kyunki wrap alag object hai. Andar wahi shirt hai.
+
+Subclass se yeh isliye nahi banta kyunki doosra extra, jaise gift aur express, shirt ki nayi child class maangega, phir dono extras ke liye teesri child. Wrapper same interface hai. Doosra wrap `new WrapFee` ko phir se wrap kar sakta hai. Yeh file ek baar wrap karti hai. Shape wahi hai: bahar wala object andar wale se poochhta hai, phir apna hissa jodta hai. Shirt ko pata nahi ki use wrap kiya gaya.
+
+### Dono wrap hain, kaam alag hai
+
+Adapter caller ka interface badalta hai. `PaisePay` aur `LegacyTill` same method nahi hain. Decorator caller ka interface nahi badalta. Plain shirt aur wrap dono `PricedItem` hain. Caller `price()` aur `label()` dono pe call karta hai. Is farak se tool chunta hai. Units ya method ka naam badalna ho to adapter. Same methods pe extra fee ya extra shabd jodna ho to decorator.
+
+Adapter ke andar conversion ek number hai, `100`. Decorator ke andar extra ek number hai, `40`. Dono numbers class mein likhe hain, caller mein nahi. Caller `250` aur `99` bhejta hai, ya shirt pakadta hai. Rule badle to ek class badalti hai.
+
+| | Adapter | Decorator |
+| --- | --- | --- |
+| Kya hai | Doosre method shape mein convert karta hai | Same interface pe extra jodta hai |
+| Syntax | `pay(int paise)` se `collectRupees` | `inner.price() + 40` |
+| Kab use karo | Purani class ki unit alag ho | Caller pehle se wahi methods maangta ho |
+| Speed ya memory | Ek divide, ek call | Ek extra object, ek jod |
+| Common pitfall | `99` ko `1` rupee round samajhna | Shirt ka subclass bana kar wrap jodna |
+
+Unit badalti ho to adapter chuno. Method same rahe aur sirf fee jude to decorator chuno. Shirt ko wrap ke liye extend mat karo.
 
 ## Example
 
-Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
-
-Purana till paise bolta hai. Naya till rupees chahta hai. 250 se 2 banta hai. 99 se 0 banta hai.
+`250` paise aur `99` paise adapter se kya banenge? Dono lines output se pehle guess karo.
 
 ```java RupeeAdapter.java run
 class LegacyTill {
@@ -64,7 +97,9 @@ rupees 2
 rupees 0
 ```
 
-Shirt 800 hai. Wrap 40 jodta hai. Print shirt 800 hai, phir shirt+wrap 840.
+`250 / 100` `2` hai. Till wahi `2` lautata hai. Line `rupees 2` hai. `99 / 100` `0` hai. Line `rupees 0` hai. Remainder print nahi hota. Till ne divide nahi kiya. Adapter ne kiya.
+
+Shirt akeli kya bolegi, aur wrap ke baad price kya hogi? Output se pehle dono lines guess karo.
 
 ```java GiftWrap.java run
 interface PricedItem {
@@ -117,90 +152,68 @@ shirt 800
 shirt+wrap 840
 ```
 
-250 ko 100 se divide 2 hai. 99 ko 100 se divide 0 hai. Yahi adapter ki lines hain. Shirt 800 batati hai. Decorator shirt se 800 maangta hai aur 40 jodta hai, isliye 840, aur label mein +wrap judta hai. Baad ke design mein aap phir wrap kar sakte ho. Yeh file ek baar wrap karti hai.
+Plain object `shirt` aur `800` deta hai. Wrap usi object se `800` maangta hai, `40` jodta hai, aur label ke end mein `+wrap` lagata hai. `840` replace nahi, jod hai. Plain line wrap ke baad bhi `shirt 800` rehti, kyunki pehla print plain reference pe hai.
 
-Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
+Khud try karo. `pay(100)` is adapter pe kya print karega?
 
-## Dry run
-
-Adapter: 250 se 2, 99 se 0. Decorator: 800, phir 800 plus 40 barabar 840. Shirt object ab bhi wrap ke andar wali cheez hai. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
+:::answer
+`rupees 1`. `100 / 100` `1` hai. Remainder `0` hai. `99` isliye `0` tha kyunki woh `100` se ek kam hai. `100` poora ek rupee hai. Till sirf woh `1` lautata hai jo adapter ne diya.
+:::
 
 ## Common mistakes
 
-- Purane till ko edit karna taaki woh rupees bole aur har purana caller toot jaaye.
-- Wrap jodne ke liye Shirt ka subclass banana. Doosre wrap ko aur subclass chahiye hoga.
-- 99 paise ko 1 rupee upar round karna jab code integer division use karta hai.
-- Andar ki price kho dena aur use replace karna. Wrap jodta hai. Woh 800 nahi bhoolta.
+- `LegacyTill` ko paise sikhana, taaki purana caller jo rupees bhejta hai galat unit pe chala jaaye.
+- Wrap ke liye `PlainShirt` ka subclass banana. Doosra extra phir ek aur subclass maangega.
+- `99` paise ko `1` rupee maan lena. Integer division `0` deti hai.
+- Andar ki `800` ko hata kar sirf `40` rakhna. Wrap jodta hai, replace nahi karta.
+- Adapter aur decorator ko ek naam de dena. Ek interface badalta hai, doosra wahi interface rakhta hai.
 
 ## Summary
 
-- Adapter paise ko rupees mein badalta hai. 250 se 2 banta hai. 99 se 0.
-- Integer division remainder gira deta hai. Yahan 99 paise 1 rupee nahi hai.
-- Decorator shirt ko wrap karta hai aur 40 jodta hai.
-- shirt 800 andar ki price rehti hai. shirt+wrap 840 bahar ki price hai.
-- Wrap shirt ka subclass nahi hai.
+- **Adapter.** Paise ko `100` se divide karke till ko rupees deta hai. `250` se `rupees 2` banta hai.
+- **Remainder.** `99 / 100` `0` hai. Yeh file round up nahi karti.
+- **Decorator.** `WrapFee` shirt se price maangta hai aur `40` jodta hai.
+- **Do lines.** `shirt 800` andar hai. `shirt+wrap 840` bahar hai. Shirt class edit nahi hoti.
+- **Same type.** Wrap `PricedItem` hai, shirt ka subclass nahi. Caller `price` aur `label` pe hi rehta hai.
+
+Agla chapter Strategy aur observer hai, jahan fare plan swap hota hai aur ek drop kai listeners ko batata hai.
 
 ## Practice
 
-1. Is adapter mein 250 paise kya hain?
+1. `pay(150)` kya return karega, aur remainder kahan gaya?
 
 :::answer
-2 rupees. 250 ko 100 se divide, remainder gaya.
+`rupees 1`. `150 / 100` integer division `1` hai. `50` remainder gir jaata hai. Till ko `1` milta hai, `150` nahi. Line `rupees 1` hai. `rupees 2` tab hota jab paise `200` ya usse zyada hote, `250` ki tarah.
 :::
 
-2. 99 paise kya hain?
+2. `WrapFee` ko `PlainShirt` ka subclass bana doge to doosra wrap, express fee, code mein kahan phaslega?
 
 :::answer
-0 rupees. 99, 100 se kam hai, isliye integer division 0 hai.
-:::
-
-3. 800 plus wrap kya hai?
-
-:::answer
-840. Label shirt+wrap hai.
+Shirt ki family mein ek aur class chahiye, phir gift aur express dono ke liye teesri class. `WrapFee` ab `PricedItem` hai aur andar koi bhi `PricedItem` rakh sakta hai. Doosra extra usi wrap ko phir se wrap kar sakta hai. Shirt ki file band rehti hai. `price` andar se number lekar `40` jodti hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Adapter kaun si problem solve karta hai?
+Adapter till ko edit karne se behtar kyun hai?
 ---
-Purana interface paise mein hai aur naya caller rupees chahta hai. Adapter akeli class hai jo 100 se divide karti hai.
+`LegacyTill.collectRupees` rupees leta hai aur wahi number lautata hai. Naya caller paise bhejta hai. Till ko paise sikhaoge to purana caller jo `2` rupees bhejta hai galat unit pe chala jaayega. `TillAdapter` `paise / 100` karta hai aur till ko rupees deta hai. `250` `rupees 2` hai. `99` `rupees 0` hai. Conversion ek class mein hai.
 :::
 
 :::qa
-99 zero kyun hai?
+99 paise 1 rupee kyun nahi hai?
 ---
-Method integer division use karta hai. Is file mein rounding step nahi hai. Printed line ek input pe rule hai.
+Java integer division remainder gira deti hai. `99 / 100` `0` hai, kyunki `99` ek poora `100` nahi banata. Round up ke liye divide se pehle `50` jodna padta. Yeh `pay` method woh jod nahi karta. Print `rupees 0` hai. `100` paise `rupees 1` hote, kyunki remainder `0` hai aur quotient `1` hai.
 :::
 
 :::qa
-Decorator subclass se kaise alag hai?
+Decorator shirt ke subclass se kaise alag hai?
 ---
-Wrap shirt ko pakadta hai. Aap wrapped shirt ko phir wrap kar sakte ho bina har combination ki nayi class ke.
+`WrapFee` `PlainShirt` ko extend nahi karta. Woh `PricedItem` implement karta hai aur andar ek `PricedItem` rakhta hai. `price` `inner.price() + 40` hai. Label `shirt+wrap` hai. Subclass har naye extra ke liye nayi child class maangta hai. Wrapper same interface pe stack ho sakta hai. Shirt ki file mein `40` nahi hai.
 :::
 
 :::qa
-Wrap kya jodta hai?
+Adapter aur decorator ka farak interface pe kya hai?
 ---
-Is lesson mein 40, aur label pe suffix +wrap. Andar ki shirt phir bhi 800 batati hai. Printed line ek input pe rule hai.
+Adapter caller ko naya method deta hai. `PaisePay.pay` aur `LegacyTill.collectRupees` same signature nahi hain. Decorator caller ka method nahi badalta. Plain shirt aur wrap dono `price` aur `label` dete hain. Unit badalni ho to adapter. Same calls pe fee jodni ho to decorator. Dono purani class ko edit nahi karte.
 :::
-
-:::qa
-Adapter galat tool kab hai?
----
-Jab aap dono sides ke maalik ho aur till badal sako. Woh class mat jodo jo us change se bachne ke liye ho jise aap kar sakte ho.
-:::
-
-## Problems
-
-Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
-
-1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
-2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
-3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
-4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
-5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
-6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
-7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
-8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

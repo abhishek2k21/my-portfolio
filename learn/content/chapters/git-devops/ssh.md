@@ -1,280 +1,164 @@
 ---
-title: SSH
+title: "SSH"
 slug: ssh
 section: git-devops
+description: "SSH encrypted remote login hai. Public key server pe rehti hai, private key aapki machine pe, aur loose mode key ko reject kar deta hai."
+tags: ["ssh", "keys", "linux", "bastion"]
 code: none
-description: "SSH session, ed25519 key, file modes jo SSH maanta hai, aur ProxyJump se bastion."
-tags: [ssh, keys, linux, bastion]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-SSH encrypted remote shell hai. ssh dev@203.0.113.10 us host pe user dev ke taur pe login karta hai. Default port 22 hai. -p se port badalta hai. Pehli baar server ki host key known_hosts mein save hoti hai. Agli baar key badli ho to SSH ruk jaata hai, kyunki woh doosri machine ho sakti hai, ya server reinstall hua ho. Host key ko bina soche delete mat karo. 203.0.113.10 documentation range TEST-NET-3 ka address hai. Woh kisi company ka live server nahi hai. Is chapter mein aap key, permissions, aur config seekhte ho.
+Password har login pe server tak jaata hai. Key login mein server ko private key milti hi nahi. Bina is farq ke aap private file chat mein paste kar doge, ya `644` mode pe key ko tool chup chaap ignore kar dega. Interviewer public aur private, `700` aur `600`, aur jump host poochta hai. Asli job mein bastion ke through final host tak jaate hain, aur private key laptop pe hi rehti hai. Yeh chapter wahi session hai.
 
-Password se behtar ek key pair hai. ssh-keygen -t ed25519 private key aur .pub file banata hai. Public key server ke authorized_keys mein jaati hai. Private key aapki machine pe rehti hai. Use chat, ticket, ya repo mein paste mat karo. Passphrase private key file ko encrypt karti hai. Demo mein -N empty hai taaki command rukhe nahi. Asli key pe passphrase rakho. SSH private key tab ignore karta hai jab mode loose ho, jaise 644. Directory ~/.ssh 700 honi chahiye aur key 600. Yeh wahi permission chapter hai, ab ek tool usse enforce karta hai.
+## Definition
 
-## 1. Session
+SSH encrypted remote shell hai. Client prove karta hai ki private key usi public key ki jodi hai jo server `authorized_keys` mein rakhta hai. Private key aapki machine pe rehti hai. Public key ek line hai jo server pe jaati hai. Default port `22` hai. Pehli baar server ki host key `known_hosts` mein save hoti hai. Agli baar key badli ho to SSH rukta hai.
 
-### 1.1 User, host, port
+Chhota example: `ssh dev@203.0.113.10` user `dev` se us host pe login maangta hai. `203.0.113.10` documentation range ka address hai, kisi company ka live server nahi.
 
-ssh user@host command hai. User na do to aapka local user name chala jaata hai, jo server pe exist kare yeh zaroori nahi. Hamesha user likho jab demo ho. Port badalna ho to ssh -p 2222 user@host. SCP aur dusre tools ka -P capital ho sakta hai. SSH ka chhota -p yaad rakho. Connection ke baad aapko remote shell milti hai. exit ya Ctrl-D session band karta hai. Jo command aap remote pe chalate ho, woh us machine ka process hai, aapke laptop ka nahi. ps wahan alag hoga.
+## How it works
 
-Pehli connection pe SSH host key fingerprint dikhata hai aur poochta hai. Yes karne pe key known_hosts mein save hoti hai. Agli baar fingerprint match hona chahiye. WARNING REMOTE HOST IDENTIFICATION HAS CHANGED ka matlab saved key aur aaj ki key alag hain. Ho sakta hai server dubara bana ho. Ho sakta hai koi beech mein ho. Blindly known_hosts se line delete mat karo. Admin se naya fingerprint confirm karo. Demo address 203.0.113.10 real host nahi hai, isliye wahan connection fail hoga. Failure bhi seekhne layak hai.
+### Session, host key, aur password
 
-### 1.2 Password aur key
+User na do to local user name chala jaata hai, jo server pe exist kare yeh zaroori nahi. Hamesha user likho. Port badalne ke liye `ssh -p 2222 user@host`. SSH ka flag chhota `-p` hai. `exit` ya Ctrl-D session band karta hai. Remote command us machine ka process hai, aapke laptop ka nahi.
 
-Password server ko bheja jaata hai, encrypted channel ke andar, lekin server use check karta hai. Key authentication mein server ko private key nahi milti. Server public key rakhta hai. Aapka client private key se prove karta hai ki aap wahi ho. Private key file gayab ho to koi naya login nahi bana sakta, jab tak doosri key authorized na ho. Isliye private key ko backup encrypted rakho, aur use git mein commit mat karo. .pub file commit ho sakti hai, kyunki woh public hai. Phir bhi use company repo mein tabhi daalo jab team ka rule ho.
+Pehli connection pe SSH fingerprint dikhata hai. Yes karne pe key `known_hosts` mein save hoti hai. Agli baar match hona chahiye. Warning ki host identification badal gayi, iska matlab saved key aur aaj ki key alag hain. Server dubara bana ho sakta hai, ya koi beech mein ho sakta hai. Line bina soche delete mat karo. Admin se naya fingerprint confirm karo. Demo address pe connection fail hoga. Failure bhi seekhne layak hai.
 
-Passphrase key file ka password hai, server ka account password nahi. Bina passphrase ke jo bhi file padh le, login kar sakta hai. ssh-agent aapko passphrase ek baar daalne deta hai aur uske baad key memory mein rakhta hai. Agent ko poore din ke liye unlocked chhodna convenient hai aur risk bhi, agar koi aapki screen use kare. Laptop lock karo. Demo key empty passphrase isliye hai taaki generator ruk na jaaye. Use demo-notes folder mein rakho, asli ~/.ssh/id_ed25519 ki jagah mat. Asli key pe passphrase lagao.
+Password encrypted channel ke andar server ko milta hai, aur server use check karta hai. Key authentication mein server private key nahi rakhta. Client private key se prove karta hai. Private file gayab ho to naya login nahi banta, jab tak doosri key authorized na ho. Private key ko git mein commit mat karo. `.pub` public hai. Passphrase key file ka password hai, server ka account password nahi. Bina passphrase ke jo file padh le, login kar sakta hai. `ssh-agent` passphrase ek baar rakhta hai. Agent ko poora din unlocked chhodna risk hai. Demo mein empty passphrase isliye hai taaki command sawal na pooche. Asli key pe passphrase rakho, aur file `~/demo` mein rakho, asli `~/.ssh/id_ed25519` ki jagah mat.
 
-## 2. Keys
+### Key files aur mode
 
-### 2.1 ssh-keygen
+`ssh-keygen -t ed25519 -C "you@example.com" -f ~/demo/demo_key -N ""` pair banata hai. `-C` comment hai. `-f` path hai. `-N` passphrase hai. Empty `-N` sirf demo ke liye hai. Do files banti hain: `demo_key` aur `demo_key.pub`. Pub ek line hoti hai jo `ssh-ed25519` se shuru hoti hai. Wahi line server ke `~/.ssh/authorized_keys` mein append hoti hai. Poori private file kabhi append nahi hoti. Private paste ho gaya ho to use leak maano, key hatao, aur naya pair banao.
 
-ssh-keygen -t ed25519 -C "you@example.com" -f demo_key -N "" ek pair banata hai. -C comment hai, email hona zaroori nahi. -f path hai. -N passphrase hai. Empty -N sirf demo ke liye hai. Command do files banati hai: demo_key aur demo_key.pub. pub ek line hoti hai jo ssh-ed25519 se shuru hoti hai. Wahi line server ki ~/.ssh/authorized_keys mein append hoti hai. Poori private file kabhi append nahi hoti. Agar aapne private file paste kar di, to use leak maano, key hatao, aur naya pair banao. Purani public key authorized_keys se delete karo.
+Nayi key ed25519 rakho jab server use accept kare. Purani key tab tak mat todo jab tak doosra login na ho. Pehle nayi public key add karo, naya session test karo, purana session khula rakho, phir purani key hatao. Galat `authorized_keys` aapko bahar kar deta hai. File us user ki home mein honi chahiye jispe login hoga, jaise `/home/dev/.ssh/authorized_keys`. Ek line mein poori pub rakho. Private key `-----BEGIN` se shuru hoti hai. Woh line `authorized_keys` mein nahi aani chahiye. `Permission denied (publickey)` ka matlab key accept nahi hui.
 
-RSA ab bhi kai jagah hai. Nayi key ed25519 rakho jab server use accept kare. Purani RSA key ko tab tak mat todo jab tak aapke paas doosra login na ho. Ek hi key se apne aap ko lock kar lena common accident hai. Pehle nayi public key add karo, naye session se test karo, purana session khula rakho, phir purani key hatao. Do sessions isliye, kyunki galat authorized_keys aapko bahar kar deta hai. Recovery tab console ya doosra admin hai. Demo pe yeh practice karo, production pe akela mat karo.
+SSH private key ko tab ignore karta hai jab group ya other use padh sakein. Warning UNPROTECTED PRIVATE KEY FILE yahi hai. `chmod 600` key pe lagao. `~/.ssh` ko `700` karo. `authorized_keys` bhi `600`. Home directory others ke liye writable nahi honi chahiye, warna koi `.ssh` replace kar sakta hai. `644` public key pe theek hai. `644` private key pe galat hai. `umask 022` nayi file ko `644` banata hai. `ssh-keygen` aksar private key ko `600` kar deta hai. `cp` ke baad mode `644` ho sakta hai. Copy ke baad `ls -l` dekho.
 
-### 2.2 authorized_keys
+### Config aur jump host
 
-authorized_keys server pe rehti hai, aapke laptop pe nahi, siwaye jab aap khud us server pe ho. Path ~/.ssh/authorized_keys us user ka hai jispe login hoga. dev user ke liye /home/dev/.ssh/authorized_keys. Root ka alag home hota hai. Galat user ki file mein key daalne se login us user se nahi hoga. File ki har line ek key hai. Extra spaces ya toot gayi line key ko tod deti hai. Ek line mein poori pub rakho. Comment aakhir mein ho sakta hai. Private key ki shuruat -----BEGIN se hoti hai. Woh line authorized_keys mein nahi aani chahiye.
+`~/.ssh/config` alias rakhti hai. `Host demo` ke neeche `HostName`, `User`, `IdentityFile`, aur `Port`. Phir `ssh demo` kaafi hai. Specific `Host` blocks pehle rakho, `Host *` baad mein. SSH pehli match use karti hai. Sample `~/demo` mein file likhta hai, asli config overwrite nahi karta. Galat `IdentityFile` pe SSH doosri keys try karti hai. `ssh -v` batata hai kaun si key offer hui aur auth kyun fail hua. Verbose log mein private key ka content nahi hona chahiye. Dikhe to share mat karo.
 
-Server sshd config PasswordAuthentication no karke passwords band kar sakta hai. Tab sirf key chalengi. Yeh team policy hai. Aap sshd_config ko is chapter mein production pe mat chhedna. Local demo pe padhna kaafi hai. AllowUsers aur PermitRootLogin bhi usi file ke ideas hain. Root login band rakhna common hardening hai. Detail yaad rakhne se zyada yahi yaad rakho ki server decide karta hai kaun si method allowed hai. Client sirf offer karta hai. Error Permission denied (publickey) ka matlab key accept nahi hui, password zaroori nahi.
+Kai networks mein app server ka private address seedha nahi khulta. Bastion, ya jump host, aisi machine hai jo aapke network se reachable hai. `ssh -J bastion dev@10.0.0.8` pehle bastion se connect karta hai, phir final host tak. Config mein `ProxyJump` wahi kaam karta hai. Aap dono jagah auth karte ho. Final session ka encryption final host tak jaata hai. Bastion ko private key mat do. Key laptop pe rehti hai. `10.0.0.8` private range ka example hai, kisi company ka asal IP nahi. `203.0.113.10` documentation range hai. In numbers ko scan target mat banao.
 
-## 3. Modes jo SSH maanta hai
+ProxyJump tab fail hota hai jab bastion ka login fail ho, ya bastion se final host ka port `22` band ho. Pehle bastion pe ssh karo, phir final host, phir `-J`. Agent forwarding, `ssh -A`, remote machine ko aapki local agent use karne deta hai. Remote host aapki keys se aage connect kar sakta hai. Is chapter mein `-A` default mat banao. ProxyJump prefer karo. Log aur description se private key aur passphrase hatao. Public key theek hai.
 
-### 3.1 700 aur 600
+| | Password | Key pair |
+| --- | --- | --- |
+| Kya hai | Server account ka secret, har login pe check | Private file aapke paas, public line server pe |
+| Syntax | Prompt pe password | `ssh-keygen -t ed25519` aur `authorized_keys` |
+| Kab use karo | Chhota demo jahan key abhi nahi | Roz ka login, taaki password server pe store na ho |
+| Speed ya memory | Har session naya secret bhejta hai | Ek baar setup, phir signature |
+| Common pitfall | Password chat mein reh jaata hai | Private file `644` pe SSH use ignore kar deta hai |
 
-SSH private key ko tab ignore karta hai jab group ya other use padh sakein. Warning UNPROTECTED PRIVATE KEY FILE yahi hai. Fix chmod 600 key hai. Directory ~/.ssh ko 700 karo, taaki koi aur us folder ki listing ya files na khol sake. authorized_keys bhi 600 rakho. Home directory others ke liye writable nahi honi chahiye, warna koi aapka .ssh replace kar sakta hai. Yeh checks isliye hain kyunki loose permission key ko practically public bana deti hai. chmod ke baad naya ssh try karo. Purana error tab tak rahega jab tak mode tight na ho.
+Roz ke login ke liye key choose karo, passphrase ke saath, kyunki server ko private key milti nahi aur loose mode us file ko practically public bana deta hai.
 
-644 public key pe theek hai, kyunki woh secret nahi. 644 private key pe galat hai. Dono files ka naam milta-julta hai, isliye ls -l se type dekho. Private file lambi hoti hai aur BEGIN line rakhti hai. Pub ek chhoti line hai. Galat file pe chmod 644 chhod dena wahi bug hai. umask 022 nayi file ko 644 banata hai. ssh-keygen aksar khud private key ko 600 kar deta hai. Agar aap file ko cp karke le jao, mode 644 ho sakta hai. Copy ke baad ls -l zaroor dekho.
+## Example
 
-### 3.2 Config file
-
-~/.ssh/config text file hai. Host demo ek alias hai. Uske neeche HostName 203.0.113.10, User dev, IdentityFile, aur Port likhte ho. Phir ssh demo kaafi hai. Indent space se hota hai. Galat Host block doosre hosts ko bhi pakad sakta hai agar aap Host * upar rakh do. Specific Host blocks pehle rakho, generic baad mein. SSH pehli match use karti hai. Config ko 600 ya 644 rakho, directory 700. Yahan ka sample demo-notes mein file likhta hai, aapki asli config ko overwrite nahi karta. Use padh kar samjho, apni config mein tab jodo jab address sach ho.
-
-IdentityFile galat ho to SSH doosri keys try karta hai aur aap sochte ho password maang raha hai. ssh -v extra log dikhata hai: kaun si key offer hui, host key kya thi, auth kyun fail hua. -v debug ka pehla step hai. -vvv aur zyada hai. Log mein private key ka content nahi hona chahiye. Agar dikhe to use share mat karo. Verbose output ko ticket mein paste karne se pehle host names aur user names hatao agar woh sensitive hon. Demo address paste karna theek hai, kyunki woh documentation range hai.
-
-## 4. Jump host
-
-### 4.1 ProxyJump
-
-Kai networks mein app server ka private address laptop se seedha nahi khulta. Bastion, ya jump host, ek aisi machine hai jiska address aapke network se reachable hai. ssh -J bastion dev@10.0.0.8 pehle bastion se connect karta hai, phir uske through final host tak tunnel banata hai. ProxyJump config mein wahi kaam karta hai. Aap bastion pe bhi auth karte ho aur final host pe bhi. Final session ka encryption final host tak jaata hai. Bastion ko aapka private key mat do. Key aapke laptop pe rehti hai. Bastion sirf hop hai.
-
-10.0.0.8 private range ka example hai, documentation ke liye theek hai, kisi company ka asal IP nahi. 203.0.113.10 public documentation range hai. In numbers ko scan target mat banao. ProxyJump tab fail hota hai jab bastion ka login fail ho, ya bastion se final host ka port 22 band ho. Dono errors alag hain. -v dikhata hai kahan ruka. Pehle bastion pe ssh karke dekho. Phir final host. Phir -J. Ek saath teeno ko debug mat karo. Yahi chhota order interview mein accha lagta hai.
-
-### 4.2 Kya share nahi karna
-
-Log, screenshot, aur PR description se private key aur passphrase hatao. Public key theek hai. known_hosts ki ek line bhi host identify karti hai. Use zaroorat ke bina public mat karo. Agent forwarding, ssh -A, aapki local agent ko remote machine ko use karne deta hai. Convenient hai aur dangerous bhi, kyunki remote host aapki keys se aage connect kar sakta hai jab session khula ho. Is chapter mein -A ko default mat banao. ProxyJump ko prefer karo. Forwarding tab hi jab aap risk samajhte ho.
-
-Is poore Git aur Linux course ka practical yahi hai. Objects se history, branch se review, files se permissions, process se signal, script se quotes, network se port, aur SSH se key. Har tool ka demo number fake hai. Kisi company ka server, key, ya process list yahan nahi hai. Aap apne laptop pe commands chala sakte ho. Production pe wahi commands soch kar chalte hain: pehle read, phir write, private cheez share nahi. Agle course Docker mein image aur container aayenge. SSH se container ke andar jaana tab seekhna jab image ka matlab clear ho.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Empty passphrase sirf is demo ke liye hai taaki command sawal na pooche. Asli key pe passphrase rakho. Output mein fingerprint line alag ho sakti hai. Private file kabhi share mat karna.
+Empty passphrase sirf is demo ke liye hai. Private file share mat karna. Fingerprint aapki machine pe alag hoga. Neeche ka text example output hai, live server nahi.
 
 ```bash make-key.sh
-mkdir -p "$HOME/demo-notes"
-ssh-keygen -t ed25519 -C "you@example.com" -f "$HOME/demo-notes/demo_key" -N ""
-ls -l "$HOME/demo-notes/demo_key" "$HOME/demo-notes/demo_key.pub"
+mkdir -p ~/demo
+ssh-keygen -t ed25519 -C "you@example.com" -f ~/demo/demo_key -N ""
+ls -l ~/demo/demo_key ~/demo/demo_key.pub
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 Generating public/private ed25519 key pair.
-Your identification has been saved in /home/dev/demo-notes/demo_key
-Your public key has been saved in /home/dev/demo-notes/demo_key.pub
--rw------- 1 dev dev 411 Dec  6 10:20 /home/dev/demo-notes/demo_key
--rw-r--r-- 1 dev dev  96 Dec  6 10:20 /home/dev/demo-notes/demo_key.pub
+Your identification has been saved in /home/dev/demo/demo_key
+Your public key has been saved in /home/dev/demo/demo_key.pub
+-rw------- 1 dev dev 411 Dec  6 10:20 /home/dev/demo/demo_key
+-rw-r--r-- 1 dev dev  96 Dec  6 10:20 /home/dev/demo/demo_key.pub
 ```
 
-Yeh file demo-notes mein banti hai. Yeh aapki asli ~/.ssh/config ko overwrite nahi karti. 203.0.113.10 documentation address hai, live host nahi.
+Yeh file `~/demo` mein banti hai. Asli `~/.ssh/config` overwrite nahi hoti. Neeche ka text example output hai, live server nahi.
 
 ```bash ssh-config-demo.sh
-cat > "$HOME/demo-notes/ssh-config-demo" <<'EOF'
+cat > ~/demo/ssh-config-demo <<'EOF'
 Host demo
   HostName 203.0.113.10
   User dev
-  IdentityFile ~/.ssh/id_ed25519
+  IdentityFile ~/demo/demo_key
   Port 22
 EOF
-cat "$HOME/demo-notes/ssh-config-demo"
+cat ~/demo/ssh-config-demo
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 Host demo
   HostName 203.0.113.10
   User dev
-  IdentityFile ~/.ssh/id_ed25519
+  IdentityFile ~/demo/demo_key
   Port 22
 ```
 
-### 5.2 Aap agla kya type karte ho
+Private file `600` dikhti hai, public `644`. `203.0.113.10` documentation address hai, live host nahi. Single quotes heredoc mein tilde expand nahi hota, isliye path text hi rehta hai.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Private key `authorized_keys` mein kyun nahi jaati, aur `644` pe SSH use kyun chhod deta hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: SSH logs me in with a key. The private key stays on my machine. | SSH mujhe key se login karta hai. Private key meri machine pe rehti hai.
-line: I never paste a private key into a chat or a repository. | Main private key ko chat ya repository mein paste nahi karta.
-line: If SSH says the key is unprotected, I chmod it to 600. | Agar SSH kahe key unprotected hai, to main use 600 kar deta hoon.
-line: A changed host key is a stop sign until an admin confirms it. | Badli hui host key tab tak stop sign hai jab tak admin confirm na kare.
-line: ProxyJump uses a bastion as a hop. My key does not sit on the bastion. | ProxyJump bastion ko hop banata hai. Meri key bastion pe nahi baithti.
-line: I test the new key from a second session before I remove the old one. | Purani key hatane se pehle main nayi key ko doosre session se test karta hoon.
+:::answer
+Server ko sirf public line chahiye. Private file se koi login bana sakta hai. Group ya other read kar sakein to SSH key ignore karta hai. `chmod 600` lagao aur directory `700` rakho.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Private key chat, ticket, ya repo mein paste karna. Use leak maano aur naya pair banao.
+- Private file ko `644` pe chhod dena. SSH unprotected key ignore karta hai.
+- Host key warning bina confirm kiye delete karna. Beech ka host ho sakta hai.
+- Purani key hatane se pehle naya session test na karna. Galat file aapko bahar kar deti hai.
+- Bastion ko private key de dena, ya `ssh -A` ko default bana dena. Key laptop pe rehti hai.
 
 ## Summary
 
-- **1. Session.** ssh user@host command hai. User na do to aapka local user name chala jaata hai, jo server pe exist kare yeh zaroori nahi. Hamesha user likho jab demo ho. Port badalna ho to ssh -p 2222 user@host. SCP aur dusre tools ka -P capital ho sakta hai. SSH ka chhota -p yaad rakho. Connection ke baad aapko remote shell milti hai. exit ya Ctrl-D session band karta hai. Jo command aap remote pe chalate ho, woh us machine ka process hai, aapke laptop ka nahi. ps wahan alag hoga.
-- **2. Keys.** ssh-keygen -t ed25519 -C "you@example.com" -f demo_key -N "" ek pair banata hai. -C comment hai, email hona zaroori nahi. -f path hai. -N passphrase hai. Empty -N sirf demo ke liye hai. Command do files banati hai: demo_key aur demo_key.pub. pub ek line hoti hai jo ssh-ed25519 se shuru hoti hai. Wahi line server ki ~/.ssh/authorized_keys mein append hoti hai. Poori private file kabhi append nahi hoti. Agar aapne private file paste kar di, to use leak maano, key hatao, aur naya pair banao. Purani public key authorized_keys se delete karo.
-- **3. Modes jo SSH maanta hai.** SSH private key ko tab ignore karta hai jab group ya other use padh sakein. Warning UNPROTECTED PRIVATE KEY FILE yahi hai. Fix chmod 600 key hai. Directory ~/.ssh ko 700 karo, taaki koi aur us folder ki listing ya files na khol sake. authorized_keys bhi 600 rakho. Home directory others ke liye writable nahi honi chahiye, warna koi aapka .ssh replace kar sakta hai. Yeh checks isliye hain kyunki loose permission key ko practically public bana deti hai. chmod ke baad naya ssh try karo. Purana error tab tak rahega jab tak mode tight na ho.
-- **4. Jump host.** Kai networks mein app server ka private address laptop se seedha nahi khulta. Bastion, ya jump host, ek aisi machine hai jiska address aapke network se reachable hai. ssh -J bastion dev@10.0.0.8 pehle bastion se connect karta hai, phir uske through final host tak tunnel banata hai. ProxyJump config mein wahi kaam karta hai. Aap bastion pe bhi auth karte ho aur final host pe bhi. Final session ka encryption final host tak jaata hai. Bastion ko aapka private key mat do. Key aapke laptop pe rehti hai. Bastion sirf hop hai.
-- **5. Edge.** 203.0.113.10 documentation address hai. Wahan real login expect mat karo.
+- **Session.** `ssh user@host` encrypted shell hai. Host key `known_hosts` mein match honi chahiye.
+- **Pair.** Public line server ki `authorized_keys` mein jaati hai. Private file aapki machine pe rehti hai.
+- **Mode.** Directory `700`, private key `600`. `644` private key SSH chhod deta hai.
+- **Config.** `Host` alias `HostName`, `User`, aur `IdentityFile` rakhta hai. Specific block pehle likho.
+- **Jump.** `ssh -J` bastion se hota hua final host tak jaata hai. Private key bastion pe mat rakho.
 
-## Practice Questions
+Agle course Docker mein image aur container aayenge. SSH se container ke andar jaana tab seekhna jab image ka matlab clear ho.
 
-1. SSH default port kya hai aur use kaise badalte ho?
+## Practice
 
-:::answer
-**Jawab:** Default 22 hai. ssh ka flag chhota -p hai.
-
-1. User@host mein user likhna demo mein safer hai.
-2. scp ka port flag capital ho sakta hai.
-3. Remote command us machine ka process hai.
-4. exit session band karta hai.
-
-**Edges:** 203.0.113.10 documentation address hai. Wahan real login expect mat karo.
-:::
-
-2. Host key badalne pe SSH kyun rukta hai?
+1. `authorized_keys` mein kaun si file ki line jaati hai, aur galat paste ka kya matlab hai?
 
 :::answer
-**Jawab:** Saved key aur aaj ki key alag hain. Woh doosri machine ya reinstall ho sakta hai.
-
-1. Pehli baar key known_hosts mein save hoti hai.
-2. Warning ko blindly delete se mat hatao.
-3. Naya fingerprint admin se confirm karo.
-4. Beech ka attacker bhi key badal sakta hai.
-
-**Edges:** Demo address connect nahi hoga. Failure ko bhi samajhna useful hai.
+`.pub` ki ek line jaati hai, jo `ssh-ed25519` se shuru hoti hai. Private file `-----BEGIN` se shuru hoti hai aur us file mein nahi aani chahiye. Private paste ho gaya ho to key leak hai. Use `authorized_keys` se hatao aur naya pair banao. Purana session khula rakho jab tak naya login test na ho.
 :::
 
-3. Private key aur public key kahan jaati hain?
+2. Jump host private key kyun nahi maangta?
 
 :::answer
-**Jawab:** Private key aapki machine pe rehti hai. Public key server ki authorized_keys mein ek line hoti hai.
-
-1. ed25519 nayi key ke liye practical hai.
-2. .pub file ssh-ed25519 se shuru hoti hai.
-3. BEGIN line private file ki hai.
-4. Leak ho to naya pair banao aur purani pub hatao.
-
-**Edges:** Purani key hatane se pehle naya session test karo, warna aap lock ho jaate ho.
+`ssh -J` bastion se tunnel banata hai. Final session ka encryption final host tak jaata hai. Auth aapke laptop ki private key se hota hai. Bastion hop hai, key store nahi. `ssh -A` remote ko aapki agent use karne deta hai, isliye use default mat banao. ProxyJump us forwarding se alag hai.
 :::
 
-4. SSH loose private key ko kyun ignore karta hai?
-
-:::answer
-**Jawab:** Agar group ya other key padh sakein, to woh practically public hai. chmod 600 fix hai.
-
-1. ~/.ssh 700 hona chahiye.
-2. authorized_keys bhi tight rakho.
-3. Public .pub 644 ho sakti hai.
-4. cp ke baad mode badal sakta hai.
-
-**Edges:** umask 022 nayi file ko 644 banata hai. Private key pe woh galat hai.
-:::
-
-5. ProxyJump private key bastion pe kyun nahi rakhta?
-
-:::answer
-**Jawab:** Key laptop pe rehti hai. Bastion sirf hop hai. Final host tak encryption aapka client karta hai.
-
-1. -J bastion user@final command hai.
-2. Aap bastion aur final dono pe auth karte ho.
-3. Pehle bastion alag se test karo.
-4. -A agent forwarding default nahi hai.
-
-**Edges:** 10.0.0.8 example private address hai, kisi company ka IP nahi.
-:::
-
-6. ssh -v kab chalaoge?
-
-:::answer
-**Jawab:** Jab login fail ho aur aap dekhna chahte ho kaun si key offer hui aur host key kya thi.
-
-1. -v pehla debug level hai.
-2. Private key ka content log mein nahi hona chahiye.
-3. Verbose paste se pehle names hatao.
-4. Permission denied (publickey) key accept nahi hone ka message hai.
-
-**Edges:** Config mein specific Host blocks generic Host star se pehle aate hain.
-:::
-
-## Assignment
-
-demo-notes mein ssh-keygen se ed25519 pair banao, passphrase demo ke liye empty rakh sakte ho, lekin note mein likho ki asli key pe passphrase honi chahiye. ls -l se private key 600 dikhao. chmod 644 karke ssh -i se us key ko use karne ki koshish ka warning padho, phir 600 wapas karo. Public line ko authorized_keys jaisi ek demo file mein rakho, private file kabhi nahi. 203.0.113.10 pe sach mein login mat karo. Config ka sample demo folder mein likho, apni ~/.ssh/config ko overwrite mat karo.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-SSH session shuru hote hi kya hota hai?
+Password login aur key login mein kya farq hai?
 ---
-Client server ke port 22, ya -p wale port, pe connect karta hai. Server apni host key dikhata hai. Pehli baar aap use known_hosts mein save karte ho. Baad mein mismatch pe SSH rukta hai. Phir authentication hota hai, password ya key se. Uske baad remote shell milti hai.
-
-User@host mein user likho. Remote command us server ka process hai. 203.0.113.10 documentation address hai, live company host nahi. Host key change ko admin se confirm karo, line delete karke aage mat badho.
+Password encrypted channel ke andar server tak jaata hai, aur server use check karta hai. Key login mein server sirf public key rakhta hai, `authorized_keys` ki ek line. Client private key se prove karta hai, private file server ko nahi milti. Passphrase key file ka password hai, account ka password nahi. Bina passphrase ke jo file padh le, login kar sakta hai. Private key repo ya chat mein paste mat karo.
 :::
 
 :::qa
-Key authentication password se kaise alag hai?
+SSH private key ko `644` pe kyun reject karta hai?
 ---
-Password server check karta hai. Key mein server ke paas sirf public key hoti hai, authorized_keys ki ek line. Private key laptop pe rehti hai aur client usse prove karta hai. Server ko private file nahi bhejni.
-
-Passphrase key file ko encrypt karti hai. Woh account password nahi hai. ssh-agent use thodi der yaad rakhta hai. Private key leak ho to naya pair banao. .pub share ho sakti hai. BEGIN wali file kabhi share nahi hoti.
+Group ya other file padh sakein to key practically public hai. SSH warning deta hai, UNPROTECTED PRIVATE KEY FILE, aur key ignore kar deta hai. `chmod 600` private file pe lagao. `~/.ssh` `700` hona chahiye, aur `authorized_keys` bhi `600`. Home others ke liye writable nahi honi chahiye. `umask 022` nayi file ko `644` banata hai. `cp` ke baad `ls -l` dekho, kyunki copy mode loose chhod sakti hai. Public `.pub` pe `644` theek hai.
 :::
 
 :::qa
-SSH permissions ko itna seriously kyun leta hai?
+Host key badalne ki warning ka matlab kya hai?
 ---
-Agar group ya other private key padh lein, to koi bhi us account mein login kar sakta hai. SSH aisi key ko ignore karta hai aur UNPROTECTED PRIVATE KEY FILE kehta hai. Fix 600 hai. ~/.ssh 700 hai. authorized_keys tight honi chahiye. Home directory others ke liye writable nahi honi chahiye.
-
-Public key 644 ho sakti hai. cp mode ko 644 kar sakta hai, isliye copy ke baad ls -l dekho. Yeh chmod wala chapter yahin apply hota hai.
+Pehli connection pe fingerprint `known_hosts` mein save hoti hai. Agli baar saved key aur aaj ki key alag hon to SSH rukta hai. Server reinstall hua ho sakta hai, ya koi beech mein ho sakta hai. Line bina confirm kiye delete mat karo. Admin se naya fingerprint lo. `ssh -v` batata hai kaun si key offer hui. Demo address `203.0.113.10` documentation range hai, live host nahi, isliye wahan connection fail hona expected hai.
 :::
 
 :::qa
-authorized_keys mein kya hota hai aur kya nahi?
+ProxyJump kya karta hai, aur private key kahan rehti hai?
 ---
-Sirf public key ki ek line, jo ssh-ed25519 se shuru hoti hai. Private file, BEGIN block, ya passphrase nahi. File us user ki home mein hoti hai jispe login karna hai. Galat user ki file login nahi banati.
-
-Nayi key pehle add karo, doosre session se test karo, purana session khula rakho, phir purani line hatao. Ek hi key se apne aap ko lock mat karo. PasswordAuthentication server ki policy hai. Permission denied (publickey) ka matlab offer accept nahi hua.
+`ssh -J bastion user@host` pehle bastion se connect karta hai, phir final host tak tunnel banata hai. Config mein `ProxyJump` wahi kaam karta hai. Aap bastion pe bhi auth karte ho aur final host pe bhi. Encryption final host tak jaati hai. Private key laptop pe rehti hai. Bastion ko key mat do. `10.0.0.8` private range ka example hai, kisi company ka asal server nahi. Pehle bastion alag test karo, phir final host, phir jump. Agent forwarding is hop se zyada risk hai.
 :::
-
-:::qa
-ProxyJump kya karta hai?
----
-Woh bastion ko hop banata hai jab final host ka private address seedha nahi khulta. ssh -J bastion user@final pehle bastion, phir tunnel. Aap dono pe auth karte ho. Private key bastion pe nahi jaati. Final encryption final host tak rehti hai.
-
-Pehle bastion alag test karo, phir final, phir -J. 10.0.0.8 example hai. Agent forwarding -A remote ko aapki keys use karne deta hai. Use default mat banao.
-:::
-
-:::qa
-SSH config ka Host aur HostName alag kyun hain?
----
-Host woh short naam hai jo aap ssh ke baad type karte ho. HostName asli address hai. User, Port, aur IdentityFile usi block mein rehte hain. Specific blocks pehle aate hain, Host star baad mein, kyunki pehli match jeetti hai.
-
-Sample file demo-notes mein likho. Asli ~/.ssh/config ko overwrite mat karo jab tak address sach na ho. ssh -v batata hai kaun si key offer hui. Us log ko share karne se pehle private cheezein hatao.
-:::
-
