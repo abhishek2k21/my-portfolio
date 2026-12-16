@@ -1,81 +1,62 @@
 ---
-title: Lambda
+title: "Lambda"
 slug: lambda
 section: aws
-code: none
 description: "Lambda event pe function chalata hai. Timeout 10 aur memory 256 lesson choices hain. Role ARN nahi hai."
-tags: [lambda, aws, serverless, event]
+tags: ["lambda", "aws", "serverless"]
+code: none
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Lambda ek function hai jo event aane pe chalta hai. Aap server provision nahi karte. AWS runtime deta hai, aap handler likhte ho. Docs: [Lambda welcome](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html). Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+Har chhoti call ke liye EC2 chalu rakhoge to bill chalta rehta hai, chahe event na aaye. Timeout chhota ho to lambi call beech mein kat jaati hai. Asli job mein function event pe chalti hai, aur role ki permission sirf logs tak hoti hai jab tak aur kaam na ho. Interviewer handler, timeout, aur role poochta hai. Yeh chapter woh function sikhata hai. Yeh page AWS call nahi karti.
 
-Sample function ka naam demo-order-hook hai, placeholder. Runtime nodejs20.x hai. Handler index.handler hai, yaani file index aur function handler. Timeout 10 second aur MemorySize 256 MB lesson choices hain, measured latency nahi. Role ARN isliye nahi hai kyunki usme account id hoti hai. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
+## Definition
 
-## 1. Event in, result out
+Lambda ek function hai jo event aane pe chalta hai. English mein isse serverless function kehte hain, kyunki aap server provision nahi karte. AWS runtime deta hai. Aap handler likhte ho. Handler woh code hai jo event aate hi chalta hai.
 
-### 1.1 Handler
+Chhota example ka naam `demo-order-hook` placeholder hai. Runtime `nodejs20.x` hai. Handler `index.handler` hai, yaani file `index` aur function `handler`. Timeout `10` second aur memory `256` MB lesson choices hain, measured latency nahi. Role ARN is file mein nahi hai, kyunki usme account id hoti hai.
 
-Handler tab chalta hai jab koi event aaye, jaise ek HTTP call ya ek queue message. Sample event ka JSON nahi dikhata, taaki aap function config aur event payload ko alag rakho. Payload baad mein aapki app ka hoga. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
+## How it works
 
-index.handler ek naming convention hai. index file hai, handler export hai. Aap naam badal sakte ho, lekin config aur code ka naam match karna chahiye. Yahan koi JS file run nahi hoti, kyunki yeh chapter code none hai aur AWS start nahi hota. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
+### Event aata hai, handler chalta hai
 
-### 1.2 No server to patch
+Handler tab chalta hai jab koi event aaye, jaise ek HTTP call ya ek queue message. Sample event ka JSON nahi dikhata, taaki function config aur event payload alag rahein. Payload baad mein aapki app ka hoga. `index.handler` ek naming habit hai. `index` file hai, `handler` export hai. Aap naam badal sakte ho, lekin config aur code ka naam match karna chahiye. Yahan koi JS file run nahi hoti, kyunki yeh chapter AWS start nahi karta. Docs [Lambda](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html) pe field naam check karo.
 
-Aap EC2 ki tarah us machine pe SSH nahi karte. Runtime version aap choose karte ho, jaise nodejs20.x. Purana runtime baad mein hat jaata hai, isliye version ko docs se check karte rehna. Sample ek current LTS style naam dikhata hai, koi guarantee ki tarikh nahi. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
+Aap EC2 ki tarah us machine pe SSH nahi karte. Runtime version aap choose karte ho, jaise `nodejs20.x`. Purana runtime baad mein hat jaata hai, isliye version docs se check karte rehna. Sample ek runtime naam dikhata hai, koi guarantee ki tarikh nahi. Cold start ka matlab pehli call dheemi ho sakti hai jab environment naya bane. Main koi millisecond number nahi de raha, kyunki woh package pe depend karta hai aur yahan measure nahi hua. Package chhota rakho.
 
-Cold start ka matlab pehli call dheemi ho sakti hai jab environment naya bane. Main koi millisecond number nahi de raha, kyunki woh aapke package pe depend karta hai aur yahan measure nahi hua. Size chhota rakho. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+### Timeout aur memory lesson choices hain
 
-## 2. Timeout and memory
+Timeout `10` ka matlab function ko `10` second se zyada nahi milta is sample mein. Lambi job ke liye yeh kam hai. `MemorySize` `256` MB bhi chhota lesson choice hai. Lambda mein CPU memory ke saath badalta hai, lekin exact CPU percent yahan nahi likha. In numbers ko kisi production latency ka average mat banana. Jab apni function chalao, logs mein duration dikhega. Us number ko is page pe wapas mat likhna jaise woh course ka fact ho.
 
-### 2.1 Ten and 256
+Kuch triggers event dubara bhejte hain agar function error de. Handler ko doosri baar safe hona chahiye. Same order id pe doosri baar charge na ho. Is idea ko idempotent kehte hain: same input doosri run pe nuksan na kare. Sample code yeh nahi dikhata, sirf idea hai. Yahan koi payment call nahi hai. Demo naam hi rehne do.
 
-Timeout 10 ka matlab function ko 10 second se zyada nahi milta is sample mein. Lambi job ke liye yeh kam hai. MemorySize 256 MB bhi chhota lesson choice hai. CPU memory ke saath scale hota hai Lambda mein, lekin exact CPU percent yahan nahi likha. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
+### Role field gayab hai
 
-In numbers ko kisi production latency ka average mat banana. PhonePe ke time nahi hain. Jab aap apni function chalao, logs mein duration dikhega. Us number ko is page pe wapas mat likhna jaise woh course ka fact ho. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.
+Lambda ko ek IAM role chahiye hota hai taaki woh logs likh sake ya kisi aur API ko call kare. Role ARN mein account id hoti hai. Sample `Role` field chhodta hai. Aap role banao, phir apna ARN lagao, yahan se copy nahi. Role ko least privilege do. Sirf logs ke liye basic execution kaafi hai jab tak function aur kuch na kare. S3 read tab jodo jab sach mein object chahiye. Action star mat do.
 
-### 2.2 Retries
+Environment variables mein `stage=demo` jaisa non-secret rakh sakte ho. Token ki value mat rakhna. Sample JSON mein `Environment` block hai hi nahi, taaki koi placeholder secret bhi na dikhe. Secret manager ya parameter store use karo. Logs mein event poora print mat karna agar usme personal data ho. Demo event mein fake id rakho. Real customer id se practice mat karna. Yeh page koi event bhejti nahi.
 
-Kuch triggers event dubara bhejte hain agar function error de. Handler ko doosri baar safe hona chahiye, jaise same order id pe doosri baar charge na kare. Sample code yeh nahi dikhata, sirf idea hai. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+| | Lambda | EC2 |
+| --- | --- | --- |
+| Kya hai | Event pe function, server aap manage nahi karte | Virtual machine jo aap start karte ho |
+| Syntax | Runtime, handler, timeout, memory | AMI, instance type, count |
+| Kab use karo | Chhoti call jo event pe aaye | Jab machine pe lambi process chahiye |
+| Speed ya memory | Memory size CPU ke saath badalti hai | Type size fixed rehti hai jab tak badlo |
+| Common pitfall | Role ARN mein account id chipka dena | Running instance bhool kar bill |
 
-Idempotent ka matlab same input pe doosri run nuksan na kare. Payment jaisi cheez mein yeh zaroori hai. Yahan koi payment call nahi hai. Demo naam hi rehne do. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+Chhoti event call ke liye Lambda choose karo, kyunki aap server patch nahi karte, aur role ki permission chhoti rakhte ho.
 
-## 3. The role stays outside
+### Paanch fields, teen missing
 
-### 3.1 Why no Role
+Fields hain: `FunctionName`, `Runtime`, `Handler`, `Timeout`, `MemorySize`. Role nahi, VPC config nahi, environment nahi. Itna chhota isliye hai taaki aap function ko event plus limits samjho. Example output `role absent` kehta hai aur numbers ko lesson choices kehta hai. Koi request id nahi, kyunki request id invoke ke waqt banti hai. Main use invent nahi karta.
 
-Lambda ko ek IAM role chahiye hota hai taaki woh logs likh sake ya kisi aur API ko call kare. Role ARN mein account id hoti hai. Sample Role field chhodta hai. Aap role banao, phir apna ARN lagao, yahan se copy nahi. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
+Pehle chhota handler likho jo event ka order id log kare, secret nahi. Phir role lagao jisme sirf logs hon. Phir trigger. VPC ke andar lambda tab daalna jab use private database chahiye, pehle din nahi. VPC config yahan nahi hai. Account id is file mein nahi hai. Package chhota rakho, kyunki pehli call naye environment pe dheemi ho sakti hai. Millisecond yahan measure nahi hua.
 
-Role ko least privilege do. Sirf logs ke liye basic execution kaafi hai jab tak function aur kuch na kare. S3 read tab jodo jab sach mein object chahiye. Action star mat do. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+## Example
 
-### 3.2 Env and secrets
-
-Environment variables mein stage=demo jaisa non-secret rakh sakte ho. Token ki value mat rakhna. Sample JSON mein Environment block hai hi nahi, taaki koi placeholder secret bhi na dikhe. Secret manager ya parameter store use karo. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
-
-Logs mein event poora print mat karna agar usme personal data ho. Demo event mein fake id rakho. Real customer id se practice mat karna. Yeh page koi event bhejti nahi. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-
-## 4. Read the JSON
-
-### 4.1 Five fields
-
-Fields: FunctionName, Runtime, Handler, Timeout, MemorySize. Role nahi, VPC config nahi, environment nahi. Itna isliye chhota hai taaki aap function ko event plus limits samjho. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-
-Example output shape accepted kehta hai, role absent, numbers are lesson choices. Koi request id nahi, kyunki request id invoke ke waqt banti hai. Main use invent nahi karta. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-
-### 4.2 What you add
-
-Pehle chhota handler likho jo event ka order id print kare, secret nahi. Phir role lagao jisme sirf logs hon. Phir trigger. VPC ke andar lambda tab daalna jab use private database chahiye, pehle din nahi. VPC config yahan nahi hai. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho.
-
-Company box PhonePe ka homepage hai. Unka function count, memory, ya latency yahan nahi hai. Sirf idea hai ki ek payments system event pe chhota function chala sakta hai. Private ARN mat banana. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh Lambda function config asli request ka shape hai. Bucket name ho to woh placeholder hai, koi bana hua bucket nahi. Account id jaan boojh kar gayab hai. Neeche ka output example hai, kyunki yeh site AWS start nahi karti.
+Neeche ki config function ka naam, runtime, handler, aur do limits dikhati hai. Role absent hai. Account id gayab hai.
 
 ```json lambda.json
 {
@@ -87,7 +68,7 @@ Yeh Lambda function config asli request ka shape hai. Bucket name ho to woh plac
 }
 ```
 
-Example output, CI mein nahi chalta:
+Pehle andaaza lagao ki role output mein hoga ya nahi. Neeche ka text example output hai, live server nahi.
 
 ```output
 shape accepted
@@ -97,159 +78,68 @@ timeout 10 and memory 256 are lesson choices
 no account id
 ```
 
-### 5.2 Aap agla kya type karte ho
+Output naam dikhata hai. Role absent hai. Timeout aur memory lesson choices hain. Account id nahi hai. Yeh site ne function invoke nahi kiya.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Same order id doosri baar kyun charge nahi karni chahiye?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Lambda runs a function when an event arrives. | Lambda event aane pe function chalata hai.
-line: I do not patch a server for this function. | Is function ke liye main server patch nahi karta.
-line: Timeout 10 and memory 256 are lesson choices. | Timeout 10 aur memory 256 lesson choices hain.
-line: The role ARN is omitted because it contains an account id. | Role ARN isliye nahi hai kyunki usme account id hoti hai.
-line: A second delivery of the same event should be safe. | Same event doosri baar safe hona chahiye.
-line: This page did not invoke a function. | Is page ne function invoke nahi kiya.
+:::answer
+Kuch triggers event dubara bhejte hain jab function error de. Doosri run same input pe nuksan na kare. Is idea ko idempotent kehte hain. Sample code yeh nahi dikhata. Yahan koi payment call nahi hai. Demo naam hi rehne do.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Timeout `10` aur memory `256` ko production latency ka average samajhna. Yeh lesson choices hain.
+- Role ARN invent kar dena. Usme account id hoti hai, isliye field absent hai.
+- Token ki value environment variable mein rakh dena. Sample mein `Environment` block hai hi nahi.
+- Handler ka naam code se alag rakh dena. `index.handler` file aur export dono se match kare.
+- Event log mein poora personal data print kar dena. Demo event mein fake id rakho.
 
 ## Summary
 
-- **1. Event in, result out.** Handler tab chalta hai jab koi event aaye, jaise ek HTTP call ya ek queue message. Sample event ka JSON nahi dikhata, taaki aap function config aur event payload ko alag rakho. Payload baad mein aapki app ka hoga. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
-- **2. Timeout and memory.** Timeout 10 ka matlab function ko 10 second se zyada nahi milta is sample mein. Lambi job ke liye yeh kam hai. MemorySize 256 MB bhi chhota lesson choice hai. CPU memory ke saath scale hota hai Lambda mein, lekin exact CPU percent yahan nahi likha. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
-- **3. The role stays outside.** Lambda ko ek IAM role chahiye hota hai taaki woh logs likh sake ya kisi aur API ko call kare. Role ARN mein account id hoti hai. Sample Role field chhodta hai. Aap role banao, phir apna ARN lagao, yahan se copy nahi.
-- **4. Read the JSON.** Fields: FunctionName, Runtime, Handler, Timeout, MemorySize. Role nahi, VPC config nahi, environment nahi. Itna isliye chhota hai taaki aap function ko event plus limits samjho. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-- **5. Edge.** Yahan koi function invoke nahi hoti.
+- **Event.** Function tab chalti hai jab event aaye. Aap server provision nahi karte.
+- **Handler.** `index.handler` file `index` aur export `handler` hai. Naam match karna chahiye.
+- **Limits.** Timeout `10` aur memory `256` lesson choices hain, measured latency nahi.
+- **Role.** ARN is file mein nahi hai. Permission sirf logs tak rakho jab tak aur kaam na ho.
+- **Retry.** Same input doosri baar nuksan na kare. Secret env mein mat rakho.
 
-## Practice Questions
+Agle course Agile, Scrum and Jira mein aap team ka kaam aur ticket ka flow padhoge.
 
-1. Lambda ko EC2 se kaise alag karoge?
+## Practice
 
-:::answer
-**Jawab:** Lambda event pe chalta hai. Aap server patch nahi karte.
-
-1. Runtime aap choose karte ho.
-2. Handler code hai.
-3. SSH nahi karte.
-
-**Edges:** Yahan koi function invoke nahi hoti.
-:::
-
-2. index.handler ka matlab kya hai?
+1. Role ARN sample mein kyun nahi hai?
 
 :::answer
-**Jawab:** File index, function handler.
-
-1. Naam code se match hona chahiye.
-2. Yeh URL nahi hai.
-3. JS yahan run nahi hoti.
-
-**Edges:** Event payload alag hai.
+Role ARN mein account id hoti hai. Main use invent nahi karta. Aap apna role banao, phir apna ARN lagao. Shuruat mein sirf logs ki permission kaafi hai. S3 read tab jodo jab object sach mein chahiye. Action star mat do. Sample `Role` field chhodta hai.
 :::
 
-3. 10 aur 256 kya hain?
+2. `index.handler` ka matlab kya hai?
 
 :::answer
-**Jawab:** Timeout seconds aur memory MB, lesson choices.
-
-1. Measured latency nahi.
-2. PhonePe ke numbers nahi.
-3. Apni duration log se aayegi.
-
-**Edges:** CPU percent yahan nahi likha.
+`index` file ka naam hai. `handler` us file ka export hai. Config aur code ka naam match karna chahiye, warna invoke pe function nahi milti. Aap naam badal sakte ho, lekin dono jagah ek saath. Yahan koi JS file run nahi hoti. Yeh sirf config ka shape hai.
 :::
 
-4. Role ARN kyun nahi hai?
-
-:::answer
-**Jawab:** ARN mein account id hoti hai.
-
-1. Apna role baad mein lagao.
-2. Least privilege rakho.
-3. Access key mat chipkao.
-
-**Edges:** Sample Role field omit karta hai.
-:::
-
-5. Idempotent handler kyun sochte hain?
-
-:::answer
-**Jawab:** Event doosri baar aa sakta hai.
-
-1. Same order do baar charge mat karo.
-2. Sample code yeh nahi dikhata.
-3. Koi payment call nahi hai.
-
-**Edges:** Demo id fake rakhna.
-:::
-
-6. Environment block sample mein kyun nahi?
-
-:::answer
-**Jawab:** Taaki secret value dikhe hi nahi.
-
-1. stage=demo non-secret ho sakta hai.
-2. Token store mein rakho.
-3. Event mein real customer id mat daalo.
-
-**Edges:** Yeh page event bhejti nahi.
-:::
-
-## Assignment
-
-Paper pe Lambda config likho: naam my-demo-hook, runtime nodejs20.x, handler index.handler, timeout 10, memory 256. Role ARN mat likho. Neeche likho ki 10 aur 256 lesson choices hain, cold start ka millisecond invent nahi karna, aur secret env mein nahi rakhna. Account id mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Lambda ki definition kya hai?
+Lambda EC2 se alag kyun hai?
 ---
-Ek function jo event aane pe chalta hai, bina us server ke jise aap khud patch karo. Runtime AWS deta hai, handler aap likhte ho.
-
-Sample config hai, invoke nahi. Role ARN nahi hai kyunki usme account id hoti hai.
+Lambda event aane pe function chalata hai. Main server provision nahi karta, aur SSH nahi karta. AWS runtime deta hai, sample mein nodejs20.x. EC2 ek virtual machine hai jise main start karta hoon aur jo running rehne pe bill banati hai. Chhoti event call ke liye Lambda theek hai. Lambi process ke liye machine chahiye. Role ARN is file mein nahi hai.
 :::
 
 :::qa
-Timeout aur memory ko metric kyun nahi maante?
+Timeout 10 aur memory 256 kya kehte hain?
 ---
-10 second aur 256 MB lesson choices hain. Koi duration measure nahi hui. PhonePe ka latency number nahi hai.
-
-Jab aap chalaoge, log duration dikhayega. Us number ko course fact mat bana dena.
+Timeout 10 second is sample ki limit hai. Lambi job ke liye yeh kam ho sakta hai. MemorySize 256 MB bhi lesson choice hai, measured latency nahi. Lambda mein CPU memory ke saath badalta hai, lekin exact CPU percent yahan nahi likha. Apni run ke logs mein duration aayega. Us number ko course ka fact mat bana dena. Cold start ka millisecond bhi yahan measure nahi hua.
 :::
 
 :::qa
-Cold start ka number kyun nahi diya?
+Retry pe handler safe kyun hona chahiye?
 ---
-Kyunki woh package pe depend karta hai aur yahan measure nahi hua. Idea sirf itna hai ki pehli call dheemi ho sakti hai. Package chhota rakho.
-
-Millisecond invent karna jhoot hota. Apni function ke logs dekho.
+Kuch triggers event dubara bhejte hain agar function error de. Same order id pe doosri baar charge nuksan karta hai. Is idea ko idempotent kehte hain: same input doosri run pe nuksan na kare. Sample code yeh nahi dikhata. Yahan koi payment call nahi hai. Demo event mein fake id rakho, real customer id se practice mat karna.
 :::
 
 :::qa
-Role ko chhota kyun rakhte hain?
+Environment mein token kyun nahi rakhte?
 ---
-Least privilege. Logs ke liye basic execution kaafi hai jab tak aur API na chahiye. Action star mat do. ARN apna lagao, sample se nahi.
-
-Environment mein token mat rakho. Secret store use karo. Sample mein Environment block nahi hai.
+Token secret hai. Sample JSON mein Environment block hai hi nahi, taaki placeholder secret bhi na dikhe. stage=demo jaisa non-secret rakh sakte ho. Value secret manager ya parameter store se aani chahiye. Logs mein poora event mat print karna agar usme personal data ho. Role ko sirf logs ki permission do jab tak function aur kuch na kare.
 :::
-
-:::qa
-Event do baar aaye to kya sochna?
----
-Handler idempotent hona chahiye. Same order id pe doosri baar charge nahi hona chahiye. Kuch triggers retry karte hain.
-
-Sample code yeh implement nahi karta. Koi payment API call yahan nahi hai. Demo id fake rakhna.
-:::
-
-:::qa
-VPC config Lambda pe pehle din kyun nahi?
----
-VPC tab chahiye jab function ko private database chahiye. Pehle din se VPC slow aur complex ho sakta hai. Sample use chhodta hai.
-
-Pehle handler, phir role, phir trigger. Ids invent mat karo.
-:::
-

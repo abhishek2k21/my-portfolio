@@ -1,87 +1,68 @@
 ---
-title: Ingress
+title: "Ingress"
 slug: ingress
 section: kubernetes
+description: "Ingress HTTP host aur path ko Service tak le jaata hai. Bina controller ke object traffic nahi chalata."
+tags: ["kubernetes", "ingress", "http"]
 code: none
-description: "Ingress HTTP host aur path ko Service tak le jaata hai. Bina controller ke object kuch nahi karta."
-tags: [kubernetes, ingress, http]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Ingress ek object hai jo HTTP aur HTTPS ko host aur path se Service tak bhejta hai. shop.example.com/api menu-api Service ke port 80 pe ja sakta hai. Yeh Service ka replacement nahi hai. Service ab bhi pods ko choose karti hai. Ingress sirf bahar se aayi request ko sahi Service ka naam deta hai. Bina ingress controller ke yeh YAML cluster mein padi rehti hai aur koi traffic nahi aata. Controller woh pod hai jo object padh kar apna proxy config banata hai, jaise nginx ya cloud ka controller. Sample controller ka naam assume nahi karta. example.com documentation domain hai.
+Cluster ke andar Service ka naam kaafi hai. Bahar se client ko host aur path chahiye, jaise `shop.example.com/api`. Ingress wahi HTTP rule hai jo request ko sahi Service ka naam deta hai. Bina is object ke har app ke liye alag public port kholna padta hai. Interviewer host, path, aur controller poochta hai. Asli job mein ek host pe kai paths alag Services pe jaate hain, aur pods ab bhi Service choose karti hai.
 
-pathType Prefix /api se shuru hone wale paths ko match karta hai. Exact sirf wahi path. Implementation Specific controller pe chhodta hai, isliye sample Prefix rakhta hai. Backend service.name menu-api hai aur port.number 80, jo Service ka port hai, container ka 8080 nahi. Galat number proxy ko galat port pe bhejta hai. TLS ke liye alag Secret chahiye. Sample mein TLS nahi hai, taaki file chhoti rahe. Certificate ko company ka asli cert mat samajhna. Yeh course cluster start nahi karta.
+## Definition
 
-## 1. Host aur path
+Ingress woh object hai jo HTTP aur HTTPS ko host aur path se ek Service tak bhejta hai. English mein is object ko Ingress kehte hain. Yeh Service ki jagah nahi hai. Service ab bhi labels se pods chunti hai. Ingress sirf yeh kehta hai: is host ke is path ki request is Service ke is port pe jaaye. Bina ingress controller ke object cluster mein pada rehta hai aur koi traffic nahi aata.
 
-### 1.1 Rule
+Chhota example: host `shop.example.com`, path `/api`, Prefix, backend Service `demo-web` port `80`. `example.com` documentation domain hai. Yeh kisi company ki site nahi hai.
 
-Ek Ingress mein kai rules ho sakte hain. Sample ek host aur ek path rakhta hai. /api Prefix menu API ko jaata hai. / shop ke web Service ko ja sakta hai, alag rule mein. Order aur specificity controller pe depend karti hai. Exact ko Prefix se pehle sochna safe hai jab dono hon. Sample mein sirf /api hai taaki ek rule clear ho. Host khali chhodoge to kai controllers kisi bhi host ko le lete hain. Demo mein host likho taaki aap jaano kaun si site hai.
+## How it works
 
-shop.example.com ko DNS se controller ke address pe point karna alag kaam hai. Ingress object DNS record nahi banata. Aapko domain ka A record chahiye, ya local /etc/hosts mein ek line, jo controller ke IP pe jaaye. Bina uske browser naam resolve nahi karta. Yeh Kubernetes ke bahar ka step hai. Sample IP nahi deta. Company ka real DNS zone yahan nahi hai. example.com reserved documentation domain hai.
+### Host, path, aur pathType
 
-### 1.2 Controller zaroori hai
+Ek rule mein `host` aur `http.paths` hote hain. Sample ek host aur ek path rakhta hai. `/api` Prefix un paths ko match karta hai jo `/api` se shuru hote hain, jaise `/api/orders`. Exact sirf wahi path match karta hai, `/api/orders` nahi. ImplementationSpecific controller pe chhodta hai, isliye sample Prefix rakhta hai. Exact aur Prefix dono hon to Exact ko pehle sochna safe hai, lekin asli order controller pe depend karta hai.
 
-kubectl get ingress ADDRESS khali reh sakta hai jab controller nahi hai. Woh Pending LoadBalancer jaisa hai: object hai, implementation nahi. Pehle controller install hota hai, phir Ingress. Class name, jaise nginx, batati hai kaun sa controller is object ko lega. Galat class ignore ho jaati hai. Sample mein class nahi hai taaki YAML chhoti rahe. Apne cluster mein jo class maujood ho wahi likho. Do controllers hon to class ke bina galat controller le sakta hai.
+Host khali chhodoge to kai controllers kisi bhi Host header ko le lete hain. Demo mein host likho, taaki pata ho kaun si site hai. Ek Ingress mein kai rules ho sakte hain. `/api` API Service pe ja sakta hai aur `/` doosri Service pe. Sample ek rule rakhta hai taaki mapping saaf rahe.
 
-Controller khud ek Deployment aur Service hota hai, aksar LoadBalancer ya NodePort. Wahi bahar se port 80 sunta hai. Aapke app pods port 80 nahi sunte. Request controller pe aati hai, rule match hota hai, phir menu-api Service. Teen hop: client, controller, Service, pod. Debug mein har hop alag check karo. Controller logs, phir Service endpoints, phir pod logs. Ek hop ko doosre ka blame mat do.
+`backend.service.name` Service ka naam hai, pod ka naam nahi. `backend.service.port.number` Service ka `port` hai, container ka `targetPort` nahi. Service `80` sunti hai aur container `8080` sunta hai to Ingress mein `80` likho. `8080` likhoge to proxy galat port pe jayega. Service chapter ka mapping yahin kaam aata hai.
 
-## 2. Path types
+### Controller warna koi traffic nahi
 
-### 2.1 Prefix aur Exact
+Ingress YAML desired rule hai. Controller woh program hai jo object padh kar apna proxy config banata hai. Woh khud ek pod hota hai, jaise nginx wala controller ya cloud ka controller. Sample kisi ek product ko assume nahi karta. Bina controller ke `kubectl get ingress` object dikha sakta hai aur ADDRESS khaali rehta hai. Rule file mein hai. Koi proxy use apply nahi kar raha.
 
-Prefix /api /api/menu ko match karta hai aur /apiary ko bhi match kar sakta hai kuch versions mein, kyunki prefix string hai. Naye rules /api ko path segment ki tarah treat karte hain taaki /apiary na chhute. Behavior version pe depend karti hai. Isliye path ko /api/ trailing slash ke saath sochna aur test karna zaroori hai. Exact /api sirf /api hai, /api/menu nahi. API ke liye Prefix zyada useful hai. Sample Prefix hai. Apne controller ke docs se ek example chalao, yaad se assume mat karo.
+Kai controllers hon to `ingressClassName` batata hai kaun sa controller yeh object lega. Class na ho to default controller le sakta hai, aur default cluster pe depend karta hai. Demo se pehle class check karo. Galat class pe rule chup chap ignore ho sakta hai. Controller ka Service ya LoadBalancer hi bahar ka address hota hai. Ingress object khud public IP nahi banata.
 
-Rewrite annotation controller specific hoti hai. nginx.ingress.kubernetes.io jaisi key har cluster pe nahi hoti. Sample annotation nahi rakhta, taaki YAML simple rahe aur parser ke liye seedha ho. App ko /api prefix ke saath chalna chahiye, ya aap controller ka rewrite jaan kar lagao. Bina soche annotation copy karna doosre controller pe ignore ho jaata hai. Interview mein bolo: path match object mein hai, rewrite controller ka extra hai.
+TLS certificate ek Secret mein rehta hai. Secret agle chapter ka topic hai. Is file mein TLS block nahi hai, taaki certificate ka shape yahan na sikhe. HTTP sample kaafi hai. Asli certificate ko is chapter ka demo mat samajhna.
 
-### 2.2 Backend port
+### Service ab bhi beech mein hai
 
-service.port.number 80 Service.yaml ke port se match karta hai. targetPort 8080 yahan nahi likhte. Ingress Service se baat karti hai, pod se seedha nahi. Agar aap 8080 likh do aur Service pe 8080 named port na ho, controller error deta hai ya traffic fail hota hai. get svc PORT column dekho. Wahi number Ingress mein aata hai. Name http tab useful hai jab number baad mein badle. Sample number use karta hai kyunki woh file mein dikhta hai.
+Client `shop.example.com/api` kholta hai. Controller request ko Service `demo-web` ke port `80` pe bhejta hai. Service ready pods chunti hai aur `targetPort` pe pahunchati hai. Ingress pods ko label se select nahi karti. Selector Service pe rehta hai. Isliye endpoints khaali hon to Ingress theek ho kar bhi `502` jaisa result de sakta hai. Pehle Service aur endpoints dekho, phir Ingress rule.
 
-Ek path galat Service pe chala jaaye to app 404 degi jo app ki 404 hai, Ingress ki nahi. Body mein app ka error page ho to request pahunch gayi. Controller ka 404 default page ho to rule match nahi hua. Dono 404 alag hain. Response body padho. Default backend kuch controllers mein ek fallback Service hota hai. Sample mein nahi. Pehle specific rule test karo.
+Path galat ho to controller `404` de sakta hai, app tak request jaati hi nahi. Host galat ho to rule match nahi hota. `describe ingress` backend ka naam aur port dikhata hai. Events mein controller ne rule accept kiya ya nahi, yeh bhi ho sakta hai. kubectl is sample mein nahi chal raha. Output example hai.
 
-## 3. TLS briefly
+Do apps ko ek host pe rakhna tabhi theek hai jab paths alag hon. Same path do backends pe mat do, warna controller ek ko chunega aur doosra chup rahega. Naya path naya rule hai. Naya host naya rule hai. Pod IP Ingress mein mat likho.
 
-### 3.1 Secret baad mein
+| | Ingress | Service |
+| --- | --- | --- |
+| Kya hai | HTTP host aur path ka rule | Pods ka stable naam aur virtual IP |
+| Syntax | `networking.k8s.io/v1`, `rules` | `v1`, `selector`, `ports` |
+| Kab use karo | Bahar se ek host, kai paths | Cluster ke andar pod se pod |
+| Speed ya memory | Controller ka proxy, ek entry | kube-proxy ready pod IPs tak |
+| Common pitfall | Controller na ho to traffic nahi | Host routing Service se expect karna |
 
-spec.tls hosts aur secretName leta hai. Secret type kubernetes.io/tls hota hai, tls.crt aur tls.key ke saath. Key ko git mein mat daalo. Cert-manager jaisa tool baad mein cert bana sakta hai. Sample is complexity ko chhodta hai. Interview mein itna bolo: Ingress TLS terminate kar sakta hai controller pe, phir Service tak HTTP ho sakta hai andar. End-to-end TLS alag design hai. Dono ko ek mat kaho.
+Dono rakho: Ingress aage, Service peeche, kyunki Ingress pods nahi chunti aur Service bina host rule ke bahar ka URL nahi banati.
 
-Galat cert browser warning deta hai. -k se ignore karna client ki aadat mat banao, Docker chapter jaisa. Demo HTTP se seekho, phir TLS. Local hosts file se shop.example.com ko 127.0.0.1 pe point kar sakte ho jab controller wahan ho. Woh DNS nahi, sirf aapki machine. Doosre laptop pe kaam nahi karega. Team ko yahi samjhaao.
+## Example
 
-### 3.2 Debug order
-
-Browser fail ho to pehle curl -v host. Resolve fail DNS hai. Connection refused controller nahi sun raha. 404 body padho. 502 ya 503 aksar endpoints empty hain. Tab Service chapter wapas kholo. Ingress ko bar bar apply karna pods ko ready nahi karta. get ingress, phir get svc, phir get pods. Teen commands. Events describe ingress mein controller ki complaint hoti hai, jaise service not found.
-
-Annotation aur class galat hon to object healthy dikhe aur traffic na aaye. describe mein events khali ho sakte hain kyunki koi controller use dekh hi nahi raha. Class list karo, kubectl get ingressclass. Khaali list ka matlab controller install nahi. Woh pehla fix hai, YAML ka teesra word nahi. Sample YAML tab kaam karti hai jab class aur controller maujood hon.
-
-## 4. Kya yaad rakho
-
-### 4.1 Teen objects
-
-Interview ka ek minute: client host aur path bhejta hai, controller rule padhta hai, Service ready pods pe bhejti hai, pod answer deta hai. Chaar actors. Ingress akela kuch nahi sunta. Service L4 hai, Ingress L7. Dono chahiye jab bahar se HTTP aaye. Sirf cluster ke andar ho to Ingress ki zaroorat nahi, Service kaafi hai. Sample bahar ke host ko dikhata hai isliye Ingress hai.
-
-File ko git mein rakho. Host example.com rakho jab tak aapka domain na ho. Company domain copy mat karo. Path /api demo hai. Backend naam Service se match kare. Port Service port ho. Class apne cluster ki ho. Itna review checklist hai. Apply se pehle controller hai ya nahi, yeh poochho.
-
-### 4.2 Limits
-
-Database TCP ko Ingress se mat bhejo. Woh Service ya LoadBalancer ka kaam hai. Ingress HTTP samajhta hai. Gateway API naya standard hai jo HTTP ke alawa bhi routes kar sakta hai. Bahut se clusters ab bhi Ingress use karte hain. Interview mein Ingress ko clearly bolo aur Gateway API ko naam se jaano, detail baad mein. Sample Ingress hai kyunki yahi abhi roz ka object hai.
-
-Controller ki configuration, jaise body size limit, annotation se aati hai aur har product ki alag hoti hai. Use is chapter mein mat ghusaao. Pehle rule match karo. Phir limits. Warna aap annotation ki wajah se basic host ko debug nahi kar paoge. Chhoti file, ek path, ek service. Yahi se shuru karo.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Host shop.example.com documentation ke liye hai. Port 80 Service ka port hai. Bina controller ke yeh object traffic nahi sunta.
+Yeh Ingress `/api` ko Service `demo-web` ke port `80` pe bhejta hai. `pathType` Prefix hai. Class aur TLS nahi hain. `shop.example.com` documentation host hai. Ise kisi company ke cluster pe apply mat karna. kubectl yahan nahi chal raha.
 
 ```yaml ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: shop
+  name: demo-web
 spec:
   rules:
     - host: shop.example.com
@@ -91,191 +72,90 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: menu-api
+                name: demo-web
                 port:
                   number: 80
 ```
 
-Example output, CI mein nahi chalta:
+ADDRESS khaali kyun reh sakti hai, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
 
 ```output
-ingress.networking.k8s.io/shop created
+NAME       CLASS    HOSTS               ADDRESS   PORTS   AGE
+demo-web   <none>   shop.example.com    <none>    80      10s
 ```
 
-ADDRESS khali ho to controller nahi hai. CLASS column aapke cluster pe alag ho sakta hai. Yeh example hai.
+CLASS `<none>` ka matlab is file mein class nahi hai. ADDRESS `<none>` ka matlab kisi controller ne address nahi diya. Object maujood hai. Traffic tab aayega jab controller rule padhe.
 
-```bash get-ingress.sh
-kubectl apply -f ingress.yaml
-kubectl get ingress shop
-```
-
-Example output, CI mein nahi chalta:
+Backend Service ka port `80` hai, container ka `8080` nahi. Neeche ka text example output hai. kubectl yahan nahi chal raha.
 
 ```output
-ingress.networking.k8s.io/shop created
-NAME   CLASS   HOSTS              ADDRESS   PORTS   AGE
-shop   nginx   shop.example.com   10.0.0.8  80      12s
+Host: shop.example.com
+Path: /api
+Backend: demo-web:80
 ```
 
-### 5.2 Aap agla kya type karte ho
+`demo-web:80` Service port hai. Controller isi pe proxy karta hai. Service phir ready pods ke `8080` pe jaati hai. Pod IP is output mein nahi hai.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Controller na ho to YAML valid hone ke baad bhi browser kyun fail hota hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: An Ingress is a wish. A controller is what actually listens. | Ingress ek ichha hai. Controller woh hai jo sach mein sunta hai.
-line: The backend port is the Service port, not the container port. | Backend port Service port hai, container port nahi.
-line: I do not copy a company domain into the sample. example.com is enough. | Main sample mein company domain copy nahi karta. example.com kaafi hai.
-line: A 502 often means the Service has no ready pods. | 502 aksar ka matlab hai Service ke paas ready pods nahi.
-line: Prefix and Exact are different. I test the path. | Prefix aur Exact alag hain. Main path test karta hoon.
-line: TLS lives in a Secret. I do not commit the key. | TLS Secret mein rehta hai. Main key commit nahi karta.
+:::answer
+Ingress object sirf rule store karta hai. Controller us rule ko proxy config mein badalta hai. Controller pod na ho to ADDRESS khaali rehta hai aur koi request Service tak nahi jaati. Pehle controller check karo, phir Service endpoints, phir path.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Controller ke bina Ingress apply kar dena. Object dikhta hai, ADDRESS khaali rehta hai, traffic nahi chalta.
+- Backend port mein container ka `8080` likh dena. Ingress ko Service ka `port` chahiye, yahan `80`.
+- `pathType: Exact` laga dena jab `/api/orders` bhi chahiye. Exact sirf `/api` leta hai. Prefix aage ka path bhi leta hai.
+- Ingress ko pod selector samajhna. Labels Service pe hain. Ingress sirf Service ka naam leti hai.
+- `shop.example.com` ki jagah kisi company ka asli host likh dena. Sample documentation domain hai.
 
 ## Summary
 
-- **1. Host aur path.** Ek Ingress mein kai rules ho sakte hain. Sample ek host aur ek path rakhta hai. /api Prefix menu API ko jaata hai. / shop ke web Service ko ja sakta hai, alag rule mein. Order aur specificity controller pe depend karti hai. Exact ko Prefix se pehle sochna safe hai jab dono hon. Sample mein sirf /api hai taaki ek rule clear ho. Host khali chhodoge to kai controllers kisi bhi host ko le lete hain. Demo mein host likho taaki aap jaano kaun si site hai.
-- **2. Path types.** Prefix /api /api/menu ko match karta hai aur /apiary ko bhi match kar sakta hai kuch versions mein, kyunki prefix string hai. Naye rules /api ko path segment ki tarah treat karte hain taaki /apiary na chhute. Behavior version pe depend karti hai. Isliye path ko /api/ trailing slash ke saath sochna aur test karna zaroori hai. Exact /api sirf /api hai, /api/menu nahi. API ke liye Prefix zyada useful hai. Sample Prefix hai. Apne controller ke docs se ek example chalao, yaad se assume mat karo.
-- **3. TLS briefly.** spec.tls hosts aur secretName leta hai. Secret type kubernetes.io/tls hota hai, tls.crt aur tls.key ke saath. Key ko git mein mat daalo. Cert-manager jaisa tool baad mein cert bana sakta hai. Sample is complexity ko chhodta hai. Interview mein itna bolo: Ingress TLS terminate kar sakta hai controller pe, phir Service tak HTTP ho sakta hai andar. End-to-end TLS alag design hai. Dono ko ek mat kaho.
-- **4. Kya yaad rakho.** Interview ka ek minute: client host aur path bhejta hai, controller rule padhta hai, Service ready pods pe bhejti hai, pod answer deta hai. Chaar actors. Ingress akela kuch nahi sunta. Service L4 hai, Ingress L7. Dono chahiye jab bahar se HTTP aaye. Sirf cluster ke andar ho to Ingress ki zaroorat nahi, Service kaafi hai. Sample bahar ke host ko dikhata hai isliye Ingress hai.
-- **5. Edge.** Path /api container port 8080 nahi hai.
+- **Rule.** Host aur path batate hain kaun si HTTP request kis Service pe jayegi.
+- **pathType.** Prefix `/api` se shuru hone wale paths leta hai. Exact sirf wahi path leta hai.
+- **Backend.** `service.name` aur `port.number` Service ke hain, container port ke nahi.
+- **Controller.** Bina controller ke object pada rehta hai. ADDRESS tab banta hai jab controller rule apply kare.
+- **Service.** Ingress pods select nahi karti. Endpoints khaali hon to rule theek ho kar bhi request fail hoti hai.
 
-## Practice Questions
+Agle chapter mein ConfigMaps aur Secrets image ke bahar ki config aur token rakhenge.
 
-1. Ingress Service se kaise alag hai?
+## Practice
 
-:::answer
-**Jawab:** Ingress host aur path se Service chunta hai. Service pods chunti hai.
-
-1. Ingress L7 hai.
-2. Service L4 hai.
-3. Bina controller ke traffic nahi aata.
-4. Backend port Service port hai.
-
-**Edges:** Path /api container port 8080 nahi hai.
-:::
-
-2. ADDRESS khali kyun rehta hai?
+1. `/api/orders` chalna chahiye aur path sirf `/api` hai. `Exact` kyun fail karega aur `Prefix` kyun nahi?
 
 :::answer
-**Jawab:** Controller nahi hai, ya class match nahi karti.
-
-1. get ingressclass se dekho.
-2. Object apply ho sakta hai phir bhi.
-3. DNS record Ingress khud nahi banata.
-4. example.com documentation domain hai.
-
-**Edges:** Khali events ka matlab koi controller dekh hi nahi raha.
+Exact sirf likha hua path match karta hai, isliye `/api/orders` alag path hai aur rule nahi lagta. Prefix un paths ko leta hai jo `/api` se shuru hote hain, isliye `/api/orders` match ho sakta hai. Sample Prefix rakhta hai. ImplementationSpecific controller pe chhodta hai, isliye use yahan mat likho.
 :::
 
-3. Prefix aur Exact mein kya farq hai?
+2. Ingress `get` mein hai, Service bhi hai, phir bhi client `502` kyun dekh sakta hai?
 
 :::answer
-**Jawab:** Prefix shuruat match karta hai. Exact poora path maangta hai.
-
-1. /api/menu Prefix se aa sakta hai.
-2. Exact /api menu subpath nahi lega.
-3. Version pe /apiary ka behavior badalta hai.
-4. ImplementationSpecific avoid karo.
-
-**Edges:** Rewrite annotation har controller pe nahi hoti.
+Ingress Service ka naam use karti hai, pods ko khud nahi chunti. Service ke endpoints khaali hon to proxy ke peeche koi ready pod nahi hota. Selector, Ready status, aur `targetPort` check karo. ADDRESS khaali ho to pehle controller dekho, `502` se pehle.
 :::
 
-4. 502 kab aata hai?
-
-:::answer
-**Jawab:** Aksar Service ke endpoints khali hon. Ingress rule match ho chuka hota hai.
-
-1. App ki 404 aur controller ki 404 alag hain.
-2. Body padho.
-3. get endpoints karo.
-4. Ingress apply pods ko ready nahi karta.
-
-**Edges:** service not found event galat backend naam hai.
-:::
-
-5. TLS sample mein kyun nahi hai?
-
-:::answer
-**Jawab:** Certificate Secret alag object hai aur key git mein nahi jaani chahiye.
-
-1. Controller pe terminate ho sakta hai.
-2. Andar HTTP ho sakta hai.
-3. End-to-end TLS alag design hai.
-4. -k ko aadat mat banao.
-
-**Edges:** Local hosts file sirf aapki machine pe kaam karti hai.
-:::
-
-6. Database ko Ingress se kyun nahi bhejte?
-
-:::answer
-**Jawab:** Ingress HTTP samajhta hai. Database TCP Service ya LoadBalancer ka kaam hai.
-
-1. Gateway API naya naam hai.
-2. Bahut se clusters ab bhi Ingress use karte hain.
-3. Pehle ek HTTP rule seekho.
-4. Annotation limits baad mein.
-
-**Edges:** Teen hop check karo: controller, Service, pod.
-:::
-
-## Assignment
-
-ingress.yaml likho: host shop.example.com, path /api, pathType Prefix, backend service menu-api port number 80. Class tab likho jab aapke local cluster mein ingressclass ho. Apply se pehle get ingressclass chalao. Cluster na ho to teen hop aur empty ADDRESS ka reason likho. Company domain ya certificate mat daalna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Ingress bina controller ke kyun khali rehta hai?
+Ingress aur Service mein kya farq hai?
 ---
-Object sirf rule hai. Controller pod use padh kar proxy config banata hai aur bahar se port sunta hai. Controller na ho to ADDRESS khali rehta hai aur traffic nahi aata.
-
-ingressClassName kaun sa controller lega yeh batati hai. get ingressclass khali ho to pehle controller install karo. YAML ka teesra word pehla fix nahi hai.
+Service pods ko ek stable naam aur virtual IP deti hai, selector se. Ingress HTTP host aur path ko us Service tak bhejti hai. Ingress pod labels nahi padhti. Bina Service ke Ingress ke peeche backends nahi hote. Bina Ingress ke cluster ke andar naam kaafi hai, bahar ka host aur path nahi milta. Dono ek saath chalte hain.
 :::
 
 :::qa
-Backend port 80 kyun hai, 8080 nahi?
+Bina controller ke Ingress kyun kuch nahi karta?
 ---
-Ingress Service se baat karti hai. Service ka port 80 hai. Container 8080 targetPort hai, jo Service ke peeche chhupa hai. 8080 likhoge to controller galat port pe jaayega.
-
-get svc PORT column dekho. Name http se bhi jod sakte ho. Path /api port number nahi hai.
+YAML sirf desired rule hai. Controller pod us object ko padh kar proxy ka config banata hai. Controller na ho to `get ingress` object dikhata hai aur ADDRESS khaali rehta hai. Koi request Service tak nahi jaati. `ingressClassName` batata hai kaun sa controller rule lega, jab kai controllers hon. Sample kisi ek company ke controller ko assume nahi karta.
 :::
 
 :::qa
-Prefix match ki kya sair hai?
+Backend port Service ka hona chahiye ya container ka?
 ---
-Purane controllers /api ko /apiary se bhi match kar sakte the. Naye segment rules behtar hain. Version check karo aur test karo. Exact sirf poora path hai.
-
-Rewrite annotation controller specific hai. Sample annotation nahi rakhta. App ko /api ke saath chalna chahiye ya aap rewrite jaan kar lagao.
+`port.number` Service ka `port` hai. Sample mein woh `80` hai. Container `8080` sunta hai, woh `targetPort` hai, aur woh Service ke ports mein hai. Ingress mein `8080` likhoge to proxy galat port pe jayega. Pehle `kubectl get svc` se Service port padho, phir wahi number Ingress mein likho.
 :::
 
 :::qa
-404 aur 502 ko kaise alag karte ho?
+Prefix aur Exact mein kya farq hai?
 ---
-App ki 404 body app ki hoti hai, request pahunch gayi. Controller ki default 404 rule match nahi dikhati. 502 ya 503 aksar empty endpoints hain.
-
-get endpoints, phir pod status. Ingress apply readiness theek nahi karta. describe ingress mein service not found ho sakta hai.
+Prefix un paths ko match karta hai jo diye gaye path se shuru hote hain. `/api` se `/api/orders` bhi match ho sakta hai. Exact sirf wahi path leta hai. Sample Prefix rakhta hai, kyunki ImplementationSpecific controller pe depend karta hai. Dono rules ek saath hon to Exact ko pehle sochna safe hai, lekin final order controller decide karta hai.
 :::
-
-:::qa
-DNS aur Ingress ka rishta kya hai?
----
-Ingress object DNS record nahi banata. Aap A record ya local hosts file se naam ko controller IP pe le jaate ho. example.com documentation domain hai.
-
-Local hosts sirf aapki machine pe kaam karti hai. Company zone copy mat karo. TLS Secret alag hai aur key git mein nahi jaati.
-:::
-
-:::qa
-Ingress TCP database ke liye kyun nahi?
----
-Woh HTTP family ke liye hai. Database ko Service ya LoadBalancer chahiye. Gateway API naya standard hai jo aur protocols le sakta hai, lekin roz ka object abhi Ingress hai.
-
-Pehle ek host aur ek path seekho. Annotation limits baad mein. Teen hop: controller, Service, pod.
-:::
-

@@ -2,80 +2,67 @@
 title: "Pipeline basics"
 slug: pipeline-basics
 section: cicd
+description: "Pipeline ek fixed order hai. Fail hua step agla step rok deta hai, aur delivery deployment se alag hai."
+tags: ["pipeline", "ci", "cd"]
 code: none
-description: "Pipeline kya hai, CI aur CD ka farak, aur failed step agla step kyun rok deta hai."
-tags: [pipeline, ci, cd, devops]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Ek pipeline ek automatic path hai jo ek code change ko compile, test, aur package tak ek fixed order mein le jaati hai, taaki har change par wahi checks chalen. Agla step tabhi start hota hai jab pichla step pass ho, isliye failed test us jar ko nahi banne deta jise koi baad mein ship kar de. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+Bina pipeline ke har laptop pe alag test command chalti hai, aur fail hua test package step ko nahi rokta. Aap ek change ko compile, test, aur package ke fixed order se nahi guzaar paate. Asli job mein pull request tab merge hoti hai jab yahi checks green hon. Interviewer poochta hai ki failed step agla step kyun band karta hai. Yeh chapter woh order aur woh rukna sikhata hai.
 
-Is chapter mein aap pipeline padhna seekhoge, Jenkins install nahi karoge. Continuous Integration, ya CI, ka matlab hai chhote changes ko baar baar merge karke pipeline se test karna. Continuous Delivery ka matlab hai tested file ko deploy ke liye ready rakhna, aur Continuous Deployment ka matlab hai deploy bhi automatic ho. Artifact woh file hai jo pipeline save karti hai, jaise ek jar, taaki baad wala step wahi file use kare. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+## Definition
 
-## 1. Fixed order
+Pipeline ek automatic path hai jo ek code change ko build, test, aur package ke fixed order se le jaata hai. English mein isse pipeline kehte hain. Agla step tabhi start hota hai jab pichla step pass ho. Artifact woh saved file hai, jaise ek jar, jise baad wala step dubara compile kiye bina use karta hai.
 
-### 1.1 Change, build, test
+Chhota example demo order service pe dikhta hai. Commit aata hai, code compile hota hai, aur unit test usi output pe chalta hai. Test fail ho to package step start nahi hota, isliye tooti hui jar save nahi hoti. Sirf scripts ki list pipeline nahi hoti, jab fail ke baad bhi agla step chalta rahe.
 
-Order hamesha upar se neeche padho: pehle change, phir build, phir test. Yeh order isliye fixed hai kyunki test us code pe chalna chahiye jo abhi compile hua hai, kisi purani folder pe nahi. Demo order service mein commit aata hai, compile hota hai, aur unit tests usi output pe chalte hain. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+## How it works
 
-Agar aap test ko build se pehle rakh doge to aap purana class file check karoge aur naya bug chhoot jayega. Isliye pipeline mein steps ko apni marzi se mat ulta karo. Ek chhoti list likho: compile, unit test, package. Jab tak yeh teen naam seedhe na hon, file ko ready mat maano. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+### Order fixed kyun rehta hai
 
-### 1.2 A failed step stops the line
+Order upar se neeche padho: change, phir build, phir test, phir package. Yeh order isliye fixed hai kyunki test usi code pe chalna chahiye jo abhi compile hua hai. Purani class file pe test chalaoge to naya bug chhoot jaata hai. Package test ke baad isliye aata hai taaki fail hui test ki jar artifact na bane. Steps ko ulta mat karo. Compile, unit test, package. Jab tak yeh teen naam seedhe na hon, file ready nahi maani jaati.
 
-Jab unit test fail hota hai to package step start nahi hota. Yeh rukna hi pipeline ka sabse useful hissa hai, kyunki tooti hui jar kabhi artifact nahi banti. Socho kitchen mein cook ne order galat bola: packer bag pack nahi karta, ticket wapas jaati hai. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+Build bytes banata hai, test unhi bytes ko padhta hai, aur package unhi bytes ko save karta hai. Teen steps ke teen kaam hain. Agar test command missing ho aur package phir bhi green ho, to pipeline ne check nahi kiya. Skip hua check success nahi hota. Demo order service mein har commit isi order se guzarta hai. File mein jo likha hai, wahi shared path hai, kisi laptop ki alag sequence nahi.
 
-Log kabhi kabhi failed step ko skip karke aage badh jaate hain, aur wahi galti customer tak pahunchti hai. Aap aisa mat karo. Failure ka message padho, code theek karo, aur pipeline dubara chalao. Jab tak wahi step green na ho, agla step tumhare liye band hai. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+### Fail par line rukti hai
 
-## 2. CI and the two CD words
+Unit test fail ho to package step start nahi hota. Yeh rukna pipeline ka useful hissa hai. Tooti hui jar artifact nahi banti, isliye baad wala deploy us file ko uthha nahi sakta. Failed step ko skip karke aage badhoge to wahi galti customer tak pahunchti hai. Failure ka message padho, code theek karo, aur poori pipeline dubara chalao. Jab tak wahi step green na ho, agla step band rehta hai.
 
-### 2.1 Continuous integration
+Log green package dekh kar maan lete hain ki tests pass the. Tests chale hi nahi. Isliye skip ko pass mat bolo. Pipeline tab scripts ki list ban jaati hai jab fail ke baad bhi agla step chalta rahe. Optional style check alag reh sakta hai. Deploy optional nahi hota.
 
-CI ka matlab hai aap lambi alag branch ko hafton tak mat chhupao. Chhota change merge karo aur pipeline ko test karne do. Yeh isliye kaam karta hai kyunki chhota diff padhna aasan hai, aur fail hua test turant usi change ki taraf ishara karta hai. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
+### CI chhote merge se kaam karti hai
 
-Agar paanch log alag se kaam karke ek din mein merge karte hain to conflicts aur chhupe hue bugs ek saath aate hain. CI unhe roz thoda thoda karke pakadta hai. Demo order service mein har pull request par wahi test command chalti hai, kisi ke laptop ke alag command pe nahi. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
+Continuous Integration, ya CI, ka matlab hai lambi private branch ko hafte tak mat chhupao. Chhota change merge karo aur pipeline ko test karne do. Chhota diff padhna aasan hota hai, aur fail hua test usi change ki taraf ishara karta hai. Paanch log ek din mein merge karte hain to conflicts aur chhupe bugs ek saath aate hain. Responsible change dikhta nahi. CI unhe roz thoda thoda pakadti hai.
 
-### 2.2 Delivery and deployment
+Shared command bhi isi idea ka hissa hai. Har pull request pe wahi test command chalti hai. Laptop ki alag command CI nahi hai, kyunki path aur JDK har machine pe alag ho sakte hain. File wali command runner pe chalegi. CI deploy nahi karti. Woh sirf shared checks pakka karti hai.
 
-Continuous Delivery mein pipeline artifact ko itna aage le jaati hai ki deploy ek socha hua click reh jaata hai. Continuous Deployment mein woh click bhi pipeline karti hai. Dono ko ek hi CD mat bulao, kyunki interview mein yeh farak seedha sawal hota hai. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+### Delivery aur deployment alag hain
 
-Beginner ke liye pehla target delivery hai: test pass ho, artifact save ho, aur deploy ka button alag ho. Automatic deploy tab add karna jab aap failure ko jaldi rollback kar sako. Jab tak rollback clear nahi hai, har deploy ko ek insaan ki haan chahiye. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+Continuous Delivery mein pipeline artifact ko itna aage le jaati hai ki deploy ek socha hua click reh jaata hai. Continuous Deployment mein woh click bhi pipeline karti hai. Dono ko log CD keh dete hain, lekin kaam alag hai. Delivery tested file ko ready rakhti hai. Deployment us file ko users tak bhej deti hai. Interview yeh farak seedha poochta hai.
 
-## 3. What stays out of the file
+Beginner ka pehla target delivery hai. Tests pass hon, artifact save ho, aur deploy ka button alag rahe. Automatic deploy tab jodna jab failure ko jaldi wapas la sakte ho. Rollback ka matlab purani tested file ko wapas lana hai, naya compile nahi. Jab tak yeh plan clear nahi, har deploy ko ek insaan ki haan chahiye. Bina is plan ke automatic ship kharab release users tak chhod deti hai.
 
-### 3.1 No secrets in git
+| | Continuous Integration | Continuous Delivery | Continuous Deployment |
+| --- | --- | --- | --- |
+| Kya hai | Chhote changes roz merge, ek shared test | Tested artifact ready, deploy ka click alag | Pipeline khud woh click karti hai |
+| Syntax | Har pull request pe wahi test command | Artifact save, button alag | Deploy step bina input ke |
+| Kab use karo | Roz ka review aur merge | Jab rollback abhi clear na ho | Jab rollback jaldi ho sake |
+| Speed ya memory | Chhota diff, feedback minutes mein | Ek tested file, doosri compile nahi | Users tak jaldi, rollback ka time |
+| Common pitfall | Lambi private branch hafte tak | Dono CD ko ek word bol dena | Bina rollback ke automatic ship |
 
-Pipeline file git mein jaati hai, isliye usme password, token, ya private key mat likho. Jo bhi git history mein ek baar chala gaya, use mitaana mushkil hai. Credential ka naam rakh sakte ho, jaise demo-token-id, lekin value Jenkins ke credential store mein rehti hai. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+Pehle Continuous Delivery choose karo, kyunki artifact test ho chuki hoti hai aur deploy ka waqt ek insaan chunta hai.
 
-Log mein secret print karna bhi wahi galti hai, kyunki build log aksar team ke saamne hota hai. Echo se token mat dikhao. Agar sample file mein koi value demo hai to samajh lo woh placeholder hai, asli key nahi. Apni key wahan paste mat karna. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+### Secret file mein nahi likhte
 
-### 3.2 Demo names stay obvious
+Pipeline file git mein jaati hai, isliye password, token, ya private key usme mat likho. History mein ek baar gayi value ko mitaana mushkil hota hai. Purani commit, fork, aur build log us value ko pakad sakte hain. Credential ka naam rakh sakte ho, jaise demo-token-id. Yeh placeholder id hai, asli secret nahi. Value store mein rehti hai. File sirf id rakhti hai, aur store run ke time value inject karta hai.
 
-Sample mein job ka naam hello-pipeline hai, aur branch main hai. Yeh naam seekhne ke liye hain, kisi company ke andar ka naam nahi. Jab aap apni repo mein copy karo to naam badal dena, lekin pehle shape samajh lo: trigger, job, phir steps. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+Log mein secret print karna wahi leak hai, kyunki build log team ke saamne hota hai. Echo se token mat dikhao. Sample ka naam hello-pipeline seekhne ke liye hai. Copy karte waqt naam badal dena, lekin pehle shape samajh lo: trigger, phir job, phir steps. Account id, asli bucket name, ya live number is file mein nahi hai.
 
-Agar naam itna asli lage ki koi use production samajh le, to woh dangerous copy ban jaati hai. Isliye demo, example, ya placeholder shabd file mein rehne do jab tak aap sirf padh rahe ho. Tool chalane se pehle har naam ek baar check karo. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+## Example
 
-## 4. How you read the sample
-
-### 4.1 Top to bottom
-
-Neeche wali file ek chhoti GitHub Actions workflow hai. Upar name hai, phir trigger workflow_dispatch hai, matlab koi insaan use haath se start karta hai. Phir ek job hai jo ubuntu-latest runner pe chalti hai, aur do steps echo se build aur test likhte hain. Syntax ka page yahan hai: [Understand GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions). File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
-
-Echo asli compile nahi karta. Woh isliye hai taaki aap step ka order dekh sako bina kisi tool ke. Jab aap apni repo mein jao to echo ki jagah apna test command laga dena. Jab tak order clear na ho, bada tool mat jodna. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
-
-### 4.2 Example output is not a live run
-
-Output fence mein jo lines hain woh example hain. Is site ne GitHub ko call nahi kiya, aur aapka laptop bhi yahan se workflow nahi chala raha. Aap lines ko file ke steps se match karo: pehli line build step hai, doosri test step hai. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
-
-Jab aap khud workflow chalaoge tab log lamba hoga, timestamps honge, aur runner ka setup dikhega. Example ko us pure log ka substitute mat samajhna. Use sirf itna dekhna hai ki kaun sa step kaun sa message deta hai. Extra lines aayengi, order wahi rehna chahiye. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh GitHub Actions workflow asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
+Neeche ki workflow pipeline ka shape dikhati hai. `workflow_dispatch` ka matlab hai koi insaan use haath se start karta hai. Job `ubuntu-latest` runner pe chalti hai. Do steps echo se build aur test likhte hain. Echo compile nahi karta. Woh order dikhane ke liye hai. Syntax ka page [Understand GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions) hai. Actions ka baaki detail baad ke chapter mein aayega.
 
 ```yaml hello-pipeline.yml
 name: hello-pipeline
@@ -91,166 +78,75 @@ jobs:
         run: echo "test step"
 ```
 
-Example output, CI mein nahi chalta:
+Pehle andaaza lagao ki kaun si line pehle aayegi. Neeche ka text example output hai, live server nahi.
 
 ```output
 build step
 test step
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line Build step ki hai. Doosri Test step ki hai. Live log mein timestamps aur runner setup extra aayenge. Order match karo, har extra line nahi. Yeh site ne GitHub ko call nahi kiya.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Test fail ho to package kyun band rehta hai, aur delivery deployment se kaise alag hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A pipeline runs the same checks on every change. | Har change pe wahi checks, yeh line bolo.
-line: If the test fails, the next step does not start. | Fail par agla step band hai.
-line: Continuous integration means small merges and a shared test. | CI chhote merge aur ek shared test hai.
-line: Continuous delivery keeps a tested artifact ready to deploy. | Delivery mein artifact ready rehti hai.
-line: Continuous deployment lets the pipeline deploy on its own. | Deployment mein pipeline khud deploy karti hai.
-line: I will not put a token value in the pipeline file. | Token ki value file mein nahi likhni.
+:::answer
+Package band rehta hai taaki tooti hui jar artifact na bane. Delivery tested file ko ready rakhti hai aur deploy ka click alag chhodti hai. Deployment woh click pipeline ko de deti hai. Bina rollback ke automatic deploy shuruat ka target nahi hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Test ko build se pehle rakh dena. Check purani class file pe chalta hai aur naya bug chhoot jaata hai.
+- Failed step ko skip karke package chala dena. Green package ka matlab tests pass nahi hota.
+- CI aur lambi private branch ko ek hi kaam samajhna. Hafte ka diff ek din mein phatata hai.
+- Delivery aur deployment ko ek hi CD bol dena. Ek mein click insaan ka hai, doosre mein pipeline ka.
+- Token ki value pipeline file mein likh dena. Git history se secret mitaana mushkil hota hai.
 
 ## Summary
 
-- **1. Fixed order.** Order hamesha upar se neeche padho: pehle change, phir build, phir test. Yeh order isliye fixed hai kyunki test us code pe chalna chahiye jo abhi compile hua hai, kisi purani folder pe nahi. Demo order service mein commit aata hai, compile hota hai, aur unit tests usi output pe chalte hain. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
-- **2. CI and the two CD words.** CI ka matlab hai aap lambi alag branch ko hafton tak mat chhupao. Chhota change merge karo aur pipeline ko test karne do. Yeh isliye kaam karta hai kyunki chhota diff padhna aasan hai, aur fail hua test turant usi change ki taraf ishara karta hai. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
-- **3. What stays out of the file.** Pipeline file git mein jaati hai, isliye usme password, token, ya private key mat likho. Jo bhi git history mein ek baar chala gaya, use mitaana mushkil hai. Credential ka naam rakh sakte ho, jaise demo-token-id, lekin value Jenkins ke credential store mein rehti hai.
-- **4. How you read the sample.** Neeche wali file ek chhoti GitHub Actions workflow hai. Upar name hai, phir trigger workflow_dispatch hai, matlab koi insaan use haath se start karta hai. Phir ek job hai jo ubuntu-latest runner pe chalti hai, aur do steps echo se build aur test likhte hain. Syntax ka page yahan hai: [Understand GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions).
-- **5. Edge.** Sirf scripts ki list pipeline nahi hai agar koi step fail hone par bhi aage chalta rahe.
+- **Order.** Change, build, test, phir package. Test usi output pe chalta hai jo abhi compile hua hai.
+- **Gate.** Fail hua step agla step rok deta hai. Skip hua check success nahi hota.
+- **CI.** Chhota merge aur ek shared test command har pull request pe chalti hai.
+- **Do CD.** Delivery artifact ready rakhti hai. Deployment use users tak khud bhejti hai.
+- **Secret.** File mein sirf credential id rehti hai. Value store mein rehti hai, log mein nahi.
 
-## Practice Questions
+Agle chapter The Jenkinsfile mein aap declarative pipeline ka block, stage, aur post padhoge.
 
-1. Pipeline ko ek line mein kaise define karoge?
+## Practice
 
-:::answer
-**Jawab:** Pipeline ek fixed automatic order hai jo change ko build aur test se guzaarti hai.
-
-1. Pehle bolo ki order fixed hai.
-2. Phir bolo ki fail par agla step nahi chalta.
-3. Akhri mein artifact ka naam ek file ke roop mein lo.
-
-**Edges:** Sirf scripts ki list pipeline nahi hai agar koi step fail hone par bhi aage chalta rahe.
-:::
-
-2. CI aur lambi private branch mein kya farak hai?
+1. Test fail hone ke baad package step kyun nahi chalna chahiye?
 
 :::answer
-**Jawab:** CI chhote changes ko roz merge karke turant test karta hai.
-
-1. Chhota diff dikhao.
-2. Wahi test command har pull request pe rakho.
-3. Hafton ka alag kaam ek din mein mat jodo.
-
-**Edges:** Bahut chhoti repo mein bhi ek shared test command CI ka hisa hai.
+Package chalega to tooti hui jar artifact ban sakti hai, aur baad wala deploy usi file ko uthha leta hai. Log green package dekh kar soch lete hain ki tests pass the, jabki tests skip ho chuke hote hain. Sahi pipeline package ko tab tak start nahi karti. Failure padho, code theek karo, aur poori line dubara chalao.
 :::
 
-3. Continuous Delivery aur Continuous Deployment alag kyun hain?
+2. Continuous Delivery aur Continuous Deployment alag kyun hain?
 
 :::answer
-**Jawab:** Delivery artifact ko ready rakhti hai. Deployment use users tak bhejti hai.
-
-1. Artifact ko tested file bolo.
-2. Delivery mein deploy ka click alag rehta hai.
-3. Deployment mein pipeline woh click khud karti hai.
-
-**Edges:** Automatic deploy tab hi safe hai jab rollback clear ho.
+Delivery tested artifact ko ready rakhti hai aur deploy ka click ek insaan ke paas chhod sakti hai. Deployment woh click pipeline ko de deti hai, isliye users tak file automatic jaati hai. Dono ko CD keh dete hain, lekin rollback clear hone se pehle automatic deploy kharab release chhod deta hai. Beginner pehle delivery seekhta hai.
 :::
 
-4. Failed unit test ke baad package step kyun nahi chalna chahiye?
-
-:::answer
-**Jawab:** Kyunki warna tooti hui jar artifact ban jaati hai.
-
-1. Fail ko gate maano.
-2. Package ko tab tak band rakho.
-3. Fix ke baad poori pipeline dubara chalao.
-
-**Edges:** Skip karke green dikhana asli pass nahi hai.
-:::
-
-5. Pipeline file mein token ki value kyun nahi likhte?
-
-:::answer
-**Jawab:** File git mein jaati hai, aur git history se secret mitaana mushkil hai.
-
-1. Sirf credential id rakho.
-2. Value store mein rakho.
-3. Log mein token echo mat karo.
-
-**Edges:** Demo-token-id ek placeholder id hai, asli secret nahi.
-:::
-
-6. Example output ko live run se alag kaise pehchanoge?
-
-:::answer
-**Jawab:** Example chhota hota hai aur site ne tool start nahi kiya hota.
-
-1. File ke steps se lines match karo.
-2. Timestamps ki ummeed mat rakho.
-3. Apne run mein extra setup lines aayengi.
-
-**Edges:** Order match hona chahiye, har extra log line match hona zaroori nahi.
-:::
-
-## Assignment
-
-Paper pe demo order service ki char stage likho: compile, unit test, package, aur deploy. Har stage ke neeche ek line likho ki woh kya file banati hai ya kya check karti hai. Unit test ke fail hone par kaun si stage band ho jaati hai, woh alag se mark karo. Credential ki value mat likho, sirf itna likho ki token store mein rahega. Aakhir mein CI aur Continuous Delivery ko apne shabdon mein do alag lines mein likho, taaki dono CD words mix na hon.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Interview mein pipeline ko kaise explain karoge?
+Pipeline ko ek interview answer mein kaise bolo ge?
 ---
-Main bolunga ki pipeline ek automatic fixed order hai jo har code change ko compile, test, aur package se le jaata hai. Agla step tabhi chalta hai jab pichla step pass ho, isliye failed test aage ki file nahi banne deta.
-
-Phir main CI ko chhote roz ke merges se jodunga, aur CD ke do matlab alag rakhunga: delivery mein artifact ready rehta hai, deployment mein deploy automatic hota hai. Main yeh bhi bolunga ki secret file mein nahi, credential store mein rehta hai.
+Pipeline ek automatic fixed order hai jo har code change ko compile, test, aur package se le jaata hai. Agla step tabhi chalta hai jab pichla step pass ho, isliye failed test aage ki file nahi banne deta. Main CI ko chhote roz ke merges se jodta hoon. Delivery mein artifact ready rehti hai, aur deployment mein deploy automatic hota hai. Secret file mein nahi, credential store mein rehta hai.
 :::
 
 :::qa
-Agar test fail ho aur koi package step chala de to kya hota hai?
+CI lambi private branch se kaise alag hai?
 ---
-Tooti hui jar artifact ban sakti hai, aur baad wala deploy usi file ko uthha leta hai. Problem yeh hai ki log green package dekh kar soch lete hain ki tests pass the, jabki tests skip ho chuke hote hain.
-
-Sahi pipeline package ko tab tak start nahi karti. Aap failure padhte ho, code theek karte ho, aur poori line dubara chalate ho. Skip karke aage badhna pipeline ko list of scripts bana deta hai.
+CI chhote changes ko roz merge karti hai aur unhe turant shared test se guzaarti hai. Chhota diff padhna aasan hota hai, aur fail hua test usi change pe rukta hai. Lambi branch mein kai din ke bugs ek saath aate hain, isliye responsible change dikhta nahi. Laptop ki alag command CI nahi hai. Pull request pe wahi command chalti hai jo file mein likhi hai.
 :::
 
 :::qa
-CI roz chhote merge se kaise madad karta hai?
+Delivery aur deployment ko ek word kyun nahi bolte?
 ---
-Chhota diff padhna aasan hota hai, aur fail hua test usi change pe rukta hai. Lambi alag branch mein paanch din ke bugs ek saath aate hain, isliye pata nahi chalta kaun sa change responsible hai.
-
-Shared test command bhi zaroori hai. Agar har laptop pe alag command chale to CI ka fayda nahi milta. Pull request par wahi command honi chahiye jo team ne file mein likhi hai.
+Dono ko CD keh dete hain, lekin kaam alag hai. Delivery tested artifact ko ready rakhti hai aur deploy ka faisla insaan ke paas chhod sakti hai. Deployment woh faisla pipeline ko de deti hai. Rollback clear nahi hai aur automatic deploy laga diya to kharab release users tak chala jaata hai. Pehle delivery, phir deployment.
 :::
 
 :::qa
-Delivery aur deployment ko ek word kyun nahi bolna chahiye?
+Token ki value pipeline file mein kyun nahi likhte?
 ---
-Dono ko CD keh dete hain, lekin kaam alag hai. Delivery tested artifact ko ready rakhti hai aur deploy ka faisla insaan ke paas chhod sakti hai. Deployment woh faisla pipeline ko de deti hai.
-
-Agar aap rollback nahi samajhte aur phir bhi automatic deploy laga dete ho to ek kharab release users tak chala jaata hai. Beginner pehle delivery seekhe, phir deployment.
+File git mein commit hoti hai. Ek push ke baad history, fork, aur logs us value ko pakad sakte hain. File mein sirf credential id likhna kaafi hai, jaise demo-token-id, jo placeholder hai. Store value inject karta hai. Echo se token dikhana bhi leak hai, kyunki build log team ke saamne hota hai. Sample mein demo shabd asli key ki jagah nahi hai.
 :::
-
-:::qa
-Secret ko pipeline file se door kyun rakhte hain?
----
-File git mein commit hoti hai. Ek baar push ke baad history, forks, aur logs us value ko pakad sakte hain. Sirf credential id file mein likhna kaafi hai, value store inject karta hai.
-
-Print karna bhi leak hai. Build log team ke saamne hota hai. Sample files mein demo shabd isliye rehta hai taaki koi asli key wahan paste na kar de.
-:::
-
-:::qa
-Example output ko padhte waqt kaun si galti hoti hai?
----
-Woh samajh lete hain ki site ne workflow chala diya aur yeh poora log hai. Asal mein output chhota example hai jo steps se match karta hai. Live run mein timestamps aur setup lines extra hoti hain.
-
-Sahi tareeka yeh hai ki aap har example line ko file ke ek step se jodo. Order match karo. Jab tool install ho tab khud chala kar compare karo, yahan se nahi.
-:::
-

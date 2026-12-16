@@ -10,38 +10,44 @@
       "slug": "junit5-structure",
       "title": "JUnit 5 Structure",
       "summary": "Test method, class, aur fixed order bina JUnit jar ke.",
-      "summaryEn": "A test method, a class, and a fixed order without the JUnit jar."
+      "summaryEn": "A test method, a class, and a fixed order without the JUnit jar.",
+      "status": "ready"
     },
     {
       "slug": "assertions",
       "title": "Assertions",
       "summary": "Equal check aur throw check, JUnit jar ke bina.",
-      "summaryEn": "An equal check and a throw check, without the JUnit jar."
+      "summaryEn": "An equal check and a throw check, without the JUnit jar.",
+      "status": "ready"
     },
     {
       "slug": "data-driven",
       "title": "Data-Driven Tests",
       "summary": "Parameterized test ka model, teen rows, ek method.",
-      "summaryEn": "A model of a parameterized test, three rows, one method."
+      "summaryEn": "A model of a parameterized test, three rows, one method.",
+      "status": "ready"
     },
     {
       "slug": "parallel-runs",
       "title": "Parallel Runs",
       "summary": "Parallel ka idea aur ek join jo hamesha same order deta hai.",
-      "summaryEn": "The idea of parallel runs and a join that always prints the same order."
+      "summaryEn": "The idea of parallel runs and a join that always prints the same order.",
+      "status": "ready"
     },
     {
       "slug": "testng",
       "title": "TestNG Groups and Priority",
       "summary": "Groups aur priority ka concept-model, threads ke bina.",
-      "summaryEn": "A concept model of groups and priority, with no threads."
+      "summaryEn": "A concept model of groups and priority, with no threads.",
+      "status": "ready"
     },
     {
       "slug": "mockito",
       "title": "Mockito as a Counter",
       "summary": "Fake notifier, call count, aur miss ka fail.",
-      "summaryEn": "A fake notifier, a call count, and a fail when the call is missed."
+      "summaryEn": "A fake notifier, a call count, and a fail when the call is missed.",
+      "status": "ready"
     }
   ],
-  "status": "soon"
+  "status": "secondary"
 }

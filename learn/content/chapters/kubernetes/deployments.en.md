@@ -1,291 +1,171 @@
 ---
-title: Deployments
+title: "Deployments"
 slug: deployments
 section: kubernetes
+description: "A Deployment keeps a fixed count alive from one pod template. If a pod dies, the controller creates a new one."
+tags: ["kubernetes", "deployment", "replica"]
 code: none
-description: "A replica is one pod made from the same template. A Deployment keeps that count alive."
-tags: [kubernetes, deployment, replica]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A replica is one pod made from the same template. If you write replicas: 3, you are asking for three such pods. A Deployment is the object that keeps that count alive. If one pod dies, the controller creates a new pod. Do not write three Pod YAML files yourself. Write one template and a count. Under the hood a Deployment creates a ReplicaSet, and the ReplicaSet creates pods. You do not create the ReplicaSet by hand in daily work. You apply a Deployment. A rolling update is a later chapter. Here the topic is the count and self-heal.
+Three separate Pod files fall apart as soon as one delete drops the count. A Deployment keeps one template and one number, and it fills that number itself. Without this object you recreate pods by hand after every crash. An interviewer asks about replicas, the selector, and the ReplicaSet. Where you'll see this in a real job is a count in the file, a cluster that keeps that count alive, and generated pod names you never write in the manifest.
 
-selector.matchLabels are the labels the ReplicaSet uses to recognize its pods. template.metadata.labels must be the same. If they do not match, the API rejects the object. This guard stops you from counting another app's pods. The image menu-api:1.2 is a demo. Three replicas is a small example, not a company traffic capacity number. kubectl get deploy shows a READY column, such as 3/3. 2/3 means one pod is not ready yet. Take the reason from describe. Even without a cluster, learn the shape of the YAML.
+## Definition
 
-## 1. The count
+A Deployment is the object that keeps a fixed count alive from one pod template. That is the English term. `replicas: 3` means three pods, not three separate Pod files. Every pod comes from the same template: the same image and the same labels. If one pod dies, the controller creates a new pod. This self-heal restores the count. It does not fix a bug in the image.
 
-### 1.1 The template
+A tiny example: name `demo-web`, replicas `3`, label `app: demo-web`, image `nginx:1.27`. The cluster creates the pod name, such as `demo-web-7d9f8b6c4-aaaaa`. That shape is a sample. It is not a company cluster.
 
-You choose the name of a bare pod. A Deployment makes pod names itself, such as menu-api-7d9f-abc. You do not write those names in the manifest. The template labels are app: menu-api. Every replica takes those labels. That is why a Service can later select all three together. Changing the image starts a new rollout. For now keep the image pinned. You can start replicas at 1 while you learn. 3 is there so the picture shows two remaining if one dies.
+## How it works
 
-kubectl scale deployment menu-api --replicas=4 changes the count without the file. The next apply brings back the file's count if the file says 3. So keep the file as the source of truth and update the file after a scale, or treat scale as an emergency only. The file is in git. The actual count is in the cluster. If they drift, the next apply surprises you. Give the team this rule: what is in production is what is in the file.
+### Template and count
 
-### 1.2 The ReplicaSet
+You name a bare pod yourself. A Deployment names its pods. You do not write those names in the manifest. The template labels land on every replica. A Service can later select all three together. You will learn the Service in the next chapter. Keep the image pinned. `latest` can mean a different digest tomorrow.
 
-kubectl get rs shows ReplicaSets. The name has the deployment prefix and a hash. DESIRED and CURRENT are the counts. If you delete the rs, the Deployment may create a new one, or you lose the owner of the pods. So leave the rs alone. A rollback scales an old ReplicaSet back up. That detail belongs to the rolling chapter. For now: one Deployment, one current ReplicaSet, N pods. The hash is a fingerprint of the template. A changed template means a new hash.
+`replicas: 1` is enough while you learn. The sample uses `3` so two pods remain if one dies. That number is not a company traffic capacity. It is a number in the file. The controller compares the desired count with the running pods. It creates a pod when the count is short. It removes a pod when the count is high. You do not write that loop.
 
-Inside the pod template the container fields are the same ones a bare pod had: name, image, ports. You can write resources here. Without a request the scheduler does not know a tight fit. Without a limit one pod can fill a node. The sample has no resources so the YAML stays short. In production, write a CPU and memory request. The unit m is for CPU. Mi is for memory. 100m means 0.1 CPU. This is not company sizing. It is the meaning of the unit.
+The pod template holds the same container fields as a bare pod: `name`, `image`, and `ports`. A CPU request tells the scheduler how much room the pod needs. A limit is a ceiling, and past it the container can be throttled. The sample omits resources so the file stays short. `100m` means `0.1` CPU, and `Mi` is the memory unit. An autoscaler uses these units later. For now, remember the names.
 
-## 2. The selector
+### The selector must match
 
-### 2.1 The match is required
+`selector.matchLabels` is how the controller recognizes its pods. `template.metadata.labels` must be the same. If they differ, the API rejects the object. The error says the selector does not match the template labels. The guard stops you from counting another app's pods. A renamed label with a forgotten selector fails the create.
 
-If the selector is app: menu-api and the template label is app: other, create fails. The error looks like selector does not match template labels. This happens when someone renames a label and forgets the selector. Changing the selector of an old Deployment is hard. It is immutable in many versions. A new name is a new Deployment. Deleting the old one and creating a new one can be downtime. So get the label right on day one. Keep the app name stable.
+The selector is immutable in apps/v1. You cannot patch `app: demo-web` into `app: other` later. A new label means a new Deployment. Deleting the old one and creating the new one can leave a gap. Set the label correctly on day one. Keep the name stable.
 
-A selector can pick up extra pods if two apps use the same label. So keep the label specific, app: menu-api, not only app: web when several webs exist. A different namespace does not collide, because the selector is inside the namespace. Two namespaces can use the same label. Confirm with get -n. A deployment in the wrong namespace looks empty. Check both context and namespace, as in the pod chapter.
+Make the label specific. `app: demo-web` is right. `app: web` is risky when several web apps share the namespace, because the selector can pick extra pods. The selector works inside one namespace. Two namespaces can use the same label without a clash. `get` in the wrong namespace looks empty. Check both context and namespace.
 
-### 2.2 Self-heal
+### ReplicaSet and self-heal
 
-kubectl delete pod menu-api-7d9f-abc removes one replica. In a few seconds a new pod appears, with a new name and a new IP. The Deployment replicas is still 3. This is self-heal. You did not fix a bug. You restored the count. If the pod is in CrashLoop, the new pod crashes from the same image too. Self-heal does not repair a bad image. Read the logs. Fix the image. Then a new template. Only deleting pods is a loop.
+A Deployment does not own pods directly. It creates a ReplicaSet, and the ReplicaSet creates pods. You do not create the ReplicaSet by hand. `kubectl get rs` shows DESIRED and CURRENT. The name starts with the Deployment and ends with a hash of the template. That hash is a fingerprint. A template change makes a new hash and a new ReplicaSet. The old ReplicaSet scales down. The slow image rollout is a later chapter. This chapter is the count and the self-heal.
 
-When a node is NotReady, pods on it can show Unknown or Pending. The controller can create a new pod on another node once the node is considered dead. That takes time. It is not instant magic. A PodDisruptionBudget in production says how many must stay ready when you deliberately remove a node. The sample has no PDB. Remember the idea: a voluntary drain and an accidental crash are different. On a drain you remove pods politely.
+`kubectl delete pod demo-web-7d9f8b6c4-aaaaa` removes one replica. A new pod appears soon, with a new name and a new IP. `replicas` is still `3`. That is self-heal. You did not fix a bug. You restored the count. If the pod is in CrashLoop, the new pod crashes from the same image. Deleting pods in a loop does not help. Read the logs, fix the image, then change the template.
 
-## 3. Commands
+Do not delete the ReplicaSet yourself. The Deployment may create another, or you lose the owner of the pods. A rollback scales an older ReplicaSet back up. That detail belongs to the rolling chapter. Remember the link: one Deployment, one current ReplicaSet, N pods.
 
-### 3.1 get deploy
+### The file is the source of truth
 
-kubectl get deploy menu-api can show READY 3/3. UP-TO-DATE is how many pods are on the latest template. AVAILABLE is how many have been ready for the minimum time. During a rollout, UP-TO-DATE and AVAILABLE can differ. For a static count, all three should be 3 when things are fine. 0/3 is an image pull or a crash. describe deployment shows events. ReplicaFailure is there. Use get rs to see whether CURRENT is 0.
+`kubectl scale deployment demo-web --replicas=4` changes the count without the file. The next `apply` brings back `3` if the file still says `3`. Keep the file as the source of truth. Update the file after a scale, or treat scale as an emergency only. The file is in git. The actual count is in the cluster. When they drift, the next apply surprises you.
 
-kubectl get pods -l app=menu-api is only this app's pods. Three lines can sit on three nodes or on one. The scheduler decides. You can ask for spread later with anti-affinity. The default is fine for now. -o wide shows the node. If all three sit on one small node and that node dies, all three go together. Production wants more than one node. The sample cluster can be one node. Treat the picture as a limit.
+`kubectl get deploy` shows READY, such as `3/3`. `2/3` means one pod is not ready yet. Read `describe` events for the reason: image pull, crash, or no room on a node. These commands fail without a cluster. kubectl is not running in this sample. The output is an example.
 
-### 3.2 Apply and diff
+| | Deployment | ReplicaSet |
+| --- | --- | --- |
+| What it is | Owner of the template and the desired count | The pod count for one template hash |
+| Syntax | `kind: Deployment`, `apps/v1` | `kind: ReplicaSet`, `apps/v1` |
+| When to use | The daily app file | Not by hand, the Deployment creates it |
+| Speed or memory | A template change starts a new set | Scales only the current pods |
+| Common pitfall | Selector and template labels differ | Deleting the ReplicaSet yourself |
 
-kubectl diff -f deploy.yaml shows the gap between the cluster and the file. Read it before apply. If nothing shows, there is no change. If the image line changed, only that shows. Do not put the full -o yaml into the file, as in the pod chapter. status fields make noise in the diff. You keep spec. The server keeps status. This is like Git: you commit desired state, and the cluster is the working tree. Do not stretch the analogy. The idea is only that.
+Write a Deployment for daily work and do not create the ReplicaSet by hand, because the Deployment keeps the count, the selector, and the template together.
 
-kubectl delete -f deploy.yaml removes the Deployment and its pods. A Service is a separate object. It does not disappear unless it is in the file. So keep separate files: deploy.yaml and service.yaml. Both can sit in one file split by ---, but the parser in this course wants one document, no ---. Two files are safer here. Run apply on each. Think about delete separately too.
+## Example
 
-## 4. How many replicas
-
-### 4.1 Start from one
-
-replicas: 0 removes the pods and leaves the Deployment object. Setting it back to 3 brings the pods back. This is different from delete. Maintenance sometimes scales to zero. If you forget, the app looks gone and the object still exists in get deploy. When you see READY 0/0, you understand. The sample keeps 3. A production number comes from capacity, not from this file. There is no claim that a company uses 3.
-
-Two replicas are fine when they are not both on one node and you can tolerate one death. Three is an odd number so you can later think about quorum, but a stateless app does not need quorum. Treat the menu API as stateless: no local disk. A StatefulSet is a different object, for a database. Do not run a database in a Deployment until you understand volumes and identity. The sample is stateless. The volume chapter was Docker. Here pod disk is ephemeral.
-
-### 4.2 Keep the file small
-
-Generated fields, such as creationTimestamp, do not belong in the file. kubectl apply ignores them or conflicts. Write the file by hand, not by copying get -o yaml. The tag is 1.2. Not latest. A registry can still move a tag, and it is still better than latest. A digest comes later. For now the tag, the replica count, and the labels. Remember those three. Probes and resources will join in later chapters. You can leave them empty for now.
-
-You can write the namespace in the file with metadata.namespace. The sample depends on default, so the field is absent. If a team uses a namespace, write the field so the right room is used even on a wrong context. That is extra safety. It is optional in the demo. Do not guess a company namespace name. Keep your local namespace as default until you have created one.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-replicas 3 is a small example, not a company capacity. The selector and the template labels are the same. The image tag is pinned.
+This Deployment asks for three pods. The selector and the template label match. The image is pinned. Do not apply it to a company cluster. kubectl is not running here.
 
 ```yaml deploy.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: menu-api
-  labels:
-    app: menu-api
+  name: demo-web
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: menu-api
+      app: demo-web
   template:
     metadata:
       labels:
-        app: menu-api
+        app: demo-web
     spec:
       containers:
-        - name: api
-          image: menu-api:1.2
+        - name: web
+          image: nginx:1.27
           ports:
-            - containerPort: 8080
+            - containerPort: 80
 ```
 
-Example output, not run in CI:
+Guess why the READY column shows three of three before you read the output. The text below is example output, not a live cluster.
 
 ```output
-deployment.apps/menu-api created
-```
-
-3/3 means three replicas are ready. The controller makes the pod names. This is a local example.
-
-```bash get-deploy.sh
-kubectl apply -f deploy.yaml
-kubectl get deploy menu-api
-kubectl get pods -l app=menu-api
-```
-
-Example output, not run in CI:
-
-```output
-deployment.apps/menu-api created
 NAME       READY   UP-TO-DATE   AVAILABLE   AGE
-menu-api   3/3     3            3           20s
-NAME                        READY   STATUS    RESTARTS   AGE
-menu-api-7d9f8b6c4-abcde   1/1     Running   0          20s
-menu-api-7d9f8b6c4-fghij   1/1     Running   0          20s
-menu-api-7d9f8b6c4-klmno   1/1     Running   0          20s
+demo-web   3/3     3            3           20s
 ```
 
-### 5.2 What you type next
+`3/3` means three replicas are ready. UP-TO-DATE `3` means three pods use the current template. AVAILABLE `3` means three can take traffic once a probe is ready. The sample has no probe, so a started pod can count as available.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+You did not write the pod names in the file. The text below is example output. kubectl is not running here.
 
-## Speak it
+```output
+NAME                        READY   STATUS    RESTARTS   AGE
+demo-web-7d9f8b6c4-aaaaa    1/1     Running   0          18s
+demo-web-7d9f8b6c4-bbbbb    1/1     Running   0          18s
+demo-web-7d9f8b6c4-ccccc    1/1     Running   0          18s
+```
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+`7d9f8b6c4` is a sample of the template hash. The last part is the pod id. Do not bookmark these names. After a delete, a new id appears and the count stays `3`.
 
-:::speak
-voice: en-US
-line: A replica is one pod from the template. The Deployment keeps the count. | Use this as the definition.
-line: The selector and the template labels must match. | Use this when create is rejected.
-line: Deleting a pod restores the count. It does not fix a bad image. | Use this when someone keeps deleting pods.
-line: I do not edit the ReplicaSet by hand. | Use this when get rs looks tempting.
-line: The file is the source of truth for the replica count. | Use this after an emergency scale.
-line: replicas zero keeps the object. Delete removes it. | Use this when the app looks missing but the deploy remains.
+Try it yourself. Why does create fail when the selector is `app: other` and the template label is `app: demo-web`?
+
+:::answer
+The controller must know which pods it owns. If the selector and the template labels differ, it could count another app's pods, so the API rejects the object. Put `app: demo-web` in both places. Changing the selector later is hard, because it is immutable.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Writing selector `app: other` and template `app: demo-web`. The API rejects the create, and the cluster never starts the pods.
+- Trying to change the selector later. In apps/v1 the selector is immutable. A new label is a new Deployment.
+- Applying the old file after `kubectl scale`. The old count in the file comes back.
+- Deleting the ReplicaSet by hand. The Deployment owns it. You break the link to the pods.
+- Deleting pods in a loop during CrashLoop. The new pod crashes from the same image. Fix the image.
 
 ## Summary
 
-- **1. The count.** You choose the name of a bare pod. A Deployment makes pod names itself, such as menu-api-7d9f-abc. You do not write those names in the manifest. The template labels are app: menu-api. Every replica takes those labels. That is why a Service can later select all three together. Changing the image starts a new rollout. For now keep the image pinned. You can start replicas at 1 while you learn. 3 is there so the picture shows two remaining if one dies.
-- **2. The selector.** If the selector is app: menu-api and the template label is app: other, create fails. The error looks like selector does not match template labels. This happens when someone renames a label and forgets the selector. Changing the selector of an old Deployment is hard. It is immutable in many versions. A new name is a new Deployment. Deleting the old one and creating a new one can be downtime. So get the label right on day one. Keep the app name stable.
-- **3. Commands.** kubectl get deploy menu-api can show READY 3/3. UP-TO-DATE is how many pods are on the latest template. AVAILABLE is how many have been ready for the minimum time. During a rollout, UP-TO-DATE and AVAILABLE can differ. For a static count, all three should be 3 when things are fine. 0/3 is an image pull or a crash. describe deployment shows events. ReplicaFailure is there. Use get rs to see whether CURRENT is 0.
-- **4. How many replicas.** replicas: 0 removes the pods and leaves the Deployment object. Setting it back to 3 brings the pods back. This is different from delete. Maintenance sometimes scales to zero. If you forget, the app looks gone and the object still exists in get deploy. When you see READY 0/0, you understand. The sample keeps 3. A production number comes from capacity, not from this file. There is no claim that a company uses 3.
-- **5. Edge.** The scale command can drift from the file. Update the file.
+- **Count.** `replicas` is how many pods you want. The controller creates when short and removes when high.
+- **Template.** Image, labels, and ports live in the template. The cluster names the pods, not you.
+- **Selector.** `matchLabels` must match the template labels. The selector stays immutable later.
+- **ReplicaSet.** The Deployment creates the ReplicaSet, and the ReplicaSet creates pods. Do not delete the RS by hand.
+- **Self-heal.** A deleted pod is replaced. A bad image is not fixed by that replacement.
 
-## Practice Questions
+The next chapter, Services, gives these labeled pods one stable name.
 
-1. What is a replica?
+## Practice
 
-:::answer
-**Answer:** One pod made from the Deployment template. replicas: 3 means three such pods.
-
-1. You do not write three separate Pod files.
-2. The controller generates the name.
-3. Labels are the same on every replica.
-4. The count in the file is the source of truth.
-
-**Edges:** The scale command can drift from the file. Update the file.
-:::
-
-2. Why must the selector match?
+1. After `replicas: 3`, why does deleting one pod bring the count back to `3`, and why does CrashLoop continue?
 
 :::answer
-**Answer:** Otherwise the ReplicaSet could count the wrong pods, so the API rejects a mismatch.
-
-1. matchLabels must equal the template labels.
-2. The selector is often immutable.
-3. Keep the label specific.
-4. The selector does not leave the namespace.
-
-**Edges:** If two apps use the same label, the count can be wrong.
+The Deployment keeps the desired count at `3`. When one pod disappears, the ReplicaSet creates a new pod from the template. The new pod has a new name and a new IP. The image stays the same. If the process starts and dies, the new pod crashes too. Restoring the count is not a bug fix. Fix the image or the command, then change the template.
 :::
 
-3. What does a Deployment do when you delete a pod?
+2. Why can the count return to `3` after `kubectl scale --replicas=4` when you apply the old file?
 
 :::answer
-**Answer:** The count falls, then a new pod is created. The replicas number stays the same.
-
-1. There is a new name and a new IP.
-2. This is not a bug fix.
-3. An image in CrashLoop crashes the new pod too.
-4. Read the logs, then change the template.
-
-**Edges:** Self-heal does not repair a bad config.
+`scale` changes the number in the cluster, not the file. If the file still says `replicas: 3`, the next `apply` treats `3` as desired state. Keep the file as the source of truth. If you scale, update the file too, or the next apply surprises you. That is what happens when git and the cluster drift.
 :::
 
-4. Why do you not change a ReplicaSet by hand?
-
-:::answer
-**Answer:** The Deployment owns it. If you edit it, the controller may write it back or the rollout breaks.
-
-1. get rs shows the hash.
-2. The hash is a fingerprint of the template.
-3. A rollback scales an old rs.
-4. Deleting the rs can remove the owner of the pods.
-
-**Edges:** The everyday object is the Deployment, not the ReplicaSet.
-:::
-
-5. What does READY 2/3 mean?
-
-:::answer
-**Answer:** Three were requested, two are ready. One is still pending, pulling, or crashing.
-
-1. Look at describe events.
-2. Use get pods -l to see which pod.
-3. UP-TO-DATE is the count on the latest template.
-4. 0/3 is often the image or a crash.
-
-**Edges:** All three pods on one node leave together if that node dies.
-:::
-
-6. How is replicas: 0 different from delete?
-
-:::answer
-**Answer:** 0 removes the pods and keeps the Deployment object. Delete removes the object too.
-
-1. READY 0/0 is a scale down.
-2. Setting 3 again brings the pods back.
-3. The Service stays in a separate file.
-4. Do not use --- in this course's YAML.
-
-**Edges:** Do not run a database in this sample Deployment. It is stateless.
-:::
-
-## Assignment
-
-Write deploy.yaml: a Deployment menu-api, replicas 3, selector and template label app menu-api, image menu-api:1.2, containerPort 8080. Run kubectl diff and apply only on a local cluster. Delete one pod and see whether a new name appears. If there is no cluster, define a replica and write the result of a selector mismatch. Do not guess a company replica count.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Explain a replica and a Deployment together.
+What is the difference between a Deployment and a bare Pod?
 ---
-A replica is one pod made from the template. A Deployment keeps the replicas count alive. Under it a ReplicaSet creates the pods. You do not create the rs by hand.
-
-When a pod dies, a new pod arrives, with a new IP. That is self-heal, not a bug fix. A bad image crashes the new pod too. Keep the count in the file. scale can drift.
+You name a bare Pod, and it does not come back after delete. A Deployment keeps a template and `replicas`. The controller creates a new pod when the count is short. The cluster generates the pod name. A naked Pod is rare in production, because a restart drops the count. A Pod was fine for learning. The daily app is a Deployment.
 :::
 
 :::qa
-What happens when the selector does not match?
+Why must the selector match the template labels?
 ---
-The API rejects the create. So the ReplicaSet does not count the wrong pods, template labels and matchLabels must be the same. Changing the selector later is hard.
-
-Keep the label specific. Two apps should not share it. The selector stays inside the namespace. The wrong namespace is an empty list. Keep the app name stable from day one.
+The selector says which pods belong to this Deployment. Template labels land on new pods. If the two differ, the controller could count the wrong pods, so the API rejects the object. Write `app: demo-web` in both places. `app: web` alone is a risk when several apps share the namespace. The selector works inside that namespace.
 :::
 
 :::qa
-What is the difference between READY, UP-TO-DATE, and AVAILABLE?
+Why do you not create a ReplicaSet by hand?
 ---
-READY is pods ready now, against desired. UP-TO-DATE is on the latest template. AVAILABLE have been ready for the minimum time. In a static picture all three equal the count.
-
-During a rollout they differ. 0/3 is a pull or a crash. Use describe and get pods -l to see which pod. All three on one node can leave from one failure.
+The Deployment creates the ReplicaSet, and the ReplicaSet creates the pods. You apply the Deployment. `kubectl get rs` shows the current set, and the hash is a fingerprint of the template. Delete the RS and you can lose the owner of the pods. A template change creates a new ReplicaSet. Rollback scales an older set back up. That rolling detail is a later chapter.
 :::
 
 :::qa
-When does self-heal not work?
+Why does self-heal not fix a bad image?
 ---
-When the image or the config is itself wrong. The new pod is made from the same template and crashes the same way. Deleting pods is a loop. You need logs and a template fix.
-
-On node death a new pod can go to another node, but not instantly. A PDB is for a voluntary drain. The sample has no PDB. Treat the app as stateless. Do not put a database in the Deployment.
+Self-heal only restores the desired count. The new pod comes from the same template. If the image crashes, the new pod enters CrashLoop too. Deleting pods in a loop does not help. Read `describe` events and logs, fix the pinned image, then update the template. READY `2/3` means one pod is not ready yet, not that the count in the file is wrong.
 :::
-
-:::qa
-What is the difference between replicas 0 and delete?
----
-0 removes the pods, the Deployment stays, and pods return when you scale back. delete removes both the object and the pods. A Service in another file remains.
-
-When you see READY 0/0, recognize a scale down. Do not join two objects with --- in one file in this course. The parser wants one document. Apply two files.
-:::
-
-:::qa
-What do you not write in a Deployment YAML?
----
-status, creationTimestamp, and generated pod names. Only the spec: replicas, selector, template, image tag. Do not commit get -o yaml.
-
-Do not use the latest tag. Write resources in production. The sample leaves them out so the file stays short. 100m means 0.1 CPU, not a company size. Write the namespace when the team uses one.
-:::
-

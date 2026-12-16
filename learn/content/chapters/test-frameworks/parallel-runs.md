@@ -2,35 +2,67 @@
 title: "Parallel Runs"
 slug: parallel-runs
 section: test-frameworks
-description: "Do results store hote hain aur fixed order mein print hote hain. Koi thread nahi, koi race nahi."
-tags: [parallel, order, junit]
+description: "Parallel checks ek shared counter nahi badalte. Har result alag store hota hai. Join ke baad print a phir b hota hai."
+tags: ["parallel", "thread", "junit"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Parallel ka matlab kai tests ek saath chalna, taaki suite tez ho. Race ka matlab do threads ek cheez ek saath likhen aur order har run pe badle. Is page pe race nahi hai. ParallelJoin do strings store karta hai, checkout passed aur search passed, phir unhe 1 aur 2 ke fixed order mein print karta hai, aur aakhir mein joined checkout passed then search passed. ParallelFixed array mein search phir checkout print karta hai aur order fixed. Dono concept-model hain. Koi Thread.start nahi. Uber ki live ride nahi. Classroom results hain.
+Badi suite dheemi ho jati hai jab har test pichhle ka intezar kare. Do independent checks ek saath chal sakte hain. Shared counter ka result timing pe tik jata hai, kabhi 1, kabhi 2. Interviewer poochta hai ki parallel test ek counter share kyun nahi karta, aur print thread ke andar kyun nahi hota. Asli job mein do checks apna letter alag slot mein rakhte hain, join karte hain, aur `main` `a` phir `b` print karta hai.
 
-Fresher parallel lagate hi suite ko tez samajhta hai aur flaky ko nahi dekhta. Shared cart, shared coupon, static field, yeh sab parallel mein tut te hain. Uber jaisi app mein do rides ek driver object share na karen. Aap pehle independent tests banao, phir parallel. Yahan aap parallel ka result dikhate ho bina race ke, taaki output match kare. Asli threads is course mein mana hain kyunki stdout ka order guarantee nahi hota. Store, phir print. Yahi join hai.
+## Definition
 
-## 1. Store phir print
+Parallel run do checks ko ek saath shuru karta hai. Har check apna result khud rakhta hai. English mein ise parallel test execution kehte hain. Shared mutable counter woh value hai jise dono threads badalte hain. JUnit 5 tests ko parallel chala sakta hai. Is page pe do threads letter store karti hain, `join` ka intezar karti hain, aur `main` fixed order mein print karta hai.
 
-### 1.1 Join
+Chhota example: pehli thread slot 0 mein `a` likhti hai. Doosri slot 1 mein `b` likhti hai. Dono ke baad print `a` phir `b` hai. Counter share nahi hota.
 
-ParallelJoin pehle dono strings banata hai, phir print. Print ke dauran koi doosra thread nahi likhta. Isliye 1 hamesha checkout hai aur 2 hamesha search. Joined line unhe then se jodti hai, pipe se nahi, taaki padhna seedha ho. Uber ki do checks, checkout aur search, classroom hain. Aap unhe ek saath soch sakte ho. Print ek saath nahi hota. Store ek saath jaisa hai, phir ek thread print karta hai. Yahi model hai. Asli parallel mein print mix ho sakta hai. Aap use yahan nahi karte.
+## How it works
 
-Agar aap System.out ko do threads se likho to kabhi search pehle aayega kabhi checkout. Expected file match nahi karegi. Course exact output maangta hai. Isliye race mana hai. Uber ka log bhi mixed lines se mushkil hota hai. Aap classroom mein fixed order seekhte ho. Comment concept-model hai. Thread import nahi hai. Aap code padh kar dekh sakte ho. Koi start nahi. Koi sleep nahi. Do assignments, teen printlns.
+### Parallel isliye hai kyunki wait mehnga hai
 
-Do results pehle store hote hain, phir fixed order mein print. Koi thread nahi, koi race nahi.
+Agar har test agle ka intezar kare, sau chhote checks ka waqt jud kar lamba ho jata hai. Jo tests ek doosre ka data nahi padhte, woh ek saath chal sakte hain. JUnit 5 yeh `@Execution(ExecutionMode.CONCURRENT)` se kehta hai. Woh annotation text fence mein hai, Java import mein nahi, kyunki jar nahi hai. Parallel tab hi theek hai jab har test akele pass ho. Order pe tika hua test parallel mein aur jaldi toota hai. Pichhle chapter ki rows ek saath chal sakti hain, kyunki har row apna input rakhti hai. Yahan do letters hain, `a` aur `b`, aur dono ka apna slot hai.
 
-```java ParallelJoin.java run
-public class ParallelJoin {
-    public static void main(String[] args) {
-        // concept-model
-        String first = "checkout passed";
-        String second = "search passed";
-        System.out.println("1 " + first);
-        System.out.println("2 " + second);
-        System.out.println("joined checkout passed then search passed");
+### Shared counter timing pe tikta hai
+
+Dono threads `counter = counter + 1` karein to dono purana 0 padh sakti hain aur dono 1 likh sakti hain. Aap 2 chahte the. Kabhi 2 aata hai, kabhi 1. Same code, alag result. Ise flaky kehte hain: kabhi pass, kabhi fail. Is page pe woh program nahi chalta, kyunki output har run tikka nahi rehta. Wajah samajhna kaafi hai. `join` is race ko nahi mitaata. `join` sirf itna kehta hai ki dono khatam ho chuke. Woh yeh nahi kehta ki beech ka plus safe tha. Do reads ek hi purane number ki ho sakti hain, `join` se pehle. Isliye counter share karna band karo. Slot alag rakho.
+
+### Store karo, join karo, phir print
+
+Har thread sirf apna slot likhti hai. Pehli `box[0] = "a"`. Doosri `box[1] = "b"`. Koi doosre ka index nahi chhuati. `join` `main` ko rokta hai jab tak likhai khatam na ho. Uske baad `main` pehle slot 0 print karta hai, phir slot 1. Order `a` phir `b` isliye fixed hai kyunki print thread ke andar nahi hai. Thread ke andar `println` `b` ko pehle nikaal sakta hai. Course ka rule yeh hai: thread se print mat karo. Store karo, join karo, phir `main` se print karo. Doosra program fields use karta hai, `first` aur `second`, wahi niyam. Index ho ya field, likhai alag jagah hai.
+
+### Join ke baad padhna safe hai
+
+`join` ke baad `main` woh letter dekhta hai jo thread ne likha. Usse pehle padhoge to slot abhi `null` ho sakta hai, kyunki thread ne abhi likha nahi. Isliye print `join` ke baad hai. Do threads ek list mein `add` karein to woh bhi share hai, jab tak list do likhaiyon ke liye bani na ho. Yeh page shared list use nahi karti. Do slots kaafi hain. Result store karna return jaisa hai: kaam khatam, value ek jagah, padhne wala baad mein aata hai. Future ka detail baad ka chapter hai. Yahan array hi stored result hai. Fixed print `a` phir `b` yahi saboot hai ki order `main` ka hai, timing ka nahi.
+
+| | Shared counter | Store, phir join |
+| --- | --- | --- |
+| Kya hai | Dono threads ek number badalte hain | Har thread apna slot likhti hai |
+| Syntax | `counter = counter + 1` | `box[0] = "a"`, phir `join`, phir print |
+| Kab use karo | Kabhi nahi, jab result tikka chahiye | Jab do checks ek saath chalen |
+| Speed ya memory | Kabhi 1, kabhi 2, same code | Do slots, print hamesha `a` phir `b` |
+| Common pitfall | `join` ko plus ki safety maan lena | Thread ke andar `println` kar dena |
+
+Store karke join chuno, kyunki letter apne slot mein rehta hai aur print `a` phir `b` rehta hai. Shared counter isliye chhod do kyunki `join` beech ke plus ko safe nahi banata.
+
+## Example
+
+Pehla program do slots mein letters rakhta hai. Output se pehle guess karo: pehli line aur doosri line.
+
+```java StoredLetters.java run
+public class StoredLetters {
+    public static void main(String[] args) throws Exception {
+        // each thread stores one letter; join, then print a then b
+        String[] box = new String[2];
+        Thread first = new Thread(() -> box[0] = "a");
+        Thread second = new Thread(() -> box[1] = "b");
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+        System.out.println(box[0]);
+        System.out.println(box[1]);
     }
 }
 ```
@@ -38,27 +70,36 @@ public class ParallelJoin {
 **Expected output**
 
 ```output
-1 checkout passed
-2 search passed
-joined checkout passed then search passed
+a
+b
 ```
 
-### 1.2 Array
+Pehli thread sirf index 0 likhti hai. Doosri sirf index 1. Dono `join` ke baad `main` pehle `a` print karta hai, phir `b`. Thread ne khud print nahi kiya. Asli mark text mein yeh hai.
 
-ParallelFixed array ko 0 phir 1 print karta hai. search hamesha pehle, checkout baad. order fixed batata hai ki yeh race nahi tha. Uber ki do services ka result aap array mein rakh sakte ho, phir ek jagah se padh sakte ho. Concurrent write nahi. Sirf read. Yahi safe pattern ka chhota roop hai. Asli code mein concurrent list chahiye jab sachchi threads hon. Yahan threads nahi hain, isliye normal array kaafi hai. Jhooth mein concurrent class mat likho. Simple sach hai.
+```text
+@Execution(ExecutionMode.CONCURRENT)
+```
 
-Index swap karoge to output badlega. Sample locked hai. Nayi class mein alag order, naya expected. Uber ka real timing nahi hai. Aap 0 aur 1 jaante ho. Parallel ka fayda speed hai. Yahan speed nahi maap rahe. Aap order maap rahe ho. Speed tab jab aap project mein threads chalao aur flaky na ho. Pehle independent. Phir parallel. Phir speed. Ulta flaky hai.
+Doosra program fields mein letters rakhta hai. Output se pehle guess karo: kya order phir bhi `a` phir `b` hai.
 
-Array mein do results hain. Print hamesha search phir checkout. Race nahi hai.
+```java JoinedLetters.java run
+public class JoinedLetters {
+    static class Slots {
+        String first;
+        String second;
+    }
 
-```java ParallelFixed.java run
-public class ParallelFixed {
-    public static void main(String[] args) {
-        // concept-model
-        String[] results = {"search passed", "checkout passed"};
-        System.out.println(results[0]);
-        System.out.println(results[1]);
-        System.out.println("order fixed");
+    public static void main(String[] args) throws Exception {
+        // each thread writes one field; join, then print a then b
+        Slots slots = new Slots();
+        Thread first = new Thread(() -> slots.first = "a");
+        Thread second = new Thread(() -> slots.second = "b");
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+        System.out.println(slots.first);
+        System.out.println(slots.second);
     }
 }
 ```
@@ -66,208 +107,72 @@ public class ParallelFixed {
 **Expected output**
 
 ```output
-search passed
-checkout passed
-order fixed
+a
+b
 ```
 
-## 2. Kya share nahi
+`first` aur `second` alag fields hain. Koi shared counter nahi. `join` likhai ka intezar karta hai. Print `main` mein hai, isliye `b` pehle nahi aata. Index ho ya field, niyam wahi hai.
 
-### 2.1 Teen cheezein
+Khud try karo. Dono threads `counter = counter + 1` karein aur `join` ke baad counter print ho. Kya number hamesha 2 hai?
 
-Parallel mein shared cart yeh karega ki kabhi checkout pehle item hataye kabhi search. Result badlega. Uber ride ka driver object share mat karo. Har test apna ride id laye. Static int sends Mockito chapter mein hai, aur woh bhi ek test ke andar hai, do tests ke beech nahi. Agar do tests ek static badlen to parallel flaky hai. Coupon SAVE10 pehle chapter ka hai. Parallel mein woh aur tez fail hoga. Fresh code har test. Yahi teen rules hain.
-
-Data-driven rows bhi share nahi karti. Har row apna expected. Parallel un rows ko alag threads pe chala sakta hai jab woh share na karen. Zomato loop aur Uber join ek hi niyam hai. Aap pehle rows independent banao, phir unhe parallel socho. Yahan hum unhe parallel chalaate nahi. Hum result ko fixed order mein jodte hain. Soch alag hai, run alag hai. Dono sach hain. Run race nahi karta. Soch batati hai ki real run mein share mat karna.
-
-### 2.2 Runner setting
-
-JUnit parallel mode class ya method level pe hota hai. Method level har test method ko alag thread de sakta hai. Zyada tez, zyada khatra. Class level ek class ek thread. Uber jaisi suite pehle class level try karti hogi. Aap unka config claim nahi karte. Aap jaante ho ki static field method level pe tutega. Is page pe mode print nahi hota. Aap notebook mein likho: parallel off until independent. Phir on. Config file baad mein. Abhi rule.
-
-TestNG mein bhi parallel attribute hota hai. Agle chapter mein groups hain, threads nahi. Uber checkout ko smoke group mein rakh sakte ho. Parallel aur group alag hain. Group kaun se tests. Parallel kitne threads. Dono ek saath on karna tab jab share na ho. Aap pehle group samjho, phir threads. Is page pe threads zero hain. Group baad mein. Order fixed hai. Yahi abhi ka sample hai.
-
-## 3. Report order
-
-### 3.1 Kyun fixed
-
-Agar har run ka order badle to aap sochoge test flaky hai jabki sirf print mila. Uber ke logs mein yeh hota hai. Aap classroom mein use nahi karte. Fixed order se diff sirf sachche fail pe laal hota hai. ParallelJoin ki joined line bhi fixed hai. then ka order checkout phir search hai, array wale se alag. Dono programs alag order dikhate hain taaki aap samjho order aap choose karte ho, race nahi. Choose karke lock karo. Expected likho.
-
-Sort karke print karna bhi fixed hai. Naam se sort: checkout phir search, alphabet. Sample join alphabet nahi hai, assignment order hai. ParallelFixed search pehle hai kyunki array aisa hai. Aap reason likho. Uber ko pata hona chahiye report kyun is order mein hai. Bina reason ke koi sort laga dega aur expected tootega. Comment mein likho why this order. Model mein comment concept-model hai. Aap notebook mein why likho.
-
-### 3.2 Kya nahi karte
-
-Sleep se order banana bhi race hai, dheeli race. Kabhi kaam karega kabhi nahi. Uber ke tests mein sleep parallel ka fix nahi hai. Fresh data fix hai. Aap sleep mat lagana. Random.nextInt order ko har run badlega. Mana hai. Current time print karoge to output match nahi karega. Mana hai. Sirf strings. Sirf fixed index. Yahi allowed hai. Assignment mein bhi yahi.
-
-Agar aap sach mein do threads dikhana chahein to is course ke bahar karo aur output ko sort karke assert karo, raw stdout se nahi. Yahan hum raw stdout match karte hain. Isliye threads nahi. Uber ka interview yeh sun sakta hai. Aap bolo: I can explain parallel, and this sample joins in a fixed order so the lesson output stays stable. Sach aur sample dono hain.
-
-## 4. Bolna
-
-### 4.1 Minute
-
-Ek minute: parallel runs tests together for speed. Shared cart, static fields, and one coupon make it flaky. This lesson stores two results and prints them in a fixed order. checkout then search on one sample, search then checkout on the other. I did not start a thread. Uber is the story. Phir ParallelJoin ki joined line dikhao. Itna kaafi hai. Thread.sleep se order mat sikhao.
-
-Assignment: nayi class jo teen results ko array mein rakhe aur hamesha login, search, checkout print kare, phir joined login then search then checkout. concept-model. Koi thread nahi, koi sleep nahi, koi random nahi. ParallelJoin.java mat badalna. Uber ride id mat likhna. Char lines. Order comment mein why likho taaki koi sort chupke na laga de.
-
-### 4.2 Aage groups
-
-TestNG chapter groups aur priority dikhayega. smoke login pass. nightly search pass. priority 0 login, 1 search, 2 logout. Woh bhi concept-model hai. Parallel se alag. Uber checkout smoke mein ho sakta hai. Aap group choose karte ho speed se pehle. Group kaun. Parallel kitne. Is page ne kitne ko zero rakha aur order dikhaya. Agle page kaun dikhayega. Dono padhoge to config samajh aayegi.
-
-Yaad: store then print. No thread. No shared cart. Fixed order with a reason. Uber story hai, live ride nahi. Do programs hain, do orders hain, dono stable hain. Aap race ko explain kar sakte ho bina race chalaye. Yahi is chapter ka maksad hai. Output har run match kare. Samajh bhi aaye ki speed tab hai jab share na ho.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I store the two results, then I print them in a fixed order. | Do results store karta hoon, phir fixed order mein print.
-line: There is no thread and no race in this sample. | Is sample mein thread nahi aur race nahi.
-line: Shared cart parallel ko flaky banata hai.
-line: I do not use sleep to force an order. | Order ke liye sleep nahi lagata.
-line: Checkout then search is one locked order. | Checkout then search ek locked order hai.
-line: I can explain a race without running one. | Main race ko bina chalaye explain kar sakta hoon.
+:::answer
+Nahi. Dono purana 0 padh sakti hain aur dono 1 likh sakti hain. `join` sirf khatam hone ka intezar hai, plus ki safety nahi. Isliye yeh page counter print nahi karta. Slot mein `a` aur `b` alag likhe jaate hain, aur print hamesha wahi order hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Do tests ko ek `counter = counter + 1` dena aur result ko fixed maan lena.
+- `join` ko yeh samajhna ki beech ka plus safe ho gaya.
+- Thread ke andar `println` karna, taaki `b` kabhi pehle aa jaye.
+- `join` se pehle slot padhna, jab letter abhi `null` ho.
+- Do threads ko ek shared list mein `add` karana aur use alag slot maan lena.
 
 ## Summary
 
-- **1. Store phir print.** ParallelJoin pehle dono strings banata hai, phir print. Print ke dauran koi doosra thread nahi likhta. Isliye 1 hamesha checkout hai aur 2 hamesha search. Joined line unhe then se jodti hai, pipe se nahi, taaki padhna seedha ho. Uber ki do checks, checkout aur search, classroom hain. Aap unhe ek saath soch sakte ho. Print ek saath nahi hota. Store ek saath jaisa hai, phir ek thread print karta hai. Yahi model hai. Asli parallel mein print mix ho sakta hai. Aap use yahan nahi karte.
-- **2. Kya share nahi.** Parallel mein shared cart yeh karega ki kabhi checkout pehle item hataye kabhi search. Result badlega. Uber ride ka driver object share mat karo. Har test apna ride id laye. Static int sends Mockito chapter mein hai, aur woh bhi ek test ke andar hai, do tests ke beech nahi. Agar do tests ek static badlen to parallel flaky hai. Coupon SAVE10 pehle chapter ka hai. Parallel mein woh aur tez fail hoga. Fresh code har test. Yahi teen rules hain.
-- **3. Report order.** Agar har run ka order badle to aap sochoge test flaky hai jabki sirf print mila. Uber ke logs mein yeh hota hai. Aap classroom mein use nahi karte. Fixed order se diff sirf sachche fail pe laal hota hai. ParallelJoin ki joined line bhi fixed hai. then ka order checkout phir search hai, array wale se alag. Dono programs alag order dikhate hain taaki aap samjho order aap choose karte ho, race nahi. Choose karke lock karo. Expected likho.
-- **4. Bolna.** Ek minute: parallel runs tests together for speed. Shared cart, static fields, and one coupon make it flaky. This lesson stores two results and prints them in a fixed order. checkout then search on one sample, search then checkout on the other. I did not start a thread. Uber is the story. Phir ParallelJoin ki joined line dikhao. Itna kaafi hai. Thread.sleep se order mat sikhao.
-- **5. Edge.** Asli threads course ke bahar, sort ke saath.
+- **Alag result.** Har thread apna slot likhti hai. Shared counter nahi.
+- **Join.** `main` tab padhta hai jab dono likhai khatam ho chuki hon.
+- **Print.** `a` phir `b` `main` se aata hai. Thread khud print nahi karti.
+- **Race.** Do plus ek purana number padh sakte hain. Output kabhi 1, kabhi 2.
+- **`@Execution`.** JUnit 5 parallel ka mark yahi hai. Yahan do threads woh model hain.
 
-## Practice Questions
+Agla chapter TestNG hai. Wahan priority ek order number hai, group ek naam hai, aur print `smoke` phir `slow` hai.
 
-1. ParallelJoin kya print karta hai?
+## Practice
 
-:::answer
-**Jawab:** 1 checkout passed, 2 search passed, joined checkout passed then search passed.
-
-1. Pehle store, phir print.
-2. Thread start nahi hota.
-3. Har run yahi order.
-4. Uber ride live nahi hai.
-
-**Edges:** Pipe ki jagah then hai.
-:::
-
-2. Race yahan kyun nahi hai?
+1. `box[0]` aur `box[1]` alag threads likhti hain. Print `join` se pehle ho. Kya toot sakta hai?
 
 :::answer
-**Jawab:** Do threads stdout ka order har run badal dete. Course exact output maangta hai.
-
-1. Sleep bhi race hai.
-2. Random mana hai.
-3. Time print mana hai.
-4. Fixed index allowed hai.
-
-**Edges:** Asli threads course ke bahar, sort ke saath.
+Slot abhi `null` ho sakta hai, kyunki thread ne likha nahi. `join` likhai ka intezar karta hai. Uske baad hi `main` `a` phir `b` print kare. Thread ke andar print mat karo, warna order `b` phir `a` ho sakta hai.
 :::
 
-3. Parallel flaky kab banता hai?
+2. Dono checks ek counter badhate hain aur aap 2 expect karte ho. Parallel mein yeh theek kyun nahi?
 
 :::answer
-**Jawab:** Shared cart, static field, ya ek coupon. Fresh data fix hai.
-
-1. Har test apna ride id.
-2. Pehle independent, phir parallel.
-3. Speed aakhri hai.
-4. Static sends do tests ke beech nahi.
-
-**Edges:** Method level zyada khatra hai.
+Dono threads purana number padh sakti hain aur wahi naya number likh sakti hain. Kabhi 2 aata hai, kabhi 1. Same code, alag result. `join` is plus ko safe nahi banata. Har check apna result alag store kare.
 :::
 
-4. Do programs ka order alag kyun hai?
-
-:::answer
-**Jawab:** Taaki dikhe order aap choose karte ho. Join checkout phir search. Array search phir checkout.
-
-1. Reason likho.
-2. Bina reason ke sort expected tod dega.
-3. Dono stable hain.
-4. Index mat badlo sample mein.
-
-**Edges:** Choose karke lock karo.
-:::
-
-5. Class level aur method level mein farq?
-
-:::answer
-**Jawab:** Class ek thread per class. Method ek thread per test. Method tez hai aur share zyada todta hai.
-
-1. Config claim nahi hai.
-2. Notebook: off until independent.
-3. Group alag sawal hai.
-4. Is page pe threads zero hain.
-
-**Edges:** Static field method level pe tutega.
-:::
-
-6. Joined line ka order kya hai?
-
-:::answer
-**Jawab:** checkout passed then search passed.
-
-1. Array ka order search phir checkout hai.
-2. Dono fixed hain.
-3. then padhna aasan hai.
-4. Race mix karega.
-
-**Edges:** Expected file isi order pe hai.
-:::
-
-## Assignment
-
-Nayi class: teen results login, search, checkout hamesha isi order mein, phir joined login then search then checkout. concept-model. Koi thread, sleep, ya random nahi. ParallelJoin.java mat badalna. Uber ride id nahi. Comment mein why this order. Char lines.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Parallel aur race mein farq kya hai?
+Parallel tests shared counter kyun nahi rakhte?
 ---
-Parallel kai tests ek saath, speed ke liye. Race do writers ka order har run badalna. Is page pe race nahi hai.
-
-Store phir print. Thread.start nahi. Uber story hai. Output fixed hai.
+Dono threads `counter = counter + 1` pe purana 0 padh sakti hain aur dono 1 likh sakti hain. Aap 2 chahte the. Kabhi 1 aata hai, kabhi 2, same code pe. Ise flaky kehte hain. `join` sirf dono ke khatam hone ka intezar hai. Woh plus ko safe nahi banata. Isliye har test apna slot likhta hai.
 :::
 
 :::qa
-Stdout ko do threads se kyun nahi likhte?
+Print `a` phir `b` fixed kaise rehta hai?
 ---
-Order match nahi karega. Course exact lines maangta hai. Sleep se order banana bhi race hai.
-
-Asli demo course ke bahar ho, sort ke baad assert. Yahan raw stdout hai.
+Har thread alag slot likhti hai aur khud print nahi karti. `join` ke baad `main` pehle slot 0, phir slot 1 print karta hai. Thread ke andar `println` `b` ko pehle nikaal sakta hai. Store, join, phir print. Fields hon ya array index, likhai alag jagah rehti hai.
 :::
 
 :::qa
-Parallel flaky kaise hota hai?
+`join` race ko kyun nahi mitaata?
 ---
-Shared cart, static field, ek coupon. Fresh ride id aur fresh code fix hain.
-
-Pehle independent banao, phir parallel, phir speed. Ulta flaky hai.
+`join` yeh kehta hai ki thread ka kaam khatam ho chuka hai. Woh yeh nahi kehta ki beech mein do plus ek hi purana number na padhen. Woh padhai `join` se pehle ho chuki hoti hai. Isliye shared counter ka program yahan chalta hi nahi. Output tikka nahi rehta. Alag slot ka output `a` phir `b` rehta hai.
 :::
 
 :::qa
-Do samples ka order alag kyun hai?
+JUnit 5 parallel ko kaise naam deta hai?
 ---
-Order aap choose karte ho, race nahi. Join checkout then search. Array search then checkout. Dono locked hain.
-
-Reason likho. Bina reason ke koi sort laga dega.
+`@Execution(ExecutionMode.CONCURRENT)` method ya class pe lagta hai. Yeh text fence mein hai, kyunki jar is classpath pe nahi hai. Parallel tab theek hai jab har test akele pass ho. Order pe tika test aur jaldi fail hota hai. Is page ke do threads wahi idea dikhate hain: alag result, phir fixed print.
 :::
-
-:::qa
-Method level parallel kyun zyada khatarnak hai?
----
-Har method alag thread. Static field turant tutega. Class level ek class ek thread, thoda kam khatra.
-
-Config claim nahi. Rule: off until independent.
-:::
-
-:::qa
-Group aur parallel alag kyun hain?
----
-Group kaun se tests. Parallel kitne threads. Dono ek saath tab jab share na ho.
-
-Is page pe threads zero hain. Agle chapter mein groups hain, threads nahi.
-:::
-

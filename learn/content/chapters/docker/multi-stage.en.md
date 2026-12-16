@@ -2,80 +2,63 @@
 title: "Multi-stage Builds"
 slug: multi-stage
 section: docker
+description: "The build stage keeps the JDK. The final stage copies only the jar and a JRE, not the compiler."
+tags: ["docker", "multi-stage", "dockerfile"]
 code: none
-description: "The build stage keeps the JDK. The final stage copies only the jar and the JRE, not the compiler."
-tags: [docker, multi-stage, dockerfile]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A multi-stage Dockerfile has more than one FROM. The first stage builds. It can hold the JDK, Maven, and the source. The last FROM starts a new image, often only the JRE. COPY --from=build takes only the jar from that earlier stage. What you do not copy does not enter the final image. So the compiler, the source, and the Maven cache are not in the final container. The image is smaller and has fewer tools. The stage gets its name from AS build. Without a name you can use a number, 0 for the first stage. A name is easier to read.
+A single JDK image leaves the compiler, the source, and the Maven cache in the production container, so the size grows and extra tools remain. An interviewer asks about two `FROM` lines and `COPY --from`. Where you'll see this in a real job is a build stage that compiles and a final stage that runs only the jar. `docker history` on the final image should not show `mvn`, because the compiler does not belong at runtime. This chapter is those two separate image stacks.
 
-The base of the final image can differ. The build can be a Debian JDK and the runtime only a JRE. The two operating systems should stay compatible, or the jar runs but a native library is missing. The sample uses eclipse-temurin on both stages, 21-jdk and 21-jre. mvnw is a wrapper that lives inside the project. If there is no wrapper, Maven has to be installed in the build stage, and it is still not copied to the final image. This site does not run docker build. The shape of the Dockerfile is what is shown. There is no company pipeline time here.
+## Definition
 
-## 1. Two images
+A multi-stage Dockerfile has more than one `FROM`. The English term is multi-stage build. The first stage builds. It can hold the JDK, Maven, and the source. The last `FROM` starts a new image, often only a JRE. `COPY --from=build` takes only the jar from the earlier stage. What you do not copy does not enter the final image. The stage name comes from `AS build`.
 
-### 1.1 The AS name
+A tiny example: first `FROM eclipse-temurin:21-jdk AS build`, then `FROM eclipse-temurin:21-jre`, then `COPY --from=build /src/target/app.jar app.jar`. The second `FROM` is not a stack on top of the first. It is a new stack.
 
-FROM eclipse-temurin:21-jdk AS build is the first image. COPY and RUN after it belong to that stage, until the next FROM. The second FROM eclipse-temurin:21-jre is a new empty image. Files from the old stage do not arrive by themselves. Only COPY --from brings them. People forget and think the second FROM stacks on the first. It does not. It is a new stack. In history you should not see Maven on the final image. If you do, you installed it in the final stage, or you copied the wrong stage.
+## How it works
 
-docker build --target build stops at the build stage only. This is useful for debug when you want to see whether the jar was produced. Without --target, the final tag is the last stage. CI wants the last stage. Do not give --target build a production tag. Otherwise you will run the large image that still has the JDK. Put the tag demo-api:1 only on the final stage. Keep a separate tag for the build stage if you need debug, such as demo-api:build. The sample command shows the final tag.
+### Two FROM lines, two images
 
-### 1.2 COPY --from
+`FROM eclipse-temurin:21-jdk AS build` is the first image. The `COPY` and `RUN` after it belong to this stage, until the next `FROM`. The second `FROM eclipse-temurin:21-jre` is a new empty image. Files from the old stage do not arrive by themselves. Only `COPY --from` brings them. People think the second `FROM` adds layers on top of the first. It does not. History on the final image should not show Maven. If it does, you installed it in the final stage, or you copied the wrong stage.
 
-COPY --from=build /src/target/app.jar app.jar brings the jar from the build stage target folder into final /app. A wrong path fails the build, no such file. Maven's default output is target/app.jar only when the artifact name is app. Look at finalName in your pom. The sample assumes app.jar. Do not copy the source tree, the tests, or the .m2 cache. Those make the final image large and hold an extra copy of dependency jars the runtime may not need, because they are inside the app jar or on a separate classpath. A fat jar is one file. A thin jar wants libs beside it. The sample assumes a fat jar.
+`docker build --target build` stops at the build stage. That is useful when you want to see whether the jar was produced. The final tag, with no `--target`, is the last stage. Do not give `--target build` the production tag. You would run the large JDK image. Put the tag `demo-api:1` only on the final stage. Keep a separate tag for the build stage if you need it for debug, such as `demo-api:build`.
 
-In the final stage, useradd and chown run after the jar has arrived. USER appuser comes after that. The build stage can stay root, because it only compiles and is not what you run. The final stage should be non-root, as in the earlier chapter. Security of the build stage matters less than runtime, but installing from a remote script there is still a risk. A pinned mvnw wrapper inside the project is better. Pulling Maven with curl from the internet is a supply-chain question. The sample uses the wrapper.
+`COPY --from=build /src/target/app.jar app.jar` brings the jar from the build stage output into final `/app`. A wrong path fails the build with no such file. Maven's default output is `app.jar` only when the artifact name is `app`. Look at `finalName` in your `pom`. Do not copy the source tree, the tests, or the `.m2` cache. The sample assumes a fat jar. `COPY --from=build /src /app` would bring the whole source. Write only the jar path.
 
-## 2. The cache is still there
+### The cache still lives inside the stage
 
-### 2.1 Order inside the stage
+Multi-stage does not end the cache. Inside the build stage the order is the same: `pom.xml` first, then the dependency goal, then the source. A source edit does not rerun the Maven download. The final `COPY --from` breaks when the jar changes, which is correct. If you put `COPY . .` first in the build stage, every edit breaks the whole dependency layer. Multi-stage does not save you from that mistake. You need both ideas: remove the tools with a stage, and keep the cache order inside the stage.
 
-Multi-stage does not end the cache. Inside the build stage the order is the same: pom first, then the dependency goal, then source. A source edit does not rerun the Maven download. The final stage COPY --from breaks when the jar changes, which is correct. If you COPY . . first in the build stage, every edit breaks the whole dependency layer. Multi-stage does not save you from that mistake. You need both ideas: remove tools with stages, and keep cache order inside the stage.
+The last stage depends on the build stage, so the copy happens only after the jar exists. If the build stage fails, the final `COPY` is never reached. Do not treat parallel stages as magic. Say the dependency graph.
 
-BuildKit can run stages in parallel when they do not depend on each other. The last stage depends on the build stage, so the copy happens only after the jar. Parallel helps when there are two independent builds. In one Java app the benefit is small. Do not turn parallel into magic in an interview. Say the dependency graph. The final image starts only when the build stage output exists. If the build stage fails, COPY in the final stage is never reached.
+`useradd` and `chown` in the final stage run after the jar has arrived. `USER appuser` comes after that. The build stage can stay root, because it only compiles and does not run. The final stage should be non-root. A pinned `mvnw` wrapper inside the project is direct. The sample uses the wrapper. `EXPOSE 8080` is a document. `ENTRYPOINT` is exec form, so Java becomes PID 1.
 
-### 2.2 A size check
+### What not to copy
 
-docker history demo-api:1 shows the final layers. You should see COPY app.jar and USER, not mvn or an apt install of Maven. Compare docker images size with a single JDK stage. The difference is often hundreds of megabytes, but the exact number depends on the base. Do not turn it into a company metric. The idea is that the compiler is gone. The size will not be zero. The JRE itself is large. Distroless or jlink can go smaller. That is an optional next step, once basic multi-stage is clear.
+The build stage can run tests. Test classes have no job in the final image. Do not copy them. The sample shows `-DskipTests` so the shape stays short. That is not a production pipeline rule. In an interview, say the tests run, and they do not enter the final artifact. The artifact is what you run. The `.m2` folder is Maven's downloaded jars. It is useful as cache in the build stage and useless in the final image. Do not `COPY` it. A wrong copy makes the image much larger with no extra feature. That is what a large layer in history often is.
 
-If the jar is missing, COPY fails and history is never created. First use --target build and ls inside that image, docker run --rm --entrypoint ls demo-api:build target. Confirm the path. Then keep that path in the final stage. This debug uses a short container. The entrypoint override runs ls, not java. Do not leave the override on a production run. The sample final ENTRYPOINT is java.
+The sample assumes public dependencies. Do not write a token in the file. Final-stage `ENV` should be a non-secret such as `APP_MODE`. A runtime password arrives with `docker run -e`. Multi-stage does not remove a bad `ENV` for you. The two stages are two images.
 
-## 3. What not to copy
+`docker history demo-api:1` shows the final layers. You should see `COPY app.jar` and `USER`, not `mvn`. The size will not be zero, because the JRE itself is large. The idea is that the compiler is gone. Until you have tested a smaller base, keep Debian-based Temurin.
 
-### 3.1 Tests and the cache
+If the jar is missing, `COPY` fails. Confirm the path with `--target build` first. Do not leave an entrypoint override on a production run. This page does not run `docker build`.
 
-The build stage can run tests, RUN ./mvnw test. Test classes have no job in the final image. Do not copy them. CI can run tests in a separate step, before the container. Both are fine. The sample shows -DskipTests so the shape stays small. A production pipeline does not skip tests. The skip is only so this Dockerfile example is easy to read. In an interview, say tests run, but they do not enter the final artifact. The artifact is what you run.
+| | Single-stage JDK | Multi-stage final |
+| --- | --- | --- |
+| What it is | One `FROM`, and the compiler stays in the final image | A separate build stage, and the final image is only the runtime |
+| Syntax | `FROM eclipse-temurin:21-jdk` | Two `FROM` lines, and `COPY --from=build` |
+| When to use | A small demo where the tools should stay inside | The image you actually run |
+| Speed or memory | The JDK, the source, and the cache stay in the image | The final image holds the jar and a JRE, not the compiler |
+| Common pitfall | Leaving `javac` in production | Bringing all of `/src` with `COPY --from` |
 
-The .m2 folder is Maven's downloaded jars. It is useful for the build stage cache and not for the final image. Do not COPY it. If you run a thin jar, copy only the dependency directory that is the runtime classpath, not the whole .m2. In a fat jar those libs are inside. Know your packaging. A wrong copy takes an image from 200 MB to 800 MB with no extra feature. That is the reason for a large layer in history.
+Pick the final stage for the image you run, because the compiler and the Maven cache are not needed at runtime and they make the image larger.
 
-### 3.2 Secrets in the build
+## Example
 
-A private Maven repo may need a password. Writing it through ARG into the Dockerfile can leave it in history. A BuildKit secret mount can pass the password without saving it in a layer. That topic comes when a basic stage is clear. For now the sample assumes public dependencies, no private repo. If you need a token, do not write it in the file. Pass it from a CI secret at build time and do not make it an ENV in the final image.
-
-ENV in the final stage should be a non-secret such as APP_MODE. A runtime password comes from docker run -e, not from the image. Multi-stage does not save this rule automatically. You can still write a bad ENV in the final stage. In the review checklist, read the final stage on its own. Do not mix a RUN from the build stage with ENV from the final stage. The two stages are two images. The review is two parts too.
-
-## 4. Smaller variants
-
-### 4.1 jlink and distroless
-
-jlink builds a custom runtime, not a full JRE. The image can be smaller. A wrong module list fails the app at start, class missing. Distroless images have no shell. docker exec sh does not work. Debug becomes hard. First run on a normal JRE, where exec is possible. Then cut the size. In an interview, say a small image is a tradeoff: less attack surface, fewer debugging tools. Know both. The sample keeps a JRE so you can learn logs and exec.
-
-Java on Alpine sometimes fails in odd ways because of musl. Until you have tested it, keep Temurin Debian-based. Multi-stage does not automatically make Alpine correct. Choosing the base is a separate decision. The stage only means the compiler is not in the final image. A smaller base on top of that is optional. Compatibility first, size later. That order gives fewer surprises in production.
-
-### 4.2 Review both stages
-
-In a pull request, find two FROM lines. If there is only one and it is the JDK, ask why the compiler is in the runtime. If there are two, see how wide COPY --from is. COPY --from=build /src /app will bring the whole source. Write only the jar path. Check the final USER. Final EXPOSE should be 8080, not 80, when non-root. ENTRYPOINT should be exec form. These five checks take one minute. A screenshot of a company pipeline is not needed here.
-
-If the local build fails, start with the build stage. --target build. ls the jar. Then the final stage. The error no such file is a path error. If the error is useradd, ask whether that base image has useradd. Distroless does not. The sample JRE does. Use a tool on an image that contains it. This is part of review too: a RUN in the final base should actually run on that base.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-There are two FROM lines. Maven does not enter the final image. skipTests is a limitation of the example, not a production pipeline rule. The app.jar name depends on finalName in the pom.
+There are two `FROM` lines. Maven does not enter the final image. `skipTests` is a limit of this example, not a production pipeline rule. The name `app.jar` depends on `finalName` in the `pom`.
 
 ```dockerfile Dockerfile
 FROM eclipse-temurin:21-jdk AS build
@@ -83,30 +66,22 @@ WORKDIR /src
 COPY pom.xml pom.xml
 COPY src src
 RUN ./mvnw -q -DskipTests package
-
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /src/target/app.jar app.jar
-RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser \
- && chown appuser:appuser /app/app.jar
+RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser && chown appuser:appuser /app/app.jar
 USER appuser
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
 
-Example output, not run in CI:
-
-```output
-Successfully tagged demo-api:1
-```
-
-Final history should not contain mvn. Sizes are examples. This is not an audit of a company image.
+Final history should not show `mvn`. The sizes are examples. The text below is example output, not a live server.
 
 ```bash history-final.sh
 docker history demo-api:1
 ```
 
-Example output, not run in CI:
+The text below is example output, not a live server.
 
 ```output
 IMAGE          CREATED BY                                      SIZE
@@ -115,165 +90,76 @@ abc123def456   ENTRYPOINT ["java" "-jar" "app.jar"]            0B
 456789abcdef   COPY --from=build /src/target/app.jar app.jar    18MB
 ```
 
-### 5.2 What you type next
+The Dockerfile shows two stacks. History shows only the final layers. This page does not run the build.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why does the second `FROM` not bring the first stage's files by itself, and why is `--target build` not the production tag?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The second FROM starts a new image. It does not keep the JDK unless I copy it. | Use this as the definition of multi-stage.
-line: I copy the jar, not the source tree and not the Maven cache. | Use this when a final image is huge.
-line: Cache order still matters inside the build stage. | Use this when every edit downloads dependencies.
-line: The production tag belongs on the last stage, not on the JDK stage. | Use this when someone runs the build target.
-line: A build-arg password can remain in image history. | Use this before you pass a token as ARG.
-line: A smaller base is a tradeoff. I start with a JRE I can debug. | Use this before jumping to distroless.
+:::answer
+The second `FROM` is a new stack. Only `COPY --from` brings a file. `--target build` stops on the JDK stage. Do not tag that as `demo-api:1`. Put the final tag on the last stage, which holds the JRE and the jar.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating the second `FROM` as a stack on the first stage. It is a new image. Files arrive with `COPY --from`.
+- Writing `COPY --from=build /src /app`. The whole source and cache enter the final image. Write only the jar path.
+- Giving `--target build` the production tag. You would run the large JDK image.
+- Putting `COPY . .` first in the build stage. Multi-stage does not save a bad cache order. `pom` first, source later.
+- Writing a password `ENV` in the final stage. Multi-stage does not remove a secret for you. Use runtime `-e`.
 
 ## Summary
 
-- **1. Two images.** FROM eclipse-temurin:21-jdk AS build is the first image. COPY and RUN after it belong to that stage, until the next FROM. The second FROM eclipse-temurin:21-jre is a new empty image. Files from the old stage do not arrive by themselves. Only COPY --from brings them. People forget and think the second FROM stacks on the first. It does not. It is a new stack. In history you should not see Maven on the final image. If you do, you installed it in the final stage, or you copied the wrong stage.
-- **2. The cache is still there.** Multi-stage does not end the cache. Inside the build stage the order is the same: pom first, then the dependency goal, then source. A source edit does not rerun the Maven download. The final stage COPY --from breaks when the jar changes, which is correct. If you COPY . . first in the build stage, every edit breaks the whole dependency layer. Multi-stage does not save you from that mistake. You need both ideas: remove tools with stages, and keep cache order inside the stage.
-- **3. What not to copy.** The build stage can run tests, RUN ./mvnw test. Test classes have no job in the final image. Do not copy them. CI can run tests in a separate step, before the container. Both are fine. The sample shows -DskipTests so the shape stays small. A production pipeline does not skip tests. The skip is only so this Dockerfile example is easy to read. In an interview, say tests run, but they do not enter the final artifact. The artifact is what you run.
-- **4. Smaller variants.** jlink builds a custom runtime, not a full JRE. The image can be smaller. A wrong module list fails the app at start, class missing. Distroless images have no shell. docker exec sh does not work. Debug becomes hard. First run on a normal JRE, where exec is possible. Then cut the size. In an interview, say a small image is a tradeoff: less attack surface, fewer debugging tools. Know both. The sample keeps a JRE so you can learn logs and exec.
-- **5. Edge.** If history shows mvn, the wrong stage was copied or it was installed in the final stage.
+- **Two stacks.** Each `FROM` is a new image. The name comes from `AS build`. Number `0` is the first stage.
+- **COPY --from.** Only the path you write arrives. Take the jar. Do not take the source, the tests, or `.m2`.
+- **Cache.** Inside the stage the stable file still comes first. A source edit does not rerun the dependency download.
+- **Final.** A JRE, a non-root `USER`, and an exec-form `ENTRYPOINT`. History should not show `mvn`.
+- **Target.** `--target build` is for debug. Put the production tag on the last stage.
 
-## Practice Questions
+The next chapter, Debugging Containers, covers logs, the exit code, and `OOMKilled`.
 
-1. Why does the second FROM not stack on the first stage?
+## Practice
 
-:::answer
-**Answer:** It starts a new image. Old files arrive only with COPY --from.
-
-1. AS build is the stage name.
-2. Maven should not show in the final history.
-3. --target build is only the first stage.
-4. Put the production tag on the last stage.
-
-**Edges:** If history shows mvn, the wrong stage was copied or it was installed in the final stage.
-:::
-
-2. What happens when the COPY --from path is wrong?
+1. Why should `mvn` be absent from the final image?
 
 :::answer
-**Answer:** The build fails, no such file. The jar was not at that path.
-
-1. The pom finalName can change the path.
-2. Use --target build and ls.
-3. A fat jar is one file.
-4. A thin jar wants libs beside it.
-
-**Edges:** Copying all of /src brings source and cache into the final image.
+`mvn` runs in the build stage. The final `FROM` is a new JRE image. `COPY --from` brings only `app.jar`. The compiler, the source, and `.m2` are not copied. `docker history demo-api:1` shows `COPY app.jar` and `USER`. If `mvn` appears, you installed it in the final stage, or the `COPY` was too wide. Do not give `--target build` the production tag.
 :::
 
-3. Why does multi-stage not remove cache order?
+2. Why can a source edit still rerun the dependency download after you switch to multi-stage?
 
 :::answer
-**Answer:** Inside the build stage, COPY order still breaks the cache.
-
-1. pom first, source later.
-2. A source edit does not rerun the dependency download.
-3. COPY . . removes this benefit.
-4. The final COPY breaks when the jar changes.
-
-**Edges:** Parallel stages exist only when there is no dependency. The final stage depends on build.
+The cache follows the order inside the stage. If `COPY . .` comes first, every file change breaks the dependency layer. Copy `pom.xml` first, then the dependency goal, then `COPY src`. The final `COPY --from` breaks when the jar changes. Multi-stage removes tools. It does not save a wrong order. Ignore `.git`, or the context changes on every commit.
 :::
 
-4. Why are tests not in the final image?
-
-:::answer
-**Answer:** Tests are not the artifact you run. They are the job of the build or of CI.
-
-1. The sample skipTests only keeps the example small.
-2. A production pipeline does not skip tests.
-3. Do not copy .m2 into the final image.
-4. The reason for a large layer is an extra copy.
-
-**Edges:** jlink and distroless are smaller and also remove debug tools.
-:::
-
-5. Why is a password in a build-arg a risk?
-
-:::answer
-**Answer:** ARG can remain in history. A layer does not forget it.
-
-1. A secret mount is an advanced option.
-2. The sample assumes public deps.
-3. Do not write a password in the final ENV.
-4. Pass it with runtime -e.
-
-**Edges:** Multi-stage does not automatically remove a bad ENV. Read the final stage on its own.
-:::
-
-6. Why not make Alpine the default of multi-stage?
-
-:::answer
-**Answer:** Java can fail in odd ways on musl until you test it.
-
-1. Temurin Debian-based is safer first.
-2. The point of a stage is to remove the compiler.
-3. A smaller base after that is optional.
-4. useradd is not in every base.
-
-**Edges:** Distroless has no shell, so exec sh will not run.
-:::
-
-## Assignment
-
-Write a Dockerfile with two FROM lines. The first is a JDK AS build, with a cache-friendly order of pom and src, and it packages. The second is a JRE, COPY --from only app.jar, a non-root USER, and an exec-form ENTRYPOINT. Think about docker history: should mvn appear or not. If Docker is present, confirm the jar path with --target build, then the final tag. If Docker is not present, write the five review checks. Do not write a token. Write down that skipTests is a limitation of the example.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 What does a multi-stage build save?
 ---
-The compiler, the source, and the Maven cache do not enter the final image unless you COPY them. The second FROM is a new image, not a stack. COPY --from brings only the jar.
+Two `FROM` lines are two images. The build stage keeps the JDK and Maven. The final stage starts from a JRE and `COPY --from` takes only the jar. The compiler, the source, and `.m2` do not enter the final image, so the image is smaller and holds fewer extra tools.
 
-The image is smaller and has fewer tools. The JRE itself can be large. Exact megabytes depend on the base. The idea is that javac is not on the runtime.
+The second `FROM` is not a stack on the first. What you did not copy does not show in the final history. The size is not zero. The JRE itself is large.
 :::
 
 :::qa
-How do you think about cache in the build stage versus the final stage?
+What happens when `COPY --from` has the wrong path?
 ---
-Inside the build stage, pom first and source later, so the dependency layer survives. The final COPY is new when the jar changes. Multi-stage does not save a bad COPY . .
+The build fails with no such file. Maven's output depends on `finalName` in the `pom`. The sample assumes `app.jar`. `COPY --from=build /src /app` brings the whole tree, not only the jar.
 
---target build lets you see the middle image. The production tag is the last stage. Parallel helps when stages are independent. Here the final stage depends on build.
+Confirm the jar path with `--target build` first. Then write that same path in the final stage. Keep the production tag on the last stage. Keep the build-stage tag separate.
 :::
 
 :::qa
-What should not be in the final image?
+Why is the final stage non-root when the build stage is root?
 ---
-Tests, the source tree, and the whole .m2. The runtime needs a fat jar or the libs of a thin jar, not Maven's cache. History should not show mvn.
+The build stage compiles and does not run. The final stage is the image that starts the process. `useradd` and `chown` run after the jar arrives. Then `USER appuser`. Port `8080` can be listened on without root.
 
-Tests run in CI. The sample skipTests is only for reading. A production pipeline does not skip. A large layer is often an extra copy.
+`ENTRYPOINT` is exec form so Java becomes PID 1. `EXPOSE` does not publish. UID `10001` is a demo. Distroless has no `useradd`. The sample JRE does.
 :::
 
 :::qa
-How should a stage handle a build-time secret?
+Why do tests stay out of the final image?
 ---
-ARG can remain in history. Do not write it in the Dockerfile. Pass a CI secret at build time. A BuildKit mount is advanced. Do not put a password in the final ENV.
+Tests run in the build stage or in a CI step. The final artifact is the jar you run. Copying test classes makes the image larger with no runtime benefit. The sample `-DskipTests` only keeps this file short. A production pipeline does not skip tests.
 
-The sample assumes public dependencies. Multi-stage does not automatically erase a bad ENV. Review the final stage separately.
+`.m2` stays out of the final image too. A fat jar already holds its libs. A thin jar wants a separate runtime directory. Know your packaging, and do not copy the whole cache.
 :::
-
-:::qa
-Why is debug hard on distroless?
----
-There is no shell. docker exec sh fails. jlink can give class missing on the wrong module. A normal JRE first, then size.
-
-A small image is less attack surface and also fewer tools. Say the tradeoff. Do not make Alpine the default for Java without a musl test. useradd is not in every base.
-:::
-
-:::qa
-What are the five review checks?
----
-There are two FROM lines, or the JDK is alone. COPY --from is only the jar, not all of /src. The final USER is not root. EXPOSE is 8080 when non-root. ENTRYPOINT is a JSON array.
-
-If the build fails, --target build and ls. no such file is a path. A missing useradd is the base. A company pipeline screenshot is not required.
-:::
-

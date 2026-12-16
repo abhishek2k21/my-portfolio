@@ -1,81 +1,62 @@
 ---
-title: Volumes
+title: "Volumes"
 slug: volumes
 section: docker
-code: none
 description: "Container ki writable layer data nahi bachati. Named volume aur bind mount data ko alag rakhte hain."
-tags: [docker, volume, bind-mount]
+tags: ["docker", "volume", "bind-mount"]
+code: none
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Container ki writable layer us container ke saath jaati hai. docker rm data mita deta hai jo sirf us layer mein tha. Database, uploads, aur logs jo aap rakhna chahte ho, unhe volume mein rakho. Named volume Docker ka managed disk area hai. Aap use naam dete ho, jaise pgdata, aur container ke andar ek path se jodte ho, jaise /var/lib/postgresql/data. Container delete ho to volume reh sakta hai. Naya container usi naam se wahi data dekhta hai. Yeh image layer nahi hai. Image read-only template hai. Volume runtime storage hai.
+Database ko container ki writable layer mein chhodoge to `docker rm` tables mita dega, aur naya container khali start hoga. Interviewer named volume aur bind mount ka farq poochta hai, aur yeh bhi ki Postgres password env badalne se password kyun nahi badalta. Asli job mein data volume pe rehta hai, schema migration se aata hai, aur secret env se aata hai. `docker inspect` ki `Mounts` list khali ho to data marne wala hai. Yeh chapter woh storage hai.
 
-Bind mount alag hai. Woh aapke host ka folder seedha container ke path pe chipka deta hai. Dev mein source code ke liye yeh useful hai, kyunki edit turant dikhta hai. Production mein named volume zyada portable hai, kyunki host path har machine pe same nahi hota. tmpfs memory mein hota hai aur restart pe jaata hai. Anonymous volume tab banta hai jab image VOLUME declare kare aur aap naam na do. Woh bhi data rakhta hai aur bhoolne pe disk bharta hai. Sample password sirf shabd demo hai. Kisi company ka database yahan nahi hai.
+## Definition
 
-## 1. Layer data nahi hai
+Volume container ke bahar ka storage hai. English mein isko volume kehte hain. Container ki writable layer us container ke saath jaati hai. `docker rm` us layer ko mita deta hai. Named volume Docker ka managed disk area hai. Aap use naam dete ho, jaise `pgdata`, aur container ke andar ek path se jodte ho, jaise `/var/lib/postgresql/data`. Container delete ho to volume reh sakta hai. Naya container usi naam se wahi data dekhta hai.
 
-### 1.1 rm kya le jaata hai
+Chhota example: `docker run -v pgdata:/var/lib/postgresql/data postgres:16`. Left naam volume hai. Right container ka data dir hai. Yeh image layer nahi hai. Yeh runtime storage hai.
 
-Agar aap postgres container ke andar table banao aur volume na lagao, table container ke writable layer mein hai. docker rm ke baad table nahi rehti. Naya container khali data directory ke saath start hota hai. Log is baat ko tab samajhte hain jab demo data gayab ho. Backup se pehle yeh confirm karo ki data volume pe hai, layer pe nahi. docker inspect Mounts dikhata hai. Khali list ka matlab koi volume nahi. Pehle inspect, phir rm. --rm wala run to exit pe hi layer hata deta hai. Database pe --rm mat lagao.
+## How it works
 
-Image mein COPY ki hui file volume nahi hai. Woh har naye container mein wapas aati hai, kyunki woh layer ka hissa hai. Aap use container ke andar badlo to change sirf us container ki layer mein hai. Image wapas purani file dikhati hai naye container pe. Yeh farq interview mein poocho to clear bolo. Template image mein hai. Mutable data volume mein hai. Dono ko ek path pe mix karna ho to volume us path ko hide kar deta hai. Mount ke neeche ki image file dikhai nahi deti jab tak volume khali na ho aur Docker use copy na kare. Postgres pe yeh surprise hota hai.
+### Layer data kyun nahi hai
 
-### 1.2 Inspect mounts
+Agar aap Postgres container ke andar table banao aur volume na lagao, table writable layer mein hai. `docker rm` ke baad table nahi rehti. Naya container khali data directory ke saath start hota hai. Log is baat ko tab samajhte hain jab demo data gayab ho. Backup se pehle confirm karo ki data volume pe hai. `docker inspect` ke `Mounts` array mein type, source, destination, aur naam hota hai. Khali list ka matlab koi volume nahi. Pehle inspect, phir rm. `--rm` exit pe layer hata deta hai. Database pe `--rm` mat lagao.
 
-docker inspect web ke JSON mein Mounts array hota hai. Type volume ya bind hota hai. Destination container path hai. Source host pe asli jagah hai, named volume ke liye Docker ka folder, bind ke liye aapka path. Name sirf named volume pe hota hai. Sample output chhota rakha hai. Poora inspect bahut lamba hota hai. Aap jq se Mounts nikaal sakte ho, lekin jq ke bina bhi key dhoondh sakte ho. Yahan itna kaafi hai ki rm se pehle Mounts dekho. Khali Mounts aur important data ka matlab data marne wala hai.
+Image mein `COPY` ki hui file volume nahi hai. Woh har naye container mein wapas aati hai, kyunki woh layer ka hissa hai. Container ke andar badlo to change sirf us container ki layer mein hai. Mount us path ko hide kar deta hai. Mount ke neeche ki image file tab dikhti hai jab volume khali ho aur image use copy kare. Postgres pe yeh surprise hota hai: pehli start data dir ko volume mein bhar deti hai. Baad ki start purani files dekhti hai, image ki copy nahi.
 
-Anonymous volume ka Name lamba hash hota hai. docker volume ls use dikhata hai. Container rm ke baad bhi woh reh sakta hai. docker volume prune unused volumes hataata hai. Prune tab chalao jab aapne ls karke dekha ho ki koi naam chahiye nahi. Galat prune database mita deta hai. Is chapter mein prune ko assignment mein mat rakhna. Sirf list aur inspect. Production pe prune ek reviewed change hai, aadat nahi. Demo volume ka naam pgdata rakho taaki aap use pehchaan sako.
+Anonymous volume tab banta hai jab aap `-v /var/lib/postgresql/data` likho bina naam ke, ya image `VOLUME` declare kare aur aap naam na do. Docker hash naam de deta hai. Aap use bhool jaate ho aur disk bharta hai. `docker volume ls` use dikhata hai. `docker volume prune` unused volumes hataata hai. Prune tab chalao jab list dekh lo ki koi naam chahiye nahi. Galat prune database mita deta hai. Yahan prune assignment nahi hai. Sirf list aur inspect.
 
-## 2. Named volume
+### Named volume aur Postgres init
 
-### 2.1 Create aur mount
+`docker volume create pgdata` disk pe volume banata hai. `docker run -v pgdata:/var/lib/postgresql/data` data dir ko us volume se jodta hai. Pehli start pe database files volume mein init hoti hain. Container rm ke baad same `-v` wahi files wapas deta hai. Left side volume ka naam hai, right side container path. Ulta likhna data galat jagah rakh deta hai. Quote isliye hain taaki shell colon ko command ka hissa na bana de.
 
-docker volume create pgdata disk pe ek volume banata hai. docker run -v pgdata:/var/lib/postgresql/data postgres image ke data dir ko us volume se jodta hai. Pehli start pe database files volume mein init hoti hain. Container rm ke baad docker run same -v se wahi files wapas milti hain. Password env POSTGRES_PASSWORD demo hai. Asli password env se aata hai, image se nahi, aur git mein commit nahi hota. Sample YAML mein demo likha hai taaki aap shape dekho. Use production copy mat samajhna.
+`POSTGRES_PASSWORD` env se aata hai, image se nahi. Sample value `demo` hai. Asli password git mein commit nahi hota. Official image data dir khali hone pe init chalati hai aur us env se user banati hai. Agar volume mein pehle se files hain, init skip ho jaati hai. Aap password env badal kar sochte ho password badal gaya. Nahi badla, kyunki purana data volume mein hai. Naya password SQL se alter karo, ya volume hata kar khali init karo. Khali init demo data mita deta hai. Yeh Docker bug nahi hai. Yeh image ka entrypoint rule hai.
 
-Left side volume ka naam hai, right side container path. Ulta likhna data galat jagah rakh deta hai. Quotes isliye hain taaki parser aur shell colon ko calmly len. docker volume inspect pgdata Mountpoint dikhata hai, host ka folder. Us folder ko haath se edit mat karo jab container chal raha ho. Permissions root ki ho sakti hain. Backup ke liye docker run ek alag container se volume ko tar mein copy karna safer pattern hai. Host path pe sudo se ghusna zaroori nahi. Yahan command ka idea kaafi hai.
+Postgres major version aksar purane data dir ko seedha nahi padhta. `latest` kal naya major le aa sakta hai aur purana volume reject kar de. Tag pin karo. Sample `postgres:16` hai. Data ka format image ke version se match hona chahiye. Volume portable hai, lekin magic upgrade nahi karta. `docker volume rm pgdata` tabhi chalta hai jab koi container use na kar raha ho. Pehle container hatao, phir volume, agar sach mein data mitana hai.
 
-### 2.2 Postgres surprise
+### Bind, tmpfs, aur Compose
 
-Official postgres image data dir khali hone pe init chalati hai aur POSTGRES_PASSWORD se user banati hai. Agar volume mein pehle se files hain, init skip ho jaata hai. Aap password env badal kar sochte ho password badal gaya. Nahi badla, kyunki purana data volume mein hai. Naya password chahiye to ya to SQL se alter karo, ya volume hata kar khali init karo. Khali init demo data mita deta hai. Isliye pehle samjho volume bhara hai ya khali. Yeh Docker bug nahi hai. Yeh image ka entrypoint rule hai.
+Bind mount host ka folder seedha container ke path pe chipka deta hai. `docker run -v "$PWD/demo-notes:/data"` host ki `demo-notes` ko `/data` se jodta hai. Edit turant dikhta hai. Dev source ke liye yeh useful hai. Production container ko laptop ka `$PWD` nahi milta. Path Linux aur Docker Desktop pe alag behave kar sakta hai. Named volume us farq ko chhupaata hai. Dono ko `-v` se likha ja sakta hai. Left side mein slash ho to bind. Naam ho to volume. Yeh rule yaad rakho.
 
-Version upgrade bhi volume se judi hai. Postgres major version aksar purane data dir ko seedha nahi padhta. Nayi image purane volume pe fail ho sakti hai. Upgrade ka alag dump aur restore hota hai. Is chapter mein version 16 pin hai. latest mat use karo, warna kal 17 aa kar purana volume reject kar de. Tag pin layers chapter jaisa hi hai. Data ka format image ke version se match hona chahiye. Volume portable hai, lekin magic upgrade nahi karta.
+Bind host ki permissions use karta hai. Container root file banaye to host pe bhi root owner ho sakta hai. `:ro` config ke liye theek hai. Database dir pe `:ro` mat lagao. `tmpfs` memory mein hota hai aur restart pe jaata hai, isliye database ke liye galat hai.
 
-## 3. Bind mount
+Compose file mein service ke `volumes` list hoti hai aur file ke neeche `volumes: pgdata` declare hota hai. `docker compose down` container hatata hai. Volume tab tak rehta hai jab tak `down -v` na ho. `-v` yahan volumes delete karta hai. Pehle bina `-v` down karo. Reset chahiye tab hi `-v`. Project prefix naam ke aage lag sakta hai, jaise folder ka naam. Git mein Compose file jaati hai, data files nahi. Bind folder ko gitignore karo. Named volume git ke bahar hi rehta hai.
 
-### 3.1 Host path
+| | Named volume | Bind mount |
+| --- | --- | --- |
+| Kya hai | Docker ka managed disk area, ek naam | Host ka folder, seedha chipka hua |
+| Syntax | `-v pgdata:/var/lib/postgresql/data` | `-v "$PWD/demo-notes:/data"` |
+| Kab use karo | Database ya uploads jo container se lambi hon | Dev mein source ya config jo editor dekhe |
+| Speed ya memory | Docker path sambhalta hai, git ke bahar | Host ki disk aur permissions |
+| Common pitfall | Password env ko init samajh lena jab data pehle se ho | Left pe slash bhool kar naam bana dena, ya root owner |
 
-docker run -v "$PWD/demo-notes:/data" image host ke demo-notes ko container ke /data se jodta hai. Aap host pe file likho, container use turant dekhe. Dev server ke liye yeh theek hai. Production container ko laptop ka $PWD nahi milta. Path Linux aur Docker Desktop pe alag behave kar sakta hai. Named volume us farq ko chhupaata hai. Bind tab choose karo jab aap jaan boojh kar host files dikhana chahte ho. Warna named volume. Dono ko -v se likha ja sakta hai. Left side mein slash ho to bind, naam ho to volume. Yeh rule yaad rakho.
+Database ke liye named volume choose karo, kyunki host path har machine pe same nahi hota aur naam sentence mein aa sakta hai.
 
-Bind mount host ki permissions use karta hai. Container root file banaye to host pe bhi root owner ho sakta hai. Aap apni file edit nahi kar paate. Dev mein user id match karna, ya named volume use karna, is pain ko kam karta hai. :ro flag read-only mount hai. Config file ke liye :ro accha hai, taaki container use na badle. Database dir pe :ro mat lagao, warna likhai fail hogi. Sample mein data dir read-write hai. Config alag mount ho sakti hai.
+## Example
 
-### 3.2 tmpfs aur anonymous
-
-docker run --tmpfs /tmp image /tmp ko memory mein rakhta hai. Secret scratch file ke liye yeh theek ho sakta hai, kyunki disk pe nahi likhta. Restart pe data jaata hai. Database ke liye tmpfs galat hai. Anonymous volume tab banta hai jab aap -v /var/lib/postgresql/data likho bina naam ke, ya image VOLUME line ho. Docker khud hash naam de deta hai. Aap use bhool jaate ho. Named volume isliye better hai kyunki naam aapke sentence mein aa sakta hai. pgdata bolte hi pata chal jaata hai.
-
-docker volume ls aur docker volume rm pgdata tab kaam karta hai jab koi container use na kar raha ho. In use error aayega. Pehle container stop aur rm, phir volume rm, agar aap sach mein data mitana chahte ho. Demo khatam hone pe apna pgdata hata sakte ho. Kisi shared machine ka volume mat hatana. Naam pgdata demo hai. Production naam team ki convention hota hai. Yahan convention itni hai ki naam meaningful ho aur password demo se zyada na dikhe.
-
-## 4. Compose mein volume
-
-### 4.1 File ka shape
-
-Compose file mein services ke andar volumes list hoti hai aur file ke neeche volumes: pgdata declare hota hai. Bina top-level declare ke bhi Compose naam bana deta hai, lekin declare karna review mein clear hai. environment mein POSTGRES_PASSWORD demo hai. Ise secret manager se baad mein badalna hai. File git mein ja sakti hai kyunki value demo hai. Asli password commit mat karna. depends_on is file mein nahi hai. Sirf storage dikhani hai. Networks aur depends baad ke chapters mein hain.
-
-docker compose up db volume banata hai aur container start karta hai, agar Docker ho. docker compose down container hatata hai. Volume tab tak rehta hai jab tak aap down -v na likho. -v yahan volumes delete karta hai. Galat -v demo data mita deta hai. Pehle down bina -v, data safe. Jab sach mein reset chahiye tab -v. Yeh flag rm se alag yaad rakho. Sample output volume create dikhata hai. Aapki machine pe naam project prefix ke saath ho sakta hai, jaise folder_pgdata. Woh normal hai.
-
-### 4.2 Kya commit karna hai
-
-Git mein Compose file jaati hai, postgres ki data files nahi. Data local volume mein rehta hai aur har developer ka alag hota hai. Isliye mere paas jo rows hain woh aapke paas nahi hongi. Test seed alag se chalao. Company ki production database is file se attach nahi hoti. Sirf shape same ho sakti hai. Interview mein bolo: schema image ya migration se aata hai, rows volume mein rehti hain, secret env se aata hai. Teen jagah, teen rules.
-
-Agar koi data folder git mein commit kar de, repo bloat hoti hai aur secrets bhi aa sakte hain. .gitignore mein data/ rakho agar bind mount use kar rahe ho. Named volume git ke bahar hi rehta hai, isliye woh safer default hai. Bind mount tab jab editor ko files chahiye. Dono ek saath ho sakte hain: source bind, database named volume. Sample mein sirf named volume hai. Agle chapter network un containers ko naam se jodega.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Password sirf demo hai. Ise asli secret mat samajhna aur git mein real value mat rakhna. Volume container ke delete hone ke baad bhi reh sakta hai.
+Password sirf `demo` hai. Ise asli secret mat samajhna. Volume container ke delete hone ke baad bhi reh sakta hai. Neeche ka text example output hai, live server nahi.
 
 ```yaml db-compose.yaml
 services:
@@ -90,187 +71,89 @@ volumes:
   pgdata:
 ```
 
-Example output, CI mein nahi chalta:
-
-```output
-Volume pgdata created
-Container demo-db-1 started
-```
-
-Naam ke aage project prefix lag sakta hai. Yeh company disk ka path nahi hai.
+Naam ke aage project prefix lag sakta hai. Yeh company disk ka path nahi hai. Neeche ka text example output hai, live server nahi.
 
 ```bash volume-ls.sh
 docker volume ls
-docker inspect db --format '{{range .Mounts}}{{.Type}} {{.Name}} {{.Destination}}{{end}}'
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 DRIVER    VOLUME NAME
 local     pgdata
-volume pgdata /var/lib/postgresql/data
 ```
 
-### 5.2 Aap agla kya type karte ho
+YAML data dir ko naam se jodti hai. List woh naam dikhati hai. Yeh page database start nahi karti.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Left pe slash bind kyun hai, aur `down -v` volume kyun mitaata hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The writable layer dies with the container. A volume can stay. | Writable layer container ke saath marti hai. Volume reh sakta hai.
-line: A slash on the left of -v is a bind. A name is a volume. | -v ke left pe slash bind hai. Naam volume hai.
-line: Postgres sets the password only when the data directory is empty. | Postgres password tab set karta hai jab data directory khali ho.
-line: I do not put a real password in the Compose file. The sample says demo. | Main asli password Compose file mein nahi rakhta. Sample demo kehta hai.
-line: down keeps the volume. down -v deletes it. | down volume rakhta hai. down -v use mitaata hai.
-line: I look at Mounts before I remove a container that might hold data. | Data wale container ko hatane se pehle main Mounts dekhta hoon.
+:::answer
+`-v` ke left pe slash host path hai, isliye bind. Naam named volume hai. `docker compose down` container hatata hai aur volume rakhta hai. `down -v` volume bhi mitaata hai. Reset tabhi chahiye jab demo data jaane do.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Database ko writable layer mein chhodna. `docker rm` ya `--rm` tables mita deta hai.
+- `-v` ka left ulta likhna. Slash bind hai. Naam volume hai. Data galat jagah chala jaata hai.
+- `POSTGRES_PASSWORD` badal kar naya password expect karna. Init sirf khali data dir pe chalti hai.
+- Anonymous hash volume ko named volume samajhna. Naam bhool jaata hai aur disk bharta hai.
+- `docker compose down -v` ko normal stop samajhna. `-v` volume delete karta hai. Pehle bina `-v` down karo.
 
 ## Summary
 
-- **1. Layer data nahi hai.** Agar aap postgres container ke andar table banao aur volume na lagao, table container ke writable layer mein hai. docker rm ke baad table nahi rehti. Naya container khali data directory ke saath start hota hai. Log is baat ko tab samajhte hain jab demo data gayab ho. Backup se pehle yeh confirm karo ki data volume pe hai, layer pe nahi. docker inspect Mounts dikhata hai. Khali list ka matlab koi volume nahi. Pehle inspect, phir rm. --rm wala run to exit pe hi layer hata deta hai. Database pe --rm mat lagao.
-- **2. Named volume.** docker volume create pgdata disk pe ek volume banata hai. docker run -v pgdata:/var/lib/postgresql/data postgres image ke data dir ko us volume se jodta hai. Pehli start pe database files volume mein init hoti hain. Container rm ke baad docker run same -v se wahi files wapas milti hain. Password env POSTGRES_PASSWORD demo hai. Asli password env se aata hai, image se nahi, aur git mein commit nahi hota. Sample YAML mein demo likha hai taaki aap shape dekho. Use production copy mat samajhna.
-- **3. Bind mount.** docker run -v "$PWD/demo-notes:/data" image host ke demo-notes ko container ke /data se jodta hai. Aap host pe file likho, container use turant dekhe. Dev server ke liye yeh theek hai. Production container ko laptop ka $PWD nahi milta. Path Linux aur Docker Desktop pe alag behave kar sakta hai. Named volume us farq ko chhupaata hai. Bind tab choose karo jab aap jaan boojh kar host files dikhana chahte ho. Warna named volume. Dono ko -v se likha ja sakta hai. Left side mein slash ho to bind, naam ho to volume. Yeh rule yaad rakho.
-- **4. Compose mein volume.** Compose file mein services ke andar volumes list hoti hai aur file ke neeche volumes: pgdata declare hota hai. Bina top-level declare ke bhi Compose naam bana deta hai, lekin declare karna review mein clear hai. environment mein POSTGRES_PASSWORD demo hai. Ise secret manager se baad mein badalna hai. File git mein ja sakti hai kyunki value demo hai. Asli password commit mat karna. depends_on is file mein nahi hai. Sirf storage dikhani hai. Networks aur depends baad ke chapters mein hain.
-- **5. Edge.** Pehle Mounts dekho, phir rm. Khali mounts aur important data ka matlab data marne wala hai.
+- **Layer.** Writable layer container ke saath jaati hai. Mutable data usme mat chhodo.
+- **Named volume.** Docker naam se disk rakhta hai. Container rm ke baad data reh sakta hai.
+- **Init.** Postgres password tab set karta hai jab data dir khali ho. Bhara volume init skip karta hai.
+- **Bind.** Left pe slash host folder hai. Dev source ke liye useful hai. Database ke liye naam theek hai.
+- **down.** Bina `-v` volume rehta hai. `-v` use mitaata hai. Git mein file jaati hai, rows nahi.
 
-## Practice Questions
+Agle chapter Networks mein aap user-defined bridge aur naam se DNS padhoge.
+
+## Practice
 
 1. Writable layer database ke liye kyun kaafi nahi?
 
 :::answer
-**Jawab:** docker rm us layer ko mita deta hai. Naya container khali start hota hai.
-
-1. Table layer mein thi to rm ke baad nahi rehti.
-2. Image COPY wapas aa jaati hai, mutable data nahi.
-3. inspect Mounts khali ho to volume nahi hai.
-4. Database pe --rm mat lagao.
-
-**Edges:** Pehle Mounts dekho, phir rm. Khali mounts aur important data ka matlab data marne wala hai.
+`docker rm` us layer ko mita deta hai. Naya container khali start hota hai. Table layer mein thi to rm ke baad nahi rehti. Image ki `COPY` naye container mein wapas aati hai, mutable rows nahi. `inspect` ki `Mounts` khali ho to volume nahi hai. Pehle Mounts dekho, phir rm. Database pe `--rm` mat lagao.
 :::
 
-2. Named volume aur bind mount ka farq kya hai?
+2. Postgres password env badalne se password kyun nahi badalta?
 
 :::answer
-**Jawab:** Named volume Docker manage karta hai. Bind host ka folder seedha chipkaata hai.
-
-1. Left side mein slash ho to bind hai.
-2. Naam ho to volume hai.
-3. Bind dev source ke liye useful hai.
-4. Named volume machine path se independent hai.
-
-**Edges:** Bind pe container root host files ka owner bana sakta hai.
+Init sirf khali data dir pe chalti hai. Purane volume mein files hon to image init skip kar deti hai aur purana password rehta hai. Naya password SQL se alter karo, ya volume hata kar khali init karo. Khali init demo data mita deta hai. `latest` tag kal naya major version le aa sakta hai jo purana volume reject kare. `postgres:16` pin rakho.
 :::
 
-3. Postgres password env badalne se password kyun nahi badalta?
-
-:::answer
-**Jawab:** Init sirf khali data dir pe chalti hai. Purana volume init skip kar deta hai.
-
-1. POSTGRES_PASSWORD pehli init pe use hota hai.
-2. Volume mein files hon to password wahi rehta hai.
-3. Naya password SQL se alter karo ya volume reset karo.
-4. Reset demo data mita deta hai.
-
-**Edges:** latest tag kal naya major version le aa sakta hai jo purana volume reject kare.
-:::
-
-4. Anonymous volume kyun bura default hai?
-
-:::answer
-**Jawab:** Naam hash hota hai, aap use bhool jaate ho, aur woh disk bharta hai.
-
-1. volume ls use dikhata hai.
-2. Named volume sentence mein aa sakta hai.
-3. tmpfs restart pe jaata hai.
-4. Database tmpfs pe nahi chalna chahiye.
-
-**Edges:** volume rm tabhi chalta hai jab koi container use na kar raha ho.
-:::
-
-5. Compose down -v kya mitaata hai?
-
-:::answer
-**Jawab:** Containers ke saath volumes bhi. Bina -v ke volume rehta hai.
-
-1. Pehle bina -v down karo.
-2. Reset chahiye tab hi -v.
-3. Project prefix naam ke aage lag sakta hai.
-4. Password sample mein demo hai.
-
-**Edges:** Asli password YAML mein commit mat karo. Demo shabd theek hai.
-:::
-
-6. Git mein volume data kyun nahi jaata?
-
-:::answer
-**Jawab:** Data local disk pe hai. Git mein sirf Compose file aur naam jaate hain.
-
-1. Har developer ki rows alag ho sakti hain.
-2. Schema migration se aata hai.
-3. Secret env se aata hai.
-4. Bind folder ko gitignore karo.
-
-**Edges:** Company production database is sample se attach nahi hoti.
-:::
-
-## Assignment
-
-Compose file likho jisme postgres:16 ho, POSTGRES_PASSWORD sirf demo ho, aur named volume pgdata data dir se juda ho. Top-level volumes declare karo. Docker ho to up karke docker volume ls mein naam dekho, ek container rm karke dekho volume bacha ya nahi, phir down bina -v. Docker na ho to teen lines likho: layer kyun kaafi nahi, named aur bind ka farq, aur password init sirf khali volume pe kyun hota hai. Kisi real database ka dump mat lagana.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Volume aur image layer ko kaise alag karte ho?
+Named volume aur bind mount ka farq kya hai?
 ---
-Image layer read-only template hai. Writable layer container ke saath mit-ti hai. Volume runtime disk hai jo container rm ke baad reh sakta hai. COPY ki file naye container mein wapas aati hai. Table jo sirf layer mein thi, nahi aati.
+Named volume Docker manage karta hai. Aap naam dete ho, jaise `pgdata`, aur container path se jodte ho. Bind host ka folder seedha chipkaata hai. `-v` ke left pe slash ho to bind hai. Naam ho to volume hai.
 
-inspect Mounts yeh batata hai. Khali list ka matlab data rm ke saath jayega. Database ko volume do. --rm database pe mat lagao.
+Bind dev source ke liye useful hai, kyunki edit turant dikhta hai. Database ke liye named volume theek hai, kyunki host path har machine pe same nahi hota. Container root bind pe host files ka owner bana sakta hai.
 :::
 
 :::qa
-Named volume aur bind mount kab choose karte ho?
+Postgres password change kyun ignore hota hai?
 ---
-Named volume Docker ka folder hai, naam se. Bind host path hai. Left side mein slash bind hai, plain naam volume hai. Dev source ke liye bind. Database ke liye named volume, taaki path har machine pe na likhna pade.
+Official image data directory khali hone pe init chalati hai aur `POSTGRES_PASSWORD` se user banati hai. Volume mein pehle se files hon to init skip ho jaati hai. Env badalne se purana data nahi badalta.
 
-Bind permissions host ki hoti hain. Container root aapki files ka owner ban sakta hai. :ro config ke liye hai, data dir ke liye nahi.
+Naya password SQL se alter karo, ya volume reset karke khali init karo. Reset demo rows mita deta hai. Yeh image ka entrypoint rule hai, Docker ki random galti nahi. Tag pin karo, `latest` mat chhodo.
 :::
 
 :::qa
-Postgres password change kyun ignore ho jaata hai?
+`docker compose down` aur `down -v` mein kya farq hai?
 ---
-Image init tabhi chalti hai jab data directory khali ho. Volume mein pehle se files hon to password env sirf dekha nahi jaata. Purana password data ke andar hai.
+`down` containers rok kar hatata hai. File wala volume rehta hai, isliye agli `up` wahi data dekhti hai. `down -v` volumes bhi mitaata hai. Galat `-v` demo database khatam kar deta hai.
 
-Alter SQL se karo, ya volume hata kar naya init karo. Naya init purana demo data mitaata hai. Tag pin karo. latest agla major version purana data dir reject kar sakta hai.
+Pehle bina `-v` down karo. Reset chahiye tab hi `-v`. Project prefix naam ke aage lag sakta hai. Password sample mein `demo` hai. Asli password YAML mein commit mat karo.
 :::
 
 :::qa
-Anonymous volume aur tmpfs kya hain?
+Anonymous volume kyun chhod dete hain?
 ---
-Anonymous volume ka naam hash hota hai. Docker use khud banata hai jab aap naam na do. Woh disk bharta hai aur bhool jaata hai. tmpfs memory mein hota hai aur restart pe jaata hai. Scratch ke liye theek, database ke liye nahi.
+Bina naam ke `-v /path` ya image ki `VOLUME` line Docker ko hash naam de deti hai. Woh data rakhta hai, lekin aap use sentence mein nahi pehchan paate. `docker volume ls` use dikhata hai. Bhoolne pe disk bharta hai.
 
-Named volume isliye default hai kyunki aap pgdata bol sakte ho. rm tabhi jab koi container use na kar raha ho. Prune se pehle ls.
+Named volume isliye saaf hai kyunki `pgdata` bolte hi pata chalta hai. `tmpfs` restart pe jaata hai, isliye database uspe nahi chalna chahiye. `volume rm` tabhi chalta hai jab koi container use na kar raha ho.
 :::
-
-:::qa
-Compose down aur down -v mein kya farq hai?
----
-down container aur network hatata hai. Volume rehta hai. down -v volumes bhi mitaata hai. Galat -v demo data khatam kar deta hai. Pehle bina -v.
-
-Volume ka naam project prefix le sakta hai. YAML mein password demo rakho, asli secret commit mat karo. Data files git mein nahi jaati. Sirf file ka shape jaata hai.
-:::
-
-:::qa
-Backup volume ko host folder edit se kyun nahi karte?
----
-Mountpoint root ka ho sakta hai aur container use lock kiye ho sakta hai. Safer pattern ek alag container se volume ko tar mein copy karna hai. Haath se files badalna corrupt kar sakta hai.
-
-Yeh idea kaafi hai. Company ka data path invent nahi karna. Demo pgdata apni machine pe list karke dekho, phir chhod do.
-:::
-

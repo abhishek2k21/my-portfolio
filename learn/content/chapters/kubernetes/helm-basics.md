@@ -2,272 +2,161 @@
 title: "Helm Basics"
 slug: helm-basics
 section: kubernetes
+description: "Helm chart templates aur default values ka package hai. Release us chart ka ek installed naam hai."
+tags: ["kubernetes", "helm", "values"]
 code: none
-description: "Helm chart templates ka package hai. Release us chart ka ek install hai. Values default ko override karti hain."
-tags: [kubernetes, helm, values]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Helm Kubernetes ke liye package tool hai. Chart templates aur default values ka bundle hai. Release us chart ka ek installed naam hai, jaise demo. Same chart do releases ho sakti hain, alag values ke saath. helm install pehli baar objects banata hai. helm upgrade unhe naye values se update karta hai. helm rollback purani revision pe wapas le jaata hai. Helm ke bina bhi kubectl apply chal sakta hai. Helm tab useful hai jab aap ek hi app ko kai environments mein repeat karte ho. Yeh Kubernetes ko replace nahi karta. Yeh YAML generate karta hai.
+Wahi Deployment aur Service teen environments mein copy karoge to har file ka tag aur count alag se edit hoga. Helm ek chart mein templates rakhta hai aur values se unhe bharta hai. Bina is farq ke aap release ka naam aur chart ka version mix kar doge. Interviewer chart, release, aur upgrade poochta hai. Asli job mein `helm template` pehle local text dikhata hai, cluster ke bina, aur aap rendered YAML padh kar apply sochte ho.
 
-Templates Go template hain. Render se pehle woh hamesha valid YAML nahi hote. Is course ka parser unhe tabhi accept karta hai jab woh seedhe YAML hon. Isliye sample values.yaml hai, poora template nahi. helm template local render karta hai bina cluster ke. Output ko aankhon se padho, phir apply socho. values mein image tag, replicaCount, aur service port hote hain. Secret values file mein demo se zyada mat rakho. Company ka private chart yahan nahi hai. Public chart bhi review ke bina install mat karo.
+## Definition
 
-## 1. Chart aur release
+Helm Kubernetes objects generate karne ka package tool hai. Chart templates aur default values ka bundle hai. English mein us bundle ko chart kehte hain. Release us chart ka ek installed naam hai, jaise `demo`. Same chart ki do releases alag values ke saath ho sakti hain. Helm Kubernetes ki jagah nahi hai. Yeh YAML banata hai. Cluster phir bhi Deployment aur Service hi chalata hai.
 
-### 1.1 Package
+Chhota example: `helm install demo ./demo-web` release `demo` banata hai. `replicaCount: 2` values se aata hai. Yeh sample chart hai. Yeh kisi company ka private chart nahi hai.
 
-Chart.yaml naam aur version rakhta hai. templates/ folder mein Deployment aur Service hote hain, placeholders ke saath. values.yaml un placeholders ko bharta hai. Aap helm install demo ./mychart chalaoge to release demo banti hai. Doosri command helm install demo-2 ./mychart alag release hai, alag objects, jab tak naam same na ho. Same release name doosri baar error de sakti hai. Upgrade usi naam pe hota hai. Install aur upgrade ko mix mat karo. helm upgrade --install dono kaam karta hai: na ho to install, ho to upgrade.
+## How it works
 
-helm list releases dikhata hai. helm status demo revision aur notes dikhata hai. helm uninstall demo objects hata deta hai jo chart ne banaye. Kuch resources, jaise PVC, annotation se reh sakti hain. Uninstall ko delete samjho aur pehle status padho. Namespace -n se alag hota hai. Galat namespace mein release dikhai nahi deti. helm list -A sab namespaces, carefully. Company cluster pe list chala kar dusre team ki release mat uninstall karna.
+### Chart ke hisse
 
-### 1.2 Values
+`Chart.yaml` naam aur version rakhta hai. `version` chart ka version hai. `appVersion` app ka tag note hai, Helm usse image apne aap nahi badalta jab tak template use na padhe. `templates/` folder mein Deployment aur Service hote hain, placeholders ke saath. `values.yaml` un placeholders ko default se bharta hai. Render se pehle template hamesha valid YAML nahi hota. Is site ka parser seedha YAML maangta hai, isliye sample `values.yaml` hai, poora `{{ }}` template nahi.
 
-helm install demo ./mychart -f values-demo.yaml aapki file se image tag aur replicaCount badal sakta hai. --set image.tag=1.2 ek value ke liye hai. Bahut saare --set review mein mushkil hain. File behtar hai, git mein dikhti hai. Nested keys dot se milti hain: image.tag. Galat key chup chap ignore ho sakti hai aur aap sochte ho tag badla. helm get values demo dikhata hai cluster pe kya laga. Usse file se compare karo. Drift yahan bhi hota hai.
+`helm template ./demo-web` local render karta hai. Cluster ki zaroorat nahi. Output text hai. Use aankhon se padho: naam, image tag, replica count, Service port. Galat indent yahin dikhta hai, apply se pehle. `helm install` pehli baar objects banata hai. Doosri baar same release naam error de sakta hai, kyunki release pehle se hai.
 
-Default values ko poora copy karke commit mat karo agar aap sirf do keys badal rahe ho. Chhoti override file kaafi hai. Baaki chart default se aayega. Chart upgrade pe aapki chhoti file kam tootegi. Poori copy purane defaults ko jam kar deti hai. Yeh Helm ka common advice hai. Sample values chhoti hai: replicaCount, image, service. Secret key is file mein nahi.
+### Release aur values
 
-## 2. Render
+Release ka naam objects ke naam mein aksar aa jaata hai, taaki do installs ek doosre ko overwrite na karen. `demo` aur `demo-test` do releases hain, ek hi chart se. Unki values alag ho sakti hain: ek pe `replicaCount: 2`, doosre pe `1`. Namespace bhi alag ho sakta hai. Sample namespace `default` hai. Company ka namespace invent mat karo.
 
-### 2.1 helm template
+`-f values-dev.yaml` default values ko override karti hai. Jo key file mein hai woh jeetti hai. Jo key nahi hai, chart ka default rehta hai. Command line pe `--set image.tag=1.27` bhi override hai. `--set` chhoti change ke liye hai. Badi file `-f` se rakho, taaki git mein diff dikhe. Secret values file mein `demo` se zyada mat rakho. Asli token chart mein commit mat karo.
 
-helm template demo ./mychart stdout pe YAML deta hai. Aap diff dekh sakte ho. kubectl apply --dry-run=client bhi local check hai, thoda alag. Helm ka template chart ke if aur range ko expand karta hai. Galat values pe aap empty image dekhoge. Wahi mauka hai rokne ka. CI mein helm template aur kubeconform jaise tools YAML check karte hain. Yeh site Helm binary nahi chalati. Aap local pe chalao agar helm installed ho.
+### Upgrade, rollback, aur public charts
 
-Rendered output mein labels helm.sh/chart aur app.kubernetes.io/instance aate hain. Woh release ko objects se jodte hain. Unhe haath se mat mitana. Helm unse ownership jaanta hai. Do charts same object naam pe fight karte hain. Naam values se unique rakho, ya release name use karo. Sample repository demo/web hai, real registry nahi. Tag 1.0.0 pin hai.
+`helm upgrade demo ./demo-web` usi release ko naye values ya naye templates se update karta hai. `helm upgrade --install demo ./demo-web` dono kaam karta hai: release na ho to install, ho to upgrade. Roz ki command yahi rakho, taaki pehli aur doosri baar alag na sochna pade. Upgrade cluster ke objects badalta hai. `helm template` sirf text dikhata hai.
 
-### 2.2 Upgrade aur rollback
+`helm rollback demo 1` revision `1` pe wapas le jaata hai. Helm ki revision Deployment ki rollout revision se alag list hai. Rollback bhi objects ko purani rendered YAML pe le jaata hai. History padh kar number choose karo. Galat revision purana bug wapas la sakti hai.
 
-helm upgrade demo ./mychart -f values-demo.yaml revision 2 banati hai. Pods tab roll honge jab template badle, jaise image tag. Sirf values same hon to kuch pods na hilain. helm history demo revisions dikhati hai. helm rollback demo 1 revision 1 ke values wapas laati hai. Yeh bhi ek upgrade jaisa roll hai. Kubernetes rollout undo se alag command hai, lekin idea milta-julta hai: pichhli desired state. Dono ko ek command mat samajhna.
+Public chart review ke bina install mat karo. Templates padho, values ke defaults padho, phir `helm template` ka output padho. Chart Kubernetes ko replace nahi karta. Cluster permissions wahi hain. Galat chart cluster-wide objects bana sakta hai. Sample local folder `./demo-web` hai, internet ka chart nahi.
 
-Failed upgrade beech mein secrets ya hooks chhod sakti hai. helm status dekho. --atomic fail pe rollback karta hai. Useful hai aur slow ho sakta hai. Sample atomic nahi likhta. Naam jaan lo. Hooks pre-install jobs hain. Galat hook install ko atka deta hai. Jab tak chart aapka na ho, hooks ko andhere mein mat badlo. Public chart ke hooks padho.
+Values ki teen layers hain. Chart folder ka naam release ka naam nahi hota. Release naam command mein likhte ho. Chart ki `values.yaml` sabse neeche hai. `-f` uske upar jeetta hai. `--set` sabse upar hai. Isliye `--set` sirf chhoti emergency hai aur jo rehne wali ho woh file mein likho. `helm status demo` revision aur notes dikhata hai. `helm list` saari releases dikhata hai. Dono cluster se baat karte hain. Is sample mein helm nahi chal raha.
 
-## 3. Kab use karein
+| | Chart | Release |
+| --- | --- | --- |
+| Kya hai | Templates aur default values ka package | Us chart ka ek installed naam |
+| Syntax | `Chart.yaml`, `values.yaml`, `templates/` | `helm install demo ./demo-web` |
+| Kab use karo | Ek app ko kai jagah repeat karna | Har environment ka apna naam |
+| Speed ya memory | Render local text hai | Upgrade live objects badalta hai |
+| Common pitfall | Template render se pehle valid YAML nahi | Same release naam doosri install pe error |
 
-### 3.1 Repeat
+Ek chart rakho aur kai releases, kyunki template ek baar likhte ho aur values har jagah ka count aur tag badalti hain.
 
-Ek Deployment YAML seedhi hai. Helm tab jab aap demo aur prod mein sirf tag aur replicas badalte ho. Template ek baar likho. Values alag. Yeh DRY hai. Yeh complexity bhi hai: debug rendered YAML mein hota hai, source template mein nahi. Junior ko pehle plain YAML aani chahiye, phir Helm. Is course ka order wahi hai. Aap Deployments pehle seekh chuke ho.
+## Example
 
-Chart version aur app version alag ho sakte hain. Chart.yaml version package ka hai. App version image ka ho sakta hai. Dono ko ek number mat samajhna. Upgrade chart version ka matlab templates badle. App version ka matlab image badli. Release history dono ko dhyaan mein rakhti hai. Interview mein yeh farq bolo.
+`Chart.yaml` naam aur version rakhta hai. `values.yaml` count, image, aur port rakhta hai. Dono seedhe YAML hain. Template ki `{{ }}` line text hai, parser ke liye YAML nahi. helm yahan nahi chal raha. Ise kisi company ke cluster pe install mat karna.
 
-### 3.2 Trust
-
-helm repo add naam URL hai. Woh code download karta hai jo aapke cluster mein chalega. Random repo mat jodo. Official chart bhi values mein ClusterIP ke bajaye LoadBalancer khol sakta hai. values dekho. helm show values chart pin karke padho. Version pin karo, latest chart mat. Image tag bhi pin. Do pins. Sample repository demo/web hai, repo add ka URL nahi.
-
-OCI registry se bhi chart aa sakti hai. Command thodi alag hai. Idea same hai: package, version, values. Is chapter mein folder chart kaafi hai. OCI naam jaan lo taaki error aaye to pehchaan sako. Cluster permission helm ko chahiye, wahi kubectl jaisi. Galat kubeconfig company cluster pe install kar dega. current-context pehle.
-
-## 4. Debug render
-
-### 4.1 Khali image
-
-Template image tag ka placeholder likhta hai. Values mein tag na ho to empty. Result image line invalid ho sakti hai. helm template yeh dikha deta hai. Apply se pehle pakdo. Values mein tag ke around quotes isliye hain taaki YAML number 1.0 ko float na samjhe. Yeh purana YAML surprise hai. Sample tag quoted hai. Parser us string ko value maanta hai.
-
-if replicaCount template Deployment ko skip kar sakta hai. Aap sochte ho install hua, object hai hi nahi. Rendered file mein kind Deployment dhoondo. Na mile to if ne hata diya. Values ko true banana bhool gaye. Yeh Helm debug ka roz ka scene hai. Plain kubectl file mein if nahi hota, isliye woh aasan hai. Helm ki taqat yahi if hai aur yahi uska jhaar.
-
-### 4.2 Uninstall
-
-helm uninstall demo release record bhi hataata hai. history uske baad nahi milti. Data PVC pe ho to reh sakta hai. Pehle helm status se resources ki list dekho. Phir uninstall. Galat release naam doosri app hata dega. Naam demo rakho jab tak aap practice karo. Production naam meaningful hota hai. Sample demo hai.
-
-Is course ka Kubernetes yahan package tak aata hai. Agla chapter kubectl se debug karega, chahe objects Helm se bane hon ya seedhi YAML se. Helm ke baad bhi get, describe, aur logs wahi hain. Package tool debugger ko replace nahi karta. Rendered YAML ko kubectl jaise padho. Chart sirf YAML banata hai, cluster nahi chalata.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh values file hai, Go template nahi. Tag quoted hai taaki YAML use number na samjhe. demo/web real registry nahi hai.
+```yaml Chart.yaml
+apiVersion: v2
+name: demo-web
+description: Sample chart for one web Deployment
+type: application
+version: 0.1.0
+appVersion: "1.27"
+```
 
 ```yaml values.yaml
 replicaCount: 2
 image:
-  repository: demo/web
-  tag: "1.0.0"
+  repository: nginx
+  tag: "1.27"
 service:
-  type: ClusterIP
   port: 80
 ```
 
-Example output, CI mein nahi chalta:
+Template mein count aise likha hota hai. Yeh fence render se pehle valid YAML nahi hai.
+
+```text
+replicas: {{ .Values.replicaCount }}
+```
+
+Render ke baad number values se aata hai. Neeche ka text example output hai, live cluster nahi.
 
 ```output
-Release "demo" has been upgraded. Happy Helming!
+replicas: 2
+image: nginx:1.27
+servicePort: 80
 ```
 
-template cluster se baat nahi karta. Output mein kind Deployment hona chahiye. Yeh site helm binary nahi chalati.
-
-```bash helm-template.sh
-helm template demo ./mychart -f values.yaml
-```
-
-Example output, CI mein nahi chalta:
+`2`, `nginx:1.27`, aur `80` values ki keys hain. Release list aisi dikhti hai. Neeche ka text bhi example output hai. helm yahan nahi chal raha.
 
 ```output
-kind: Deployment
-metadata:
-  name: demo-web
-spec:
-  replicas: 2
+NAME  NAMESPACE  REVISION  STATUS    CHART
+demo  default    1         deployed  demo-web-0.1.0
 ```
 
-### 5.2 Aap agla kya type karte ho
+`demo` release hai. `demo-web-0.1.0` chart naam aur chart version hai. REVISION `1` pehli install hai. Yeh kisi company ki release list nahi hai.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. `helm install demo` doosri baar error kyun de sakta hai, aur `upgrade --install` kyun nahi?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A chart is the package. A release is one install of it. | Chart package hai. Release uska ek install hai.
-line: I render with helm template before I upgrade. | Upgrade se pehle main helm template se render karta hoon.
-line: I keep a short values file instead of copying every default. | Main chhoti values file rakhta hoon, har default copy karne ke bajaye.
-line: I pin the chart version and the image tag. | Main chart version aur image tag dono pin karta hoon.
-line: Helm rollback is not the same command as kubectl rollout undo. | Helm rollback kubectl rollout undo jaisa command nahi hai.
-line: After Helm, I still debug with get, describe, and logs. | Helm ke baad bhi main get, describe, aur logs se debug karta hoon.
+:::answer
+Install naya release maangta hai. Naam `demo` pehle se ho to command fail karti hai. `helm upgrade --install` release na ho to install karta hai aur ho to upgrade. Roz yahi command rakho. Do environments ke liye do release naam rakho, ek naam do baar install mat karo.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- `{{ }}` template ko seedha `kubectl apply` kar dena. Render se pehle woh hamesha valid YAML nahi hota.
+- Same release naam doosri baar `install` karna. Error aata hai. Upgrade usi naam pe hota hai.
+- Chart version aur app image tag ko ek samajhna. `version` chart ki hai. `appVersion` note hai, jab tak template use na kare.
+- Asli token `values.yaml` mein commit kar dena. Sample mein sirf image aur count hain.
+- Public chart bina `helm template` padhe install karna. Output mein extra objects ho sakte hain.
 
 ## Summary
 
-- **1. Chart aur release.** Chart.yaml naam aur version rakhta hai. templates/ folder mein Deployment aur Service hote hain, placeholders ke saath. values.yaml un placeholders ko bharta hai. Aap helm install demo ./mychart chalaoge to release demo banti hai. Doosri command helm install demo-2 ./mychart alag release hai, alag objects, jab tak naam same na ho. Same release name doosri baar error de sakti hai. Upgrade usi naam pe hota hai. Install aur upgrade ko mix mat karo. helm upgrade --install dono kaam karta hai: na ho to install, ho to upgrade.
-- **2. Render.** helm template demo ./mychart stdout pe YAML deta hai. Aap diff dekh sakte ho. kubectl apply --dry-run=client bhi local check hai, thoda alag. Helm ka template chart ke if aur range ko expand karta hai. Galat values pe aap empty image dekhoge. Wahi mauka hai rokne ka. CI mein helm template aur kubeconform jaise tools YAML check karte hain. Yeh site Helm binary nahi chalati. Aap local pe chalao agar helm installed ho.
-- **3. Kab use karein.** Ek Deployment YAML seedhi hai. Helm tab jab aap demo aur prod mein sirf tag aur replicas badalte ho. Template ek baar likho. Values alag. Yeh DRY hai. Yeh complexity bhi hai: debug rendered YAML mein hota hai, source template mein nahi. Junior ko pehle plain YAML aani chahiye, phir Helm. Is course ka order wahi hai. Aap Deployments pehle seekh chuke ho.
-- **4. Debug render.** Template image tag ka placeholder likhta hai. Values mein tag na ho to empty. Result image line invalid ho sakti hai. helm template yeh dikha deta hai. Apply se pehle pakdo. Values mein tag ke around quotes isliye hain taaki YAML number 1.0 ko float na samjhe. Yeh purana YAML surprise hai. Sample tag quoted hai. Parser us string ko value maanta hai.
-- **5. Edge.** Galat namespace mein helm list khali dikhta hai.
+- **Chart.** Templates aur default values ka package hai. `Chart.yaml` naam aur version rakhta hai.
+- **Values.** `values.yaml` aur `-f` defaults ko override karte hain. `--set` chhoti change hai.
+- **Release.** Ek installed naam hai, jaise `demo`. Same chart ki doosri release alag naam se hoti hai.
+- **Render.** `helm template` cluster ke bina text dikhata hai. Apply se pehle output padho.
+- **Upgrade.** `upgrade --install` na ho to banata hai, ho to update karta hai. Rollback purani revision pe jaata hai.
 
-## Practice Questions
+Agle chapter mein kubectl Debugging events, previous logs, port-forward, aur RBAC se pod ka reason dhundhega.
 
-1. Chart aur release ka farq kya hai?
+## Practice
 
-:::answer
-**Jawab:** Chart package hai. Release uska ek install naam hai.
-
-1. Same chart do releases ho sakti hain.
-2. upgrade --install dono cases cover karta hai.
-3. uninstall objects hatata hai.
-4. PVC reh sakti hai.
-
-**Edges:** Galat namespace mein helm list khali dikhta hai.
-:::
-
-2. values.yaml poora default copy kyun nahi?
+1. `replicaCount` values mein `2` hai aur template `{{ .Values.replicaCount }}` dikhata hai. Render se pehle apply kyun mat karte?
 
 :::answer
-**Jawab:** Chhoti override upgrade pe kam tootti hai. Poori copy purane defaults jam karti hai.
-
-1. -f file git mein dikhti hai.
-2. --set bahut saare review mein mushkil hain.
-3. helm get values drift dikhata hai.
-4. Galat key chup ignore ho sakti hai.
-
-**Edges:** Tag ko quote karo taaki YAML use float na banaye.
+Woh line tab tak valid YAML nahi jab tak Helm values bhar na de. `helm template` local text banata hai, cluster ke bina. Output mein `replicas: 2` dikhe tab file ka matlab saaf hai. Seedha template apply parser ya API pe fail hota hai. Pehle rendered text padho.
 :::
 
-3. helm template cluster kyun nahi maangta?
+2. Do environments same chart se kaise chalte hain bina ek doosre ko overwrite kiye?
 
 :::answer
-**Jawab:** Woh local render hai. Apply alag se hota hai.
-
-1. if galat ho to object gayab ho sakta hai.
-2. Empty image render mein dikhti hai.
-3. Labels ownership ke liye hain.
-4. Do charts same naam pe fight karte hain.
-
-**Edges:** Yeh site Helm binary nahi chalati.
+Do release naam rakho, jaise `demo` aur `demo-test`. Har release apni values file se count aur image tag leti hai. Objects ke naam mein release ka naam aata hai, isliye woh alag rehte hain. Same naam doosri `install` error deti hai. Us naam pe `upgrade` hota hai.
 :::
 
-4. Helm rollback aur kubectl rollout undo same kyun nahi?
-
-:::answer
-**Jawab:** Helm purani values aur templates lagata hai. kubectl ek Deployment ki purani revision.
-
-1. helm history release ki hai.
-2. Dono pichhli desired state ka idea hai.
-3. Command alag hai.
-4. Failed upgrade hooks chhod sakti hai.
-
-**Edges:** --atomic fail pe rollback karta hai. Sample use nahi likhta.
-:::
-
-5. Public chart install se pehle kya dekho?
-
-:::answer
-**Jawab:** values, service type, aur pinned version.
-
-1. LoadBalancer khula ho sakta hai.
-2. Image tag bhi pin karo.
-3. Random repo add mat karo.
-4. current-context pehle dekho.
-
-**Edges:** Chart version aur app version alag numbers hain.
-:::
-
-6. Plain YAML kab kaafi hai?
-
-:::answer
-**Jawab:** Jab ek environment ho aur repeat na ho.
-
-1. Helm tab jab kai env same template hon.
-2. Debug rendered file mein hota hai.
-3. Junior pehle kubectl seekhe.
-4. Secret values mein demo se zyada mat rakho.
-
-**Edges:** OCI chart ka idea same hai, command alag.
-:::
-
-## Assignment
-
-values.yaml likho jisme replicaCount 2, image repository demo/web, tag quoted 1.0.0, aur service type ClusterIP port 80 ho. Ek paragraph mein likho chart, release, aur values ka farq. Helm ho to kisi local chart pe helm template chalao aur kind Deployment dhoondo. Na ho to upgrade --install ka matlab likho. Public chart company cluster pe install mat karna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Helm Kubernetes se alag kaise hai?
+Chart aur release mein kya farq hai?
 ---
-Kubernetes objects chalata hai. Helm un objects ki YAML templates se banata hai aur release ke naam se track karta hai. Bina Helm ke kubectl apply kaafi hai jab file ek ho.
-
-Chart package hai. Release install hai. Values override hain. upgrade --install na ho to install, ho to upgrade. Yeh scheduler nahi hai.
+Chart templates aur default values ka package hai. `Chart.yaml`, `values.yaml`, aur `templates/` uske hisse hain. Release us chart ka ek installed naam hai, jaise `demo`. Same chart ki do releases alag values ke saath ho sakti hain. Helm Kubernetes ki jagah nahi hai. Yeh YAML generate karta hai. Cluster Deployment aur Service hi chalata hai.
 :::
 
 :::qa
-Render ke bina upgrade kyun risky hai?
+`helm template` aur `helm upgrade` mein kya farq hai?
 ---
-Template if poora Deployment chhupa sakta hai. Galat key empty image bana sakti hai. helm template yeh local dikhata hai. Apply ke baad debug mushkil hota hai.
-
-Labels ownership hain. Unhe mat mitana. Do charts same naam pe fight karte hain. Rendered YAML hi sach hai.
+`helm template` local text dikhata hai aur cluster ko touch nahi karta. Galat indent aur galat image yahin dikhte hain. `helm upgrade` usi release ke live objects badalta hai. `upgrade --install` release na ho to pehle banata hai. Install doosri baar same naam pe error de sakta hai. Roz ki command upgrade --install rakho, render padh kar.
 :::
 
 :::qa
-values mein tag quote kyun karte hain?
+`version` aur `appVersion` ek kyun nahi hain?
 ---
-YAML 1.0 ko number bana sakta hai aur tag string bigad jaati hai. Quotes string rakhti hain. Sample 1.0.0 quoted hai.
-
-Chhoti override file poori default copy se behtar hai. helm get values drift dikhata hai. Galat key chup ignore ho sakti hai.
+`version` chart ka version hai, jaise `0.1.0`. `appVersion` app ka note hai, jaise `1.27`. Helm image tab badalta hai jab template `appVersion` ya values ki `image.tag` padhe. Sirf `appVersion` badalne se container nahi badalta. Values mein tag pin rakho. Chart version templates ke change ke liye badhao.
 :::
 
 :::qa
-Rollback kubectl undo se alag kyun hai?
+Values mein Secret kyun nahi rakhte?
 ---
-Helm release ki purani values aur kai objects lagata hai. kubectl rollout undo ek Deployment ki revision hai. Idea milta hai, command aur scope alag hai.
-
-helm history rollback se pehle padho. uninstall ke baad history nahi milti. --atomic fail pe rollback karta hai.
+Values file git mein jaati hai aur `helm template` output mein value plain dikhti hai. Sample mein sirf `replicaCount`, image, aur port hain. Asli token wahan commit mat karo. `demo` se zyada sensitive value is chapter mein nahi hai. Public chart bhi pehle template aur values padh kar install karo. Extra cluster-wide objects us output mein dikh jaate hain.
 :::
-
-:::qa
-Public chart pe kya check karte ho?
----
-Pinned chart version, image tag, aur service type. LoadBalancer aap kholna nahi chahte to values mein ClusterIP karo. Repo URL ko code samjho.
-
-current-context galat cluster pe install kar dega. Chart version package hai. App version image ho sakti hai. Dono alag hain.
-:::
-
-:::qa
-Helm ke baad debug kaise hota hai?
----
-Rendered YAML ko kubectl se padho. get, describe, logs wahi hain. Package tool inki jagah nahi leta. Khali image ya missing kind render mein dikhta hai.
-
-Namespace check karo. Uninstall se pehle status ki resource list dekho. PVC reh sakti hai. Company release uninstall mat karna.
-:::
-

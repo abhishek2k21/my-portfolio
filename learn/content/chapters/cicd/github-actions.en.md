@@ -2,80 +2,67 @@
 title: "GitHub Actions"
 slug: github-actions
 section: cicd
+description: "A workflow YAML file has a trigger, a job, and steps. The runner is the machine that runs the steps."
+tags: ["github-actions", "workflow", "runner"]
 code: none
-description: "In workflow YAML a job runs on a runner, and the steps are checkout, a JDK, and a test."
-tags: [github-actions, yaml, ci, runner]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-In GitHub Actions a workflow is a YAML file that lives in the repo under .github/workflows. A trigger says when it runs, a job is the group of steps, and a runner is the machine that runs the steps. Think of the runner as a Jenkins agent: GitHub does the scheduling, and the work happens on the runner. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
+Without a workflow every pull request runs a different command, and a test that is green on a laptop goes red here when the runner has no JDK. You forget checkout. Where you'll see this in a real job, the file under `.github/workflows` runs the same steps on every push and pull request. An interviewer asks about the trigger, permissions, and `uses` versus `run`. This chapter teaches you to read that YAML.
 
-The file in this chapter runs on both push and pull_request for the main branch. Permissions stay limited to contents read. The steps are checkout, JDK 21, and an echo test. Echo is a placeholder. This site does not start Actions. The syntax is on [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) and the intro is on [Understand GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions). Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+## Definition
 
-## 1. Workflow, job, step
+In GitHub Actions a workflow is a YAML file that lives in the repo under `.github/workflows`. A trigger says when it runs. A job is a group of steps. A runner is the machine that runs the steps. A runner is like a Jenkins agent: GitHub does the scheduling, and the work happens on the runner.
 
-### 1.1 Three names
+A small example is `order-service-ci`. It runs on `push` and `pull_request` for `main`. Permissions stop at `contents: read`. The steps are checkout, JDK 21, and an echo test. Echo is a placeholder. This site does not start Actions.
 
-The workflow file is named order-service-ci. Inside it there is one job, build. The job has a list of steps. Do not mix those three layers. In Jenkins you had pipeline, stage, and step. Here you have workflow, job, and step. The names differ. The idea is close. If a step can fail, write down that the next step does nothing until that failure is fixed.
+## How it works
 
-One job runs on one runner. A second job can run in parallel, but this sample has only one so the list stays straight. A step either calls an action with uses, or runs a command with run. The sample has both kinds of steps. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+### Do not mix the three names
 
-### 1.2 The runner
+The workflow file is named `order-service-ci`. Inside it there is one job, `build`. The job has a list of steps. Those three layers are separate. In Jenkins you had a pipeline, a stage, and a step. Here you have a workflow, a job, and a step. The names differ, and the idea is close. One job runs on one runner. A second job can run in parallel, but this sample has only one so the list stays straight.
 
-runs-on ubuntu-latest asks for a GitHub-hosted runner. That is not your laptop. The command here runs on that fresh machine, not on the tools you installed at home. That is why the JDK step is separate. Java on a laptop is not enough. A green line with a skipped check is not a success, so name the check that must actually run.
+A step either calls an action with `uses`, or runs a shell command with `run`. The sample has both kinds. `uses` calls an action someone else wrote, with a version. `run` is your command. Do not merge the two into one line. Take an action when the work is common, such as checkout. Write a command when the test is yours.
 
-ubuntu-latest is a moving label. GitHub ties it to a current Ubuntu image, and the image changes over time. That is fine at the start. Later you can think about a pinned image if an update breaks the build. Reading the label is enough for now. When you retell this to a friend, use the demo order service and do not invent a private company story.
+### The runner is not your laptop
 
-## 2. Triggers
+`runs-on: ubuntu-latest` asks for a GitHub-hosted runner. The command here runs on that fresh machine, not on the tools installed on your laptop. That is why the JDK step is separate. Java on a laptop is not enough. `ubuntu-latest` is a moving label. GitHub ties it to a current Ubuntu image, and the image changes over time. That is fine at the start. Think about a pinned image later, when an update breaks the build. Reading the label is enough for now.
 
-### 2.1 push and pull_request
+A failed step stops the next step, as in Jenkins. Echo always exits zero, so the last step cannot be the gate. In your repo, write a command there that exits non-zero on failure. A zero exit makes the job green. A non-zero exit makes the job red. Do not treat an always-green echo as a passing suite.
 
-Under on, both push and pull_request are present, and both branch lists contain only main. Push means a branch update. A pull request means the review event. Tests should run on both. If you test only on push, a bug hides on the pull request. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+### Trigger and permissions
 
-A feature-branch pull request that targets main is caught by this filter. It is not a full substitute for Jenkins when. Here the trigger itself decides that the workflow starts. Deploy is not in this sample, so a pull request does not ship. Point at one line in the file and say what job that line has, then do the same for the next line.
+Under `on` you have both `push` and `pull_request`, and both branch lists contain only `main`. Push means a branch update. A pull request means a review event. Tests should run on both. Keep tests only on push and a bug hides on the pull request. A feature-branch pull request that targets `main` is caught by this filter. This is not a full substitute for Jenkins `when`. Here the trigger itself decides that the workflow starts. Deploy is not in this sample, so a pull request does not ship.
 
-### 2.2 permissions
+`permissions: contents: read` means the default token can read the repo and cannot write it. Read is enough for checkout and tests. Give extra write only when you deliberately create a release. A small permission does less damage at the start. Do not print the token in the log. There is no password in the YAML. If a step needs a secret, use the GitHub secret store, and do not write the value in the file. This sample has no such step.
 
-permissions contents read means the default token can read the repo and cannot write it. Read is enough for checkout and tests. Grant extra write only when you truly need to create a release. A small permission does less damage at the start. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
+### checkout and setup-java
 
-Do not print the token in the log. The rule is the same as a Jenkins secret. There is no password in the YAML. If a step needs a secret, use the GitHub secret store. Do not write the value in the file. The sample has no such step. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+`actions/checkout@v4` brings the repo onto the runner. Without this step the later commands never see the code. `actions/setup-java@v4` installs Java 21 from the Temurin distribution. `java-version: "21"` matches the JDK on this site, not an account id. `@v4` is a major-version pin. It is a moving tag, not a commit SHA. v4 is fine at the start. Later a team sometimes pins a SHA so an action update does not change the build quietly. For now it is enough to know that `uses` calls an action.
 
-## 3. The three steps
+YAML must not contain tabs. The indent is two spaces. The site parser reads this simple subset. A tab can fail the file before it reaches a runner. This file has no account id, no real bucket, and no token value.
 
-### 3.1 checkout and setup-java
+| | `uses` | `run` |
+| --- | --- | --- |
+| What it is | Calls a published action | Your shell command on the runner |
+| Syntax | `uses: actions/checkout@v4` | `run: echo "unit tests passed"` |
+| When to use | Common work such as checkout or a JDK | Your own test command |
+| Speed or memory | Download the action, then its work | Only your process |
+| Common pitfall | Treating `@v4` as a SHA | Echo is always zero, so it is not a gate |
 
-actions/checkout@v4 fetches the repo onto the runner. Without that step, later commands will not see the code. actions/setup-java@v4 installs Java 21 from the Temurin distribution. java-version 21 matches the JDK used on this site. It is not an account id. If a step can fail, write down that the next step does nothing until that failure is fixed.
+Choose `uses` for checkout and the JDK, and `run` for the test, because the suite is your command and echo cannot be the gate.
 
-@v4 is a major-version pin. It is a moving tag, not a commit SHA. v4 is fine at the start. Later, teams sometimes pin a SHA so an action update does not change quietly. For now it is enough to know that uses calls an action. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+### The idea next to Jenkins
 
-### 3.2 The test placeholder
+Both tools share one idea: a fixed order, a stop on failure, a secret kept out of the file, and the same tests on every change. A Jenkins agent is the Actions runner. A Jenkins stage is an Actions job and step. In an interview, change the tool name and keep the gate the same. This course did not start Jenkins or Actions. You have been reading files. When you have the tool, run a hello workflow on a small repo and then replace echo with a real test. Do not put a password in the YAML before that.
 
-The last step is run echo unit tests passed. That is not a real test. It shows where a command step sits. In your repo, write the command that exits non-zero on failure, such as gradle test. A zero exit is green. A non-zero exit turns the job red. A green line with a skipped check is not a success, so name the check that must actually run.
+The example output shows three lines: checkout, JDK 21, and unit tests passed. That is the order of the steps. A live log adds timestamps and download lines. Match the order, not every extra line.
 
-Echo always exits zero, so this step cannot become a gate. Read it as a placeholder. When you change the command, first watch a known failing test go red. Do not decide the suite passed because an echo stayed green. When you retell this to a friend, use the demo order service and do not invent a private company story.
+## Example
 
-## 4. What this page does not run
-
-### 4.1 Example lines
-
-The example output shows three lines: checkout, JDK 21, and unit tests passed. That is the order of the steps. This site did not call GitHub. A live log will include the action's own timestamps and download lines. Match the order, not every extra line. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
-
-The YAML should contain no tabs, the indent is two spaces, and there is no anchor. The site parser checks that subset. If you add a tab while copying, the file can fail while being read, before it ever reaches a runner. Point at one line in the file and say what job that line has, then do the same for the next line.
-
-### 4.2 Jenkins beside Actions
-
-The idea of both tools is the same: a fixed order, a stop on failure, a secret kept out of the file, and the same tests on every change. Jenkins has an agent. Actions has a runner. Jenkins has a stage. Actions has a job and a step. In an interview, change the tool name and keep the gate the same. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
-
-This course did not start Jenkins or Actions. You read files. When you have the tool, run the hello workflow on a small repo, then replace echo with a real test. Before that, do not put a password in the YAML. Leave the demo names in place while you are only learning. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This GitHub Actions workflow is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
+The workflow below is the shape of a file under `.github/workflows`. The syntax page is [workflow syntax](https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions). AWS is the next course. Here you only have a CI workflow.
 
 ```yaml ci.yml
 name: order-service-ci
@@ -103,7 +90,7 @@ jobs:
         run: echo "unit tests passed"
 ```
 
-Example output, not run in CI:
+Guess whether the test line comes after checkout. The text below is example output, not a live server.
 
 ```output
 checkout
@@ -111,159 +98,68 @@ JDK 21
 unit tests passed
 ```
 
-### 5.2 What you type next
+The first line is the checkout step. The second line is the JDK step. The third line is echo, not a real suite. This site did not call GitHub. A live log will be longer. The order should stay the same.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why does `contents: read` do less damage than write?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A workflow has a trigger, a job, and steps. | Use this as the map.
-line: The runner is not my laptop. | Use this before you skip setup-java.
-line: Tests should run on the pull request too. | Use this when the trigger is only push.
-line: contents read is enough for checkout and tests. | Use this before you grant write.
-line: Echo is not a test gate. | Use this when the sample stays green.
-line: This page did not call GitHub. | Use this about the example log.
+:::answer
+The default token can read the repo and cannot write it. Read is enough for checkout and tests. Give write only when you deliberately create a release. A small permission stops a wrong step from changing the repo. Do not write a token value in the YAML.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Forgetting checkout. Later commands never see the repo.
+- Treating Java on a laptop as enough. The runner is a fresh machine, so the JDK step is separate.
+- Keeping tests only on `push`. A bug hides on the pull request.
+- Setting `permissions` to write when you are only running tests. Give the token fewer rights.
+- Treating echo as a passing suite. Echo always exits zero.
 
 ## Summary
 
-- **1. Workflow, job, step.** The workflow file is named order-service-ci. Inside it there is one job, build. The job has a list of steps. Do not mix those three layers. In Jenkins you had pipeline, stage, and step. Here you have workflow, job, and step. The names differ. The idea is close. If a step can fail, write down that the next step does nothing until that failure is fixed.
-- **2. Triggers.** Under on, both push and pull_request are present, and both branch lists contain only main. Push means a branch update. A pull request means the review event. Tests should run on both. If you test only on push, a bug hides on the pull request. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
-- **3. The three steps.** actions/checkout@v4 fetches the repo onto the runner. Without that step, later commands will not see the code. actions/setup-java@v4 installs Java 21 from the Temurin distribution. java-version 21 matches the JDK used on this site. It is not an account id.
-- **4. What this page does not run.** The example output shows three lines: checkout, JDK 21, and unit tests passed. That is the order of the steps. This site did not call GitHub. A live log will include the action's own timestamps and download lines. Match the order, not every extra line.
-- **5. Edge.** The Jenkins stage name differs. The idea is close.
+- **Workflow.** The YAML holds a trigger, a job, and steps. The file lives under `.github/workflows`.
+- **Runner.** `ubuntu-latest` is not your laptop. Tools are installed here.
+- **Trigger.** Both `push` and `pull_request` run tests on `main`.
+- **Read.** `contents: read` stops the token from writing.
+- **uses and run.** Checkout and the JDK are actions. The test is your command, and echo is not a gate.
 
-## Practice Questions
+In the next course, Cloud Basics with AWS, you will start with EC2 and read the basic cloud services.
 
-1. What is the difference between a workflow, a job, and a step?
+## Practice
 
-:::answer
-**Answer:** The workflow is the file, the job runs on a runner, and a step is one action or command.
-
-1. Do not give all three one name.
-2. The sample has one job.
-3. uses and run are two kinds of steps.
-
-**Edges:** The Jenkins stage name differs. The idea is close.
-:::
-
-2. Why is the runner not your laptop?
+1. Why is the runner different from a laptop?
 
 :::answer
-**Answer:** runs-on ubuntu-latest asks for a fresh GitHub machine.
-
-1. That is why the JDK step is separate.
-2. Java on a laptop is not enough.
-3. ubuntu-latest is a moving label.
-
-**Edges:** A local green run does not make the runner green.
+`runs-on: ubuntu-latest` asks for a fresh GitHub-hosted machine. The tools installed on your laptop are not on it. That is why checkout and setup-java are separate steps. Green on a laptop does not make the workflow green. The command runs on that runner, and a failure turns the job red.
 :::
 
-3. Why are both push and pull_request present?
+2. Why can echo not be the test gate?
 
 :::answer
-**Answer:** So the same tests also run on the review event.
-
-1. A bug can hide if you only use push.
-2. The filter is main.
-3. Deploy is not in this file.
-
-**Edges:** The trigger is not a full substitute for Jenkins when.
+Echo always exits zero, even when the suite should fail. Zero makes the job green. Non-zero makes the job red. The sample echo only shows where the step sits. In your repo, replace it with a command that exits non-zero when an assertion fails. First watch a known failing test go red.
 :::
 
-4. Why is contents read enough?
-
-:::answer
-**Answer:** Checkout and tests do not need write.
-
-1. Grant write when you need a release.
-2. Do not print the token.
-3. There is no password in the YAML.
-
-**Edges:** Extra permission does more damage.
-:::
-
-5. What does @v4 mean?
-
-:::answer
-**Answer:** The major version tag of the action, not a commit SHA.
-
-1. uses calls an action.
-2. A SHA pin is a later decision.
-3. Without checkout the code is not there.
-
-**Edges:** java-version 21 is not an account id.
-:::
-
-6. Why is the echo step not a gate?
-
-:::answer
-**Answer:** Echo always exits zero.
-
-1. Watch a failing test go red.
-2. Change the command.
-3. The example log is not live.
-
-**Edges:** An always-green echo does not mean the suite passed.
-:::
-
-## Assignment
-
-On paper, write a short workflow: triggers push and pull_request on main, permissions contents read, one job, and three steps for checkout, setup-java 21, and the name of a test command that exits non-zero on failure. Do not write echo as the gate. Under it, write one line that the runner is not your laptop. Do not write a token value. Think in two-space indents, not tabs.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-How would you map GitHub Actions onto Jenkins?
+How would you name the three parts of a GitHub Actions workflow?
 ---
-Call the runner an agent, and call GitHub's scheduling the controller side. The workflow file is the pipeline file. A job and a step are close to stages and steps. The names are not the same.
-
-The gate should stay the same: stop on failure, keep the secret out of the file, and run the same tests on every change. Changing the tool does not change those rules.
+A workflow is the YAML file under .github/workflows, and a trigger starts it. A job is the group of steps inside it, and one job runs on one runner. A step either calls an action with uses, such as checkout, or runs a shell command with run. A runner is like a Jenkins agent. A failed step stops the next step. A secret stays in the GitHub secret store, not in the file.
 :::
 
 :::qa
-Why do you not treat ubuntu-latest as a pinned image at the start?
+Why are both push and pull_request present?
 ---
-It is a moving label tied to a current Ubuntu image. That is fine at the start because you are learning the shape. Think about a pin when an image update breaks the build.
-
-The runner is not your laptop. That is why the JDK step is separate. Local Java does not make this job green. The sample did not start a runner.
+Push runs the tests on a branch update. A pull request runs the same tests on the review event, so a bug shows up before the merge. Keep tests only on push and the bug hides on the pull request. The sample limits both to the main branch. Deploy is not in this file, so a pull request does not ship. The trigger is not a full substitute for Jenkins when.
 :::
 
 :::qa
-Why do you want tests on the pull request?
+Why does contents read do less damage than write at the start?
 ---
-Because the bug should show during review, not after the merge. A push-only trigger can miss the pull request event. The sample keeps both triggers, with a main branch filter.
-
-Deploy is not in this file. Shipping on every pull request is not part of this lesson. Do not treat the trigger as the whole security lock that Jenkins when also is not.
+Read lets the token read the repo and does not let it write. That is enough for checkout and tests. Give write only when you deliberately create a release. A small permission limits the damage of a wrong step. Do not print the token in the log. The YAML has no password. The sample has no secret step.
 :::
 
 :::qa
-What can you not do with contents read?
+Why is actions/checkout@v4 not a SHA pin?
 ---
-The default token cannot write the repo. Read is enough for checkout and tests. If you need to create a release, grant write separately, not on every job.
-
-Do not put the token in the log. There is no password in the YAML. If you need a secret, use the store. The sample has no secret step.
+@v4 is a moving tag for a major version, not one commit SHA. That is fine at the start, because checkout is common work. Later a team can pin a SHA so an action update does not quietly break the build. Without checkout, a later command never sees the code. setup-java installs Java 21 from Temurin in the same way, because the runner does not already have that JDK.
 :::
-
-:::qa
-Why do you not treat echo as a test gate?
----
-Echo always exits zero, even when the code is broken. The gate is the command that exits non-zero on failure. The sample echo only shows where the step sits.
-
-When you change the command, confirm red with a known failing test. Do not call the suite passed because a line stayed green. The example output is not a live run.
-:::
-
-:::qa
-What does the YAML parser check here?
----
-It checks two-space indent, no tabs, and no anchors. That is the subset the site build reads. It does not mean GitHub ran the workflow.
-
-Tabs make the file fail while it is being read, before a runner. The example lines show the order. A live log will add extra download lines.
-:::
-

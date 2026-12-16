@@ -2,247 +2,130 @@
 title: "Scrum Roles"
 slug: scrum-roles
 section: agile
+description: "Product owner kaam ko order karta hai, team banati hai, aur scrum master blockers hatata hai. Scrum master boss nahi hota."
+tags: ["scrum", "product-owner", "scrum-master"]
 code: none
-description: "Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai. Teen roles. Product owner boss of people nahi, owner of order. Team khud decide karti hai kaise banana hai. Scrum master manager nahi."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter ki pehli line yeh hai: "The product owner orders the work. The team builds it. The scrum master clears blockers". Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai. Teen roles. Product owner boss of people nahi, owner of order. Team khud decide karti hai kaise banana hai. Scrum master manager nahi. Rule baad mein aata hai. Pehle muh se bolo, kyunki job aur sadak pe time table dekhne ka nahi hota.
+Bina roles ke sab log bolte hain aur koi order decide nahi karta. Team wait karti hai, kyunki do log do alag cheezein pehli kehte hain. Bina is split ke der ki wajah chhup jati hai. Interviewer poochta hai ki scrum master boss hai ya nahi, aur backlog kaun order karta hai. Asli job mein product owner refund status ko pehla rakhta hai, team us page ko banati hai, aur scrum master atka hua test account khulwata hai.
 
-Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir teen jagah ki line bolo. Phir galat line ko sahi line mein badlo: "The scrum master assigns my tasks" ki jagah "I pull the next story. The scrum master helps if I am blocked". Phone pe ek take lo. Ek baar suno. Ek jaldi shabd dubara bolo. Phir ruk jao. Dus take ki zaroorat nahi hai.
+## Definition
 
-## 1. Pehle line bolo
+Scrum teen kaam alag rakhta hai. Product owner kaam ko order karta hai. Team slice banati hai. Scrum master blockers hatata hai aur kaam karne ka tarika bachata hai. English mein in naam ko product owner, team, aur scrum master kehte hain. Scrum master task assign nahi karta aur backlog rank nahi karta. Woh boss nahi hai.
 
-### 1.1 Muh ki line
+Chhota example: refund status list ke top pe hai. Team kehti hai receipt is hafte nahi samayegi. Scrum master test account ka block hatata hai. Teen lines, teen log, teen alag faisle.
 
-Pehle yeh bolo: "The product owner orders the work. The team builds it. The scrum master clears blockers". Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai.
+## How it works
 
-Teen roles. Product owner boss of people nahi, owner of order. Team khud decide karti hai kaise banana hai. Scrum master manager nahi. Aaj office mein ek colleague ko sirf yeh line bolo aur ruk jao. Matlab itna hai ki sunne wala ek fact le jaye. Agar dimagh Hindi se translate kare, line dobara bolo. Grammar ka naam unhe nahi chahiye.
+### Product owner order rakhta hai
 
-### 1.2 Flow dekho
+Product owner users se baat karta hai aur ek ordered list rakhta hai. Upar wahi story hai jo pehle banani hai. Agar do log list rank karen, team ko do pehli cheezein milti hain. Phir koi asli pehla nahi rehta. Isliye order ek jagah rehta hai. Product owner late idea ko na keh sakta hai. Woh na isliye kehta hai kyunki is hafte ka slice pehle se chuna hua hai. Naya idea list mein aata hai, top pe tab aata hai jab woh is hafte ke seekh se zyada zaroori ho. Order likha hota hai. Meeting mein boli hui yaad order nahi hai.
 
-Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
+### Team kaise banaye, yeh team decide karti hai
 
-Order: Product owner order karta hai. Build: Team banati hai. Block: Scrum master blocker hatata hai. Pull: Aap agla kaam khud lo. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
+Team top story tab uthati hai jab uske paas jagah ho. Scrum master unhe card nahi thamaata. Woh isliye, kyunki kaise banana hai yeh unka hunar hai. Product owner yeh kehta hai ki shopper status dekhe. Team yeh decide karti hai ki page kaun sa check karegi aur kaun sa hissa pehle likhegi. Agar receipt hafte mein nahi samati, team yeh kehti hai. Product owner phir scope hilata hai. Team backlog ko chhup kar reorder nahi karti, kyunki order product ka faisla hai. Build ka faisla unka hai.
 
-## 2. Line kaise banti hai
+### Scrum master boss nahi hai
 
-### 2.1 Hisse
+Scrum master process ka coach hai. Woh blocker dekhta hai. Test data nahi hai, review atki hai, ya subah ki meeting kaam kha gayi. Woh blocker hatata hai. Woh logon ko rate nahi karta. Woh yeh nahi kehta ki aaj kaun si file likhni hai. Agar woh task assign kare, toh order aur build dono uske paas chale jaate hain. Phir pata nahi chalta ki kaun sa faisla fail hua. Company mein manager ho sakta hai. Woh alag naukri hai. Scrum master wahi naukri nahi hai. Interview mein yeh mat bolo ki scrum master team ka boss hota hai.
 
-Product owner: value aur order.
+### Teen faisle mix mat karo
 
-Developers: testers bhi is team mein. Scrum master: meeting useful rahe, blocker hate. Scrum master ko status report mat do jaise woh aapke boss hon. Blocker do.
+Order ek product decision hai. Build ek skill decision hai. Blocker ek flow decision hai. Ek insaan teenon kare to chhup jata hai ki is hafte der kis wajah se hui. Product owner build ka tarika dictate kare to team apna hunar use nahi kar paati. Team order badal de to users ka pehla sawal neeche chala jata hai. Scrum master backlog rank kare to woh product owner ban jata hai, aur blocker chhoot jata hai. Teeno baat karte hain. Baat ka matlab roles mix karna nahi hai. Product owner hafte ke end pe seekh sunta hai aur agla order likhta hai. Team batati hai kya samaaya. Scrum master batata hai kaun si cheez flow rokti rahi.
 
-### 2.2 Doosra hissa
+| | Product owner | Team | Scrum master |
+| --- | --- | --- | --- |
+| Kya hai | Kaam ka order | Slice ka build | Blocker ka ilaaj |
+| Syntax | Ek ordered list, ek pehla item | Top story pull karo jab jagah ho | Blocker likho aur use hatao |
+| Kab use karo | Jab agla kya hai, yeh decide ho | Jab kaise banana hai, yeh decide ho | Jab koi cheez aaj ka kaam rok rahi ho |
+| Speed ya memory | Ek list yaad rehti hai, do first items nahi | Ek waqt pe ek card, adhoora dher nahi | Blockers ki chhoti list, task list nahi |
+| Common pitfall | Team ko task assign kar dena | Bina product owner ke backlog reorder karna | Boss ban kar rating aur assignment karna |
 
-Scrum master ko status report mat do jaise woh aapke boss hon.
+Teeno roles alag rakho, kyunki order, build, aur blocker teen alag faisle hain. Scrum master ko boss isliye mat banao kyunki phir blocker chhoot jata hai aur order do jagah chala jata hai.
 
-Scrum master ko status report mat do jaise woh aapke boss hon. Blocker do. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "The product owner orders the work. The team builds it. The scrum master clears blockers" pe wapas aao.
+## Example
 
-## 3. Teen jagah, ek fact
+Teen lines neeche hain. Output se pehle guess karo: kaun si line kis role ki hai. Neeche ka text example output hai, live server nahi.
 
-### 3.1 Chhota turn
+```text
+Refund status is first
+The receipt does not fit this week
+The test account is unblocked
+```
 
-Char line ka chhota turn kaafi hai. Notes mat dekho.
+Neeche ka text example output hai, live server nahi.
 
-Product owner ne refund status pehle rakha. Team ne story uthayi. Logs pe block hoon. Scrum master access dilwata hai. English mein wahi turn: The product owner says refund status is first. The team picks up the story. I am blocked on logs. The scrum master helps me get access. Phir sawal: What do you think? Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
+```output
+order: product owner
+build: team
+blocker: scrum master
+```
 
-### 3.2 Kaun sun raha hai
+Pehli line order hai. Product owner ne kaha ki status pehle aayega. Doosri line build ka faisla hai. Team ne kaha ki receipt is hafte nahi samayegi. Teesri line blocker hai. Scrum master ne test account khulwaya. Teenon lines ek hi page ke baare mein hain, phir bhi teen faisle hain. Ek insaan teenon bole to baaki do sawal chhup jaate hain.
 
-Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
+Khud try karo. Standup mein scrum master har person ko aaj ki file de deta hai. Ismein kaun sa role toot raha hai?
 
-Office: "I do not wait for the scrum master to tell me the next bug." — Agla bug scrum master se nahi poochta. Street: "The person who orders the menu is not the person who cooks." — Menu order karne wala alag, banane wala alag. Home: "I will explain the three roles without a chart." — Teen roles bina chart ke. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
-
-## 4. Galti aur repair
-
-### 4.1 Galat line
-
-"The scrum master assigns my tasks" mat bolo. "I pull the next story. The scrum master helps if I am blocked" bolo.
-
-Assign karna purana manager model hai. Pull karna team ka kaam hai.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.
-
-### 4.2 Zor se repair
-
-Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
-
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "The product owner orders the work. The team builds it. The scrum master clears blockers" bolo. Chhoti team mein ek insaan do roles kar sakta hai. Dono ka kaam alag rakho.
-
-## 5. Galtiyan jo chhodni hain
-
-Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
-
-### 5.1 Slip aur fix
-
-Log "The scrum master assigns my tasks" bol dete hain. Aap "I pull the next story. The scrum master helps if I am blocked" bolo. Assign karna purana manager model hai. Pull karna team ka kaam hai.
-
-### 5.2 Sahi line bolo
-
-:::speak
-voice: en-US
-line: I pull the next story. The scrum master helps if I am blocked | Assign karna purana manager model hai. Pull karna team ka kaam hai.
+:::answer
+Scrum master blocker hatata hai. Woh task assign nahi karta. File kaun likhegi, yeh team ka faisla hai. Jab scrum master assignment kare, woh boss ban jata hai, aur asli blocker, jaise atka hua test account, list pe aata hi nahi.
 :::
 
-Speaker dabao, ruko, aur gap mein repeat karo. Aage mat padho. Ek line, phir aawaz, phir agali line.
+## Common mistakes
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai.
-line: I do not wait for the scrum master to tell me the next bug. | Agla bug scrum master se nahi poochta.
-line: The person who orders the menu is not the person who cooks. | Menu order karne wala alag, banane wala alag.
-line: I will explain the three roles without a chart. | Teen roles bina chart ke.
-line: I pull the next story. The scrum master helps if I am blocked. | Assign karna purana manager model hai. Pull karna team ka kaam hai.
-line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: What do you think? | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
-line: The team picks up the story. | Turn ki doosri line, detail ke liye.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Scrum master ko team ka boss maan lena aur usse task assign karwana.
+- Do logon ko backlog rank karne dena, isliye do cheezein ek saath pehli ho jaayein.
+- Team ka backlog chhup kar reorder karna, bina product owner ke.
+- Product owner ko yeh dictate karne dena ki kaun si file pehle likhi jayegi.
+- Blocker ko status novel mein chhupa dena, isliye scrum master use hata hi na sake.
 
 ## Summary
 
-- **1. Pehle line bolo.** Pehle yeh bolo: "The product owner orders the work. The team builds it. The scrum master clears blockers". Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai.
-- **2. Line kaise banti hai.** Product owner: value aur order.
-- **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
-- **4. Galti aur repair.** "The scrum master assigns my tasks" mat bolo. "I pull the next story. The scrum master helps if I am blocked" bolo.
-- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **Product owner.** Woh ek ordered list rakhta hai aur batata hai ki agla kya hai.
+- **Team.** Woh slice banati hai aur yeh decide karti hai ki build kaise hoga.
+- **Scrum master.** Woh blockers hatata hai. Woh boss nahi hai aur task assign nahi karta.
+- **Teen faisle.** Order, build, aur blocker alag rehte hain, taaki der ki wajah chhupe nahi.
+- **Manager alag hai.** Company ka manager ho sakta hai. Woh scrum master ki naukri nahi hai.
 
-## Practice Questions
+Agla chapter Scrum Events hai. Wahan planning, standup, review, aur retro apna apna ek kaam karte hain.
 
-1. Apni line bolo, jaise aap khud bol rahe ho.
+## Practice
 
-:::answer
-**Jawab:** Model: The product owner orders the work. The team builds it. The scrum master clears blockers. Apna naam ya sheher mat badlo is drill mein.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: The product owner orders the work. The team builds it. The scrum master clears blockers
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Apna naam ya sheher mat badlo is drill mein.
-:::
-
-2. Wahi fact kisi aur ke baare mein bolo.
+1. Do log kehte hain ki unki story pehli hai. Team ko kya karna chahiye?
 
 :::answer
-**Jawab:** Model: I do not wait for the scrum master to tell me the next bug. Agar ending gir jaye to line do baar bolo.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: I do not wait for the scrum master to tell me the next bug
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Agar ending gir jaye to line do baar bolo.
+Team ko ek ordered list chahiye, do pehli stories nahi. Product owner ek pehla item choose karta hai. Doosri story list mein rehti hai, top pe nahi. Bina ek order ke team wait karti hai, ya galat tukda pehle bana leti hai.
 :::
 
-3. Negative bolo, taaki naa bhi clear ho.
+2. Test account atka hai aur scrum master logon ki rating likh raha hai. Kya galat hai?
 
 :::answer
-**Jawab:** Model: I pull the next story. The scrum master helps if I am blocked. Sirf head shake kaafi nahi hai.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: I pull the next story. The scrum master helps if I am blocked
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sirf head shake kaafi nahi hai.
+Scrum master ka kaam blocker hatana hai. Atka hua test account wahi blocker hai. Rating boss ka kaam lagti hai, aur yeh role woh kaam nahi karta. Jab tak account nahi khulta, status page ka check nahi chal sakta.
 :::
 
-4. Sawal banao.
-
-:::answer
-**Jawab:** Model: What do you think? Sawal ke baad ruk jao. Apna jawab mat laga do.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: What do you think?
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sawal ke baad ruk jao. Apna jawab mat laga do.
-:::
-
-5. Galat line ko repair karo.
-
-:::answer
-**Jawab:** Model: I pull the next story. The scrum master helps if I am blocked. Assign karna purana manager model hai. Pull karna team ka kaam hai.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: I pull the next story. The scrum master helps if I am blocked
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Assign karna purana manager model hai. Pull karna team ka kaam hai.
-:::
-
-6. Do line bolo: fact, phir ek detail.
-
-:::answer
-**Jawab:** Model: The product owner orders the work. The team builds it. The scrum master clears blockers. The team picks up the story. Chhoti team mein ek insaan do roles kar sakta hai. Dono ka kaam alag rakho.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: The product owner orders the work. The team builds it. The scrum master clears blockers. The team picks up the story.
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Chhoti team mein ek insaan do roles kar sakta hai. Dono ka kaam alag rakho.
-:::
-
-## Assignment
-
-Aaj office mein ek colleague ko "The product owner orders the work. The team builds it. The scrum master clears blockers" bolo, phir ek detail add karo. Phone pe record karo. Ek baar suno. Jo shabd jaldi ho gaya, use dubara bolo. Chhoti team mein ek insaan do roles kar sakta hai. Dono ka kaam alag rakho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Main beech mein freeze ho jaata hoon. Pehli line kaun si rakhun?
+Scrum ke teen roles kya karte hain?
 ---
-Pehli line yeh rakho: "The product owner orders the work. The team builds it. The scrum master clears blockers". Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai. Teen roles. Product owner boss of people nahi, owner of order. Team khud decide karti hai kaise banana hai. Scrum master manager nahi.
-
-Agar beech mein ruk jao to "Let me think." bolo aur usi line pe wapas aao. Nayi kahani mat shuru karo.
+Product owner kaam ko order karta hai, ek list, ek pehla item. Team slice banati hai aur yeh decide karti hai ki build kaise hoga. Scrum master blockers hatata hai aur kaam karne ka tarika bachata hai. Woh task assign nahi karta. Teen faisle alag isliye hain taaki der ki wajah chhupe nahi.
 :::
 
 :::qa
-Line ke hisse kis order mein aate hain?
+Scrum master boss kyun nahi hai?
 ---
-Product owner: value aur order. Developers: testers bhi is team mein. Scrum master: meeting useful rahe, blocker hate.
-
-Scrum master ko status report mat do jaise woh aapke boss hon. Blocker do.
+Boss task de, rating kare, aur order bhi rakhe to yeh pata nahi chalta ki fail order tha, build tha, ya blocker. Scrum master sirf flow saaf karta hai. Test account, atki review, aur lambi meeting uske sawal hain. Company ka manager alag ho sakta hai. Woh is role ka naam nahi hai.
 :::
 
 :::qa
-Galat line itni buri nahi lagti. Log samajh jaate hain. Phir bhi kyun badlun?
+Backlog kaun reorder kar sakta hai?
 ---
-Assign karna purana manager model hai. Pull karna team ka kaam hai. Sahi line: "I pull the next story. The scrum master helps if I am blocked".
-
-Sunne wala meaning guess kar sakta hai, lekin aap ko har baar us guess pe depend nahi karna chahiye. Sahi line se aap kam mehnat mein clear hote ho.
+Product owner order rakhta hai, kyunki yeh product ka faisla hai ki user ko pehle kya chahiye. Team yeh keh sakti hai ki story hafte mein nahi samayegi. Woh chhup kar list ulta nahi karti. Scrum master bhi rank nahi karta. Woh kare to blocker chhoot jata hai aur do log order rakhne lagte hain.
 :::
 
 :::qa
-Office mein is line ka ek version kya hai?
+Team story ko na kyun keh sakti hai?
 ---
-Agla bug scrum master se nahi poochta. Line: "I do not wait for the scrum master to tell me the next bug".
-
-Standup ya message mein yahi ek line kaafi hai. Uske baad blocker ya sawal, agar ho to.
+Agar receipt is hafte mein nahi samati, team yeh kehti hai. Yeh build ka faisla hai, order ka inkaar nahi. Product owner phir scope hilata hai aur status page is hafte rehne deta hai. Team ka na isliye zaroori hai kyunki hafte ki date tab tikti hai jab slice hafte mein samaaye.
 :::
-
-:::qa
-Ghar ya bahar is line ko kaise bolun, bina office ke shabd ke?
----
-Menu order karne wala alag, banane wala alag. Teen roles bina chart ke.
-
-Product owner ne refund status pehle rakha. Team ne story uthayi. Logs pe block hoon. Scrum master access dilwata hai.
-:::
-
-:::qa
-Agar shabd bhool jaun to kya bolun?
----
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir simple shabd se kaam chalao. Perfect noun ka wait mat karo.
-
-Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. Doosre insaan ko turn dene se aap ko ek second milta hai.
-:::
-

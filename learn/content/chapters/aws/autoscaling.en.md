@@ -1,81 +1,60 @@
 ---
-title: Autoscaling
+title: "Autoscaling"
 slug: autoscaling
 section: aws
-code: none
 description: "An Auto Scaling group keeps a desired count. Min 1, max 2, and desired 1 are lesson choices."
-tags: [autoscaling, aws, asg, capacity]
+tags: ["autoscaling", "aws", "asg"]
+code: none
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-An Auto Scaling group, or ASG, keeps the instance count near a desired number. If an instance falls over, the group can start a new one. This is different from a load balancer: the balancer spreads traffic, and the ASG keeps the count. Docs: [What is EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html). Least privilege means the policy allows only the action you named on purpose.
+If one instance dies and nothing starts a new one, users are left without that machine. Write a huge max and a mistake can open many machines. Where you'll see this in a real job, a group keeps the count near desired, min is the floor, and max is the ceiling. An interviewer asks about the three numbers, ELB health, and scale in. This chapter teaches that count. This page does not call AWS.
 
-The sample has MinSize 1, MaxSize 2, and DesiredCapacity 1. Those are lesson choices, not a measurement of a city's rush, and not a fleet size from Ola. Subnet ids and a launch template id are missing, because I will not invent them. There is no account id. Move on when you can tell a placeholder from a real value without looking back at the file.
+## Definition
 
-## 1. Three numbers
+An Auto Scaling group, or ASG, keeps the count of instances near a desired number. If an instance dies, the group can start a new one. This is different from a load balancer. The balancer sends traffic. The ASG keeps the count.
 
-### 1.1 Min desired max
+A small example sets `MinSize` to `1`, `MaxSize` to `2`, and `DesiredCapacity` to `1`. These are lesson choices, not a measurement of a rush. `HealthCheckType` is `ELB`. A subnet id, a launch template id, and an account id are not in this JSON. The name `demo-orders-asg` is a placeholder.
 
-MinSize is the floor. You should not go below it. DesiredCapacity is the target. MaxSize is the ceiling. In the sample the floor is 1, the target is 1, and the ceiling is 2, so this lesson does not think past two machines. This is not a load test result. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
+## How it works
 
-If you write desired above max, the group gets confused. First learn the order of the three numbers: min is less than or equal to desired, and desired is less than or equal to max. The sample follows that order. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
+### The order of the three numbers
 
-### 1.2 Not a metric
+`MinSize` is the floor, and the count should not go below it. `DesiredCapacity` is the target. `MaxSize` is the ceiling. In the sample the floor is `1`, the target is `1`, and the ceiling is `2`, so this lesson does not go past two machines. This is not the result of a load test. Write desired above max and the group does not accept the set. The order is: min less than or equal to desired, desired less than or equal to max. The sample follows that order. Check field names in [EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html).
 
-A scaling policy can be based on CPU or request count. The sample has no policy, only sizes. I did not write a CPU percent, because that would be a measured metric and no metric was collected here. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
+A scaling policy can be based on CPU or request count. The sample has no policy, only sizes. I did not write a CPU percent, because that would be a measured metric and no metric was collected here. When you add a policy, the threshold is your decision. Do not copy a number from a blog and treat it as production. Understand the desired count by hand first. Then an automatic policy.
 
-When you add a policy, the threshold will be your decision. Do not copy 70 percent from a blog and call it production. First understand the desired count by hand. Then add an automatic policy. Read the JSON from top to bottom and name the one field a beginner should change first.
+### Health and replace
 
-## 2. Health and replace
+`HealthCheckType` `ELB` means the group trusts the load balancer's health. If a target is unhealthy, the group can replace it. EC2 health is a different check. The sample writes ELB because the previous chapter was the balancer. Replace means a new instance should come from the launch, not a hand fix over SSH. That is why a launch template is needed later. A template id starts with `lt-`. It is not in the sample.
 
-### 2.1 Replace
+Scale out adds a new instance when load rises. Scale in removes an instance when load falls. This is not automatic in the sample, because there is no policy. Learn the names first. There is no request-per-second number here. During scale in a user may still be on that instance. The balancer should take it out first, then terminate. That is the idea of connection draining. The sample does not write draining seconds. Read the default from the docs.
 
-HealthCheckType ELB means the group trusts the load balancer health. If a target is unhealthy, the group can replace it. EC2 health is a different check. The sample writes ELB because the previous chapter was the balancer. The output below is an example. This site did not call a cloud API. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+### Subnet and template come later
 
-Replace means the same code should arrive on a new instance, not a hand fix over SSH. That is why you need a launch template later. A template id starts with lt-. It is not in the sample. The docs link is there so you can check the field names yourself instead of inventing them.
+An ASG needs subnets so an instance can boot in a network. The sample leaves out `VPCZoneIdentifier`. Add your own subnet ids when you have a VPC. The name `demo-orders-asg` is a placeholder. A launch template gathers the AMI, the type, and user data. The AMI should still come from the catalog, not from a placeholder on this page. You can keep the template in a file separate from the ASG. Here there is one JSON, for the sizes.
 
-### 2.2 Scale out and in
+`MaxSize` `2` is small so a mistake does not open a hundred machines. In production, max is your budget cap. Do not write `100` without knowing it. This page does not start an instance, so no bill comes from here. Desired `1` is enough for practice. Set it to `2` and two machines will run when the group is actually created. The sample does not create one.
 
-Scale out adds an instance when load grows. Scale in removes an instance when load drops. This is not automatic in the sample, because there is no policy. Learn the names first. There is no request-per-second number here. Least privilege means the policy allows only the action you named on purpose. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+| | Load balancer | Auto Scaling group |
+| --- | --- | --- |
+| What it is | Sends traffic to healthy targets | Keeps a count of instances |
+| Syntax | A target group and `/health` | Min, desired, max, health type |
+| When to use | When the user arrives through one DNS name | When a dead machine needs a new one |
+| Speed or memory | Time for the check | Boot time of a new instance |
+| Common pitfall | Health always returns 200 | A huge max, and the bill jumps |
 
-During scale in, a user may still be on that instance. The balancer should take it out first, then terminate. That is the idea of connection draining. The sample does not write draining seconds. Read the default from the docs. Move on when you can tell a placeholder from a real value without looking back at the file.
+You want both, but the work differs: the balancer sends traffic, and the ASG keeps the count. Choose the ASG for the count.
 
-## 3. What you attach later
+### The order of learning
 
-### 3.1 Subnets and template
+First a VPC, then an instance, then a balancer, then an ASG. An ASG alone cannot boot without a subnet. The sample leaves ids out so you do not forget that order. The example output calls the sizes lesson choices. It is not live activity. When you create a group, the console will show instances. Do not bring their ids here. This file has no account id.
 
-An ASG needs subnets so an instance boots inside a network. The sample omits VPCZoneIdentifier. Put your own subnet ids in when you have a VPC. The name demo-orders-asg is a placeholder. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
+## Example
 
-A launch template gathers the AMI, the type, and user data. The AMI is still a lesson id like ami-placeholder until you take one from the catalog. You can keep the template in a file separate from the ASG. Here one JSON only has the sizes. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
-
-### 3.2 Cost of max
-
-MaxSize is 2 so a mistake cannot open a hundred machines. In production, max is your budget cap. Do not write 100 without meaning to. This page starts no instance, so no bill starts here. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
-
-Desired 1 is enough for practice. If you set it to 2, two machines will run when the group is actually created. The sample does not create it. The example output calls the sizes lesson choices. Read the JSON from top to bottom and name the one field a beginner should change first.
-
-## 4. Read the JSON
-
-### 4.1 Five keys
-
-The keys are AutoScalingGroupName, MinSize, MaxSize, DesiredCapacity, and HealthCheckType. There is no metric, no subnet, and no template. After reading that, you can see the group as a count keeper. The output below is an example. This site did not call a cloud API. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-
-The example output writes min 1, desired 1, max 2, and says they are lesson choices. There is no live activity. When you create a group, the console will show instances. Do not bring their ids here. The docs link is there so you can check the field names yourself instead of inventing them.
-
-### 4.2 Order of learning
-
-The learning order is VPC, then an instance, then a balancer, then an ASG. An ASG cannot boot alone without a subnet. The sample leaves ids out so you do not forget that order. Least privilege means the policy allows only the action you named on purpose. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-
-The company box is the Ola homepage. Their car count or server count is not here. The idea is only that a system could keep capacity between a min and a max. Move on when you can tell a placeholder from a real value without looking back at the file. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This Auto Scaling group shape is the shape of a real request. If you see a bucket name, it is a placeholder, not a bucket that exists. An account id is left out on purpose. The output below is an example, because this site does not start AWS.
+The group below shows the three sizes and ELB health. There is no subnet id. The account id is absent.
 
 ```json asg.json
 {
@@ -87,7 +66,7 @@ This Auto Scaling group shape is the shape of a real request. If you see a bucke
 }
 ```
 
-Example output, not run in CI:
+Guess whether desired is larger than max. The text below is example output, not a live server.
 
 ```output
 shape accepted
@@ -96,159 +75,68 @@ health ELB
 lesson choices, no account id
 ```
 
-### 5.2 What you type next
+The output shows the three numbers. Health is ELB. These are lesson choices. There is no account id. This site did not create a group.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why not write desired `3` and max `2`?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: An Auto Scaling group keeps a desired count of instances. | Use this as the definition.
-line: Min, desired, and max here are lesson choices. | Use this about 1 and 2.
-line: The balancer spreads traffic. The group keeps the count. | Use this to separate the two.
-line: Do not invent a subnet id in the group. | Use this about the missing field.
-line: Max is a budget cap. | Use this before someone types 100.
-line: This page did not start an instance. | Use this about the example output.
+:::answer
+Desired cannot be larger than max. Min should not be larger than desired. In the sample, `1`, `1`, and `2` follow that order. This is not the result of a load test. Max is small so a mistake does not open many machines.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Writing desired larger than max. The group does not accept the set.
+- Treating `1` and `2` as a measurement of a city's rush. They are lesson choices.
+- Inventing a CPU percent. The sample has no scaling policy at all.
+- Inventing a launch template id or a subnet id. Both are created inside an account.
+- Writing max `100` without knowing it. That is a budget cap, and a mistake builds a bill.
 
 ## Summary
 
-- **1. Three numbers.** MinSize is the floor. You should not go below it. DesiredCapacity is the target. MaxSize is the ceiling. In the sample the floor is 1, the target is 1, and the ceiling is 2, so this lesson does not think past two machines. This is not a load test result. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
-- **2. Health and replace.** HealthCheckType ELB means the group trusts the load balancer health. If a target is unhealthy, the group can replace it. EC2 health is a different check. The sample writes ELB because the previous chapter was the balancer. The output below is an example. This site did not call a cloud API. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-- **3. What you attach later.** An ASG needs subnets so an instance boots inside a network. The sample omits VPCZoneIdentifier. Put your own subnet ids in when you have a VPC. The name demo-orders-asg is a placeholder.
-- **4. Read the JSON.** The keys are AutoScalingGroupName, MinSize, MaxSize, DesiredCapacity, and HealthCheckType. There is no metric, no subnet, and no template. After reading that, you can see the group as a count keeper. The output below is an example. This site did not call a cloud API.
-- **5. Edge.** One without the other can be incomplete.
+- **Count.** An ASG keeps instances near desired. Min is the floor, and max is the ceiling.
+- **Sample.** `1`, `1`, and `2` are lesson choices, not a measured load.
+- **Health.** `ELB` means a replace can follow the balancer's health.
+- **Order.** Min is less than or equal to desired, and desired is less than or equal to max.
+- **Absent.** A subnet id, a template id, and an account id are not in this file.
 
-## Practice Questions
+In the next chapter, Lambda, you will read a function on an event, a timeout, and a config with no role.
 
-1. What is the difference between an ASG and a load balancer?
+## Practice
 
-:::answer
-**Answer:** The ASG keeps the count. The balancer spreads traffic.
-
-1. They are different services.
-2. ELB health can signal the group.
-3. The sample has no policy.
-
-**Edges:** One without the other can be incomplete.
-:::
-
-2. What is the order of min, desired, and max?
+1. What does an ASG do that a load balancer does not?
 
 :::answer
-**Answer:** Min is less than or equal to desired, and desired is less than or equal to max.
-
-1. The sample is 1, 1, 2.
-2. This is not a load test.
-3. Do not write desired above max.
-
-**Edges:** The numbers are lesson choices.
+The balancer sends traffic to healthy targets. An ASG keeps the count of instances near the desired number. If an instance dies, the group can start a new one. The sample `HealthCheckType` is `ELB` so an unhealthy target can be replaced. The two jobs are different. One is not a substitute for the other.
 :::
 
-3. Why is there no CPU percent here?
+2. How does max `2` relate to a budget?
 
 :::answer
-**Answer:** Because no metric was collected.
-
-1. There is no policy in the sample.
-2. The threshold will be your decision.
-3. Do not copy 70 percent.
-
-**Edges:** Understand desired by hand first.
+Max is the ceiling. The lesson uses `2` so a mistake does not open a hundred machines. In production, max is your budget cap. Do not write `100` without knowing it. This page does not start an instance. Desired `1` is enough for practice, and it is not a measured load.
 :::
 
-4. Why can scale in be dangerous?
-
-:::answer
-**Answer:** A user may still be on that instance.
-
-1. The balancer should remove it first.
-2. Draining seconds are not in the sample.
-3. Read the default from the docs.
-
-**Edges:** An SSH fix is not a replacement.
-:::
-
-5. Why is there no subnet id in the ASG?
-
-:::answer
-**Answer:** Because the id should not be invented. It comes after the VPC.
-
-1. demo-orders-asg is a placeholder.
-2. There is no template id either.
-3. Take the AMI from the catalog.
-
-**Edges:** The order is VPC, balancer, then ASG.
-:::
-
-6. How do you connect max 2 to a budget?
-
-:::answer
-**Answer:** Max is the ceiling. More machines can mean a larger bill.
-
-1. Do not write 100 by accident.
-2. This page does not start one.
-3. Desired 1 is for practice.
-
-**Edges:** It is not an Ola fleet size.
-:::
-
-## Assignment
-
-On paper, write an ASG: name my-demo-asg, min 1, desired 1, max 2, health ELB. Under it, write that these numbers are lesson choices and why you do not write a subnet id. Define scale out and scale in on two separate lines. Do not write an account id or a CPU percent.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What do you call an ASG in one line?
+What are the three numbers of an Auto Scaling group?
 ---
-It is the group that keeps the instance count near a desired number and can replace an instance that fell over.
-
-A balancer spreads traffic. An ASG keeps the count. Do not call them one service.
+MinSize is the floor, DesiredCapacity is the target, and MaxSize is the ceiling. In the sample they are 1, 1, and 2. These are lesson choices, not a measurement of a rush. Do not write desired above max, and min is not above desired. There is no scaling policy in this JSON. I did not write a CPU percent, because no metric was collected here.
 :::
 
 :::qa
-Why do you not treat 1, 1, and 2 as metrics?
+What does HealthCheckType ELB say?
 ---
-They are lesson choices, not a rush-hour count. No CPU percent was collected. It is not an Ola fleet size.
-
-When you add a policy, the threshold will be your decision. Do not copy 70 from a blog and call it production.
+The group trusts the load balancer's health. If a target is unhealthy, the ASG can replace it. EC2 health is a different check. Replace means a new instance should come from the launch, not a hand fix over SSH. A launch template id is not in the sample, because an lt- id must not be invented. The balancer should take the target out of traffic first, then terminate. Draining seconds are not written here.
 :::
 
 :::qa
-What does HealthCheckType ELB mean?
+Why is a subnet id absent from the sample?
 ---
-The group trusts the balancer's health signal. An unhealthy target can be replaced. EC2 health is a different check.
-
-The launch template is not in the sample. Do not invent a template id. Do not treat an SSH fix as a replacement.
+An ASG needs a subnet so an instance can boot, but a subnet id is created inside an account. VPCZoneIdentifier is absent on purpose. demo-orders-asg is a placeholder name. A launch template can live in a separate file too. The AMI should come from the catalog. The learning order is VPC, instance, balancer, then ASG. This file has no account id.
 :::
 
 :::qa
-How are scale out and scale in different?
+Why are scale out and scale in different?
 ---
-Out raises the count. In lowers it. During in, a user may still be on the instance, so the balancer should remove it first.
-
-The sample has no policy, so it is not automatic. Draining seconds are not written here. Read the docs.
+Scale out adds a new instance when load rises. Scale in removes an instance when load falls. The sample has no policy, so this is not automatic. Understand the three numbers by hand first. During scale in a user may still be on that instance, so the balancer takes it out of traffic first. No request-per-second number was measured here.
 :::
-
-:::qa
-Why is max kept small?
----
-So a mistake cannot open a crowd of machines. Max is a budget cap. Do not write 100 by accident. This page starts no instance.
-
-Desired 1 is enough for practice. A create happens only when you run it in your own account.
-:::
-
-:::qa
-Why is the subnet id missing from this JSON?
----
-The id should not be invented. An ASG does not boot without a network, but the network was the VPC chapter. Put your own id in later.
-
-The template and the AMI are separate too. Replace ami-placeholder from the catalog. Do not launch it from here.
-:::
-

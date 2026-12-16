@@ -2,247 +2,130 @@
 title: "Scrum Roles"
 slug: scrum-roles
 section: agile
+description: "The product owner orders the work, the team builds it, and the scrum master clears blockers. The scrum master is not the boss."
+tags: ["scrum", "product-owner", "scrum-master"]
 code: none
-description: "The product owner orders the work. The team builds it. The scrum master clears blockers The product owner orders the work. The team builds it. The scrum master clears blockers. Three roles. The product owner is not the boss of people. They own the order of work. The team decides how to build. The scrum master is not the manager."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The first line in this chapter is: "The product owner orders the work. The team builds it. The scrum master clears blockers". The product owner orders the work. The team builds it. The scrum master clears blockers. Three roles. The product owner is not the boss of people. They own the order of work. The team decides how to build. The scrum master is not the manager. The rule comes after the line. Say it with your mouth first. At work and outside, nobody waits while you stare at a chart.
+Without roles, everyone talks and nobody decides the order. The team waits, because two people call two different things first. Without that split, the cause of a delay stays hidden. An interviewer asks whether the scrum master is the boss, and who orders the backlog. Where you'll see this in a real job: the product owner puts refund status first, the team builds that page, and the scrum master gets a stuck test account opened.
 
-Keep this practice order. Say the line. Then look at how it is built. Then say the three situation lines. Then repair "The scrum master assigns my tasks" into "I pull the next story. The scrum master helps if I am blocked". Record one take on your phone. Listen once. Say the rushed word again. Then stop. You do not need ten takes.
+## Definition
 
-## 1. Say the line first
+Scrum keeps three jobs apart. The product owner orders the work. The team builds the slice. The scrum master clears blockers and protects the way of working. The English names are product owner, team, and scrum master. The scrum master does not hand out tasks and does not rank the backlog. That person is not the boss.
 
-### 1.1 The line in your mouth
+Tiny example: refund status sits at the top of the list. The team says the receipt will not fit this week. The scrum master removes the block on the test account. Three lines, three people, three different decisions.
 
-Say this first: "The product owner orders the work. The team builds it. The scrum master clears blockers". The product owner orders the work. The team builds it. The scrum master clears blockers.
+## How it works
 
-Three roles. The product owner is not the boss of people. They own the order of work. The team decides how to build. The scrum master is not the manager. Today, in the office, say only that line to a colleague and stop. The listener should leave with one fact. If you start building the sentence from your first language, say the line again. They do not need the grammar name.
+### The product owner keeps the order
 
-### 1.2 Walk the flow
+The product owner talks to users and keeps one ordered list. The story at the top is the one to build first. If two people rank the list, the team receives two first things. Then there is no real first. So the order lives in one place. The product owner can say no to a late idea. The no exists because this week's slice is already chosen. The new idea joins the list, and it reaches the top only when it matters more than this week's lesson. The order is written. A memory from a meeting is not the order.
 
-Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
+### The team decides how to build
 
-Order: The product owner orders the work. Build: The team builds. Block: The scrum master clears blockers. Pull: You pull the next piece. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "The product owner orders the work. The team builds it. The scrum master clears blockers" again.
+The team picks up the top story when it has room. The scrum master does not hand them the card. That is because how to build is their skill. The product owner says the shopper must see the status. The team decides which check the page will run and which part they will write first. If the receipt does not fit the week, the team says so. The product owner then moves the scope. The team does not quietly reorder the backlog, because the order is a product decision. The build decision is theirs.
 
-## 2. How the line is built
+### The scrum master is not the boss
 
-### 2.1 The pieces
+The scrum master coaches the process. That person sees a blocker. There is no test data, a review is stuck, or the morning meeting ate the work. The scrum master clears the blocker. The scrum master does not rate people. The scrum master does not say which file to write today. If that person assigns tasks, both the order and the build move into one pair of hands. Then nobody can tell which decision failed. A company may still have a manager. That is a different job. The scrum master is not that job. In an interview, do not say the scrum master is the boss of the team.
 
-Product owner: value and order.
+### Do not mix the three decisions
 
-Developers: testers sit in this team too. Scrum master: meetings stay useful, blockers move. Do not give the scrum master a status report as if they were your boss. Give them the blocker.
+The order is a product decision. The build is a skill decision. A blocker is a flow decision. If one person makes all three, the reason for this week's delay stays hidden. If the product owner dictates the way to build, the team cannot use its skill. If the team changes the order, the user's first question drops down the list. If the scrum master ranks the backlog, that person becomes the product owner, and the blocker is left behind. The three still talk. Talking does not mean mixing the roles. The product owner hears the lesson at the end of the week and writes the next order. The team says what fit. The scrum master says what kept stopping the flow.
 
-### 2.2 The second piece
+| | Product owner | Team | Scrum master |
+| --- | --- | --- | --- |
+| What it is | The order of the work | The build of the slice | The fix for a blocker |
+| Syntax | One ordered list, one first item | Pull the top story when there is room | Write the blocker and clear it |
+| When to use | When deciding what is next | When deciding how to build | When something is stopping today's work |
+| Speed or memory | One list to remember, not two first items | One card at a time, not a pile of half-done work | A short list of blockers, not a task list |
+| Common pitfall | Assigning tasks to the team | Reordering the backlog without the product owner | Becoming the boss and doing ratings and assignments |
 
-Do not give the scrum master a status report as if they were your boss.
+Keep the three roles apart, because the order, the build, and the blocker are three decisions. Do not make the scrum master the boss, because then the blocker is missed and the order lives in two places.
 
-Do not give the scrum master a status report as if they were your boss. Give them the blocker. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "The product owner orders the work. The team builds it. The scrum master clears blockers".
+## Example
 
-## 3. Three situations, one fact
+Three lines are below. Guess which line belongs to which role, before you read the output. The text below is example output, not a live server.
 
-### 3.1 A short turn
+```text
+Refund status is first
+The receipt does not fit this week
+The test account is unblocked
+```
 
-A four-line turn is enough. Do not look at notes.
+The text below is example output, not a live server.
 
-Here is the turn: The product owner says refund status is first. The team picks up the story. I am blocked on logs. The scrum master helps me get access. Then ask: What do you think? That is enough for a standup, a counter, or a dinner table. Do not add a fifth line unless someone asks for it.
+```output
+order: product owner
+build: team
+blocker: scrum master
+```
 
-### 3.2 Who is listening
+The first line is the order. The product owner said status comes first. The second line is the build decision. The team said the receipt will not fit this week. The third line is the blocker. The scrum master got the test account opened. All three lines are about one page, and they are still three decisions. If one person says all three, the other two questions stay hidden.
 
-The fact can stay, while the line changes with the listener.
+Try it yourself. In the standup the scrum master hands every person today's file. Which role is breaking?
 
-Office: "I do not wait for the scrum master to tell me the next bug." Street: "The person who orders the menu is not the person who cooks." Home: "I will explain the three roles without a chart." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
-
-## 4. The mistake and the repair
-
-### 4.1 The wrong line
-
-Do not keep "The scrum master assigns my tasks". Keep "I pull the next story. The scrum master helps if I am blocked".
-
-Assigning is the old manager model. Pulling the next story is the team's job.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
-
-### 4.2 Repair it out loud
-
-Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
-
-If you stall on the repair, say "Let me think." and then "The product owner orders the work. The team builds it. The scrum master clears blockers". In a small team one person can hold two roles. Keep the two jobs separate.
-
-## 5. Mistakes to drop
-
-Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
-
-### 5.1 The slip and the fix
-
-People say "The scrum master assigns my tasks". Say "I pull the next story. The scrum master helps if I am blocked" instead. Assigning is the old manager model. Pulling the next story is the team's job.
-
-### 5.2 Say the right line
-
-:::speak
-voice: en-US
-line: I pull the next story. The scrum master helps if I am blocked | Assigning is the old manager model. Pulling the next story is the team's job.
+:::answer
+The scrum master clears blockers. That person does not assign tasks. Who writes the file is the team's decision. When the scrum master assigns work, that person becomes the boss, and the real blocker, such as a stuck test account, never reaches the list.
 :::
 
-Press the speaker, wait, and repeat in the gap. Do not read ahead. One line, then your voice, then the next line.
+## Common mistakes
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The product owner orders the work. The team builds it. The scrum master clears blockers.
-line: I do not wait for the scrum master to tell me the next bug. | Use this with a teammate or a manager.
-line: The person who orders the menu is not the person who cooks. | Use this outside, with a driver, a shop, or a stranger.
-line: I will explain the three roles without a chart. | Use this at home, with family or the people you live with.
-line: I pull the next story. The scrum master helps if I am blocked. | Assigning is the old manager model. Pulling the next story is the team's job.
-line: Let me think. | Use this when you need a second, then finish the main line.
-line: What do you think? | Ask this back so the other person has a turn.
-line: The team picks up the story. | The second line of the short turn. Add it only if they are still listening.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Treating the scrum master as the boss of the team and asking that person to assign tasks.
+- Letting two people rank the backlog, so two things are first at the same time.
+- Quietly reordering the backlog without the product owner.
+- Letting the product owner dictate which file is written first.
+- Hiding a blocker inside a status novel, so the scrum master cannot clear it.
 
 ## Summary
 
-- **1. Say the line first.** Say this first: "The product owner orders the work. The team builds it. The scrum master clears blockers". The product owner orders the work. The team builds it. The scrum master clears blockers.
-- **2. How the line is built.** Product owner: value and order.
-- **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
-- **4. The mistake and the repair.** Do not keep "The scrum master assigns my tasks". Keep "I pull the next story. The scrum master helps if I am blocked".
-- **5. Edge.** Do not change your city or your job in this first pass.
+- **Product owner.** That person keeps one ordered list and says what is next.
+- **Team.** The team builds the slice and decides how the build will go.
+- **Scrum master.** That person clears blockers, is not the boss, and does not hand out tasks.
+- **Three decisions.** Order, build, and blocker stay apart so the cause of a delay is visible.
+- **A manager is separate.** A company may have a manager. That job is not the scrum master.
 
-## Practice Questions
+The next chapter is Scrum Events. Planning, the standup, the review, and the retro each have one job there.
 
-1. Say the main line as yourself.
+## Practice
 
-:::answer
-**Answer:** Model: The product owner orders the work. The team builds it. The scrum master clears blockers. Do not change your city or your job in this first pass.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: The product owner orders the work. The team builds it. The scrum master clears blockers
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Do not change your city or your job in this first pass.
-:::
-
-2. Say the same kind of fact about someone else.
+1. Two people say their story is first. What should the team do?
 
 :::answer
-**Answer:** Model: I do not wait for the scrum master to tell me the next bug. If an ending drops, say the line twice.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: I do not wait for the scrum master to tell me the next bug
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** If an ending drops, say the line twice.
+The team needs one ordered list, not two first stories. The product owner chooses one first item. The other story stays on the list, not at the top. Without one order the team waits, or it builds the wrong piece first.
 :::
 
-3. Say the negative, so the no is clear.
+2. The test account is stuck and the scrum master is writing ratings. What is wrong?
 
 :::answer
-**Answer:** Model: I pull the next story. The scrum master helps if I am blocked. A head shake is not a sentence.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: I pull the next story. The scrum master helps if I am blocked
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** A head shake is not a sentence.
+The scrum master's job is to clear the blocker. The stuck test account is that blocker. A rating looks like a boss's job, and this role does not do that job. Until the account opens, the check for the status page cannot run.
 :::
 
-4. Turn it into a question.
-
-:::answer
-**Answer:** Model: What do you think? Stop after the question. Do not answer it yourself.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: What do you think?
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Stop after the question. Do not answer it yourself.
-:::
-
-5. Repair the wrong line.
-
-:::answer
-**Answer:** Model: I pull the next story. The scrum master helps if I am blocked. Assigning is the old manager model. Pulling the next story is the team's job.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: I pull the next story. The scrum master helps if I am blocked
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Assigning is the old manager model. Pulling the next story is the team's job.
-:::
-
-6. Say two lines: the fact, then one detail.
-
-:::answer
-**Answer:** Model: The product owner orders the work. The team builds it. The scrum master clears blockers. The team picks up the story. In a small team one person can hold two roles. Keep the two jobs separate.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: The product owner orders the work. The team builds it. The scrum master clears blockers. The team picks up the story.
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** In a small team one person can hold two roles. Keep the two jobs separate.
-:::
-
-## Assignment
-
-Today, say "The product owner orders the work. The team builds it. The scrum master clears blockers" to a colleague in the office, then add one detail from the short turn. Record it. Listen once. Repeat the word you rushed. In a small team one person can hold two roles. Keep the two jobs separate.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-I freeze in the middle. Which line should I keep ready?
+What do the three Scrum roles do?
 ---
-Keep this line ready: "The product owner orders the work. The team builds it. The scrum master clears blockers". The product owner orders the work. The team builds it. The scrum master clears blockers. Three roles. The product owner is not the boss of people. They own the order of work. The team decides how to build. The scrum master is not the manager.
-
-If you stop in the middle, say "Let me think." and come back to the same line. Do not start a new story.
+The product owner orders the work, one list and one first item. The team builds the slice and decides how the build will go. The scrum master clears blockers and protects the way of working. That person does not assign tasks. The three decisions stay apart so the cause of a delay does not stay hidden.
 :::
 
 :::qa
-In what order do the pieces of the line come?
+Why is the scrum master not the boss?
 ---
-Product owner: value and order. Developers: testers sit in this team too. Scrum master: meetings stay useful, blockers move.
-
-Do not give the scrum master a status report as if they were your boss. Give them the blocker.
+If a boss hands out tasks, writes ratings, and also keeps the order, nobody can tell whether the failure was the order, the build, or a blocker. The scrum master only clears the flow. A test account, a stuck review, and a long meeting are the questions. A company may still have a manager. That job is not this role.
 :::
 
 :::qa
-The wrong line feels close enough. People still understand me. Why change it?
+Who can reorder the backlog?
 ---
-Assigning is the old manager model. Pulling the next story is the team's job. The line to keep is: "I pull the next story. The scrum master helps if I am blocked".
-
-A listener can often guess the meaning. You still should not depend on that guess every time. The right line makes you clear with less effort from them.
+The product owner keeps the order, because it is a product decision what the user needs first. The team can say a story will not fit the week. The team does not quietly flip the list. The scrum master does not rank it either. If that person does, the blocker is left behind and two people start keeping the order.
 :::
 
 :::qa
-What is one version of this line at work?
+Why can the team say no to a story?
 ---
-Use this with a teammate or a manager. The line is: "I do not wait for the scrum master to tell me the next bug".
-
-In a standup or a short message, that one line is enough. Add a blocker or a question only if you have one.
+If the receipt does not fit this week, the team says so. That is a build decision, not a refusal of the order. The product owner then moves the scope and leaves the status page in this week. The team's no matters because the week's date stays fixed only when the slice fits the week.
 :::
-
-:::qa
-How do I say this outside work, without office words?
----
-Use this outside, with a driver, a shop, or a stranger. Say: "The person who orders the menu is not the person who cooks". Use this at home, with family or the people you live with. Say: "I will explain the three roles without a chart".
-
-You can also use the short turn: The product owner says refund status is first The team picks up the story I am blocked on logs The scrum master helps me get access
-:::
-
-:::qa
-What do I say if I forget a word?
----
-Say "Let me think." Then use a plain word. Do not wait for the perfect noun.
-
-You can also ask: "What do you think?" Giving the other person a turn buys you a second.
-:::
-

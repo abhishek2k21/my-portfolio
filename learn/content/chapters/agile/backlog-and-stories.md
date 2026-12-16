@@ -2,247 +2,130 @@
 title: "Backlog and Stories"
 slug: backlog-and-stories
 section: agile
+description: "Story batati hai kaun kya chahta hai aur kyun. Acceptance woh check hai jo aap chala sako. Task sirf add column kehta hai."
+tags: ["backlog", "story", "acceptance"]
 code: none
-description: "Shopper ko refund status chahiye, taaki pata chale paise aa rahe hain. Backlog ordered list hai. Upar wahi jo ab sabse zyada value de. Story user ki bhasha mein, tool ki nahi."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter ki pehli line yeh hai: "As a shopper, I want refund status, so I know the money is coming". Shopper ko refund status chahiye, taaki pata chale paise aa rahe hain. Backlog ordered list hai. Upar wahi jo ab sabse zyada value de. Story user ki bhasha mein, tool ki nahi. Rule baad mein aata hai. Pehle muh se bolo, kyunki job aur sadak pe time table dekhne ka nahi hota.
+"Add column" likhne se tester ko pata nahi chalta ki page kab done hai. Shopper ka naam aur wajah gayab ho to team ek khubsurat column bana deti hai jo sawal ka jawab nahi deta. Interviewer story ka format aur acceptance check poochta hai. Asli job mein backlog ki top story yeh kehti hai ki shopper refund status chahta hai taaki use pata chale paise aa rahe hain, aur acceptance woh line hai jo aap order page pe chala kar dekh sako.
 
-Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir teen jagah ki line bolo. Phir galat line ko sahi line mein badlo: "As a developer I want to refactor the utils" ki jagah "As a shopper I want refund status so I know the money is coming". Phone pe ek take lo. Ek baar suno. Ek jaldi shabd dubara bolo. Phir ruk jao. Dus take ki zaroorat nahi hai.
+## Definition
 
-## 1. Pehle line bolo
+User story ek line hai: kaun kya chahta hai, aur kyun. Backlog un stories ki ordered list hai. Acceptance criteria woh checks hain jo aap chala kar keh sako ki story done hai. English mein inhe user story, backlog, aur acceptance criteria kehte hain. Task alag cheez hai. Task andar ka badlao kehta hai, jaise column jodna. Story insaan aur wajah kehti hai.
 
-### 1.1 Muh ki line
+Chhota example: ek shopper refund status chahta hai taaki use pata chale paise aa rahe hain. Check yeh hai ki accepted refund pe page "Refund on the way" kahe. "Add a status column" yeh story nahi hai.
 
-Pehle yeh bolo: "As a shopper, I want refund status, so I know the money is coming". Shopper ko refund status chahiye, taaki pata chale paise aa rahe hain.
+## How it works
 
-Backlog ordered list hai. Upar wahi jo ab sabse zyada value de. Story user ki bhasha mein, tool ki nahi. Aaj office mein ek colleague ko sirf yeh line bolo aur ruk jao. Matlab itna hai ki sunne wala ek fact le jaye. Agar dimagh Hindi se translate kare, line dobara bolo. Grammar ka naam unhe nahi chahiye.
+### Kaun, kya, aur kyun
 
-### 1.2 Flow dekho
+Kaun ek insaan hai, system nahi. Shopper, support agent, ya cashier. Agar aap insaan ka naam nahi de sakte, ho sakta hai aap task likh rahe ho. Kya woh cheez hai jo woh insaan karna chahta hai. Yahan kya hai refund status order page pe. Kyun woh wajah hai jispe team ruk sake. Yahan kyun yeh hai ki shopper ko pata chale paise aa rahe hain. Bina kyun ke team ek page bana sakti hai jo sundar ho aur sawal na kahe. Kyun batata hai kab rukna hai. Jab shopper halat padh le, story poori hai, chahe aur buttons sochne ko bache hon.
 
-Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
+### Acceptance ek check hai
 
-Who: Shopper. Want: Refund status. Why: Paise aa rahe hain ya nahi. Test: Date dikhe, message dikhe. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
+Acceptance woh line hai jo koi doosra insaan chala sake. "Given a refund the bank has accepted, when the shopper opens the order, then the page says Refund on the way." Yeh check hai. "Make it nice" check nahi hai, kyunki do log nice ka matlab alag nikalte hain. Check isliye likha jata hai taaki done yaad pe na tike. Page kholo, line padho, haan ya na. Agar check fail ho, card done nahi hai. Kai checks ho sakte hain, par har ek chalne layak ho. Ek story ke checks ek hi wajah pe tikein. Alag wajah alag story hai.
 
-## 2. Line kaise banti hai
+### Task story nahi hai
 
-### 2.1 Hisse
+"Add column" ek task hai. Woh database ya screen ke andar ka badlao hai. Woh yeh nahi kehta kaun chahta hai aur kyun. Task story ke neeche reh sakta hai. Column tab jodna hai jab status ki line us column se aati ho. Agar aap sirf task backlog pe rakho, team column jod kar done keh deti hai, aur shopper phir bhi halat nahi padh pata. Isliye pehle story, phir uske neeche chhote tasks. Task ka done tab hai jab story ka check pass ho, column maujood hai bas isliye nahi.
 
-As a, I want, so that.
+### Backlog ordered hai, dump nahi
 
-Acceptance: status visible, time visible, failure message if the bank is down. Itna ki tester haan ya naa kar sake. Technical task story ke neeche rakho. User story ko database migration mat banao.
+Backlog woh list hai jise product owner order karta hai. Upar woh story hai jo is sprint mein sabse zyada sikhati hai, ya jo user ko pehle chahiye. Team easy card isliye nahi uthati kyunki woh chhota dikhta hai, jab tak product owner agree na kare. "Build the shop" story nahi, theme hai. Use tab tak kaato jab tak ek check is hafte pass ho sake. Do sau items bina order ke notebook hain. Order hi backlog ko backlog banata hai. Purani story jo ab koi nahi chahta, use list se hatao. Lambi list yaad nahi rehti, aur top dhundhna mushkil ho jata hai.
 
-### 2.2 Doosra hissa
+| | Task | Story |
+| --- | --- | --- |
+| Kya hai | Andar ka ek badlao | Kaun, kya, aur kyun |
+| Syntax | Add column | Shopper status chahta hai taaki paise ka pata chale |
+| Kab use karo | Jab story ke neeche chhota kaam likhna ho | Jab yeh decide ho ki kya banega aur kab rukna hai |
+| Speed ya memory | Ek line, done ka matlab dhundhna padta hai | Ek check jo dobara chala sako, yaad pe tike bina |
+| Common pitfall | Column jod kar done keh dena | Build the shop jaisi theme ko ek story keh dena |
 
-Technical task story ke neeche rakho.
+Story chuno jab yeh decide karna ho ki kya banega, kyunki kyun batata hai kab rukna hai. Task us story ke neeche rakho, kyunki column akela shopper ka sawal nahi hai.
 
-Technical task story ke neeche rakho. User story ko database migration mat banao. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "As a shopper, I want refund status, so I know the money is coming" pe wapas aao.
+## Example
 
-## 3. Teen jagah, ek fact
+Do lines neeche hain. Output se pehle guess karo: tester kaun si line chala sakta hai. Neeche ka text example output hai, live server nahi.
 
-### 3.1 Chhota turn
+```text
+Add a status column
+A shopper wants refund status so they know the money is coming
+Check: accepted refund shows Refund on the way
+```
 
-Char line ka chhota turn kaafi hai. Notes mat dekho.
+Neeche ka text example output hai, live server nahi.
 
-Shopper ko status chahiye, paise aa rahe hain, date dikhe, bank down ho to clear message. English mein wahi turn: As a shopper I want refund status. So I know the money is coming. I can see the date. If the bank is down, I see a clear message. Phir sawal: What do you think? Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
+```output
+task: add a status column
+story: shopper, status, money is coming
+check: Refund on the way
+```
 
-### 3.2 Kaun sun raha hai
+Task column kehta hai. Story insaan, kaam, aur wajah kehti hai. Check woh line hai jo order page pe chalti hai. Tester column ki maujoodgi se done nahi kehta. Tester woh line padhta hai. Agar line missing hai, story adhoori hai, chahe column ban chuka ho. Task ko story ki tarah top pe rakhoge to tester column dekh kar done likh dega, aur shopper ka sawal reh jayega.
 
-Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
+Khud try karo. "Make the refund page nice" acceptance hai ya nahi, aur ek chalti hui line kya hogi?
 
-Office: "The top of the backlog is refund status, not the new font." — Backlog ke top pe refund status hai, naya font nahi. Street: "A story you cannot test is not ready." — Jo story test na ho sake, woh ready nahi. Home: "I will write one story with three acceptance lines." — Ek story, teen acceptance lines. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
-
-## 4. Galti aur repair
-
-### 4.1 Galat line
-
-"As a developer I want to refactor the utils" mat bolo. "As a shopper I want refund status so I know the money is coming" bolo.
-
-Developer ki refactor kahani user ko value nahi batati.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.
-
-### 4.2 Zor se repair
-
-Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
-
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "As a shopper, I want refund status, so I know the money is coming" bolo. So that khali chhodo to story feature list ban jaati hai. Reason likho.
-
-## 5. Galtiyan jo chhodni hain
-
-Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
-
-### 5.1 Slip aur fix
-
-Log "As a developer I want to refactor the utils" bol dete hain. Aap "As a shopper I want refund status so I know the money is coming" bolo. Developer ki refactor kahani user ko value nahi batati.
-
-### 5.2 Sahi line bolo
-
-:::speak
-voice: en-US
-line: As a shopper I want refund status so I know the money is coming | Developer ki refactor kahani user ko value nahi batati.
+:::answer
+Yeh acceptance nahi hai, kyunki nice do logon ke liye do matlab rakhta hai. Chalti hui line yeh hai: bank-accepted refund pe page "Refund on the way" dikhaye. Us line ko koi bhi order khol kar pass ya fail kar sakta hai.
 :::
 
-Speaker dabao, ruko, aur gap mein repeat karo. Aage mat padho. Ek line, phir aawaz, phir agali line.
+## Common mistakes
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: As a shopper, I want refund status, so I know the money is coming. | Shopper ko refund status chahiye, taaki pata chale paise aa rahe hain.
-line: The top of the backlog is refund status, not the new font. | Backlog ke top pe refund status hai, naya font nahi.
-line: A story you cannot test is not ready. | Jo story test na ho sake, woh ready nahi.
-line: I will write one story with three acceptance lines. | Ek story, teen acceptance lines.
-line: As a shopper I want refund status so I know the money is coming. | Developer ki refactor kahani user ko value nahi batati.
-line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: What do you think? | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
-line: So I know the money is coming. | Turn ki doosri line, detail ke liye.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Story ki jagah sirf "add column" likhna, bina kaun aur kyun ke.
+- Acceptance mein "make it nice" likhna, jo koi chala kar pass ya fail na kar sake.
+- "Build the shop" ko ek story kehna. Woh theme hai, is hafte ka check nahi.
+- Backlog ko do sau items ki notebook chhod dena, bina order ke.
+- Task ko done keh dena jab column ban gaya ho, chahe story ka check fail ho.
 
 ## Summary
 
-- **1. Pehle line bolo.** Pehle yeh bolo: "As a shopper, I want refund status, so I know the money is coming". Shopper ko refund status chahiye, taaki pata chale paise aa rahe hain.
-- **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
-- **4. Galti aur repair.** "As a developer I want to refactor the utils" mat bolo. "As a shopper I want refund status so I know the money is coming" bolo.
-- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
-- **5. Edge.** Agar ending gir jaye to line do baar bolo.
+- **Story.** Ek line batati hai kaun kya chahta hai aur kyun.
+- **Acceptance.** Woh check hai jo aap chala sako. Nice check nahi hai.
+- **Task.** Andar ka badlao hai, jaise column. Woh story ke neeche rehta hai.
+- **Backlog.** Ordered list hai. Bina order ke woh notebook hai.
+- **Chhota.** Story itni chhoti ho ki ek check is hafte pass ho sake.
 
-## Practice Questions
+Agla chapter A Board hai. Wahan card to do, in progress, in review, aur done se guzarta hai, aur ek waqt pe ek card in progress rehta hai.
 
-1. Apni line bolo, jaise aap khud bol rahe ho.
+## Practice
 
-:::answer
-**Jawab:** Model: As a shopper, I want refund status, so I know the money is coming. Apna naam ya sheher mat badlo is drill mein.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: As a shopper, I want refund status, so I know the money is coming
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Apna naam ya sheher mat badlo is drill mein.
-:::
-
-2. Wahi fact kisi aur ke baare mein bolo.
+1. Backlog pe sirf "add column" hai. Shopper ko status kyun chahiye, yeh likha nahi. Tester done kaise kahega?
 
 :::answer
-**Jawab:** Model: The top of the backlog is refund status, not the new font. Agar ending gir jaye to line do baar bolo.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: The top of the backlog is refund status, not the new font
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Agar ending gir jaye to line do baar bolo.
+Tester nahi keh sakta, kyunki column maujood hona status padh lena nahi hai. Pehle story likho: shopper refund status chahta hai taaki paise ka pata chale. Phir check likho: accepted refund pe page "Refund on the way" kahe. Column us check ke neeche ka task hai.
 :::
 
-3. Negative bolo, taaki naa bhi clear ho.
+2. "Build the shop" ek story hai ya nahi? Ise kaise kaatenge?
 
 :::answer
-**Jawab:** Model: As a shopper I want refund status so I know the money is coming. Sirf head shake kaafi nahi hai.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: As a shopper I want refund status so I know the money is coming
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sirf head shake kaafi nahi hai.
+Yeh story nahi, theme hai, kyunki is hafte koi ek check pass nahi ho sakta. Ise kaato. Is hafte wali story refund status hai. Receipt alag story hai. Har tukde ka apna kaun, kya, kyun, aur ek chalta hua check ho.
 :::
 
-4. Sawal banao.
-
-:::answer
-**Jawab:** Model: What do you think? Sawal ke baad ruk jao. Apna jawab mat laga do.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: What do you think?
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sawal ke baad ruk jao. Apna jawab mat laga do.
-:::
-
-5. Galat line ko repair karo.
-
-:::answer
-**Jawab:** Model: As a shopper I want refund status so I know the money is coming. Developer ki refactor kahani user ko value nahi batati.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: As a shopper I want refund status so I know the money is coming
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Developer ki refactor kahani user ko value nahi batati.
-:::
-
-6. Do line bolo: fact, phir ek detail.
-
-:::answer
-**Jawab:** Model: As a shopper, I want refund status, so I know the money is coming. So I know the money is coming. So that khali chhodo to story feature list ban jaati hai. Reason likho.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: As a shopper, I want refund status, so I know the money is coming. So I know the money is coming.
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** So that khali chhodo to story feature list ban jaati hai. Reason likho.
-:::
-
-## Assignment
-
-Aaj office mein ek colleague ko "As a shopper, I want refund status, so I know the money is coming" bolo, phir ek detail add karo. Phone pe record karo. Ek baar suno. Jo shabd jaldi ho gaya, use dubara bolo. So that khali chhodo to story feature list ban jaati hai. Reason likho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Main beech mein freeze ho jaata hoon. Pehli line kaun si rakhun?
+User story mein kaun, kya, aur kyun kyun hote hain?
 ---
-Pehli line yeh rakho: "As a shopper, I want refund status, so I know the money is coming". Shopper ko refund status chahiye, taaki pata chale paise aa rahe hain. Backlog ordered list hai. Upar wahi jo ab sabse zyada value de. Story user ki bhasha mein, tool ki nahi.
-
-Agar beech mein ruk jao to "Let me think." bolo aur usi line pe wapas aao. Nayi kahani mat shuru karo.
+Kaun insaan hai, system nahi, taaki aap task aur story alag pehchaan sako. Kya woh cheez hai jo woh insaan karna chahta hai, jaise refund status. Kyun wajah hai, taaki team tab ruke jab sawal ka jawab aa jaye. Bina kyun ke page sundar ho sakti hai aur shopper phir bhi paise ka pata na chale.
 :::
 
 :::qa
-Line ke hisse kis order mein aate hain?
+Acceptance criteria check kyun hona chahiye?
 ---
-As a, I want, so that. Acceptance: status visible, time visible, failure message if the bank is down. Itna ki tester haan ya naa kar sake.
-
-Technical task story ke neeche rakho. User story ko database migration mat banao.
+Done yaad pe nahi tikna chahiye. Do log nice ka matlab alag nikalte hain, isliye "make it nice" check nahi hai. "Refund on the way" wali line koi bhi order khol kar pass ya fail kar sakta hai. Check fail ho to card done nahi hai, chahe column ban chuka ho.
 :::
 
 :::qa
-Galat line itni buri nahi lagti. Log samajh jaate hain. Phir bhi kyun badlun?
+Task aur story mein farak kya hai?
 ---
-Developer ki refactor kahani user ko value nahi batati. Sahi line: "As a shopper I want refund status so I know the money is coming".
-
-Sunne wala meaning guess kar sakta hai, lekin aap ko har baar us guess pe depend nahi karna chahiye. Sahi line se aap kam mehnat mein clear hote ho.
+Task andar ka badlao hai, jaise column jodna. Story kehti hai kaun kya chahta hai aur kyun. Task story ke neeche reh sakta hai. Sirf task pe done kehne se shopper ka sawal adhoora reh jata hai. Pehle story choose hoti hai, phir uske chhote tasks.
 :::
 
 :::qa
-Office mein is line ka ek version kya hai?
+Backlog notebook se alag kaise hai?
 ---
-Backlog ke top pe refund status hai, naya font nahi. Line: "The top of the backlog is refund status, not the new font".
-
-Standup ya message mein yahi ek line kaafi hai. Uske baad blocker ya sawal, agar ho to.
+Backlog ordered hai. Top pe woh story hai jo pehle banani hai. Do sau items bina order ke notebook hain, kyunki team ko pehla item dhundhna padta hai. Product owner order rakhta hai. Theme, jaise poori shop, tab tak katti hai jab tak ek check is hafte pass na ho sake. Jo story ab koi nahi chahta, use hata do.
 :::
-
-:::qa
-Ghar ya bahar is line ko kaise bolun, bina office ke shabd ke?
----
-Jo story test na ho sake, woh ready nahi. Ek story, teen acceptance lines.
-
-Shopper ko status chahiye, paise aa rahe hain, date dikhe, bank down ho to clear message.
-:::
-
-:::qa
-Agar shabd bhool jaun to kya bolun?
----
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir simple shabd se kaam chalao. Perfect noun ka wait mat karo.
-
-Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. Doosre insaan ko turn dene se aap ko ek second milta hai.
-:::
-

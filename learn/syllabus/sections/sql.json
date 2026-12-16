@@ -104,6 +104,14 @@
       "group": "Capstone"
     },
     {
+      "slug": "oracle",
+      "title": "Oracle",
+      "titleEn": "Oracle",
+      "summary": "Oracle relational database hai. Khali string NULL hoti hai. Sequence NEXTVAL hai. Page FETCH FIRST se kat-ta hai.",
+      "summaryEn": "Oracle is a relational database. An empty string is NULL. A sequence uses NEXTVAL. A page uses FETCH FIRST.",
+      "status": "ready"
+    },
+    {
       "slug": "jdbc",
       "title": "JDBC",
       "summary": "JDBC Java ko database se connect karta hai.",

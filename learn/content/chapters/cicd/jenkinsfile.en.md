@@ -2,80 +2,73 @@
 title: "The Jenkinsfile"
 slug: jenkinsfile
 section: cicd
+description: "A declarative Jenkinsfile keeps the pipeline in the repo: agent, stages, steps, and post."
+tags: ["jenkins", "jenkinsfile", "pipeline"]
 code: none
-description: "The pipeline block, stages, steps, and post in a declarative Jenkinsfile."
-tags: [jenkins, jenkinsfile, groovy, pipeline]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A Jenkinsfile is the text file that keeps the pipeline in the repo as code, so review and history travel with the change. In the declarative form a pipeline block sits at the top, with agent, stages, and post inside it. That shape is easier for a beginner than scripted Groovy because the places are fixed. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+If the job config lives only in the Jenkins UI, a pull request does not show the command, and two weeks later nobody can say which step ran. You change the pipeline without a review. Where you'll see this in a real job, what runs is the Jenkinsfile in the repo, travelling with the change. An interviewer asks about the declarative block, a stage, and post always. This chapter teaches you to read that file.
 
-The file in this chapter is a small declarative pipeline: the Build stage echoes, the Test stage echoes, and post always prints one line. Jenkins does not start here. Open [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/) when you want the full syntax. The braces have to balance, or the file is broken. A green line with a skipped check is not a success, so name the check that must actually run.
+## Definition
 
-## 1. The pipeline block
+A Jenkinsfile is the text file that keeps the pipeline in the repo as code. In the declarative form the outer block is `pipeline`, and inside it the places for `agent`, `stages`, and `post` are fixed. A stage is a named phase. A step is one action inside that phase.
 
-### 1.1 pipeline, agent, stages
+In a small example the Build stage prints one message with `echo`, the Test stage prints a second message, and `post` `always` prints a finished line after every run. Echo does not compile. It shows where a step sits. Scripted Groovy is a later shape. The first file stays declarative.
 
-The word pipeline is the outer block. Right inside it, agent any means any available agent may run the work. Inside stages, each stage has its own name and its own steps. Those three words are the map of the file. Do not mix them up. When you retell this to a friend, use the demo order service and do not invent a private company story.
+## How it works
 
-Do not hide the agent inside a stage at the start. Keep agent any first so the shape stays clear. When you need a linux label, the next chapter changes the agent block. For now it is enough that you can count braces from pipeline through post. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+### Why the file lives in the repo
 
-### 1.2 Why declarative first
+A job config hidden in the UI does not show a diff in a pull request. People forget which command is running, because a click history is not git history. The Jenkinsfile is reviewed with the same commit. The line that changed is the line you see. This works because the pipeline is code, not a note in a private notebook.
 
-In a declarative pipeline you know where the agent goes and where a stage goes. A scripted pipeline is full Groovy. It is powerful, but a beginner gets lost in it. Keep the first file declarative until the steps look straight. Point at one line in the file and say what job that line has, then do the same for the next line.
+On a demo order service the file sits at the repo root with the name `Jenkinsfile`. Jenkins looks for that name when the job uses pipeline from SCM. If you rename it, the job needs the new path. Keep the standard name at first so the shape stays clear. This page did not start a controller.
 
-Because the file is in the repo, a pull request shows the pipeline diff. A job config hidden in the Jenkins UI does not stay outside review. That is what pipeline as code means: what runs is in git, not only in somebody's clicks. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
+A secret does not belong in this file. A credential id is a topic for the later deploy chapter. Here there is only echo, and no token. There is no account id, no real bucket, and no live number. The braces have to balance, or the file cannot be read.
 
-## 2. Stages and steps
+### Declarative keeps the places fixed
 
-### 2.1 Name the stage
+In a declarative pipeline you know where `agent` is written, where a `stage` goes, and where `post` goes. That fixed map lets a beginner read the file at once. A scripted pipeline is full Groovy. It is powerful, but you choose the places yourself, so a review has to hunt for a hidden agent.
 
-stage('Build') and stage('Test') matter because the log and the UI show the phase by that name. Keep the name short and tied to the work. A name like mystery or step1 means nobody knows what the phase did two weeks later. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+`agent any` means the scheduler may give the work to any free agent. That is fine at the start because the machine choice does not weigh the file down. The limit is that the agent must have the tool the step needs. A linux label is the topic of the next chapter. For now, do not hide `any` inside a stage. The agent block stays directly inside `pipeline`.
 
-Inside every stage there is a steps block. One step is one action, such as echo or, later, sh. Echo here prints a message. It does not compile. It is a placeholder so you can see where a step sits inside a stage. If a step can fail, write down that the next step does nothing until that failure is fixed.
+Keep the first file declarative until Build and Test look straight. The scripted form is for later, when the fixed shape blocks one step.
 
-### 2.2 echo now, sh later
+### A stage is a name, a step is the work
 
-When you run Jenkins on your own machine, a step like sh './gradlew test' can replace echo. That command is not here yet, because this page does not start Gradle. First read the echo file, including the braces. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+`stage('Build')` and `stage('Test')` matter because the log and the UI show the phase by that name. Two weeks later `step1` or `mystery` tells nobody what the phase did. Keep the name short and tie it to the work. Do not give two stages the same name, or the log will not show which phase failed.
 
-A command inside sh runs on the agent, not as a comment on your notebook. The command needs the tool that is installed on the agent. If the test command is missing on the agent, the stage goes red even when it is green on your laptop. A green line with a skipped check is not a success, so name the check that must actually run.
+Inside every stage there is a `steps` block. One step is one action. In the sample, `echo` prints a message. `sh` runs a shell command on the agent, but that command is not here, because this page does not start Gradle. When `sh` arrives, the command runs on the agent, not as a comment on your laptop. Green on a laptop does not make the agent green.
 
-## 3. The post block
+Read `echo` as a placeholder. In your repo, replace it with a test command that exits non-zero on failure. Until the braces and the order are clear, do not add a large command. The file has to be structurally sound first.
 
-### 3.1 always runs
+### post always runs after every run
 
-The post block comes after stages. A step inside always still runs when Build or Test fails. That is why people put cleanup, or a simple finished message, here. In the sample, echo 'pipeline finished' sits inside always. When you retell this to a friend, use the demo order service and do not invent a private company story.
+The `post` block comes after `stages`. A step inside `always` still runs when Build or Test fails. That is why a finished message sits here. The idea of cleanup sits here too, because a middle step can be skipped on failure. If the workspace leaves old files behind, the next run can treat them as fresh tests. The sample has no delete command, only a finished echo.
 
-success and failure are different conditions. Send a success mail only on a green run, or people will see a victory note on every red run too. Keep a failure message for the red run. Do not use always as a substitute when the message should differ. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+`success` runs only on a green run. `failure` runs only on a red run. Put a victory message in `always` and a failed build looks like a win too. When the message should differ, use a different condition. `always` is not a substitute for those two. Write the message form of `always` first. Add a delete step only when an old workspace file is actually lying about the result.
 
-### 3.2 Cleanup belongs here
+| | Declarative | Scripted |
+| --- | --- | --- |
+| What it is | Fixed places for agent, stages, and post | Full Groovy, you choose the shape |
+| Syntax | `pipeline { agent any stages post }` | `node` and free Groovy |
+| When to use | The first file, when review should be direct | When the fixed shape blocks one step |
+| Speed or memory | The same agent, faster to read | The same run, a longer review |
+| Common pitfall | One missing brace breaks the whole file | A beginner gets lost in the script |
 
-An agent workspace sometimes leaves old files behind. If the next run treats those files as fresh tests, the result lies. Post always is a natural place where you will think about cleanup later. This sample has no cleanup command, only the idea. Point at one line in the file and say what job that line has, then do the same for the next line.
+Choose declarative for the first file, because the places are fixed and the pull request diff is easy to read.
 
-Do not put cleanup in the middle of the test stage, because a middle step can be skipped on failure. Always is useful because it still runs after a red run. Write the message form of always first. Add a delete step only after you see a workspace problem. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
+### Count braces without starting Jenkins
 
-## 4. What this page checks
+In the Groovy file every `{` needs a `}`, and parentheses need to match too. This site does not start a Jenkins controller. It can read the file as text and check that the braces balance. You can count them too: `pipeline`, `stages`, two `stage` blocks, two `steps` blocks, `post`, and `always`. Text inside single quotes is not part of the brace count, such as `echo 'compile the demo app'`. The quote still has to close.
 
-### 4.1 Count the braces
+Balanced braces do not mean the tools are installed on the agent. The file has to be structurally sound first. One missing brace breaks the file even when the idea is right. When you copy it, do not leave a brace alone.
 
-In the Groovy file every { needs a }, and parentheses need to match too. The site build does not start Jenkins, but it can check that the braces balance. You can count them by eye: pipeline, stages, two stage blocks, two steps blocks, post, and always. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+## Example
 
-One missing brace makes the whole file hard to read, even when the idea is right. When you copy it, do not leave a brace alone. Text inside single quotes is not part of the brace count, such as echo 'compile the demo app'. The quote still has to close. If a step can fail, write down that the next step does nothing until that failure is fixed.
-
-### 4.2 Jenkins stays off
-
-The example output shows the three echo lines and Finished SUCCESS. That is an example for reading, not a log from a live controller. This page did not provision an agent. When you have Jenkins, put the file in a repo, run it yourself, and compare. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
-
-If your live log has timestamps and a node name, do not worry. Watch the order: the compile message, the test message, then pipeline finished. Extra lines belong to setup. If Test appears before Build, the order in the file is wrong. A green line with a skipped check is not a success, so name the check that must actually run.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This declarative Jenkinsfile is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
+The file below is a small declarative pipeline. The outer block is `pipeline`, then `agent any`, then two stages, then `post always`. The syntax page is [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/). A label comes in the next chapter. Here any free machine may run the work.
 
 ```groovy Jenkinsfile
 pipeline {
@@ -100,7 +93,7 @@ pipeline {
 }
 ```
 
-Example output, not run in CI:
+Guess whether the finished line comes after the stages or before them. The text below is example output, not a live server.
 
 ```output
 compile the demo app
@@ -109,159 +102,68 @@ pipeline finished
 Finished: SUCCESS
 ```
 
-### 5.2 What you type next
+The first line is Build, the second is Test, and the third is `always`. `Finished: SUCCESS` is an end marker for the sample, not the full log of a live controller. A live log adds timestamps and a node name. Match the order. If Test appears first, the file is wrong. This page did not provision an agent.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why does `post always` run on a red run, and why does `success` not?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The Jenkinsfile in the repo is the pipeline. | Use this when you explain pipeline as code.
-line: Declarative means agent, stages, and post have fixed places. | Use this when you choose declarative.
-line: A stage is a named phase. A step is one action inside it. | Use this when names get fuzzy.
-line: Echo in the sample only prints a message. | Use this so nobody thinks it compiled.
-line: Post always runs after a green run and a red run. | Use this for the post block.
-line: Balanced braces do not mean Jenkins started. | Use this about the syntax check.
+:::answer
+`always` runs after every run, whether a stage passed or failed, so cleanup or a finished message stays here. `success` runs only on a green run. A victory message in `always` makes a failed build look like a win.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Keeping the pipeline only in UI clicks. A pull request does not show the diff of that command.
+- Naming a stage `step1`. Two weeks later the log does not say what the work was.
+- Treating `echo` as a real compile. The sample only prints a message.
+- Putting a victory mail in `always`. A red run looks like a win too.
+- Leaving one brace open. The idea can be right and the file still cannot be read.
 
 ## Summary
 
-- **1. The pipeline block.** The word pipeline is the outer block. Right inside it, agent any means any available agent may run the work. Inside stages, each stage has its own name and its own steps. Those three words are the map of the file. Do not mix them up. When you retell this to a friend, use the demo order service and do not invent a private company story.
-- **2. Stages and steps.** stage('Build') and stage('Test') matter because the log and the UI show the phase by that name. Keep the name short and tied to the work. A name like mystery or step1 means nobody knows what the phase did two weeks later. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
-- **3. The post block.** The post block comes after stages. A step inside always still runs when Build or Test fails. That is why people put cleanup, or a simple finished message, here. In the sample, echo 'pipeline finished' sits inside always.
-- **4. What this page checks.** In the Groovy file every { needs a }, and parentheses need to match too. The site build does not start Jenkins, but it can check that the braces balance. You can count them by eye: pipeline, stages, two stage blocks, two steps blocks, post, and always.
-- **5. Edge.** A scripted pipeline does not keep these places fixed, so the first file should stay declarative.
+- **Repo.** The Jenkinsfile puts the pipeline in review with the same change.
+- **Declarative.** The places for `agent`, `stages`, and `post` are fixed.
+- **Stage.** The name shows the phase. A step is one action inside it, such as `echo`.
+- **Post.** `always` runs after both green and red. `success` runs only on green.
+- **Braces.** Every open needs a close. Balance does not mean the tools are installed.
 
-## Practice Questions
+In the next chapter, Jenkins agents, you will read the controller, the agent, and a label.
 
-1. What are the three outer pieces in this declarative Jenkinsfile?
+## Practice
 
-:::answer
-**Answer:** Inside pipeline you have agent, stages, and post.
-
-1. Call pipeline the outer block.
-2. Call agent any the machine choice.
-3. Call post the block at the end.
-
-**Edges:** A scripted pipeline does not keep these places fixed, so the first file should stay declarative.
-:::
-
-2. Why should a stage name be meaningful?
+1. What are the three blocks inside a declarative Jenkinsfile?
 
 :::answer
-**Answer:** The log and the UI show the phase by that name.
-
-1. Use work names such as Build and Test.
-2. Remove names such as step1.
-3. Two weeks later the name should still say what happened.
-
-**Edges:** Changing a name does not change the step code by itself, but it changes how you read the log.
+Inside `pipeline` you have `agent`, `stages`, and `post`. `agent any` may give the work to any free agent. Inside `stages`, each stage has a name and `steps`. `post` comes at the end. A scripted pipeline does not keep these places fixed, so the first file stays declarative.
 :::
 
-3. What is the difference between echo and sh?
+2. Why are `post always` and `post success` different?
 
 :::answer
-**Answer:** echo prints a message. sh runs a command on the agent.
-
-1. In the sample, echo is a placeholder.
-2. Write sh when the tool exists on the agent.
-3. Green on a laptop does not make the agent green.
-
-**Edges:** This page did not run Gradle through sh.
+`always` runs after every run, red or green. `success` runs only on green. If you put a victory message in `always`, a failed build looks like a win too. Work such as cleanup belongs in `always`, because a middle step can be skipped on failure. The sample has only a finished echo.
 :::
 
-4. When does post always run?
-
-:::answer
-**Answer:** After every run, whether a stage passed or failed.
-
-1. Keep always at the end.
-2. Think about cleanup here.
-3. Give success and failure different messages.
-
-**Edges:** A success block does not run on a red run.
-:::
-
-5. What is the problem when braces do not balance?
-
-:::answer
-**Answer:** The file is broken even when the idea is right.
-
-1. Find a close for every open.
-2. Count parentheses too.
-3. Text inside quotes is separate.
-
-**Edges:** The site does not start Jenkins. It can still look at balance.
-:::
-
-6. How do you separate example output from a live Jenkins log?
-
-:::answer
-**Answer:** The example has the echo lines and Finished SUCCESS, not timestamps.
-
-1. Match the order.
-2. Do not expect a node name.
-3. Run it yourself when you have Jenkins.
-
-**Edges:** Extra setup lines are normal when the order stays the same.
-:::
-
-## Assignment
-
-Write a new declarative Jenkinsfile on paper with agent any, three stages named Compile, Test, and Package, and a post always block that prints a finished line. Inside each stage put only one echo step. Do not write a real command. Count the braces and make them match. Then write one line about why a success block should not run on a red run. Do not put any secret value in the file.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 Why do you keep a Jenkinsfile in the repo?
 ---
-The pipeline is reviewed with the change. A job config hidden in the UI does not show up in a pull request, so people forget which command is running.
-
-In a declarative file the places for agent, stages, and post are fixed. A beginner can read that shape. Scripted Groovy is a later topic, after the steps look straight.
-:::
-
-:::qa
-What does agent any mean, and what is the limit?
----
-agent any means the scheduler may give the work to any free agent. That is fine at the start because the shape of the file stays clear.
-
-The limit is that the agent must have the tool the step needs. A linux label is the topic of the next chapter. For now, do not hide any inside a stage.
+The pipeline is reviewed with the change. A job config hidden in the UI does not show up in a pull request, so people forget which command is running. In a declarative file the places for agent, stages, and post are fixed. A beginner can read that shape. Scripted Groovy comes when the fixed shape is no longer enough.
 :::
 
 :::qa
 What is the difference between a stage and a step?
 ---
-A stage is a named phase that shows up in the log, such as Build or Test. A step is one action inside that phase, such as echo or sh.
-
-If the name is step1, nobody recognizes the phase two weeks later. The name should say the work. In the sample, echo does not compile. It is only a message.
+A stage is a named phase that shows up in the log, such as Build or Test. A step is one action inside that phase, such as echo or, later, sh. If the name is step1, nobody recognizes the phase two weeks later. The name should say the work. Echo in the sample does not compile. It is only a message, so you can see where a step sits.
 :::
 
 :::qa
-Why are post always and post success different?
+What does agent any mean, and what is the limit?
 ---
-always runs after every run, red or green. success runs only on green. If you put a victory message in always, a failed build will look like a win too.
-
-People think about work such as cleanup in always, because a middle step can be skipped on failure. The sample has only a finished echo, not a delete command.
+agent any means the scheduler may give the work to any free agent. The shape stays clear at the start, so any is fine. The limit is that the agent must have the tool the step needs. Green on a laptop does not make the agent green. A linux label is the topic of the next chapter. For now, do not hide any inside a stage.
 :::
 
 :::qa
-How can a build check braces without Jenkins?
+How can braces be checked without starting Jenkins?
 ---
-This site does not start a Jenkins controller. It reads the file as text and checks the balance of { } ( ) and [ ]. Text inside quotes stays out of that count.
-
-Balanced braces do not mean the tools are installed on an agent. That is a separate question. The file has to be structurally sound first.
+This site does not start a controller. It reads the file as text and checks the balance of `{` `}` `(` `)` and `[` `]`. Text inside quotes stays out of that count. Balanced braces do not mean a JDK or a build tool is installed on the agent. The file has to be structurally sound first. The tools are a later question.
 :::
-
-:::qa
-How true is the Finished SUCCESS example?
----
-It is example output that shows the order of the echo lines. This page did not execute the pipeline. A live log will add timestamps and a node name.
-
-Compare the order: compile, tests, pipeline finished. If a live log shows Test first, the file is wrong. Extra setup lines are not a reason to panic.
-:::
-

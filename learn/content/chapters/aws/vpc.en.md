@@ -1,81 +1,60 @@
 ---
-title: VPC
+title: "VPC"
 slug: vpc
 section: aws
+description: "A VPC is your private network inside AWS. 10.0.0.0/16 is an example range, not a company's network."
+tags: ["vpc", "aws", "cidr"]
 code: none
-description: "A VPC is a Virtual Private Cloud, a private network you define inside AWS. The CIDR is an example."
-tags: [vpc, aws, cidr, subnet]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-VPC means Virtual Private Cloud. It is the private network you define inside AWS. Subnets sit inside it, like separate rooms. Docs: [What is Amazon VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html). The output below is an example. This site did not call a cloud API. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+If two networks overlap in range, joining them later is hard, and if you give SSH `0.0.0.0/0` the whole internet can try it. Where you'll see this in a real job, the database stays in a private subnet, and the web tier is public only when traffic from outside is required. An interviewer asks about a CIDR, a subnet, and a security group. This chapter teaches that private network. This page does not call AWS.
 
-The sample CIDR is 10.0.0.0/16. That is a private address example, not a company's real network, and not an internal range from Swiggy. There is no subnet id in the JSON, because it appears after creation and I will not invent one. There is no account id either. The docs link is there so you can check the field names yourself instead of inventing them.
+## Definition
 
-## 1. Network in words
+A VPC, a Virtual Private Cloud, is the private network you define inside AWS. Inside it are subnets, separate address ranges. A CIDR is a way to write a range. The sample `10.0.0.0/16` is an example of a private address.
 
-### 1.1 CIDR
+A small example keeps only the VPC CIDR and the name `demo-vpc`. A subnet id, a security group id, and an account id are not in this JSON. This is not a company's real network. After create, a VPC id starts with `vpc-`. I do not predict one.
 
-CIDR is a way to write an address range. 10.0.0.0/16 means a private block that shows up as an example in docs and courses. You can keep a different range for your own VPC. No network is created from here. Least privilege means the policy allows only the action you named on purpose.
+## How it works
 
-If two VPC ranges overlap, joining them later is hard. So do not copy the example into two projects and leave them the same unless you mean to. Learn one VPC first. Move on when you can tell a placeholder from a real value without looking back at the file. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+### A CIDR is a range
 
-### 1.2 Subnets
+`10.0.0.0/16` is a private block that appears as an example in docs and courses. You can keep your own VPC range different. No network is created from here. If two VPCs overlap in range, joining them later is hard. Do not copy the example into two projects and leave it the same unless you mean to. Learn one VPC first. Check field names in [What is Amazon VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html).
 
-A subnet is a slice of the VPC. A public subnet's route table has a route toward an internet gateway. A private subnet does not have that route. Keep a database in private. Put web in public only when traffic from outside is truly required. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
+The tag `ResourceType` is `vpc`, not instance. The wrong type means the tag does not apply. That is a small mistake. The name `demo-vpc` is a placeholder. JSON is strict. Do not leave a trailing comma.
 
-The sample JSON does not create a subnet. It only has the VPC CIDR. A subnet id starts with subnet- and is created inside an account. I am not even writing subnet-placeholder, so nobody treats it as a real id. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
+### A public subnet and a private subnet
 
-## 2. Firewalls
+A subnet is a piece of the VPC. A public subnet has a route toward an internet gateway in its route table. A private subnet does not have that route. Keep the database in the private one. Put the web tier in the public one only when traffic from outside is truly required. The sample JSON does not create a subnet. It only has the VPC CIDR. A subnet id starts with `subnet-` and is created inside an account. I am not writing `subnet-placeholder` either, so nobody treats it as a real id.
 
-### 2.1 Security group
+An internet gateway joins the VPC to the internet. Without a route, the gateway alone does nothing. Do not put that route in a private subnet. The sample JSON does not create a gateway, so the CIDR stays clear first. A NAT gateway lets a private subnet go out without letting traffic in. It costs money. This page does not start a NAT, and it does not give a price number as a live tariff. Read cost from the docs.
 
-A security group is a virtual firewall on an instance or a database. You say which port, from which source. Do not use 0.0.0.0/0 as the source unless you truly want the whole internet. Opening SSH to the world is a common mistake. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
+### A security group and a network ACL
 
-The JSON in this chapter has no security group. A group id starts with sg-. Inventing one is like inventing an account id. When you create it, use your own id. Do not paste it here. Read the JSON from top to bottom and name the one field a beginner should change first.
+A security group is a virtual firewall on an instance or a database. You say which port, and from which source. Do not give the source `0.0.0.0/0` unless you truly want the whole internet. Opening SSH to the world is a common mistake. This chapter's JSON has no security group. A group id starts with `sg-`. Inventing one is like inventing an account id. When you create it, use your own id, and do not paste it here.
 
-### 2.2 NACL in one line
+A network ACL is another filter on the subnet. A beginner learns the security group first, because it is used more often. A network ACL is stateless, which means return traffic may need a separate allow. That detail is not finished here. The sample has no network ACL id. Understand the route table before you change the default ACL. A wrong rule can close a whole subnet. Give a practice VPC a demo name.
 
-A network ACL is another filter on the subnet. A beginner should learn the security group first, because it is used more often. A NACL is stateless, which means return traffic may need its own allow. That detail can wait. The output below is an example. This site did not call a cloud API.
+| | Security group | Network ACL |
+| --- | --- | --- |
+| What it is | A firewall on an instance or a database | An extra filter on the subnet |
+| Syntax | Allow a port and a source | Numbered rules, allow or deny |
+| When to use | The daily rule, learn this first | When the subnet needs an extra filter |
+| Speed or memory | Return traffic is allowed on its own | Stateless, so return traffic is written separately |
+| Common pitfall | Giving SSH `0.0.0.0/0` | A wrong rule closes the whole subnet |
 
-The sample has no NACL id. Understand the route table before you touch the default NACL. A wrong rule can close a whole subnet. Give a practice VPC a demo name. The docs link is there so you can check the field names yourself instead of inventing them. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+Choose a security group first, because the daily port rule is written there and return traffic does not need a separate line.
 
-## 3. What stays out
+### The ids that are absent
 
-### 3.1 No fake ids
+After create, a VPC id appears. The sample does not predict it. The example output only accepts the CIDR. When your id arrives, do not write it into this lesson. You will write the next steps yourself when you have an account: two subnets, one route table, one security group that opens only the app port. Do not open SSH to the world. Do not take ids from here. This file has no account id.
 
-After creation, a VPC id starts with vpc-. The sample does not predict it. The example output only says the CIDR was accepted. When your id appears, do not write it into this lesson. Least privilege means the policy allows only the action you named on purpose. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+## Example
 
-The company box is the Swiggy homepage. It does not claim that 10.0.0.0/16 is their network. It is only a well known example of a private range that you can use or change in your own demo VPC. Move on when you can tell a placeholder from a real value without looking back at the file.
-
-### 3.2 Internet gateway
-
-An internet gateway joins the VPC to the internet. Without a route, the gateway alone does nothing. Do not put that route in a private subnet. The sample JSON does not create a gateway, so the CIDR stays clear first. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
-
-A NAT gateway lets a private subnet go out without letting the world in. It costs money. This page does not start a NAT, and it does not give a price number as a live tariff. Read cost from the docs. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
-
-## 4. Read the JSON
-
-### 4.1 Two fields
-
-The JSON has CidrBlock and a Name tag demo-vpc. There is no subnet, no route, and no security group. It is small on purpose so you see a VPC as a range, not as a whole data center. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
-
-The example output says the shape was accepted and prints the CIDR. There is no live vpc id. The first field you can change is the CIDR, if 10.0.0.0/16 collides with another demo of yours. Change the name too. Read the JSON from top to bottom and name the one field a beginner should change first.
-
-### 4.2 Later pieces
-
-You will write the next steps yourself when you have an account: two subnets, one route table, and a security group that opens only the app port. Do not open SSH to the world. Do not lift ids from here. The output below is an example. This site did not call a cloud API.
-
-The JSON is strict. Do not leave a trailing comma. The tag ResourceType is vpc, not instance. The wrong type means the tag does not apply. That is a small mistake, not an account mistake. The docs link is there so you can check the field names yourself instead of inventing them.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This VPC create shape is the shape of a real request. If you see a bucket name, it is a placeholder, not a bucket that exists. An account id is left out on purpose. The output below is an example, because this site does not start AWS.
+The request below shows the VPC CIDR and a name tag. There is no subnet id. The account id is absent.
 
 ```json create-vpc.json
 {
@@ -91,7 +70,7 @@ This VPC create shape is the shape of a real request. If you see a bucket name, 
 }
 ```
 
-Example output, not run in CI:
+Guess whether the output contains a subnet id. The text below is example output, not a live server.
 
 ```output
 shape accepted
@@ -100,159 +79,68 @@ name demo-vpc
 no subnet id and no account id
 ```
 
-### 5.2 What you type next
+The output shows the CIDR and the name. There is no subnet id. There is no account id. `10.0.0.0/16` is an example range, not a company's network. This site did not create a VPC.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. What is the route difference between a public subnet and a private subnet?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A VPC is a private network I define inside AWS. | Use this as the definition.
-line: 10.0.0.0/16 is an example range, not a company network. | Use this about the CIDR.
-line: A public subnet has a route to an internet gateway. | Use this to separate subnets.
-line: Do not open SSH to the whole internet. | Use this about security groups.
-line: The sample does not invent a subnet id. | Use this if someone asks for subnet-.
-line: This page did not create a VPC. | Use this about the example output.
+:::answer
+A public subnet's route table has a route toward an internet gateway. A private subnet does not have that route. Keep the database private. Put the web tier in public only when traffic from outside is required. The sample JSON does not create a subnet. Do not give SSH `0.0.0.0/0`.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating `10.0.0.0/16` as a company's real network. It is an example range.
+- Copying the same CIDR into two projects, then struggling with overlap when you join them.
+- Giving SSH `0.0.0.0/0`. The whole internet can try that port.
+- Inventing a `subnet-` or `sg-` id. Those are created inside an account.
+- Setting the tag `ResourceType` to instance. The tag does not land on the VPC.
 
 ## Summary
 
-- **1. Network in words.** CIDR is a way to write an address range. 10.0.0.0/16 means a private block that shows up as an example in docs and courses. You can keep a different range for your own VPC. No network is created from here. Least privilege means the policy allows only the action you named on purpose.
-- **2. Firewalls.** A security group is a virtual firewall on an instance or a database. You say which port, from which source. Do not use 0.0.0.0/0 as the source unless you truly want the whole internet. Opening SSH to the world is a common mistake. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
-- **3. What stays out.** After creation, a VPC id starts with vpc-. The sample does not predict it. The example output only says the CIDR was accepted. When your id appears, do not write it into this lesson. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-- **4. Read the JSON.** The JSON has CidrBlock and a Name tag demo-vpc. There is no subnet, no route, and no security group. It is small on purpose so you see a VPC as a range, not as a whole data center. This page does not call AWS.
-- **5. Edge.** This is not a company's actual network.
+- **VPC.** It is your private network inside AWS. The sample CIDR `10.0.0.0/16` is an example.
+- **Subnet.** A public one has an internet route. A private one does not. Keep the database private.
+- **Group.** A security group names a port and a source. Do not give SSH to the world.
+- **ACL.** It is an extra filter on the subnet. Return traffic may need its own allow.
+- **Ids.** A subnet id, a group id, and an account id are not in this file.
 
-## Practice Questions
+In the next chapter, Load balancer, you will read a target group and `/health`.
 
-1. What is the definition of a VPC?
+## Practice
 
-:::answer
-**Answer:** A Virtual Private Cloud, your private network inside AWS.
-
-1. A subnet is a slice inside it.
-2. A CIDR is the range.
-3. Nothing is created from here.
-
-**Edges:** This is not a company's actual network.
-:::
-
-2. Why do you not call 10.0.0.0/16 a real network?
+1. Why is `10.0.0.0/16` not a company network?
 
 :::answer
-**Answer:** It is an example of a private range.
-
-1. Avoid overlap across two projects.
-2. It is not a Swiggy range.
-3. You can change your own CIDR.
-
-**Edges:** The sample is only a VPC create shape.
+It is an example of a private address that appears in courses and docs. It is not a company's real range. You can keep your own range different. Overlap between two VPCs makes joining them later hard, so do not leave the same copy in two projects without a reason. No network is created from the sample.
 :::
 
-3. What is the difference between a public and a private subnet?
+2. Why not give SSH to the world on a security group?
 
 :::answer
-**Answer:** Public has a route to an internet gateway. Private does not.
-
-1. Keep a database in private.
-2. The route table makes the decision.
-3. The sample does not create a subnet.
-
-**Edges:** A gateway alone does nothing without a route.
+`0.0.0.0/0` makes the whole internet the source. If SSH is open there, anyone can try it. Give the source only the address you actually log in from. The sample JSON has no security group at all. Do not invent a group id. Learn the security group first, and the network ACL later.
 :::
 
-4. What is a security group?
-
-:::answer
-**Answer:** A virtual firewall on the resource.
-
-1. Do not give SSH the source 0.0.0.0/0.
-2. Do not invent an id.
-3. A NACL is a later topic.
-
-**Edges:** The sample has no sg id.
-:::
-
-5. Why is there no NAT bill on this page?
-
-:::answer
-**Answer:** Because NAT does not start and a price should not be invented.
-
-1. Read cost from the docs.
-2. NAT lets a private subnet go out.
-3. This is not a live tariff.
-
-**Edges:** The sample does not create a gateway either.
-:::
-
-6. Why is there no vpc id in the example output?
-
-:::answer
-**Answer:** The id appears after creation. It should not be invented.
-
-1. CIDR accepted is enough.
-2. Do not write your id here.
-3. The name is demo-vpc.
-
-**Edges:** There is no subnet- id either.
-:::
-
-## Assignment
-
-On paper, write a VPC JSON: CidrBlock 10.1.0.0/16 and Name demo-vpc-2. Under it, write the difference between a public and a private subnet in two lines, without inventing a subnet id. For the security group, write that SSH will not open to the world. Do not write an account id. The 10.1 range is still only an example.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-How would you define a VPC in an interview?
+How would you explain a VPC in one answer?
 ---
-A Virtual Private Cloud, the private network I define inside AWS. Subnets are its slices. A CIDR writes the range.
-
-10.0.0.0/16 is an example, not a company's network. An account id and a subnet id are not in the sample.
+A VPC is the private network I define inside AWS. I write a CIDR range, in the sample 10.0.0.0/16, which is an example, not a company's network. A subnet is a piece of it. A public subnet has a route to an internet gateway. A private one does not. The database stays private. A subnet id, a security group id, and an account id are not in this file.
 :::
 
 :::qa
-How is a public subnet different from a private subnet?
+Why are a security group and a network ACL different?
 ---
-A public subnet's route table goes toward an internet gateway. A private subnet does not have that route. A database stays private.
-
-A gateway does nothing without a route. The sample JSON does not create a subnet. It only shows the VPC CIDR.
+A security group sits on an instance or a database. I write a port and a source, and return traffic is allowed on its own. A network ACL sits on the subnet and is stateless, so return traffic may need a separate allow. A beginner learns the security group first. Giving SSH 0.0.0.0/0 is a common mistake. The sample has neither id.
 :::
 
 :::qa
-Why not learn a security group and a NACL on the first day together?
+Why is an internet gateway not enough on its own?
 ---
-A security group sits on the resource and is used daily. A NACL sits on the subnet and is stateless, so return traffic needs a separate thought. One firewall is enough first.
-
-The sample has neither id. Do not give SSH the source 0.0.0.0/0. Do not invent an id.
+The gateway joins the VPC to the internet, but without a route table the traffic does not go. A public subnet has that route. You do not put that route in a private subnet. A NAT lets a private subnet go out without letting traffic in, and it costs money. This page does not start a NAT. The sample JSON does not create a gateway either.
 :::
 
 :::qa
-Why does a CIDR overlap hurt later?
+Why not write a fake subnet id?
 ---
-When you join two networks, the same range causes confusion. Do not copy the example blindly into two projects. Make one VPC stable first.
-
-10.1.0.0/16 can also be only an example in the assignment. It is not a measured network from a company either.
+A subnet id starts with subnet- and is created inside an account. Inventing one is like inventing an account id. The sample keeps only the CIDR and the name demo-vpc. The example output has no subnet id. When your id arrives, do not write it into this lesson. The tag ResourceType must be vpc, not instance.
 :::
-
-:::qa
-Why are an internet gateway and a NAT not the same?
----
-An internet gateway is the door both ways, together with a route. A NAT lets a private subnet go out without letting the world in, and it costs money.
-
-The sample creates neither. A price here is not a live tariff. Read cost from the docs.
-:::
-
-:::qa
-How live is the example output?
----
-Only that the CIDR shape was accepted. No vpc- id is given. This page did not create a VPC.
-
-If your own id appears later, do not paste it into the lesson. The name demo-vpc is a placeholder.
-:::
-

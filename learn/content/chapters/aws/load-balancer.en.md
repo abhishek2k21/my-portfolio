@@ -2,80 +2,61 @@
 title: "Load balancer"
 slug: load-balancer
 section: aws
+description: "A load balancer sends traffic to healthy targets. /health must return 200. The counts are lesson choices."
+tags: ["elb", "aws", "health-check"]
 code: none
-description: "A load balancer spreads traffic across healthy targets. The health check counts are lesson choices."
-tags: [elb, aws, health-check, target-group]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A load balancer spreads traffic across many targets and takes out a target that is not healthy. A user talks to one DNS name, not to one instance private IP. Docs: [What is Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html). The docs link is there so you can check the field names yourself instead of inventing them.
+If a user hits one instance IP, traffic stops when that one machine is down. If the health path always returns 200, a broken app still looks healthy. Where you'll see this in a real job, users talk to one balancer DNS, and `/health` tells the truth. An interviewer asks about a target group, a health check, and a threshold. This chapter teaches that front door. This page does not call AWS.
 
-The sample is a target group, not a full load balancer ARN. The name demo-orders-tg is a placeholder. The health check asks for HTTP 200 on /health. HealthyThresholdCount 2 and UnhealthyThresholdCount 2 are lesson choices, not measured numbers from a live fleet. There is no account id. Least privilege means the policy allows only the action you named on purpose.
+## Definition
 
-## 1. One front door
+A load balancer sends traffic to many targets and takes out a target that is not healthy. A user talks to one DNS name, not to one instance's private IP. A target group is the set where targets are registered.
 
-### 1.1 Users and targets
+In a small example the name `demo-orders-tg` is a placeholder. The protocol is HTTP, and the port is `80`. The health check asks for HTTP `200` on `/health`. `HealthyThresholdCount` `2` and `UnhealthyThresholdCount` `2` are lesson choices, not a measured fleet. The account id and a balancer ARN are not in this file.
 
-If a user hits one EC2 IP directly, they stop when that one machine is down. The balancer sits in the middle. In a demo order service, the /health path works only when the app actually serves that path. Move on when you can tell a placeholder from a real value without looking back at the file.
+## How it works
 
-The sample has no instance id. Registering a target is a later step. I will not invent an id that starts with i-. First learn the group shape: protocol, port, and health check. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
+### One front door
 
-### 1.2 Target group
+If a user hits one EC2 IP directly, traffic stops when that machine is down. The balancer sits in the middle. On a demo order service, `/health` works only when the app really serves that path. The sample has no instance id. Registering a target is a later step. I will not invent an id that starts with `i-`. Learn the group shape first: protocol, port, health check. Check field names in [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html).
 
-A target group is the set where targets register. Protocol HTTP and port 80 are sample choices. HTTPS comes later with a certificate. A certificate ARN needs an account id, so it is not here. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
+HTTP and port `80` are sample choices. HTTPS comes later, with a certificate. A certificate ARN needs an account id, so it is not here. `demo-orders-tg` is not a group from a company. Use your own name when you create one.
 
-Do not treat demo-orders-tg as a company's group. Use your own name when you create one. The Zomato homepage is in the company box, not the name of their balancer. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
+### 200 means up
 
-## 2. Health checks
+The balancer calls `/health`. `Matcher` `200` says this code is healthy. The app must offer that path, or every target looks unhealthy and gets no traffic. This is not measured uptime. After two healthy checks the target is treated as in service, by this sample's choice. After two failures it is out. You can change these numbers. Do not treat them as an average from a live dashboard. No balancer is running here.
 
-### 2.1 200 means up
+Stopping traffic to an unhealthy target is the point of a balancer. If the check always returns `200`, even when the app is broken, the check is lying. The health path should look at a real dependency, such as whether the app process is up. Whether health fails when the database is down is your design. The sample does not map that decision. It only writes HTTP `200` on `/health`.
 
-The balancer calls /health. The matcher says 200 means healthy. The app has to offer that path, or every target looks unhealthy and receives no traffic. This is not a measured uptime. Read the JSON from top to bottom and name the one field a beginner should change first. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+### The ARN and the subnets are absent on purpose
 
-After two healthy checks the target is treated as in service, by this sample's choice. After two failures it is out. You can change those numbers. Do not treat them as an average from a live dashboard. No balancer is running here. The output below is an example. This site did not call a cloud API.
+A load balancer ARN contains an account id. That is why the sample stops at the target group and does not write an ARN. You will see your own ARN in the console. Do not paste it into this course. Subnet ids are absent too. A balancer needs subnets, but those ids must not be invented. First a VPC, then subnets, then a balancer. Remember that order.
 
-### 2.2 Unhealthy is useful
+A sticky session pins one user to one target. Sometimes that is required, and often it is not. The sample does not turn it on. Learn a stateless health check first. No session count is measured here. Idle timeout will be your choice too. I am not giving a number of seconds as a live metric. The default is in the docs. Change it when the app truly keeps a long request.
 
-Stopping traffic to an unhealthy target is the point of the balancer. If you force the check to return 200 even when the app is broken, the check lies. The health path should look at a real dependency, such as the app process being up. The docs link is there so you can check the field names yourself instead of inventing them.
+| | Instance IP | Load balancer |
+| --- | --- | --- |
+| What it is | The user talks to one machine | The user talks to one DNS name |
+| Syntax | A private or public IP | A target group, a health path, a matcher |
+| When to use | One demo machine, not users | When one machine going down should not stop traffic |
+| Speed or memory | One target, no health check | Check time, and it removes the unhealthy |
+| Common pitfall | When that IP is down, everything stops | `/health` always 200, a false healthy |
 
-Whether health should fail when the database is down is your design. The sample does not measure that decision. It only writes HTTP 200 on /health. Make your own decision from the docs and your app. Least privilege means the policy allows only the action you named on purpose. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+Give users the balancer, not one instance IP, because traffic to an unhealthy target should stop.
 
-## 3. What is missing on purpose
+### The app contract
 
-### 3.1 No balancer ARN
+A balancer is useful only when `/health` tells the truth. Do not always write `200`. Check the path locally, then create the group. This page does not make that call. A count of unhealthy targets is not given here because there is no fleet. When you run it, the console will show a number. Do not turn that number into part of this lesson. The first thing you will change is `Name`. Change the path when the app does not speak `/health`. Change the counts when you have your own reason.
 
-A load balancer ARN contains an account id. That is why the sample stops at the target group and does not write an ARN. You will see your own ARN in the console. Do not paste it into a blog or into this course. Move on when you can tell a placeholder from a real value without looking back at the file.
+Check `/health` locally before you create the target group. A wrong path makes every target look unhealthy and traffic stops. This page does not make that call. HTTPS and a certificate come later, because a certificate ARN contains an account id.
 
-Subnet ids are missing too. A balancer needs subnets, but those ids should not be invented, same as in the VPC chapter. VPC first, then subnets, then the balancer. Keep that order. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
+## Example
 
-### 3.2 Sticky and timeout
-
-A sticky session pins one user to one target. Sometimes you need it, often you do not. The sample does not turn it on. Learn a stateless health check first. No session count is measured here. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
-
-Idle timeout will also be your choice. I am not giving a number of seconds as a live metric. The default is in the docs. Change it when your app truly keeps a long request. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
-
-## 4. Read the JSON
-
-### 4.1 The fields
-
-The JSON shows the name, protocol, port, health protocol, path, two counts, and the matcher. There is no instance list. There is no ARN. The example output repeats that: shape accepted, and the counts are lesson choices. Read the JSON from top to bottom and name the one field a beginner should change first.
-
-The first thing you will change is Name. Change the path if your app does not say /health, but do not turn the path into a fake 200. Change the counts when you have your own reason, not to copy a dashboard. The output below is an example. This site did not call a cloud API.
-
-### 4.2 App contract
-
-The balancer is useful only when the app contract is true. Do not hard-code /health to always return 200. Curl the path locally, then create the group. This page does not curl anything. The docs link is there so you can check the field names yourself instead of inventing them. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-
-A count of unhealthy targets is not given here because there is no fleet. When you run it, the console will show a number. Do not turn that number into part of this lesson. Least privilege means the policy allows only the action you named on purpose. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This target group shape is the shape of a real request. If you see a bucket name, it is a placeholder, not a bucket that exists. An account id is left out on purpose. The output below is an example, because this site does not start AWS.
+The target group below is the shape of a health check. There is no balancer ARN. The account id is absent.
 
 ```json target-group.json
 {
@@ -90,7 +71,7 @@ This target group shape is the shape of a real request. If you see a bucket name
 }
 ```
 
-Example output, not run in CI:
+Guess whether the healthy code is 200 or something else. The text below is example output, not a live server.
 
 ```output
 shape accepted
@@ -100,159 +81,68 @@ counts are lesson choices
 no account id
 ```
 
-### 5.2 What you type next
+The output shows the name and the health path. The counts are lesson choices. There is no account id. This site did not create a balancer.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why should the health path not always return `200`?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Users should hit a balancer, not one instance IP. | Use this as the reason.
-line: The health path must tell the truth. | Use this when someone hard-codes 200.
-line: The threshold numbers are lesson choices. | Use this about the two 2s.
-line: demo-orders-tg is a placeholder name. | Use this about the group name.
-line: A load balancer ARN contains an account id, so it is not here. | Use this if someone asks for an ARN.
-line: This page did not register a target. | Use this about the example.
+:::answer
+Always returning `200` makes a broken app look healthy too, and the balancer keeps sending it traffic. The path should tell the truth, such as whether the process is up. The sample matcher only expects `200`. After two failures the target is out, and that is a lesson choice, not a measured fleet.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Giving users one instance IP. When that machine is down, traffic stops.
+- Making `/health` always return `200`, even when the app is broken.
+- Treating the threshold `2` as an average from a dashboard. It is a lesson choice.
+- Inventing a balancer ARN or a certificate ARN. Both contain an account id.
+- Turning sticky sessions on at the start, before you know whether the app is stateless.
 
 ## Summary
 
-- **1. One front door.** If a user hits one EC2 IP directly, they stop when that one machine is down. The balancer sits in the middle. In a demo order service, the /health path works only when the app actually serves that path. Move on when you can tell a placeholder from a real value without looking back at the file.
-- **2. Health checks.** The balancer calls /health. The matcher says 200 means healthy. The app has to offer that path, or every target looks unhealthy and receives no traffic. This is not a measured uptime. Read the JSON from top to bottom and name the one field a beginner should change first. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-- **3. What is missing on purpose.** A load balancer ARN contains an account id. That is why the sample stops at the target group and does not write an ARN. You will see your own ARN in the console. Do not paste it into a blog or into this course.
-- **4. Read the JSON.** The JSON shows the name, protocol, port, health protocol, path, two counts, and the matcher. There is no instance list. There is no ARN. The example output repeats that: shape accepted, and the counts are lesson choices.
-- **5. Edge.** One IP is a single point of failure.
+- **Front door.** Users talk to one DNS name, not to one instance IP.
+- **Target group.** `demo-orders-tg` is a placeholder. HTTP port `80` is a lesson choice.
+- **Health.** `/health` must return `200`. A false `200` sends traffic to a broken app.
+- **Counts.** Healthy `2` and unhealthy `2` are lesson choices, not a measured fleet.
+- **Absent.** A balancer ARN, a subnet id, and an account id are not in this file.
 
-## Practice Questions
+In the next chapter, Autoscaling, you will read min, desired, and max count.
 
-1. What does a load balancer show the user?
+## Practice
 
-:::answer
-**Answer:** One DNS name, not one instance private IP.
-
-1. It spreads traffic in the middle.
-2. It removes an unhealthy target.
-3. The sample is a group, not an ARN.
-
-**Edges:** One IP is a single point of failure.
-:::
-
-2. When does a health check lie?
+1. Why does a user not hit an instance IP directly?
 
 :::answer
-**Answer:** When the path always returns 200, even if the app is broken.
-
-1. Look at a real dependency.
-2. The app must serve /health.
-3. This is not an uptime measurement.
-
-**Edges:** Whether a database failure fails health is your decision.
+One IP is one machine. When it is down, traffic stops. The balancer sits in the middle and removes an unhealthy target. The user talks to a DNS name. The sample has no instance id. Registering a target is a later step. The health path has to tell the truth first.
 :::
 
-3. What are the two 2s?
+2. Why is `HealthyThresholdCount` 2 not a live metric?
 
 :::answer
-**Answer:** Lesson choices for the healthy and unhealthy thresholds.
-
-1. You can change them.
-2. They are not a live average.
-3. No balancer is running here.
-
-**Edges:** Do not copy them from a dashboard.
+It is a lesson choice. After two healthy checks the target is treated as in service, by this sample. After two failures it is out. There is no fleet here, so no average was measured. Change the number when you have your own reason. Do not copy a dashboard.
 :::
 
-4. Why is the ARN absent from the sample?
-
-:::answer
-**Answer:** Because an ARN contains an account id.
-
-1. See your own ARN in the console.
-2. Do not paste it here.
-3. The subnet id is missing too.
-
-**Edges:** VPC first, then the balancer.
-:::
-
-5. Why is a sticky session not the default here?
-
-:::answer
-**Answer:** It is often unnecessary, and the sample teaches a stateless check.
-
-1. No session count was measured.
-2. Think about it later.
-3. Make /health true first.
-
-**Edges:** Timeout also stays at the docs default.
-:::
-
-6. Whose name is demo-orders-tg?
-
-:::answer
-**Answer:** It is a placeholder, not a company's group.
-
-1. Use your own name.
-2. It is not Zomato's balancer.
-3. There is no instance list.
-
-**Edges:** There is no certificate ARN either.
-:::
-
-## Assignment
-
-On paper, write a target group: name my-demo-tg, HTTP, port 80, health path /ready, matcher 200, both thresholds 2. Write that 2 is a lesson choice. Do not write an ARN or an instance id. Under it, one line: the user arrives through DNS, not through one IP. Do not write an account id.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Why is a load balancer better than one instance?
+Why is a load balancer different from one instance IP?
 ---
-When one instance is down, the user stops. A balancer gives traffic to healthy targets and removes unhealthy ones. The user sees one DNS name.
-
-The sample is a target group, not a full ARN, because an ARN contains an account id. No instance id was invented.
+A user talks to one DNS name, not to one machine IP. The balancer sends traffic to healthy targets and removes the unhealthy ones. The sample target group is demo-orders-tg, which is a placeholder. The health check asks for HTTP 200 on /health. The counts 2 and 2 are lesson choices. The account id and a balancer ARN are not in this file, because an ARN contains an account id.
 :::
 
 :::qa
-Why do you not hard-code the health check to always return 200?
+When does a health check lie?
 ---
-Because a broken app would still look healthy and the balancer would keep sending traffic. The path should look at a real dependency.
-
-The sample only writes /health and 200. It does not give a measured uptime number. Whether a down database fails health is your design.
+When /health always returns 200, even if the app is broken. Then the balancer keeps sending traffic to a broken target. The path should tell the truth, such as whether the process is up. Whether to fail when the database is down is your design. The sample only writes matcher 200. This is not measured uptime.
 :::
 
 :::qa
-Why do you not treat the threshold 2 as a metric?
+Why is a balancer ARN absent from the sample?
 ---
-It is a lesson choice. You can change it. No fleet is running here, so there is no average.
-
-Do not lift a number from a dashboard and write it here. When the console shows a number, do not make it part of the lesson.
+A load balancer ARN contains an account id. I do not invent one. The sample stops at the target group: name, protocol, port, health path, counts, and matcher. Subnet ids are absent too. First a VPC, then subnets, then a balancer. A certificate ARN is not here either, because it also needs an account id. See your own ARN in the console, and do not paste it onto this page.
 :::
 
 :::qa
-Why is there no certificate in the sample?
+Why does a sticky session stay off at the start?
 ---
-A certificate ARN holds an account id. The sample stops at HTTP. HTTPS is a later step, when you have your own certificate.
-
-Do not invent an account id. Make the health path true first, then TLS.
+Sticky pins one user to one target. Often the app does not need that. Learn a stateless health check first. The sample does not turn sticky on, and it does not measure a session count. Idle timeout is also the docs default. Change it when the app truly keeps a long request. I do not give a number of seconds as a live metric.
 :::
-
-:::qa
-Why are subnet ids not next to the balancer?
----
-Those ids are created inside an account. VPC and subnets come first, then the balancer. An invented subnet- id can look real, so it is not written.
-
-When the order breaks, people imagine a balancer without a network. The sample stops at the group.
-:::
-
-:::qa
-Why is the example output not live health?
----
-No target was registered and no check ran. The output shows the shape and the lesson-choice counts.
-
-Check your app's /health locally. This page does not curl anything.
-:::
-

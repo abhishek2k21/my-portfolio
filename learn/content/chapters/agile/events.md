@@ -2,247 +2,132 @@
 title: "Scrum Events"
 slug: events
 section: agile
+description: "Planning sprint set karta hai. Standup blocker hai, status novel nahi. Review slice dikhata hai. Retro ek habit badalta hai."
+tags: ["scrum", "standup", "retro"]
 code: none
-description: "Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai. Sprint ek fixed lambai, aksar do hafte. Beech mein goal mat badlo jab tak emergency na ho."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter ki pehli line yeh hai: "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit". Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai. Sprint ek fixed lambai, aksar do hafte. Beech mein goal mat badlo jab tak emergency na ho. Rule baad mein aata hai. Pehle muh se bolo, kyunki job aur sadak pe time table dekhne ka nahi hota.
+Char meetings ek jaisi lagti hain jab har ek ka kaam likha na ho. Planning status ban jati hai, standup novel ban jata hai, aur retro shikayaton ki list ban jati hai. Interviewer poochta hai ki standup mein kya bolna hai aur retro mein kitne changes nikalne hain. Asli job mein planning refund status ko is sprint ka goal banati hai, standup atke hue test account ko naam deti hai, review page dikhati hai, aur retro agle sprint ke liye ek habit likhti hai.
 
-Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir teen jagah ki line bolo. Phir galat line ko sahi line mein badlo: "Standup is a status meeting for the manager" ki jagah "Standup is for the team: yesterday, today, blocker". Phone pe ek take lo. Ek baar suno. Ek jaldi shabd dubara bolo. Phir ruk jao. Dus take ki zaroorat nahi hai.
+## Definition
 
-## 1. Pehle line bolo
+Scrum event ek chhoti meeting hai jiska ek kaam hota hai. Char events hain: sprint planning, daily standup, sprint review, aur sprint retrospective. English mein inhe planning, standup, review, aur retro kehte hain. Sprint woh time box hai jisme chuna hua slice ship hota hai, aksar ek ya do hafte. Event ka matlab yeh nahi ki lambi meeting hai. Matlab yeh hai ki sawal ek hai aur waqt band hai.
 
-### 1.1 Muh ki line
+Chhota example: planning kehti hai is sprint mein refund status. Standup kehti hai test account atka hai. Review shopper ko page dikhati hai. Retro kehti hai agle sprint mein standup das minute se aage nahi badhegi.
 
-Pehle yeh bolo: "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit". Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai.
+## How it works
 
-Sprint ek fixed lambai, aksar do hafte. Beech mein goal mat badlo jab tak emergency na ho. Aaj office mein ek colleague ko sirf yeh line bolo aur ruk jao. Matlab itna hai ki sunne wala ek fact le jaye. Agar dimagh Hindi se translate kare, line dobara bolo. Grammar ka naam unhe nahi chahiye.
+### Planning sprint set karti hai
 
-### 1.2 Flow dekho
+Planning sprint ke shuru mein hoti hai. Product owner ordered list lata hai. Team upar se utni stories leti hai jitni is sprint mein samaayein. Nikalta hai ek sprint goal aur chuni hui stories. Goal ek line hai, jaise shopper refund ki halat dekh sake. Poori saal ki list yahan lock nahi hoti. Wajah yeh hai ki sprint ka waqt band hai. Khuli meeting badhti rehti hai, isliye planning ka waqt bhi band hota hai. Agar receipt samaati nahi, woh is sprint mein aati hi nahi. Date khinchti nahi. Goal likha jata hai, taaki hafte ke beech mein koi yeh na bhool jaye ki status page hi is baar ka tukda hai.
 
-Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
+### Standup blocker hai, novel nahi
 
-Plan: Sprint ka goal. Daily: Blocker, pandrah minute. Review: Page dikhao. Retro: Ek aadat badlo. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
+Standup har kaam wale din hoti hai, chhoti. Har person blocker batata hai. Kal ki ghanton ki kahani nahi. Agar blocker nahi hai, meeting chhoti rehti hai. Wajah yeh hai ki team ko aaj unblocked insaan chahiye, boss ke liye report nahi. Status novel isliye nuksan karti hai kyunki atka hua account das minute ki kahani mein chhup jata hai. Scrum master us blocker ko likhta hai aur hatata hai. Standup mein task assign nahi hote. Woh roles wale chapter ka faisla hai, aur yahan wahi rule dikhta hai. Do logon ka lamba technical jhagra standup ke baad hota hai, taaki baaki team ki das minute barbaad na hon.
 
-## 2. Line kaise banti hai
+### Review slice dikhati hai
 
-### 2.1 Hisse
+Review sprint ke end pe hoti hai. Team chalti hui page dikhati hai, un logon ko jo use karenge. Shopper status page kholta hai. Slides yeh nahi batati ki page chalti hai. Jo feedback aaye, use likha jata hai. Woh agle order ka input hai. Review mein woh kaam mat dikhao jo abhi ban nahi paya. Adhoori receipt ko done mat kaho. Wajah yeh hai ki review ka sawal yeh hai ki user kya try kar saka, yeh nahi ki team ne kitni mehnat ki. Mehnat ki kahani retro ya kisi aur baat ka hissa ho sakti hai. Review mein woh slice hai jo sach mein chala.
 
-Planning: team kitna le sakti hai.
+### Retro ek habit badalta hai
 
-Daily: kal, aaj, blocker, pandrah minute. Review: chalta hua kaam. Retro: ek sudhar, agle sprint mein. Retro mein logon pe war nahi. Process pe ek change. Naam lekar attack mat karo.
+Retro review ke baad hota hai, team ke saath. Sawal yeh hai ki agle sprint mein ek kaam ka tarika kya badlega. Ek habit, kyunki paanch changes ka matlab aksar yeh hota hai ki koi nahi tikta. Bees shikayatein likhna diary hai. Ek change choose karna kaam hai. Misaal: standup das minute cross kare to baaki baat baad mein. Woh ek line agle planning mein yaad rehti hai. Retro logon ki rating nahi hai. Retro process ka ek sudhaar hai. Agli planning us ek habit ko use karti hai, warna retro likh kar khatam ho jata hai.
 
-### 2.2 Doosra hissa
+| | Planning | Standup | Review | Retro |
+| --- | --- | --- | --- | --- |
+| Kya hai | Sprint ka set | Aaj ka blocker | Chalta hua slice | Ek habit ka badlao |
+| Syntax | Sprint goal aur chuni hui stories | Blocker ka naam, kal ki ghante nahi | Users ke saamne chalti page | Agle sprint ke liye ek change |
+| Kab use karo | Sprint ke shuru mein | Har kaam wale din | Sprint ke end pe, users ke saath | Review ke baad, team ke saath |
+| Speed ya memory | Ek meeting, ek goal yaad rehta hai | Chhoti meeting, lambi report nahi | Ek slice, slide deck nahi | Ek habit, bees shikayatein nahi |
+| Common pitfall | Saal ki list lock kar dena | Status novel padh dena | Slides dikhana, page nahi | Bees changes likhna aur koi na karna |
 
-Retro mein logon pe war nahi.
+Chaaron events is order mein rakho, kyunki har ek alag sawal ka jawab hai. Planning sprint set karti hai, standup blocker nikalta hai, review slice dikhati hai, aur retro ek habit badalta hai.
 
-Retro mein logon pe war nahi. Process pe ek change. Naam lekar attack mat karo. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit" pe wapas aao.
+## Example
 
-## 3. Teen jagah, ek fact
+Char lines neeche hain. Output se pehle guess karo: kaun si line standup hai. Neeche ka text example output hai, live server nahi.
 
-### 3.1 Chhota turn
+```text
+Goal: shopper can see refund status
+Test account is stuck
+Shopper opens the page
+Next sprint: standup stays under ten minutes
+```
 
-Char line ka chhota turn kaafi hai. Notes mat dekho.
+Neeche ka text example output hai, live server nahi.
 
-Is sprint refund status. Aaj logs pe block. Friday ko page dikhayenge. Agle sprint test data checklist. English mein wahi turn: We planned refund status for this sprint. Today I am blocked on logs. On Friday we show the page. Next sprint we add a test data checklist. Phir sawal: What do you think? Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
+```output
+planning: goal
+standup: test account
+review: shopper opens the page
+retro: ten minutes
+```
 
-### 3.2 Kaun sun raha hai
+Pehli line planning ka goal hai. Doosri standup ka blocker hai. Teesri review hai, kyunki shopper page khol raha hai. Chauthi retro ka ek habit hai. Charon ko ek hi meeting mein ghusa doge to blocker, slice, aur habit teeno chhup jaate hain. Alag event isliye hai taaki har sawal ka apna waqt ho.
 
-Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
+Khud try karo. Retro mein team bees shikayatein likhti hai aur koi change choose nahi karti. Agle sprint mein kya tootega?
 
-Office: "The sprint goal does not change because a new idea arrived on Wednesday." — Wednesday ko nayi idea aayi to sprint goal nahi badalta. Street: "Fifteen minutes, standing if you can. Then back to work." — Pandrah minute. Phir kaam pe. Home: "I will time a pretend standup at home. Fifteen minutes, then stop." — Ghar pe pretend standup. Pandrah minute, ruk. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
-
-## 4. Galti aur repair
-
-### 4.1 Galat line
-
-"Standup is a status meeting for the manager" mat bolo. "Standup is for the team: yesterday, today, blocker" bolo.
-
-Manager ke liye status email hai. Standup team ke blockers ke liye hai.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.
-
-### 4.2 Zor se repair
-
-Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
-
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit" bolo. Review mein slide mat dikhao agar page chala sakte ho. Chalta hua kaam.
-
-## 5. Galtiyan jo chhodni hain
-
-Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
-
-### 5.1 Slip aur fix
-
-Log "Standup is a status meeting for the manager" bol dete hain. Aap "Standup is for the team: yesterday, today, blocker" bolo. Manager ke liye status email hai. Standup team ke blockers ke liye hai.
-
-### 5.2 Sahi line bolo
-
-:::speak
-voice: en-US
-line: Standup is for the team: yesterday, today, blocker | Manager ke liye status email hai. Standup team ke blockers ke liye hai.
+:::answer
+Koi habit nahi badlegi, kyunki bees changes mein se koi ek choose nahi hua. Agle sprint ki planning ko yaad karne ko kuch nahi milega. Retro tab kaam karti hai jab ek change likha ho aur agle sprint mein use kiya jaye.
 :::
 
-Speaker dabao, ruko, aur gap mein repeat karo. Aage mat padho. Ek line, phir aawaz, phir agali line.
+## Common mistakes
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai.
-line: The sprint goal does not change because a new idea arrived on Wednesday. | Wednesday ko nayi idea aayi to sprint goal nahi badalta.
-line: Fifteen minutes, standing if you can. Then back to work. | Pandrah minute. Phir kaam pe.
-line: I will time a pretend standup at home. Fifteen minutes, then stop. | Ghar pe pretend standup. Pandrah minute, ruk.
-line: Standup is for the team: yesterday, today, blocker. | Manager ke liye status email hai. Standup team ke blockers ke liye hai.
-line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: What do you think? | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
-line: Today I am blocked on logs. | Turn ki doosri line, detail ke liye.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Planning mein saal ki poori list lock kar dena, is sprint ka goal likhe bina.
+- Standup ko kal ki ghanton ki novel bana dena, blocker ka naam liye bina.
+- Review mein slides dikhana aur chalti hui page na dikhana.
+- Retro mein bees changes likhna aur ek bhi choose na karna.
+- Charon events ko ek lambi status meeting mein mila dena.
 
 ## Summary
 
-- **1. Pehle line bolo.** Pehle yeh bolo: "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit". Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai.
-- **2. Line kaise banti hai.** Planning: team kitna le sakti hai.
-- **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
-- **4. Galti aur repair.** "Standup is a status meeting for the manager" mat bolo. "Standup is for the team: yesterday, today, blocker" bolo.
-- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **Planning.** Sprint ka goal aur chuni hui stories yahin set hoti hain.
+- **Standup.** Yahan blocker ka naam aata hai. Kal ki ghanton ki kahani nahi.
+- **Review.** Users chalta hua slice try karte hain. Slides slice nahi hain.
+- **Retro.** Team ek habit badalti hai. Bees shikayatein ek change nahi hain.
+- **Order.** Planning, standup, review, phir retro. Agla plan us ek habit ko use karta hai.
 
-## Practice Questions
+Agla chapter Backlog and Stories hai. Wahan story batati hai kaun kya chahta hai aur kyun, aur acceptance ek check hota hai jo aap chala sako.
 
-1. Apni line bolo, jaise aap khud bol rahe ho.
+## Practice
 
-:::answer
-**Jawab:** Model: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. Apna naam ya sheher mat badlo is drill mein.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Apna naam ya sheher mat badlo is drill mein.
-:::
-
-2. Wahi fact kisi aur ke baare mein bolo.
+1. Standup mein har person paanch minute tak kal ki files ginata hai. Blocker koi nahi kehta. Kya galat hai?
 
 :::answer
-**Jawab:** Model: The sprint goal does not change because a new idea arrived on Wednesday. Agar ending gir jaye to line do baar bolo.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: The sprint goal does not change because a new idea arrived on Wednesday
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Agar ending gir jaye to line do baar bolo.
+Standup ka sawal blocker hai, kal ki ghante nahi. Atka hua kaam us novel mein chhup jata hai. Har person blocker ka naam bole, aur agar blocker na ho to chup ho jaye. Lamba technical jhagra meeting ke baad hota hai.
 :::
 
-3. Negative bolo, taaki naa bhi clear ho.
+2. Retro bees points likhti hai. Agle sprint ke liye kaun sa point kaafi hai?
 
 :::answer
-**Jawab:** Model: Standup is for the team: yesterday, today, blocker. Sirf head shake kaafi nahi hai.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: Standup is for the team: yesterday, today, blocker
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sirf head shake kaafi nahi hai.
+Ek habit kaafi hai, jaise standup das minute se aage na badhe. Baaki points list mein reh sakte hain, par agle sprint ka wada ek hota hai. Paanch wade ek saath tikte nahi. Planning us ek line ko yaad rakhti hai.
 :::
 
-4. Sawal banao.
-
-:::answer
-**Jawab:** Model: What do you think? Sawal ke baad ruk jao. Apna jawab mat laga do.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: What do you think?
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sawal ke baad ruk jao. Apna jawab mat laga do.
-:::
-
-5. Galat line ko repair karo.
-
-:::answer
-**Jawab:** Model: Standup is for the team: yesterday, today, blocker. Manager ke liye status email hai. Standup team ke blockers ke liye hai.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: Standup is for the team: yesterday, today, blocker
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Manager ke liye status email hai. Standup team ke blockers ke liye hai.
-:::
-
-6. Do line bolo: fact, phir ek detail.
-
-:::answer
-**Jawab:** Model: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. Today I am blocked on logs. Review mein slide mat dikhao agar page chala sakte ho. Chalta hua kaam.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. Today I am blocked on logs.
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Review mein slide mat dikhao agar page chala sakte ho. Chalta hua kaam.
-:::
-
-## Assignment
-
-Aaj office mein ek colleague ko "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit" bolo, phir ek detail add karo. Phone pe record karo. Ek baar suno. Jo shabd jaldi ho gaya, use dubara bolo. Review mein slide mat dikhao agar page chala sakte ho. Chalta hua kaam.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Main beech mein freeze ho jaata hoon. Pehli line kaun si rakhun?
+Scrum ke char events kya hain?
 ---
-Pehli line yeh rakho: "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit". Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai. Sprint ek fixed lambai, aksar do hafte. Beech mein goal mat badlo jab tak emergency na ho.
-
-Agar beech mein ruk jao to "Let me think." bolo aur usi line pe wapas aao. Nayi kahani mat shuru karo.
+Planning sprint ka goal aur chuni hui stories set karti hai. Standup har kaam wale din blocker nikalta hai, status novel nahi. Review users ko chalta hua slice dikhati hai. Retro ek habit choose karti hai jo agle sprint mein badlegi. Charon alag isliye hain kyunki har ek ka sawal alag hai.
 :::
 
 :::qa
-Line ke hisse kis order mein aate hain?
+Standup ko status meeting kyun nahi banana chahiye?
 ---
-Planning: team kitna le sakti hai. Daily: kal, aaj, blocker, pandrah minute. Review: chalta hua kaam. Retro: ek sudhar, agle sprint mein.
-
-Retro mein logon pe war nahi. Process pe ek change. Naam lekar attack mat karo.
+Status novel kal ki ghante ginati hai aur aaj ka blocker chhupa deti hai. Team ko report nahi, unblocked insaan chahiye. Agar blocker nahi hai, meeting chhoti rehti hai. Lamba jhagra standup ke baad hota hai, taaki baaki logon ka waqt na jaye. Task assign bhi is meeting ka kaam nahi hai.
 :::
 
 :::qa
-Galat line itni buri nahi lagti. Log samajh jaate hain. Phir bhi kyun badlun?
+Review aur retro mein farak kya hai?
 ---
-Manager ke liye status email hai. Standup team ke blockers ke liye hai. Sahi line: "Standup is for the team: yesterday, today, blocker".
-
-Sunne wala meaning guess kar sakta hai, lekin aap ko har baar us guess pe depend nahi karna chahiye. Sahi line se aap kam mehnat mein clear hote ho.
+Review slice dikhati hai un logon ko jo use karenge, aur feedback agle order mein jata hai. Retro team ke andar ek habit badalti hai. Review mein slides kaam nahi karti, chalti page karti hai. Retro mein bees shikayatein kaam nahi karti, ek chuna hua change karta hai. Dono sprint ke end pe hain, par sawal alag hai.
 :::
 
 :::qa
-Office mein is line ka ek version kya hai?
+Planning poori saal ki list kyun lock nahi karti?
 ---
-Wednesday ko nayi idea aayi to sprint goal nahi badalta. Line: "The sprint goal does not change because a new idea arrived on Wednesday".
-
-Standup ya message mein yahi ek line kaafi hai. Uske baad blocker ya sawal, agar ho to.
+Sprint ka waqt band hai, isliye sirf wohi stories aati hain jo is baar samaayein. Agla slice tab lock hota hai jab is sprint ki seekh aa chuki ho. Saal ki list yahan band karoge to Agile phir se ek bada drop ban jata hai. Goal ek line hota hai, taaki hafte ke beech mein tukda na bhool jaye.
 :::
-
-:::qa
-Ghar ya bahar is line ko kaise bolun, bina office ke shabd ke?
----
-Pandrah minute. Phir kaam pe. Ghar pe pretend standup. Pandrah minute, ruk.
-
-Is sprint refund status. Aaj logs pe block. Friday ko page dikhayenge. Agle sprint test data checklist.
-:::
-
-:::qa
-Agar shabd bhool jaun to kya bolun?
----
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir simple shabd se kaam chalao. Perfect noun ka wait mat karo.
-
-Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. Doosre insaan ko turn dene se aap ko ek second milta hai.
-:::
-

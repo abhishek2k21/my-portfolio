@@ -119,7 +119,7 @@ Keep those numbers in their own reports. The first query is the course. The seco
 - CI is SQLite. Postgres and MySQL 8 know OVER. MySQL 5.7 stops on the window.
 - Each script gets a new database. The second script does not see the first script's course table.
 
-The next chapter is JDBC. Java sends this kind of query to the database there.
+The next chapter is Oracle. After that, JDBC is how Java sends a query to the database.
 
 ## Practice
 

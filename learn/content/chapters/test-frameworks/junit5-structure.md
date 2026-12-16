@@ -2,48 +2,76 @@
 title: "JUnit 5 Structure"
 slug: junit5-structure
 section: test-frameworks
-description: "@Test ka model do methods hain jo main chalata hai. pass adds to 4 aur pass adds zero. Jar nahi hai."
-tags: [junit, test, structure]
+description: "Ek test ek method hai jo ek fact check karta hai. Doosre test ke order pe nahi tikta. Yahan plain Java pass aur pass print karti hai."
+tags: ["junit", "test", "method"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-JUnit 5 mein ek test ek method hota hai jise @Test mark karta hai. Yahan annotation nahi hai kyunki jar nahi hai. JunitShape do methods rakhta hai, testAdd aur testZero, aur main unhe call karke pass adds to 4 aur pass adds zero print karta hai. JunitOrder unhi naam ko method 1 aur method 2 ke fixed order mein print karta hai. Dono concept-model hain. Google ka internal test runner nahi hai. Yeh classroom calculator hai. 2+2 aur 2+0. Koi framework start nahi hota. If hi assert hai.
+Do facts ek method mein hon to fail yeh nahi batata kaun sa fact toota. Doosra check pehle wale ke order pe tike to shuffle bug chhupa deta hai. Aankh se padha hua print 4 ko 5 chhod sakta hai, kyunki koi naam nahi kehta kaun sa check tha. Interviewer poochta hai ki test alag method kyun hai aur order pe kyun nahi tikta. Asli job mein refund ka check aur fee ka check do methods mein rehte hain, taaki red line toote hue fact ka naam bole.
 
-Fresher poori class ko ek test samajhta hai. Class ek folder hai. Method ek test hai. Naam behaviour bole, test1 nahi. adds to 4 padhte hi pata chalta hai kya toota. Google jaisi codebase mein hazar methods ho sakte hain. Aap do se seekhte ho. Lifecycle methods baad ki baat hai. Abhi do tests, ek class, ek main jo unhe order se chalata hai. Real runner order guarantee nahi deta. Is model mein order fixed hai taaki output match kare. Aap farq jaan lo.
+## Definition
 
-## 1. Method
+Unit test ek method hai jo ek fact check karta hai aur apne aap pass ya fail lautaata hai. English mein ise test method kehte hain. JUnit 5 us method pe `@Test` lagata hai. Is page pe JUnit ka jar classpath pe nahi hai, isliye plain Java method khud `pass` lautaata hai. Idea wahi hai. Doosra test is method ka result nahi padhta.
 
-### 1.1 Do checks
+Chhota example: `2 + 2` ka fact 4 hai, alag method. `2 + 0` ka fact 2 hai, doosra method. Dono `pass` kehte hain, chahe doosra pehle chale.
 
-testAdd actual 4 expect karta hai. testZero actual 2 expect karta hai. Dono alag methods hain kyunki sawal alag hai. Ek method mein dono if ghusaoge to fail yeh nahi batayega kaun sa toota. Google jaisi library mein chhote tests rehte hain. Aap classroom mein bhi chhote rakhte ho. Main sirf call karta hai, logic methods mein hai. Yahi runner ka kaam hai: dhundo aur chalao. Yahan dhundhne wala aap ho, array ya seedha call. Annotation baad mein dhundhega. Abhi aap call likhte ho.
+## How it works
 
-Naam mein test prefix zaroori nahi jab annotation ho. Yahan prefix isliye hai taaki aap method ko test pehchaan sako. adds to 4 result hai. testAdd method ka code naam hai. Dono useful hain. Google style lambi descriptive names use karti hogi. Aap claim nahi karte. Aap classroom naam rakhte ho jo output mein dikhe. Agar naam test1 ho to output bhi test1 hoga aur padhne wala atakega. Output hi aapka report hai jab tak runner nahi hai.
+### Ek fact, ek method
 
-JUnit @Test yahan nahi hai. Do methods main se call hote hain aur pass print karte hain. Jar nahi hai.
+Ek method ek sawal pakde. `addsToFour` sirf yeh poochta hai ki `2 + 2` 4 hai. `addsZero` sirf yeh poochta hai ki `2 + 0` 2 hai. Dono `if` ek method mein daaloge to pehla fail doosre fact ko chhupa deta hai. Naam bhi nahi bata sakta kaun sa toota, kyunki naam ek hi hai. Alag method ka matlab alag report hai. Runner, ya yahan `main`, sirf method ko call karta hai aur jo word aaya use print karta hai. Logic method ke andar rehta hai. Isliye naya fact naya method hai, purane method mein ek aur `if` nahi.
 
-```java JunitShape.java run
-public class JunitShape {
-    static String testAdd() {
+### Order pe mat tiko
+
+Har method apne numbers khud rakhta hai. Woh doosre method ki likhi hui field nahi padhta. Wajah yeh hai ki JUnit 5 methods ko kisi bhi order mein chala sakta hai jab tak aap order maango nahi. Jo test sirf tab pass ho jab woh doosra chale, woh test toota hua hai. Is page ka doosra program zero wala check pehle chalata hai. Output phir bhi `pass` phir `pass` hai. Order badla, result nahi. TestNG ka priority number baad ke chapter ka topic hai. Yahan rule yeh hai ki fact akele khada ho. Aap order isliye maangoge taaki output padhna aasaan ho, yeh alag baat hai. Fact ko us order ki zaroorat nahi honi chahiye.
+
+### Class ek subject ka folder hai
+
+Class ka naam subject bole. `TwoChecks` jodne ke checks rakhta hai. Login ke checks isi class mein mat daalo. Reader class ke naam se subject dhoondhta hai. Real JUnit har test pe naya object banata hai, taaki fields share na hon. Is page pe fields nahi hain, isliye methods static hain aur `main` bina object ke call karta hai. Jab aap field jodoge, use test ke beech share mat karna. Shared field wahi order wali bimari hai. Helper tab banao jab dono methods use karen aur helper fact na badle. Abhi helper ki zaroorat nahi, dono methods seedhe hain.
+
+### Asli mark `@Test` hai
+
+Asli runner `@Test` wali methods dhoondh kar call karta hai. Hamara `main` us runner ki jagah khada hai, kyunki `org.junit.jupiter.api.Test` is classpath pe nahi hai. Annotation ko Java file mein import nahi kiya. Neeche text fence mein wahi mark hai. Naam fact bole, `test1` nahi. `addsToFour` padhte hi pata chalta hai kya toota. `test1` pe aap body kholte ho. Display name aur tags baad ki cheezein hain. Yahan method ka naam hi report hai, aur print `pass` ya `fail` hai. Lifecycle, jaise har test se pehle setup, is do checks ke liye zaroori nahi. Aap use baad mein seekhoge. Yahan setup code nahi hai.
+
+| | Ek test method | Aankh se padha main | TestNG |
+| --- | --- | --- | --- |
+| Kya hai | Ek method, ek fact, pass ya fail | Ek `main` jise aap aankh se padho | Doosra framework, test phir bhi method |
+| Syntax | `@Test` ek method pe | `System.out.println` aur aap faisla karo | `@Test` ek method pe, baad ke knobs ke saath |
+| Kab use karo | Jab fact ka naam report mein chahiye | Kabhi nahi, jab tak runner na ho | Jab yahi ek-fact rule doosre tool pe chahiye |
+| Speed ya memory | Fail turant naam ke saath | Aapko poora print padhna padta hai | Method chhota rehta hai, order ka knob alag hai |
+| Common pitfall | Do facts ek method mein | 4 ko dekh kar 5 maan lena | Order pe fact tikana |
+
+Test method chuno, kyunki naam aur `pass` ya `fail` report hai. Aankh se padha `main` tab galat ho jata hai jab aap galat number chhod do. TestNG baad mein aayega. Woh ek-fact wale rule ko nahi badalta.
+
+## Example
+
+Pehle program mein do methods hain. Output se pehle guess karo: dono lines kya hongi.
+
+```java TwoChecks.java run
+public class TwoChecks {
+    static String addsToFour() {
         int actual = 2 + 2;
         if (actual == 4) {
-            return "pass adds to 4";
+            return "pass";
         }
-        return "fail adds to 4";
+        return "fail";
     }
 
-    static String testZero() {
+    static String addsZero() {
         int actual = 2 + 0;
         if (actual == 2) {
-            return "pass adds zero";
+            return "pass";
         }
-        return "fail adds zero";
+        return "fail";
     }
 
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(testAdd());
-        System.out.println(testZero());
+        // two independent checks, each returns pass or fail on its own
+        System.out.println(addsToFour());
+        System.out.println(addsZero());
     }
 }
 ```
@@ -51,26 +79,44 @@ public class JunitShape {
 **Expected output**
 
 ```output
-pass adds to 4
-pass adds zero
+pass
+pass
 ```
 
-### 1.2 Order
+`addsToFour` actual 4 dekhta hai aur `pass` lautaata hai. `addsZero` actual 2 dekhta hai aur `pass` lautaata hai. `main` sirf woh words print karta hai. Asli annotation text mein yeh hai, import nahi.
 
-JunitOrder array ko 1 se number karta hai. Pehle adds to 4, phir adds zero. Yeh model ka order hai, JUnit ka promise nahi. Real JUnit 5 methods ko kisi bhi order mein chala sakta hai jab tak aap order na maango. Aap order tab maango jab doosra test pehle ka data use kare, aur woh smell hai. Google jaisi suite independent tests rakhti hai. Aap bhi rakho. Model mein order isliye fixed hai kyunki output match karna hai. Independent hone ka matlab result order pe na depend kare. Dono baatein saath hain.
+```text
+@Test
+void addsToFour() {
+}
 
-Agar aap array ulta kar do to output tootega. Sample locked hai. Nayi class mein order badal sakte ho aur naya expected likho. Google ka test order document nahi hai yahan. Aap classroom array ho. Comment concept-model likha hai kyunki @Test missing hai. Bina comment ke koi sochega yeh asli runner hai. Comment sach bolta hai. Output phir bhi useful hai: do naam, fixed lines.
+@Test
+void addsZero() {
+}
+```
 
-Do test methods ka order fixed hai. Annotation nahi, array hai.
+Doosra program zero wala fact pehle chalata hai. Output se pehle guess karo: kya lines ab bhi `pass` hain.
 
-```java JunitOrder.java run
-public class JunitOrder {
-    public static void main(String[] args) {
-        // concept-model
-        String[] tests = {"adds to 4", "adds zero"};
-        for (int i = 0; i < tests.length; i++) {
-            System.out.println("method " + (i + 1) + " " + tests[i]);
+```java OwnFacts.java run
+public class OwnFacts {
+    static String addsToFour() {
+        if (2 + 2 == 4) {
+            return "pass";
         }
+        return "fail";
+    }
+
+    static String addsZero() {
+        if (2 + 0 == 2) {
+            return "pass";
+        }
+        return "fail";
+    }
+
+    public static void main(String[] args) {
+        // the second fact runs first and still passes on its own
+        System.out.println(addsZero());
+        System.out.println(addsToFour());
     }
 }
 ```
@@ -78,207 +124,72 @@ public class JunitOrder {
 **Expected output**
 
 ```output
-method 1 adds to 4
-method 2 adds zero
+pass
+pass
 ```
 
-## 2. Class ka kaam
+Order ulta hai aur words wahi hain. Zero wala method four wale ka result nahi padhta. Isliye shuffle unhe nahi todta. Agar zero wala method four wale ki field padhta, pehli line order pe tik jati.
 
-### 2.1 Ek subject
+Khud try karo. Dono facts ek method mein hon aur pehla `if` fail ho jaye. Doosre fact ka kya hoga?
 
-Class ka naam subject bole. JunitShape theek hai is page ke liye. PriceMathTest aur behtar hota agar yahi production hota. Google jaisi repo mein package aur class milkar dhundhte hain. Aap classroom mein ek class rakhte ho. Do subjects ek class mein mat daalo, login aur math. Split. Page object jaisa: ek cheez ek ghar. Helper method tab banao jab dono tests use karen. Abhi helper nahi hai. Dono methods seedhe hain. Seedha theek hai.
-
-Static methods is model mein hain taaki main bina object ke call kare. Real JUnit instance methods chalata hai, har test pe naya object, taaki fields share na hon. Yahan fields nahi hain, isliye static theek hai. Google ke tests instance hote honge. Aap farq note karo. Jab aap field add karo, static mat rakhna, warna doosra test pehle ki value dekh lega. Woh shared data hai, flaky ka cousin. Abhi koi field nahi. Safe hai.
-
-### 2.2 Kya import nahi
-
-org.junit.jupiter.api.Test import mat karo. Class nahi milegi. Google ke monorepo mein jar hoga. Yahan nahi. Aap if likhte ho. Comment batata hai ki annotation yahan hota. Reader ko pata chalta hai yeh tutorial ka copy nahi jo chal nahi sakta. Chal sakta hai, javac se. Output match hota hai. Yahi course ka rule hai. Jab aap Maven project banao, tab dependency docs se lo. Version invent mat karo.
-
-Display name aur tags baad ki cheezein hain. Abhi method ka naam hi display hai. Google jaisi report lambi hoti hogi. Aap do lines se kaam chalate ho. Tags smoke nightly TestNG chapter mein aayenge model ke roop mein. JUnit 5 mein bhi tags hote hain. Aap ek baar structure pakdo. Phir tags. Phir assertions ka alag chapter, kyunki assertEquals alag sawal hai. Structure pehle: method, class, call.
-
-## 3. Independent
-
-### 3.1 Kyun
-
-testAdd ko testZero ki zaroorat nahi. Dono apna actual khud banate hain. Google jaisi parallel suite tabhi safe hai jab yeh sach ho. Aap abhi parallel nahi chala rahe. Aap habit bana rahe ho. Agar testZero testAdd ke static total pe depend kare to order badalte hi fail. Model mein aisa kuch nahi. Aap dekh sakte ho dono methods ke andar numbers hain, bahar nahi. Yahi independence hai. Interview mein yahi dikhao.
-
-Setup method baad mein aayega, har test se pehle. Woh shared setup theek hai jab woh fresh data banaye, purana data na padhe. Google ke @BeforeEach jaisa. Yahan nahi hai. Aap note karo: fresh, not leftover. Abhi do methods itne chhote hain ki setup ki zaroorat nahi. Setup tab likho jab duplicate ho. Pehle se mat likho. Khali setup framework ka khali folder jaisa hai.
-
-### 3.2 Fail ek method
-
-Agar testAdd fail ho aur testZero pass, to aap sirf add wala rule dekhte ho. Poori class red nahi. Google jaisi report method ka naam dikhati hai. Aapka println bhi. Isliye do calls hain, ek combined nahi. Assignment mein aap testAdd ko galat expect dekar fail dikha sakte ho, nayi class mein. Purani file pass rehne do. Do lines pass is page ka lock hain. Fail ka sample assertions chapter mein hai, 90 versus 100.
-
-Ek method ke andar do asserts tab theek hain jab woh ek hi behaviour ke do hisse hon. 2+2 aur phir naam check, alag sawal hain. Unhe mat milao. Google style aksar ek assert per test kehti hai. Aap use rule ki tarah nahi, smell ki tarah lo. Do asserts hon to poocho kya dono ek sawal hain. Nahi to split. Yahan har method ek assert hai. Saaf hai.
-
-## 4. Aage assert
-
-### 4.1 Kya aayega
-
-Agle chapter mein assertEquals aur assertThrows ka model hai. 100 expected total pass. 90 fail with numbers. bad qty throw karega aur catch pass bolega. Google ke tests yahi do assertions bahut use karte honge. Aap unka code nahi dekhte. Aap if aur catch dekhte ho. Structure is chapter ka hai. Message agle ka. Dono milkar test bante hain. Bina structure ke message ek script hai. Bina message ke structure khali method hai.
-
-Assignment: nayi class mein 3+1 ko pass adds to 4 jaisa chalao aur ek galat expect se fail line nikalo. concept-model. JunitShape.java mat badalna. Google ka test class copy mat karna. Do lines. Naam behaviour ho. Import nahi. Jab yeh chal jaye, aap method aur class ka farq bol sakte ho. Yahi is chapter ka exam hai.
-
-### 4.2 Bolna
-
-Ek minute: a JUnit test is a method. The class groups them. I ran two methods from main because the jar is not here. The names are adds to 4 and adds zero. A real runner may reorder them, so I keep tests independent. Google is the story. Phir do pass lines dikhao. Itna kaafi hai. @Test ka import whiteboard pe mat likho. Woh chalega nahi.
-
-Data-driven chapter teen cases ek loop mein dikhayega. Structure wahi rahega: ek method, kai rows. Abhi do methods, ek-ek row. Aap dono shapes jaan lo. Google parameterized tests use karti hogi. Aap pehle seedha method pakdo. Phir loop. Loop bina naam ke sirf numbers hain. Naam ke saath woh cases hain.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A test is a method. The class is the group. | Test ek method hai. Class group hai.
-line: The names are adds to 4 and adds zero. | Naam adds to 4 aur adds zero hain.
-line: A real runner may reorder methods. | Real runner methods ka order badal sakta hai.
-line: I keep each test independent. | Har test ko independent rakhta hoon.
-line: I did not import JUnit. | Maine JUnit import nahi kiya.
-line: Abhi if hi assert hai.
+:::answer
+Doosra fact chhup jayega, kyunki method pehle hi fail word le kar laut sakta hai. Naam bhi ek hi rahega, isliye report nahi kahegi kaun sa jod toota. Alag method alag `pass` ya `fail` deta hai, chahe call ka order badal jaye.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Do facts ek method mein daalna, taaki pehla fail doosre ko chhupa de.
+- Doosre test ko pehle test ki field padhne dena, taaki order badalne pe result badle.
+- Method ka naam `test1` rakhna, jisse report fact na bole.
+- `@Test` ko Java file mein import karna jab jar classpath pe nahi hai.
+- Poore `main` ke print ko aankh se padh kar pass maan lena.
 
 ## Summary
 
-- **1. Method.** testAdd actual 4 expect karta hai. testZero actual 2 expect karta hai. Dono alag methods hain kyunki sawal alag hai. Ek method mein dono if ghusaoge to fail yeh nahi batayega kaun sa toota. Google jaisi library mein chhote tests rehte hain. Aap classroom mein bhi chhote rakhte ho. Main sirf call karta hai, logic methods mein hai. Yahi runner ka kaam hai: dhundo aur chalao. Yahan dhundhne wala aap ho, array ya seedha call. Annotation baad mein dhundhega. Abhi aap call likhte ho.
-- **2. Class ka kaam.** Class ka naam subject bole. JunitShape theek hai is page ke liye. PriceMathTest aur behtar hota agar yahi production hota. Google jaisi repo mein package aur class milkar dhundhte hain. Aap classroom mein ek class rakhte ho. Do subjects ek class mein mat daalo, login aur math. Split. Page object jaisa: ek cheez ek ghar. Helper method tab banao jab dono tests use karen. Abhi helper nahi hai. Dono methods seedhe hain. Seedha theek hai.
-- **3. Independent.** testAdd ko testZero ki zaroorat nahi. Dono apna actual khud banate hain. Google jaisi parallel suite tabhi safe hai jab yeh sach ho. Aap abhi parallel nahi chala rahe. Aap habit bana rahe ho. Agar testZero testAdd ke static total pe depend kare to order badalte hi fail. Model mein aisa kuch nahi. Aap dekh sakte ho dono methods ke andar numbers hain, bahar nahi. Yahi independence hai. Interview mein yahi dikhao.
-- **4. Aage assert.** Agle chapter mein assertEquals aur assertThrows ka model hai. 100 expected total pass. 90 fail with numbers. bad qty throw karega aur catch pass bolega. Google ke tests yahi do assertions bahut use karte honge. Aap unka code nahi dekhte. Aap if aur catch dekhte ho. Structure is chapter ka hai. Message agle ka. Dono milkar test bante hain. Bina structure ke message ek script hai. Bina message ke structure khali method hai.
-- **5. Edge.** Field add karo to static mat rakhna.
+- **Ek fact.** Ek method ek sawal check karta hai aur `pass` ya `fail` lautaata hai.
+- **Akele.** Doosra test pehle wale ka result nahi padhta, isliye order matter nahi karta.
+- **Naam.** `addsToFour` fact bolta hai. `test1` body kholne pe majboor karta hai.
+- **`@Test`.** Asli mark yahi hai. Is page pe `main` runner ki jagah khada hai.
+- **Class.** Ek subject ek class. Login aur jod ek folder mein nahi rehte.
 
-## Practice Questions
+Agla chapter Assertions hai. Wahan check expected aur actual ko compare karta hai aur galat number pe message likhta hai.
 
-1. JunitShape kya print karta hai?
+## Practice
 
-:::answer
-**Jawab:** pass adds to 4 aur pass adds zero.
-
-1. Do methods hain.
-2. main runner ka model hai.
-3. @Test import nahi hai.
-4. Google runner claim nahi hai.
-
-**Edges:** concept-model comment hai.
-:::
-
-2. Class aur method mein farq kya hai?
+1. `addsToFour` aur `addsZero` ek hi method mein hain. Pehla jod 5 expect karta hai aur fail ho jata hai. Doosre fact ka report kya kahega?
 
 :::answer
-**Jawab:** Class group hai. Method ek test hai.
-
-1. Do subjects ek class mein nahi.
-2. Naam behaviour hai.
-3. Helper tab jab duplicate ho.
-4. Static is model mein hai kyunki field nahi.
-
-**Edges:** Field add karo to static mat rakhna.
+Kuch nahi, agar method pehle fail pe laut jaye. Doosra fact chalta hi nahi, ya chale to uska naam alag line pe nahi aata. Dono facts alag methods hone chahiye, taaki zero wala check apna `pass` ya `fail` khud lautaaye.
 :::
 
-3. Real JUnit order kyun promise nahi karta?
+2. Zero wala test tabhi pass hota hai jab four wala pehle chal kar ek field set kare. Ismein kya galat hai?
 
 :::answer
-**Jawab:** Methods independent hone chahiye. Order maangna shared data ki smell hai.
-
-1. Model ka order output ke liye fixed hai.
-2. Array ulta karoge to output tootega.
-3. Nayi class mein naya expected.
-4. Independence ka matlab result order pe na ho.
-
-**Edges:** Dono ideas saath hain.
+Test order pe tik raha hai. JUnit 5 order ka wada nahi karta jab tak aap maango nahi. Shuffle pe yeh test fail ho jayega, code sahi hone pe bhi. Zero wala method apna `2 + 0` khud rakhe, kisi field ke bina.
 :::
 
-4. Import kyun nahi?
-
-:::answer
-**Jawab:** Class path pe nahi hai. Compile tootega. if kaafi hai.
-
-1. Version invent mat karo.
-2. Comment sach bolta hai.
-3. Maven tab jab project ho.
-4. Output match hota hai.
-
-**Edges:** Tutorial jo na chale use mat likho.
-:::
-
-5. Ek method fail ho to class ka kya hota hai?
-
-:::answer
-**Jawab:** Sirf wahi method red hota hai. Doosra pass reh sakta hai. Naam batata hai kaun.
-
-1. Do calls isliye hain.
-2. Fail sample agle chapter mein hai.
-3. Purani file pass rehne do.
-4. Ek assert ek sawal.
-
-**Edges:** Do asserts hon to poocho split.
-:::
-
-6. Setup abhi kyun nahi?
-
-:::answer
-**Jawab:** Duplicate nahi hai. Khali setup khali folder jaisa hai. Fresh data baad mein.
-
-1. BeforeEach jaisa fresh hona chahiye.
-2. Leftover shared data hai.
-3. Abhi numbers method ke andar hain.
-4. Pehle se mat likho.
-
-**Edges:** Google style claim nahi, idea hai.
-:::
-
-## Assignment
-
-Nayi class: 3+1 se pass line aur ek galat expect se fail line. concept-model, koi import nahi. JunitShape.java mat badalna. Google test copy mat karna. Naam behaviour ho. Do lines.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-JUnit test kya hota hai?
+JUnit 5 mein ek test kya hota hai?
 ---
-Ek method jise runner chalata hai. Yahan main chalata hai kyunki jar nahi hai. Class group hai, test nahi.
-
-Naam adds to 4 jaisa ho. test1 kharab hai. concept-model comment hai. Google runner claim nahi.
+Ek test ek method hai jo ek fact check karta hai aur doosre test ke order pe nahi tikta. JUnit 5 uspe `@Test` lagata hai aur runner use call karta hai. Is page pe jar nahi hai, isliye method `pass` lautaata hai aur `main` use print karta hai. Do facts do methods hain, taaki fail ka naam saaf ho.
 :::
 
 :::qa
-Real runner order kyun nahi deta?
+Tests independent kyun hone chahiye?
 ---
-Tests independent hone chahiye. Order maangna shared state ki smell hai. Model ka array output ke liye fixed hai.
-
-Result order pe depend na kare. Yahi independence hai.
+Runner methods ko kisi bhi order mein chala sakta hai. Jo test doosre ki field padhe, woh shuffle pe fail hota hai chahe logic sahi ho. Har method apne numbers khud rakhta hai. Is page pe zero wala check pehle chala aur phir bhi `pass` bola. Order report ke liye ho sakta hai. Fact ke liye nahi.
 :::
 
 :::qa
-@Test import kyun nahi?
+Class aur method ka farak kya hai?
 ---
-Class missing hai. Compile tootega. if wahi kaam dikhata hai. Version invent nahi karte.
-
-Jab Maven project ho, docs se lo. Yahan comment sach bolta hai.
+Class subject ka folder hai, jaise jodne ke checks. Method ek fact hai, jaise `2 + 2` 4 hai. Do subjects ek class mein mat daalo. Real runner har test pe naya object banata hai taaki fields share na hon. Is page pe fields nahi hain, isliye methods static hain. Shared field order wali bimari wapas laati hai.
 :::
 
 :::qa
-Do asserts ek method mein kab theek hain?
+`@Test` is page ke Java mein kyun nahi hai?
 ---
-Jab woh ek hi behaviour ke do hisse hon. Alag sawal hon to split. Smell hai, law nahi.
-
-Yahan har method ek assert hai. Fail ek naam pe rukta hai.
+`org.junit.jupiter.api.Test` is classpath pe nahi hai, isliye import compile nahi hota. Annotation text fence mein dikhaya gaya hai. `main` do methods ko call karke `pass` print karta hai. Yeh runner ka chhota model hai. Jab jar ho, wahi methods `@Test` se mark honge aur naam wahi fact bolega.
 :::
-
-:::qa
-Static method aur instance mein farq kya hai?
----
-Model static hai kyunki field nahi. Real JUnit har test pe naya object banata hai taaki field share na ho.
-
-Field add karo to static mat rakhna. Woh shared data hai.
-:::
-
-:::qa
-Setup method abhi kyun nahi likhte?
----
-Duplicate nahi hai. Khali setup bekaar hai. Jab dono tests same fresh data maange tab likho.
-
-Leftover padhna galat setup hai. Fresh chahiye.
-:::
-

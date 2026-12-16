@@ -1,81 +1,68 @@
 ---
-title: Pods
+title: "Pods"
 slug: pods
 section: kubernetes
+description: "A pod is the smallest unit Kubernetes runs. A node is the machine where the scheduler places that pod."
+tags: ["kubernetes", "pod", "node"]
 code: none
-description: "A pod is the smallest thing Kubernetes runs. A node is the machine that runs pods."
-tags: [kubernetes, pod, node]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A pod is the smallest thing Kubernetes runs. A pod is a group of one or more containers that share one network namespace, so they share one IP, and they can share volumes. A pod is not another name for a Docker container. It often holds one container, but the boundary is the pod. A node is a worker machine, a VM or a physical computer, that runs pods. The control plane decides which pod goes to which node. You do not SSH to a node to start the app. You give a manifest, and the scheduler places the pod on a node. This course does not start a cluster. The YAML and the kubectl lines are examples.
+You cannot start an app process on a cluster without a pod. A node is the machine that runs pods, and a pod is the unit the scheduler places on that machine. Miss the split and you will SSH to a node, start a container, and lose it on the next restart. An interviewer asks about the shared IP, labels, and `kubectl apply`. Where you'll see this in a real job is a short manifest you hand over, a node the scheduler picks, and a pod IP you never put in client config.
 
-A manifest is a YAML file. It has apiVersion, kind, metadata, and spec. A pod's kind is Pod. metadata.name is its name. spec.containers says the image and the port. kubectl apply -f gives the cluster that desired state. kubectl get pods shows status. Pending means it does not have a node yet, or the image has not been pulled. Running means the container has started. This status is not a company uptime number. The demo pod is named demo-web and the image is nginx:1.27. A company cluster IP is not here.
+## Definition
 
-## 1. Pod and node
+A pod is the smallest thing Kubernetes runs. The English term is Pod. One pod is a group of one or more containers. Those containers share one network namespace, so they have one IP, and they can share the same volumes. A pod is not another name for a Docker container. Most pods hold one container, but the boundary is still the pod. The container is the process. The pod is the unit of scheduling.
 
-### 1.1 One IP, one or more containers
+A tiny example: `kind` Pod, name `demo-web`, image `nginx:1.27`. `containerPort: 80` is only a note. It does not publish traffic by itself. `demo-web` is a sample name. It is not a company cluster.
 
-Two containers in the same pod talk over localhost, because the network namespace is one. This is not like separate Docker containers, where localhost does not reach the other. Ports can also clash, because the port space is one. So add an extra container only when it needs the same IP and the same volumes, such as a log sidecar. An everyday app is one container per pod. A second container is a design, not the default. In an interview, say: the pod is the unit of scheduling, and the container is the process.
+## How it works
 
-A pod is ephemeral. It can die, and the next pod can take a new IP. So you do not write a pod IP into client config. A stable address is the job of a Service, in a later chapter. For now, remember the pod IP belongs to that life. On a node reboot the pod can land somewhere else. Your manifest stays the same. Desired state is in the file. Actual state is in the cluster. kubectl apply brings them together.
+### One IP and a shared port table
 
-### 1.2 A node is a worker
+Two containers in the same pod talk on `localhost` because the network namespace is one. In separate Docker containers, `localhost` does not reach the other container. The port table is also one, so two processes cannot bind the same port. The YAML can be valid and the start can still crash. Add a second container only when it needs the same IP and the same files. The everyday app is one container per pod. The pod is the scheduling unit. The container is the process inside it.
 
-kubectl get nodes shows machines, not apps. Ready means the node can take pods. NotReady means a problem in the kubelet or the network. You might SSH to update a node OS, but the everyday deploy is kubectl. The control plane can have its own machines. Keeping user pods off them is common. In the sample the node name is worker-1. That is not your cluster. On a laptop with kind or minikube the node name will differ.
+A pod is ephemeral. It can die, and a new pod gets a new IP. After a node reboot the pod can land on another machine. The manifest stays the same. Desired state lives in the file. Actual state lives in the cluster. `kubectl apply` brings the two together. Put the pod IP in client config and the next crash breaks the client. A stable name is the job of a Service. You will learn that in a later chapter. The IP belongs to the life of the pod, not to the file.
 
-You can write nodeName in the pod spec, but that bypasses the scheduler. Do not write nodeName unless you must pin it. The scheduler looks at resources, taints, and affinity. You do not need those details yet. It is enough that you ask for a pod and the cluster picks a node. If no node is Ready, the pod stays Pending. describe shows the reason in events. Events get deeper in the debug chapter. Here, read Pending as the error message.
+### The manifest
 
-## 2. The manifest
+`apiVersion` is the schema. A Pod is in the core group, so the value is `v1`. `kind` here is `Pod`. `metadata.name` is unique inside the namespace. The default namespace is named `default`. The name is a lowercase DNS subdomain. Do not use a space or an underscore. `demo-web` is fine. `Demo_Web` can be rejected.
 
-### 2.1 Four fields
+`spec.containers` is a list. `name` belongs to the container, not to the pod. Pin `image`, such as `nginx:1.27`. Do not write `latest`, because the registry can serve a different digest tomorrow. `containerPort` is a note, like Docker `EXPOSE`. It does not open a port and it does not create a Service.
 
-apiVersion says the object schema. A Pod is in the core group, so v1. A Deployment will be apps/v1 later. kind is the object type. metadata.name is unique inside the namespace. The default namespace is default. Labels are key values that a Service will select later. spec.containers is a list. name is the container's, not the pod's. The image nginx:1.27 is pinned, not latest. containerPort is a document, not a Service publish. Like Docker EXPOSE, it does not open traffic by itself.
+A label is for selection, such as `app: demo-web`. An annotation is a note, such as a build id, and it is not part of a query. The name is identity. The label is a group. Two pods can carry the same label. `kubectl get pods -l app=demo-web` is a filter. A wrong label returns an empty list, not an error. Keep YAML at two spaces. Do not use a tab or an anchor. A bad indent stops the parser, and the file never reaches the cluster.
 
-The YAML uses a two-space indent. No tabs. A list item starts with a dash. There is no anchor. The parser on this site accepts that shape. Keep the same style in your editor so the diff stays clean. kubectl apply is idempotent. Run it again and it updates the object to match the file. kubectl create makes it the first time and can error the second time. Use apply in the everyday workflow. Delete is a separate command, not automatically the reverse of apply.
+### apply, get, and describe
 
-### 2.2 Labels
+`kubectl apply -f pod.yaml` sends desired state and, on the second run, updates the object to match the file. `kubectl create` can return AlreadyExists the second time, because the name is already there. Use `apply` daily. The command fails when no cluster is reachable. kubectl is not running in this sample.
 
-A label exists so something can select it. An annotation is a note, such as a build id or an owner email, and it is not part of the query. The sample has one label, app. The name and the label can differ. The name is identity. The label is a group. Two pods can carry the same label. In the Deployment chapter, template labels and the selector will match. If they do not match, the API rejects the object. The pod is alone for now, but put the label on now so the habit forms.
+`get pods` shows READY and STATUS. `1/1` means the one requested container is ready. Pending means no node was found, or the pull is unfinished. ImagePullBackOff means the image was missing. CrashLoopBackOff means the process started and died. The status word is not the reason. The first warning in `describe` often is.
 
-kubectl get pods -l app=demo-web shows only those pods. A wrong label gives an empty list. That is not an error. It is a filter. Without -l you get every pod, inside the namespace. A namespace is a separate room for a separate team. In default, everyone can read when RBAC is loose. Keep the demo namespace as default. Creating a new namespace is not this chapter's job. Do not invent a company's namespace names.
+`-o wide` shows the IP. Do not bookmark it. `-o yaml` is a long live file, with fields the cluster filled in. Do not commit it back. Copy status fields into `spec` and the next `apply` can conflict. Your file should stay a short desired state.
 
-## 3. kubectl
+`kubectl delete -f pod.yaml` removes the object. A bare pod does not come back, because no controller restores the count. The object that brings the count back is a Deployment. That is the next chapter. A naked Pod is fine for learning because there are no extra objects.
 
-### 3.1 apply and get
+### The node and the context
 
-kubectl apply -f pod.yaml talks to a cluster. Without a cluster the command fails. The sample output is an example. It does not run in CI. get pods shows NAME, READY, STATUS, RESTARTS, AGE. READY 1/1 means one container is ready, and one was requested. 0/1 means not ready yet. STATUS ContainerCreating is image pull or start. ImagePullBackOff means the image was not found. Check the tag or the registry. CrashLoopBackOff means the process starts and dies. Logs are in the later debug chapter.
+`kubectl get nodes` shows machines, not apps. Ready means the node can take new pods. NotReady means the kubelet or the network has a problem. The daily deploy does not use SSH. `worker-1` is a sample shape, not your cluster and not a company node name.
 
-kubectl get pod demo-web -o wide shows a NODE column. That is the node where the scheduler placed it. The IP column is the pod's ephemeral IP. Do not bookmark it. -o yaml shows the actual object, with more fields than the file, filled by the cluster. Do not commit that whole yaml back. Your file should stay the short desired state. Server-side fields live in status. Copying them into spec makes a conflict on the next apply.
+`spec.nodeName` bypasses the scheduler. Skip it unless you must pin the pod to one machine. You ask for a pod, and the cluster picks the node. If no node is Ready, the pod stays Pending. `kubectl config current-context` prints the cluster you are talking to. A wrong context creates the object in the wrong place. Do not experiment on a company cluster. Use your local cluster, or your own namespace.
 
-### 3.2 describe
+| | Pod | Node |
+| --- | --- | --- |
+| What it is | A group of containers, one IP, the scheduling unit | The worker machine that runs pods |
+| Syntax | `kind: Pod` and `spec.containers` | `kubectl get nodes` |
+| When to use | Run an app process from a manifest | See whether a machine is Ready |
+| Speed or memory | Requests and limits sit on the container | The node's CPU and memory capacity |
+| Common pitfall | Writing the pod IP into client config | Setting `nodeName` and skipping the scheduler |
 
-kubectl describe pod demo-web gives the event list, at the bottom. FailedScheduling, Pulled, Started. Read the order. The first warning is often the real reason. Under ImagePullBackOff there is a registry error. Insufficient cpu means the request did not fit on a node. A request is an optional detail for now. If you wrote a CPU request and the cluster is small, the pod stays Pending. describe says that. get only says Pending. That is why describe is the second command.
+Write a Pod for the app and let the scheduler pick the node, because the IP changes when the pod dies and a reboot can place the pod on another machine.
 
-kubectl delete -f pod.yaml removes the object. The pod ends. If there is no Deployment, it does not come back. This matters. A bare pod is not replaced. The Deployment in the next chapter creates it again. That is why production uses a bare Pod less often. A Pod is right for learning, because there are no extra objects. When the demo ends, delete it so the cluster stays clean. Do not remove a pod in someone else's namespace.
+## Example
 
-## 4. What goes wrong
-
-### 4.1 Image and name
-
-nginx:latest can differ today and tomorrow. 1.27 is a pin, and a registry can still move that tag. A digest is tighter in production. The sample tag is fine. The name demo-web is lowercase. An underscore is sometimes rejected. Metadata name rules are a DNS subdomain. No space. Avoid capitals. The namespace changes with -n. Without -n it is default. If get does not show it, check the namespace first, then the name. This is like the wrong room in a Docker network.
-
-Two containers cannot bind the same port in the same pod. The YAML can be valid and the start can crash. A describe event will say it. A small cluster may still take a pod without resources, but in production writing a request is good so the scheduler finds a fit. A request is a guarantee. A limit is a ceiling. Know both by name for now. The HPA chapter will use the request. A wrong unit, such as CPU where memory belongs, fails scheduling.
-
-### 4.2 Do not treat the pod as the service
-
-Giving a client the pod IP breaks the client on the next death. That is why the next chapter is a Service. The goal of the pod chapter is the object, the node, and kubectl. Service, Ingress, and probes come later. Do not add them to this file. A short file makes debug easier. When apply fails, check the YAML indent. A tab error comes from the parser. A cluster error comes from kubectl. They are different. This site only checks YAML syntax, not a cluster.
-
-kind or minikube is a local cluster. A cloud cluster is different. The commands are the same when the context is right. kubectl config current-context shows which cluster you are talking to. apply on the wrong context creates the object in the wrong place. Look at the context before a demo. Do not experiment on a company cluster. Use your local cluster or a namespace made for you. The sample output has that local shape.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This is a bare Pod. containerPort does not publish traffic. The image tag is pinned. Do not apply it to a company cluster.
+This is a single Pod. `containerPort` does not publish traffic. The image tag is pinned. Do not apply it to a company cluster. kubectl is not running here.
 
 ```yaml pod.yaml
 apiVersion: v1
@@ -92,186 +79,90 @@ spec:
         - containerPort: 80
 ```
 
-Example output, not run in CI:
+Guess the READY column before you read the output. The text below is example output, not a live cluster.
 
 ```output
-pod/demo-web created
+NAME       READY   STATUS    RESTARTS   AGE
+demo-web   1/1     Running   0          12s
 ```
 
-READY 1/1 means one container is ready. The NODE column comes from -o wide. The name worker-1 is an example.
+`1/1` means the one requested container is ready. AGE is a sample number.
 
-```bash get-pod.sh
-kubectl apply -f pod.yaml
-kubectl get pods -o wide
-```
-
-Example output, not run in CI:
+`describe` shows the reason past the status word. The text below is example output. kubectl is not running here.
 
 ```output
-pod/demo-web created
-NAME       READY   STATUS    RESTARTS   AGE   IP            NODE
-demo-web   1/1     Running   0          10s   10.0.0.12     worker-1
+Name:         demo-web
+Node:         worker-1
+Status:       Running
+IP:           10.244.0.8
+Events:
+  Normal  Scheduled  pod assigned to worker-1
+  Normal  Pulled     nginx:1.27
+  Normal  Started    container web
 ```
 
-### 5.2 What you type next
+`worker-1` and `10.244.0.8` are sample shapes. Do not treat them as a company node or a company IP. Read the events in order: schedule, then pull, then start.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why does `containerPort` not create a Service, and why does a bare pod stay gone after delete?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A pod is the smallest thing Kubernetes runs. It shares one IP across its containers. | Use this as the definition.
-line: A node is the worker machine. The scheduler places the pod there. | Use this so nobody SSHes to start the app.
-line: I do not put a pod IP in client config. The IP dies with the pod. | Use this before the Service chapter.
-line: apply is desired state. I can run it again. | Use this instead of create for everyday updates.
-line: ImagePullBackOff is a missing image. CrashLoopBackOff is a dying process. | Use this when the status word is vague.
-line: A label is for selection. The name is identity. | Use this when someone uses only the pod name.
+:::answer
+`containerPort` is only a note. It does not install a kube-proxy rule and it does not open a port to the outside. `kubectl delete -f pod.yaml` removes the object. With no Deployment, no new pod appears. Restoring the count is the next chapter's Deployment.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating a pod as another name for a container, then putting two containers on the same port. The port table is one, so the second process crashes.
+- Writing `nginx:latest`. Tomorrow the registry can serve a different image. Pin a tag, such as `nginx:1.27`.
+- Putting the pod IP in client config. The IP changes when the pod dies, and the client keeps the old address.
+- Running `kubectl create` every day, then hitting AlreadyExists the second time. `apply` updates the object to the file.
+- Committing the long `-o yaml` dump, or setting `nodeName`. Keep a short desired file and let the scheduler pick the node.
 
 ## Summary
 
-- **1. Pod and node.** Two containers in the same pod talk over localhost, because the network namespace is one. This is not like separate Docker containers, where localhost does not reach the other. Ports can also clash, because the port space is one. So add an extra container only when it needs the same IP and the same volumes, such as a log sidecar. An everyday app is one container per pod. A second container is a design, not the default. In an interview, say: the pod is the unit of scheduling, and the container is the process.
-- **2. The manifest.** apiVersion says the object schema. A Pod is in the core group, so v1. A Deployment will be apps/v1 later. kind is the object type. metadata.name is unique inside the namespace. The default namespace is default. Labels are key values that a Service will select later. spec.containers is a list. name is the container's, not the pod's. The image nginx:1.27 is pinned, not latest. containerPort is a document, not a Service publish. Like Docker EXPOSE, it does not open traffic by itself.
-- **3. kubectl.** kubectl apply -f pod.yaml talks to a cluster. Without a cluster the command fails. The sample output is an example. It does not run in CI. get pods shows NAME, READY, STATUS, RESTARTS, AGE. READY 1/1 means one container is ready, and one was requested. 0/1 means not ready yet. STATUS ContainerCreating is image pull or start. ImagePullBackOff means the image was not found. Check the tag or the registry. CrashLoopBackOff means the process starts and dies. Logs are in the later debug chapter.
-- **4. What goes wrong.** nginx:latest can differ today and tomorrow. 1.27 is a pin, and a registry can still move that tag. A digest is tighter in production. The sample tag is fine. The name demo-web is lowercase. An underscore is sometimes rejected. Metadata name rules are a DNS subdomain. No space. Avoid capitals. The namespace changes with -n. Without -n it is default. If get does not show it, check the namespace first, then the name. This is like the wrong room in a Docker network.
-- **5. Edge.** The pod IP is ephemeral. Do not write it in client config.
+- **Unit.** A pod is the scheduling unit. Its containers share one IP, and a container is the process inside it.
+- **File.** `apiVersion`, `kind`, `metadata`, and `spec` are the desired state. `kubectl apply` matches the cluster to that file.
+- **Label.** A label is for selection. An annotation is a note. The name is identity, not a group.
+- **Status.** `get` shows the status word. `describe` shows events. Pending and ImagePullBackOff are different reasons.
+- **Node.** A node is the worker machine. The scheduler picks it. `nodeName` removes that choice.
 
-## Practice Questions
+The next chapter, Deployments, keeps this pod template alive at a count you choose.
 
-1. What is the difference between a pod and a container?
+## Practice
 
-:::answer
-**Answer:** A pod is the unit of scheduling. A container is the process inside it. One IP belongs to the pod.
-
-1. There is often one container.
-2. Two containers share localhost.
-3. The port space is also one.
-4. A sidecar only when you need the same IP.
-
-**Edges:** The pod IP is ephemeral. Do not write it in client config.
-:::
-
-2. What is a node?
+1. Why can two containers in one pod talk on `localhost`, and why can they not share one port?
 
 :::answer
-**Answer:** It is the worker machine that runs pods. The scheduler places the pod on a node.
-
-1. get nodes shows machines.
-2. Ready means it can take pods.
-3. You do not SSH to start the app.
-4. nodeName bypasses the scheduler.
-
-**Edges:** If no node is Ready, the pod stays Pending.
+The network namespace is one, so `localhost` reaches the other container and the IP is one. The port space is that same table. Two processes cannot bind one port. The YAML can be valid and the start can still crash. Add a second container only when it needs the same IP and the same files.
 :::
 
-3. Why does containerPort not open traffic?
+2. Why does `kubectl apply` not error the second time, while `create` can?
 
 :::answer
-**Answer:** It is a document, like Docker EXPOSE. A Service or an Ingress is separate.
-
-1. apply creates the object.
-2. get shows status.
-3. 1/1 ready means the container is ready.
-4. ImagePullBackOff means the image was not found.
-
-**Edges:** Do not commit the full -o yaml. Keep the desired file short.
+`apply` treats the file as desired state and updates the object that is already there. The command does not fail just because the name exists. `create` asks for a new object. If that name exists, the API returns AlreadyExists. Use `apply` for the daily file. Do not commit the long `-o yaml` dump.
 :::
 
-4. What is the difference between a label and an annotation?
-
-:::answer
-**Answer:** A label is selected. An annotation is a note.
-
-1. app: demo-web is a label.
-2. get -l filters.
-3. An empty list is not an error. It is a filter.
-4. A namespace is a separate room.
-
-**Edges:** In the wrong namespace the object does not show without -n.
-:::
-
-5. Why does a bare pod not come back after delete?
-
-:::answer
-**Answer:** No controller creates it again. A Deployment will do that job.
-
-1. delete -f removes the object.
-2. Desired state stays in the file, not in the cluster.
-3. Production uses a bare Pod less often.
-4. A Pod is fine for learning.
-
-**Edges:** Do not remove a pod in someone else's namespace.
-:::
-
-6. If apply fails, what is the difference between the parser and the cluster?
-
-:::answer
-**Answer:** A tab or indent is a YAML error. ImagePull is a cluster error.
-
-1. Keep a two-space indent.
-2. describe events show the reason.
-3. current-context can be the wrong cluster.
-4. Do not experiment on a company cluster.
-
-**Edges:** This site checks YAML syntax. It does not start a cluster.
-:::
-
-## Assignment
-
-Write pod.yaml: kind Pod, name demo-web, label app demo-web, image nginx:1.27, containerPort 80. Use a two-space indent. Run kubectl apply only if you have a local cluster. Write one reason from get pods and from describe events in your own words. Then delete -f. If there is no cluster, write the difference between Pending and ImagePullBackOff, and define a node. Do not use a company cluster context.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Define a pod.
+What is the difference between a pod and a container?
 ---
-A pod is the smallest thing Kubernetes schedules. One or more containers share a network namespace, so one IP, and they can share volumes. There is often a single container. A second container is a sidecar when you need the same IP.
-
-A pod is ephemeral. The IP can change when it dies. Do not give that IP to a client. A Service will give a stable address. A bare pod does not come back after delete.
+A pod is the scheduling unit. A container is the process inside it. Containers in one pod share a network namespace, so they have one IP and `localhost` works between them. Keep one container per pod unless the second one needs that same IP and the same volumes.
 :::
 
 :::qa
-Define a node.
+Why does `containerPort` not publish traffic?
 ---
-A node is a worker machine, a VM or a physical computer, that runs pods. The scheduler decides which pod goes to which node. get nodes shows machines. Ready means it can accept pods.
-
-You do not SSH to a node for the everyday deploy. nodeName bypasses the scheduler. If no node is Ready, the pod stays Pending. A describe event shows the reason.
+`containerPort` is a note, like Docker `EXPOSE`. It does not install a kube-proxy rule and it does not create an address for clients. Publishing is the job of a Service, which comes in a later chapter. If nothing listens on that port, a later connection fails, but the YAML can still be valid. In the sample, `80` is only a note.
 :::
 
 :::qa
-What is the difference between kubectl apply and create?
+What is the difference between ImagePullBackOff and CrashLoopBackOff?
 ---
-apply treats the file as desired state and updates it if you run it again. create makes it the first time and can error the second time. Use apply every day.
-
-get is the status right now. -o yaml contains server fields. Do not copy them into your short file. delete removes the object. With a bare pod there is no replacement.
+ImagePullBackOff means the image was not found. Check the tag, the image name, or the registry. The process never started. CrashLoopBackOff means the process started, died, and the kubelet tried again. That case needs logs. `get` shows only the status word. In `describe`, the first warning in the events is often the real reason.
 :::
 
 :::qa
-Why are ImagePullBackOff and CrashLoopBackOff different?
+Why does a bare pod stay gone after delete?
 ---
-ImagePullBackOff means the image was not found. The tag or the registry is wrong. CrashLoopBackOff means the container starts and the process dies. The first is the image. The second is the command or the app.
-
-describe events show the first warning. get shows only the status word. Logs help in the crash case. In the pull case the registry message is in the event.
+A lone Pod is not the child of a controller. `kubectl delete` removes the object, and no desired count creates it again. A naked Pod is rare in production, because a restart makes the app disappear. A Deployment, in the next chapter, keeps that count alive.
 :::
-
-:::qa
-Why add a label when the name already exists?
----
-The name is the identity of one object. A label is a group. Two pods can share a label and a Service selects them. An annotation is a note, not a selector.
-
-get -l is a filter. A wrong label is an empty list, not an error. In a Deployment the selector and the template labels must match. Put the label on from now.
-:::
-
-:::qa
-What is the harm of the wrong kubectl context?
----
-current-context says which cluster you are talking to. apply on the wrong context creates the object where you did not want it. Look at the context before a demo.
-
-Do not practice on a company cluster. Use local kind or minikube. A namespace is a room too. Without -n it is default. This site does not start a cluster. The YAML shape is what gets checked.
-:::
-

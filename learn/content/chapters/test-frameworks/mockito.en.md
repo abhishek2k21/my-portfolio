@@ -1,42 +1,75 @@
 ---
-title: "Mockito as a Counter"
+title: "Mockito"
 slug: mockito
 section: test-frameworks
-description: "The verify model is a counter. One send passes. save without send is fail send called 0. No mail is sent."
-tags: [mockito, mock, verify]
+description: "A fake notifier counts send calls. One send makes the count 1. A missed send says miss. A stub returns 40."
+tags: ["mockito", "fake", "verify"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Mockito builds a fake object and verify checks how many times a method was called. Here the fake is a counter. MockNotify calls send once and prints pass send called 1. MockMiss calls save, does not call send, and prints fail send called 0. Both are concept models. org.mockito is not here. No mail goes to Netflix. The classroom text is order saved. You do not open a network. You increment a number. The number is the verify.
+A real mailer opens the network. If the server is down, the test fails even when the code did call `send`. A count does not need the network. An interviewer asks about `Mockito.when` and `verify`, and why a stub and a fake are different. Where you'll see this in a real job: one `send` makes the count 1, and a path that forgot `send` prints `miss`, without telling the shopper.
 
-A fresher tests by sending a real email. That is slow and it depends on the outside world. A fake stays inside. An app like Netflix would send a notification. You claim no provider of theirs. You keep a counter. If send is 0, the feature is broken, even when the UI passes. Verify catches that. An assert that only sees the return value can miss send. You want both: the return and the call count.
+## Definition
 
-## 1. The counter
+A test double stands in for a neighbor. A fake notifier counts calls. A stub returns a fixed value, such as 40. Mockito builds those doubles. `Mockito.when` sets a return value. `verify` asks whether the call happened. The English terms are test double, fake, stub, and Mockito. This page uses a small class, because the Mockito jar is not on the classpath.
 
-### 1.1 One call
+Tiny example: `send()` once, and the count is 1. `send()` never, and the print is `miss`. The fee stub always returns 40.
 
-MockNotify starts sends at 0. send makes it 1. If it equals 1, pass. A Netflix notification should go once, not twice and not zero. The classroom has no twice test. You ask for an exact count. times(1) is that. The text order saved is not in the result, because the question is the count, not the text. The text can be a separate assert. Do not merge them. One question: how many times. The sample is once.
+## How it works
 
-The static counter in this file is for one test. Two test methods that share this counter will let the second see the first's 1. In a suite like Netflix that is flaky. Reset to 0 before each test, or keep the counter inside the test. The sample has one main, so it is safe. When you add a second test, write the reset. In parallel a static is worse. Mockito gives a new mock per test. Your static does not. Note the difference.
+### The real mailer is not the subject of this test
 
-A counter models Mockito verify. One send prints pass send called 1.
+A real mailer opens a socket and sends a letter. It is slow, and it fails when your logic is fine and the server is down. The fact in this test is that `send` happened once, not that the mail server is alive. So replace the neighbor with a double. Do not turn the class you are testing into a double. Let that class run, and give it a fake neighbor. If you stub that same class, you are testing the stub, not the logic. Telling the shopper is the logic. The letter's server is the neighbor.
 
-```java MockNotify.java run
-public class MockNotify {
-    static int sends = 0;
+### A fake counts, and `verify` asks the same question
 
-    static void send(String text) {
-        sends = sends + 1;
+The fake has `calls`. `send()` adds one. After one call the count is 1. If the code forgot `send`, the count stays 0 and the print is `miss`. The reason is that the shopper was never told. The other numbers can look fine and this is still a miss. The real line is `verify(notifier).send()`. It fails the test when the call did not happen. Our `if` is that question, with the word `miss`, so `main` does not die. `verify` is in a text fence. The Java file does not import Mockito. One fake, one fact. Do not also demand the email text, the time, and the fee in this check. This page prints the count and the miss.
+
+### A stub returns 40, and `Mockito.when` sets that
+
+A stub does not keep a count. It answers. `fee()` always returns 40. The real line is `Mockito.when(rate.fee()).thenReturn(40)`. Use it when the test needs a number and it does not matter how many times the method ran. The fee page's total wants 40. The real rate service is slow or down. The stub hands over that number. A fake is for when the fact is the call itself. A stub is for when the fact depends on some other number and the neighbor is only an answer. Mix them in one object and the question blurs: are you counting calls, or looking at 40. Keep them apart.
+
+### The miss is its own line
+
+The line with one `send` prints `1`. The second line is a new notifier, where `send` never happened, so it is `miss`. Both are together so you can see the count grows only when the call happens. `verify` can ask the same two questions: the call happened, or the call was not supposed to happen. Here the second question is `miss`. A test that uses the real network is a different, slow check. Do not mix it into this chapter's program. That one needs a server. This program only remembers whether the call happened, and what number the stub returns.
+
+| | A real mailer | A fake that counts | A stub that returns 40 |
+| --- | --- | --- | --- |
+| What it is | Actually sends a letter | A count of `send` calls | A fixed number, no count |
+| Syntax | A network call | `verify(notifier).send()` | `Mockito.when(rate.fee()).thenReturn(40)` |
+| When to use | When the server itself is the fact | When the fact is that the call happened | When the fact needs 40 |
+| Speed or memory | Slow, and it depends on a server | One int, no network | One return, no network |
+| Common pitfall | Treating a down server as a logic bug | Asking for text, time, and fee in one check | Stubbing the class you are testing |
+
+Pick the fake when the fact is that `send` happened. Pick the stub when you need 40 and the neighbor is not the subject. Do not open the real mailer in this check, because the network is not part of the question.
+
+## Example
+
+The first program counts one send and shows one miss. Guess the two lines before you read the output.
+
+```java FakeNotifier.java run
+public class FakeNotifier {
+    static class Notifier {
+        int calls;
+
+        void send() {
+            calls = calls + 1;
+        }
     }
 
     public static void main(String[] args) {
-        // concept-model
-        send("order saved");
-        if (sends == 1) {
-            System.out.println("pass send called 1");
+        // a fake counts send calls; a missed send prints miss
+        Notifier sent = new Notifier();
+        sent.send();
+        System.out.println(sent.calls);
+        Notifier missed = new Notifier();
+        if (missed.calls == 0) {
+            System.out.println("miss");
         } else {
-            System.out.println("fail send called " + sends);
+            System.out.println(missed.calls);
         }
     }
 }
@@ -45,33 +78,31 @@ public class MockNotify {
 **Expected output**
 
 ```output
-pass send called 1
+1
+miss
 ```
 
-### 1.2 A miss
+The first notifier calls `send` once, so the line is `1`. The second never calls `send`, so the line is `miss`. They are different objects. The count is not shared. The real lines are this text.
 
-save inside MockMiss does not call send. The comment says no send on this path. The counter is 0. The line is fail send called 0. If mail does not go after a Netflix save, the user does not know. The UI can show success. Verify will show fail. You keep both asserts. A UI pass alone can be a lie. A counter without the save is also thin. The sample calls save and then looks at the count. That is the order. Action first, then verify.
+```text
+Mockito.when(rate.fee()).thenReturn(40);
+verify(notifier).send();
+```
 
-Do not treat 0 as pass. Sometimes people say no error appeared. No error is not the same as send happened. A silent fail like Netflix is exactly that. Your fail line catches it. You could write expected 1 actual 0. The sample is short: fail send called 0. There is a number. Not a bare fail. The assertions format is here too. The count is also an actual value.
+The second program is a stub. Guess which number prints, before you read the output.
 
-After save, send did not happen. The counter is 0. The line is fail send called 0.
-
-```java MockMiss.java run
-public class MockMiss {
-    static int sends = 0;
-
-    static void save() {
-        // no send on this path
+```java FeeStub.java run
+public class FeeStub {
+    static class Rate {
+        int fee() {
+            return 40;
+        }
     }
 
     public static void main(String[] args) {
-        // concept-model
-        save();
-        if (sends == 1) {
-            System.out.println("pass send called 1");
-        } else {
-            System.out.println("fail send called " + sends);
-        }
+        // a stub returns a fixed fee instead of calling a real service
+        Rate rate = new Rate();
+        System.out.println(rate.fee());
     }
 }
 ```
@@ -79,206 +110,71 @@ public class MockMiss {
 **Expected output**
 
 ```output
-fail send called 0
+40
 ```
 
-## 2. What a mock is
+`fee()` always returns 40. It does not count calls. That is the stub. `Mockito.when` sets that same 40 in real code. Do not treat this class as the subject. It is the neighbor's answer.
 
-### 2.1 Not the real one
+Try it yourself. `sent.send()` runs twice and `missed` never gets `send`. What is the first line?
 
-A mock stands in for a real collaborator. A real notifier would be SMTP. That is a network, and this course forbids it. The counter is local. There is no Netflix provider URL here. You write send yourself and it only increments a number. That is the stub. Verify is a separate step, the if. Mockito does both: stub and verify. You see them apart. The stub counted send. Verify asked for 1. In the miss, the stub is save, which does not count. Verify still asks for 1. The fail is correct.
-
-A spy wraps a real object. There is no spy here. You keep a full fake. Half-real tests like Netflix are hard. A full fake is right in the classroom. If you call the real method, mail might go out. Do not do that. The comment no send on this path is the reminder. In the assignment, do not build a real client either. The counter is enough.
-
-### 2.2 How many times
-
-times(1) and times(2) differ. Two sends are a double mail. A Netflix user will dislike two mails. The sample has no 2. In a new class you can call send twice and show fail expected 1 actual 2. Zero is different, never. Two is different, too many. One fail word hides both. Write the number. MockMiss shows 0. MockNotify shows 1. The third would be 2. Three counts, three meanings.
-
-The argument is verified too. order saved versus order failed. The sample does not check the text. The count is enough in this chapter. A Netflix template id is a separate assert. Do not merge it until that is the chapter. Count once. Then the text. In a new class you can equals the text. Do not turn the old programs into a text assert. Their output is locked on the count.
-
-## 3. What you do not do
-
-### 3.1 Closed
-
-Do not open a network even in the name of Mockito. There is no Netflix API call here. The counter is local. Do not wait for mail with sleep. That is flaky. You see the number at once. It is deterministic. If you write two test methods, set sends = 0 first. Otherwise the second fail will be wrong. The sample is one main. In the assignment, if there are two checks, show the reset. The old file is one check. Do not change it.
-
-Do not mock a real object that is your own code and is cheap. Do not mock total. Run it directly. Mock when the collaborator is outside: mail, payment, or a clock. A Netflix total is inside. Mail is outside. You mock mail, not the total. The sample has no total. Only send. The right collaborator is chosen. The wrong mock makes the test useless. It only passes your fake.
-
-### 3.2 Close of the track
-
-The framework track closes. You saw a JUnit method, an assert message, three data rows, a fixed parallel join, a TestNG group, and now a mock counter. Netflix mail did not go out. Nobody's jar ran. You can show all of this with an if, an array, and an int. The next track is performance, code none, because JMeter and k6 will not start here. The numbers there will be lesson assumptions. Here the numbers are exact: 1 and 0.
-
-Assignment: a new class that calls send twice and prints fail expected 1 actual 2, and a separate check that prints fail send called 0 when the counter is 0. Write the concept-model comment. Do not edit MockNotify.java. Do not send mail and do not write a Netflix URL. Two lines are enough. If both checks share one static counter, show sends = 0 between them, or the second check will pick up the first number.
-
-## 4. What you say
-
-### 4.1 One minute
-
-One minute: you verify that send was called once. A miss prints fail send called 0. You do not send real mail. Netflix is the story. The jar is not here, so a counter is the mock. Then show both lines. That is enough. Do not write an SMTP host. Write the count.
-
-If they ask what twice means, say it is a different bug, expected 1 actual 2, and it will show in a new class. Zero means never. Two means too many. Both are fails, but the reason differs. A Netflix user dislikes two mails and also dislikes zero mail. You ask for the exact times, not any number. That is verify, and the sample shows only 0 and 1 for now.
-
-### 4.2 Remember
-
-Remember four lines. Ask for the exact count, not any number. Reset when two tests share one counter. Mock only the outside collaborator, such as mail, and not your own total. 0 and 2 are different bugs. Netflix is only the story. Mail did not go. That is the mockito chapter. The framework track ends here, without any jar.
-
-You can now say: a test method, an assert message, three rows, a fixed parallel join, a group, and a verify count. All of it without a jar, with only an if and an array. In the next track the JMeter and k6 numbers will be lesson assumptions, and the code kind will stay none because those tools will not start here. Here 0 and 1 are exact and the same on every run. The two worlds differ. You know the difference and you can say them apart in an interview.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: I verify that send was called once. | Verify send was called once.
-line: Zero calls is a fail, not a quiet pass. | Zero calls is a fail.
-line: I do not send real mail. | No real mail.
-line: I reset the counter before the next test. | Reset the counter before the next test.
-line: I mock the outside collaborator, not my own total. | Mock the outside one, not the total.
-line: There is no Mockito jar on this page. | No Mockito jar on this page.
+:::answer
+The first line is `2`, because each `send` adds one to the count. The second line is still `miss`, because the second object is separate and the call never happened on it. `verify` also asks whether the call happened. It does not open the network.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Opening a real mailer in this test, so a down server looks like the logic.
+- Stubbing the same class you are testing.
+- Asking one fake for the text, the time, and the fee together.
+- Sharing one count across two notifiers, so the miss shows 1.
+- Importing `Mockito.when` and `verify` in the Java file when the jar is absent.
 
 ## Summary
 
-- **1. The counter.** MockNotify starts sends at 0. send makes it 1. If it equals 1, pass. A Netflix notification should go once, not twice and not zero. The classroom has no twice test. You ask for an exact count. times(1) is that. The text order saved is not in the result, because the question is the count, not the text. The text can be a separate assert. Do not merge them. One question: how many times. The sample is once.
-- **2. What a mock is.** A mock stands in for a real collaborator. A real notifier would be SMTP. That is a network, and this course forbids it. The counter is local. There is no Netflix provider URL here. You write send yourself and it only increments a number. That is the stub. Verify is a separate step, the if. Mockito does both: stub and verify. You see them apart. The stub counted send. Verify asked for 1. In the miss, the stub is save, which does not count. Verify still asks for 1. The fail is correct.
-- **3. What you do not do.** Do not open a network even in the name of Mockito. There is no Netflix API call here. The counter is local. Do not wait for mail with sleep. That is flaky. You see the number at once. It is deterministic. If you write two test methods, set sends = 0 first. Otherwise the second fail will be wrong. The sample is one main. In the assignment, if there are two checks, show the reset. The old file is one check. Do not change it.
-- **4. What you say.** One minute: you verify that send was called once. A miss prints fail send called 0. You do not send real mail. Netflix is the story. The jar is not here, so a counter is the mock. Then show both lines. That is enough. Do not write an SMTP host. Write the count.
-- **5. Edge.** There is no Netflix provider URL.
+- **Fake.** It counts `send` calls. One call makes the count 1.
+- **Miss.** No call prints `miss`. `verify` asks that question.
+- **Stub.** `fee()` returns 40. `Mockito.when` sets that number.
+- **Neighbor.** A double stands in for the neighbor. The subject's class is not stubbed.
+- **Network.** The real mailer stays out of this check. The server is not the fact.
 
-## Practice Questions
+This course ends here.
 
-1. What does MockNotify print?
+## Practice
 
-:::answer
-**Answer:** pass send called 1.
-
-1. send happens once.
-2. The text is not in the result.
-3. Mail does not go.
-4. It is a concept model.
-
-**Edges:** There is no Netflix provider URL.
-:::
-
-2. What does MockMiss print?
+1. The code never called `send`. What does the fake print, and what does `verify` ask?
 
 :::answer
-**Answer:** fail send called 0. save does not call send.
-
-1. 0 is not a pass.
-2. A UI pass can be a lie.
-3. Action first, then verify.
-4. The number is in the message.
-
-**Edges:** This is the silent fail.
+The print is `miss`, because `calls` is 0. `verify(notifier).send()` asks whether the call happened. If it did not, the test fails. The real mailer stays closed, so a down server does not change this line.
 :::
 
-3. Why is a static counter bad across two tests?
+2. A fee total wants 40 and the rate service is down. Do you want a counting fake or a stub?
 
 :::answer
-**Answer:** The second will see the first's 1. Reset to 0. Mockito gives a new mock.
-
-1. The sample is one main, so it is safe.
-2. It is worse in parallel.
-3. Show the reset in the assignment.
-4. Do not change the old file.
-
-**Edges:** Each test gets its own counter.
+A stub. `Mockito.when(rate.fee()).thenReturn(40)` hands over the number. The fact is not how many times rate ran. The fact is the total. A counting fake is for when the question is whether `send` happened. Do not mix the two in one object.
 :::
 
-4. Why do you not mock total?
-
-:::answer
-**Answer:** It is your own cheap code. Run it directly. Mock the outside one, such as mail.
-
-1. The wrong mock only passes your fake.
-2. The sample has only send.
-3. Payment and a clock are outside too.
-4. Do not open a network.
-
-**Edges:** SMTP is out here.
-:::
-
-5. Why is times 2 different from times 0?
-
-:::answer
-**Answer:** Zero is never. Two is too many. Both are fails. Write the number.
-
-1. The sample has no 2.
-2. Show it in a new class.
-3. Two mails are also bad.
-4. One word hides both.
-
-**Edges:** Ask for the exact count.
-:::
-
-6. Why is the text not verified in this chapter?
-
-:::answer
-**Answer:** The question is the count. The text is a separate assert. The output is locked on the count.
-
-1. order saved is not in the result.
-2. You can equals the text in a new class.
-3. Do not change the old program.
-4. One question, one assert.
-
-**Edges:** A template id is separate.
-:::
-
-## Assignment
-
-New class: call send twice and print fail expected 1 actual 2. A separate check fails when the counter is 0. If one counter is shared, show a reset between them. concept-model. Do not send mail. Do not edit MockNotify.java. No Netflix URL. Two lines.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Mockito verify here?
+What does a fake notifier count?
 ---
-A counter. One send is pass send called 1. save without send is fail send called 0.
-
-Mail does not go. There is no jar. There is no claim of a Netflix provider. It is a concept model.
+It counts calls to `send`. After one `send` the count is 1. If the call never happens, the count stays 0 and this page prints `miss`. The real line is `verify(notifier).send()`. It does not open the network. It keeps a down server from looking like a logic bug, because the server is not in this fact.
 :::
 
 :::qa
-How can a UI pass sit next to a verify fail?
+What do `Mockito.when` and `verify` do differently?
 ---
-The screen can show success when mail did not go. A counter of 0 catches that.
-
-The return value alone is not enough. The call count is a separate assert.
+`Mockito.when(rate.fee()).thenReturn(40)` sets a return. That is a stub. `verify(notifier).send()` asks whether the call happened. That is the fake's question. A stub is for when the test needs a number. Verify is for when the fact is the call itself. Both can sit on one object, and this page uses separate programs so the questions stay apart.
 :::
 
 :::qa
-Why do you reset a static counter?
+Why is the real mailer not in this test?
 ---
-The second test will see the first's 1. Set 0 before each test. Mockito gives a new mock. A static does not.
-
-This is more flaky in parallel. The sample is one main, so it is fine.
+A real mailer opens a socket. It is slow, and it fails when the server is down even if the `send` call was right. This chapter's fact is the call, not the server. The fake keeps a count. A test that really sends a letter is a different slow check. Do not mix it in here.
 :::
 
 :::qa
-Why not mock total?
+Why not stub the class under test?
 ---
-It is your own cheap code. Run it directly. Mock mail, payment, or a clock.
-
-The wrong mock only passes the fake. The sample chose the right collaborator, send.
+A stub is the neighbor's answer. The subject is the class whose logic you are looking at. Stub that class and you pass the stub, not the logic. The neighbor returns the fee 40. The neighbor's count tracks `send`. The decision to tell the shopper stays in the real code, and `miss` shows when that decision forgot the call.
 :::
-
-:::qa
-Why are times 0 and times 2 both fails?
----
-The expected count is 1. Zero is never. Two is a double mail. Write the number.
-
-The sample shows 0 and 1. 2 belongs in a new class. One word will hide both.
-:::
-
-:::qa
-Why do you not open a network in the name of a mock?
----
-A mock stays inside. SMTP is outside and forbidden. Waiting with sleep is flaky.
-
-The counter is immediately deterministic. There is no Netflix URL here.
-:::
-

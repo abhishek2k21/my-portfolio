@@ -2,80 +2,73 @@
 title: "The Jenkinsfile"
 slug: jenkinsfile
 section: cicd
+description: "Declarative Jenkinsfile repo mein pipeline rakhti hai: agent, stages, steps, aur post."
+tags: ["jenkins", "jenkinsfile", "pipeline"]
 code: none
-description: "Declarative Jenkinsfile ka pipeline block, stage, steps, aur post."
-tags: [jenkins, jenkinsfile, groovy, pipeline]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Jenkinsfile woh text file hai jisme pipeline code ki tarah repo ke andar rehti hai, isliye review aur history usi change ke saath chalti hai. Declarative form mein upar pipeline block hota hai, uske andar agent, stages, aur post. Yeh shape beginner ke liye scripted Groovy se aasan hai kyunki jagah fixed hai. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+Job ka config sirf Jenkins UI mein ho to pull request us command ko nahi dikhati, aur do hafte baad koi nahi batata kaun sa step chala. Aap review ke bina pipeline badal dete ho. Asli job mein jo chalta hai woh repo ki Jenkinsfile mein hota hai, usi change ke saath. Interviewer declarative block, stage, aur post always poochta hai. Yeh chapter woh file padhna sikhata hai, install nahi.
 
-Is chapter ki file ek chhoti declarative pipeline hai: Build stage echo karti hai, Test stage echo karti hai, aur post always ek line bolta hai. Jenkins yahan start nahi hota. Syntax padhne ke liye [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/) kholo. Braces ka hisaab match hona chahiye, warna file toot jaati hai. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+## Definition
 
-## 1. The pipeline block
+Jenkinsfile woh text file hai jisme pipeline code ki tarah repo ke andar rehti hai. English mein isse pipeline as code kehte hain. Declarative form mein bahar `pipeline` block hota hai, aur uske andar `agent`, `stages`, aur `post` ki jagah fixed hoti hai. Ek stage named phase hai. Ek step us phase ke andar ek kaam hai.
 
-### 1.1 pipeline, agent, stages
+Chhota example mein Build stage `echo` se ek message print karti hai, Test stage doosra message print karti hai, aur `post` ka `always` har run ke baad ek finished line bolta hai. Echo compile nahi karta. Woh step ki jagah dikhata hai. Scripted Groovy baad ka shape hai. Pehli file declarative rehti hai.
 
-Sabse bahar pipeline likha hota hai. Uske turant andar agent any ka matlab hai koi bhi available agent chal sakta hai. Stages ke andar har stage ka apna naam aur steps hote hain. Yeh teen shabd file ka naksha hain, inhe mix mat karo. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+## How it works
 
-Agent ko stages ke andar mat chhupa dena shuruat mein. Pehle agent any rakho taaki shape saaf dikhe. Jab aapko linux label chahiye hoga, agle chapter mein agent block badlega. Abhi itna kaafi hai ki aap braces ko pipeline se post tak gin sako. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+### File repo mein kyun rehti hai
 
-### 1.2 Why declarative first
+UI mein chhupa hua job config pull request mein diff nahi dikhata. Log bhool jaate hain kaun si command chal rahi hai, kyunki click history git history nahi hoti. Jenkinsfile usi commit ke saath review hoti hai. Jo line badli, woh line dikhti hai. Yeh isliye kaam karta hai kyunki pipeline bhi code hai, alag notebook ki yaad nahi.
 
-Declarative pipeline mein aapko pata hota hai ki agent kahan likha jayega aur stage kahan. Scripted pipeline poori Groovy hoti hai, powerful hai, lekin beginner usme kho jaata hai. Isliye pehli file declarative rakho, jab tak steps seedhe na dikhen. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
+Demo order service ki file repo ke root pe `Jenkinsfile` naam se rehti hai. Jenkins us naam ko dhundhta hai jab job pipeline from SCM use karti hai. Naam badloge to job ko naya path dena padega. Pehle standard naam rakho taaki shape saaf rahe. Is page ne koi controller start nahi kiya. Aap text padh rahe ho.
 
-Repo mein file hone se pull request par pipeline ka diff dikhta hai. Koi Jenkins UI mein chhupa hua job config review se bahar nahi rehta. Yeh hi pipeline as code ka matlab hai: jo chalta hai woh git mein hai, sirf kisi ke click mein nahi. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
+Secret is file mein nahi aata. Credential id baad ke deploy chapter ka topic hai. Yahan sirf echo hai, koi token nahi. Account id, asli bucket, ya live number bhi nahi hai. Braces ka hisaab match hona chahiye, warna file padhi hi nahi jaati.
 
-## 2. Stages and steps
+### Declarative jagah fixed rakhta hai
 
-### 2.1 Name the stage
+Declarative pipeline mein aapko pata hota hai ki `agent` kahan likha jayega, `stage` kahan, aur `post` kahan. Yeh fixed map beginner ko file turant padhne deti hai. Scripted pipeline poori Groovy hoti hai. Woh powerful hai, lekin jagah aap khud choose karte ho, isliye review mein dhundhna padta hai ki agent kahan chhupa hai.
 
-stage('Build') aur stage('Test') naam isliye matter karte hain kyunki log aur UI unhi naam se phase dikhate hain. Naam chhota aur kaam wala rakho. Mystery ya step1 jaise naam se do hafte baad koi nahi samajhta ki phase mein kya hua tha. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+`agent any` ka matlab hai scheduler kisi bhi free agent ko kaam de sakta hai. Yeh shuruat ke liye theek hai kyunki machine ka choice file ko bhari nahi karta. Limit yeh hai ki agent pe woh tool hona chahiye jo step maangta hai. Linux label agle chapter ka topic hai. Abhi `any` ko stage ke andar mat chhupao. Agent block pipeline ke turant andar rehta hai.
 
-Har stage ke andar steps block hota hai. Ek step ek kaam hai, jaise echo ya baad mein sh. Echo yahan message print karta hai, compile nahi. Woh placeholder hai taaki aap stage ke andar step ki jagah dekh sako. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+Pehli file tab tak declarative rakho jab tak Build aur Test seedhe na dikhen. Scripted form tab sochna jab fixed shape ek step ko rok rahi ho. Us din bhi agent, stage, aur post ka idea wahi rehta hai. Sirf likhne ka style badalta hai.
 
-### 2.2 echo now, sh later
+### Stage naam hai, step kaam hai
 
-Jab aap apni machine pe Jenkins chalaoge tab echo ki jagah sh './gradlew test' jaisa step aa sakta hai. Abhi woh command yahan nahi hai, kyunki yeh page Gradle start nahi karti. Pehle echo wale file ko braces samet kar padh lo. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+`stage('Build')` aur `stage('Test')` isliye matter karte hain kyunki log aur UI phase ko usi naam se dikhate hain. Do hafte baad `step1` ya `mystery` kisi ko nahi batata ki phase mein kya hua. Naam chhota rakho aur kaam se jodo. Do stage ka ek hi naam mat rakho, warna fail kaun si phase mein hua, yeh log mein ghul jaata hai.
 
-sh ke andar jo command hai woh agent pe chalti hai, aapke notebook pe comment ki tarah nahi. Isliye command ko wahi tool chahiye jo agent pe installed ho. Agar test command agent pe missing hai to stage red hogi, chahe aapke laptop pe green ho. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+Har stage ke andar `steps` block hota hai. Ek step ek action hai. Sample mein `echo` message print karta hai. `sh` agent pe shell command chalata hai, lekin woh command yahan nahi hai, kyunki yeh page Gradle start nahi karti. Jab `sh` aayega, command agent pe chalegi, aapke laptop pe comment ki tarah nahi. Laptop pe green hone se agent green nahi hota.
 
-## 3. The post block
+`echo` ko placeholder ki tarah padho. Apni repo mein uski jagah wahi test command likhna jo fail pe non-zero exit de. Jab tak braces aur order clear na hon, badi command mat jodna. Pehle file structurally theek honi chahiye.
 
-### 3.1 always runs
+### post always har run ke baad chalta hai
 
-post block stages ke baad aata hai. always ke andar ka step tab bhi chalta hai jab Build ya Test fail ho jaye. Isliye cleanup ya ek simple finished message yahan rakhte hain. Sample mein echo 'pipeline finished' always ke andar hai. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+`post` block `stages` ke baad aata hai. `always` ke andar ka step tab bhi chalta hai jab Build ya Test fail ho jaye. Isliye finished message yahin rakhte hain. Cleanup ka idea bhi yahin baithta hai, kyunki beech ka step fail par skip ho sakta hai. Workspace purani files chhod de to agli run unhe fresh test samajh sakti hai. Sample mein delete command nahi hai, sirf finished echo hai.
 
-success aur failure alag conditions hain. Success wala mail sirf green run pe bhejo, warna log har red pe bhi jeet ka message dekh lenge. Failure wala message red run ke liye rakho. Always ko un dono ka substitute mat banao agar message alag hona chahiye. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+`success` sirf green run pe chalta hai. `failure` sirf red run pe chalta hai. Jeet ka message `always` mein daal doge to failed build bhi jeet dikhayegi. Message alag hona chahiye to alag condition use karo. `always` un dono ka substitute nahi hai. Pehle message wala `always` likho. Delete step tab jodna jab workspace ki purani file sach mein result ko jhoot bola de.
 
-### 3.2 Cleanup belongs here
+| | Declarative | Scripted |
+| --- | --- | --- |
+| Kya hai | Agent, stages, aur post ki jagah fixed | Poori Groovy, shape aap choose karte ho |
+| Syntax | `pipeline { agent any stages post }` | `node` aur free Groovy |
+| Kab use karo | Pehli file, review seedha ho | Jab fixed shape ek step rok de |
+| Speed ya memory | Wahi agent, padhna tez | Wahi run, review lamba |
+| Common pitfall | Ek missing brace poori file tod deti hai | Beginner script mein kho jaata hai |
 
-Agent ka workspace kabhi kabhi purani files chhod deta hai. Agar agli run un files ko test samajh le to result jhoot bolta hai. Post always ek natural jagah hai jahan aap baad mein cleanup sochoge. Is sample mein cleanup command nahi hai, sirf idea hai. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
+Pehli file declarative choose karo, kyunki jagah fixed hai aur pull request ka diff seedha padh jaata hai.
 
-Cleanup ko test stage ke beech mein mat rakhna, kyunki fail hone par beech wala step chhoot sakta hai. Always isliye useful hai kyunki woh red run ke baad bhi chalta hai. Pehle message wala always likho, phir jab workspace problem dikhe tab delete step add karna. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
+### Braces bina Jenkins ke bhi ginne hain
 
-## 4. What this page checks
+Groovy file mein har `{` ka ek `}` hona chahiye, aur parentheses bhi match hone chahiye. Yeh site Jenkins controller start nahi karti. Woh file ko text ki tarah padh kar braces ka balance dekh sakti hai. Aap bhi gin sakte ho: `pipeline`, `stages`, do `stage`, do `steps`, `post`, aur `always`. Single quotes ke andar ka text brace count mein nahi aata, jaise `echo 'compile the demo app'`. Quote phir bhi band hona chahiye.
 
-### 4.1 Count the braces
+Balance sahi hone ka matlab yeh nahi ki agent pe tools installed hain. Woh alag sawal hai. Pehle file structurally theek honi chahiye. Ek missing brace se idea sahi ho to bhi file toot jaati hai. Copy karte waqt braces ko akela mat chhodna.
 
-Groovy file mein har { ka ek } hona chahiye, aur parentheses bhi match hone chahiye. Site ki build Jenkins start nahi karti, lekin braces ka balance check kar sakti hai. Aap bhi aankh se gin sakte ho: pipeline, stages, do stage, do steps, post, always. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+## Example
 
-Ek missing brace se poori file padhna mushkil ho jaata hai, chahe idea sahi ho. Isliye copy karte waqt braces ko akela mat chhodna. Single quotes ke andar ka text brace count mein nahi aata, jaise echo 'compile the demo app'. Quote band hona bhi zaroori hai. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
-
-### 4.2 Jenkins stays off
-
-Example output mein teen echo lines aur Finished SUCCESS dikhaya gaya hai. Yeh ek padhne wala example hai, live controller ka log nahi. Is page ne koi agent provision nahi kiya. Jab aapke paas Jenkins ho, tab file ko repo mein rakh kar khud chalao aur compare karo. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
-
-Agar aapka live log mein timestamps aur node ka naam ho to ghabrao mat. Order dekho: compile message, test message, phir pipeline finished. Extra lines setup ki hoti hain. Agar Test, Build se pehle dikhe to file ka order bigad gaya hai. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh declarative Jenkinsfile asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
+Neeche ki file chhoti declarative pipeline hai. Bahar `pipeline` hai, andar `agent any`, phir do stage, phir `post always`. Syntax [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/) pe hai. Label agle chapter mein aayega. Yahan agent koi bhi free machine ho sakti hai.
 
 ```groovy Jenkinsfile
 pipeline {
@@ -100,7 +93,7 @@ pipeline {
 }
 ```
 
-Example output, CI mein nahi chalta:
+Pehle andaaza lagao ki finished line stage ke baad aayegi ya pehle. Neeche ka text example output hai, live server nahi.
 
 ```output
 compile the demo app
@@ -109,159 +102,68 @@ pipeline finished
 Finished: SUCCESS
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line Build ki hai, doosri Test ki, teesri `always` ki. `Finished: SUCCESS` sample ka end marker hai, live controller ka poora log nahi. Live log mein timestamps aur node ka naam extra aayenge. Order match karo. Test pehle dikhe to file galat hai. Yeh page ne agent provision nahi kiya.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. `post always` red run pe kyun chalta hai, aur `success` kyun nahi?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The Jenkinsfile in the repo is the pipeline. | Repo ki Jenkinsfile hi pipeline hai.
-line: Declarative means agent, stages, and post have fixed places. | Declarative mein jagah fixed hoti hai.
-line: A stage is a named phase. A step is one action inside it. | Stage phase hai, step uske andar kaam hai.
-line: Echo in the sample only prints a message. | Sample ka echo sirf message hai.
-line: Post always runs after a green run and a red run. | Always green aur red dono ke baad chalta hai.
-line: Balanced braces do not mean Jenkins started. | Braces match hone se Jenkins start nahi hota.
+:::answer
+`always` har run ke baad chalta hai, chahe stage pass ho ya fail, isliye cleanup ya finished message yahin rehta hai. `success` sirf green run pe chalta hai. Jeet ka message `always` mein ho to failed build bhi jeet dikhti hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Pipeline ko sirf UI ke click mein rakh dena. Pull request us command ka diff nahi dikhati.
+- Stage ka naam `step1` rakh dena. Do hafte baad log se kaam pata nahi chalta.
+- `echo` ko asli compile samajhna. Sample sirf message print karta hai.
+- Jeet ka mail `always` mein daal dena. Red run bhi jeet dikha deti hai.
+- Ek brace khula chhod dena. Idea sahi ho to bhi file padhi nahi jaati.
 
 ## Summary
 
-- **1. The pipeline block.** Sabse bahar pipeline likha hota hai. Uske turant andar agent any ka matlab hai koi bhi available agent chal sakta hai. Stages ke andar har stage ka apna naam aur steps hote hain. Yeh teen shabd file ka naksha hain, inhe mix mat karo. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
-- **2. Stages and steps.** stage('Build') aur stage('Test') naam isliye matter karte hain kyunki log aur UI unhi naam se phase dikhate hain. Naam chhota aur kaam wala rakho. Mystery ya step1 jaise naam se do hafte baad koi nahi samajhta ki phase mein kya hua tha. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
-- **3. The post block.** post block stages ke baad aata hai. always ke andar ka step tab bhi chalta hai jab Build ya Test fail ho jaye. Isliye cleanup ya ek simple finished message yahan rakhte hain. Sample mein echo 'pipeline finished' always ke andar hai.
-- **4. What this page checks.** Groovy file mein har { ka ek } hona chahiye, aur parentheses bhi match hone chahiye. Site ki build Jenkins start nahi karti, lekin braces ka balance check kar sakti hai. Aap bhi aankh se gin sakte ho: pipeline, stages, do stage, do steps, post, always.
-- **5. Edge.** Scripted pipeline mein yeh jagah fixed nahi hoti, isliye pehli file declarative rakho.
+- **Repo.** Jenkinsfile pipeline ko usi change ke saath review mein rakhti hai.
+- **Declarative.** `agent`, `stages`, aur `post` ki jagah fixed hoti hai.
+- **Stage.** Naam phase dikhata hai. Step uske andar ek kaam hai, jaise `echo`.
+- **Post.** `always` green aur red dono ke baad chalta hai. `success` sirf green pe.
+- **Braces.** Har open ka close hona chahiye. Balance ka matlab tools installed nahi.
 
-## Practice Questions
+Agle chapter Jenkins agents mein aap controller, agent, aur label padhoge.
 
-1. Declarative Jenkinsfile ke bahar wale teen blocks kaun se hain?
+## Practice
 
-:::answer
-**Jawab:** pipeline ke andar agent, stages, aur post hain.
-
-1. pipeline ko outer block bolo.
-2. agent any ko machine ki jagah bolo.
-3. post ko end wala block bolo.
-
-**Edges:** Scripted pipeline mein yeh jagah fixed nahi hoti, isliye pehli file declarative rakho.
-:::
-
-2. stage ka naam kyun meaningful hona chahiye?
+1. Declarative Jenkinsfile ke andar kaun se teen blocks hote hain?
 
 :::answer
-**Jawab:** Log aur UI usi naam se phase dikhate hain.
-
-1. Build aur Test jaise kaam wale naam rakho.
-2. step1 jaise naam hatao.
-3. Do hafte baad bhi naam se kaam pata chalna chahiye.
-
-**Edges:** Naam change karne se steps ka code khud nahi badalta, lekin log padhna badal jaata hai.
+`pipeline` ke andar `agent`, `stages`, aur `post` hote hain. `agent any` kisi free agent ko kaam de sakta hai. `stages` ke andar har stage ka naam aur `steps` hote hain. `post` end pe aata hai. Scripted pipeline mein yeh jagah fixed nahi hoti, isliye pehli file declarative rakho.
 :::
 
-3. echo aur sh mein farak kya hai?
+2. `post always` aur `post success` alag kyun hain?
 
 :::answer
-**Jawab:** echo message print karta hai. sh agent pe command chalata hai.
-
-1. Sample mein echo placeholder hai.
-2. sh tab likho jab agent pe tool ho.
-3. Laptop pe green hone se agent green nahi hota.
-
-**Edges:** Is page ne sh se Gradle nahi chalaya.
+`always` har run ke baad chalta hai, red ho ya green. `success` sirf green pe chalta hai. Jeet ka message `always` mein daaloge to failed build bhi jeet dikhayegi. Cleanup jaisa kaam `always` mein sochte hain, kyunki beech ka step fail par skip ho sakta hai. Sample mein sirf finished echo hai.
 :::
 
-4. post always kab chalta hai?
-
-:::answer
-**Jawab:** Har run ke baad, chahe stage pass ho ya fail.
-
-1. always ko end pe rakho.
-2. Cleanup ka idea yahin socho.
-3. Success aur failure ko alag message do.
-
-**Edges:** Success block red run pe nahi chalta.
-:::
-
-5. Braces balance na hon to problem kya hai?
-
-:::answer
-**Jawab:** File toot jaati hai, chahe idea sahi ho.
-
-1. Har open ka close dhundo.
-2. Parentheses bhi gin lo.
-3. Quotes ke andar ka text alag hai.
-
-**Edges:** Site Jenkins start nahi karti, sirf balance dekh sakti hai.
-:::
-
-6. Example output ko live Jenkins log se kaise alag karoge?
-
-:::answer
-**Jawab:** Example mein sirf echo lines aur Finished SUCCESS hain, timestamps nahi.
-
-1. Order match karo.
-2. Node name ki ummeed mat rakho.
-3. Apna Jenkins ho tab khud chalao.
-
-**Edges:** Extra setup lines aana normal hai agar order same ho.
-:::
-
-## Assignment
-
-Ek nayi declarative Jenkinsfile paper pe likho jisme agent any ho, teen stages hon: Compile, Test, aur Package, aur post always ek finished line bole. Har stage ke andar sirf ek echo step rakho, asli command mat likho. Braces gin kar match karo. Phir ek line likho ki success block red run pe kyun nahi chalna chahiye. Secret ki koi value file mein mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 Jenkinsfile ko repo mein kyun rakhte hain?
 ---
-Isse pipeline usi change ke saath review hoti hai. UI mein chhupa hua job config pull request mein nahi dikhta, isliye log bhool jaate hain kaun si command chal rahi hai.
-
-Declarative file mein agent, stages, aur post ki jagah fixed hoti hai. Beginner us shape ko padh sakta hai. Scripted Groovy baad ka topic hai jab steps seedhe ho chuke hon.
-:::
-
-:::qa
-agent any ka matlab kya hai, aur limit kya hai?
----
-agent any ka matlab hai scheduler kisi bhi free agent ko kaam de sakta hai. Yeh shuruat ke liye theek hai kyunki file ka shape saaf rehta hai.
-
-Limit yeh hai ki agent pe woh tool hona chahiye jo step maangta hai. Linux label agle chapter ka topic hai. Abhi any ko stages ke andar mat chhupao.
+Pipeline usi change ke saath review hoti hai. UI mein chhupa job config pull request mein nahi dikhta, isliye log bhool jaate hain kaun si command chal rahi hai. Declarative file mein agent, stages, aur post ki jagah fixed hoti hai. Beginner us shape ko padh sakta hai. Scripted Groovy tab aata hai jab fixed shape kam padne lage.
 :::
 
 :::qa
 Stage aur step ka farak kya hai?
 ---
-Stage ek named phase hai jo log mein dikhta hai, jaise Build ya Test. Step us phase ke andar ek kaam hai, jaise echo ya sh.
-
-Agar naam step1 hai to do hafte baad koi phase ko nahi pehchanta. Naam kaam bataye. Sample mein echo compile nahi karta, sirf message hai.
+Stage ek named phase hai jo log mein dikhti hai, jaise Build ya Test. Step us phase ke andar ek kaam hai, jaise echo ya baad mein sh. Naam step1 ho to do hafte baad phase pehchan mein nahi aati. Naam kaam bataye. Sample ka echo compile nahi karta. Woh sirf message hai, taaki step ki jagah dikhe.
 :::
 
 :::qa
-post always aur post success alag kyun hain?
+agent any ka matlab kya hai, aur limit kya hai?
 ---
-always har run ke baad chalta hai, red ho ya green. success sirf green pe chalta hai. Agar jeet ka message always mein daal doge to failed build bhi jeet dikhayegi.
-
-Cleanup jaisa kaam always mein sochte hain kyunki beech ka step fail par skip ho sakta hai. Sample mein sirf finished echo hai, delete command nahi.
+agent any ka matlab hai scheduler kisi bhi free agent ko kaam de sakta hai. Shuruat mein shape saaf rehti hai, isliye any theek hai. Limit yeh hai ki agent pe woh tool hona chahiye jo step maangta hai. Laptop pe green hone se agent green nahi hota. Linux label agle chapter ka topic hai. Abhi any ko stage ke andar mat chhupana.
 :::
 
 :::qa
-Build braces ko kaise check karti hai bina Jenkins ke?
+Braces ka balance Jenkins start kiye bina kaise dekha jaata hai?
 ---
-Yeh site Jenkins controller start nahi karti. Woh file ko text ki tarah padh kar { } ( ) aur [ ] ka balance dekhti hai. Quotes ke andar ka text count se bahar hota hai.
-
-Balance sahi hone ka matlab yeh nahi ki agent pe tools installed hain. Woh alag sawal hai jo tab aata hai jab aap asli Jenkins chalate ho. Pehle file structurally theek honi chahiye, braces match hone chahiye, aur quotes band hone chahiye.
+Yeh site controller start nahi karti. Woh file ko text ki tarah padhti hai aur `{` `}` `(` `)` aur `[` `]` ka balance dekhti hai. Quotes ke andar ka text us count se bahar rehta hai. Balance sahi hone ka matlab yeh nahi ki agent pe JDK ya build tool installed hai. Pehle file structurally theek honi chahiye, phir tools ki baat aati hai.
 :::
-
-:::qa
-Finished SUCCESS wala example kitna sach hai?
----
-Woh example output hai jo echo lines ka order dikhata hai. Is page ne pipeline execute nahi ki. Live log mein timestamps aur node name extra honge.
-
-Aap order compare karo: compile, tests, pipeline finished. Agar live log mein Test pehle aaye to file galat hai. Extra setup lines se ghabraana nahi hai.
-:::
-

@@ -1,42 +1,75 @@
 ---
-title: "Mockito as a Counter"
+title: "Mockito"
 slug: mockito
 section: test-frameworks
-description: "verify ka model ek counter hai. send ek baar pass. save bina send fail send called 0. Mail nahi jaati."
-tags: [mockito, mock, verify]
+description: "Fake notifier send ki calls ginta hai. Ek send pe count 1 hota hai. Jo send chhoot gaya woh miss kehta hai. Stub 40 lautaata hai."
+tags: ["mockito", "fake", "verify"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Mockito ek fake object banata hai aur verify se dekhta hai ki method kitni baar call hua. Yahan fake ek counter hai. MockNotify send ek baar karta hai aur pass send called 1 print karta hai. MockMiss save karta hai, send nahi, aur fail send called 0 print karta hai. Dono concept-model hain. org.mockito nahi hai. Netflix ko mail nahi jaati. Classroom order saved hai. Aap network nahi kholte. Aap number badhate ho. Number hi verify hai.
+Asli mailer network kholta hai. Server band ho to test fail ho jata hai, chahe code ne `send` call kiya ho. Count ko network nahi chahiye, sirf call ka hisaab chahiye. Interviewer `Mockito.when` aur `verify` poochta hai, aur yeh bhi ki stub aur fake alag kyun hain. Asli job mein ek `send` count ko 1 karta hai, aur jo raasta `send` bhool gaya woh `miss` print karta hai, shopper ko bataye bina.
 
-Fresher asli email bhej kar test karta hai. Woh dheela hai aur bahar ki duniya pe depend karta hai. Fake andar rehta hai. Netflix jaisi app notification bhejti hogi. Aap unka provider claim nahi karte. Aap counter rakhte ho. Agar send 0 hai to feature toota hai, chahe UI pass ho. Verify yahi pakadta hai. Assert sirf return value dekhe to send chhoot sakta hai. Dono chahiye: return aur call count.
+## Definition
 
-## 1. Counter
+Test double padosi ki jagah khada hota hai. Fake notifier calls ginta hai. Stub fixed value lautaata hai, jaise 40. Mockito woh doubles banata hai. `Mockito.when` return value set karta hai. `verify` poochta hai ki call hui ya nahi. English mein inhe test double, fake, stub, aur Mockito kehte hain. Is page pe chhoti class hai, kyunki Mockito ka jar classpath pe nahi hai.
 
-### 1.1 Ek call
+Chhota example: `send()` ek baar, count 1. `send()` kabhi nahi, print `miss`. Fee wala stub hamesha 40 deta hai.
 
-MockNotify sends ko 0 se shuru karta hai. send usse 1 karta hai. if 1 ke barabar ho to pass. Netflix notification ek baar jaani chahiye, do baar nahi aur zero nahi. Classroom mein do baar ka test nahi hai. Aap ek exact count maangte ho. times(1) yahi hai. Text order saved print nahi hota result mein, kyunki sawal count hai, text nahi. Text alag assert ho sakta hai. Use mat milao. Ek sawal: kitni baar. Sample ek baar hai.
+## How it works
 
-Static counter is file mein ek test ke liye hai. Do test methods is counter ko share karenge to doosra pehle ka 1 dekh lega. Netflix ke suite mein yeh flaky hai. Aap har test se pehle 0 karo, ya counter ko test ke andar rakho. Sample mein ek hi main hai, isliye safe hai. Jab aap doosra test jodog, reset likhna. Parallel mein static aur kharab. Mockito har test naya mock deta hai. Aapka static woh nahi karta. Farq note karo.
+### Asli mailer is test ka subject nahi
 
-Mockito verify ka model ek counter hai. send ek baar hua to pass send called 1.
+Asli mailer socket kholta hai aur letter bhejta hai. Woh dheema hai aur tab bhi fail hota hai jab aapka logic theek ho aur server down ho. Is test ka fact yeh hai ki `send` ek baar hua, yeh nahi ki mail server zinda hai. Isliye padosi ko double se badal do. Jo class aap test kar rahe ho, use double mat banao. Use asli chalne do, aur padosi ko fake do. Agar aap khud usi class ko stub kar do, aap stub ko test kar rahe ho, logic ko nahi. Shopper ko batana logic hai. Letter ka server padosi hai.
 
-```java MockNotify.java run
-public class MockNotify {
-    static int sends = 0;
+### Fake count karta hai, `verify` yahi poochta hai
 
-    static void send(String text) {
-        sends = sends + 1;
+Fake ke paas `calls` hai. `send()` use ek se badhata hai. Ek call ke baad count 1 hai. Agar code `send` bhool gaya, count 0 rehta hai aur print `miss` hai. Wajah yeh hai ki shopper ko pata hi nahi chala. Baaki numbers theek dikhen to bhi yeh miss hai. Asli line `verify(notifier).send()` hai. Woh test ko fail karti hai jab call nahi hui. Hamara `if` wahi sawal hai, word `miss` ke saath, taaki `main` na mare. Text fence mein `verify` hai. Java file Mockito import nahi karti. Ek fake, ek fact. Email ka text, time, aur fee isi check mein mat jodna. Yeh page count aur miss print karta hai.
+
+### Stub 40 lautaata hai, `Mockito.when` yahi set karta hai
+
+Stub count nahi rakhta. Woh jawab deta hai. `fee()` hamesha 40 deta hai. Asli line `Mockito.when(rate.fee()).thenReturn(40)` hai. Use tab karo jab test ko number chahiye aur yeh matter nahi karta ki method kitni baar chali. Fee page ka hisaab 40 maangta hai. Asli rate service dheemi hai ya band hai. Stub woh number de deta hai. Fake tab hai jab fact call khud hai. Stub tab hai jab fact kisi aur number pe tikta hai aur padosi sirf jawab hai. Dono ko ek object mein mila doge to sawal dhundhlane lagta hai: kya aap calls gin rahe ho, ya 40 dekh rahe ho. Alag rakho.
+
+### Miss alag line hai
+
+Ek `send` wali line `1` print karti hai. Doosri line naye notifier pe hai, jisme `send` hua hi nahi, isliye `miss`. Dono ek saath isliye hain taaki aap dekh sako ki count tabhi badhta hai jab call ho. `verify` bhi yahi do sawal pooch sakta hai: call hui, ya call nahi honi chahiye thi. Yahan doosra sawal `miss` hai. Real network wala test alag, dheema check hai. Use is chapter ke program mein mat milaao. Woh server maangta hai. Yeh program sirf yaad rakhta hai ki call hui ya nahi, aur stub kya number deta hai.
+
+| | Asli mailer | Fake jo ginta hai | Stub jo 40 deta hai |
+| --- | --- | --- | --- |
+| Kya hai | Sach mein letter bhejta hai | `send` ki calls ka count | Fixed number, count nahi |
+| Syntax | Network call | `verify(notifier).send()` | `Mockito.when(rate.fee()).thenReturn(40)` |
+| Kab use karo | Jab server khud fact ho | Jab fact yeh ho ki call hui | Jab fact ko 40 chahiye |
+| Speed ya memory | Dheema, server pe tikta hai | Ek int, network nahi | Ek return, network nahi |
+| Common pitfall | Server down ko logic ki galti maan lena | Text, time, aur fee ek hi check mein | Jis class ko test kar rahe ho use stub kar dena |
+
+Fake chuno jab fact yeh ho ki `send` hua. Stub chuno jab 40 chahiye aur padosi subject nahi. Asli mailer is check mein mat kholo, kyunki network is sawal ka hissa nahi hai.
+
+## Example
+
+Pehla program ek send ginta hai aur ek miss dikhata hai. Output se pehle guess karo: do lines kya hongi.
+
+```java FakeNotifier.java run
+public class FakeNotifier {
+    static class Notifier {
+        int calls;
+
+        void send() {
+            calls = calls + 1;
+        }
     }
 
     public static void main(String[] args) {
-        // concept-model
-        send("order saved");
-        if (sends == 1) {
-            System.out.println("pass send called 1");
+        // a fake counts send calls; a missed send prints miss
+        Notifier sent = new Notifier();
+        sent.send();
+        System.out.println(sent.calls);
+        Notifier missed = new Notifier();
+        if (missed.calls == 0) {
+            System.out.println("miss");
         } else {
-            System.out.println("fail send called " + sends);
+            System.out.println(missed.calls);
         }
     }
 }
@@ -45,33 +78,31 @@ public class MockNotify {
 **Expected output**
 
 ```output
-pass send called 1
+1
+miss
 ```
 
-### 1.2 Miss
+Pehla notifier `send` ek baar karta hai, isliye `1`. Doosra `send` kabhi nahi karta, isliye `miss`. Dono alag objects hain. Count share nahi hota. Asli lines text mein yeh hain.
 
-MockMiss save ke andar send nahi hai. Comment kehta hai no send on this path. Counter 0. Line fail send called 0. Netflix save ke baad mail na jaye to user ko pata nahi. UI success dikha sakta hai. Verify fail dikhayega. Aap dono assert rakhte ho. Sirf UI pass jhooth ho sakta hai. Sirf counter bina save ke bhi adhoora hai. Sample save call karta hai phir count dekhta hai. Order yahi hai. Pehle action, phir verify.
+```text
+Mockito.when(rate.fee()).thenReturn(40);
+verify(notifier).send();
+```
 
-0 ko pass mat samajho. Kabhi kabhi log kehte hain koi error nahi aaya. Error nahi aana send hona nahi hai. Netflix silent fail yahi hai. Aapka fail line usse pakadta hai. expected 1 actual 0 likh sakte ho. Sample chhota hai: fail send called 0. Number hai. Bare fail nahi. Assertions wala format yahan bhi hai. Count bhi ek actual hai.
+Doosra program stub hai. Output se pehle guess karo: kaun sa number print hoga.
 
-save ke baad send nahi hua. Counter 0 hai. fail send called 0.
-
-```java MockMiss.java run
-public class MockMiss {
-    static int sends = 0;
-
-    static void save() {
-        // no send on this path
+```java FeeStub.java run
+public class FeeStub {
+    static class Rate {
+        int fee() {
+            return 40;
+        }
     }
 
     public static void main(String[] args) {
-        // concept-model
-        save();
-        if (sends == 1) {
-            System.out.println("pass send called 1");
-        } else {
-            System.out.println("fail send called " + sends);
-        }
+        // a stub returns a fixed fee instead of calling a real service
+        Rate rate = new Rate();
+        System.out.println(rate.fee());
     }
 }
 ```
@@ -79,206 +110,71 @@ public class MockMiss {
 **Expected output**
 
 ```output
-fail send called 0
+40
 ```
 
-## 2. Kya mock hai
+`fee()` hamesha 40 deta hai. Calls nahi ginta. Yahi stub hai. `Mockito.when` asli code mein wahi 40 set karta hai. Is class ko test mat samajhna. Yeh padosi ka jawab hai.
 
-### 2.1 Asli nahi
+Khud try karo. `sent.send()` do baar ho aur `missed` pe `send` na ho. Pehli line kya hogi?
 
-Mock asli collaborator ki jagah hai. Notifier asli hota to SMTP hota. Woh network hai, is course mein mana. Counter local hai. Netflix provider ka URL yahan nahi. Aap send method khud likhte ho jo sirf number badhata hai. Woh stub hai. Verify alag step hai, if. Mockito dono karta hai: stub aur verify. Aap dono ko alag dekhte ho. Stub ne send ko count kiya. Verify ne 1 maanga. Miss mein stub save hai jo count nahi karta. Verify phir bhi 1 maangta hai. Fail sahi hai.
-
-Spy asli object ko wrap karta hai. Yahan spy nahi hai. Aap pura fake rakhte ho. Netflix ke half-real tests mushkil hote hain. Classroom mein full fake theek hai. Agar aap asli method call karoge to mail ja sakti hai. Mat karo. Comment no send on this path yahi yaad dilata hai. Assignment mein bhi asli client mat banao. Counter kaafi hai.
-
-### 2.2 Kitni baar
-
-times(1) aur times(2) alag hain. Do baar send double mail hai. Netflix user ko do mail bura lagega. Sample mein 2 nahi hai. Aap nayi class mein send do baar karke fail expected 1 actual 2 dikha sakte ho. Zero alag hai, kabhi nahi. Two alag hai, zyada. Ek hi fail shabd dono ko chhupa dega. Number likho. MockMiss 0 dikhata hai. MockNotify 1 dikhata hai. Teesra 2 hoga. Teen counts, teen meanings.
-
-Argument bhi verify hota hai. order saved versus order failed. Sample text check nahi karta. Count kaafi hai is chapter mein. Netflix template id alag assert hai. Aap use mat milao jab tak chapter yeh na ho. Ek baar count. Phir text. Nayi class mein text equals kar sakte ho. Purane programs ko text assert mat bana dena. Unka output count pe locked hai.
-
-## 3. Kya nahi
-
-### 3.1 Band
-
-Mockito ke bahane se bhi network mat kholo. Netflix API call yahan nahi. Counter local hai. Sleep se mail ka wait mat karo. Woh flaky hai. Aap number turant dekhte ho. Deterministic hai. Do test methods likho to pehle sends = 0. Warna doosra fail galat hoga. Sample ek main hai. Assignment mein agar do checks hon to reset dikhana. Purani file ek hi check hai. Use mat badalna.
-
-Real object ko mock mat karo jo aapka hi code ho aur sasta ho. Total ka mock mat banao. Use seedha chalao. Mock tab jab collaborator bahar ka ho, mail, payment, clock. Netflix total andar hai, mail bahar. Aap mail ko mock karte ho, total ko nahi. Sample mein total nahi hai. Sirf send hai. Sahi collaborator chuna hai. Galat mock test ko bekaar banata hai. Woh sirf aapka fake pass karta hai.
-
-### 3.2 Track close
-
-Framework track ka close. Aapne JUnit method dekha, assert ka message, teen data rows, parallel ka fixed join, TestNG group, aur ab mock ka counter. Netflix mail nahi gayi. Kisi ka jar nahi chala. Aap if, array, aur int se yeh sab dikha sakte ho. Agle track performance hai, code none, kyunki JMeter aur k6 yahan start nahi honge. Numbers wahan lesson assumptions honge. Yahan numbers exact hain: 1 aur 0.
-
-Assignment: nayi class jo send do baar kare aur fail expected 1 actual 2 print kare, aur ek alag check jo counter 0 pe fail send called 0 print kare. concept-model comment likho. MockNotify.java mat badalna. Mail mat bhejna aur Netflix URL mat likhna. Do lines kaafi hain. Agar dono checks ek hi static counter pe hon to beech mein sends = 0 dikhao, warna doosra check pehle ka number utha lega.
-
-## 4. Bolna
-
-### 4.1 Minute
-
-Ek minute: I verify that send was called once. A miss prints fail send called 0. I do not send real mail. Netflix is the story. The jar is not here, so a counter is the mock. Phir dono lines dikhao. Itna kaafi hai. SMTP ka host mat likho. Count likho.
-
-Agar woh poochein do baar kya hoga, to bolo yeh alag bug hai, expected 1 actual 2, aur woh nayi class mein dikhega. Zero ka matlab kabhi nahi. Two ka matlab zyada. Dono fail hain, lekin reason alag hai. Netflix user ko do mail bhi bura lagta hai aur zero mail bhi. Aap exact times maangte ho, koi bhi number nahi. Yahi verify hai, aur sample abhi sirf 0 aur 1 dikhata hai.
-
-### 4.2 Yaad
-
-Char lines yaad rakho. Exact count maango, koi bhi number nahi. Reset tab jab do tests ek counter share karen. Sirf bahar wale collaborator ko mock karo, jaise mail, apne total ko nahi. 0 aur 2 alag bugs hain. Netflix sirf story hai. Mail nahi gayi. Yahi mockito chapter hai. Framework track yahin band hota hai, bina kisi jar ke.
-
-Aap ab bol sakte ho: test method, assert message, three rows, fixed parallel join, group, aur verify count. Sab kuch bina jar ke, sirf if aur array se. Agle track mein JMeter aur k6 ke numbers lesson assumptions honge, aur code none rahega kyunki woh tools yahan start nahi honge. Yahan 0 aur 1 exact hain aur har run same hain. Dono duniya alag hain. Aap farq jaante ho aur interview mein alag alag bol sakte ho.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I verify that send was called once. | Main verify karta hoon send ek baar hua.
-line: Zero calls is a fail, not a quiet pass. | Zero calls fail hai, chuppa pass nahi.
-line: I do not send real mail. | Main asli mail nahi bhejta.
-line: I reset the counter before the next test. | Agle test se pehle counter reset karta hoon.
-line: I mock the outside collaborator, not my own total. | Bahar wale ko mock karta hoon, apne total ko nahi.
-line: There is no Mockito jar on this page. | Is page pe Mockito jar nahi hai.
+:::answer
+Pehli line `2` hogi, kyunki har `send` count mein ek jodta hai. Doosri line phir bhi `miss` hai, kyunki doosra object alag hai aur uspe call nahi hui. `verify` bhi poochta hai call hui ya nahi. Woh network nahi kholta.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Asli mailer ko is test mein kholna, taaki server down logic ki tarah dikhe.
+- Jis class ko test kar rahe ho use hi stub kar dena.
+- Fake se text, time, aur fee ek saath maang lena.
+- Do notifiers ka count share kar lena, taaki miss wale pe 1 dikhe.
+- `Mockito.when` aur `verify` ko Java file mein import karna jab jar nahi hai.
 
 ## Summary
 
-- **1. Counter.** MockNotify sends ko 0 se shuru karta hai. send usse 1 karta hai. if 1 ke barabar ho to pass. Netflix notification ek baar jaani chahiye, do baar nahi aur zero nahi. Classroom mein do baar ka test nahi hai. Aap ek exact count maangte ho. times(1) yahi hai. Text order saved print nahi hota result mein, kyunki sawal count hai, text nahi. Text alag assert ho sakta hai. Use mat milao. Ek sawal: kitni baar. Sample ek baar hai.
-- **2. Kya mock hai.** Mock asli collaborator ki jagah hai. Notifier asli hota to SMTP hota. Woh network hai, is course mein mana. Counter local hai. Netflix provider ka URL yahan nahi. Aap send method khud likhte ho jo sirf number badhata hai. Woh stub hai. Verify alag step hai, if. Mockito dono karta hai: stub aur verify. Aap dono ko alag dekhte ho. Stub ne send ko count kiya. Verify ne 1 maanga. Miss mein stub save hai jo count nahi karta. Verify phir bhi 1 maangta hai. Fail sahi hai.
-- **3. Kya nahi.** Mockito ke bahane se bhi network mat kholo. Netflix API call yahan nahi. Counter local hai. Sleep se mail ka wait mat karo. Woh flaky hai. Aap number turant dekhte ho. Deterministic hai. Do test methods likho to pehle sends = 0. Warna doosra fail galat hoga. Sample ek main hai. Assignment mein agar do checks hon to reset dikhana. Purani file ek hi check hai. Use mat badalna.
-- **4. Bolna.** Ek minute: I verify that send was called once. A miss prints fail send called 0. I do not send real mail. Netflix is the story. The jar is not here, so a counter is the mock. Phir dono lines dikhao. Itna kaafi hai. SMTP ka host mat likho. Count likho.
-- **5. Edge.** Netflix provider URL nahi hai.
+- **Fake.** `send` calls ginta hai. Ek call pe count 1 hai.
+- **Miss.** Call na ho to print `miss` hai. `verify` yahi sawal hai.
+- **Stub.** `fee()` 40 deta hai. `Mockito.when` wahi number set karta hai.
+- **Padosi.** Double padosi ki jagah hai. Subject ki class stub nahi hoti.
+- **Network.** Asli mailer is check mein nahi khulta. Server is fact ka hissa nahi.
 
-## Practice Questions
+Yeh course yahin khatam hota hai.
 
-1. MockNotify kya print karta hai?
+## Practice
 
-:::answer
-**Jawab:** pass send called 1.
-
-1. send ek baar hota hai.
-2. Text result mein nahi hai.
-3. Mail nahi jaati.
-4. concept-model hai.
-
-**Edges:** Netflix provider URL nahi hai.
-:::
-
-2. MockMiss kya print karta hai?
+1. Code ne `send` nahi kiya. Fake kya print kare, aur `verify` kya poochta hai?
 
 :::answer
-**Jawab:** fail send called 0. save send nahi karta.
-
-1. 0 pass nahi hai.
-2. UI pass jhooth ho sakta hai.
-3. Pehle action, phir verify.
-4. Number message mein hai.
-
-**Edges:** Silent fail yahi hai.
+Print `miss` hai, kyunki `calls` 0 hai. `verify(notifier).send()` yahi poochta hai ki call hui. Nahi hui to test fail hota hai. Asli mailer yahan nahi khulta, isliye server down is line ko nahi badalta.
 :::
 
-3. Static counter do tests mein kyun kharab hai?
+2. Fee ka hisaab 40 maangta hai aur rate service band hai. Fake count chahiye ya stub?
 
 :::answer
-**Jawab:** Doosra pehle ka 1 dekh lega. Reset 0 karo. Mockito naya mock deta hai.
-
-1. Sample ek main hai isliye safe.
-2. Parallel mein aur kharab.
-3. Assignment mein reset dikhao.
-4. Purani file mat badalna.
-
-**Edges:** Har test ka apna counter.
+Stub. `Mockito.when(rate.fee()).thenReturn(40)` number de deta hai. Fact yeh nahi ki rate kitni baar chali. Fact hisaab hai. Count wala fake tab hai jab `send` hua ya nahi, yahi sawal ho. Dono ko ek object mein mat milao.
 :::
 
-4. Total ko mock kyun nahi karte?
-
-:::answer
-**Jawab:** Woh aapka sasta code hai. Seedha chalao. Mock bahar wale ko, jaise mail.
-
-1. Galat mock sirf fake pass karta hai.
-2. Sample mein sirf send hai.
-3. Payment aur clock bhi bahar hain.
-4. Network mat kholo.
-
-**Edges:** SMTP yahan mana hai.
-:::
-
-5. times 2 times 0 se alag kyun hai?
-
-:::answer
-**Jawab:** Zero kabhi nahi. Two zyada. Dono fail hain. Number likho.
-
-1. Sample mein 2 nahi hai.
-2. Nayi class mein dikhao.
-3. Do mail bhi bura hai.
-4. Ek shabd dono ko chhupata hai.
-
-**Edges:** Exact count maango.
-:::
-
-6. Text verify is chapter mein kyun nahi?
-
-:::answer
-**Jawab:** Sawal count hai. Text alag assert hai. Output count pe locked hai.
-
-1. order saved print nahi hota result mein.
-2. Nayi class mein text equals kar sakte ho.
-3. Purana program mat badalna.
-4. Ek sawal ek assert.
-
-**Edges:** Template id alag hai.
-:::
-
-## Assignment
-
-Nayi class: send do baar, fail expected 1 actual 2. Alag check counter 0 pe fail. Agar ek hi counter ho to beech mein reset dikhao. concept-model. Mail mat bhejna. MockNotify.java mat badalna. Netflix URL nahi. Do lines.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Mockito verify yahan kya hai?
+Fake notifier kya ginta hai?
 ---
-Ek counter. send ek baar pass send called 1. save bina send fail send called 0.
-
-Mail nahi jaati. Jar nahi hai. Netflix provider claim nahi. concept-model hai.
+Woh `send` ki calls ginta hai. Ek `send` ke baad count 1 hai. Call na ho to count 0 rehta hai aur yeh page `miss` print karta hai. Asli line `verify(notifier).send()` hai. Woh network nahi kholti. Server down ko logic ki galti nahi banne deti, kyunki server is fact mein hai hi nahi.
 :::
 
 :::qa
-UI pass aur verify fail kaise saath ho sakte hain?
+`Mockito.when` aur `verify` alag kya karte hain?
 ---
-Screen success dikha sakti hai jab mail na gayi ho. Counter 0 woh baat pakadta hai.
-
-Sirf return value kaafi nahi. Call count alag assert hai.
+`Mockito.when(rate.fee()).thenReturn(40)` return set karta hai. Yeh stub hai. `verify(notifier).send()` poochta hai ki call hui. Yeh fake wala sawal hai. Stub tab hai jab test ko number chahiye. Verify tab hai jab fact khud call hai. Dono ek object pe ek saath ho sakte hain, par is page pe alag programs hain taaki sawal alag dikhe.
 :::
 
 :::qa
-Static counter kyun reset karte ho?
+Asli mailer is test mein kyun nahi?
 ---
-Doosra test pehle ka 1 dekh lega. Har test se pehle 0. Mockito naya mock deta hai, static nahi.
-
-Parallel mein yeh aur flaky hai. Sample ek main hai isliye theek hai.
+Asli mailer socket kholta hai. Woh dheema hai aur server down pe fail hota hai chahe `send` call sahi ho. Is chapter ka fact call hai, server nahi. Fake count rakhta hai. Jo test sach mein letter bhejta hai, woh alag dheema check hai. Use yahan mat milao.
 :::
 
 :::qa
-Total ko mock kyun nahi karte?
+Subject ki class ko stub kyun nahi karte?
 ---
-Woh aapka sasta code hai. Seedha chalao. Mock mail, payment, ya clock ko.
-
-Galat mock sirf fake ko pass karta hai. Sample ne sahi collaborator chuna, send.
+Stub padosi ka jawab hai. Subject woh class hai jiska logic aap dekh rahe ho. Use stub kar doge to aap stub ko pass karoge, logic ko nahi. Fee 40 padosi de. `send` ka count padosi gine. Shopper ko batane wala faisla asli code kare, aur miss tab dikhe jab woh faisla call bhool jaye.
 :::
-
-:::qa
-times 0 aur times 2 dono fail kyun hain?
----
-Expected 1 hai. Zero kabhi nahi. Two double mail hai. Number likho.
-
-Sample 0 aur 1 dikhata hai. 2 nayi class mein. Ek shabd dono ko chhupa dega.
-:::
-
-:::qa
-Network kyun nahi kholte mock ke naam pe?
----
-Mock andar rehta hai. SMTP bahar hai aur mana hai. Sleep se wait flaky hai.
-
-Counter turant deterministic hai. Netflix URL yahan nahi hai.
-:::
-

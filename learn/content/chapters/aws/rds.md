@@ -1,81 +1,68 @@
 ---
-title: RDS
+title: "RDS"
 slug: rds
 section: aws
+description: "RDS managed database hai. Password JSON mein nahi hai, aur PubliclyAccessible false hai."
+tags: ["rds", "aws", "postgres"]
 code: none
-description: "RDS managed database hai. Password JSON mein nahi, aur PubliclyAccessible false hai."
-tags: [rds, aws, postgres, database]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-RDS ek managed relational database hai. Aap engine chunte ho, jaise postgres, aur AWS us host ko patch karta hai. Aap schema aur SQL likhte ho. Yeh EC2 jaisa machine nahi hai jisme aap khud OS update karte ho. Docs: [RDS welcome](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html). Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
+Database ko internet pe khol doge to koi bhi port try kar sakta hai, aur password JSON mein ho to git use pakad leti hai. Asli job mein aap SQL likhte ho, host ka patch AWS karta hai, aur master password file se bahar rehta hai. Interviewer engine, public flag, aur Secrets Manager poochta hai. Yeh chapter woh managed database sikhata hai. Endpoint yahan invent nahi hota. Yeh page AWS call nahi karti.
 
-Sample identifier demo-orders-db hai, jo placeholder hai. MasterUsername demo_admin hai, jo username hai, password nahi. ManageMasterUserPassword true ka matlab password is JSON mein nahi likha, balki Secrets Manager mein jaata hai. Account id yahan nahi hai. 20 GB lesson choice hai, measured size nahi. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
+## Definition
 
-## 1. Managed engine
+RDS ek managed relational database hai. English mein isse managed database kehte hain. Aap engine chunte ho, jaise postgres, aur AWS us host ko patch karta hai. Aap schema aur SQL likhte ho. Yeh EC2 jaisa machine nahi hai jisme aap khud operating system update karte ho.
 
-### 1.1 You and AWS
+Chhota example ka identifier `demo-orders-db` hai, jo placeholder hai. `MasterUsername` `demo_admin` username hai, password nahi. `ManageMasterUserPassword` true ka matlab password is JSON mein nahi likha. `PubliclyAccessible` false hai. `20` storage lesson choice hai. Account id aur endpoint yahan nahi hain.
 
-Engine postgres is sample mein hai. Aap mysql bhi choose kar sakte ho, lekin ek lesson mein ek engine kaafi hai. Version baad mein pin karna. Abhi itna hai ki SQL aapka kaam hai aur OS patch aapka roz ka SSH kaam nahi hai. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.
+## How it works
 
-Endpoint hostname tab banta hai jab instance create hota hai. Main use invent nahi karunga, jaise koi fake xyz.rds.amazonaws.com. Jab aap apna instance banao tab console woh host dikhayega. Use is page pe wapas mat likhna. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
+### Aap SQL likhte ho, host AWS sambhalta hai
 
-### 1.2 Size is a choice
+Engine `postgres` is sample mein hai. MySQL bhi choose ho sakta hai, lekin ek lesson mein ek engine kaafi hai. Version baad mein pin karna. Abhi itna hai ki SQL aapka kaam hai aur operating system ka patch aapka roz ka SSH kaam nahi hai. Endpoint hostname tab banta hai jab instance create hota hai. Main use invent nahi karunga, jaise koi fake host name. Jab apna instance banao tab console woh host dikhayega. Use is page pe wapas mat likhna. Docs [RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html) pe field naam check karo.
 
-DBInstanceClass db.t3.micro chhota class hai, test ke liye. AllocatedStorage 20 ka matlab 20 gibibyte lesson ke hisaab se, kisi company ke real database ka size nahi. Production size apne data se aayegi. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+`DBInstanceClass` `db.t3.micro` chhota class hai, test ke liye. `AllocatedStorage` `20` ka matlab 20 gibibyte lesson ke hisaab se hai, kisi database ka measured size nahi. Production size apne data se aayegi. Chhota class practice ke baad band ya delete karna zaroori hai, kyunki RDS running rehne pe bill banata hai. Yeh page instance create nahi karti. Example output shape dikhata hai, live endpoint nahi.
 
-Chhota class band karna ya delete karna practice ke baad zaroori hai, kyunki RDS running rehne pe bill banata hai. Yeh page instance create nahi karti. Example output shape dikhata hai, live endpoint nahi. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+### Password file mein nahi
 
-## 2. Password and network
+`MasterUserPassword` field is sample mein hai hi nahi. `ManageMasterUserPassword` true us feature ko kehta hai jo password Secrets Manager mein rakhta hai. JSON mein password likhoge to woh git mein chala jayega. Aisa mat karna. `demo_admin` placeholder username hai. Apna username alag rakhna, lekin password phir bhi file mein mat likhna. Logs mein password print mat karna. Connection string ko public repo mein mat commit karna.
 
-### 2.1 No password in JSON
+Agar account woh feature na dikhaye to password console mein daalna, repo mein nahi. Field ka naam docs se match karna. Maine yeh flag isliye chuna kyunki woh password ko file se bahar rakhta hai. Example output `password field absent` kehta hai. Woh live create ka response nahi hai.
 
-MasterUserPassword field is sample mein hai hi nahi. ManageMasterUserPassword true us feature ko kehta hai jo password Secrets Manager mein rakhta hai. Aap JSON mein password likhoge to woh git mein chala jayega. Aisa mat karna. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
+### Public flag false rehta hai
 
-demo_admin ek placeholder username hai. Apna username alag rakhna, lekin password phir bhi file mein mat likhna. Logs mein password print mat karna. Connection string ko bhi public repo mein mat commit karna. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+`PubliclyAccessible` false ka matlab database ko internet pe direct mat kholo. App ko network ke andar se jodna. Security group id yahan nahi hai, kyunki woh account ke andar banti hai aur main use invent nahi karunga. Port `5432` postgres ka common port hai, lekin sample JSON mein port field nahi hai. Default pe rely karna seekhne ke baad explicit likh sakte ho. Abhi public flag aur password ka idea zyada zaroori hai.
 
-### 2.2 Not public
+Laptop se seedha connect karne ke liye flag ko true mat kar dena. Woh easy lagta hai aur database ko internet pe khol deta hai. Bastion ya andar ki app usse safe rehti hai. VPC ka detail agle chapters mein aata hai. Yahan sirf itna hai ki public false rehna chahiye.
 
-PubliclyAccessible false ka matlab database ko internet pe direct mat kholo. App ko VPC ke andar se jodna. Security group id yahan nahi hai, kyunki woh account ke andar banti hai aur main use invent nahi karunga. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
+### Backup aur delete
 
-Port 5432 postgres ka common port hai, lekin sample JSON mein port field nahi hai. Default pe rely karna seekhne ke baad explicit likh sakte ho. Abhi public flag aur password ka idea zyada zaroori hai. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
+RDS automated backup rakh sakta hai. Sample mein backup retention likhi nahi, taaki aap default ko docs se padho, na ki mera number yaad karo. Backup ka hona aur restore ko khud try karna alag hain. Kisi company ka restore time main nahi jaanta, aur yahan invent nahi karunga. Is page pe koi database hai hi nahi.
 
-## 3. Backups and deletes
+`demo-orders-db` ko production naam mat samajhna. Delete karne pe data chala jaata hai agar final snapshot na lo. Practice instance ko clearly demo naam do taaki koi use real samajh kar delete na kare, ya ulta real ko practice samajh kar delete na kare.
 
-### 3.1 Backup window
+| | RDS | Database on your own EC2 |
+| --- | --- | --- |
+| Kya hai | Managed engine, aap SQL likhte ho | Aap host aur engine dono sambhalte ho |
+| Syntax | `Engine` postgres, class, storage | Instance plus khud ka install |
+| Kab use karo | Jab patch AWS kare aur aap schema likho | Jab host pe poora control chahiye |
+| Speed ya memory | Class aur storage aap choose karte ho | Instance size plus aapka tuning |
+| Common pitfall | Password JSON mein likh dena | Public port aur missed patch |
 
-RDS automated backup rakh sakta hai. Sample mein backup retention likhi nahi, taaki aap default ko docs se padho, na ki mera number yaad karo. Restore tab kaam aata hai jab koi table galat delete ho jaye. Backup ka hona aur restore test karna alag hain. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.
+RDS choose karo jab aap SQL likhna chahte ho aur host ka patch roz ka kaam nahi banana chahte, kyunki password phir bhi file se bahar rehta hai.
 
-Kisi company ka restore time main nahi jaanta, aur yahan invent nahi karunga. Apna drill khud chalao jab account ho. Is page pe koi database hai hi nahi. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+### JSON mein kya hai aur kya nahi
 
-### 3.2 Delete protection
+Fields hain: identifier, engine, class, storage, username, public flag, aur `ManageMasterUserPassword`. Password field nahi hai. Account id nahi hai. Endpoint nahi hai. Yeh teen missing cheezein jaan boojh kar hain. Pehle identifier badalna. Class tab badalna jab test ke liye aur chhota ya bada chahiye. Public flag ko true mat karna. Numbers lesson choices hain, live metric nahi.
 
-demo-orders-db ko production naam mat samajhna. Delete karne pe data chala jaata hai agar final snapshot na lo. Practice instance ko clearly demo naam do taaki koi use real samajh kar delete na kare, ya ulta real ko practice samajh kar delete na kare. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.
+Practice ke baad chhote class ko band ya delete karna, kyunki running RDS bill banata rehta hai. Delete se pehle snapshot lo, warna demo data bhi chala jaata hai. Endpoint console mein aayega. Use git mein mat commit karna, aur password us string ke saath mat chipkana. Port field baad mein explicit likh sakte ho. Abhi public false aur password ka bahar rehna zyada zaroori hai.
 
-Is chapter ka company box Paytm ka homepage hai. Yeh unke database ka size, password, ya region nahi batata. Sirf idea hai ki ek payment jaisa system managed database use kar sakta hai. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+## Example
 
-## 4. Read the JSON
-
-### 4.1 Fields
-
-JSON mein identifier, engine, class, storage, username, public flag, aur ManageMasterUserPassword hain. Password field nahi hai. Account id nahi hai. Endpoint nahi hai. Yeh teen missing cheezein jaan boojh kar hain. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
-
-Example output shape accepted kehta hai aur password absent likhta hai. Woh live create ka response nahi hai. Jab aap chalaoge tab endpoint aayega. Use secret ke saath alag store karna, git mein nahi. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-
-### 4.2 What you change
-
-Pehle identifier badalna, phir class agar test ke liye aur chhota ya bada chahiye. Public flag ko true mat kar dena sirf isliye ki laptop se connect karna easy lage. Bastion ya VPC ke andar ki app better default hai. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
-
-Docs se field names match kar lena. Maine ManageMasterUserPassword isliye chuna kyunki woh password ko file se bahar rakhta hai. Agar aapka account woh feature na dikhaye to password console mein daalna, repo mein nahi. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh RDS create shape asli request ka shape hai. Bucket name ho to woh placeholder hai, koi bana hua bucket nahi. Account id jaan boojh kar gayab hai. Neeche ka output example hai, kyunki yeh site AWS start nahi karti.
+Neeche ki create request password field nahi rakhti. Identifier placeholder hai. Account id gayab hai.
 
 ```json create-db.json
 {
@@ -89,7 +76,7 @@ Yeh RDS create shape asli request ka shape hai. Bucket name ho to woh placeholde
 }
 ```
 
-Example output, CI mein nahi chalta:
+Pehle andaaza lagao ki password output mein dikhega ya nahi. Neeche ka text example output hai, live server nahi.
 
 ```output
 shape accepted
@@ -98,159 +85,68 @@ password field absent
 no account id
 ```
 
-### 5.2 Aap agla kya type karte ho
+Output shape dikhata hai. Identifier placeholder hai. Password field absent hai. Account id nahi hai. Yeh site ne database create nahi kiya.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. `PubliclyAccessible` false kyun rehta hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: RDS is a managed database. I write SQL. AWS patches the host. | RDS managed database hai. SQL main likhta hoon. Host AWS patch karta hai.
-line: The password is not in the JSON. | Password JSON mein nahi hai.
-line: PubliclyAccessible stays false. | PubliclyAccessible false rehta hai.
-line: demo-orders-db is a placeholder name. | demo-orders-db placeholder naam hai.
-line: Twenty gibibytes here is a lesson choice. | Bees gibibyte yahan lesson choice hai.
-line: This page did not create a database. | Is page ne database create nahi kiya.
+:::answer
+False database ko internet pe direct nahi kholta. App network ke andar se judti hai. True sirf isliye mat karna ki laptop se connect easy lage. Security group id yahan invent nahi hai. Password phir bhi JSON mein nahi likhte.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- `MasterUserPassword` JSON mein likh dena. Woh git history mein chala jaata hai.
+- `PubliclyAccessible` true kar dena taaki laptop se seedha connect ho.
+- `demo-orders-db` ko production database samajhna. Yeh placeholder naam hai.
+- Endpoint ya account id invent kar dena. Dono create ke baad bante hain, yahan nahi.
+- Practice instance ko delete karte waqt snapshot bhool jaana. Data chala jaata hai.
 
 ## Summary
 
-- **1. Managed engine.** Engine postgres is sample mein hai. Aap mysql bhi choose kar sakte ho, lekin ek lesson mein ek engine kaafi hai. Version baad mein pin karna. Abhi itna hai ki SQL aapka kaam hai aur OS patch aapka roz ka SSH kaam nahi hai. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.
-- **2. Password and network.** MasterUserPassword field is sample mein hai hi nahi. ManageMasterUserPassword true us feature ko kehta hai jo password Secrets Manager mein rakhta hai. Aap JSON mein password likhoge to woh git mein chala jayega. Aisa mat karna. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
-- **3. Backups and deletes.** RDS automated backup rakh sakta hai. Sample mein backup retention likhi nahi, taaki aap default ko docs se padho, na ki mera number yaad karo. Restore tab kaam aata hai jab koi table galat delete ho jaye. Backup ka hona aur restore test karna alag hain. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.
-- **4. Read the JSON.** JSON mein identifier, engine, class, storage, username, public flag, aur ManageMasterUserPassword hain. Password field nahi hai. Account id nahi hai. Endpoint nahi hai. Yeh teen missing cheezein jaan boojh kar hain.
-- **5. Edge.** Logs mein password mat print karo.
+- **Managed.** Aap SQL likhte ho. AWS host patch karta hai. Yeh EC2 jaisa roz ka SSH nahi hai.
+- **Engine.** Sample postgres hai. Class `db.t3.micro` aur storage `20` lesson choices hain.
+- **Password.** Field absent hai. `ManageMasterUserPassword` true use Secrets Manager mein rakhta hai.
+- **Private.** `PubliclyAccessible` false hai. Security group id invent nahi ki gayi.
+- **Name.** `demo-orders-db` placeholder hai. Endpoint is file mein nahi hai.
 
-## Practice Questions
+Agle chapter IAM mein aap principal, action, aur least privilege padhoge.
 
-1. RDS aur EC2 database mein farak?
+## Practice
 
-:::answer
-**Jawab:** RDS host patch karta hai. Aap SQL likhte ho.
-
-1. Engine aap chunte ho.
-2. OS SSH roz ka kaam nahi.
-3. Endpoint invent mat karo.
-
-**Edges:** Yeh EC2 instance nahi hai.
-:::
-
-2. Password JSON mein kyun nahi?
+1. Password JSON mein kyun nahi hai?
 
 :::answer
-**Jawab:** ManageMasterUserPassword use Secrets Manager mein rakhta hai.
-
-1. MasterUserPassword field absent hai.
-2. Username password nahi hai.
-3. Git mein connection string mat daalo.
-
-**Edges:** Logs mein password mat print karo.
+`ManageMasterUserPassword` true password ko Secrets Manager mein rakhta hai. JSON mein likhoge to git history use pakad leti hai. `demo_admin` sirf username hai. Agar feature account mein na dikhe to password console mein daalna, repo mein nahi. Logs mein password print mat karna.
 :::
 
-3. PubliclyAccessible false kyun hai?
+2. `AllocatedStorage` 20 measured size kyun nahi hai?
 
 :::answer
-**Jawab:** Database internet pe direct nahi khulna chahiye.
-
-1. App VPC ke andar se jude.
-2. Security group id invent nahi.
-3. Laptop ease ke liye true mat karo.
-
-**Edges:** Port sample mein likha nahi.
+Yeh lesson choice hai, kisi database ka measured size nahi. Production size apne data se aani chahiye. Class `db.t3.micro` bhi test ke liye chhota class hai. Running RDS bill banata hai, isliye practice ke baad band ya delete karna. Yeh page instance create nahi karti.
 :::
 
-4. 20 GB kya hai?
-
-:::answer
-**Jawab:** Lesson choice, measured database size nahi.
-
-1. Class bhi test size hai.
-2. Production apne data se aayegi.
-3. Bill running pe banta hai.
-
-**Edges:** Is page ne instance nahi banaya.
-:::
-
-5. Backup aur restore alag kyun hain?
-
-:::answer
-**Jawab:** Backup hona restore test karne jaisa nahi.
-
-1. Retention sample mein nahi.
-2. Company ka time invent nahi.
-3. Drill apne account pe karo.
-
-**Edges:** Yahan koi database hai hi nahi.
-:::
-
-6. demo-orders-db ko production kyun nahi bolte?
-
-:::answer
-**Jawab:** Woh placeholder naam hai.
-
-1. Delete data hata sakta hai.
-2. Demo naam clearly rakho.
-3. Paytm ka size nahi hai.
-
-**Edges:** Final snapshot ke bina delete soch samajh kar karo.
-:::
-
-## Assignment
-
-Paper pe RDS JSON ka shape likho: identifier my-demo-db, engine postgres, class db.t3.micro, storage 20, username demo_admin, PubliclyAccessible false, ManageMasterUserPassword true. Password field mat likho. Neeche teen lines: endpoint kyun invent nahi karna, public flag true kyun nahi, aur 20 GB lesson choice kyun hai. Account id mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-RDS ko interview mein kaise define karoge?
+RDS aur EC2 pe khud ka database alag kyun hain?
 ---
-Managed relational database. Main engine choose karta hoon, SQL likhta hoon, aur host patch AWS karta hai. Yeh EC2 pe khud lagaya hua database nahi hai.
-
-Password file mein nahi hota. Sample ManageMasterUserPassword use karta hai. PubliclyAccessible false rehta hai. Account id aur endpoint invent nahi karte.
+RDS pe main engine chunta hoon, jaise postgres, aur SQL likhta hoon. Host ka patch AWS karta hai. EC2 pe main operating system aur engine dono sambhalta hoon. Sample mein PubliclyAccessible false hai aur password JSON mein nahi hai. ManageMasterUserPassword true secret ko Secrets Manager mein rakhta hai. Account id aur endpoint is file mein nahi hain.
 :::
 
 :::qa
-ManageMasterUserPassword kya karta hai?
+demo_admin password kyun nahi hai?
 ---
-Yeh RDS ko bolta hai ki master password Secrets Manager mein rakho. Isliye JSON mein MasterUserPassword field nahi hai. Username demo_admin password nahi hai.
-
-Agar feature na dikhe to password console mein daalna, repo mein nahi. Logs mein print mat karna. Connection string public git mein mat commit karna.
+Yeh MasterUsername hai, placeholder username. Password field sample mein hai hi nahi. ManageMasterUserPassword true AWS ko password Secrets Manager mein rakhne ko kehta hai. JSON mein password likhna git leak hai. Connection string bhi public repo mein mat commit karna. Logs mein password print mat karna.
 :::
 
 :::qa
-Endpoint sample mein kyun nahi hai?
+PubliclyAccessible false ka matlab kya hai?
 ---
-Woh tab banta hai jab instance create hota hai. Fake hostname likhna jhoot hota. Console aapka host dikhayega. Use is page pe paste mat karna.
-
-Security group id bhi gayab hai, kyunki woh account ke andar banta hai. Main use invent nahi karta.
+Database internet pe direct open nahi hota. App ko network ke andar se jodna chahiye. Laptop se easy connect ke liye true mat karna. Security group id is JSON mein nahi hai, kyunki woh account ke andar banti hai aur main use invent nahi karta. Port field bhi nahi hai. Public flag aur password pehle seekho.
 :::
 
 :::qa
-PubliclyAccessible false ko true kab sochte hain?
+demo-orders-db ko delete karte waqt kya dhyan rakho?
 ---
-Almost nahi, beginner ke liye. Laptop se seedha connect karna easy lagta hai aur database internet pe khul jaata hai. VPC ke andar ki app ya bastion better default hai.
-
-Sample false hi rakhta hai. Port bhi JSON mein nahi hai. Pehle network ko band samjho, phir zaroorat padne pe docs padho.
+Yeh placeholder naam hai, production database nahi. Delete pe data chala jaata hai agar final snapshot na lo. Practice instance ko clearly demo naam do, taaki real aur practice mix na hon. Backup retention sample mein likhi nahi, taaki number docs se padho. Yeh page koi database create nahi karti, isliye example output endpoint nahi dikhata.
 :::
-
-:::qa
-20 aur db.t3.micro ko metric kyun nahi maante?
----
-Woh lesson choices hain, kisi account ke measured storage nahi. Production size apne data se aani chahiye. Company box unka size claim nahi karta.
-
-Running instance bill banata hai. Yeh page create nahi karti. Practice ke baad chhote instance ko band karna ya delete karna.
-:::
-
-:::qa
-Backup retention yahan kyun nahi likhi?
----
-Taaki aap mera number yaad na karo. Default docs mein hai. Backup hona aur restore ka drill alag hain. Kisi company ka restore time invent nahi karna.
-
-Delete se data ja sakta hai agar snapshot na lo. Demo naam clearly rakho taaki real aur practice mix na hon.
-:::
-

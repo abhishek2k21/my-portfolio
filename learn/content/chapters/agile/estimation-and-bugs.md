@@ -2,247 +2,130 @@
 title: "Estimation and Bugs"
 slug: estimation-and-bugs
 section: agile
+description: "Points size ko purane kaam se compare karte hain. Severity batati hai kitna bura hai. Priority batati hai kab theek karna hai."
+tags: ["points", "severity", "priority"]
 code: none
-description: "Yeh 3 hai, kyunki status page pehle ban chuka hai. Bug high severity, medium priority. Points time nahi, size hain, team ke hisaab se. Bug mein severity impact hai, priority order hai. Dono alag."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter ki pehli line yeh hai: "This is a 3, because we have done a status page before. The bug is high severity and medium priority". Yeh 3 hai, kyunki status page pehle ban chuka hai. Bug high severity, medium priority. Points time nahi, size hain, team ke hisaab se. Bug mein severity impact hai, priority order hai. Dono alag. Rule baad mein aata hai. Pehle muh se bolo, kyunki job aur sadak pe time table dekhne ka nahi hota.
+Hours exact lagte hain aur phir fisal jaate hain. Point sirf yeh kehta hai ki yeh story pichhli story se badi hai ya barabar. Ek bug har shopper ko rok sakta hai, aur doosra saal mein ek baar paise galat dikha sakta hai. Interviewer severity aur priority ka farak poochta hai. Asli job mein refund page "failed" kahe jab bank paise bhej chuka ho: harm high hai, aur priority medium reh sakti hai agar aaj ka bug har shopper ko rok raha ho.
 
-Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir teen jagah ki line bolo. Phir galat line ko sahi line mein badlo: "This is 8 hours because I said so" ki jagah "This is a 3. We have built a status page before. The payment bug is high severity". Phone pe ek take lo. Ek baar suno. Ek jaldi shabd dubara bolo. Phir ruk jao. Dus take ki zaroorat nahi hai.
+## Definition
 
-## 1. Pehle line bolo
+Story point ek number hai jo is story ko us kaam se compare karta hai jo aap pehle bana chuke ho. Yeh hours nahi hai. Bug woh toot hai jo kaam karna chahiye tha. Severity batati hai toot kitna bura hai. Priority batati hai aap use kab theek karoge. English mein inhe story point, bug, severity, aur priority kehte hain. Ek bug high severity aur medium priority dono ho sakta hai.
 
-### 1.1 Muh ki line
+Chhota example: status page pehle ban chuki hai, isliye refund status ko 3 kehte ho. Page "failed" kahe jab paise ja chuke hon, harm high hai. Har shopper wala bug pehle theek hota hai, isliye is bug ki priority medium reh sakti hai.
 
-Pehle yeh bolo: "This is a 3, because we have done a status page before. The bug is high severity and medium priority". Yeh 3 hai, kyunki status page pehle ban chuka hai. Bug high severity, medium priority.
+## How it works
 
-Points time nahi, size hain, team ke hisaab se. Bug mein severity impact hai, priority order hai. Dono alag. Aaj office mein ek colleague ko sirf yeh line bolo aur ruk jao. Matlab itna hai ki sunne wala ek fact le jaye. Agar dimagh Hindi se translate kare, line dobara bolo. Grammar ka naam unhe nahi chahiye.
+### Point purane kaam se compare karta hai
 
-### 1.2 Flow dekho
+Point ghante ka wada nahi hai. Point yeh kehta hai: hum yeh cheez pehle kar chuke hain, yeh usse chhoti hai, barabar hai, ya badi. Status page pichhli baar 3 thi. Refund status lagbhag wahi size hai, kyunki wahi tarah ka page hai, isliye 3. Agar saath mein ek naya bank call hai jo kabhi bana hi nahi, size bada hai, shayad 8. Number comparison hai. Team apna scale seekhti hai. Ek team ka 3 doosri team ka 3 nahi hota. Teams ke beech points compare mat karo. Wajah yeh hai ki number unke purane kaam se juda hai, kisi universal ghante se nahi.
 
-Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
+### Pichhla sprint saboot hai
 
-Size: Jaana-pehchana, 3. Split: 8 ko tod do. Severity: Kitna nuksan. Priority: Kab karna hai. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
+Planning points ka jod dekhti hai. Agar pichhle sprint mein lagbhag 10 points khatam hue, is baar 30 mat khinchho. Pichhla sprint saboot hai. Ichha saboot nahi hai. Isliye hours se bachhte ho. Hours exact dikhte hain, phir slip hote hain, aur plan jhoot ho jata hai. Point sirf "pichhli status page se bada" kehta hai. Agar story 8 hai aur sprint mein jagah 3 ki hai, story kaato. Point story ko hafte mein ghusane ka bahana nahi hai. Point yeh dikhata hai ki nahi ghusegi.
 
-## 2. Line kaise banti hai
+### Severity harm hai
 
-### 2.1 Hisse
+Bug woh hai jo hona chahiye tha aur nahi hua. Page "refund failed" kahe jab bank paise bhej chuka ho. Yeh toot hai. Severity poochti hai nuksan kitna hai. High tab hai jab user ke paise galat dikhen ya woh kaam khatam hi na kar sake. Low tab hai jab label galat ho aur raasta phir bhi chale. Severity harm ka naam hai, calendar ka nahi. Use chhupa mat likho. Rare ho ya roz ho, harm alag se likha rehta hai. Team harm dekh kar severity laga sakti hai, kyunki woh toot ko chala kar dekhti hai.
 
-1 chhota, 3 jaana-pehchana, 8 andaaza nahi.
+### Priority waqt hai
 
-8 ko tod do. Severity: kitna nuksan. Priority: kab karna hai. Payment galat high severity. Typo low severity, phir bhi high priority ho sakta hai agar homepage pe ho. Estimate ko commitment mat banao. Team ka average velocity dekho, ek story ka promise nahi.
+Priority poochti hai theek kab hoga. High severity wala bug medium priority ho sakta hai jab woh raasta rare ho aur aaj ka doosra bug har shopper ko rok raha ho. Pehle har shopper wala bug theek hota hai. Rare wala high severity likha rehta hai, taaki harm bhool na jaye. Sirf priority rakho to rare bug ka nuksan mit jata hai. Sirf severity rakho to aaj ka release ruk jata hai aur aap rare crash pehle pakadte ho. Product owner priority lagata hai, kyunki yeh is hafte users ko kya chahiye. Team severity batati hai. Dono baat karte hain. Koi chup chap doosre ka shabd overwrite nahi karta.
 
-### 2.2 Doosra hissa
+| | Severity | Priority |
+| --- | --- | --- |
+| Kya hai | Toot kitna bura hai | Theek kab karna hai |
+| Syntax | High jab paise ya poora raasta toote | Medium jab rare ho aur aaj koi aur bug sabko roke |
+| Kab use karo | Jab harm likhna ho, calendar se alag | Jab is hafte ka order likhna ho |
+| Speed ya memory | Harm yaad rehta hai, chahe line rare ho | Is hafte ki list chhoti rehti hai |
+| Common pitfall | Rare crash ko turant pehla kaam bana dena | Sirf priority rakh kar high harm bhool jana |
 
-Estimate ko commitment mat banao.
+Dono rakho, kyunki harm aur waqt alag sawal hain. High severity aur medium priority ek saath sach ho sakte hain.
 
-Estimate ko commitment mat banao. Team ka average velocity dekho, ek story ka promise nahi. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "This is a 3, because we have done a status page before. The bug is high severity and medium priority" pe wapas aao.
+## Example
 
-## 3. Teen jagah, ek fact
+Ek bug neeche hai. Output se pehle guess karo: kaun sa shabd harm hai aur kaun sa waqt. Neeche ka text example output hai, live server nahi.
 
-### 3.1 Chhota turn
+```text
+Page says refund failed after the bank sent the money
+Hits one shopper a year
+Every shopper is blocked by a different bug today
+```
 
-Char line ka chhota turn kaafi hai. Notes mat dekho.
+Neeche ka text example output hai, live server nahi.
 
-Status page 3 hai, pehle bana hai, double charge high severity, homepage typo high priority aur low severity. English mein wahi turn: The status page is a 3. We have done one before. The double charge is high severity. The homepage typo is high priority and low severity. Phir sawal: What do you think? Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
+```output
+severity: high
+priority: medium
+points for a familiar status page: 3
+```
 
-### 3.2 Kaun sun raha hai
+Harm high hai kyunki paise galat dikh rahe hain. Priority medium hai kyunki aaj har shopper doosre bug pe atka hai, aur yeh raasta saal mein ek baar hai. Point 3 isliye hai kyunki status page pehle ban chuki hai. Point yeh nahi kehta ki bug kitna bura hai. Point size kehta hai. Severity aur priority alag columns hain.
 
-Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
+Khud try karo. Label galat hai, raasta chalta hai, aur har shopper woh label aaj dekhta hai. Severity aur priority kya honge?
 
-Office: "I will not pad the points because I am afraid." — Dar se points nahi badhaunga. Street: "A blocked road is high severity for an ambulance and low for a walk." — Ambulance ke liye band sadak high severity, walk ke liye low. Home: "I will explain severity and priority with the typo example." — Typo wale example se severity aur priority. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
-
-## 4. Galti aur repair
-
-### 4.1 Galat line
-
-"This is 8 hours because I said so" mat bolo. "This is a 3. We have built a status page before. The payment bug is high severity" bolo.
-
-Hours aapki speed hai. Points team ki size hai. Severity alag sawal hai.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.
-
-### 4.2 Zor se repair
-
-Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
-
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "This is a 3, because we have done a status page before. The bug is high severity and medium priority" bolo. Bug ko story points se chhupao mat. Bug alag count karo, warna velocity jhooth bolegi.
-
-## 5. Galtiyan jo chhodni hain
-
-Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
-
-### 5.1 Slip aur fix
-
-Log "This is 8 hours because I said so" bol dete hain. Aap "This is a 3. We have built a status page before. The payment bug is high severity" bolo. Hours aapki speed hai. Points team ki size hai. Severity alag sawal hai.
-
-### 5.2 Sahi line bolo
-
-:::speak
-voice: en-US
-line: This is a 3. We have built a status page before. The payment bug is high severity | Hours aapki speed hai. Points team ki size hai. Severity alag sawal hai.
+:::answer
+Severity low hai, kyunki raasta chalta hai aur paise nahi katte. Priority high ho sakti hai, kyunki har shopper aaj woh label dekhta hai. Harm chhota hai aur waqt jaldi hai. Dono shabd ek number mein mat milao.
 :::
 
-Speaker dabao, ruko, aur gap mein repeat karo. Aage mat padho. Ek line, phir aawaz, phir agali line.
+## Common mistakes
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: This is a 3, because we have done a status page before. The bug is high severity and medium priority. | Yeh 3 hai, kyunki status page pehle ban chuka hai. Bug high severity, medium priority.
-line: I will not pad the points because I am afraid. | Dar se points nahi badhaunga.
-line: A blocked road is high severity for an ambulance and low for a walk. | Ambulance ke liye band sadak high severity, walk ke liye low.
-line: I will explain severity and priority with the typo example. | Typo wale example se severity aur priority.
-line: This is a 3. We have built a status page before. The payment bug is high severity. | Hours aapki speed hai. Points team ki size hai. Severity alag sawal hai.
-line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: What do you think? | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
-line: We have done one before. | Turn ki doosri line, detail ke liye.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Point ko hours maan lena. Point purane kaam se comparison hai.
+- Do teams ke points ko ek scale maan lena. Har team ka 3 apna hai.
+- Severity aur priority ko ek hi shabd bana dena.
+- High severity ko hamesha aaj ka pehla kaam maan lena, chahe raasta rare ho.
+- Pichhle sprint ke 10 points ke baad is baar 30 khinch lena.
 
 ## Summary
 
-- **1. Pehle line bolo.** Pehle yeh bolo: "This is a 3, because we have done a status page before. The bug is high severity and medium priority". Yeh 3 hai, kyunki status page pehle ban chuka hai. Bug high severity, medium priority.
-- **2. Line kaise banti hai.** 1 chhota, 3 jaana-pehchana, 8 andaaza nahi.
-- **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
-- **4. Galti aur repair.** "This is 8 hours because I said so" mat bolo. "This is a 3. We have built a status page before. The payment bug is high severity" bolo.
-- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **Point.** Number purane kaam se size compare karta hai. Status page jaisi story 3 hai.
+- **Hours nahi.** Hours exact lagte hain aur fisal jaate hain. Point wada nahi karta.
+- **Severity.** Harm kitna hai. Paise galat dikhen to high.
+- **Priority.** Theek kab hoga. Rare high-harm bug medium reh sakta hai.
+- **Dono.** Harm aur waqt alag sawal hain. Ek shabd doosre ko mitaata nahi.
 
-## Practice Questions
+Yeh course yahin khatam hota hai. Testing ka raasta Test Frameworks se aage chalta hai.
 
-1. Apni line bolo, jaise aap khud bol rahe ho.
+## Practice
 
-:::answer
-**Jawab:** Model: This is a 3, because we have done a status page before. The bug is high severity and medium priority. Apna naam ya sheher mat badlo is drill mein.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: This is a 3, because we have done a status page before. The bug is high severity and medium priority
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Apna naam ya sheher mat badlo is drill mein.
-:::
-
-2. Wahi fact kisi aur ke baare mein bolo.
+1. Pichhli status page 3 thi. Refund status wahi tarah ka page hai, aur ek naya bank call bhi hai jo kabhi nahi bana. Number kya sochoge?
 
 :::answer
-**Jawab:** Model: I will not pad the points because I am afraid. Agar ending gir jaye to line do baar bolo.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: I will not pad the points because I am afraid
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Agar ending gir jaye to line do baar bolo.
+Sirf wahi page hota to 3 hota, kyunki aap woh bana chuke ho. Naya bank call size badhata hai, isliye 3 se bada, shayad 8. Yeh hours ka wada nahi hai. Agar sprint mein jagah nahi, story kaato. Doosri team ka 8 yahan copy mat karo.
 :::
 
-3. Negative bolo, taaki naa bhi clear ho.
+2. Bug high severity hai aur medium priority. Dono ek saath kaise sach hain?
 
 :::answer
-**Jawab:** Model: This is a 3. We have built a status page before. The payment bug is high severity. Sirf head shake kaafi nahi hai.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: This is a 3. We have built a status page before. The payment bug is high severity
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sirf head shake kaafi nahi hai.
+Severity kehti hai paise galat dikh rahe hain, isliye harm high hai. Priority kehti hai theek kab hoga. Agar yeh raasta saal mein ek baar hai aur aaj har shopper doosre bug pe atka hai, pehle wahi bug aata hai. Rare bug high severity likha rehta hai taaki harm bhool na jaye.
 :::
 
-4. Sawal banao.
-
-:::answer
-**Jawab:** Model: What do you think? Sawal ke baad ruk jao. Apna jawab mat laga do.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: What do you think?
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sawal ke baad ruk jao. Apna jawab mat laga do.
-:::
-
-5. Galat line ko repair karo.
-
-:::answer
-**Jawab:** Model: This is a 3. We have built a status page before. The payment bug is high severity. Hours aapki speed hai. Points team ki size hai. Severity alag sawal hai.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: This is a 3. We have built a status page before. The payment bug is high severity
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Hours aapki speed hai. Points team ki size hai. Severity alag sawal hai.
-:::
-
-6. Do line bolo: fact, phir ek detail.
-
-:::answer
-**Jawab:** Model: This is a 3, because we have done a status page before. The bug is high severity and medium priority. We have done one before. Bug ko story points se chhupao mat. Bug alag count karo, warna velocity jhooth bolegi.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: This is a 3, because we have done a status page before. The bug is high severity and medium priority. We have done one before.
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Bug ko story points se chhupao mat. Bug alag count karo, warna velocity jhooth bolegi.
-:::
-
-## Assignment
-
-Aaj office mein ek colleague ko "This is a 3, because we have done a status page before. The bug is high severity and medium priority" bolo, phir ek detail add karo. Phone pe record karo. Ek baar suno. Jo shabd jaldi ho gaya, use dubara bolo. Bug ko story points se chhupao mat. Bug alag count karo, warna velocity jhooth bolegi.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Main beech mein freeze ho jaata hoon. Pehli line kaun si rakhun?
+Story point hours se alag kaise hai?
 ---
-Pehli line yeh rakho: "This is a 3, because we have done a status page before. The bug is high severity and medium priority". Yeh 3 hai, kyunki status page pehle ban chuka hai. Bug high severity, medium priority. Points time nahi, size hain, team ke hisaab se. Bug mein severity impact hai, priority order hai. Dono alag.
-
-Agar beech mein ruk jao to "Let me think." bolo aur usi line pe wapas aao. Nayi kahani mat shuru karo.
+Point is story ko us kaam se compare karta hai jo team pehle kar chuki hai. Status page 3 thi, isi tarah ki nayi page bhi 3 hai. Naya bank call use bada kar deta hai. Hours exact lagte hain aur fisal jaate hain. Point ghante ka wada nahi karta. Ek team ka 3 doosri team ka 3 nahi hota.
 :::
 
 :::qa
-Line ke hisse kis order mein aate hain?
+Pichhle sprint ke points agle sprint mein kaise kaam aate hain?
 ---
-1 chhota, 3 jaana-pehchana, 8 andaaza nahi. 8 ko tod do. Severity: kitna nuksan. Priority: kab karna hai. Payment galat high severity. Typo low severity, phir bhi high priority ho sakta hai agar homepage pe ho.
-
-Estimate ko commitment mat banao. Team ka average velocity dekho, ek story ka promise nahi.
+Agar pichhli baar lagbhag 10 points khatam hue, woh saboot hai. Is baar 30 khinchna ichha hai, saboot nahi. Jo story sprint mein nahi samaati, use kaato. Point hafte mein ghusane ka bahana nahi hai. Woh dikhata hai ki story ghusegi ya nahi.
 :::
 
 :::qa
-Galat line itni buri nahi lagti. Log samajh jaate hain. Phir bhi kyun badlun?
+Severity aur priority mein farak kya hai?
 ---
-Hours aapki speed hai. Points team ki size hai. Severity alag sawal hai. Sahi line: "This is a 3. We have built a status page before. The payment bug is high severity".
-
-Sunne wala meaning guess kar sakta hai, lekin aap ko har baar us guess pe depend nahi karna chahiye. Sahi line se aap kam mehnat mein clear hote ho.
+Severity poochti hai toot kitna bura hai. Paise galat dikhen ya raasta ruk jaye to high. Label galat ho aur raasta chale to low. Priority poochti hai theek kab hoga. High severity aur medium priority ek saath sach hain jab raasta rare ho aur aaj koi aur bug har shopper ko rok raha ho.
 :::
 
 :::qa
-Office mein is line ka ek version kya hai?
+High severity ko hamesha pehle kyun nahi theek karte?
 ---
-Dar se points nahi badhaunga. Line: "I will not pad the points because I am afraid".
-
-Standup ya message mein yahi ek line kaafi hai. Uske baad blocker ya sawal, agar ho to.
+Pehle woh bug aata hai jo aaj sabse zyada logon ko rokta hai. Rare crash ka harm high likha rehta hai, par uski priority medium ho sakti hai. Sirf severity se aaj ka release ruk jata hai. Sirf priority se rare harm bhool jata hai. Team harm batati hai. Product owner is hafte ka waqt batata hai.
 :::
-
-:::qa
-Ghar ya bahar is line ko kaise bolun, bina office ke shabd ke?
----
-Ambulance ke liye band sadak high severity, walk ke liye low. Typo wale example se severity aur priority.
-
-Status page 3 hai, pehle bana hai, double charge high severity, homepage typo high priority aur low severity.
-:::
-
-:::qa
-Agar shabd bhool jaun to kya bolun?
----
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir simple shabd se kaam chalao. Perfect noun ka wait mat karo.
-
-Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. Doosre insaan ko turn dene se aap ko ek second milta hai.
-:::
-

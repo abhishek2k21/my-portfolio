@@ -1,40 +1,68 @@
 ---
-title: Assertions
+title: "Assertions"
 slug: assertions
 section: test-frameworks
-description: "The assertEquals model prints expected and actual. assertThrows is a catch that says pass threw qty."
-tags: [assert, equals, throws]
+description: "An assertion compares expected and actual. A right check says pass. A wrong check says fail: expected 5 got 4, and main keeps going."
+tags: ["assert", "junit", "expected"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-An assertion is the line that matches expected and actual. AssertModel says pass total for 100 and 100, and fail total expected 100 actual 90 for 90 and 100. AssertThrow catches the exception on bad and says pass threw qty, and says pass qty 3 for 3. Both are concept models because assertEquals and assertThrows are not here as library methods. A total like Swiggy is 25 times 4, a classroom. There is no jar. Both numbers are in the message. Not a bare fail.
+`System.out.println(2 + 2)` only shows 4. You decide whether 4 is right or a wrong number slipped past. Tomorrow an eye can skip a 5, because the print has no expected number. An interviewer asks why the message names both numbers and why the exception does not leave `main`. Where you'll see this in a real job: a fee check writes `fail: expected 40 got 0`, so the red line is the bug report.
 
-A fresher treats System.out and assert as the same thing. A print always runs. An assert fails when the match misses. Here we turn the print into the message so the same difference shows without a jar. In tests like Swiggy that message would be the first help. You do not see their suite. You read the line. expected 100 actual 90 is direct. A bare fail is not. The throw message is direct too: pass threw qty. If the throw does not arrive, the line is fail expected throw. Both branches are in the code.
+## Definition
 
-## 1. Equals
+An assertion is a check that compares the value you expected with the value you got. If they differ, the check fails and the message names both numbers. The English term is assertion. In JUnit, `assertEquals` does this. `assertThrows` expects the call to throw. On this page the method returns the word `pass` or `fail`, so `main` does not die in the middle.
 
-### 1.1 Two calls
+Tiny example: expected 4 and actual `2 + 2` say `pass`. Expected 5 and actual 4 say `fail: expected 5 got 4`. Both lines print.
 
-The eq method takes actual, expected, and a name. If they match, pass and the name. If not, fail, the name, expected, and actual. A Swiggy total of 100 is the classroom, 25 times 4. 90 is a bad multiply. You do not see only red. You see a gap of 10. The structure chapter kept methods apart. Here the message is the new part. Together they are the assert. The name total exists so two totals can be told apart. Keep the name even when there is one total. A second will arrive tomorrow.
+## How it works
 
-Write expected first and actual second. People read what was required before what arrived. The same order would be sound in a bug report like Swiggy. You claim nothing. You lock the order of the line. If you write actual first, someone will treat it as expected. The sample is expected 100 actual 90. Do not reverse it. A new class gets a new pair and a new output. The old file shows both pass and fail. Keeping both is required. An assert that only shows pass reads as unfinished.
+### Expected first, actual second
 
-This models assertEquals. 100 passes. 90 fails, with expected and actual.
+Expected is the number the rule names. Actual is the number the code produced. JUnit's `assertEquals(4, 2 + 2)` puts expected first. Our method also takes expected first, then actual. The reason is that a reader sees the rule first, then what happened. Reverse them and the message `expected 4 got 5` lies, even if the compare itself is right. For these integers, `==` is enough. Letters in text are a different question, and they use `equals`. This page has numbers, so `==` is direct. One check holds one pair. Do not put two unrelated pairs in one call, or the first mismatch hides the second.
 
-```java AssertModel.java run
-public class AssertModel {
-    static String eq(int actual, int expected, String name) {
-        if (actual == expected) {
-            return "pass " + name;
+### The message names both numbers
+
+A bare `fail` does not say that 5 was required and 4 arrived. The message is the bug report. So the word is `fail: expected 5 got 4`. On a matching pair the word is `pass`, with no numbers, because there is no difference. On a wrong pair the numbers are there so you can see the rule and the result without opening the code. A print does not give that report. `println(2 + 2)` shows 4 and stops. Tomorrow someone treats 4 as fine. An assertion decides in code. It does not leave the decision to an eye.
+
+### Do not throw out of `main`
+
+A real runner catches the failure, writes it down, and runs the next test. If an exception leaves `main`, the second line never prints. So our check returns a word. Even with expected 5, `main` stays alive and the second line shows. That is the runner's job in a small form. Returning the word is one way. `catch` is the other way, when the fact itself is an exception. Both mean the failure is a report, not a crash. A real mistake in the logic still shows. It does not hide. It is written on the line.
+
+### `assertThrows` wants the exception
+
+Some facts say the call must throw. `4 / 0` throws `ArithmeticException`. The check passes when the exception arrives, and it fails when a number comes back. The `catch` stays inside the check. The exception does not reach `main`. The real line is `assertThrows`. It appears in a text fence, not as a Java import, because the jar is not here. A number fact uses `assertEquals`. An exception fact uses `assertThrows`. Do not mix them in one `if`. One fact, one message. Call divide by zero `pass` only when the exception was caught. If a number comes back, that is a miss, not a success.
+
+| | assertEquals | assertThrows | A print you read |
+| --- | --- | --- | --- |
+| What it is | A compare of expected and actual | The call must throw | You look at a number and decide |
+| Syntax | `assertEquals(4, 2 + 2)` | `assertThrows` on a zero divide | `println(2 + 2)` |
+| When to use | When the fact is a number | When the fact is that a throw happens | Weak even before you have a runner |
+| Speed or memory | On failure both numbers sit on one line | The exception is caught inside | You have to read the whole print |
+| Common pitfall | Writing actual first and expected second | Letting the exception leave `main` | Seeing 4 and treating 5 as fine |
+
+Pick `assertEquals` when you have a number, because the message names both values. Pick `assertThrows` when the fact is a throw, because a number compare is the wrong question there. Do not leave the decision to a print.
+
+## Example
+
+The first program expects 4, then 5. Guess the first line and the second line before you read the output.
+
+```java EqualsCheck.java run
+public class EqualsCheck {
+    static String check(int expected, int actual) {
+        if (expected == actual) {
+            return "pass";
         }
-        return "fail " + name + " expected " + expected + " actual " + actual;
+        return "fail: expected " + expected + " got " + actual;
     }
 
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(eq(100, 100, "total"));
-        System.out.println(eq(90, 100, "total"));
+        // a wrong check returns fail instead of throwing out of main
+        System.out.println(check(4, 2 + 2));
+        System.out.println(check(5, 2 + 2));
     }
 }
 ```
@@ -42,41 +70,37 @@ public class AssertModel {
 **Expected output**
 
 ```output
-pass total
-fail total expected 100 actual 90
+pass
+fail: expected 5 got 4
 ```
 
-### 1.2 A throw
+The first call has expected 4 and actual 4, so it is `pass`. The second call has expected 5 and actual 4, so the message names both numbers. `main` still finishes after the second line. It does not die in the middle. The real calls are this text.
 
-parseQty throws IllegalArgumentException qty on bad. main catches it and says pass. 3 parses and prints pass qty 3. assertThrows wants the same thing: the exception arrives, and the wrong type does not. A negative Swiggy qty should throw. In the classroom the input is the string bad, not a negative number, so the throw shows before parse. Integer.parseInt would throw NumberFormatException on bad. We stop it first so the message is qty. The message matters. An empty catch of Exception would pass everything. We check the type. We do not catch Exception.
+```text
+assertEquals(4, 2 + 2);
+assertThrows(ArithmeticException.class, () -> divide(4, 0));
+```
 
-If bad does not throw, the first line is fail expected throw. That branch is in the code. The sample does not take it because bad does throw. You can remove the throw in a new class and show that line. In tests like Swiggy a missing exception is a bug, and an extra exception is a bug too. An unexpected throw on 3 is a fail, and the sample does not show it. Check both sides. Expecting only the throw and forgetting the happy path is thin. Running only the happy path and forgetting the throw is thin too. AssertThrow shows both.
+The second program divides by zero. Guess whether `main` says `pass` or crashes, before you read the output.
 
-A catch models assertThrows. bad prints pass threw qty. 3 prints pass qty 3.
+```java ThrowCheck.java run
+public class ThrowCheck {
+    static int divide(int left, int right) {
+        return left / right;
+    }
 
-```java AssertThrow.java run
-public class AssertThrow {
-    static int parseQty(String raw) {
-        if (raw.equals("bad")) {
-            throw new IllegalArgumentException("qty");
+    static String expectThrow() {
+        try {
+            divide(4, 0);
+            return "fail: expected throw got a number";
+        } catch (ArithmeticException ex) {
+            return "pass";
         }
-        return Integer.parseInt(raw);
     }
 
     public static void main(String[] args) {
-        // concept-model
-        try {
-            parseQty("bad");
-            System.out.println("fail expected throw");
-        } catch (IllegalArgumentException ex) {
-            System.out.println("pass threw qty");
-        }
-        try {
-            int n = parseQty("3");
-            System.out.println("pass qty " + n);
-        } catch (IllegalArgumentException ex) {
-            System.out.println("fail unexpected throw");
-        }
+        // the exception stays inside the check and main still prints pass
+        System.out.println(expectThrow());
     }
 }
 ```
@@ -84,207 +108,71 @@ public class AssertThrow {
 **Expected output**
 
 ```output
-pass threw qty
-pass qty 3
+pass
 ```
 
-## 2. The message
+`divide(4, 0)` throws. `catch` holds it inside and returns `pass`. If a number came back, the word would be `fail: expected throw got a number`. The exception does not reach `main`, so the print happens.
 
-### 2.1 The numbers
+Try it yourself. After `check(4, 2 + 2)` comes `check(5, 2 + 2)`. If the second call throws, what shows after the first `pass` line?
 
-A gap of 10 points you at the bug. 90 is often a wrong factor, not a mystery. A Swiggy total might have used the wrong qty. You start from the message, not from the whole method. Without a message you read the method. With a message you read one line. That is why assert text is expensive. Keep it short and complete. total expected 100 actual 90 is complete. total failed is short and thin. The structure chapter gave the name. Here the numbers arrive.
-
-On a string compare, show expected and actual in quotes when space matters. The lesson is an int for now, so there is no space. A Swiggy coupon code would be a string. You learn on an int and use the same format on a string. fail expected SAVE10 actual SAVE11. The same order. On a boolean, pass or fail is not enough when there are two booleans. Give a name: pass open, fail open expected true actual false. Without the name two boolean tests look the same. That is why AssertModel takes a name.
-
-### 2.2 A weak assert
-
-assertTrue of actual equals 100 only gives false on a fail. You never see 90. Old tests like Swiggy might have had that pattern. Do not learn it. eq is better. assertTrue is fine when the question really is a boolean, such as cart empty. Use equals for numbers. Use the type for a throw. Three tools, three places. One tool everywhere ruins the message. AssertThrow catches IllegalArgumentException, not Exception. If a RuntimeException also passed, you would hide the wrong bug.
-
-Do not put a secret in the message. Not expected token actual token. A Swiggy session id should not appear in an assert. Classroom 100 and 90 are safe. qty is safe too. If you assert a user's phone, it will be printed in the log. Do not do that. lesson-1 as an id is fine. A real phone is not. This is the reporting rule again. An assert is also a report. It is saved in CI. Keep it clean.
-
-## 3. How many asserts
-
-### 3.1 The smell
-
-total 100 and a qty throw are not one question. Two methods. On a Swiggy checkout, total and coupon are separate asserts. Put them in one test and the first fail hides the second. JUnit can stop at the first assert. Our model prints both because they are two calls, not two asserts in one method. Know the difference. The data loop in the next chapter will print three cases and will not stop. That is a different design: one rule, many rows. Here there are two rules.
-
-Two parts of one behaviour: total 100 and currency INR. Together they are one price line. Two asserts in one method can be fine. A Swiggy price line is one thing. Still ask. If currency is a separate rule, split. The smell is that the second assert is meaningful even when the first fails. If it is meaningful, it is a separate test. If it is not, it can stay. Here total is meaningful on its own. That is why it stands alone.
-
-### 3.2 Soft asserts
-
-A hard assert stops at the first fail. A soft assert writes them all and fails at the end. Soft is useful on a Swiggy form with many fields. You learn hard now because the message stays direct. DataFail in the next chapter will print every row with the loop and will not stop. That is not soft. Those are many tests in one loop. Keep the names apart. Soft is inside one test. A loop is many cases. The structure chapter said one method is one test. Here too.
-
-Assignment: a new class that prints a fail line for 80 expected 100, and prints fail expected throw when the ok string does not throw. concept-model. Do not edit AssertModel.java. Do not write a real Swiggy total. 100 is a classroom value. Two or three lines. The message has expected and actual. No bare fail.
-
-## 4. Three cases next
-
-### 4.1 What you will see
-
-The next chapter's loop will print three cases. 25 times 4, 10 times 0, and 5 times 2. Three rows of totals like Swiggy. One method, many data. The assertion is this same eq, inside the loop. You already understand one assert. Then you will run it three times. A fail in the middle will show, without stopping the loop. That is a data-driven assert. The structure stays. The rows change.
-
-In an interview say for now: you write expected and actual in the fail line, you catch the exact exception type, and you do not use the JUnit jar on this page. Swiggy is the story. 100 and 90 are a classroom. Then the two AssertModel lines and the two AssertThrow lines. That is enough. Do not teach the assertTrue pattern. It hides the gap.
-
-### 4.2 Remember
-
-Remember four lines. Both numbers. The exact type. The behaviour name. No secret. Swiggy is the story. No jar. Those are the assertions. The next chapter will put them in a loop with three cases. You can take one assert to three rows without a new word. The same pass and fail.
-
-If the message gets long, you are saying too much. Shorten it. expected and actual are enough. A tester like Swiggy does not need a novel. They need the number. Your println gives the number. Do not write more than that. The assignment stays that short too. Do not bring a bare fail back.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The fail line has expected and actual. | Expected and actual on the fail line.
-line: I catch the exact exception type. | Catch the exact type.
-line: A bare fail hides the gap.
-line: One question gets one assert. | One question, one assert.
-line: I do not put a session id in the message. | No session id in the message.
-line: There is no JUnit jar on this page. | No JUnit jar on this page.
+:::answer
+Nothing, because the exception would stop `main`. This page returns a word, so the second line prints `fail: expected 5 got 4`. A runner also catches the failure and runs the next test. A crash is not the report.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Writing only `fail`, with no expected and no actual.
+- Putting actual first and expected second in `assertEquals`.
+- Letting an exception leave `main`, so the next check never prints.
+- Checking `4 / 0` with the number form of `assertEquals`.
+- Looking at `println` and writing pass because 4 is on the screen.
 
 ## Summary
 
-- **1. Equals.** The eq method takes actual, expected, and a name. If they match, pass and the name. If not, fail, the name, expected, and actual. A Swiggy total of 100 is the classroom, 25 times 4. 90 is a bad multiply. You do not see only red. You see a gap of 10. The structure chapter kept methods apart. Here the message is the new part. Together they are the assert. The name total exists so two totals can be told apart. Keep the name even when there is one total. A second will arrive tomorrow.
-- **2. The message.** A gap of 10 points you at the bug. 90 is often a wrong factor, not a mystery. A Swiggy total might have used the wrong qty. You start from the message, not from the whole method. Without a message you read the method. With a message you read one line. That is why assert text is expensive. Keep it short and complete. total expected 100 actual 90 is complete. total failed is short and thin. The structure chapter gave the name. Here the numbers arrive.
-- **3. How many asserts.** total 100 and a qty throw are not one question. Two methods. On a Swiggy checkout, total and coupon are separate asserts. Put them in one test and the first fail hides the second. JUnit can stop at the first assert. Our model prints both because they are two calls, not two asserts in one method. Know the difference. The data loop in the next chapter will print three cases and will not stop. That is a different design: one rule, many rows. Here there are two rules.
-- **4. Three cases next.** The next chapter's loop will print three cases. 25 times 4, 10 times 0, and 5 times 2. Three rows of totals like Swiggy. One method, many data. The assertion is this same eq, inside the loop. You already understand one assert. Then you will run it three times. A fail in the middle will show, without stopping the loop. That is a data-driven assert. The structure stays. The rows change.
-- **5. Edge.** This is not a real Swiggy total.
+- **Compare.** An assertion compares expected and actual.
+- **Message.** A wrong pair says `fail: expected 5 got 4`. A right pair says `pass`.
+- **main stays up.** The word is returned, so the next check prints too.
+- **Throw.** `assertThrows` passes when the exception arrives and is caught inside.
+- **Not a print.** A number you read by eye is not a report. The code decides.
 
-## Practice Questions
+The next chapter is Data-Driven Tests. One method there runs three rows, and each row says `pass`.
 
-1. What does AssertModel print for 90?
+## Practice
 
-:::answer
-**Answer:** fail total expected 100 actual 90.
-
-1. 100 is pass total.
-2. Both numbers are in the line.
-3. Expected comes first.
-4. Not a bare fail.
-
-**Edges:** This is not a real Swiggy total.
-:::
-
-2. What does AssertThrow do on bad and on 3?
+1. What does `check(5, 2 + 2)` return, and why can a later print still happen?
 
 :::answer
-**Answer:** pass threw qty and pass qty 3.
-
-1. The type is IllegalArgumentException.
-2. It is not catch Exception.
-3. If the throw is missing, fail expected throw.
-4. The happy path is there too.
-
-**Edges:** Check both sides.
+It returns `fail: expected 5 got 4`. Actual is 4 and expected is 5. The method does not throw, so `main` can run the next `println`. A bare `fail` is not enough, because without the numbers you cannot see what the rule was.
 :::
 
-3. Why is assertTrue weak on numbers?
+2. `divide(4, 0)` is called straight from `main`. What prints?
 
 :::answer
-**Answer:** A fail only gives false. You never see 90.
-
-1. equals is for numbers.
-2. assertTrue is fine for a real boolean question.
-3. A throw needs the type.
-4. Three tools, three places.
-
-**Edges:** Hiding the gap makes the bug longer.
+Nothing prints, because `ArithmeticException` leaves `main`. The check needs a `catch` inside, which returns `pass` when the throw arrives. That is the job of `assertThrows`. The number form of `assertEquals` is the wrong question for this fact.
 :::
 
-4. When do you split two asserts in one test?
-
-:::answer
-**Answer:** When the second is meaningful even if the first fails.
-
-1. total and coupon are separate.
-2. The first fail can hide the second.
-3. A loop is many cases, not soft.
-4. One question, one assert.
-
-**Edges:** Currency and total can be one line.
-:::
-
-5. Why no secret in the message?
-
-:::answer
-**Answer:** The assert is saved in CI. Do not write a phone or a session id.
-
-1. 100 and 90 are safe.
-2. lesson-1 is fine.
-3. A classroom coupon code is fine.
-4. No real token.
-
-**Edges:** An assert is also a report.
-:::
-
-6. Why do you write expected first?
-
-:::answer
-**Answer:** The reader first sees what was required. The reverse order confuses.
-
-1. The sample is expected 100 actual 90.
-2. A new class gets a new pair.
-3. Only pass reads as unfinished.
-4. Keep both lines.
-
-**Edges:** Use the same order on a string.
-:::
-
-## Assignment
-
-New class: a fail line for 80 expected 100, and fail expected throw when a string does not throw. Pass when it does throw. concept-model. Do not edit AssertModel.java. No real Swiggy number. The message includes expected and actual.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is assertEquals here?
+What does an assertion compare?
 ---
-An if that prints pass or fail expected actual. 100 is pass. 90 is fail total expected 100 actual 90.
-
-There is no jar. The Swiggy total is a classroom. You do not write a bare fail.
+An assertion compares the expected value with the actual value. In JUnit, `assertEquals` puts expected first. When they match, the result is `pass`. When they differ, the message names both numbers, as in `fail: expected 5 got 4`. A bare `fail` is not the report, because the rule and the result stay hidden.
 :::
 
 :::qa
-How do you show assertThrows with a catch?
+Why does a wrong check not kill `main`?
 ---
-Catch the right type. bad is pass threw qty. 3 is pass qty 3. The wrong type or a missing throw is a fail.
-
-catch Exception is too wide. The message qty matters.
+A real runner catches the failure, writes it down, and runs the next test. If an exception leaves `main`, the rest of the lines do not print. On this page the method returns a word. `catch` is used when the fact itself is a throw. Both ways make the failure a report, not a crash.
 :::
 
 :::qa
-Why not assertTrue on numbers?
+When are `assertEquals` and `assertThrows` different?
 ---
-On a fail you never see 90, only false. equals shows the gap.
-
-assertTrue is fine for a boolean question. A throw needs the type. Three places, three tools.
+`assertEquals` is for a fact that is a number, such as `2 + 2` is 4. `assertThrows` is for a fact that the call will throw, such as `4 / 0`. Comparing a zero divide with a number is the wrong question. The exception is caught inside the check and does not reach `main`.
 :::
 
 :::qa
-When are two asserts in one test fine?
+Why is a printed line not the assertion's report?
 ---
-When they are parts of one behaviour. Split when the second question is meaningful alone. The first fail can hide the second.
-
-A loop is many cases, not a soft assert. Keep the names apart.
+`println(2 + 2)` shows 4 and leaves the decision to you. Tomorrow an eye can treat a wrong 4 as fine. An assertion keeps expected in the code and writes a message on the difference. The report holds both the rule and the result. Reading by eye is not the suite's job.
 :::
-
-:::qa
-What do you leave out of the message?
----
-A session id, a phone, a real token. 100 and 90 are fine. The assert is saved in CI.
-
-Expected first, actual second. Do not reverse the order.
-:::
-
-:::qa
-What is the difference between a hard and a soft assert?
----
-Hard stops at the first fail. Soft collects all and fails at the end. The lesson is hard.
-
-A loop of many rows is not soft. Those are many cases.
-:::
-

@@ -2,247 +2,130 @@
 title: "Why Agile"
 slug: why-agile
 section: agile
+description: "Is hafte ek chhota slice ship karo, usse seekho, phir agla slice. Saal bhar ka ek drop galti chhupa leta hai. Agile ka matlab bina plan ke nahi."
+tags: ["agile", "slice", "release"]
 code: none
-description: "Is hafte chhota tukda ship karo. Seekho. Phir agla tukda. Ek bada drop saal mein ek baar risk hai. Chhota release har hafte risk chhota karta hai. Yeh kisi company ka private process nahi, ek tarika hai."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter ki pehli line yeh hai: "Ship a small slice this week. Learn. Then the next slice". Is hafte chhota tukda ship karo. Seekho. Phir agla tukda. Ek bada drop saal mein ek baar risk hai. Chhota release har hafte risk chhota karta hai. Yeh kisi company ka private process nahi, ek tarika hai. Rule baad mein aata hai. Pehle muh se bolo, kyunki job aur sadak pe time table dekhne ka nahi hota.
+Saal ke end wala ek bada release tax bug, galat words, aur missing button ko aakhri hafte tak chhupa deta hai. Is hafte ka chhota slice unhi galtiyon ko usi hafte dikha deta hai, jab sudharna abhi sasta hota hai. Bina likhe hue plan ke team yeh faisla nahi kar paati ki is hafte kaun sa tukda ship hoga. Interviewer yeh poochta hai ki Agile ek release ko chhota kyun rakhta hai aur plan ko kaise likhta hai. Asli job mein refund status is hafte users ke paas jata hai, aur receipt agle hafte ke slice mein rehti hai.
 
-Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir teen jagah ki line bolo. Phir galat line ko sahi line mein badlo: "We are agile so we do not write anything down" ki jagah "We ship a small slice this week and write down what we learned". Phone pe ek take lo. Ek baar suno. Ek jaldi shabd dubara bolo. Phir ruk jao. Dus take ki zaroorat nahi hai.
+## Definition
 
-## 1. Pehle line bolo
+Agile ek kaam karne ka tarika hai. Aap is hafte ek chhota slice ship karte ho, users se seekhte ho, aur agla slice us seekh ke hisaab se banate ho. English mein is tarike ko Agile kehte hain. Slice woh tukda hai jo koi user is hafte khud try kar sake. Poori shop ek slice nahi hai. Refund status ek slice hai, kyunki shopper page khol kar dekh leta hai ki paise aa rahe hain.
 
-### 1.1 Muh ki line
+Agile ka matlab yeh nahi ki plan likha hi nahi jayega. Plan hota hai, par woh chhota hota hai aur agle hafte badal sakta hai. Saal bhar ki ek lambi list pehle se band nahi hoti. Chhota example: is hafte sirf status page. Agle hafte receipt. Dono hafte alag slices hain, aur dono ka plan likha hota hai.
 
-Pehle yeh bolo: "Ship a small slice this week. Learn. Then the next slice". Is hafte chhota tukda ship karo. Seekho. Phir agla tukda.
+## How it works
 
-Ek bada drop saal mein ek baar risk hai. Chhota release har hafte risk chhota karta hai. Yeh kisi company ka private process nahi, ek tarika hai. Aaj office mein ek colleague ko sirf yeh line bolo aur ruk jao. Matlab itna hai ki sunne wala ek fact le jaye. Agar dimagh Hindi se translate kare, line dobara bolo. Grammar ka naam unhe nahi chahiye.
+### Saal ka drop galti chhupata hai
 
-### 1.2 Flow dekho
+Team poora checkout ek list mein likhti hai. Design, tax, refund, receipt, aur payment ek hi release mein hain. Release December mein hai. Beech ke mahine mein shopper kuch try nahi karta. Tax line galat ho to woh December tak chhupi rehti hai. Words unclear hon to woh bhi tab tak chhupe rehte hain. Jab release khulta hai, bahut saara code us galat guess pe tik chuka hota hai. Sudharna ek line ka kaam nahi rehta. Sudharna kai screens ka kaam ban jata hai. Lambi list isliye risk hai kyunki check bahut der se aata hai, list lambi hai isliye nahi.
 
-Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
+### Ek hafte ka slice
 
-Slice: Is hafte ek tukda. Show: Users ko dikhao. Learn: Kya seekha, likho. Next: Agla tukda. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
+Is hafte team sirf refund status leti hai. Shopper order khole aur dekhe ki paise aa rahe hain. Woh page ship hota hai. Shopper use try karta hai. Agar line unclear hai, team ko is hafte pata chal jata hai. Agle hafte woh line badalti hai, ya receipt aati hai, jo bhi seekh kahe. Hafta isliye kaam karta hai kyunki woh ek asli check ke liye kaafi lamba hai, aur ek galat guess ke liye kaafi chhota hai. Do din mein status page aksar adhoora rehta hai. Teen mahine mein wahi page phir se ek chhupa drop ban jata hai. Kai teams do hafte ka box rakhti hain. Idea wahi rehta hai: chhota slice, pakki date, phir seekhna.
 
-## 2. Line kaise banti hai
+### Plan likha rehta hai
 
-### 2.1 Hisse
+Agile yeh nahi kehta ki board khaali chhod do. Is hafte ka slice likha hota hai. Usme yeh hota hai ki kaun user hai, woh kya try karega, aur done kaise check hoga. Yeh plan chhota hota hai. Yeh saal ki ek band list nahi hota. Agla slice tab lock hota hai jab is hafte ki seekh aa chuki ho. Isliye log bina plan ke kaam ko Agile bol dete hain, aur woh galat bolte hain. Plan ki umar chhoti hai. Plan ka wajood hai. Jo seekha, use bhi likho. Warna agla hafta wahi galti dohraata hai. Paanch lines kaafi ho sakti hain. Zero lines kaafi nahi hoti.
 
-Plan thoda, banao, dikhao, badlo.
+### Date tikti hai, scope hilta hai
 
-Document se pehle chalta hua tukda. Customer ya user ka feedback beech mein. Agile ka matlab bina plan ke nahi. Matlab plan chhota aur pakka, scope badalne layak.
+Agar receipt is hafte mein nahi samaati, receipt agle hafte chali jati hai. Status page phir bhi is hafte ship hoti hai. Date ko khinchna matlab slice ko phir se bada banana. Bada slice wahi purani problem wapas laata hai. Isliye scope hilta hai aur date tikti hai. Regulated kaam mein review phir bhi hota hai. Agile review ko nahi hatata. Review chhote slice pe hota hai, taaki reviewer ek chalti hui page dekhe, ek mahine ki file ka dher nahi. Reviewer ka sawal wahi rehta hai. Kya user yeh try kar sakta hai, aur kya check pass hota hai.
 
-### 2.2 Doosra hissa
+| | Ek bada release | Ek hafte ka slice |
+| --- | --- | --- |
+| Kya hai | Poori shop ek baar, saal ke end pe | Ek user wala tukda is hafte |
+| Syntax | Ek lambi list, ek release date | Is hafte ka slice, agle hafte ka slice |
+| Kab use karo | Jab beech mein user ka jawab slice na badle | Jab user ka jawab agla tukda badal sake |
+| Speed ya memory | Galti mahino tak ek lambi list ke saath chhupi rehti hai | Har hafte ek chhoti list, seekh usi hafte likhi jaati hai |
+| Common pitfall | Meetings ko Agile kehna, release phir bhi saal mein ek | Har din slice badalna, isliye hafte ke end pe kuch ship na hona |
 
-Agile ka matlab bina plan ke nahi.
+Ek hafte ka slice chuno jab user ka jawab agla tukda badal sake, kyunki saal bhar chhupi galti us hafte se mehngi padti hai.
 
-Agile ka matlab bina plan ke nahi. Matlab plan chhota aur pakka, scope badalne layak. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "Ship a small slice this week. Learn. Then the next slice" pe wapas aao.
+## Example
 
-## 3. Teen jagah, ek fact
+Neeche do plan hain. Output se pehle guess karo: tax bug is mahine kis plan mein dikhega. Neeche ka text example output hai, live server nahi.
 
-### 3.1 Chhota turn
+```text
+This week: refund status
+Show it to shoppers
+Write what was unclear
+Next week: receipt
+```
 
-Char line ka chhota turn kaafi hai. Notes mat dekho.
+Neeche ka text example output hai, live server nahi.
 
-Poora checkout bada hai. Is hafte refund status. Users batate hain words clear hain ya nahi. Agle hafte receipt. English mein wahi turn: The full checkout is too big. This week we ship refund status. Users tell us if the words are clear. Next week we add the receipt. Phir sawal: What do you think? Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
+```output
+week plan: status ships now
+year plan: checkout waits until December
+```
 
-### 3.2 Kaun sun raha hai
+Hafte wale plan mein status page is hafte khulta hai. Shopper tax line galat ho to usi hafte bol deta hai. Saal wale plan mein wahi bug December tak chhupa reh sakta hai, kyunki beech mein try karne ko kuch hai hi nahi. Aap receipt ko agle hafte shift karte ho. Aap saal ka kaam fenkte nahi. Aap sirf us tukde ko aage badhate ho jo is hafte mein samaaya nahi.
 
-Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
+Khud try karo. Refund status ship ho chuka hai. Users kehte hain ki status ki line unclear hai. Agle hafte ka slice kya hona chahiye?
 
-Office: "A big-bang release hid the tax bug for a month." — Ek bade release ne tax bug ek mahine chhupaya. Street: "A food app can ship one city first, not the whole country." — Food app pehle ek sheher, poora desh nahi. Home: "I will explain agile in four lines, without jargon." — Agile char lines mein, jargon ke bina. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
-
-## 4. Galti aur repair
-
-### 4.1 Galat line
-
-"We are agile so we do not write anything down" mat bolo. "We ship a small slice this week and write down what we learned" bolo.
-
-Kuch na likhna agile nahi, bhoolna hai.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.
-
-### 4.2 Zor se repair
-
-Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
-
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "Ship a small slice this week. Learn. Then the next slice" bolo. Regulated kaam mein chhota release phir bhi review maangta hai. Agile review hataata nahi.
-
-## 5. Galtiyan jo chhodni hain
-
-Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
-
-### 5.1 Slip aur fix
-
-Log "We are agile so we do not write anything down" bol dete hain. Aap "We ship a small slice this week and write down what we learned" bolo. Kuch na likhna agile nahi, bhoolna hai.
-
-### 5.2 Sahi line bolo
-
-:::speak
-voice: en-US
-line: We ship a small slice this week and write down what we learned | Kuch na likhna agile nahi, bhoolna hai.
+:::answer
+Agle hafte ka slice status ke words hain, receipt nahi. Pehle woh line theek karo jo users ne try ki. Receipt uske baad aati hai. Plan mein yeh seekh likh do, taaki agla slice andhere mein na bane. Date agle hafte ki phir bhi tikti hai.
 :::
 
-Speaker dabao, ruko, aur gap mein repeat karo. Aage mat padho. Ek line, phir aawaz, phir agali line.
+## Common mistakes
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Is hafte chhota tukda ship karo. Seekho. Phir agla tukda.
-line: A big-bang release hid the tax bug for a month. | Ek bade release ne tax bug ek mahine chhupaya.
-line: A food app can ship one city first, not the whole country. | Food app pehle ek sheher, poora desh nahi.
-line: I will explain agile in four lines, without jargon. | Agile char lines mein, jargon ke bina.
-line: We ship a small slice this week and write down what we learned. | Kuch na likhna agile nahi, bhoolna hai.
-line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: What do you think? | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
-line: This week we ship refund status. | Turn ki doosri line, detail ke liye.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Agile ka matlab yeh maan lena ki kuch likha hi nahi jayega. Jo seekha, woh likhna padta hai.
+- Poori shop ek release mein rakhna aur meetings ko Agile keh dena.
+- Har din slice badal dena, isliye hafte ke end pe users ke paas kuch na ho.
+- Slice ko sirf document maan lena. Slice woh hai jo user try kar sake.
+- Review hata dena. Chhota release phir bhi review maangta hai. Agile review ko nahi mitaata.
 
 ## Summary
 
-- **1. Pehle line bolo.** Pehle yeh bolo: "Ship a small slice this week. Learn. Then the next slice". Is hafte chhota tukda ship karo. Seekho. Phir agla tukda.
-- **2. Line kaise banti hai.** Plan thoda, banao, dikhao, badlo.
-- **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
-- **4. Galti aur repair.** "We are agile so we do not write anything down" mat bolo. "We ship a small slice this week and write down what we learned" bolo.
-- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **Chhota slice.** Is hafte ek tukda ship hota hai, poori shop ek saath nahi.
+- **Seekhna.** Users try karte hain, aur jo galti dikhe use agle slice se pehle likha jata hai.
+- **Plan rehta hai.** Plan chhota hota hai aur likha hota hai. Agile bina plan ke kaam nahi hai.
+- **Date aur scope.** Hafte ki date tikti hai. Jo tukda hafte mein na aaye, woh agle hafte chala jata hai.
+- **Chhupi galti.** Saal ka ek drop tax bug ko aakhri hafte tak chhupa sakta hai. Hafta use jaldi dikhata hai.
 
-## Practice Questions
+Agla chapter Scrum Roles hai. Wahan product owner kaam ko order karta hai, team banati hai, aur scrum master blockers hatata hai.
 
-1. Apni line bolo, jaise aap khud bol rahe ho.
+## Practice
 
-:::answer
-**Jawab:** Model: Ship a small slice this week. Learn. Then the next slice. Apna naam ya sheher mat badlo is drill mein.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: Ship a small slice this week. Learn. Then the next slice
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Apna naam ya sheher mat badlo is drill mein.
-:::
-
-2. Wahi fact kisi aur ke baare mein bolo.
+1. Team kehti hai ki woh Agile hai kyunki plan likha nahi jaata. Is line mein kya galat hai?
 
 :::answer
-**Jawab:** Model: A big-bang release hid the tax bug for a month. Agar ending gir jaye to line do baar bolo.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: A big-bang release hid the tax bug for a month
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Agar ending gir jaye to line do baar bolo.
+Galat yeh hai ki Agile plan ko mitaata nahi. Plan chhota hota hai aur likha hota hai. Is hafte ka slice aur agle hafte ka slice dono likhe jaate hain. Kuch na likhna bhoolna hai. Jo users se seekha, use bhi likhna padta hai, warna agla hafta wahi galti dohraata hai.
 :::
 
-3. Negative bolo, taaki naa bhi clear ho.
+2. Poora checkout is hafte mein nahi aata. Is hafte ka slice aur agle hafte ka slice kaun sa rakhenge?
 
 :::answer
-**Jawab:** Model: We ship a small slice this week and write down what we learned. Sirf head shake kaafi nahi hai.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: We ship a small slice this week and write down what we learned
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sirf head shake kaafi nahi hai.
+Is hafte refund status rakho, kyunki shopper yeh dekh sake ki paise aa rahe hain. Agle hafte receipt rakho. Checkout ka baaki hissa uske baad aata hai. Ek hafte mein poora checkout daalne se galti phir chhup jaati hai, aur date khinch jati hai.
 :::
 
-4. Sawal banao.
-
-:::answer
-**Jawab:** Model: What do you think? Sawal ke baad ruk jao. Apna jawab mat laga do.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: What do you think?
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Sawal ke baad ruk jao. Apna jawab mat laga do.
-:::
-
-5. Galat line ko repair karo.
-
-:::answer
-**Jawab:** Model: We ship a small slice this week and write down what we learned. Kuch na likhna agile nahi, bhoolna hai.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: We ship a small slice this week and write down what we learned
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Kuch na likhna agile nahi, bhoolna hai.
-:::
-
-6. Do line bolo: fact, phir ek detail.
-
-:::answer
-**Jawab:** Model: Ship a small slice this week. Learn. Then the next slice. This week we ship refund status. Regulated kaam mein chhota release phir bhi review maangta hai. Agile review hataata nahi.
-
-1. Line ek baar dheere bolo.
-2. Line ek baar normal raftaar pe bolo.
-3. Yeh shabd clear rakho: Ship a small slice this week. Learn. Then the next slice. This week we ship refund status.
-4. Agar atak jao to Let me think bolo, phir line khatam karo.
-
-**Edges:** Regulated kaam mein chhota release phir bhi review maangta hai. Agile review hataata nahi.
-:::
-
-## Assignment
-
-Aaj office mein ek colleague ko "Ship a small slice this week. Learn. Then the next slice" bolo, phir ek detail add karo. Phone pe record karo. Ek baar suno. Jo shabd jaldi ho gaya, use dubara bolo. Regulated kaam mein chhota release phir bhi review maangta hai. Agile review hataata nahi.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Main beech mein freeze ho jaata hoon. Pehli line kaun si rakhun?
+Agile kya hai?
 ---
-Pehli line yeh rakho: "Ship a small slice this week. Learn. Then the next slice". Is hafte chhota tukda ship karo. Seekho. Phir agla tukda. Ek bada drop saal mein ek baar risk hai. Chhota release har hafte risk chhota karta hai. Yeh kisi company ka private process nahi, ek tarika hai.
-
-Agar beech mein ruk jao to "Let me think." bolo aur usi line pe wapas aao. Nayi kahani mat shuru karo.
+Agile ek tarika hai jisme team is hafte ek chhota slice ship karti hai, users se seekhti hai, aur agla slice us seekh se banati hai. Yeh bina plan ke kaam nahi hai. Plan chhota hota hai, likha hota hai, aur agla slice badal sakta hai. Saal ka ek bada drop galti ko aakhri hafte tak chhupa deta hai.
 :::
 
 :::qa
-Line ke hisse kis order mein aate hain?
+Saal bhar ka ek release risky kyun hai?
 ---
-Plan thoda, banao, dikhao, badlo. Document se pehle chalta hua tukda. Customer ya user ka feedback beech mein.
-
-Agile ka matlab bina plan ke nahi. Matlab plan chhota aur pakka, scope badalne layak.
+User saal ke end tak slice try nahi kar pata. Tax bug, galat words, aur missing button mahino tak chhupe rehte hain. Jab release aata hai, sudharna mehnga hota hai kyunki bahut saara kaam us galat guess pe ban chuka hota hai. Ek hafte ka slice usi hafte galti dikha deta hai.
 :::
 
 :::qa
-Galat line itni buri nahi lagti. Log samajh jaate hain. Phir bhi kyun badlun?
+Kya Agile ka matlab hai ki plan nahi likhte?
 ---
-Kuch na likhna agile nahi, bhoolna hai. Sahi line: "We ship a small slice this week and write down what we learned".
-
-Sunne wala meaning guess kar sakta hai, lekin aap ko har baar us guess pe depend nahi karna chahiye. Sahi line se aap kam mehnat mein clear hote ho.
+Nahi. Agile ka matlab yeh hai ki plan chhota ho aur seekh ke baad badal sake. Is hafte ka slice likha jata hai. Jo users se seekha, woh bhi likha jata hai. Kuch na likhna Agile nahi hai. Woh bhoolna hai, aur agla hafta andhere mein shuru hota hai.
 :::
 
 :::qa
-Office mein is line ka ek version kya hai?
+Slice kya hota hai, aur document slice kyun nahi hai?
 ---
-Ek bade release ne tax bug ek mahine chhupaya. Line: "A big-bang release hid the tax bug for a month".
-
-Standup ya message mein yahi ek line kaafi hai. Uske baad blocker ya sawal, agar ho to.
+Slice woh tukda hai jo koi user is hafte khud try kar sake. Refund status ek slice hai. Poori shop ek slice nahi hai. Document plan ka hissa ho sakta hai, par jab tak koi page chala kar na dekh le, slice ship nahi hua. Done ka matlab try karna hai, file ka dher nahi.
 :::
-
-:::qa
-Ghar ya bahar is line ko kaise bolun, bina office ke shabd ke?
----
-Food app pehle ek sheher, poora desh nahi. Agile char lines mein, jargon ke bina.
-
-Poora checkout bada hai. Is hafte refund status. Users batate hain words clear hain ya nahi. Agle hafte receipt.
-:::
-
-:::qa
-Agar shabd bhool jaun to kya bolun?
----
-Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir simple shabd se kaam chalao. Perfect noun ka wait mat karo.
-
-Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. Doosre insaan ko turn dene se aap ko ek second milta hai.
-:::
-

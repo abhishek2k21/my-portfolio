@@ -1,40 +1,68 @@
 ---
-title: Assertions
+title: "Assertions"
 slug: assertions
 section: test-frameworks
-description: "assertEquals ka model expected aur actual print karta hai. assertThrows catch se pass threw qty kehta hai."
-tags: [assert, equals, throws]
+description: "Assertion expected aur actual ko compare karta hai. Sahi check pass kehta hai. Galat check fail: expected 5 got 4 kehta hai, aur main rukta nahi."
+tags: ["assert", "junit", "expected"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Assertion woh line hai jo expected aur actual ko milati hai. AssertModel 100 aur 100 pe pass total kehta hai, aur 90 aur 100 pe fail total expected 100 actual 90. AssertThrow bad pe exception pakad kar pass threw qty kehta hai, aur 3 pe pass qty 3. Dono concept-model hain kyunki assertEquals aur assertThrows annotations ya methods yahan nahi hain. Swiggy jaisa total 25 guna 4 hai, classroom. Jar nahi hai. Message mein dono numbers hain. Sirf fail nahi.
+`System.out.println(2 + 2)` sirf 4 dikhata hai. Aap khud decide karte ho ki 4 sahi hai ya koi galat number chhoot gaya. Kal aankh 5 ko chhod sakti hai, kyunki print mein expected number hai hi nahi. Interviewer poochta hai ki message dono numbers kyun kehta hai aur exception `main` se bahar kyun nahi jaati. Asli job mein fee ka check `fail: expected 40 got 0` likhta hai, taaki red line khud bug report ho.
 
-Fresher System.out aur assert ko ek samajhta hai. Print hamesha chalta hai. Assert tab fail karta hai jab match na ho. Yahan hum print ko message bana dete hain taaki bina jar ke wahi farq dikhe. Swiggy ke tests mein yeh message hi pehli madad hoti hogi. Aap unka suite nahi dekhte. Aap line padhte ho. expected 100 actual 90 seedha hai. fail akela nahi. Throw ka message bhi seedha hai: pass threw qty. Agar throw na aaye to fail expected throw. Dono branches code mein hain.
+## Definition
 
-## 1. Equals
+Assertion woh check hai jo aapke expected value ko actual value se compare karta hai. Alag hon to check fail hota hai aur message dono numbers ka naam leta hai. English mein ise assertion kehte hain. JUnit mein `assertEquals` yahi karta hai. `assertThrows` yeh expect karta hai ki call exception de. Is page pe method word `pass` ya `fail` lautaata hai, taaki `main` beech mein na mare.
 
-### 1.1 Do calls
+Chhota example: expected 4 aur actual `2 + 2` pe `pass`. Expected 5 aur actual 4 pe `fail: expected 5 got 4`. Dono lines print hoti hain.
 
-eq method actual, expected, aur name leta hai. Barabar hon to pass aur naam. Na hon to fail, naam, expected, actual. Swiggy total 100 classroom hai, 25 guna 4. 90 galat multiply hai. Aap sirf red nahi dekhte. Aap 10 ka farq dekhte ho. Google structure chapter ne method alag rakha. Yahan message alag hai. Dono milkar assert hain. Name total isliye hai taaki do totals hon to pata chale kaun. Ek hi total ho tab bhi naam rakho. Kal doosra aa jayega.
+## How it works
 
-Expected pehle likho, actual baad. Log padhte waqt pehle yeh dekhte hain kya chahiye tha. Swiggy ke bug reports mein bhi yahi order theek rahega. Aap claim nahi karte. Aap line ka order lock karte ho. Agar aap actual pehle likhoge to koi expected samajh baithta hai. Sample expected 100 actual 90 hai. Use mat ulta karo. Nayi class mein naya pair, naya output. Purani file pass aur fail dono dikhati hai. Dono rakhna zaroori hai. Sirf pass wala assert adhoora padhta hai.
+### Expected pehle, actual baad mein
 
-assertEquals ka model hai. 100 pass hai. 90 fail hai, expected aur actual ke saath.
+Expected woh number hai jo rule kehta hai. Actual woh number hai jo code ne diya. JUnit ka `assertEquals(4, 2 + 2)` expected ko pehle rakhta hai. Hamara method bhi pehle expected leta hai, phir actual. Wajah yeh hai ki padhne wala pehle rule dekhe, phir jo hua. Ulta likhoge to message `expected 4 got 5` jhoot ho jayega, chahe compare sahi ho. Integers pe `==` kaafi hai. Text ke letters alag sawal hain, aur woh `equals` se aate hain. Is page pe numbers hain, isliye `==` seedha hai. Ek check ek pair rakhta hai. Do unrelated pairs ek call mein mat daalo, warna pehla mismatch doosre ko chhupa dega.
 
-```java AssertModel.java run
-public class AssertModel {
-    static String eq(int actual, int expected, String name) {
-        if (actual == expected) {
-            return "pass " + name;
+### Message dono numbers kehta hai
+
+Sirf `fail` yeh nahi kehta ki 5 mangaa tha aur 4 aaya. Message bug report hai. Isliye word `fail: expected 5 got 4` hai. Sahi pair pe word `pass` hai, numbers ke bina, kyunki wahan koi farak hai hi nahi. Galat pair pe numbers isliye hain taaki aap code khole bina dekho rule kya tha aur code ne kya diya. Print wala tarika yeh report nahi deta. `println(2 + 2)` 4 dikhata hai aur chup ho jata hai. Kal koi 4 ko theek maan leta hai. Assertion faisla code mein karta hai, aankh pe nahi chhodta.
+
+### `main` ke bahar throw mat karo
+
+Asli runner failure ko pakadta hai, likhta hai, aur agla test chalata hai. Agar exception `main` se bahar nikal jaye, doosri line print hi nahi hoti. Isliye hamara check word lautaata hai. Galat expected 5 pe bhi `main` zinda rehta hai aur doosri line dikhti hai. Yahi runner ka kaam chhote roop mein hai. `return` word ek tarika hai. `catch` doosra tarika hai, jab fact khud exception ho. Dono ka matlab yeh hai ki failure report hai, crash nahi. Test ke bahar wali asli galti, jaise galat logic, phir bhi dikhti hai. Woh chhupti nahi. Woh line pe likhi hoti hai.
+
+### `assertThrows` exception maangta hai
+
+Kuch facts yeh kehte hain ki call ko throw karna hi hai. `4 / 0` `ArithmeticException` deta hai. Check tab pass hai jab exception aaye, aur tab fail hai jab number wapas aaye. `catch` check ke andar hai. Exception `main` tak nahi pahunchti. Asli line `assertThrows` hai. Text fence mein woh dikhti hai, Java import mein nahi, kyunki jar nahi hai. Number wala fact `assertEquals` use kare. Exception wala fact `assertThrows` use kare. Dono ko ek hi `if` mein mat milaao. Ek fact ek message. Divide by zero ko `pass` tab hi kaho jab exception pakdi gayi ho. Number aa jaye to woh miss hai, success nahi.
+
+| | assertEquals | assertThrows | Aankh se padha print |
+| --- | --- | --- | --- |
+| Kya hai | Expected aur actual ka compare | Call ko exception deni hi hai | Aap number dekh kar faisla karte ho |
+| Syntax | `assertEquals(4, 2 + 2)` | `assertThrows` zero divide pe | `println(2 + 2)` |
+| Kab use karo | Jab fact ek number ho | Jab fact yeh ho ki throw hoga | Jab tak runner na ho, tab bhi kamzor |
+| Speed ya memory | Fail pe dono numbers ek line mein | Exception andar pakdi jati hai | Poora print padhna padta hai |
+| Common pitfall | Expected aur actual ulta likhna | Exception ko `main` se bahar nikalne dena | 4 ko dekh kar 5 theek maan lena |
+
+Number ho to `assertEquals` chuno, kyunki message dono values kehta hai. Fact throw ho to `assertThrows` chuno, kyunki number ka compare wahan galat sawal hai. Print pe faisla mat chhodo.
+
+## Example
+
+Pehla program 4 expect karta hai, phir 5. Output se pehle guess karo: pehli line aur doosri line.
+
+```java EqualsCheck.java run
+public class EqualsCheck {
+    static String check(int expected, int actual) {
+        if (expected == actual) {
+            return "pass";
         }
-        return "fail " + name + " expected " + expected + " actual " + actual;
+        return "fail: expected " + expected + " got " + actual;
     }
 
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(eq(100, 100, "total"));
-        System.out.println(eq(90, 100, "total"));
+        // a wrong check returns fail instead of throwing out of main
+        System.out.println(check(4, 2 + 2));
+        System.out.println(check(5, 2 + 2));
     }
 }
 ```
@@ -42,41 +70,37 @@ public class AssertModel {
 **Expected output**
 
 ```output
-pass total
-fail total expected 100 actual 90
+pass
+fail: expected 5 got 4
 ```
 
-### 1.2 Throw
+Pehli call expected 4 aur actual 4 hai, isliye `pass`. Doosri call expected 5 aur actual 4 hai, isliye message dono numbers kehta hai. `main` doosri line ke baad bhi khatam hota hai, beech mein mar kar nahi. Asli calls text mein yeh hain.
 
-parseQty bad pe IllegalArgumentException qty throw karta hai. main use pakad kar pass kehta hai. 3 parse hota hai aur pass qty 3. AssertThrows yahi chahta hai: exception aaye, aur galat type na aaye. Swiggy qty negative ho to throw theek hai. Classroom mein bad string hai, negative number nahi, taaki parse se pehle throw dikhe. Integer.parseInt bad pe NumberFormatException deta, hum use pehle rok dete hain taaki message qty ho. Message matter karta hai. Khaali catch sab kuch pass kar dega. Hum type check karte hain, catch (Exception) nahi.
+```text
+assertEquals(4, 2 + 2);
+assertThrows(ArithmeticException.class, () -> divide(4, 0));
+```
 
-Agar bad throw na kare to pehli line fail expected throw hoti. Woh branch code mein hai. Sample use nahi chhodta kyunki bad throw karta hai. Aap nayi class mein throw hata kar woh line dikha sakte ho. Swiggy ke tests mein missing exception ek bug hai, extra exception bhi. 3 pe unexpected throw fail hai, sample mein nahi. Dono taraf check karo. Sirf throw expect karke happy path bhoolna adhoora hai. Sirf happy path chala kar throw bhoolna bhi. AssertThrow dono dikhata hai.
+Doosra program zero se divide karta hai. Output se pehle guess karo: `main` `pass` kahega ya crash karega.
 
-assertThrows ka model catch hai. bad pe pass threw qty. 3 pe pass qty 3.
+```java ThrowCheck.java run
+public class ThrowCheck {
+    static int divide(int left, int right) {
+        return left / right;
+    }
 
-```java AssertThrow.java run
-public class AssertThrow {
-    static int parseQty(String raw) {
-        if (raw.equals("bad")) {
-            throw new IllegalArgumentException("qty");
+    static String expectThrow() {
+        try {
+            divide(4, 0);
+            return "fail: expected throw got a number";
+        } catch (ArithmeticException ex) {
+            return "pass";
         }
-        return Integer.parseInt(raw);
     }
 
     public static void main(String[] args) {
-        // concept-model
-        try {
-            parseQty("bad");
-            System.out.println("fail expected throw");
-        } catch (IllegalArgumentException ex) {
-            System.out.println("pass threw qty");
-        }
-        try {
-            int n = parseQty("3");
-            System.out.println("pass qty " + n);
-        } catch (IllegalArgumentException ex) {
-            System.out.println("fail unexpected throw");
-        }
+        // the exception stays inside the check and main still prints pass
+        System.out.println(expectThrow());
     }
 }
 ```
@@ -84,207 +108,71 @@ public class AssertThrow {
 **Expected output**
 
 ```output
-pass threw qty
-pass qty 3
+pass
 ```
 
-## 2. Message
+`divide(4, 0)` throw karta hai. `catch` use andar pakadta hai aur `pass` lautaata hai. Agar number aa jata, word `fail: expected throw got a number` hota. Exception `main` tak nahi jaati, isliye print hota hai.
 
-### 2.1 Numbers
+Khud try karo. `check(4, 2 + 2)` ke baad `check(5, 2 + 2)` hai. Agar doosri call throw kar de, pehli `pass` line ke baad kya dikhega?
 
-10 ka farq aapko bug ki taraf le jata hai. 90 aksar 100 minus 10 ya 25 guna 3.6 jaisa kuch nahi, seedha galat factor. Swiggy total mein qty kam ho sakti hai. Aap message se shuru karte ho, code se nahi. Message na ho to aap poori method padhte ho. Message ho to aap ek line padhte ho. Isliye assert ka text mehnga hai. Use chhota aur poora rakho. total expected 100 actual 90 poora hai. total failed chhota hai aur adhoora. Google structure ne naam diya. Yahan numbers aaye.
-
-String compare mein expected aur actual quote karke dikhao jab space matter kare. Lesson abhi int hai, space nahi. Swiggy coupon code string hoga. Aap int se seekh kar wahi format string pe lagaoge. fail expected SAVE10 actual SAVE11. Same order. Boolean pe pass ya fail kaafi nahi jab do booleans hon. Naam do: pass open, fail open expected true actual false. Naam ke bina do boolean tests ek jaise dikhte hain. AssertModel naam isliye leta hai.
-
-### 2.2 Galat assert
-
-assertTrue(actual == 100) fail pe sirf false deta hai. Aapko 90 nahi dikhta. Swiggy ke purane tests mein yeh pattern hota hoga. Aap use mat seekho. eq better hai. assertTrue tab theek hai jab sawal sach mein boolean ho, jaise cart empty. Numbers pe equals. Throw pe type. Teen tools, teen jagah. Ek tool sab jagah use karna message kharab karta hai. AssertThrow IllegalArgumentException pakadta hai, Exception nahi. Agar RuntimeException bhi pass ho jaye to aap galat bug chhupa doge.
-
-Message mein secret mat likho. expected token actual token nahi. Swiggy session id assert mein nahi aani chahiye. Classroom 100 aur 90 safe hain. qty bhi safe hai. Agar aap user ka phone assert karo to log mein chhap jayega. Mat karo. Id lesson-1 theek hai. Real phone nahi. Yahi reporting wala rule hai. Assert bhi report hai. Woh CI mein save hota hai. Saaf rakho.
-
-## 3. Kitne asserts
-
-### 3.1 Smell
-
-total 100 aur qty throw ek sawal nahi. Do methods. Swiggy checkout mein total aur coupon alag asserts hain. Aap unhe ek test mein daaloge to pehla fail doosre ko chhupa dega. JUnit pehla assert pe ruk sakta hai. Hamara model dono print karta hai kyunki woh do calls hain, ek method ke do asserts nahi. Farq jaan lo. Data loop agle chapter mein teen cases print karega aur rukega nahi. Woh alag design hai: ek rule, kai rows. Yahan do rules hain.
-
-Ek behaviour ke do hisse: total 100 aur currency INR. Dono milkar ek price line hain. Ek method mein do asserts theek ho sakte hain. Swiggy price line ek hi cheez hai. Aap phir bhi poocho. Agar currency alag rule hai to split. Smell yeh hai ki doosra assert pehle ke fail ke bina bhi meaningful hai. Meaningful hai to alag test. Nahi hai to saath reh sakta hai. Yahan total apna aap mein meaningful hai. Isliye akela hai.
-
-### 3.2 Soft
-
-Hard assert pehla fail pe rukta hai. Soft sab likh kar aakhir mein fail karta hai. Swiggy form pe kai fields hon to soft useful hai. Aap abhi hard seekhte ho kyunki message seedha rehta hai. DataFail agle chapter mein loop ke saath hard jaisa har row print karega, rukega nahi. Woh soft nahi hai. Woh kai tests hain ek loop mein. Naam alag rakho. Soft ek test ke andar hai. Loop kai cases hain. Google structure ne ek method ek test kaha. Yahan bhi.
-
-Assignment: nayi class jo 80 expected 100 pe fail line de aur ok string pe koi throw na kare to fail expected throw. concept-model. AssertModel.java mat badalna. Swiggy ka real total mat likhna. 100 classroom hai. Do ya teen lines. Message mein expected aur actual hon. Bare fail nahi. Import mat likhna aur network mat kholna.
-
-## 4. Teen cases aage
-
-### 4.1 Kya dikhega
-
-Agle chapter ka loop teen cases print karega. 25 guna 4, 10 guna 0, 5 guna 2. Swiggy totals ke teen rows. Ek method, kai data. Assertion yahi eq hai, loop ke andar. Aap pehle ek assert samajh chuke ho. Phir use teen baar chalaoge. Beech wala fail bhi dikhega, loop ruke bina. Yahi data-driven ka assert hai. Structure same. Rows badalti hain.
-
-Interview mein abhi bolo: I write expected and actual in the fail line, I catch the exact exception type, and I do not use the JUnit jar on this page. Swiggy is the story. 100 and 90 are classroom. Phir AssertModel ki do lines aur AssertThrow ki do lines. Itna kaafi hai. assertTrue ka pattern mat sikhao. Woh gap chhupata hai.
-
-### 4.2 Yaad
-
-Char lines yaad rakho. Numbers dono. Type exact. Naam behaviour. Secret nahi. Swiggy story hai. Jar nahi. Yahi assertions hain. Agla chapter inhe loop mein daalega teen cases ke saath. Aap ek assert ko teen rows tak le ja sakte ho bina naye shabd ke. Wahi pass aur fail. Classroom numbers 100 aur 90 hain.
-
-Agar message lamba ho jaye to aap zyada bol rahe ho. Chhota karo. expected aur actual kaafi hain. Swiggy ke tester ko novel nahi chahiye. Use number chahiye. Aapka println number deta hai. Usse zyada mat likho. Assignment mein bhi itna hi. Bare fail wapas mat laana. Naam total rakho taaki do checks mix na hon.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The fail line has expected and actual. | Fail line mein expected aur actual hote hain.
-line: I catch the exact exception type. | Main exact exception type pakadta hoon.
-line: Sirf fail gap chhupa deta hai.
-line: One question gets one assert. | Ek sawal ko ek assert milta hai.
-line: I do not put a session id in the message. | Message mein session id nahi rakhta.
-line: There is no JUnit jar on this page. | Is page pe JUnit jar nahi hai.
+:::answer
+Kuch nahi, kyunki exception `main` ko rok degi. Is page ka tarika word lautaana hai, taaki doosri line `fail: expected 5 got 4` print ho. Runner bhi failure ko pakad kar agla test chalata hai. Crash report nahi hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Sirf `fail` likhna, expected aur actual ke bina.
+- `assertEquals` mein actual ko pehle aur expected ko baad mein likhna.
+- Exception ko `main` se bahar nikalne dena, taaki agla check print hi na ho.
+- `4 / 0` ko number wale `assertEquals` se check karna.
+- `println` dekh kar pass likh dena, kyunki 4 screen pe hai.
 
 ## Summary
 
-- **1. Equals.** eq method actual, expected, aur name leta hai. Barabar hon to pass aur naam. Na hon to fail, naam, expected, actual. Swiggy total 100 classroom hai, 25 guna 4. 90 galat multiply hai. Aap sirf red nahi dekhte. Aap 10 ka farq dekhte ho. Google structure chapter ne method alag rakha. Yahan message alag hai. Dono milkar assert hain. Name total isliye hai taaki do totals hon to pata chale kaun. Ek hi total ho tab bhi naam rakho. Kal doosra aa jayega.
-- **2. Message.** 10 ka farq aapko bug ki taraf le jata hai. 90 aksar 100 minus 10 ya 25 guna 3.6 jaisa kuch nahi, seedha galat factor. Swiggy total mein qty kam ho sakti hai. Aap message se shuru karte ho, code se nahi. Message na ho to aap poori method padhte ho. Message ho to aap ek line padhte ho. Isliye assert ka text mehnga hai. Use chhota aur poora rakho. total expected 100 actual 90 poora hai. total failed chhota hai aur adhoora. Google structure ne naam diya. Yahan numbers aaye.
-- **3. Kitne asserts.** total 100 aur qty throw ek sawal nahi. Do methods. Swiggy checkout mein total aur coupon alag asserts hain. Aap unhe ek test mein daaloge to pehla fail doosre ko chhupa dega. JUnit pehla assert pe ruk sakta hai. Hamara model dono print karta hai kyunki woh do calls hain, ek method ke do asserts nahi. Farq jaan lo. Data loop agle chapter mein teen cases print karega aur rukega nahi. Woh alag design hai: ek rule, kai rows. Yahan do rules hain.
-- **4. Teen cases aage.** Agle chapter ka loop teen cases print karega. 25 guna 4, 10 guna 0, 5 guna 2. Swiggy totals ke teen rows. Ek method, kai data. Assertion yahi eq hai, loop ke andar. Aap pehle ek assert samajh chuke ho. Phir use teen baar chalaoge. Beech wala fail bhi dikhega, loop ruke bina. Yahi data-driven ka assert hai. Structure same. Rows badalti hain.
-- **5. Edge.** Swiggy ka real total nahi hai.
+- **Compare.** Assertion expected aur actual ko compare karta hai.
+- **Message.** Galat pair `fail: expected 5 got 4` kehta hai. Sahi pair `pass` kehta hai.
+- **Zinda main.** Word return hota hai, taaki agla check bhi print ho.
+- **Throw.** `assertThrows` tab pass hai jab exception aaye aur andar pakdi jaye.
+- **Print nahi.** Aankh se padha number report nahi hai. Faisla code karta hai.
 
-## Practice Questions
+Agla chapter Data-Driven Tests hai. Wahan ek method teen rows chalata hai, aur har row `pass` kehti hai.
 
-1. AssertModel 90 pe kya print karta hai?
+## Practice
 
-:::answer
-**Jawab:** fail total expected 100 actual 90.
-
-1. 100 pe pass total.
-2. Dono numbers line mein hain.
-3. Order expected pehle.
-4. Bare fail nahi.
-
-**Edges:** Swiggy ka real total nahi hai.
-:::
-
-2. AssertThrow bad aur 3 pe kya karta hai?
+1. `check(5, 2 + 2)` kya lautaata hai, aur `main` ke baad agla print kyun ho sakta hai?
 
 :::answer
-**Jawab:** pass threw qty aur pass qty 3.
-
-1. Type IllegalArgumentException hai.
-2. catch Exception nahi hai.
-3. Throw na aaye to fail expected throw.
-4. Happy path bhi hai.
-
-**Edges:** Dono taraf check karo.
+Yeh `fail: expected 5 got 4` lautaata hai. Actual 4 hai, expected 5 hai. Method throw nahi karti, isliye `main` agla `println` chala sakta hai. Sirf `fail` kaafi nahi, kyunki numbers ke bina pata nahi chalta rule kya tha.
 :::
 
-3. assertTrue numbers pe kyun kamzor hai?
+2. `divide(4, 0)` seedha `main` se call ho. Kya print hoga?
 
 :::answer
-**Jawab:** Fail pe sirf false milta hai. 90 dikhta nahi.
-
-1. equals numbers ke liye hai.
-2. boolean sawal pe assertTrue theek hai.
-3. Throw pe type chahiye.
-4. Teen tools teen jagah.
-
-**Edges:** Gap chhupna bug ko lamba karta hai.
+Kuch print nahi hoga, kyunki `ArithmeticException` `main` se bahar nikal jayegi. Check ke andar `catch` chahiye, jo `pass` lautaaye jab throw aaye. Wahi `assertThrows` ka kaam hai. Number wala `assertEquals` is fact ka sawal nahi hai.
 :::
 
-4. Do asserts ek test mein kab alag karte ho?
-
-:::answer
-**Jawab:** Jab doosra pehle ke fail ke bina bhi meaningful ho.
-
-1. total aur coupon alag hain.
-2. Pehla fail doosre ko chhupa sakta hai.
-3. Loop kai cases hain, soft nahi.
-4. Ek sawal ek assert.
-
-**Edges:** Currency aur total ek line ho sakte hain.
-:::
-
-5. Message mein secret kyun nahi?
-
-:::answer
-**Jawab:** Assert CI mein save hota hai. Phone aur session id mat likho.
-
-1. 100 aur 90 safe hain.
-2. lesson-1 theek hai.
-3. Coupon code classroom ho to theek.
-4. Real token nahi.
-
-**Edges:** Assert bhi report hai.
-:::
-
-6. Expected pehle kyun likhte ho?
-
-:::answer
-**Jawab:** Reader pehle yeh dekhta hai kya chahiye tha. Ulta order bhram hai.
-
-1. Sample expected 100 actual 90 hai.
-2. Nayi class mein naya pair.
-3. Sirf pass adhoora lagta hai.
-4. Dono lines rakho.
-
-**Edges:** String pe bhi yahi order.
-:::
-
-## Assignment
-
-Nayi class: 80 expected 100 pe fail line, aur ek string jo throw na kare uspe fail expected throw. Jo throw kare uspe pass. concept-model. AssertModel.java mat badalna. Swiggy ka real number nahi. Message mein expected aur actual hon.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-assertEquals yahan kya hai?
+Assertion kya compare karta hai?
 ---
-Ek if jo pass ya fail expected actual print kare. 100 pass hai. 90 fail total expected 100 actual 90 hai.
-
-Jar nahi hai. Swiggy total classroom hai. Bare fail nahi likhte.
+Assertion expected value ko actual value se compare karta hai. JUnit mein `assertEquals` expected ko pehle rakhta hai. Barabar hon to result `pass` hai. Alag hon to message dono numbers kehta hai, jaise `fail: expected 5 got 4`. Sirf `fail` report nahi hai, kyunki rule aur result chhupe rehte hain.
 :::
 
 :::qa
-assertThrows ko catch se kaise dikhate ho?
+Galat check `main` ko kyun nahi todta?
 ---
-Sahi type pakdo. bad pe pass threw qty. 3 pe pass qty 3. Galat type ya missing throw fail hai.
-
-catch Exception bahut chauda hai. Message qty matter karta hai.
+Asli runner failure pakadta hai, likhta hai, aur agla test chalata hai. Agar exception `main` se bahar jaye, baaki lines print nahi hoti. Is page pe method word lautaata hai. `catch` tab use hota hai jab fact khud throw ho. Dono tarike failure ko report banate hain, crash nahi.
 :::
 
 :::qa
-assertTrue numbers pe kyun nahi?
+`assertEquals` aur `assertThrows` kab alag hain?
 ---
-Fail pe 90 dikhta nahi, sirf false. equals gap dikhata hai.
-
-Boolean sawal pe assertTrue theek hai. Throw pe type. Teen jagah teen tools.
+`assertEquals` tab hai jab fact ek number ho, jaise `2 + 2` 4 hai. `assertThrows` tab hai jab fact yeh ho ki call exception degi, jaise `4 / 0`. Zero divide ko number se compare karna galat sawal hai. Exception check ke andar pakdi jati hai, `main` tak nahi jaati.
 :::
 
 :::qa
-Ek test mein do asserts kab theek hain?
+Print wali line assertion ki report kyun nahi banati?
 ---
-Jab woh ek behaviour ke hisse hon. Alag meaningful sawal ho to split. Pehla fail doosre ko chhupa sakta hai.
-
-Loop kai cases hai, soft assert nahi. Naam alag rakho.
+`println(2 + 2)` 4 dikhata hai aur faisla aap pe chhodta hai. Kal aankh galat 4 ko theek maan sakti hai. Assertion code mein expected rakhta hai aur farak pe message likhta hai. Report mein rule aur result dono hote hain. Aankh se padhna suite ka kaam nahi hai.
 :::
-
-:::qa
-Message mein kya nahi likhte?
----
-Session id, phone, real token. 100 aur 90 theek hain. Assert CI mein save hota hai.
-
-Expected pehle, actual baad. Order mat ulta karo.
-:::
-
-:::qa
-Hard aur soft assert mein farq kya hai?
----
-Hard pehla fail pe rukta hai. Soft sab collect karke aakhir mein fail karta hai. Lesson hard hai.
-
-Kai rows wala loop soft nahi hai. Woh kai cases hain.
-:::
-

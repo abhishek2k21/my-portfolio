@@ -2,265 +2,154 @@
 title: "Images and Containers"
 slug: images-and-containers
 section: docker
+description: "Image read-only template hai. Container us image ka running ya stopped instance hai, apni writable layer ke saath."
+tags: ["docker", "image", "container"]
 code: none
-description: "Image ek read-only template hai aur container us image ka chaltaa hua ya ruka hua instance hai."
-tags: [docker, image, container]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Image ek read-only template hai. Usme file layers hoti hain aur config hoti hai: kaun si command start hogi, kaun se env vars honge, kaun sa port app sunne ki koshish karegi. Image khud koi chal raha process nahi hai. Use naam aur tag se jaante hain, jaise nginx:1.27, ya digest se, jo content ka hash hota hai. Container us image ka instance hai. Woh running ho sakta hai ya stopped. Uske paas ek writable layer hoti hai, apna process hota hai, aur default pe apna network namespace hota hai. Image recipe ki tarah socho. Container us recipe se bani ek plate hai, jo khaali ho sakti hai ya abhi use ho rahi hai.
+Image aur container ko ek samajhoge to aap template ko restart karoge aur process ko chhod doge, ya process ko delete karke template ko bacha loge. Interviewer VM aur container ka farq poochta hai, aur `-p` ke left aur right ko bhi. Asli job mein `docker pull`, `docker run`, aur `docker ps` se ek public image local machine pe chalti hai. Stopped container disk pe rehta hai jab tak `docker rm` na ho. Yeh chapter woh do objects aur unke roz ke commands hain.
 
-Container virtual machine nahi hai. VM ke andar alag kernel hota hai. Container host ka kernel share karta hai aur processes ko namespaces aur cgroups se alag karta hai. Isliye container VM se halka hota hai, lekin host kernel se poori tarah independent nahi hota. docker pull image ko local cache mein lata hai. docker run us image se container start karta hai. docker ps chal rahe containers dikhata hai. docker ps -a ruke hue containers bhi dikhata hai. Stopped container tab tak disk pe rehta hai jab tak aap docker rm na karo. --rm exit pe container hata deta hai. Yeh site Docker start nahi karti. Commands example hain.
+## Definition
 
-## 1. Image kya hai
+Image ek read-only template hai. Usme file layers hoti hain aur start config hoti hai: kaun si command chalegi, kaun se env vars honge, aur kaun sa port app sunne ki koshish karega. English mein isko image kehte hain. Image khud koi chal raha process nahi hai. Naam aur tag se pehchaan hoti hai, jaise `nginx:1.27`, ya digest se, jo content ka hash hota hai.
 
-### 1.1 Template, process nahi
+Container us image ka instance hai. Woh running ho sakta hai ya stopped. Uske paas ek writable layer, apna main process, aur default pe apna network namespace hota hai. Chhota example: `docker run --name web -p 8080:80 nginx:1.27` ek container banata hai. Image template rehti hai. Instance alag se start hota hai.
 
-nginx:1.27 ka matlab hai nginx naam ki image, tag 1.27. latest tag chal sakta hai, lekin woh moving label hai. Aaj latest jo hai kal doosri image ho sakti hai. Demo mein pin kiya hua tag better hai. Digest, jaise nginx@sha256:..., content ko lock karta hai. Tag ko koi overwrite kar sakta hai registry mein. Digest tabhi badalta hai jab content badle. Interview mein bolo ki image files plus metadata hai, container nahi. docker images local images dikhata hai. Woh list running apps nahi hai. Ek image se kai containers ban sakte hain, jaise ek recipe se kai plates.
+## How it works
 
-Image ke andar ek default command hoti hai, CMD ya ENTRYPOINT. docker run us command se process start karta hai. Agar woh process khatam ho jaaye, container exit ho jaata hai. Yeh important hai. Container tab tak zinda rehta hai jab tak uska main process zinda hai. Aap SSH ko container ke andar default mat samjho. Aap process ko start karte ho. Baad ka debug chapter docker exec dikhayega, jo ek extra process hai, main process nahi. Image ko edit karke naya container nahi banta. Aap naya image build karte ho ya doosra tag pull karte ho.
+### Naam, tag, aur local cache
 
-### 1.2 Registry aur local cache
+`nginx:1.27` ka matlab hai image ka naam `nginx` aur tag `1.27`. Tag ek label hai. Registry mein koi us label ko doosri image pe move kar sakta hai. `latest` sabse zyada hilta hai. Aaj jo bytes `latest` pe hain, kal doosri ho sakti hain, bina aapke command badle. Digest, jaise `nginx@sha256:` aur uske baad hash, content ko lock karta hai. Content badle bina digest nahi badalta. `1.27` yahan ek example pin hai, yeh promise nahi ki tag hamesha same bytes rakhega.
 
-Docker Hub ek public registry hai. Company apna private registry rakh sakti hai. Yeh chapter kisi company ka registry URL invent nahi karta. docker pull nginx:1.27 public image leta hai. Pehli baar layers download hoti hain. Doosri baar cache hit ho sakta hai. docker images mein IMAGE ID chhota hash dikhta hai. Same ID ka matlab same local image content. Tag sirf ek pointer hai, Git branch ki tarah, lekin yahan image pe. docker rmi nginx:1.27 tag hataata hai. Agar koi container us image se bana ho, to Docker image ko hataane se rok sakta hai jab tak aap container na hatao ya -f na do.
+`docker pull nginx:1.27` layers ko local cache mein lata hai. Pehli baar download hoti hai. Doosri baar wahi tag cache se aa sakta hai. `docker images` local images dikhata hai, running apps nahi. `IMAGE ID` chhota hash hai. Same ID ka matlab same local content. `docker rmi` tag hataata hai. Agar koi container us image se bana hai, Docker image ko tab tak rok sakta hai jab tak container na hate. Ek image se kai containers ban sakte hain. Template ek hai. Har instance ki likhai alag rehti hai.
 
-Offline demo tab chalega jab image pehle se local ho. CI is course mein docker pull nahi karta. Aap apni machine pe tabhi chalao jab Docker installed ho aur aap network samajhte ho. Public image ke tag ko trust karna bhi ek choice hai. Official images bhi badal sakte hain. Pin karo, aur production mein digest better hai. Yahan 1.27 ek example pin hai, koi promise nahi ki woh tag hamesha same bytes rahega. Digest lock content karta hai. Interview mein tag aur digest ka yeh farq bolo.
+### Container kab zinda rehta hai
 
-## 2. Container kya hai
+`docker run` image se container banata hai aur main process start karta hai. Image ke andar default command `CMD` ya `ENTRYPOINT` hoti hai. Woh process khatam ho to container exit ho jaata hai. Container tab tak zinda rehta hai jab tak uska main process zinda hai. Echo karke khatam hone wali script container ko zinda nahi rakhti. `nginx` foreground mein chalta hai, isliye container rehta hai. Apna app bhi foreground mein hona chahiye. SSH ko container ka default mat samjho. Aap ek process start karte ho.
 
-### 2.1 Instance aur writable layer
+`docker run --name web` naam set karta hai. Bina naam ke Docker random naam de deta hai. Dubara same `--name` chalao to name already in use aata hai, chahe purana container stopped ho. `docker rm` ke baad naam free hota hai. `docker stop web` main process ko signal bhejta hai. `docker start web` usi container ko phir chalaata hai aur naya pull nahi karta. Nayi image ke liye naya `docker run` chahiye. Purana container create time ki image pe atka rehta hai.
 
-docker run --name web -p 8080:80 nginx:1.27 container banata hai jiska naam web hai. -p host ke 8080 ko container ke 80 se jodta hai. Browser localhost:8080 pe host port kholta hai. Container ke andar app 80 sunta hai. Yeh do ports alag hain. --name optional hai. Bina naam ke Docker random naam de deta hai. docker stop web main process ko signal bhejta hai. docker start web usi container ko phir chalaata hai, naya image pull nahi. Writable layer stop ke baad bhi rehti hai. Isliye container ke andar ki file tab tak rehti hai jab tak aap rm na karo.
+`--rm` exit pe container hata deta hai. Demo ke liye yeh saaf hai. Jo data sirf writable layer mein tha, woh saath chala jaata hai. Database ko aise mat chalao. `docker ps` sirf running dikhata hai. `docker ps -a` stopped bhi dikhata hai, status `Exited` aur exit code ke saath. Exit code `0` saaf exit hai. Non-zero fail hai. Container ka status process ka status hai. Stopped container disk pe rehta hai jab tak `docker rm` na ho.
 
-docker run --rm exit pe container delete kar deta hai. Demo ke liye yeh saaf hai, kyunki purane containers jama nahi hote. Data jo sirf writable layer mein tha, --rm ke saath chala jaata hai. Database ko aise mat chalao. Volumes agle chapter mein hain. docker ps stopped container nahi dikhata. docker ps -a dikhata hai, status Exited aur exit code ke saath. Exit code 0 saaf exit hai. Non-zero fail hai. Yeh wahi idea hai jo shell chapter mein tha. Container ka status process ka status hai.
+### Kernel, port, aur image mein kya nahi
 
-### 2.2 Kernel share, VM nahi
+Container virtual machine nahi hai. VM ke andar alag kernel hota hai. Container host ka kernel share karta hai. Namespaces process, network, aur filesystem ka view alag karte hain, isliye container ko apna PID 1 aur apna root filesystem dikhta hai. Woh view ki isolation hai, alag machine nahi. cgroups memory aur CPU limit karte hain. `docker run --memory 256m` ek chhota example hai, kisi team ka fixed number nahi. Limit ke baad process kill ho sakta hai. `uname` container ke andar host kernel dikhata hai. Interview sentence: container process isolation hai, hardware virtualization nahi.
 
-Agar aap container ke andar uname chalao, kernel host wala dikhta hai. Alag Linux distro ki files image mein ho sakti hain, lekin kernel replace nahi hota. Isliye Windows container aur Linux container same story nahi hain. Yahan hum Linux containers ki baat karte hain. Namespace ki wajah se container ko apna PID 1, apna network, aur apna root filesystem dikhta hai. Woh dikhawa isolation hai, alag machine nahi. Host admin containers dekh sakta hai. Interview mein yeh sentence kaafi hai: container process isolation hai, hardware virtualization nahi.
+`-p 8080:80` mein left host port hai, right container port. Browser `localhost:8080` kholta hai. App container ke andar `80` pe sunti hai. Ulta likhna common bug hai. `docker port web` mapping dikhata hai. `EXPOSE` Dockerfile ki metadata hai aur host pe port nahi kholta. Publish runtime ka choice hai, `-p` se. Bina `-p` ke laptop ka port nahi khulta. Container ke andar `localhost` container khud hai, aapka laptop nahi. Do containers ek doosre ko `localhost` se nahi dhundhte. Naam se dhoondhna baad ke chapter ka topic hai.
 
-cgroup se aap memory limit laga sakte ho, jaise docker run --memory 256m. Limit ke baad process kill ho sakta hai agar woh zyada le. Yeh VM ki ram allocation jaisa feel hota hai, lekin mechanism cgroup hai. CPU limit bhi lag sakti hai. Demo mein limit ke bina chalao jab tak aap samajh na lo. Production mein limit ke bina ek container host ko bhar sakta hai. Koi company number yahan nahi hai. 256m ek chhota example hai. Apni machine ke hisaab se chuno, host ko swap se na bharo.
+Image layers registry mein ja sakti hain. `RUN` se likha secret, agli line mein delete ke baad bhi purani layer mein reh sakta hai. Secret runtime pe do. Demo password sirf shabd `demo` ho. Host ka absolute path image ko ek machine se baandh deta hai, kyunki build context sirf woh folder hai jo `docker build` ko milta hai. Volumes baad mein aayenge. Abhi rule chhota hai: image code aur runtime files hai, secret nahi.
 
-## 3. Roz ke commands
+| | Image | Container |
+| --- | --- | --- |
+| Kya hai | Read-only template, layers aur start config | Us template ka running ya stopped instance |
+| Syntax | `nginx:1.27` ya digest, `docker pull`, `docker images` | `docker run --name web -p 8080:80`, `docker ps -a` |
+| Kab use karo | Files aur default command lock karni ho | Process chalana, rokna, ya hataana ho |
+| Speed ya memory | Layers share hoti hain, koi process nahi | Writable layer aur process, cgroup limit lag sakti hai |
+| Common pitfall | `latest` ko stable content samajhna | Stop ko delete samajhna, ya `--rm` se data rakhna |
 
-### 3.1 run, ps, stop, rm
+Image tab choose karo jab aapko template chahiye, aur container tab jab aapko process chahiye, kyunki template khud nahi chalti aur instance hi port sunta hai.
 
-Sequence yaad rakho. docker pull. docker run. docker ps. docker logs baad mein. docker stop. docker ps -a. docker rm. Agar aap run bhool kar dubara --name web chalao, to name already in use aayega. Purana container abhi bhi hai, chahe stopped ho. rm ke baad naam free hota hai. docker rm -f stop karke hata deta hai. -f ko habit mat banao jab aap data samajh nahi rahe. Pehle stop, logs dekho, phir rm. Yeh wahi soch hai jo kill -15 pe thi. Process ko pehle saaf band karo.
+## Example
 
-docker rename aur docker update kam use hote hain. Zyada tar aap naya container chalate ho. Image change karni ho to naya tag pull karo aur naya container start karo. Purane container ko naya image apne aap nahi milta. Yeh logon ko confuse karta hai. docker start purana container hai, purani image snapshot ke saath jo create time pe thi. Naya code ke liye naya run chahiye. Compose baad mein is replace ko ek file se karega. Abhi ek container haath se samajh lo.
+`docker pull` image lata hai. `docker run --rm` exit pe container hata deta hai. Neeche ka text example output hai, live server nahi.
 
-### 3.2 Port aur naam
-
--p 8080:80 ka left side host hai, right side container. Ulta likhna common bug hai. Aap browser mein 80 kholte ho jabki app ne 8080 publish kiya, ya ulta. docker port web mapping dikhata hai. Sirf EXPOSE Dockerfile mein documentation hai. EXPOSE khud port publish nahi karta. -p ya Compose ports publish karta hai. Interview mein yeh farq bolo. EXPOSE metadata hai. Publish runtime ka choice hai. Bina -p ke container apne network pe sun sakta hai, lekin aapka laptop us port ko nahi kholta.
-
-localhost:8080 aapke host pe hai. Container ke andar localhost container khud hai, aapka laptop nahi. Do containers ek doosre ko localhost se nahi dhundhte, jab tak woh same network namespace mein na hon, jo normal nahi hai. Naam se dhoondhna user-defined network pe hota hai. Woh networks chapter hai. Abhi ek hi container hai. Host se test karna ho to curl host port pe chalao, container ke andar ke port pe nahi, jab tak aap docker exec se andar na jao.
-
-## 4. Pehli galtiyan
-
-### 4.1 Latest aur stopped
-
-latest se build aaj pass aur kal fail ho sakti hai, kyunki tag move ho gaya. Demo mein bhi version likho. nginx:1.27 itna kaafi hai is lesson ke liye. Stopped container ko log bhool jaate hain aur disk bharti hai. docker ps -a kabhi kabhi chalao. docker container prune stopped containers hataata hai. Prune tab chalao jab aap sure ho ki unme chahiye data nahi. Prune volume alag command hai aur zyada nuksan kar sakti hai. Use is chapter mein mat chalao. Pehle list dekho.
-
-docker run ke baad turant exit hone ka matlab main process khatam ho gaya. Yeh image pull fail nahi hai. docker ps -a exit code dikhata hai. docker logs us container ka stdout hai. Aksar command galat hoti hai, jaise shell script jo echo karke khatam ho jaaye. Background mein koi init nahi hai jab tak aapne process ko foreground mein na rakha ho. nginx foreground mein chalta hai, isliye container zinda rehta hai. Apna app bhi foreground mein hona chahiye. Debug chapter is exit ko kholega.
-
-### 4.2 Kya image mein nahi daalna
-
-Image layers share hoti hain aur registry mein push ho sakti hain. Jo secret aap RUN echo se file mein likh do, woh layer mein reh sakta hai chahe aap agli line mein file delete kar do. Purani layer ab bhi history mein hai. Secret env ya runtime secret se do, image mein nahi. Demo password demo hi rakho aur use example kaho. Customer data, token, aur private key image mein nahi. Yeh baad ke Kubernetes secret se bhi judega. Abhi rule chhota hai: image code aur runtime files hai, secret nahi.
-
-Host ka absolute path image mein COPY karna us machine tak image ko baandh deta hai. Build context wo folder hai jo aap docker build ko dete ho. Uske bahar ki file COPY nahi hoti. Isliye project root se build karo aur .dockerignore se junk hatao. Agle chapter Dockerfile likhega. Yahan yaad rakho ki image portable honi chahiye. Ek laptop ka /home/dev path doosri machine pe nahi hota. Container us path ko tabhi dekhta hai jab aap volume mount karo. Mount config hai, image content nahi.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Docker installed ho tabhi chalao. --rm exit pe container hata deta hai. Output ka container id example hai.
-
-```bash run-nginx.sh
+```bash pull-nginx.sh
 docker pull nginx:1.27
-docker run --name web --rm -p 8080:80 nginx:1.27
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 1.27: Pulling from library/nginx
 Status: Downloaded newer image for nginx:1.27
 ```
 
-docker ps sirf running dikhata hai. ps -a stopped bhi dikhata hai. ID aur time aapki machine pe alag honge.
+`docker ps` sirf running containers dikhata hai. ID aur time aapki machine pe alag honge. Neeche ka text example output hai, live server nahi.
 
 ```bash list-containers.sh
 docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
 ```
 
-Example output, CI mein nahi chalta:
+Neeche ka text example output hai, live server nahi.
 
 ```output
 NAMES   IMAGE        STATUS
 web     nginx:1.27   Up 8 seconds
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line pull ka status hai. Doosri table ek naam, ek image, aur ek status dikhati hai. Yeh page Docker start nahi karta. Numbers example hain.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. `-p 8080:80` mein host port kaun sa hai, aur `EXPOSE` publish kyun nahi karta?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: An image is a read-only template. A container is one instance of it. | Image read-only template hai. Container uska ek instance hai.
-line: A container shares the host kernel. It is not a virtual machine. | Container host kernel share karta hai. Woh virtual machine nahi hai.
-line: The container lives only as long as its main process. | Container tab tak zinda hai jab tak uska main process zinda hai.
-line: Left of -p is the host port. Right is the container port. | -p ka left host port hai. Right container port hai.
-line: EXPOSE does not publish a port. -p does. | EXPOSE port publish nahi karta. -p karta hai.
-line: I do not bake a secret into an image layer. | Main secret ko image layer mein bake nahi karta.
+:::answer
+Left `8080` host hai. Right `80` container hai. Browser host port kholta hai. `EXPOSE` sirf metadata hai. Publish `-p` se hota hai. Bina `-p` ke laptop ka port nahi khulta.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- `latest` ko pin samajhna. Tag move ho sakta hai, isliye aaj ki image aur kal ki image alag ho sakti hai.
+- Container ko chhoti VM samajhna. Woh host kernel share karta hai. Alag kernel andar nahi chalta.
+- `-p` ko ulta likhna. Left host hai, right container hai. Browser galat number pe jaata hai.
+- `EXPOSE` ko publish samajhna. Woh document hai. Host port `-p` kholta hai.
+- Secret ko image layer mein likhna. Baad ki delete purani layer ko registry se nahi mitati.
 
 ## Summary
 
-- **1. Image kya hai.** nginx:1.27 ka matlab hai nginx naam ki image, tag 1.27. latest tag chal sakta hai, lekin woh moving label hai. Aaj latest jo hai kal doosri image ho sakti hai. Demo mein pin kiya hua tag better hai. Digest, jaise nginx@sha256:..., content ko lock karta hai. Tag ko koi overwrite kar sakta hai registry mein. Digest tabhi badalta hai jab content badle. Interview mein bolo ki image files plus metadata hai, container nahi. docker images local images dikhata hai. Woh list running apps nahi hai. Ek image se kai containers ban sakte hain, jaise ek recipe se kai plates.
-- **2. Container kya hai.** docker run --name web -p 8080:80 nginx:1.27 container banata hai jiska naam web hai. -p host ke 8080 ko container ke 80 se jodta hai. Browser localhost:8080 pe host port kholta hai. Container ke andar app 80 sunta hai. Yeh do ports alag hain. --name optional hai. Bina naam ke Docker random naam de deta hai. docker stop web main process ko signal bhejta hai. docker start web usi container ko phir chalaata hai, naya image pull nahi. Writable layer stop ke baad bhi rehti hai. Isliye container ke andar ki file tab tak rehti hai jab tak aap rm na karo.
-- **3. Roz ke commands.** Sequence yaad rakho. docker pull. docker run. docker ps. docker logs baad mein. docker stop. docker ps -a. docker rm. Agar aap run bhool kar dubara --name web chalao, to name already in use aayega. Purana container abhi bhi hai, chahe stopped ho. rm ke baad naam free hota hai. docker rm -f stop karke hata deta hai. -f ko habit mat banao jab aap data samajh nahi rahe. Pehle stop, logs dekho, phir rm. Yeh wahi soch hai jo kill -15 pe thi. Process ko pehle saaf band karo.
-- **4. Pehli galtiyan.** latest se build aaj pass aur kal fail ho sakti hai, kyunki tag move ho gaya. Demo mein bhi version likho. nginx:1.27 itna kaafi hai is lesson ke liye. Stopped container ko log bhool jaate hain aur disk bharti hai. docker ps -a kabhi kabhi chalao. docker container prune stopped containers hataata hai. Prune tab chalao jab aap sure ho ki unme chahiye data nahi. Prune volume alag command hai aur zyada nuksan kar sakti hai. Use is chapter mein mat chalao. Pehle list dekho.
-- **5. Edge.** Tag moving label ho sakta hai. Digest content lock karta hai.
+- **Image.** Read-only layers aur start config hain. Tag move ho sakta hai. Digest content lock karta hai.
+- **Container.** Image ka instance hai, running ya stopped, apni writable layer aur main process ke saath.
+- **Zindagi.** Main process khatam ho to container exit ho jaata hai. `ps` running dikhata hai. `ps -a` stopped bhi.
+- **Port.** `-p` ka left host hai, right container. `EXPOSE` metadata hai aur host port nahi kholta.
+- **Kernel.** Container host kernel share karta hai. Yeh process isolation hai, alag machine nahi.
 
-## Practice Questions
+Agle chapter Dockerfile Practices mein aap pinned `FROM`, non-root `USER`, aur exec form padhoge.
 
-1. Image aur container ka farq kya hai?
+## Practice
 
-:::answer
-**Jawab:** Image read-only template hai. Container uska running ya stopped instance hai, writable layer ke saath.
-
-1. Image mein process nahi chal raha hota.
-2. docker images images dikhata hai, apps nahi.
-3. docker run container banata hai.
-4. Ek image se kai containers ban sakte hain.
-
-**Edges:** Tag moving label ho sakta hai. Digest content lock karta hai.
-:::
-
-2. Container VM se kaise alag hai?
+1. `docker ps` khali hai aur aapko lagta hai container gayab ho gaya. Pehla check kya hai?
 
 :::answer
-**Jawab:** Container host kernel share karta hai. VM ke andar alag kernel hota hai.
-
-1. Namespaces view alag karte hain.
-2. cgroups limits laga sakte hain.
-3. uname container mein host kernel dikhata hai.
-4. Yeh hardware virtualization nahi hai.
-
-**Edges:** Linux container aur Windows container same kernel story nahi hain.
+`docker ps -a` chalao. Stopped container `Exited` aur exit code ke saath dikhta hai. `docker ps` use chhupa deta hai. `--rm` ho to exit pe container disk se hat chuka hoga. Bina `--rm` ke naam tab tak busy rehta hai jab tak `docker rm` na ho. Exit code `0` saaf khatam hai. Non-zero fail hai. Pull success ho sakta hai phir bhi, agar main process turant khatam ho gaya.
 :::
 
-3. docker ps aur docker ps -a mein kya farq hai?
+2. Ek hi image se do containers kaise ban sakte hain, aur unki likhai alag kyun rehti hai?
 
 :::answer
-**Jawab:** ps sirf running dikhata hai. ps -a stopped containers bhi dikhata hai.
-
-1. Stopped container disk pe rehta hai.
-2. --rm exit pe hata deta hai.
-3. Naam tab tak busy rehta hai jab tak rm na ho.
-4. Exit code process ka status hai.
-
-**Edges:** docker start purana container hai. Nayi image ke liye naya run chahiye.
+Image read-only template hai. `docker run` har baar naya instance banata hai, apni writable layer ke saath. Neeche ki layers share hoti hain. Jo file container ke andar badalti hai, woh uski writable layer mein jaati hai, doosre container mein nahi. `docker start` purana instance hai. Nayi image content ke liye naya `docker run` chahiye. `docker images` apps nahi dikhata. Woh local templates dikhata hai.
 :::
 
-4. -p 8080:80 kaun sa port host ka hai?
-
-:::answer
-**Jawab:** Left side 8080 host hai. Right side 80 container hai.
-
-1. Browser host port kholta hai.
-2. EXPOSE publish nahi karta.
-3. Bina -p ke laptop port nahi khulta.
-4. docker port mapping dikhata hai.
-
-**Edges:** Container ke andar localhost host nahi hai. Woh container khud hai.
-:::
-
-5. Container turant exit kyun ho jaata hai?
-
-:::answer
-**Jawab:** Uska main process khatam ho gaya. Container us process ke saath zinda rehta hai.
-
-1. Yeh pull ki failure nahi hai.
-2. ps -a exit code dikhata hai.
-3. logs stdout dikhata hai.
-4. App foreground mein chalna chahiye.
-
-**Edges:** Echo karke khatam hone wali script container ko zinda nahi rakhti.
-:::
-
-6. Secret ko image layer mein kyun nahi rakhte?
-
-:::answer
-**Jawab:** Layer registry mein ja sakti hai, aur delete ki agli line purani layer nahi mitati.
-
-1. Secret runtime pe do.
-2. Demo value ko demo hi kaho.
-3. Private key image mein nahi.
-4. Build context ke bahar ki file COPY nahi hoti.
-
-**Edges:** Host ka absolute path image ko ek machine se baandh deta hai.
-:::
-
-## Assignment
-
-Agar Docker installed ho to nginx:1.27 pull karo aur docker run --name web --rm -p 8080:80 se chalao. docker ps mein container dekho aur curl se host port 8080 check karo. Stop karke docker ps -a se confirm karo ki --rm ki wajah se container nahi bacha. Phir bina --rm ek chhota container chalao jo turant exit ho, exit code likho, aur rm karo. Docker na ho to image aur container ka farq apne words mein likho, aur -p ke left aur right ko label karo. Kisi company registry ka URL ya secret mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Image ko define karo.
+Image aur container ko define karo.
 ---
-Image read-only template hai: file layers aur start config. Woh chal raha process nahi hai. Naam aur tag, jaise nginx:1.27, ya digest usse identify karte hain. Tag move ho sakta hai. Digest content lock karta hai.
+Image read-only template hai: file layers aur start config. Woh chal raha process nahi hai. Naam aur tag, jaise `nginx:1.27`, ya digest use identify karte hain. Tag move ho sakta hai. Digest content ka hash hai.
 
-docker images local cache dikhata hai. docker pull registry se layers lata hai. Ek image se kai containers ban sakte hain. Image mein secret bake mat karo, kyunki purani layer history mein reh sakti hai.
+Container us image ka instance hai, running ya stopped. Uske paas writable layer aur main process hota hai. Main process khatam ho to container exit ho jaata hai. Ek image se kai containers ban sakte hain.
 :::
 
 :::qa
-Container ko define karo.
+Container VM se kaise alag hai?
 ---
-Container image ka instance hai, running ya stopped. Uske paas writable layer, apna main process, aur default pe apna network namespace hota hai. Main process khatam ho to container exit ho jaata hai.
+VM apna kernel chalati hai. Container host kernel share karta hai. Namespaces process, network, aur filesystem ka view alag karte hain. cgroups CPU aur memory limit karte hain. `uname` container ke andar host kernel dikhata hai.
 
-docker run start karta hai. docker stop signal bhejta hai. docker rm container aur uski writable layer hataata hai. --rm exit pe hataata hai. docker start purana container hai, naya image content nahi.
+Isliye container halka hai aur host kernel pe depend karta hai. Linux image Linux host maangti hai. Interview mein process isolation bolo, hardware virtualization nahi.
 :::
 
 :::qa
-Container aur VM ka farq kya hai?
+`-p` aur `EXPOSE` ka farq kya hai?
 ---
-VM apna kernel chalati hai. Container host kernel share karta hai. Namespaces process, network, aur filesystem ka view alag karte hain. cgroups CPU aur memory limit karte hain.
+`EXPOSE` Dockerfile ki metadata hai. Woh host pe port nahi kholta. `-p 8080:80` host ke `8080` ko container ke `80` se map karta hai. Left host hai. Right container hai. Browser host port kholta hai.
 
-Isliye container halka hai aur host kernel pe depend karta hai. Linux image Linux host maangti hai. uname container ke andar host kernel dikhata hai. Interview mein process isolation bolo, hardware virtualization nahi.
+Bina publish ke container apne network pe sun sakta hai, lekin laptop ka `localhost` us port ko nahi dikhata. Container ke andar `localhost` host nahi hota. Woh container khud hai.
 :::
 
 :::qa
--p aur EXPOSE ka farq kya hai?
+Container turant exit ho to pehla check kya hai?
 ---
-EXPOSE Dockerfile ki metadata hai. Woh host pe port nahi kholta. -p 8080:80 host ke 8080 ko container ke 80 se map karta hai. Left host hai, right container hai.
+`docker ps -a` se exit code dekho. Main process khatam ho gaya hoga. Pull success ho sakta hai phir bhi. Echo karke khatam hone wali script container ko zinda nahi rakhti. `nginx` isliye rehta hai kyunki woh foreground mein rehta hai.
 
-Bina publish ke container apne network pe sun sakta hai, lekin laptop ka localhost us port ko nahi dikhata. docker port mapping dikhata hai. Container ke andar localhost host nahi hota.
+`docker logs` us container ka stdout hai. Stopped container disk pe rehta hai jab tak `rm` na ho. Nayi image purane container mein apne aap nahi ghushti. Naye code ke liye naya `docker run` chahiye.
 :::
-
-:::qa
-Stopped container disk kyun bharta hai?
----
-Stop process rokta hai, writable layer nahi mitata. docker ps use chhupa deta hai. docker ps -a Exited dikhata hai. rm ya --rm layer hataata hai.
-
-Naam bhi tab tak atka rehta hai. prune sirf tab jab data chahiye na ho. Volume prune alag hai aur data mita sakta hai. Pehle list dekho. Nayi image purane container mein apne aap nahi ghushti.
-:::
-
-:::qa
-Container turant band ho to pehla check kya hai?
----
-ps -a se exit code dekho aur logs padho. Main process khatam ho gaya hoga. Pull success ho sakta hai phir bhi. App foreground mein nahi chala, ya command galat thi.
-
-Echo karke exit hone wali script container nahi bachati. nginx isliye rehta hai kyunki woh foreground mein rehta hai. Signal se pehle logs dekho. Company incident ka log yahan paste mat karo.
-:::
-

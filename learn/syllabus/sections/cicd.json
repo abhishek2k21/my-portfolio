@@ -10,50 +10,58 @@
       "slug": "pipeline-basics",
       "title": "Pipeline basics",
       "summary": "Pipeline ek fixed order hai: build, test, phir package. Fail par aage nahi badhte.",
-      "summaryEn": "A pipeline is a fixed order: build, test, then package. A failure does not move forward."
+      "summaryEn": "A pipeline is a fixed order: build, test, then package. A failure does not move forward.",
+      "status": "ready"
     },
     {
       "slug": "jenkinsfile",
       "title": "The Jenkinsfile",
       "summary": "Jenkinsfile repo mein pipeline ko code ki tarah rakhti hai.",
-      "summaryEn": "A Jenkinsfile keeps the pipeline in the repo as code."
+      "summaryEn": "A Jenkinsfile keeps the pipeline in the repo as code.",
+      "status": "ready"
     },
     {
       "slug": "jenkins-agents",
       "title": "Jenkins agents",
       "summary": "Agent woh machine hai jo steps chalati hai. Controller pe heavy build mat chalao.",
-      "summaryEn": "An agent is the machine that runs the steps. Do not put a heavy build on the controller."
+      "summaryEn": "An agent is the machine that runs the steps. Do not put a heavy build on the controller.",
+      "status": "ready"
     },
     {
       "slug": "stages",
       "title": "Stages and when",
       "summary": "Test har branch pe chalta hai. Deploy stage sirf main pe, when branch main ki wajah se.",
-      "summaryEn": "Test runs on every branch. The deploy stage runs only on main because of when branch main."
+      "summaryEn": "Test runs on every branch. The deploy stage runs only on main because of when branch main.",
+      "status": "ready"
     },
     {
       "slug": "artifacts",
       "title": "Build artifacts",
       "summary": "Artifact pipeline ki saved file hai. Build ek baar karo, wahi file deploy karo.",
-      "summaryEn": "An artifact is a file the pipeline saves. Build once, and deploy that same file."
+      "summaryEn": "An artifact is a file the pipeline saves. Build once, and deploy that same file.",
+      "status": "ready"
     },
     {
       "slug": "test-gates",
       "title": "Test gates",
       "summary": "Khali report success nahi hai. Test command fail pe exit code de, junit XML publish kare.",
-      "summaryEn": "An empty report is not success. The test command exits on failure, and junit publishes the XML."
+      "summaryEn": "An empty report is not success. The test command exits on failure, and junit publishes the XML.",
+      "status": "ready"
     },
     {
       "slug": "deployments",
       "title": "Deployments",
       "summary": "Deploy stage tested artifact ko main pe, input ke baad, bhejti hai. Token ki value file mein nahi.",
-      "summaryEn": "The deploy stage sends a tested artifact from main, after input. The token value is not in the file."
+      "summaryEn": "The deploy stage sends a tested artifact from main, after input. The token value is not in the file.",
+      "status": "ready"
     },
     {
       "slug": "github-actions",
       "title": "GitHub Actions",
       "summary": "GitHub Actions workflow trigger, job, aur steps hai. Runner Jenkins agent jaisa hai.",
-      "summaryEn": "A GitHub Actions workflow is a trigger, a job, and steps. A runner is like a Jenkins agent."
+      "summaryEn": "A GitHub Actions workflow is a trigger, a job, and steps. A runner is like a Jenkins agent.",
+      "status": "ready"
     }
   ],
-  "status": "soon"
+  "status": "secondary"
 }

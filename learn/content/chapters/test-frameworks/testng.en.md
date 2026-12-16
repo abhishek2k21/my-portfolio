@@ -1,34 +1,100 @@
 ---
-title: "TestNG Groups and Priority"
+title: "TestNG"
 slug: testng
 section: test-frameworks
-description: "Priority 0 is login, 1 is search, and 2 is logout. smoke runs login. nightly runs search. There is no TestNG jar."
-tags: [testng, groups, priority]
+description: "TestNG is a second framework. Priority is an order number. A group is a name you can include. Priority 1, smoke, runs before priority 2."
+tags: ["testng", "priority", "groups"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-TestNG chooses tests with groups and priority. TestNgOrder prints priority 0 login pass, priority 1 search pass, and priority 2 logout pass. TestNgGroup prints smoke login pass and nightly search pass. Both are concept models. org.testng.annotations.Test is not here. There is no Myntra suite. This is a classroom shop: login, search, and logout. The parallel chapter kept the thread count at zero. There is still no thread. A group is which tests. Priority is their number. They are different questions.
+A JUnit 5 tag and a TestNG group are both names, but priority is TestNG's order number. Miss that split and you will write `priority=1` on a JUnit method and the compile will fail. An interviewer asks what a group includes and why a smaller priority number runs first. Where you'll see this in a real job: the smoke check is priority 1 and the slow check is priority 2, so the print is `smoke` then `slow`, even when the array wrote slow first.
 
-A fresher treats priority as parallel. Priority is order. Parallel is threads. On a site like Myntra, smoke should be small and nightly can be long. You keep only login in smoke. Search is in nightly in this model. Logout is priority 2, which means last in the list, not in a thread. Real TestNG runs a smaller priority number first. The model shows that, 0 then 1 then 2. You do not write the annotation. You write the array.
+## Definition
 
-## 1. Priority
+TestNG is a second test framework. A priority is an order number on a method. A group is a name you can include in a run. The English terms are TestNG, priority, and group. JUnit 5 uses a tag for a name and asks for method order in a different way. On this page plain Java prints the name with the smaller number first, because the TestNG jar is not on the classpath.
 
-### 1.1 Three methods
+Tiny example: slow is stored at priority 2, and smoke at priority 1. The print is `smoke`, then `slow`. If the group `smoke` is included, only `smoke` remains.
 
-The TestNgOrder array is login, search, logout. The loop index is the priority. 0 comes first. In this classroom story, login should happen before a Myntra checkout. You are depending on order. That is a smell when tests share data. Here they are steps of one story, so order is fine. Do not put priority on separate features only because you want a pretty list. Do not number independent tests. Number a dependent story. The sample is a story. The comment is concept-model.
+## How it works
 
-If you run priority 2 first, logout without login can fail. The sample does not do that. The order is locked. There is no claim of a real Myntra flow. You know three names. Real TestNG gives a default to a missing priority. Do not trust the default. Write a number on every method when you ask for order. Without a number there is no order promise. In the model every line has a number. There is no empty priority.
+### Priority is an order number
 
-This models TestNG priority. login, search, and logout pass in a fixed order.
+In this model the smaller number runs first. Smoke is 1. Slow is 2. Slow is written into the array first, on purpose. The print is still `smoke` then `slow`, because the read starts at index 1 and index 2 comes after. Source order is not run order. The number is. Real TestNG also schedules a lower priority first. The default is 0. The annotation is `@Test(priority = 1)`. It is in a text fence, not an import. Use a priority when smoke really should appear before slow, such as a long check later. Do not use a priority so the second test can read the first test's data. Both checks pass alone. The number is only the order of the report.
 
-```java TestNgOrder.java run
-public class TestNgOrder {
+### A group is a name
+
+A group is membership, not a clock. The `groups` name says this method is in the smoke set or the slow set. A run can include only `smoke` and skip slow. The reason is that you want a short check before a push, not the whole long suite. A group does not set the order by itself. Priority sets the order. A group says who showed up. Do not make them one word. If you treat `smoke` as a priority, you cannot filter by name. If you treat priority as a group, nothing is left that means "run this first". The second program includes only `smoke`, so `slow` does not print.
+
+### A JUnit 5 tag and its order are different
+
+JUnit 5's `@Tag("smoke")` is a name, close to a TestNG group. You can include that name. JUnit does not put `priority=1` on `@Test`. Method order is a separate annotation, `@TestMethodOrder`, plus `@Order`. The default is not "the number you had in mind". The structure chapter already said a fact should not depend on order. That rule still holds here. TestNG priority gives a direct number when you want smoke to show before slow. In JUnit the same intent uses the order annotation on its own, not as a parameter inside `@Test`. The tool changed. The one-fact rule did not.
+
+### Priority does not carry data
+
+Smoke does not build a row for slow. Each one keeps its own name. If slow passes only when smoke set a field, priority will not save it. There is no shuffle here, and the dependency is still a bug. Priority is only the order of the lines: the smaller number first. A group is only the set: this name is in, or it is not. One run can use both. Smoke group, priority 1. Slow group, priority 2. Include both and the print is `smoke` then `slow`. Include only smoke and slow never arrives, even if its number is smaller. Membership first, then the order of whoever remains. That is the model.
+
+| | JUnit 5 tag | TestNG group | TestNG priority |
+| --- | --- | --- | --- |
+| What it is | A name you can include | A name you can include | The smaller number first |
+| Syntax | `@Tag("smoke")` | `groups` of smoke or slow | `@Test(priority = 1)` |
+| When to use | When the set is on JUnit | When the set is on TestNG | When smoke should run before slow |
+| Speed or memory | A short run by name | A long suite can be skipped by name | A fixed order of two lines |
+| Common pitfall | Treating it as a priority | Treating it as a clock | Using it to hand data to the next test |
+
+Pick a tag or a group when you need a name. Pick a TestNG priority when you need an order number. Do not carry data with a priority, because each test should pass alone.
+
+## Example
+
+The first program stores slow first. Guess whether the first line is smoke or slow, before you read the output.
+
+```java PriorityOrder.java run
+public class PriorityOrder {
     public static void main(String[] args) {
-        // concept-model
-        String[] names = {"login", "search", "logout"};
+        // priority 1 runs before priority 2 in this model
+        String[] byPriority = new String[3];
+        byPriority[2] = "slow";
+        byPriority[1] = "smoke";
+        System.out.println(byPriority[1]);
+        System.out.println(byPriority[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+smoke
+slow
+```
+
+Slow sits at index 2 and was assigned first. Smoke sits at index 1. The print starts at index 1, so `smoke` is first. Source order lost. The real annotations are this text.
+
+```text
+@Test(priority = 1, groups = {"smoke"})
+public void smoke() {
+}
+
+@Test(priority = 2, groups = {"slow"})
+public void slow() {
+}
+```
+
+The second program includes only the smoke group. Guess whether slow appears, before you read the output.
+
+```java GroupInclude.java run
+public class GroupInclude {
+    public static void main(String[] args) {
+        // a group is a name you can include
+        String[] names = {"slow", "smoke"};
+        String[] groups = {"slow", "smoke"};
+        String include = "smoke";
         for (int i = 0; i < names.length; i++) {
-            System.out.println("priority " + i + " " + names[i] + " pass");
+            if (groups[i].equals(include)) {
+                System.out.println(names[i]);
+            }
         }
     }
 }
@@ -37,243 +103,71 @@ public class TestNgOrder {
 **Expected output**
 
 ```output
-priority 0 login pass
-priority 1 search pass
-priority 2 logout pass
+smoke
 ```
 
-### 1.2 Groups
+Slow is first in the array. The include is `smoke`, so slow's line is skipped. The group did not change the order. It filtered membership. The priority program keeps both and orders them by number.
 
-The run method in TestNgGroup takes the group name. smoke is login pass. nightly is search pass. Anything else is skip. The sample makes two calls and does not take skip. In this lesson, login is enough for a Myntra smoke. Search is deeper, so it is nightly. Do not run both in one command when time is short. Smoke first. Nightly after. That is why a group exists. Not why parallel exists. The program prints the group, not a thread. You can see the words smoke and nightly in the output.
+Try it yourself. Both groups are included, smoke is priority 1, and slow is priority 2. What is the print?
 
-One test can sit in many groups. login in both smoke and nightly. The sample does not show that. Note it. A Myntra login in both is fine because it is fast. Search only in nightly, because it can be long. Do not give logout a group until someone runs it. An empty group is an empty folder. The program returns skip for unknown. Do not treat skip as pass. Skip means it did not run. Skip is a separate count in the report.
-
-The smoke group runs login. nightly runs search. This models TestNG groups.
-
-```java TestNgGroup.java run
-public class TestNgGroup {
-    static String run(String group) {
-        if (group.equals("smoke")) {
-            return "login pass";
-        }
-        if (group.equals("nightly")) {
-            return "search pass";
-        }
-        return "skip";
-    }
-
-    public static void main(String[] args) {
-        // concept-model
-        System.out.println("smoke " + run("smoke"));
-        System.out.println("nightly " + run("nightly"));
-    }
-}
-```
-
-**Expected output**
-
-```output
-smoke login pass
-nightly search pass
-```
-
-## 2. Beside JUnit
-
-### 2.1 The names
-
-JUnit 5 and TestNG both run a test method. The difference is the names: tags versus groups, order versus priority. Myntra would use one of them. You claim nothing. You can model both. Do not fight. In an interview say: I can name a group and a priority, and I know a JUnit method is the same idea. Both jars are missing. An if and an array are in both places. The tool will change. A test will stay a method.
-
-Do not replace priority with a group. smoke is a group. priority 0 is a number. Calling a Myntra smoke priority 0 is the wrong sentence. They are different knobs. You can write both in config when you have a project. Here there are two programs. One shows the number. One shows the group. Do not join them into one line. The reader should see two questions. One question will hide.
-
-### 2.2 No import
-
-Do not import testng.jar. The compile will break. It would be in a Myntra pom. It is not here. Do not write suite.xml on this page either, because it will not run. You write an array and an if. When you have a project, take the xml or the annotation from the docs. Do not invent a version. The comment is true. The output matches. That is enough for a fresher. The tool will arrive later and will use these same names: smoke, nightly, and priority.
-
-TestNG has a parallel attribute. Do not treat it as on in this chapter. The thread count is zero. A Myntra suite goes parallel only when nothing is shared. Choose the group first. Then think about threads. The sample shows the group. ParallelJoin in another chapter shows the order. Read both. One config has both knobs. You understand them apart. That is the senior answer.
-
-## 3. What runs
-
-### 3.1 The plan
-
-Keep smoke small. Login. If you put all of Myntra search into smoke, it stops being smoke. Search is fine in nightly. A deep suite can be even bigger, and it is not in this model. You start with two groups. A third waits for a question. Do not make an empty group. The program returns skip for an unknown name. Write that skip in the report if someone runs a wrong name. A wrong name did not run. It is not a pass.
-
-Priority is inside the story: login, then search, then logout. The group selects from that story. smoke is only the first step. nightly is the second. Logout is the third priority and is in no group in this sample. A Myntra logout might be in nightly. You note that. You do not add it to the program. In a new class, give logout to nightly and change the expected result. Do not break the old two lines. The sample smoke and nightly stay locked.
-
-### 3.2 The report
-
-Reading smoke login pass tells you what ran. Not a bare pass. A CI log like Myntra should show the group. You claim nothing. You write the classroom line. The priority line has a number. The group line has a group. The two reports differ. Join them in one CSV when you have a project. For now, two programs and two outputs. Count: smoke 1 pass, nightly 1 pass, skip 0. Logout did not run in this group run. Do not call it skip unless you put it in a group. It is not in group. A different word.
-
-Assignment: a new class that prints cart as priority 3 pass after the three old ones, and cart pass for the group checkout. concept-model. Do not edit TestNgOrder.java. No Myntra SKU. No thread. Four priority lines or two group lines, you choose and write the expected result. You can also show skip for an unknown group. Do not write skip as pass.
-
-## 4. Mockito next
-
-### 4.1 What comes next
-
-The next chapter has a counter for Mockito verify. One send is pass send called 1. save without send is fail send called 0. In a classroom, a Myntra order save should send mail after. You do not send real mail. You increment a counter. A TestNG group could keep that test in nightly. For now the group is separate and the mock is separate. Both are concept models. Neither jar is here. You verify with an if.
-
-Interview: you use a group to choose which tests run and a priority when a story has an order. smoke is login. nightly is search. You do not start threads in this lesson. Myntra is the story. Then the lines from both programs. That is enough. Do not write XML that cannot run. Show the array.
-
-### 4.2 Remember
-
-Four lines. A group is which tests. Priority is their number when there is a story. Skip is not pass. The thread count on this page is zero. Myntra is the story. No jar. That is the TestNG model. You can join it to a JUnit method. In both, a test is a method. The extra knobs differ. Do not mix them.
-
-The next chapter is the mock, a counter that counts send. The group ends here. You can say smoke and priority without running a TestNG jar. That is enough for a fresher. You do not need a Myntra suite xml for this question. The names are enough: smoke, nightly, and priority 0, 1, and 2. The thread count stays at zero until you stop sharing state.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Priority is the order of a story, not a thread. | Order of a story, not a thread.
-line: Smoke runs login. Nightly runs search. | Smoke is login. Nightly is search.
-line: Skip is not a pass.
-line: I did not import TestNG. | No TestNG import.
-line: A group chooses which tests.
-line: I keep the thread count at zero in this lesson. | Thread count stays zero.
+:::answer
+`smoke` then `slow`. Both are members, so nothing is skipped. The smaller number runs first, even if slow was written earlier in the array. If only smoke is included, the second line never arrives.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Writing `priority=1` on JUnit's `@Test`. That parameter is not there.
+- Treating a group as the order and a priority as the name.
+- Using a priority to hand data to the next test. Both should pass alone.
+- Treating source order as run order when the numbers say otherwise.
+- Importing the TestNG annotation in the Java file when the jar is absent.
 
 ## Summary
 
-- **1. Priority.** The TestNgOrder array is login, search, logout. The loop index is the priority. 0 comes first. In this classroom story, login should happen before a Myntra checkout. You are depending on order. That is a smell when tests share data. Here they are steps of one story, so order is fine. Do not put priority on separate features only because you want a pretty list. Do not number independent tests. Number a dependent story. The sample is a story. The comment is concept-model.
-- **2. Beside JUnit.** JUnit 5 and TestNG both run a test method. The difference is the names: tags versus groups, order versus priority. Myntra would use one of them. You claim nothing. You can model both. Do not fight. In an interview say: I can name a group and a priority, and I know a JUnit method is the same idea. Both jars are missing. An if and an array are in both places. The tool will change. A test will stay a method.
-- **3. What runs.** Keep smoke small. Login. If you put all of Myntra search into smoke, it stops being smoke. Search is fine in nightly. A deep suite can be even bigger, and it is not in this model. You start with two groups. A third waits for a question. Do not make an empty group. The program returns skip for an unknown name. Write that skip in the report if someone runs a wrong name. A wrong name did not run. It is not a pass.
-- **4. Mockito next.** The next chapter has a counter for Mockito verify. One send is pass send called 1. save without send is fail send called 0. In a classroom, a Myntra order save should send mail after. You do not send real mail. You increment a counter. A TestNG group could keep that test in nightly. For now the group is separate and the mock is separate. Both are concept models. Neither jar is here. You verify with an if.
-- **5. Edge.** Do not trust a default priority.
+- **Priority.** The smaller number is first. `smoke` is 1 and `slow` is 2.
+- **Group.** A name you can include. It is not a clock.
+- **Tag.** JUnit 5's name is `@Tag`. Priority is not on its `@Test`.
+- **Alone.** The order is for the report. Slow does not read smoke's field.
+- **Model.** There is no jar. Index 1 then index 2 is that number.
 
-## Practice Questions
+The next chapter is Mockito. A fake notifier there counts calls, one `send` makes the count 1, and a missed send says `miss`.
 
-1. What are the three TestNgOrder lines?
+## Practice
 
-:::answer
-**Answer:** priority 0 login pass, priority 1 search pass, priority 2 logout pass.
-
-1. The smaller number comes first.
-2. This is a story, not independent features.
-3. There is no thread.
-4. There is no claim of a Myntra flow.
-
-**Edges:** Do not trust a default priority.
-:::
-
-2. What do smoke and nightly run?
+1. The array stores slow at priority 2 first, then smoke at priority 1. What is the first word of the print?
 
 :::answer
-**Answer:** smoke is login pass. nightly is search pass. Unknown is skip.
-
-1. Skip is not pass.
-2. Keep smoke small.
-3. Search is in nightly.
-4. One group at a time.
-
-**Edges:** Logout is not in a group in this sample.
+`smoke`. The smaller number runs first. Slow being written first is not the run order. The second line is `slow`. Both pass alone. The number is only the order of the lines.
 :::
 
-3. Why are priority and parallel different?
+2. The include is only `slow`. Smoke is priority 1. What prints?
 
 :::answer
-**Answer:** Priority is order. Parallel is threads. The thread count on this page is zero.
-
-1. Group is which.
-2. They are two knobs.
-3. Parallel only when nothing is shared.
-4. The sample shows the group.
-
-**Edges:** Do not call smoke priority 0.
+`slow`. The group first says who is in. Smoke is not in this run, even though its number is smaller. Priority is the order of the tests that remain. On an empty set the number prints nothing.
 :::
 
-4. Why no import?
-
-:::answer
-**Answer:** testng.jar is absent. The compile will break. An array and an if are enough.
-
-1. There is no suite.xml on this page.
-2. Do not invent a version.
-3. The comment is concept-model.
-4. The names smoke, nightly, and priority will stay.
-
-**Edges:** There is no claim of a Myntra pom.
-:::
-
-5. What is the difference between skip and not in group?
-
-:::answer
-**Answer:** Skip is when the group ran and the test was skipped. not in group is when you never put it in a group.
-
-1. Logout is not in group in the sample.
-2. An unknown group returns skip.
-3. Do not write pass.
-4. Keep the count separate.
-
-**Edges:** A wrong name did not run.
-:::
-
-6. What do JUnit and TestNG share?
-
-:::answer
-**Answer:** A test is a method. Both jars are missing. There is no fight.
-
-1. tags versus groups.
-2. order versus priority.
-3. The team picks one.
-4. You can model both.
-
-**Edges:** The tool will change. The method will stay.
-:::
-
-## Assignment
-
-New class: priority 3 cart pass after the three old names. cart pass for the group checkout. skip for an unknown group. concept-model. No thread and no Myntra SKU. Do not edit TestNgOrder.java. Write the expected result yourself. Do not write skip as pass.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is TestNG priority?
+What does a TestNG priority do?
 ---
-A number that gives a story its order. 0 login, 1 search, 2 logout. The smaller number comes first.
-
-These are not threads. Do not number independent features. There is no claim of a Myntra flow. It is a concept model.
+A priority is an order number. In this model the smaller number runs first, and real TestNG also schedules a lower priority first. Smoke is 1 and slow is 2, so the print is `smoke` then `slow` even if slow was written first. The annotation is `@Test(priority = 1)`. It is not a way to hand data to the next test.
 :::
 
 :::qa
-What does a group choose?
+What is the difference between a group and a priority?
 ---
-Which tests will run. smoke is login. nightly is search. Unknown is skip, not pass.
-
-Keep smoke small. Parallel is a different knob. The thread count on this page is zero.
+A group is a name, such as smoke or slow. A run can include that name. A priority is a number that orders the tests that remain. A group is not a clock. A priority is not a set. Both can sit together: smoke group at priority 1, slow group at priority 2. If only smoke is included, slow never arrives.
 :::
 
 :::qa
-What is the difference from JUnit?
+How is a JUnit 5 tag different from a TestNG group, and where is the order?
 ---
-Both run a method. The names differ: groups and priority. Both jars are absent.
-
-Do not fight. The team picks one. You can model both.
+`@Tag("smoke")` is also a name you can include, like a group. JUnit does not put `priority=1` on `@Test`. Order comes from a separate annotation, `@TestMethodOrder` and `@Order`. The default is not the number you had in mind. The fact should still pass alone. Changing the tool does not change that rule.
 :::
 
 :::qa
-Why is there no suite.xml here?
+Why does source order lose when slow is written first?
 ---
-It will not run. The array and the if do run. You do not invent a version.
-
-When you have a project, write it from the docs. The concept-model comment is the truth.
+Because the run looks at the number, not at the order of the writes. Slow is stored at index 2 and smoke at index 1. The print starts at 1. If you treat source order as the truth, the sample becomes `slow` then `smoke`, and that is not this model's rule. The number is the order.
 :::
-
-:::qa
-Why are skip and pass different?
----
-Skip did not run. Pass ran and was fine. A wrong group name is skip.
-
-Call logout, which is not in a group at all, not in group. Keep the count separate.
-:::
-
-:::qa
-Why is the parallel attribute not on in this chapter?
----
-The thread count is zero. Choose the group first. Parallel waits until nothing is shared.
-
-There are two knobs. Do not merge them into one sentence. smoke is not a priority.
-:::
-

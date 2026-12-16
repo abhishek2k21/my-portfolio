@@ -1,81 +1,62 @@
 ---
-title: Lambda
+title: "Lambda"
 slug: lambda
 section: aws
-code: none
 description: "Lambda runs a function on an event. Timeout 10 and memory 256 are lesson choices. There is no role ARN."
-tags: [lambda, aws, serverless, event]
+tags: ["lambda", "aws", "serverless"]
+code: none
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Lambda is a function that runs when an event arrives. You do not provision the server. AWS gives the runtime, and you write the handler. Docs: [Lambda welcome](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html). Move on when you can tell a placeholder from a real value without looking back at the file. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+Keep an EC2 running for every small call and the bill continues even when no event arrives. A short timeout cuts a long call in the middle. Where you'll see this in a real job, the function runs on an event, and the role's permission stays at logs until more work is required. An interviewer asks about the handler, the timeout, and the role. This chapter teaches that function. This page does not call AWS.
 
-The sample function name demo-order-hook is a placeholder. The runtime is nodejs20.x. The handler index.handler means file index and function handler. Timeout 10 seconds and MemorySize 256 MB are lesson choices, not a measured latency. The role ARN is absent because it would contain an account id. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
+## Definition
 
-## 1. Event in, result out
+Lambda is a function that runs when an event arrives. It is called serverless because you do not provision the server. AWS provides the runtime. You write the handler. The handler is the code that runs as soon as the event arrives.
 
-### 1.1 Handler
+In a small example the name `demo-order-hook` is a placeholder. The runtime is `nodejs20.x`. The handler is `index.handler`, which means the file `index` and the function `handler`. Timeout `10` seconds and memory `256` MB are lesson choices, not a measured latency. A role ARN is not in this file, because it contains an account id.
 
-The handler runs when an event arrives, such as an HTTP call or a queue message. The sample does not show an event JSON, so you keep function config and event payload apart. The payload will belong to your app later. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
+## How it works
 
-index.handler is a naming convention. index is the file, handler is the export. You can change the name, but the config and the code must match. No JS file runs here, because this chapter is code none and AWS does not start. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
+### An event arrives, the handler runs
 
-### 1.2 No server to patch
+The handler runs when an event arrives, such as an HTTP call or a queue message. The sample does not show the event JSON, so the function config and the event payload stay apart. The payload will be your app's later. `index.handler` is a naming habit. `index` is the file, and `handler` is the export. You can change the name, but the config and the code must match. No JS file runs here, because this chapter does not start AWS. Check field names in the [Lambda guide](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html).
 
-You do not SSH to that machine the way you might on EC2. You choose a runtime version, such as nodejs20.x. An old runtime is removed later, so keep checking the version in the docs. The sample shows a current LTS-style name, not a guaranteed date. Read the JSON from top to bottom and name the one field a beginner should change first.
+You do not SSH to the machine the way you do with EC2. You choose the runtime version, such as `nodejs20.x`. An old runtime is removed later, so keep checking the version in the docs. The sample shows one runtime name, not a guarantee date. A cold start means the first call can be slow while a new environment is created. I am not giving a millisecond number, because it depends on the package and it was not measured here. Keep the package small.
 
-A cold start means the first call can be slow while a new environment is built. I am not giving a millisecond number, because it depends on your package and it was not measured here. Keep the package small. The output below is an example. This site did not call a cloud API.
+### Timeout and memory are lesson choices
 
-## 2. Timeout and memory
+Timeout `10` means the function gets no more than `10` seconds in this sample. That is short for a long job. `MemorySize` `256` MB is also a small lesson choice. On Lambda, CPU changes with memory, but an exact CPU percent is not written here. Do not turn these numbers into an average of production latency. When you run your own function, the logs show a duration. Do not write that number back onto this page as if it were a course fact.
 
-### 2.1 Ten and 256
+Some triggers send the event again if the function returns an error. The handler should be safe the second time. Do not charge the same order id twice. This idea is called idempotent: the same input does no harm on a second run. The sample code does not show it, only the idea. There is no payment call here. Leave the demo name as it is.
 
-Timeout 10 means the function gets no more than 10 seconds in this sample. That is short for a long job. MemorySize 256 MB is also a small lesson choice. In Lambda, CPU scales with memory, but an exact CPU percent is not written here. The docs link is there so you can check the field names yourself instead of inventing them.
+### The role field is absent
 
-Do not turn these numbers into an average production latency. They are not PhonePe's times. When you run your own function, the logs will show a duration. Do not write that number back onto this page as if it were a course fact. Least privilege means the policy allows only the action you named on purpose.
+Lambda needs an IAM role so it can write logs or call another API. A role ARN contains an account id. The sample leaves out the `Role` field. Create a role, then attach your own ARN, and do not copy one from here. Give the role least privilege. Basic execution for logs is enough until the function does more. Add S3 read when an object is truly required. Do not give action star.
 
-### 2.2 Retries
+You can keep a non-secret such as `stage=demo` in environment variables. Do not keep a token value there. The sample JSON has no `Environment` block, so even a placeholder secret does not appear. Use a secret manager or a parameter store. Do not print the whole event in logs if it holds personal data. Keep a fake id in a demo event. Do not practice with a real customer id. This page sends no event.
 
-Some triggers send the event again if the function errors. The handler should be safe the second time, such as not charging the same order id again. The sample does not show that code. It is only the idea. Move on when you can tell a placeholder from a real value without looking back at the file.
+| | Lambda | EC2 |
+| --- | --- | --- |
+| What it is | A function on an event, you do not manage the server | A virtual machine you start |
+| Syntax | Runtime, handler, timeout, memory | AMI, instance type, count |
+| When to use | A small call that arrives on an event | When a long process needs a machine |
+| Speed or memory | Memory size changes with CPU | The type size stays fixed until you change it |
+| Common pitfall | Sticking an account id into a role ARN | Forgetting a running instance and the bill |
 
-Idempotent means a second run on the same input does not cause harm. This matters for something like a payment. There is no payment call here. Leave the demo name as it is. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
+Choose Lambda for a small event call, because you do not patch a server, and you keep the role's permission small.
 
-## 3. The role stays outside
+### Five fields, three missing
 
-### 3.1 Why no Role
+The fields are `FunctionName`, `Runtime`, `Handler`, `Timeout`, and `MemorySize`. There is no role, no VPC config, and no environment. It is this small so you see the function as an event plus limits. The example output says `role absent` and calls the numbers lesson choices. There is no request id, because a request id is created at invoke time. I do not invent one.
 
-A Lambda function needs an IAM role so it can write logs or call another API. A role ARN contains an account id. The sample omits the Role field. Create the role, then put your own ARN in. Do not copy one from here. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
+Write a small handler first that logs an order id from the event, not a secret. Then attach a role that has only logs. Then a trigger. Put Lambda inside a VPC when it needs a private database, not on the first day. VPC config is not here. This file has no account id.
 
-Give the role least privilege. Basic execution for logs is enough until the function does more. Add S3 read only when it truly needs an object. Do not grant action star. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
+## Example
 
-### 3.2 Env and secrets
-
-You can keep a non-secret such as stage=demo in environment variables. Do not keep a token value there. The sample JSON has no Environment block, so even a placeholder secret does not appear. Use a secrets manager or a parameter store. Read the JSON from top to bottom and name the one field a beginner should change first.
-
-Do not print the whole event in logs if it holds personal data. Keep a fake id in a demo event. Do not practice with a real customer id. This page sends no event. The output below is an example. This site did not call a cloud API. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-
-## 4. Read the JSON
-
-### 4.1 Five fields
-
-The fields are FunctionName, Runtime, Handler, Timeout, and MemorySize. There is no Role, no VPC config, and no environment. It is small so you see a function as an event plus limits. The docs link is there so you can check the field names yourself instead of inventing them. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-
-The example output says the shape was accepted, the role is absent, and the numbers are lesson choices. There is no request id, because a request id appears at invoke time. I do not invent one. Least privilege means the policy allows only the action you named on purpose. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-
-### 4.2 What you add
-
-First write a small handler that prints an order id from the event, not a secret. Then attach a role that only has logs. Then add a trigger. Put Lambda inside a VPC only when it needs a private database, not on day one. There is no VPC config here. Move on when you can tell a placeholder from a real value without looking back at the file.
-
-The company box is the PhonePe homepage. Their function count, memory, or latency is not here. The idea is only that a payments system could run a small function on an event. Do not invent a private ARN. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This Lambda function config is the shape of a real request. If you see a bucket name, it is a placeholder, not a bucket that exists. An account id is left out on purpose. The output below is an example, because this site does not start AWS.
+The config below shows the function name, the runtime, the handler, and two limits. The role is absent. The account id is absent.
 
 ```json lambda.json
 {
@@ -87,7 +68,7 @@ This Lambda function config is the shape of a real request. If you see a bucket 
 }
 ```
 
-Example output, not run in CI:
+Guess whether a role appears in the output. The text below is example output, not a live server.
 
 ```output
 shape accepted
@@ -97,159 +78,68 @@ timeout 10 and memory 256 are lesson choices
 no account id
 ```
 
-### 5.2 What you type next
+The output shows the name. The role is absent. Timeout and memory are lesson choices. There is no account id. This site did not invoke a function.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why should the same order id not be charged a second time?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Lambda runs a function when an event arrives. | Use this as the definition.
-line: I do not patch a server for this function. | Use this to contrast with EC2.
-line: Timeout 10 and memory 256 are lesson choices. | Use this about the numbers.
-line: The role ARN is omitted because it contains an account id. | Use this if someone asks for the role.
-line: A second delivery of the same event should be safe. | Use this about retries.
-line: This page did not invoke a function. | Use this about the example output.
+:::answer
+Some triggers send the event again when the function returns an error. A second run should do no harm on the same input. This idea is called idempotent. The sample code does not show it. There is no payment call here. Leave the demo name as it is.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating timeout `10` and memory `256` as an average of production latency. They are lesson choices.
+- Inventing a role ARN. It contains an account id, so the field is absent.
+- Putting a token value in an environment variable. The sample has no `Environment` block.
+- Letting the handler name differ from the code. `index.handler` must match both the file and the export.
+- Printing full personal data from the event into the log. Keep a fake id in a demo event.
 
 ## Summary
 
-- **1. Event in, result out.** The handler runs when an event arrives, such as an HTTP call or a queue message. The sample does not show an event JSON, so you keep function config and event payload apart. The payload will belong to your app later. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
-- **2. Timeout and memory.** Timeout 10 means the function gets no more than 10 seconds in this sample. That is short for a long job. MemorySize 256 MB is also a small lesson choice. In Lambda, CPU scales with memory, but an exact CPU percent is not written here. The docs link is there so you can check the field names yourself instead of inventing them.
-- **3. The role stays outside.** A Lambda function needs an IAM role so it can write logs or call another API. A role ARN contains an account id. The sample omits the Role field. Create the role, then put your own ARN in. Do not copy one from here.
-- **4. Read the JSON.** The fields are FunctionName, Runtime, Handler, Timeout, and MemorySize. There is no Role, no VPC config, and no environment. It is small so you see a function as an event plus limits. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-- **5. Edge.** The event payload is separate.
+- **Event.** The function runs when an event arrives. You do not provision a server.
+- **Handler.** `index.handler` is the file `index` and the export `handler`. The names must match.
+- **Limits.** Timeout `10` and memory `256` are lesson choices, not a measured latency.
+- **Role.** An ARN is not in this file. Keep permission at logs until more work is required.
+- **Retry.** The same input should do no harm a second time. Do not keep a secret in env.
 
-## Practice Questions
+In the next course, Agile, Scrum and Jira, you will read how a team works and how a ticket flows.
 
-1. How do you tell Lambda apart from EC2?
+## Practice
 
-:::answer
-**Answer:** Lambda runs on an event. You do not patch the server.
-
-1. You choose the runtime.
-2. The handler is the code.
-3. You do not SSH.
-
-**Edges:** No function is invoked here.
-:::
-
-2. What does index.handler mean?
+1. Why is a role ARN absent from the sample?
 
 :::answer
-**Answer:** File index, function handler.
-
-1. The name must match the code.
-2. This is not a URL.
-3. JS does not run here.
-
-**Edges:** The event payload is separate.
+A role ARN contains an account id. I do not invent one. Create your own role, then attach your own ARN. At the start, permission for logs is enough. Add S3 read when an object is truly required. Do not give action star. The sample leaves out the `Role` field.
 :::
 
-3. What are 10 and 256?
+2. What does `index.handler` mean?
 
 :::answer
-**Answer:** Timeout seconds and memory MB, as lesson choices.
-
-1. Not a measured latency.
-2. Not PhonePe's numbers.
-3. Your duration will come from logs.
-
-**Edges:** A CPU percent is not written here.
+`index` is the file name. `handler` is the export in that file. The config and the code must match, or invoke does not find the function. You can change the name, but change both places together. No JS file runs here. This is only the shape of the config.
 :::
 
-4. Why is there no role ARN?
-
-:::answer
-**Answer:** The ARN contains an account id.
-
-1. Attach your own role later.
-2. Keep least privilege.
-3. Do not stick on an access key.
-
-**Edges:** The sample omits the Role field.
-:::
-
-5. Why do you think about an idempotent handler?
-
-:::answer
-**Answer:** An event can arrive a second time.
-
-1. Do not charge the same order twice.
-2. The sample does not show that code.
-3. There is no payment call.
-
-**Edges:** Keep the demo id fake.
-:::
-
-6. Why is there no Environment block in the sample?
-
-:::answer
-**Answer:** So a secret value is not shown at all.
-
-1. stage=demo can be a non-secret.
-2. Keep a token in a store.
-3. Do not put a real customer id in the event.
-
-**Edges:** This page sends no event.
-:::
-
-## Assignment
-
-On paper, write a Lambda config: name my-demo-hook, runtime nodejs20.x, handler index.handler, timeout 10, memory 256. Do not write a role ARN. Under it, write that 10 and 256 are lesson choices, that you will not invent a cold-start millisecond, and that a secret does not sit in env. Do not write an account id.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the definition of Lambda?
+Why is Lambda different from EC2?
 ---
-A function that runs when an event arrives, without a server you patch yourself. AWS provides the runtime, and you write the handler.
-
-The sample is config, not an invoke. There is no role ARN because it would contain an account id.
+Lambda runs a function when an event arrives. I do not provision a server, and I do not SSH. AWS provides the runtime, nodejs20.x in the sample. EC2 is a virtual machine I start, and it costs money while it runs. Lambda fits a small event call. A long process needs a machine. A role ARN is not in this file.
 :::
 
 :::qa
-Why do you not treat timeout and memory as metrics?
+What do timeout 10 and memory 256 say?
 ---
-10 seconds and 256 MB are lesson choices. No duration was measured. It is not a PhonePe latency number.
-
-When you run it, the log will show a duration. Do not turn that number into a course fact.
+Timeout 10 seconds is the limit in this sample. It can be short for a long job. MemorySize 256 MB is also a lesson choice, not a measured latency. On Lambda, CPU changes with memory, but an exact CPU percent is not written here. Your own run logs will show a duration. Do not turn that number into a course fact. A cold-start millisecond was not measured here either.
 :::
 
 :::qa
-Why is there no number for a cold start?
+Why should the handler be safe on a retry?
 ---
-Because it depends on the package and it was not measured here. The idea is only that the first call can be slow. Keep the package small.
-
-Inventing a millisecond would be a lie. Look at your own function logs.
+Some triggers send the event again if the function returns an error. Charging the same order id a second time does harm. This idea is called idempotent: the same input does no harm on a second run. The sample code does not show it. There is no payment call here. Keep a fake id in a demo event, and do not practice with a real customer id.
 :::
 
 :::qa
-Why do you keep the role small?
+Why not keep a token in the environment?
 ---
-Least privilege. Basic execution for logs is enough until another API is required. Do not grant action star. Attach your own ARN, not one from the sample.
-
-Do not keep a token in the environment. Use a secret store. The sample has no Environment block.
+A token is a secret. The sample JSON has no Environment block, so even a placeholder secret does not appear. You can keep a non-secret such as stage=demo. The value should come from a secret manager or a parameter store. Do not print the whole event in logs if it holds personal data. Give the role only log permission until the function does more.
 :::
-
-:::qa
-What should you think if the event arrives twice?
----
-The handler should be idempotent. The same order id should not be charged a second time. Some triggers retry.
-
-The sample code does not implement this. There is no payment API call here. Keep the demo id fake.
-:::
-
-:::qa
-Why is there no VPC config on Lambda on day one?
----
-You need a VPC when the function needs a private database. From day one, a VPC can be slow and complex. The sample leaves it out.
-
-Handler first, then role, then trigger. Do not invent ids.
-:::
-

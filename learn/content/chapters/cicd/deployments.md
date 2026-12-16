@@ -1,81 +1,68 @@
 ---
-title: Deployments
+title: "Deployments"
 slug: deployments
 section: cicd
+description: "Deploy tested artifact ko sirf main pe bhejta hai, input ke baad. Token ki value file mein nahi."
+tags: ["jenkins", "deploy", "credentials"]
 code: none
-description: "Deploy wahi artifact bhejta hai jo test ho chuka hai, sirf main pe, aur secret file mein nahi hota."
-tags: [deploy, jenkins, credentials, input]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Deploy woh step hai jo tested artifact ko wahan rakhta hai jahan user us tak pahunch sake. Is file mein woh step sirf main branch pe chalta hai, aur input ek insaan se haan maangta hai. Artifact pehle se bana hua hona chahiye. Deploy stage dubara compile nahi karti. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
+Deploy dubara compile kare ya feature branch se chale to users woh file dekhte hain jise tests ne nahi dekha. Token ki value file mein ho to git history use pakad leti hai. Asli job mein deploy stage main pe, insaan ki haan ke baad, wahi artifact bhejti hai. Interviewer input, branch, aur credential id poochta hai. Yeh chapter woh teen rules sikhata hai. Yeh page koi deploy nahi karti.
 
-environment block credentials('demo-token-id') se DEMO_TOKEN bind karta hai. demo-token-id ek placeholder id hai, asli secret nahi. Value Jenkins ke credential store mein rehti hai aur file mein likhi nahi hoti. Is page ne input pause nahi kiya aur koi deploy hua nahi. Syntax [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/) pe environment aur input ke neeche hai. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
+## Definition
 
-## 1. Ship the file you tested
+Deploy woh step hai jo tested artifact ko wahan rakhta hai jahan user us tak pahunch sake. English mein isse deployment kehte hain. Is file mein woh step sirf `main` branch pe chalta hai, aur `input` ek insaan se haan maangta hai. Artifact pehle se bana hua hona chahiye. Deploy stage dubara compile nahi karti.
 
-### 1.1 No second compile
+Chhota example `credentials('demo-token-id')` se `DEMO_TOKEN` bind karta hai. `demo-token-id` placeholder id hai, asli secret nahi. Value store mein rehti hai. Echo deploy ka message print karta hai, asli ship nahi. Yeh page ne input pause nahi kiya.
 
-Deploy command ko pichli stage ki file uthani chahiye, na ki dubara build. Sample mein echo yeh keh kar ruk jaata hai ki earlier stage ki artifact deploy hogi. Asli download step yahan nahi hai, kyunki Jenkins start nahi hota. Rule phir bhi wahi hai. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+## How it works
 
-Agar deploy machine pe naya compile chale to tests ne jo bytes dekhe woh ship nahi honge. Demo order service mein ek hi app file test aur ship dono ke liye honi chahiye. Doosri file banate hi aap alag release chhupa rahe ho. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+### Wahi file jo test ho chuki hai
 
-### 1.2 Only main
+Deploy command ko pichli stage ki file uthani chahiye, na ki dubara build. Sample ka echo yeh keh kar ruk jaata hai ki earlier stage ki artifact deploy hogi. Asli download step yahan nahi hai, kyunki Jenkins start nahi hota. Rule phir bhi wahi hai. Deploy machine pe naya compile chale to tests ne jo bytes dekhe woh ship nahi honge. Demo order service mein ek hi app file test aur ship dono ke liye honi chahiye. Doosri file banate hi aap alag release chhupa rahe ho.
 
-when { branch 'main' } deploy stage ko feature branch se rokta hai. Yeh pipeline rule hai. Git ki branch protection alag se chahiye, warna koi seedha main pe push kar sakta hai agar repo allow kare. Dono layers bolo. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+Artifact chapter ne archive seekhaya. Yahan us file ko use karna hai. Naya `sh` build is stage mein mat jodna. Echo placeholder hai. Baad mein uski jagah woh command aayegi jo archived file ko demo environment tak le jaaye. Command ko env se token lene do, file se nahi.
 
-Branch string galat ho to stage hamesha skip hogi aur aapko lagega deploy toota hai. Pehle naam match karo. Sample main assume karta hai. Aapki default branch alag ho to string badalna, secret nahi. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+### Sirf main
 
-## 2. A person says yes
+`when { branch 'main' }` deploy stage ko feature branch se rokta hai. Yeh pipeline rule hai. Git ki branch protection alag se chahiye, warna koi seedha main pe push kar sakta hai agar repo allow kare. Dono layers bolo. Branch string galat ho to stage hamesha skip hogi aur aapko lagega deploy toota hai. Pehle naam match karo. Sample `main` assume karta hai. Default branch alag ho to string badalna, secret nahi.
 
-### 2.1 input pauses
+Pull request pe input mat lagana. Woh wait authors ko atka deta hai, aur deploy jaisa kaam pull request pe hona hi nahi chahiye. Input sirf main wali deploy stage mein hai. Feature branch is file mein us stage tak pahunchti hi nahi, kyunki `when` pehle skip kar deta hai.
 
-input message pipeline ko tab tak rokta hai jab tak koi insaan proceed na kare. Yeh Continuous Delivery ka click hai: artifact ready hai, lekin deploy automatic nahi. Sample ka message demo environment ke baare mein hai, kisi live city ke baare mein nahi. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+### input insaan se haan maangta hai
 
-Is page ne wait nahi kiya. Example output mein input ko example line ki tarah dikhaya gaya hai. Live Jenkins pe pipeline paused dikhegi. Timeout na ho to woh wait bahut der tak reh sakta hai, isliye baad mein timeout sochna. Abhi idea kaafi hai. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+`input message` pipeline ko tab tak rokta hai jab tak koi insaan proceed na kare. Yeh Continuous Delivery ka click hai: artifact ready hai, lekin deploy automatic nahi. Sample ka message demo environment ke baare mein hai. Kisi live city ke baare mein nahi. Is page ne wait nahi kiya. Example output mein input ko example line ki tarah dikhaya gaya hai. Live Jenkins pe pipeline paused dikhegi.
 
-### 2.2 Who may click
+Timeout na ho to woh wait bahut der tak reh sakta hai. Shuruat mein message saaf rakho. Pehle yeh samajh lo ki kaun haan dega aur kaun si file jayegi. Phir timeout ki number choose karna, jo aapka faisla hoga, koi live metric nahi. Jo bhi input de, uska naam log mein aana chahiye. Sample mein submitter set nahi hai. Apni team mein sirf deploy role ko permission dena, har login ko nahi. Yeh Jenkins ki security hai. File ki ek line se poori nahi hoti.
 
-Jo bhi input de, uska naam log mein aana chahiye taaki pata chale kisne haan ki. Sample mein submitter set nahi hai. Apni team mein sirf deploy role ko permission dena, har login ko nahi. Yeh Jenkins ki security hai, file ki ek line se poori nahi hoti. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
+### Token id hai, value nahi
 
-Pull request pe input mat lagana. Woh wait authors ko atka deta hai aur deploy jaisa kaam PR pe hona hi nahi chahiye. Input sirf main wali deploy stage mein hai. Feature branch is file mein us stage tak pahunchti hi nahi. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
+`credentials('demo-token-id')` store se secret dhoondhta hai aur `DEMO_TOKEN` mein bind karta hai. File mein sirf id hai. Id ki jagah asli token likhoge to woh git history mein chala jayega. Placeholder ko replace karte waqt bhi value mat likhna, nayi id likhna. `DEMO_TOKEN` ko echo mat karna. Log team ke saamne hota hai. Masking kabhi kabhi chhoot jaati hai. Command ko env var use karne do, print karne mat do. Sample ka echo token ko chhuta hi nahi.
 
-## 3. The token stays outside
+`demo-token-id` kisi account ki asli id nahi hai. Yeh seekhne ka naam hai. Apne Jenkins mein jo id banaoge woh alag hogi. File ko turant chala doge to credential not found aa sakta hai, kyunki store mein woh id hai hi nahi. Woh error expected hai. Pehle store mein id banao, phir file mein wahi id likho. Value chat mein mat bhejo.
 
-### 3.1 Id versus value
+| | `input` click | Automatic deploy |
+| --- | --- | --- |
+| Kya hai | Insaan haan bole, tab file jaaye | Pipeline khud ship kare |
+| Syntax | `input message:` stage ke steps mein | Deploy step bina input ke |
+| Kab use karo | Jab rollback abhi clear na ho | Jab wapas laana jaldi ho sake |
+| Speed ya memory | Wait ka time, insaan ke faisle tak | Users tak jaldi, galat release ka risk |
+| Common pitfall | Pull request pe input laga dena | Bina rollback ke automatic ship |
 
-credentials('demo-token-id') store se secret text ya username-password dhoondhta hai aur DEMO_TOKEN mein bind karta hai. File mein sirf id hai. Agar aap id ki jagah asli token likh doge to woh git history mein chala jayega. Placeholder ko replace karte waqt bhi value mat likhna, nayi id likhna. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+Pehle `input` wala deploy choose karo, kyunki tested artifact ready rehti hai aur ek insaan waqt chunta hai.
 
-DEMO_TOKEN ko echo mat karna. Log team ke saamne hota hai. Masking kabhi kabhi chhoot jaati hai. Command ko env var use karne do, print karne mat do. Sample mein echo token ko chhuta hi nahi. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+### File upar se neeche
 
-### 3.2 Placeholder only
+File padho: `agent any`, `environment` with credentials, phir Deploy stage, `when` branch main, input message, phir echo. Echo deploy ka placeholder hai. Input `steps` ke andar hai, `when` ke andar nahi. Yeh alag blocks hain. Example output input line aur deploy line dikhata hai, phir `Finished: SUCCESS`. Yeh main branch par haan milne ke baad ka reading sample hai. Is page ne button nahi dikhaya aur token inject nahi kiya.
 
-demo-token-id kisi account ki asli id nahi hai. Yeh seekhne ka naam hai. Apne Jenkins mein aap jo id banaoge woh alag hogi. Is chapter mein koi cloud account, koi city, aur koi live trip nahi hai. Sirf file ka shape hai. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+`when` aur input ko hata kar automatic deploy tab banana jab rollback clear ho. Rollback ka matlab purani tested file ko wapas lana hai. Naya compile nahi. Account id aur asli token value is file mein nahi hain.
 
-Agar sample ko copy karke turant chala doge to credential not found aayega, kyunki store mein woh id hai hi nahi. Woh error expected hai. Pehle store mein id banao, phir file mein wahi id likho. Order ulta mat karo aur value chat mein mat bhejo. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+## Example
 
-## 4. Read the deploy file
-
-### 4.1 Top to bottom
-
-File padho: agent any, environment with credentials, phir Deploy stage, when branch main, input message, phir echo. Echo deploy ka placeholder hai. Input steps ke andar hai, when ke andar nahi. Yeh alag blocks hain. Braces gin lena. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
-
-Example output input line aur deploy line dikhata hai, phir Finished SUCCESS. Yeh main branch par haan milne ke baad ka reading sample hai. Is page ne button nahi dikhaya aur token inject nahi kiya. Live run mein pause dikhega jab tak koi proceed na kare. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
-
-### 4.2 Later changes
-
-Baad mein echo ki jagah woh command likhna jo archived file ko demo environment tak le jaye. Command ko DEMO_TOKEN env se lene do. File mein naya compile mat jodna. when aur input ko hata kar automatic deploy tab banana jab rollback clear ho. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
-
-Timeout isliye useful hai kyunki input bina limit ke pipeline ko dinon tak rok sakta hai. Shuruat mein message saaf rakho. Pehle yeh samajh lo ki kaun haan dega aur kaun si file jayegi. Phir timeout ki number choose karna, jo aapka faisla hoga, koi live metric nahi. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh Jenkins deploy stage asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
+Neeche ki file credential id bind karti hai, Deploy ko main tak limit karti hai, aur input se haan maangti hai. Syntax [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/) pe environment aur input ke neeche hai. GitHub Actions agle chapter ka topic hai.
 
 ```groovy Jenkinsfile
 pipeline {
@@ -97,7 +84,7 @@ pipeline {
 }
 ```
 
-Example output, CI mein nahi chalta:
+Pehle andaaza lagao ki haan wala message echo se pehle aayega. Neeche ka text example output hai, live server nahi.
 
 ```output
 Deploy the tested artifact to the demo environment?
@@ -105,159 +92,68 @@ deploy the artifact from the earlier stage
 Finished: SUCCESS
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line input ka message hai. Doosri line placeholder deploy hai. `Finished: SUCCESS` sample ka end hai. Live run pause dikhati hai jab tak koi proceed na kare. Yeh page ne token inject nahi kiya. `demo-token-id` store mein pehle banana padega.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. File mein token ki value kyun nahi, sirf id kyun hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Deploy the artifact the tests already saw. | Wahi artifact deploy karo jo tests ne dekhi.
-line: The deploy stage runs only on main. | Deploy stage sirf main pe chalti hai.
-line: Input pauses until a person says yes. | Input tab tak rukta hai jab tak koi haan na de.
-line: demo-token-id is a placeholder, not a secret value. | demo-token-id placeholder hai, secret value nahi.
-line: Do not echo the token. | Token ko echo mat karo.
-line: This page did not deploy anything. | Is page ne kuch deploy nahi kiya.
+:::answer
+File git mein jaati hai. Value history, fork, aur log mein reh sakti hai. `credentials('demo-token-id')` sirf placeholder id hai. Store value inject karta hai. Echo se `DEMO_TOKEN` mat dikhao. Id store mein pehle banti hai, phir file mein likhi jaati hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Deploy stage mein dubara compile kar dena. Ship woh bytes nahi hoti jo tests ne dekhi.
+- Feature branch pe deploy chala dena. `when branch main` us phase ko skip karta hai.
+- Pull request pe `input` laga dena. Authors wait mein atak jaate hain.
+- `demo-token-id` ki jagah asli token likh dena. Git history secret ko pakad leti hai.
+- `DEMO_TOKEN` ko log mein echo kar dena. Masking har baar kaafi nahi hoti.
 
 ## Summary
 
-- **1. Ship the file you tested.** Deploy command ko pichli stage ki file uthani chahiye, na ki dubara build. Sample mein echo yeh keh kar ruk jaata hai ki earlier stage ki artifact deploy hogi. Asli download step yahan nahi hai, kyunki Jenkins start nahi hota. Rule phir bhi wahi hai. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
-- **2. A person says yes.** input message pipeline ko tab tak rokta hai jab tak koi insaan proceed na kare. Yeh Continuous Delivery ka click hai: artifact ready hai, lekin deploy automatic nahi. Sample ka message demo environment ke baare mein hai, kisi live city ke baare mein nahi. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
-- **3. The token stays outside.** credentials('demo-token-id') store se secret text ya username-password dhoondhta hai aur DEMO_TOKEN mein bind karta hai. File mein sirf id hai. Agar aap id ki jagah asli token likh doge to woh git history mein chala jayega. Placeholder ko replace karte waqt bhi value mat likhna, nayi id likhna.
-- **4. Read the deploy file.** File padho: agent any, environment with credentials, phir Deploy stage, when branch main, input message, phir echo. Echo deploy ka placeholder hai. Input steps ke andar hai, when ke andar nahi. Yeh alag blocks hain. Braces gin lena.
-- **5. Edge.** Production machine pe gradle build deploy nahi hai.
+- **File.** Deploy wahi artifact bhejta hai jo pehle test aur archive ho chuki hai.
+- **main.** `when { branch 'main' }` feature branch ko is stage se rokta hai.
+- **input.** Pipeline tab tak rukti hai jab tak koi insaan haan na de.
+- **Id.** File mein `demo-token-id` hai. Value credential store mein rehti hai.
+- **Rollback.** Automatic deploy tab, jab purani tested file wapas aa sake.
 
-## Practice Questions
+Agle chapter GitHub Actions mein aap workflow, job, runner, aur steps padhoge.
 
-1. Deploy stage dubara compile kyun nahi karti?
+## Practice
 
-:::answer
-**Jawab:** Kyunki ship wali bytes tested bytes hone chahiye.
-
-1. Pichli artifact use karo.
-2. Doosri file alag release hai.
-3. Echo yahan placeholder hai.
-
-**Edges:** Production machine pe gradle build deploy nahi hai.
-:::
-
-2. input step kya karta hai?
+1. Deploy stage dubara build kyun nahi karti?
 
 :::answer
-**Jawab:** Pipeline ko rokta hai jab tak koi insaan haan na de.
-
-1. Yeh delivery ka click hai.
-2. Is page ne wait nahi kiya.
-3. PR pe input mat lagao.
-
-**Edges:** Bina timeout ke wait lambi ho sakti hai.
+Tests ne jo file dekhi, users ko wahi file chahiye. Naya compile alag bytes bana sakta hai. Sample ka echo earlier stage ki artifact ki baat karta hai. Asli download yahan nahi hai, lekin rule wahi hai. Archive wali file aage jaati hai. Deploy machine pe `sh` build mat jodna.
 :::
 
-3. demo-token-id kya nahi hai?
+2. `demo-token-id` asli secret kyun nahi hai?
 
 :::answer
-**Jawab:** Woh asli secret ya asli account id nahi hai.
-
-1. File mein sirf id hai.
-2. Value store mein rehti hai.
-3. Echo token mat karo.
-
-**Edges:** Credential not found is expected jab tak aap store mein id na banao.
+Yeh placeholder id hai, taaki file ka shape dikhe. Store mein yeh id hai hi nahi, isliye copy karke turant chalaoge to credential not found expected hai. Pehle apni id store mein banao, phir wahi naam file mein likho. Value kabhi file, chat, ya echo mein mat likhna.
 :::
 
-4. when branch main git lock kyun nahi hai?
-
-:::answer
-**Jawab:** Yeh sirf pipeline ko batata hai kab stage chale.
-
-1. Git protection alag hai.
-2. Direct push band karna git ka kaam hai.
-3. Dono layers bolo.
-
-**Edges:** Galat branch string se stage hamesha skip hoti hai.
-:::
-
-5. DEMO_TOKEN ko log mein kyun nahi dekhte?
-
-:::answer
-**Jawab:** Kyunki print karna leak hai, masking poori nahi hoti.
-
-1. Command env use kare.
-2. Sample echo token ko nahi chhuta.
-3. Value chat mein mat bhejo.
-
-**Edges:** Masking ke bharose secret print mat karo.
-:::
-
-6. Example output kis moment ka hai?
-
-:::answer
-**Jawab:** Main branch par haan ke baad ka reading sample.
-
-1. Live pause yahan nahi hai.
-2. Token inject nahi hua.
-3. Finished SUCCESS example hai.
-
-**Edges:** Feature branch pe yeh stage skip honi chahiye.
-:::
-
-## Assignment
-
-Paper pe deploy stage likho: when branch main, input ka ek message, aur echo jo yeh bole ki earlier artifact jayegi. Environment mein credentials ke saath ek placeholder id likho, value nahi. Neeche likho kaun haan dega aur file dubara compile kyun nahi hogi. Timeout ka koi live number mat chuno. Sirf likho ki baad mein ek limit lagani hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Deploy ko test ke baad kyun rakhte hain?
+Deploy stage ko safe kaise rakho ge?
 ---
-Kyunki ship hone wali file wahi honi chahiye jise tests ne dekha. Deploy stage dubara compile karegi to bytes badal sakte hain aur aap galat release ko tested samajh loge.
-
-Sample echo yahi rule bolta hai aur asli download nahi karta. Jenkins yahan start nahi hota. Rule file ke order se aata hai, kisi company ke live trip se nahi.
+Main wahi artifact bhejunga jo tests aur archive pehle dekh chuke hon, dubara compile nahi. Stage sirf main pe chalegi, when branch main ki wajah se. input ek insaan se haan maangega, jab tak rollback clear na ho. Token ki value file mein nahi hogi. credentials sirf demo-token-id jaisi placeholder id bind karta hai, aur store value inject karta hai.
 :::
 
 :::qa
-input aur automatic deploy mein farak kya hai?
+input aur automatic deploy alag kyun hain?
 ---
-input pipeline ko rok kar insaan se haan leta hai. Yeh Continuous Delivery ka click hai. Automatic deploy woh click hata deta hai, jo Continuous Deployment ke kareeb hai, aur tabhi theek hai jab rollback clear ho.
-
-Is page ne pause nahi kiya. Example line reading ke liye hai. Live run mein button dikhega. Pull request pe input mat lagana, warna authors atak jayenge.
+input pipeline ko rokta hai jab tak koi insaan proceed na kare. Yeh delivery ka click hai. Automatic deploy woh click pipeline ko de deta hai. Bina rollback ke automatic ship kharab release users tak chhod deta hai. Rollback ka matlab purani tested file wapas lana hai, naya compile nahi. Pull request pe input mat lagana, warna authors atak jaate hain.
 :::
 
 :::qa
-Credential id aur value alag kyun hain?
+Credential id aur value alag kyun rehti hain?
 ---
-Id file mein reh sakti hai kyunki woh naam hai. Value store mein rehti hai aur run pe env var ban kar aati hai. Value ko Jenkinsfile mein likhna git history mein secret daal deta hai.
-
-demo-token-id placeholder hai. Asli id aap store mein banaoge. DEMO_TOKEN ko echo mat karna. Credential not found tab aata hai jab store mein id hai hi nahi, aur woh expected hai.
+Jenkinsfile git mein commit hoti hai. Asli token usme likhoge to history, fork, aur logs use pakad sakte hain. File mein sirf id hoti hai, jaise demo-token-id, jo placeholder hai. Store run ke time DEMO_TOKEN mein value bind karta hai. Us variable ko echo mat karna. Pehle store mein id banao, phir file mein wahi id likho.
 :::
 
 :::qa
-Branch protection is file ke ilawa kyun chahiye?
+when branch main branch protection kyun nahi hai?
 ---
-when sirf yeh kehta hai ki deploy stage main pe chale. Woh yeh nahi rokta ki kaun main pe commit kare. Woh git ki setting hai: review, aur direct push band.
-
-Galat branch naam se stage skip hoti rehti hai. Pehle string match karo. Sample main assume karta hai. Security ka poora jawab ek when block nahi hai.
+when sirf yeh kehta hai ki deploy stage is pipeline mein kab chale. Kaun seedha main pe push kar sakta hai, yeh git ki branch protection karti hai: review, aur direct push band. Dono layers chahiye. Sirf when likh dena repo ko lock nahi karta. Galat branch string se stage hamesha skip rehti hai, isliye pehle default branch ka naam match karo.
 :::
-
-:::qa
-Timeout ko abhi number kyun nahi diya?
----
-Kyunki koi live queue time yahan measured nahi hai. Timeout aapka faisla hoga jab aap jaano ki wait kitni der acceptable hai. Abhi itna kaafi hai ki bina limit ke input dinon tak ruk sakta hai.
-
-Pehle message, file, aur role clear karo. Phir ek limit choose karna. Sample number ko production SLO mat samajhna. Yahan koi SLO measure nahi hua.
-:::
-
-:::qa
-Example Finished SUCCESS ka matlab kya nahi hai?
----
-Iska matlab yeh nahi ki kisi environment mein deploy ho gaya. Iska matlab yeh hai ki file ka order padhne ke liye likha gaya: input line, phir echo line. Token inject nahi hua aur button nahi dikha.
-
-Live run main pe pause dikhayegi. Feature branch pe stage skip hogi. Dono ko is example se match mat karo. Example sirf haan ke baad wala main case hai.
-:::
-

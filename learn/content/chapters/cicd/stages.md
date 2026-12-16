@@ -2,80 +2,67 @@
 title: "Stages and when"
 slug: stages
 section: cicd
+description: "Stage named phase hai. when batata hai ki Deploy sirf main branch pe chale."
+tags: ["jenkins", "stage", "when"]
 code: none
-description: "Stage named phase hai, aur when batata hai ki woh phase kis branch pe chale."
-tags: [jenkins, stage, when, branch]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Stage pipeline ka named phase hota hai, jaise Test ya Deploy. Log mein wahi naam dikhta hai, isliye naam kaam bataye. when block stage ke andar yeh faisla karta hai ki yeh phase is run mein chale ya skip ho. Sample mein Deploy tabhi chalta hai jab branch main ho. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+Bina stage ke log mein sirf ek lamba step dikhta hai, aur feature branch bhi deploy chala deti hai. Aap test aur ship ko ek phase mein mila dete ho. Asli job mein Test har branch pe chalti hai, aur Deploy sirf main pe, kyunki `when` branch check karta hai. Interviewer skip aur failure ka farak poochta hai. Yeh chapter woh order aur woh condition sikhata hai. Jenkins yahan start nahi hota.
 
-Test stage pehle hai aur uspe when nahi hai, isliye woh har branch pe chalega. Deploy uske baad hai, taaki bina test ke deploy is file mein ho hi na sake. Yeh page Jenkins start nahi karti. Syntax [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/) pe when aur stage ke neeche likha hai. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+## Definition
 
-## 1. Named phases
+Stage pipeline ka named phase hota hai, jaise Test ya Deploy. English mein isse stage kehte hain. Log aur UI usi naam se phase dikhate hain. `when` block stage ke andar yeh faisla karta hai ki yeh phase is run mein chale ya skip ho. Skip ka matlab file se stage hatna nahi hai. Woh run mein nahi chali.
 
-### 1.1 Test then Deploy
+Chhota example mein Test stage pe `when` nahi hai, isliye har branch pe unit tests chalte hain. Deploy stage pe `when { branch 'main' }` hai, isliye feature branch pe woh phase skip hoti hai. Echo asli deploy nahi hai. Woh step ki jagah dikhata hai. `when` aur `steps` alag blocks hain.
 
-Order file mein jo likha hai wahi run ka order hai: pehle Test, phir Deploy. Aap Deploy ko upar rakh doge to test se pehle deploy ho sakta hai, jo is lesson ka ulta hai. Demo order service mein pehle unit tests, phir kahin bhejna. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
+## How it works
 
-Stage ka naam log ka title hota hai. Test aur Deploy chhote aur saaf hain. Doosra stage bhi Test naam ka mat rakho, warna log mein do same titles honge aur pata nahi chalega kaun fail hua. Ek phase, ek naam. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
+### Pehle Test, phir Deploy
 
-### 1.2 Skip is not delete
+Order file mein jo likha hai wahi run ka order hai: pehle Test, phir Deploy. Deploy ko upar rakhoge to test se pehle ship ho sakta hai, jo is lesson ka ulta hai. Demo order service mein pehle unit tests, phir kahin bhejna. Stage ka naam log ka title hota hai. Test aur Deploy chhote aur saaf hain. Doosra stage bhi Test naam ka mat rakho, warna do titles ek jaise dikhenge aur pata nahi chalega kaun fail hua.
 
-Jab branch main nahi hoti, Deploy stage skip hoti hai. Skip ka matlab file se stage hatna nahi hai. Woh run mein nahi chali. Log mein skipped dikhna sahi hai, error nahi. Feature branch pe deploy nahi hona chahiye is sample ke hisaab se. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+Test pe `when` isliye nahi hai taaki har pull request pe tests chalen, chahe deploy na ho. Test ko bhi sirf main pe baandh doge to feature branch pe bug chhup jaata hai aur merge ke din phatata hai. Har branch pe check, sirf main pe ship. Yeh do rules ek saath rehte hain. Ek ko doosre ki jagah mat likho.
 
-Test skip nahi hota kyunki uspe when nahi hai. Yeh jaan boojh kar hai. Har pull request pe tests chalne chahiye, chahe deploy na ho. Agar test bhi sirf main pe chale to feature branch pe bug chhup jaata hai aur merge ke din phatata hai. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+### Skip failure nahi hota
 
-## 2. when branch main
+Jab branch main nahi hoti, Deploy stage skip hoti hai. Log mein skipped dikhna sahi hai, error nahi. Feature branch pe deploy nahi hona chahiye is sample ke hisaab se. Stage file mein rehti hai. Sirf is run ne use chhoda. Agli run main pe ho to wahi stage chalegi. Skip ko delete mat samajhna, aur skip ko green pass bhi mat bolna. Woh phase chali hi nahi.
 
-### 2.1 The condition
+`when { branch 'main' }` declarative syntax hai. Jenkins is run ki branch ko `main` se compare karta hai. Match ho to `steps` chalte hain. Match na ho to stage skip hoti hai aur baaki pipeline aage badh sakti hai. String `main` aapki default branch se match honi chahiye. Kuch repos `master` use karti hain. Naam alag ho to deploy kabhi nahi chalega aur aap sochoge Jenkins toota hai. Pehle branch ka naam check karo.
 
-when { branch 'main' } declarative syntax hai. Jenkins us run ki branch ko main se compare karta hai. Match ho to steps chalte hain. Match na ho to stage skip hoti hai aur baaki pipeline aage badh sakti hai agar koi stage baaki ho. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+### when git ka lock nahi hai
 
-String 'main' aapki default branch se match honi chahiye. Kuch repos master use karti hain. File mein jo naam hai woh git ki default branch se alag ho to deploy kabhi nahi chalega aur aap sochoge Jenkins toota hai. Pehle branch ka naam check karo. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+`when` ek pipeline rule hai, git ka lock nahi. Koi insaan locally main pe merge karke bhi run chala sakta hai agar repo allow kare. Asli rok branch protection hai: review, aur direct push band. Dono layers alag hain. File yeh kehti hai ki is pipeline mein deploy stage sirf main pe chalegi. Kaun main pe code daal sakta hai, yeh git settings batati hain. Interview mein dono layers bolo. File ko security ka poora jawab mat banao.
 
-### 2.2 Not a full lock
+Agar Test stage fail hoti hai to Deploy start nahi hona chahiye, chahe branch main ho. Pipeline ka default yahi hai jab aap failure ko ignore nahi karte. Isliye deploy test ke baad hai. Main branch bhi kharab test ke saath ship nahi honi chahiye. `catchError` se result badal kar aage badhna shuruat mein mat likho. Pehle seedha fail-stop seekho.
 
-when branch main ek pipeline rule hai, git ka lock nahi. Koi insaan locally main pe merge karke bhi run chala sakta hai agar repo allow kare. Asli rok branch protection hai: review, aur direct push band. Dono cheezein alag hain. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+### Parallel baad mein aata hai
 
-File ko security ka poora jawab mat banao. Woh yeh kehti hai ki is pipeline mein deploy stage sirf main pe chalegi. Kaun main pe code daal sakta hai, yeh git settings batati hain. Interview mein dono layers bolo. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+Parallel ka matlab do stages ek saath chalna, jaise unit tests aur ek style check. Yeh tab useful hai jab dono ek doosre ka result na maangen. Deploy ko tests ke parallel mein mat rakho, kyunki deploy ko test ke result ki zaroorat hai. Is sample mein parallel block nahi hai, jaan boojh kar. Serial file padhna aasan hai. Jab serial order aur `when` dono bina galti ke padh lo, tab parallel sochna. Us code ko yahan nahi dikhaya jaata.
 
-## 3. Order is the safety
+Echo yahan asli deploy nahi hai. Woh dikhata hai ki step `when` ke andar nahi, `steps` ke andar hai. Dono blocks alag hain. Feature branch pe doosri line nahi aani chahiye. Yahan koi live branch check nahi hua. Example output us case ka hai jab branch main ho.
 
-### 3.1 Fail closes deploy
+| | Bina `when` | `when { branch 'main' }` |
+| --- | --- | --- |
+| Kya hai | Phase har run pe chalti hai | Phase sirf main pe chalti hai |
+| Syntax | Sirf `stage` aur `steps` | `when` phir `steps` |
+| Kab use karo | Test, jo har branch pe chahiye | Deploy, jo feature branch pe nahi |
+| Speed ya memory | Har PR pe check ka time | Skip pe deploy ka time bachta hai |
+| Common pitfall | Deploy pe `when` bhoolna | `main` ki jagah galat branch string |
 
-Agar Test stage fail hoti hai to Deploy start nahi hona chahiye, chahe branch main ho. Pipeline ka default yahi hai jab aap failure ko ignore nahi karte. Isliye deploy ko test ke baad rakha hai. Main branch bhi kharab test ke saath ship nahi honi chahiye. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
+Test ko bina `when` rakho aur Deploy pe `when branch main` rakho, kyunki har branch pe check chahiye aur ship sirf main pe.
 
-Kuch log catchError ya currentBuild.result ko badal kar aage badh jaate hain. Shuruat mein woh shortcuts mat likho. Pehle seedha fail-stop seekho. Jab aap jaan boojh kar ek optional check chahiye, tab hi usse alag stage mein skippable banao, deploy ko nahi. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
+### Branch string aur order
 
-### 3.2 Parallel comes later
+Copy ke baad echo ki jagah test command aur deploy command tab likhna jab agent pe tools hon. `when` ki string ko apni default branch se match karna. Secret deploy command mein mat likhna. Credential id alag chapter ka topic hai. Deploy ko test se pehle kar doge to yeh file ka sabak khatam ho jaata hai. Copy ke baad order dobara padho. Phir ek feature branch ka naam soch kar bolo: Test chalegi, Deploy skip hogi.
 
-Parallel ka matlab do stages ek saath chalna, jaise unit tests aur ek style check. Yeh tab useful hai jab dono ek doosre ka result na maangte hon. Deploy ko tests ke parallel mein mat rakho, kyunki deploy ko test ke result ki zaroorat hai. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+Deploy skip ho to tests pass ho sakte hain, lekin deploy hua nahi. Log mein skipped alag se dikhe. Use pass mat bolo. Account id aur asli token is file mein nahi hain.
 
-Is sample mein parallel block nahi hai, jaan boojh kar. Serial file padhna aasan hai. Jab aap serial order aur when dono bina galti ke padh lo, tab parallel add karna. Pehle do stage ki file ko braces samet kar stable rakho. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+## Example
 
-## 4. Read this file
-
-### 4.1 Line by line
-
-File mein agent any hai, phir Test stage bina when ke, phir Deploy stage jisme when branch main hai, phir echo. Echo yahan asli deploy nahi hai. Woh dikhata hai ki step when ke andar nahi, steps ke andar hai. when aur steps alag blocks hain. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
-
-Example output unit tests aur deploy only from main dikhata hai, phir Finished SUCCESS. Yeh tab wala example hai jab branch main ho. Feature branch pe doosri line nahi aani chahiye, stage skip honi chahiye. Yahan koi live branch check nahi hua. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
-
-### 4.2 What you replace
-
-Apni repo mein echo ki jagah test command aur deploy command tab likhna jab agent pe tools hon. when ki branch string ko apni default branch se match karna. Secret deploy command mein mat likhna. Credential id alag chapter ka topic hai, value phir bhi file mein nahi aani chahiye. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
-
-Agar aap deploy ko test se pehle kar doge to yeh file ka sabak khatam ho jaata hai. Copy ke baad order dobara padho. Phir ek feature branch ka naam soch kar bolo: Test chalegi, Deploy skip hogi. Yeh ek minute ka check hai jo badi galti rokta hai. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh Jenkinsfile with when asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
+Neeche ki file `agent any` rakhti hai, phir Test bina `when` ke, phir Deploy jisme branch `main` hai. Syntax [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/) pe stage aur when ke neeche hai. Artifact save agle chapter ka topic hai. Yahan sirf phase aur condition hain.
 
 ```groovy Jenkinsfile
 pipeline {
@@ -98,7 +85,7 @@ pipeline {
 }
 ```
 
-Example output, CI mein nahi chalta:
+Pehle andaaza lagao ki main pe doosri line aayegi ya nahi. Neeche ka text example output hai, live server nahi.
 
 ```output
 unit tests
@@ -106,159 +93,68 @@ deploy only from main
 Finished: SUCCESS
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line Test ki hai. Doosri Deploy ki hai, aur yeh tab ki example hai jab branch main ho. Feature branch pe doosri line nahi aati, stage skip hoti hai. `Finished: SUCCESS` sample ka end hai. Yeh page ne branch check nahi kiya. Live log mein timestamps extra aayenge.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Feature branch pe kaun si stage chalti hai, aur kaun si skip hoti hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Test runs on every branch. Deploy runs only on main. | Test har branch pe, deploy sirf main pe.
-line: A skip is not a failure. | Skip failure nahi hota.
-line: when is not branch protection. | when branch protection nahi hai.
-line: If Test fails, Deploy does not start. | Test fail ho to Deploy start nahi hota.
-line: Do not put Deploy in parallel with Test. | Deploy ko Test ke parallel mein mat rakho.
-line: The example output is the main branch case. | Example output main branch ka case hai.
+:::answer
+Test chalti hai, kyunki uspe `when` nahi hai. Deploy skip hoti hai, kyunki `when { branch 'main' }` match nahi karta. Skip failure nahi hai. Stage file mein rehti hai, sirf is run mein nahi chalti. Test fail ho to Deploy main pe bhi start nahi hoti.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Deploy ko Test se pehle rakh dena. Ship us code pe ho jaati hai jise tests ne nahi dekha.
+- Test pe bhi `when branch main` laga dena. Feature branch pe bug merge ke din phatata hai.
+- Skip ko failure ya green pass bol dena. Phase chali hi nahi.
+- Branch string `main` rakhna jab default branch `master` ho. Deploy hamesha skip rehti hai.
+- `when` ko git ki branch protection samajhna. Woh pipeline rule hai, push ka lock nahi.
 
 ## Summary
 
-- **1. Named phases.** Order file mein jo likha hai wahi run ka order hai: pehle Test, phir Deploy. Aap Deploy ko upar rakh doge to test se pehle deploy ho sakta hai, jo is lesson ka ulta hai. Demo order service mein pehle unit tests, phir kahin bhejna. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
-- **2. when branch main.** when { branch 'main' } declarative syntax hai. Jenkins us run ki branch ko main se compare karta hai. Match ho to steps chalte hain. Match na ho to stage skip hoti hai aur baaki pipeline aage badh sakti hai agar koi stage baaki ho. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
-- **3. Order is the safety.** Agar Test stage fail hoti hai to Deploy start nahi hona chahiye, chahe branch main ho. Pipeline ka default yahi hai jab aap failure ko ignore nahi karte. Isliye deploy ko test ke baad rakha hai. Main branch bhi kharab test ke saath ship nahi honi chahiye.
-- **4. Read this file.** File mein agent any hai, phir Test stage bina when ke, phir Deploy stage jisme when branch main hai, phir echo. Echo yahan asli deploy nahi hai. Woh dikhata hai ki step when ke andar nahi, steps ke andar hai. when aur steps alag blocks hain.
-- **5. Edge.** Agar test bhi sirf main pe ho to feature branch pe bug chhupta hai.
+- **Order.** Pehle Test, phir Deploy. Fail hua test deploy ko start nahi karne deta.
+- **Test.** Is stage pe `when` nahi hai, isliye har branch pe chalti hai.
+- **when.** `branch 'main'` Deploy ko feature branch pe skip karta hai.
+- **Skip.** Stage file mein rehti hai. Woh is run mein nahi chali, aur yeh error nahi hai.
+- **Lock.** Branch protection alag layer hai. `when` sirf is pipeline ka rule hai.
 
-## Practice Questions
+Agle chapter Build artifacts mein aap saved file, archive, aur fingerprint padhoge.
 
-1. Is file mein Test har branch pe kyun chalti hai?
+## Practice
 
-:::answer
-**Jawab:** Kyunki Test stage pe when block nahi hai.
-
-1. when na ho to stage chalti hai.
-2. Pull request pe tests chahiye.
-3. Deploy alag stage mein hai.
-
-**Edges:** Agar test bhi sirf main pe ho to feature branch pe bug chhupta hai.
-:::
-
-2. when { branch 'main' } false ho to kya hota hai?
+1. Feature branch pe Deploy stage kyun skip hoti hai?
 
 :::answer
-**Jawab:** Deploy stage skip hoti hai, file se gayab nahi hoti.
-
-1. Skip ko error mat bolo.
-2. Log mein skipped dekhna sahi hai.
-3. Test phir bhi chalti hai.
-
-**Edges:** Branch naam master ho aur file main kehe to deploy kabhi nahi chalega.
+Deploy pe `when { branch 'main' }` hai. Feature branch ka naam main se match nahi karta, isliye steps nahi chalte. Stage file mein rehti hai. Log mein skipped dikhta hai, error nahi. Test phir bhi chalti hai, kyunki uspe `when` nahi hai. Isliye bug feature branch pe hi pakda ja sakta hai.
 :::
 
-3. when branch protection ka substitute kyun nahi hai?
+2. Test fail ho aur branch main ho to Deploy kyun band rehti hai?
 
 :::answer
-**Jawab:** when pipeline ka rule hai. Kaun main pe push kar sakta hai, yeh git batata hai.
-
-1. File deploy ko main pe limit karti hai.
-2. Git review aur direct push band karta hai.
-3. Interview mein dono layers bolo.
-
-**Edges:** Local merge ke baad bhi run tab chalegi jab repo allow kare.
+Pipeline fail par aage nahi badhti jab aap result ko ignore nahi karte. Main branch bhi kharab test ke saath ship nahi honi chahiye. Isliye Deploy, Test ke baad hai. `when` sirf branch dekhta hai. Fail ka gate alag hai. Dono true hone chahiye: branch main ho, aur Test pass ho.
 :::
 
-4. Deploy ko Test ke parallel mein kyun nahi rakhte?
-
-:::answer
-**Jawab:** Deploy ko test ke result ki zaroorat hai.
-
-1. Parallel tab jab result share na ho.
-2. Style check tests ke saath chal sakta hai.
-3. Is sample mein parallel nahi hai.
-
-**Edges:** Serial file pehle stable rakho, phir parallel socho.
-:::
-
-5. Test fail ho aur branch main ho to Deploy kyun rukta hai?
-
-:::answer
-**Jawab:** Failure ko ignore na karo to agla stage start nahi hota.
-
-1. Order test phir deploy hai.
-2. Main bhi kharab test ship nahi karti.
-3. catchError shuruat mein mat likho.
-
-**Edges:** Optional check ko alag stage banao, deploy ko skippable mat banao.
-:::
-
-6. Example output kis branch ka case hai?
-
-:::answer
-**Jawab:** Main branch ka case, jisme dono echo lines dikhti hain.
-
-1. Feature branch pe deploy line nahi aani chahiye.
-2. Yahan live check nahi hua.
-3. Echo asli deploy nahi hai.
-
-**Edges:** when aur steps alag blocks hain.
-:::
-
-## Assignment
-
-Paper pe wohi do stage likho: Test bina when ke, Deploy with when branch main. Feature branch release/demo ke liye ek chhota table banao jisme likho kaun si stage chalegi aur kaun si skip hogi. Phir ek line likho ki branch protection alag se kyun chahiye. Echo ko command se replace mat karo is assignment mein. Braces ka count likh dena.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Stage aur when ka relation kya hai?
+Test har branch pe aur Deploy sirf main pe kaise likhte ho?
 ---
-Stage named phase hai. when usi stage ke andar ka faisla hai ki yeh run mein phase chale ya skip ho. when steps ke andar nahi likha jaata, steps ke bagal mein hota hai.
-
-Sample mein Test ke paas when nahi hai aur Deploy ke paas branch main hai. Isse tests har branch pe rehte hain aur deploy ek branch pe simat ta hai. Naam log mein title banta hai, isliye do stage ka naam same mat rakho.
+Test stage pe when nahi hota, isliye woh har branch aur har pull request pe chalti hai. Deploy stage pe when { branch 'main' } hota hai, isliye feature branch pe woh phase skip hoti hai. Skip failure nahi hai. Stage file mein rehti hai. Test fail ho to Deploy main pe bhi start nahi hoti, kyunki pipeline fail par rukti hai.
 :::
 
 :::qa
-Skip aur failure mein farak kya hai?
+Skip aur failure alag kyun hain?
 ---
-Skip ka matlab condition false thi, jaise branch main nahi hai. Yeh expected ho sakta hai. Failure ka matlab step chala aur galat nikla, jaise test assertion toota.
-
-Feature branch pe Deploy skipped dikhe to file sahi kaam kar rahi hai. Test red ho to code ya command theek karo, when ko hatao mat. Dono messages ko ek mat samajhna.
+Skip ka matlab condition match nahi hui, isliye phase is run mein chali hi nahi. Failure ka matlab phase chali aur step ne non-zero result diya. Log mein skipped error nahi hota. Use green pass bhi mat bolo, kyunki deploy hua nahi. Feature branch pe Deploy ka skip expected hai. Test ka skip expected nahi, kyunki uspe when hai hi nahi.
 :::
 
 :::qa
-Branch string galat ho to kya dikhta hai?
+when branch main git ko lock kyun nahi karta?
 ---
-Agar git ki branch master hai aur file main kehti hai to Deploy hamesha skip hogi. Log mein error ki jagah skip dikhega, isliye log theek lag sakta hai jabki deploy kabhi hua hi nahi.
-
-Pehla check branch ka naam hai, Jenkins ko restart nahi. File ki string aur default branch ko ek line mein likh kar compare karo. Match ke bina when kabhi true nahi hota.
+Yeh pipeline ka rule hai. Yeh batata hai ki deploy stage kab chale. Kaun seedha main pe push kar sakta hai, yeh branch protection batati hai: review, aur direct push band. Dono layers alag hain. Sirf when likh dena repo ko safe nahi banata. Interview mein pipeline rule aur git setting dono bolo.
 :::
 
 :::qa
-Pipeline rule aur git protection alag kyun hain?
+Galat branch string se kya hota hai?
 ---
-when yeh kehta hai ki is job mein deploy stage kis branch pe chale. Woh yeh nahi rokta ki kaun us branch pe commit daal sakta hai. Woh git ka branch protection hai: review aur direct push ka band hona.
-
-Interview mein sirf when bol dena adhura hai. Bolo ki file stage ko limit karti hai aur git branch ko protect karta hai. Ek ke bina doosra chhoot jaata hai.
+Agar file main likhti hai aur repo ki default branch master hai, to Deploy hamesha skip rehti hai. Aap sochoge Jenkins toota hai. Pehle git ki branch ka naam check karo, phir when ki string usse match karo. Test bina when ke phir bhi chalegi. Deploy ka echo tab tak nahi aayega jab tak naam match na ho.
 :::
-
-:::qa
-Parallel ko is chapter mein kyun nahi dikhaya?
----
-Serial order aur when pehle stable hone chahiye. Parallel do independent stages ke liye hai, jaise tests aur style check. Deploy tests ka result maangta hai, isliye usse parallel mein nahi rakhte.
-
-Sample jaan boojh kar serial hai taaki braces aur when ek saath padhe ja sakein. Jab yeh file bina galti ke samajh aa jaye, tab parallel add karna. Pehle fail-stop seekho.
-:::
-
-:::qa
-Example output feature branch ke liye kyun galat hoga?
----
-Example dono echo lines dikhata hai, jo main branch ka case hai. Feature branch pe deploy only from main print nahi hona chahiye, kyunki when false hai aur stage skip hai.
-
-Yahan live Jenkins ne branch check nahi kiya. Output padhne ka sample hai. Apni run pe branch ke hisaab se doosri line ki maujoodgi check karna.
-:::
-

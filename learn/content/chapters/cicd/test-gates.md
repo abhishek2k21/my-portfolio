@@ -2,80 +2,67 @@
 title: "Test gates"
 slug: test-gates
 section: cicd
+description: "Test command ka exit code red gate hai. junit report publish karta hai aur unstable mark kar sakta hai."
+tags: ["jenkins", "junit", "test"]
 code: none
-description: "Test command red gate hai, aur junit step report publish karke unstable mark karta hai."
-tags: [jenkins, junit, tests, gate]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Test gate woh check hai jiske bina aage badhna mana hai. Do hisse hain. Pehla, test command khud non-zero exit de jab assertion fail ho, taaki sh step build ko red kare. Doosra, junit step XML report publish kare taaki log mein yeh dikhe kaun sa test toota. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+Sirf XML file bana kar command ko zero exit de doge to pipeline aage badh jaati hai, chahe assertion fail ho. Khali report bhi green dikh sakti hai jab aap empty result allow kar do. Asli job mein test command hi red gate hai, aur junit detail dikhata hai. Interviewer exit code, unstable, aur empty report ka farak poochta hai. Yeh chapter woh do signals sikhata hai. Yeh page koi suite nahi chalati.
 
-Jenkins ka junit step, default pe, failed tests pe build ko unstable mark karta hai, failed nahi. Missing ya empty report pe build fail hoti hai jab tak aap allowEmptyResults true na kar do. Shuruat mein woh option mat chhedo. Sample mein echo placeholder hai aur path build/test-results/*.xml hai. Yahan koi test suite nahi chalti. Step reference [junit](https://www.jenkins.io/doc/pipeline/steps/junit/) pe hai. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+## Definition
 
-## 1. Two different signals
+Test gate woh check hai jiske bina aage badhna mana hai. English mein isse test gate kehte hain. Do signals hain. Pehla, test command khud non-zero exit deti hai jab assertion fail ho, taaki `sh` build ko red kare. Doosra, `junit` step XML report publish karta hai taaki log mein dikhe kaun sa test toota.
 
-### 1.1 Exit code is red
+Chhota example mein echo `run unit tests` placeholder hai, aur path `build/test-results/*.xml` hai. `allowEmptyResults` likha nahi hai, isliye missing report pe build fail hoti hai. Yeh page koi test suite nahi chalati. Echo XML nahi banata.
 
-Gradle ya Maven test command jab fail hoti hai to process non-zero exit karti hai. sh step us exit ko build failure maanta hai. Yeh red gate hai. Sirf XML file bana kar command ko zero exit de doge to pipeline aage badh sakti hai, jo galat hai. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+## How it works
 
-Sample mein echo 'run unit tests' hai, asli gradle nahi, kyunki yeh page tool start nahi karti. Aap shape dekh rahe ho: pehle command, phir junit publish. Apni repo mein echo ki jagah wahi command likhna jo fail pe non-zero deti ho. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+### Exit code red gate hai
 
-### 1.2 junit marks unstable
+Gradle ya Maven test command jab fail hoti hai to process non-zero exit karti hai. `sh` step us exit ko build failure maanta hai. Yeh red gate hai. Sirf XML bana kar command ko zero exit de doge to pipeline aage badh sakti hai, jo galat hai. Sample mein `echo 'run unit tests'` hai, asli Gradle nahi, kyunki yeh page tool start nahi karti. Shape yeh hai: pehle command, phir junit publish. Apni repo mein echo ki jagah wahi command likhna jo fail pe non-zero de.
 
-junit 'build/test-results/*.xml' report ko Jenkins UI mein laata hai. Agar report mein ek bhi failure ho to default build unstable hoti hai, jab tak skipMarkingBuildUnstable na laga ho. Unstable ka matlab yellow hai: publish hua, lekin result saaf nahi. Ise red exit code ka replacement mat samajhna. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+Laptop pe green hone se pipeline green nahi hoti. Agent pe wahi command chalti hai jo file mein likhi hai. Zero exit ka matlab step pass hua. Non-zero ka matlab build red. Echo hamesha zero deta hai, isliye yeh step gate nahi ban sakta. Use placeholder ki tarah padho. Jab command badlo, pehle ek jaana hua failing test se red dekh lo.
 
-Dono signals ek saath rakho. Command red kare, junit detail dikhaye. Sirf unstable pe depend karoge to koi step unstable ko success ki tarah aage badha sakta hai. Shuruat mein default chhod do aur command ka exit code tight rakho. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
+### junit unstable mark karta hai
 
-## 2. Empty is not green
+`junit 'build/test-results/*.xml'` report ko Jenkins UI mein laata hai. Report mein ek bhi failure ho to default build unstable hoti hai, jab tak `skipMarkingBuildUnstable` na laga ho. Sample mein woh option nahi hai. Unstable ka matlab yellow hai: publish hua, lekin result saaf nahi. Ise red exit code ka replacement mat samajhna. Dono signals ek saath rakho. Command red kare, junit detail dikhaye. Sirf unstable pe depend karoge to koi baad ka step yellow ko success ki tarah aage badha sakta hai.
 
-### 2.1 Missing files fail
+Yellow ko green success mat bolo. Interview mein teen line kaafi hain: exit code red gate hai, junit detail aur unstable signal hai, empty report default pe fail hai. Unstable ka matlab build ruki nahi, lekin result saaf bhi nahi. Deploy ko yellow pe mat chalne do. Shuruat mein default chhod do aur command ka exit code tight rakho.
 
-allowEmptyResults default false hota hai. Matlab report file missing ho ya result empty ho to build fail hoti hai. Yeh isliye accha hai kyunki test command bhool jaane par bhi pipeline green nahi dikhti. Khali folder ko pass mat kehna. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
+### Khali report pass nahi hai
 
-Jab aap allowEmptyResults true kar dete ho to misconfigured job chhup jaati hai. Docs yahi kehte hain ki yeh setting galti pakadna mushkil bana deti hai. Is sample mein option likha hi nahi, taaki default fail rahe. Path galat ho to build red honi chahiye. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+`allowEmptyResults` default false hota hai. Report file missing ho ya result empty ho to build fail hoti hai. Yeh isliye accha hai kyunki test command bhool jaane par bhi pipeline green nahi dikhti. Khali folder ko pass mat kehna. `allowEmptyResults true` misconfigured job ko chhupa deta hai. Docs yahi kehte hain ki yeh setting galti pakadna mushkil bana deti hai. Is sample mein option likha hi nahi, taaki default fail rahe. Path galat ho to build red honi chahiye.
 
-### 2.2 A skipped suite
+Agar filter itna sakht ho ki zero tests chalen, to green dekh kar khush mat hona. Gate ko kam se kam ek expected suite chahiye. Sample number yahan nahi hai, kyunki yeh live suite nahi hai. Checkout se test file delete ho jaaye aur command phir bhi zero exit de, to XML empty hogi. Default junit us empty result pe fail karta hai. Us fail ko ignore mat karna.
 
-Agar filter itna sakht ho ki zero tests chalen, to green dekh kar khush mat hona. Gate ko kam se kam ek expected count chahiye, chahe woh aapka apna check ho. Sample number yahan nahi diya gaya kyunki yeh live suite nahi hai. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+### Report command ke baad publish hoti hai
 
-Demo order service mein socho ki checkout test file delete ho gayi aur command phir bhi zero ke saath exit ho gayi. XML empty hogi. Default junit us empty result pe fail karega. Us fail ko ignore mat karna, kyunki khali XML success nahi hoti. Test file wapas lao. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+Order yeh hai: tests chalao, XML banne do, phir `junit` se publish karo. Publish ko pehle rakhoge to file abhi hai hi nahi. Sample mein echo pehle hai aur junit baad mein, taaki yeh order dikhe. Gradle surefire aksar `build/test-results` ke neeche XML likhta hai, lekin aapka layout alag ho sakta hai. Glob wahi honi chahiye jahan tool likhta hai. Galat glob missing file jaisa dikhta hai aur default pe build fail hoti hai. Pehle ek local run mein path dekh lo.
 
-## 3. Where the report sits
+Glob mein non-report files mat daalna. Pattern sirf report files pe ho. Sample path `build/test-results/*.xml` ek common shape hai, kisi private folder ka naam nahi. Copy karte waqt apna folder lagana. Command fail ho kar stage red kar de, phir bhi report chahiye ho to `post` baad ka topic hai. Shuruat mein seedha order rakho. Pehle red gate, phir report.
 
-### 3.1 The glob
+| | Test command ka exit | `junit` step |
+| --- | --- | --- |
+| Kya hai | Fail pe non-zero, build red | XML publish, failure pe yellow |
+| Syntax | `sh` ya echo ki jagah asli command | `junit 'build/test-results/*.xml'` |
+| Kab use karo | Har gate, yahi rukna hai | Jab detail log mein chahiye |
+| Speed ya memory | Process turant rukti hai | Report parse, UI mein list |
+| Common pitfall | Zero exit ke saath khali suite | `allowEmptyResults true` se khali pass |
 
-Gradle surefire aksar build/test-results ke neeche XML likhta hai, lekin aapka layout alag ho sakta hai. Glob wahi honi chahiye jahan tool likhta hai. Galat glob missing file jaisa dikhta hai aur default pe build fail hoti hai. Pehle ek local run mein path dekh lo. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+Exit code ko red gate rakho aur junit ko detail rakho, kyunki yellow akela deploy ko nahi rokta.
 
-Glob mein non-report files mat daalna. Jenkins docs kehte hain ki pattern sirf report files pe ho. Sample path build/test-results/*.xml ek common shape hai, aapki company ka private path nahi. Copy karte waqt apna folder lagana. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+### Sample kya sach mein karta hai
 
-### 3.2 Publish after the command
+File mein `agent any`, ek Test stage, echo, aur junit glob hai. `allowEmptyResults` nahi hai, isliye fail-on-empty rehta hai. `skipMarkingBuildUnstable` bhi nahi hai, isliye failure report unstable mark karti hai. Yeh teen facts file se seedhe nikalte hain. Example output tab ka sample hai jab XML mil gayi ho. Is page ne XML banayi nahi. Missing report aaye to path galat hai ya command ne file likhi hi nahi.
 
-Order yeh hai: tests chalao, XML banne do, phir junit se publish karo. Publish ko pehle rakhoge to file abhi hai hi nahi. Sample mein echo pehle hai aur junit baad mein, taaki yeh order dikhe. Echo XML nahi banata, yeh jaan lo. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+Copy ke baad echo hata kar apni test command likho. Glob ko us folder se match karo jahan XML banti hai. `allowEmptyResults true` tab tak mat likho jab tak aap jaan boojh kar optional report na bana rahe ho. Deploy ko us optional report pe mat taalo. Account id aur token is file mein nahi hain.
 
-Agar command fail ho kar sh stage ko red kar de, phir bhi aap report publish karna chahte ho to post ya catch ke baare mein baad mein padhna. Shuruat mein seedha order rakho. Pehle red gate, phir report. Dono ko ek step mein mat uljhao. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
+## Example
 
-## 4. Read the sample
-
-### 4.1 What is real
-
-File mein agent any, ek Test stage, echo, aur junit glob hai. allowEmptyResults likha nahi hai, isliye default fail-on-empty rehta hai. skipMarkingBuildUnstable bhi nahi hai, isliye failure report unstable mark karegi. Yeh teen facts file se seedhe nikalte hain. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
-
-Example output run unit tests aur junit report published dikhata hai. Yeh tab ka sample hai jab XML mil gayi ho. Is page ne XML banayi nahi. Agar aapki run pe missing report aaye to path galat hai ya command ne file likhi hi nahi. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
-
-### 4.2 What you will change
-
-Copy ke baad echo hatakar apni test command likho jo fail pe non-zero de. Glob ko us folder se match karo jahan XML banti hai. allowEmptyResults true tab tak mat likho jab tak aap jaan boojh kar optional report na bana rahe ho, aur deploy ko us optional report pe mat taalo. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
-
-Yellow unstable ko green success mat bolna interview mein. Bolo: exit code red gate hai, junit detail aur unstable signal hai, empty report default pe fail hai. Yeh teen line kaafi hain. Sample output ko live IRCTC system ka result mat samajhna. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh Jenkins junit step asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
+Neeche ki Test stage pehle echo chalati hai, phir XML glob publish karti hai. Step reference [junit](https://www.jenkins.io/doc/pipeline/steps/junit/) hai. Deploy agle chapter ka topic hai. Yahan sirf gate hai.
 
 ```groovy Jenkinsfile
 pipeline {
@@ -91,7 +78,7 @@ pipeline {
 }
 ```
 
-Example output, CI mein nahi chalta:
+Pehle andaaza lagao ki publish ki line command ke baad aayegi. Neeche ka text example output hai, live server nahi.
 
 ```output
 run unit tests
@@ -99,159 +86,68 @@ junit report published
 Finished: SUCCESS
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line echo ki hai. Doosri line tab ki hai jab report mil gayi ho. `Finished: SUCCESS` sample ka end hai, live suite ka result nahi. Yeh page ne XML nahi banayi. Khali glob pe yeh success nahi milna chahiye.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. `allowEmptyResults` default false kyun rehne do?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The test command exit code is the red gate. | Exit code red gate hai.
-line: The junit step publishes the report and can mark the build unstable. | junit report publish karta hai aur unstable mark kar sakta hai.
-line: An empty report is not a pass. | Khali report pass nahi hai.
-line: Do not set allowEmptyResults true at the start. | Shuru mein allowEmptyResults true mat karo.
-line: Publish the report after the command writes it. | Report tab publish karo jab command likh chuke.
-line: The sample did not run a test suite. | Sample ne suite nahi chalayi.
+:::answer
+Missing ya empty report pe build fail hoti hai, isliye test command bhool jaane par bhi pipeline green nahi dikhti. `true` misconfigured job ko chhupa deta hai. Shuruat mein option likho hi mat. Exit code alag se red gate rehta hai. junit detail aur yellow signal hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Test command ko zero exit de dena jab assertion fail ho. XML hone se red gate nahi banta.
+- `allowEmptyResults true` shuru mein laga dena. Khali folder pass dikhta hai.
+- Sirf unstable pe bharosa kar dena. Yellow deploy ko khud nahi rokta.
+- junit ko command se pehle rakh dena. Report file abhi bani hi nahi hoti.
+- Glob mein logs ya keys daal dena. Pattern sirf XML report pe hona chahiye.
 
 ## Summary
 
-- **1. Two different signals.** Gradle ya Maven test command jab fail hoti hai to process non-zero exit karti hai. sh step us exit ko build failure maanta hai. Yeh red gate hai. Sirf XML file bana kar command ko zero exit de doge to pipeline aage badh sakti hai, jo galat hai. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
-- **2. Empty is not green.** allowEmptyResults default false hota hai. Matlab report file missing ho ya result empty ho to build fail hoti hai. Yeh isliye accha hai kyunki test command bhool jaane par bhi pipeline green nahi dikhti. Khali folder ko pass mat kehna. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
-- **3. Where the report sits.** Gradle surefire aksar build/test-results ke neeche XML likhta hai, lekin aapka layout alag ho sakta hai. Glob wahi honi chahiye jahan tool likhta hai. Galat glob missing file jaisa dikhta hai aur default pe build fail hoti hai. Pehle ek local run mein path dekh lo.
-- **4. Read the sample.** File mein agent any, ek Test stage, echo, aur junit glob hai. allowEmptyResults likha nahi hai, isliye default fail-on-empty rehta hai. skipMarkingBuildUnstable bhi nahi hai, isliye failure report unstable mark karegi. Yeh teen facts file se seedhe nikalte hain.
-- **5. Edge.** Sirf report file bana kar exit zero dena gate nahi hai.
+- **Exit.** Test command fail pe non-zero deti hai. Wahi red gate hai.
+- **junit.** XML publish hoti hai. Failure report default pe build ko unstable karti hai.
+- **Empty.** Missing report fail hai, jab tak `allowEmptyResults` true na karo.
+- **Order.** Pehle command XML likhe, phir `junit` publish kare.
+- **Echo.** Sample ka echo suite nahi chalata. Asli command non-zero deni chahiye.
 
-## Practice Questions
+Agle chapter Deployments mein aap main branch, input, aur credential id padhoge.
 
-1. Red gate kaun sa signal hai?
+## Practice
 
-:::answer
-**Jawab:** Test command ka non-zero exit, jo sh step ko fail karta hai.
-
-1. Command zero exit pe na ruke.
-2. XML akeli kaafi nahi.
-3. Echo sample mein placeholder hai.
-
-**Edges:** Sirf report file bana kar exit zero dena gate nahi hai.
-:::
-
-2. junit failed test pe build ko kya mark karta hai?
+1. Exit code aur junit ka unstable alag kyun hain?
 
 :::answer
-**Jawab:** Default pe unstable, jab tak skipMarkingBuildUnstable na ho.
-
-1. Yellow ko red mat bolo.
-2. Detail report mein hai.
-3. Exit code alag signal hai.
-
-**Edges:** Unstable ko success ka replacement mat banao.
+Exit code non-zero ho to `sh` build ko red karta hai aur agli stage start nahi hoti. junit report publish karta hai aur failure pe default unstable, yaani yellow, mark karta hai. Yellow ka matlab result saaf nahi, lekin yeh red ka replacement nahi. Dono rakho. Command roke, report detail dikhaye. Sirf yellow pe deploy mat chalao.
 :::
 
-3. allowEmptyResults true kyun nahi likhte shuru mein?
+2. Khali XML success kyun nahi hai?
 
 :::answer
-**Jawab:** Kyunki missing report pe bhi build green dikh sakti hai.
-
-1. Default false rakho.
-2. Khali folder pass nahi hai.
-3. Docs kehte hain galti chhupti hai.
-
-**Edges:** Optional report deploy ka base nahi honi chahiye.
+`allowEmptyResults` default false hai. Report missing ho ya result empty ho to build fail hoti hai. Test file delete ho jaaye aur command phir bhi zero exit de, to khali XML green nahi honi chahiye. `true` yeh galti chhupa deta hai. Shuruat mein woh option mat likho.
 :::
 
-4. Glob galat ho to kya dikhega?
-
-:::answer
-**Jawab:** Missing report, aur default pe build fail.
-
-1. Local run mein path dekho.
-2. Non-report files glob mein mat lo.
-3. Sample path private nahi hai.
-
-**Edges:** Tool alag folder mein likhe to glob ko wahi le jao.
-:::
-
-5. Publish ko command se pehle kyun nahi rakhte?
-
-:::answer
-**Jawab:** Kyunki XML tab tak banti nahi.
-
-1. Pehle tests.
-2. Phir junit.
-3. Echo XML nahi banata.
-
-**Edges:** Post se publish baad ka topic hai.
-:::
-
-6. Zero tests green kyun nahi?
-
-:::answer
-**Jawab:** Gate ko expected count chahiye, khali pass nahi.
-
-1. Filter se saare tests na kat jaayein.
-2. Empty XML default pe fail hai.
-3. Yahan koi live count nahi hai.
-
-**Edges:** Deleted test file ko success mat maano.
-:::
-
-## Assignment
-
-Paper pe Test stage likho: pehle ek test command ka naam jo fail pe non-zero deti ho, phir junit glob. allowEmptyResults mat likho. Neeche teen lines likho: red signal kya hai, yellow signal kya hai, aur empty report pe kya hona chahiye. Koi asli failure count mat likhna. Yeh lesson ka shape hai, kisi live suite ka result nahi.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Test gate ke do signals kaun se hain?
+Test gate ke do signals kya hain?
 ---
-Pehla signal test command ka exit code hai. Non-zero exit sh step ko red karta hai. Doosra signal junit report hai jo detail dikhati hai aur default pe failed tests pe build ko unstable karti hai.
-
-Dono ko ek mat karo. Sirf XML se red gate nahi banta agar command zero exit de. Sirf exit code se bhi detail chhoot jaati hai ki kaun sa test toota. Sample mein echo placeholder hai, asli suite nahi.
+Pehla signal test command ka exit code hai. Assertion fail ho to process non-zero deti hai, aur sh build ko red karta hai. Doosra signal junit step hai, jo XML publish karta hai aur failure pe build ko unstable mark karta hai. Unstable yellow hai, red nahi. Dono ko ek saath rakho. Sirf report se pipeline nahi rukti agar command zero exit de de.
 :::
 
 :::qa
-Unstable aur failed mein farak kya hai?
+allowEmptyResults true shuru mein kyun nahi likhte?
 ---
-Failed, ya red, is sample ke hisaab se tab aata hai jab sh step non-zero exit dekhe. Unstable, ya yellow, junit step ka default hai jab report mein failure ho aur skipMarkingBuildUnstable na diya gaya ho.
-
-Yellow ko green mat bolna. Woh kehta hai report publish hui lekin saaf nahi hai. Red kehta hai command ne gate tod di. Interview mein yeh farak seedha bolo.
+Default false hai, isliye missing ya empty report build ko fail karti hai. true kar doge to test command bhool jaane par bhi job green dikh sakti hai. Docs is setting ko galti chhupane wali kehte hain. Sample mein option hai hi nahi. Path galat ho to build red honi chahiye. Khali folder pass nahi hai.
 :::
 
 :::qa
-Empty report ko pass kyun nahi maante?
+Report publish command se pehle kyun nahi hoti?
 ---
-Kyunki test command bhool sakti hai ya filter zero tests chhod sakta hai. allowEmptyResults ka default false hai, isliye missing ya empty result build ko fail karta hai. Docs kehte hain true karne se misconfiguration chhupti hai.
-
-Sample mein option likha nahi gaya taaki default rahe. Khali folder ko success likhna gate ko bekaar bana deta hai. Test file delete ho aur exit zero ho, tab bhi empty XML fail honi chahiye.
+junit us XML ko padhta hai jo test command likhti hai. Publish pehle ho to file abhi hai hi nahi, aur default missing report pe build fail hoti hai. Sample mein echo pehle hai aur junit baad mein, taaki order dikhe. Echo khud XML nahi banata. Apni repo mein echo ki jagah wahi command likho jo fail pe non-zero de, phir glob us folder pe ho jahan XML banti hai.
 :::
 
 :::qa
-Glob kaise choose karte hain?
+Unstable ko success kyun nahi bolte?
 ---
-Jahan tool XML likhta hai wahi path glob hona chahiye. Gradle often build/test-results use karta hai, lekin layout badal sakta hai. Galat glob missing file jaisa fail karta hai.
-
-Pattern mein sirf report files rakho, random logs nahi. Sample path ek common shape hai, kisi company ka private folder nahi. Local run se path dekh kar copy karo.
+Unstable ka matlab report mein failure thi, lekin build red exit se nahi ruki. Yellow result saaf nahi hota. Deploy ko is signal pe mat chalne do, kyunki baad ka step yellow ko ignore kar sakta hai. Asli rukna exit code se aata hai. Interview mein bolo: exit code red gate hai, junit detail aur unstable signal hai, empty report default pe fail hai.
 :::
-
-:::qa
-junit ko command se pehle chalana kyun galat hai?
----
-Report file command ke baad banti hai. Pehle publish karoge to file missing hogi aur default pe build fail hogi, chahe tests theek likhe hon. Order: command, file, phir junit.
-
-Echo sample mein file banata nahi. Woh sirf jagah dikhata hai. Asli command XML likhegi. Post block se publish karna baad ka topic hai jab red exit ke baad bhi report chahiye.
-:::
-
-:::qa
-Is chapter ka output live suite ka result hai?
----
-Nahi. Output example hai jisme echo line aur published line ka order hai. Is page ne tests chalaye nahi aur XML file banayi nahi. Koi failure count yahan sach ke tor pe nahi diya gaya.
-
-Apni run pe path aur exit code dekho. Missing report ka matlab glob ya command galat hai. Sample ko IRCTC ya kisi aur company ke production numbers mat samajhna.
-:::
-

@@ -2,247 +2,130 @@
 title: "Estimation and Bugs"
 slug: estimation-and-bugs
 section: agile
+description: "Points compare size with work you have done before. Severity says how bad a bug is. Priority says when you fix it."
+tags: ["points", "severity", "priority"]
 code: none
-description: "This is a 3, because we have done a status page before. The bug is high severity and medium priority A 3, because you have built a status page before. The bug is high severity and medium priority. Points are size, not hours, and they belong to the team. Severity is impact. Priority is order. They are different."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The first line in this chapter is: "This is a 3, because we have done a status page before. The bug is high severity and medium priority". A 3, because you have built a status page before. The bug is high severity and medium priority. Points are size, not hours, and they belong to the team. Severity is impact. Priority is order. They are different. The rule comes after the line. Say it with your mouth first. At work and outside, nobody waits while you stare at a chart.
+Hours feel exact and then slip. A point only says whether this story is bigger than the last one or about the same. One bug can stop every shopper, and another can show the wrong money once a year. An interviewer asks how severity differs from priority. Where you'll see this in a real job: the refund page says failed after the bank has sent the money, the harm is high, and the priority can stay medium if today's other bug is stopping every shopper.
 
-Keep this practice order. Say the line. Then look at how it is built. Then say the three situation lines. Then repair "This is 8 hours because I said so" into "This is a 3. We have built a status page before. The payment bug is high severity". Record one take on your phone. Listen once. Say the rushed word again. Then stop. You do not need ten takes.
+## Definition
 
-## 1. Say the line first
+A story point is a number that compares this story with work you have already built. It is not hours. A bug is a break in something that should have worked. Severity says how bad the break is. Priority says when you will fix it. The English terms are story point, bug, severity, and priority. One bug can be high severity and medium priority at the same time.
 
-### 1.1 The line in your mouth
+Tiny example: a status page has been built before, so you call refund status a 3. The page says failed after the money has gone, so the harm is high. The bug that hits every shopper is fixed first, so this bug's priority can stay medium.
 
-Say this first: "This is a 3, because we have done a status page before. The bug is high severity and medium priority". A 3, because you have built a status page before. The bug is high severity and medium priority.
+## How it works
 
-Points are size, not hours, and they belong to the team. Severity is impact. Priority is order. They are different. Today, in the office, say only that line to a colleague and stop. The listener should leave with one fact. If you start building the sentence from your first language, say the line again. They do not need the grammar name.
+### A point compares with work you have done
 
-### 1.2 Walk the flow
+A point is not a promise of hours. A point says: we have done this kind of thing before, and this one is smaller, the same, or bigger. The status page was a 3 last time. Refund status is about that size, because it is the same kind of page, so it is a 3. If it also needs a new bank call you have never built, the size is larger, maybe an 8. The number is a comparison. A team learns its own scale. One team's 3 is not another team's 3. Do not compare points across teams. The reason is that the number is tied to their past work, not to a universal hour.
 
-Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
+### The last sprint is evidence
 
-Size: Familiar, a 3. Split: Split an 8. Severity: How much damage. Priority: When to do it. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "This is a 3, because we have done a status page before. The bug is high severity and medium priority" again.
+Planning looks at the sum of the points. If the last sprint finished about 10 points, do not pull 30 this time. The last sprint is evidence. A wish is not evidence. This is why you stay away from hours. Hours look exact, then they slip, and the plan lies. A point only says "bigger than the last status page". If a story is an 8 and the sprint has room for a 3, cut the story. A point is not an excuse to squeeze a story into the week. A point shows that it will not fit.
 
-## 2. How the line is built
+### Severity is harm
 
-### 2.1 The pieces
+A bug is something that should have worked and did not. The page says refund failed after the bank has sent the money. That is a break. Severity asks how much harm there is. High means the user's money looks wrong, or the user cannot finish the job. Low means a label is wrong and the path still works. Severity is the name of the harm, not the calendar. Do not hide it. Rare or daily, the harm stays written on its own. The team can set severity from the harm, because the team runs the break and sees it.
 
-1 is small, 3 is familiar, 8 is a guess.
+### Priority is time
 
-Split an 8. Severity is damage. Priority is when. A wrong payment is high severity. A typo is low severity, and it can still be high priority on the homepage. Do not turn an estimate into a promise. Look at the team's average velocity, not one story as a vow.
+Priority asks when the fix will happen. A high severity bug can have medium priority when that path is rare and a different bug is stopping every shopper today. The every-shopper bug is fixed first. The rare one stays written as high severity, so the harm is not forgotten. Keep only priority and the harm of the rare bug disappears. Keep only severity and today's release stops while you grab the rare crash first. The product owner sets priority, because this is what users need this week. The team states the severity. The two talk. Neither quietly overwrites the other's word.
 
-### 2.2 The second piece
+| | Severity | Priority |
+| --- | --- | --- |
+| What it is | How bad the break is | When you fix it |
+| Syntax | High when money or the whole path breaks | Medium when it is rare and another bug stops everyone today |
+| When to use | When writing the harm, apart from the calendar | When writing this week's order |
+| Speed or memory | The harm stays remembered, even if the line is rare | This week's list stays short |
+| Common pitfall | Making a rare crash today's first job automatically | Keeping only priority and forgetting high harm |
 
-Do not turn an estimate into a promise.
+Keep both, because harm and time are different questions. High severity and medium priority can both be true.
 
-Do not turn an estimate into a promise. Look at the team's average velocity, not one story as a vow. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "This is a 3, because we have done a status page before. The bug is high severity and medium priority".
+## Example
 
-## 3. Three situations, one fact
+One bug is below. Guess which word is the harm and which word is the time, before you read the output. The text below is example output, not a live server.
 
-### 3.1 A short turn
+```text
+Page says refund failed after the bank sent the money
+Hits one shopper a year
+Every shopper is blocked by a different bug today
+```
 
-A four-line turn is enough. Do not look at notes.
+The text below is example output, not a live server.
 
-Here is the turn: The status page is a 3. We have done one before. The double charge is high severity. The homepage typo is high priority and low severity. Then ask: What do you think? That is enough for a standup, a counter, or a dinner table. Do not add a fifth line unless someone asks for it.
+```output
+severity: high
+priority: medium
+points for a familiar status page: 3
+```
 
-### 3.2 Who is listening
+The harm is high because the money looks wrong. The priority is medium because every shopper is stuck on a different bug today, and this path happens once a year. The point is 3 because a status page has been built before. The point does not say how bad the bug is. The point says size. Severity and priority are different columns.
 
-The fact can stay, while the line changes with the listener.
+Try it yourself. A label is wrong, the path still works, and every shopper sees that label today. What are the severity and the priority?
 
-Office: "I will not pad the points because I am afraid." Street: "A blocked road is high severity for an ambulance and low for a walk." Home: "I will explain severity and priority with the typo example." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
-
-## 4. The mistake and the repair
-
-### 4.1 The wrong line
-
-Do not keep "This is 8 hours because I said so". Keep "This is a 3. We have built a status page before. The payment bug is high severity".
-
-Hours are your speed. Points are the team's size. Severity is a different question.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
-
-### 4.2 Repair it out loud
-
-Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
-
-If you stall on the repair, say "Let me think." and then "This is a 3, because we have done a status page before. The bug is high severity and medium priority". Do not hide bugs inside story points. Count bugs separately, or velocity lies.
-
-## 5. Mistakes to drop
-
-Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
-
-### 5.1 The slip and the fix
-
-People say "This is 8 hours because I said so". Say "This is a 3. We have built a status page before. The payment bug is high severity" instead. Hours are your speed. Points are the team's size. Severity is a different question.
-
-### 5.2 Say the right line
-
-:::speak
-voice: en-US
-line: This is a 3. We have built a status page before. The payment bug is high severity | Hours are your speed. Points are the team's size. Severity is a different question.
+:::answer
+Severity is low, because the path works and the money is not cut. Priority can be high, because every shopper sees that label today. The harm is small and the time is soon. Do not merge the two words into one number.
 :::
 
-Press the speaker, wait, and repeat in the gap. Do not read ahead. One line, then your voice, then the next line.
+## Common mistakes
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: This is a 3, because we have done a status page before. The bug is high severity and medium priority. | A 3, because you have built a status page before. The bug is high severity and medium priority.
-line: I will not pad the points because I am afraid. | Use this with a teammate or a manager.
-line: A blocked road is high severity for an ambulance and low for a walk. | Use this outside, with a driver, a shop, or a stranger.
-line: I will explain severity and priority with the typo example. | Use this at home, with family or the people you live with.
-line: This is a 3. We have built a status page before. The payment bug is high severity. | Hours are your speed. Points are the team's size. Severity is a different question.
-line: Let me think. | Use this when you need a second, then finish the main line.
-line: What do you think? | Ask this back so the other person has a turn.
-line: We have done one before. | The second line of the short turn. Add it only if they are still listening.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Treating a point as hours. A point is a comparison with work you have done.
+- Treating two teams' points as one scale. Each team's 3 is its own.
+- Collapsing severity and priority into one word.
+- Treating high severity as always today's first job, even when the path is rare.
+- Pulling 30 points this time after the last sprint finished about 10.
 
 ## Summary
 
-- **1. Say the line first.** Say this first: "This is a 3, because we have done a status page before. The bug is high severity and medium priority". A 3, because you have built a status page before. The bug is high severity and medium priority.
-- **2. How the line is built.** 1 is small, 3 is familiar, 8 is a guess.
-- **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
-- **4. The mistake and the repair.** Do not keep "This is 8 hours because I said so". Keep "This is a 3. We have built a status page before. The payment bug is high severity".
-- **5. Edge.** Do not change your city or your job in this first pass.
+- **Point.** The number compares size with past work. A story like the status page is a 3.
+- **Not hours.** Hours feel exact and then slip. A point makes no such promise.
+- **Severity.** How much harm. Wrong money on the page is high.
+- **Priority.** When the fix happens. A rare high-harm bug can stay medium.
+- **Both.** Harm and time are different questions. One word does not erase the other.
 
-## Practice Questions
+This course ends here. The testing path continues with Test Frameworks.
 
-1. Say the main line as yourself.
+## Practice
 
-:::answer
-**Answer:** Model: This is a 3, because we have done a status page before. The bug is high severity and medium priority. Do not change your city or your job in this first pass.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: This is a 3, because we have done a status page before. The bug is high severity and medium priority
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Do not change your city or your job in this first pass.
-:::
-
-2. Say the same kind of fact about someone else.
+1. The last status page was a 3. Refund status is the same kind of page, and it also needs a new bank call you have never built. What number do you consider?
 
 :::answer
-**Answer:** Model: I will not pad the points because I am afraid. If an ending drops, say the line twice.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: I will not pad the points because I am afraid
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** If an ending drops, say the line twice.
+The page alone would be a 3, because you have built one. The new bank call makes the size larger, so bigger than 3, maybe an 8. This is not a promise of hours. If the sprint has no room, cut the story. Do not copy another team's 8.
 :::
 
-3. Say the negative, so the no is clear.
+2. A bug is high severity and medium priority. How can both be true?
 
 :::answer
-**Answer:** Model: This is a 3. We have built a status page before. The payment bug is high severity. A head shake is not a sentence.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: This is a 3. We have built a status page before. The payment bug is high severity
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** A head shake is not a sentence.
+Severity says the money looks wrong, so the harm is high. Priority says when the fix happens. If this path is once a year and every shopper is stuck today on a different bug, that other bug comes first. The rare bug stays written as high severity so the harm is not forgotten.
 :::
 
-4. Turn it into a question.
-
-:::answer
-**Answer:** Model: What do you think? Stop after the question. Do not answer it yourself.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: What do you think?
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Stop after the question. Do not answer it yourself.
-:::
-
-5. Repair the wrong line.
-
-:::answer
-**Answer:** Model: This is a 3. We have built a status page before. The payment bug is high severity. Hours are your speed. Points are the team's size. Severity is a different question.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: This is a 3. We have built a status page before. The payment bug is high severity
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Hours are your speed. Points are the team's size. Severity is a different question.
-:::
-
-6. Say two lines: the fact, then one detail.
-
-:::answer
-**Answer:** Model: This is a 3, because we have done a status page before. The bug is high severity and medium priority. We have done one before. Do not hide bugs inside story points. Count bugs separately, or velocity lies.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: This is a 3, because we have done a status page before. The bug is high severity and medium priority. We have done one before.
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Do not hide bugs inside story points. Count bugs separately, or velocity lies.
-:::
-
-## Assignment
-
-Today, say "This is a 3, because we have done a status page before. The bug is high severity and medium priority" to a colleague in the office, then add one detail from the short turn. Record it. Listen once. Repeat the word you rushed. Do not hide bugs inside story points. Count bugs separately, or velocity lies.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-I freeze in the middle. Which line should I keep ready?
+How is a story point different from hours?
 ---
-Keep this line ready: "This is a 3, because we have done a status page before. The bug is high severity and medium priority". A 3, because you have built a status page before. The bug is high severity and medium priority. Points are size, not hours, and they belong to the team. Severity is impact. Priority is order. They are different.
-
-If you stop in the middle, say "Let me think." and come back to the same line. Do not start a new story.
+A point compares this story with work the team has already done. A status page was a 3, so a new page of that kind is a 3. A new bank call makes it bigger. Hours feel exact and then slip. A point does not promise hours. One team's 3 is not another team's 3.
 :::
 
 :::qa
-In what order do the pieces of the line come?
+How do last sprint's points help the next sprint?
 ---
-1 is small, 3 is familiar, 8 is a guess. Split an 8. Severity is damage. Priority is when. A wrong payment is high severity. A typo is low severity, and it can still be high priority on the homepage.
-
-Do not turn an estimate into a promise. Look at the team's average velocity, not one story as a vow.
+If about 10 points finished last time, that is evidence. Pulling 30 this time is a wish, not evidence. A story that does not fit the sprint gets cut. A point is not an excuse to squeeze work into the week. It shows whether the story will fit.
 :::
 
 :::qa
-The wrong line feels close enough. People still understand me. Why change it?
+What is the difference between severity and priority?
 ---
-Hours are your speed. Points are the team's size. Severity is a different question. The line to keep is: "This is a 3. We have built a status page before. The payment bug is high severity".
-
-A listener can often guess the meaning. You still should not depend on that guess every time. The right line makes you clear with less effort from them.
+Severity asks how bad the break is. Wrong money, or a path that stops, is high. A wrong label with a path that still works is low. Priority asks when you will fix it. High severity and medium priority are both true when the path is rare and a different bug is stopping every shopper today.
 :::
 
 :::qa
-What is one version of this line at work?
+Why is high severity not always fixed first?
 ---
-Use this with a teammate or a manager. The line is: "I will not pad the points because I am afraid".
-
-In a standup or a short message, that one line is enough. Add a blocker or a question only if you have one.
+The bug that stops the most people today comes first. A rare crash stays written as high harm, and its priority can be medium. Severity alone stops today's release. Priority alone forgets the rare harm. The team states the harm. The product owner states this week's time.
 :::
-
-:::qa
-How do I say this outside work, without office words?
----
-Use this outside, with a driver, a shop, or a stranger. Say: "A blocked road is high severity for an ambulance and low for a walk". Use this at home, with family or the people you live with. Say: "I will explain severity and priority with the typo example".
-
-You can also use the short turn: The status page is a 3 We have done one before The double charge is high severity The homepage typo is high priority and low severity
-:::
-
-:::qa
-What do I say if I forget a word?
----
-Say "Let me think." Then use a plain word. Do not wait for the perfect noun.
-
-You can also ask: "What do you think?" Giving the other person a turn buys you a second.
-:::
-

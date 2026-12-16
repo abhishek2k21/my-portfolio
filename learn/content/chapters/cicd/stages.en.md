@@ -2,80 +2,67 @@
 title: "Stages and when"
 slug: stages
 section: cicd
+description: "A stage is a named phase. when decides that Deploy runs only on the main branch."
+tags: ["jenkins", "stage", "when"]
 code: none
-description: "A stage is a named phase, and when decides which branch runs that phase."
-tags: [jenkins, stage, when, branch]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A stage is a named phase of the pipeline, such as Test or Deploy. That name shows up in the log, so the name should say the work. A when block inside the stage decides whether this phase runs or is skipped. In the sample, Deploy runs only when the branch is main. When you retell this to a friend, use the demo order service and do not invent a private company story.
+Without a stage the log shows one long step, and a feature branch runs deploy too. You mix test and ship in one phase. Where you'll see this in a real job, Test runs on every branch, and Deploy runs only on main, because `when` checks the branch. An interviewer asks how a skip differs from a failure. This chapter teaches that order and that condition. Jenkins does not start here.
 
-The Test stage comes first and has no when, so it runs on every branch. Deploy comes after it, so this file cannot deploy without that test. This page does not start Jenkins. The syntax for when and stage is written on [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/). The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+## Definition
 
-## 1. Named phases
+A stage is a named phase of a pipeline, such as Test or Deploy. The log and the UI show the phase by that name. A `when` block inside the stage decides whether this phase runs or is skipped. A skip does not remove the stage from the file. The phase did not run in this run.
 
-### 1.1 Test then Deploy
+In a small example the Test stage has no `when`, so unit tests run on every branch. The Deploy stage has `when { branch 'main' }`, so a feature branch skips that phase. Echo is not a real deploy. It shows where the step sits. `when` and `steps` are different blocks.
 
-The order in the file is the order of the run: Test first, then Deploy. If you move Deploy above Test, a deploy can happen before the test, which is the opposite of this lesson. In a demo order service, unit tests come first, then sending it anywhere. Point at one line in the file and say what job that line has, then do the same for the next line.
+## How it works
 
-The stage name is the title in the log. Test and Deploy are short and clear. Do not give the second stage the name Test as well, or the log shows two identical titles and you cannot tell which one failed. One phase, one name. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
+### Test first, then Deploy
 
-### 1.2 Skip is not delete
+The order in the file is the order of the run: Test, then Deploy. Put Deploy first and the ship can happen before the test, which is the opposite of this lesson. On a demo order service the unit tests come first, then anything is sent. The stage name is the title in the log. Test and Deploy are short and clear. Do not name a second stage Test as well, or two titles look the same and you cannot tell which one failed.
 
-When the branch is not main, the Deploy stage is skipped. Skip does not mean the stage left the file. It means it did not run this time. Seeing skipped in the log is correct, not an error. A feature branch should not deploy, according to this sample. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+Test has no `when` so tests run on every pull request, even when there is no deploy. Bind the test to main as well and a bug hides on the feature branch until merge day. Check every branch, ship only from main. Those two rules stay together. Do not write one in the place of the other.
 
-Test is not skipped, because it has no when. That is on purpose. Tests should run on every pull request, even when there is no deploy. If tests also run only on main, a bug hides on the feature branch and bursts on merge day. If a step can fail, write down that the next step does nothing until that failure is fixed.
+### A skip is not a failure
 
-## 2. when branch main
+When the branch is not main, the Deploy stage is skipped. Skipped in the log is correct, not an error. A feature branch should not deploy in this sample. The stage stays in the file. This run left it out. The next run on main will run that same stage. Do not treat a skip as a delete, and do not call a skip a green pass. The phase never ran.
 
-### 2.1 The condition
+`when { branch 'main' }` is declarative syntax. Jenkins compares this run's branch with `main`. On a match, `steps` run. Without a match, the stage is skipped and the rest of the pipeline can continue. The string `main` must match your default branch. Some repos use `master`. If the name differs, deploy never runs and you will think Jenkins is broken. Check the branch name first.
 
-when { branch 'main' } is declarative syntax. Jenkins compares the branch of this run with main. If it matches, the steps run. If it does not match, the stage is skipped and the rest of the pipeline can continue when another stage remains. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+### when is not a git lock
 
-The string 'main' has to match your default branch. Some repos still use master. If the name in the file differs from the git default branch, deploy never runs and you may think Jenkins is broken. Check the branch name first. A green line with a skipped check is not a success, so name the check that must actually run.
+`when` is a pipeline rule, not a git lock. A person can still merge to main locally and run the job if the repo allows it. The real stop is branch protection: review, and no direct push. The two layers are different. The file says that in this pipeline the deploy stage runs only on main. Who may put code on main is what git settings decide. In an interview, name both layers. Do not treat the file as the whole security answer.
 
-### 2.2 Not a full lock
+If the Test stage fails, Deploy should not start, even on main. That is the pipeline default when you do not ignore a failure. That is why deploy sits after the test. Main should not ship with a broken test either. Do not write `catchError` at the start to change the result and move on. Learn the plain fail-stop first.
 
-when branch main is a pipeline rule, not a git lock. A person can still merge to main locally and start a run if the repo allows it. The real stop is branch protection: review, and no direct push. Those are two different things. When you retell this to a friend, use the demo order service and do not invent a private company story.
+### Parallel comes later
 
-Do not treat the file as the whole security answer. It says that in this pipeline the deploy stage runs only on main. Who may put code on main is what the git settings say. In an interview, mention both layers. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+Parallel means two stages run at the same time, such as unit tests and a style check. That is useful when neither one needs the other's result. Do not put Deploy in parallel with the tests, because deploy needs the test result. This sample has no parallel block, on purpose. A serial file is easier to read. When you can read serial order and `when` without a mistake, then think about parallel. That code is not shown here.
 
-## 3. Order is the safety
+Echo is not a real deploy. It shows that the step sits in `steps`, not inside `when`. The two blocks are separate. On a feature branch the second line should not appear. No live branch check happened here. The example output is the case where the branch is main.
 
-### 3.1 Fail closes deploy
+| | No `when` | `when { branch 'main' }` |
+| --- | --- | --- |
+| What it is | The phase runs on every run | The phase runs only on main |
+| Syntax | Only `stage` and `steps` | `when`, then `steps` |
+| When to use | Test, which every branch needs | Deploy, which a feature branch does not |
+| Speed or memory | Check time on every pull request | A skip saves the deploy time |
+| Common pitfall | Forgetting `when` on deploy | The wrong branch string instead of `main` |
 
-If the Test stage fails, Deploy should not start, even on main. That is the pipeline default when you do not ignore failures. That is why deploy sits after test. Main should not ship with a broken test either. Point at one line in the file and say what job that line has, then do the same for the next line.
+Keep Test without `when` and put `when branch main` on Deploy, because every branch needs the check and the ship stays on main.
 
-Some people use catchError or change currentBuild.result and move on. Do not write those shortcuts at the start. Learn a straight fail-stop first. When you truly want an optional check, make that a separate skippable stage, not the deploy. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
+### The branch string and the order
 
-### 3.2 Parallel comes later
+After you copy the file, replace echo with a test command and a deploy command only when the agent has the tools. Match the `when` string to your default branch. Do not write a secret in the deploy command. A credential id is a topic for another chapter. Put Deploy before Test and this file's lesson is gone. After a copy, read the order again. Then pick a feature branch name and say it: Test runs, Deploy is skipped.
 
-Parallel means two stages run at the same time, such as unit tests and a style check. That is useful when neither one needs the other's result. Do not put deploy in parallel with tests, because deploy needs the test result. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+A green line where Deploy was skipped can still mean the tests passed, but nothing was deployed. The log shows skipped on its own. Do not call that a pass. This file has no account id and no real token.
 
-This sample has no parallel block, on purpose. A serial file is easier to read. Add parallel after you can read a serial order and a when block without mistakes. First keep the two-stage file stable, including braces. If a step can fail, write down that the next step does nothing until that failure is fixed.
+## Example
 
-## 4. Read this file
-
-### 4.1 Line by line
-
-The file has agent any, then a Test stage with no when, then a Deploy stage whose when says branch main, then echo. Echo here is not a real deploy. It shows that the step sits inside steps, not inside when. when and steps are different blocks. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
-
-The example output shows unit tests and deploy only from main, then Finished SUCCESS. That example is the main-branch case. On a feature branch the second line should not appear, and the stage should be skipped. No live branch check happened here. A green line with a skipped check is not a success, so name the check that must actually run.
-
-### 4.2 What you replace
-
-In your repo, replace echo with a test command and a deploy command only when the agent has the tools. Match the branch string in when to your default branch. Do not write a secret inside the deploy command. A credential id is a later chapter, and the value still must not enter the file. When you retell this to a friend, use the demo order service and do not invent a private company story.
-
-If you place deploy before test, the lesson of this file is gone. After you copy it, read the order again. Then think of a feature branch name and say: Test runs, Deploy is skipped. That one-minute check stops a large mistake. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This Jenkinsfile with when is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
+The file below keeps `agent any`, then Test with no `when`, then Deploy that requires branch `main`. Stage and when are under [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/). Saving an artifact is the next chapter. Here you only have the phase and the condition.
 
 ```groovy Jenkinsfile
 pipeline {
@@ -98,7 +85,7 @@ pipeline {
 }
 ```
 
-Example output, not run in CI:
+Guess whether the second line appears on main. The text below is example output, not a live server.
 
 ```output
 unit tests
@@ -106,159 +93,68 @@ deploy only from main
 Finished: SUCCESS
 ```
 
-### 5.2 What you type next
+The first line is Test. The second line is Deploy, and this example is for a run whose branch is main. On a feature branch the second line does not appear, and the stage is skipped. `Finished: SUCCESS` is the end of the sample. This page did not check a branch. A live log adds timestamps.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. On a feature branch, which stage runs, and which stage is skipped?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Test runs on every branch. Deploy runs only on main. | Use this to summarize the file.
-line: A skip is not a failure. | Use this when the log says skipped.
-line: when is not branch protection. | Use this when security comes up.
-line: If Test fails, Deploy does not start. | Use this for the order.
-line: Do not put Deploy in parallel with Test. | Use this when someone wants speed.
-line: The example output is the main branch case. | Use this before you copy the log.
+:::answer
+Test runs, because it has no `when`. Deploy is skipped, because `when { branch 'main' }` does not match. A skip is not a failure. The stage stays in the file and simply does not run in this run. If Test fails, Deploy does not start even on main.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Putting Deploy before Test. The ship happens on code the tests never saw.
+- Adding `when branch main` on Test as well. A bug on the feature branch breaks on merge day.
+- Calling a skip a failure or a green pass. The phase never ran.
+- Leaving the string `main` when the default branch is `master`. Deploy stays skipped forever.
+- Treating `when` as git branch protection. It is a pipeline rule, not a lock on push.
 
 ## Summary
 
-- **1. Named phases.** The order in the file is the order of the run: Test first, then Deploy. If you move Deploy above Test, a deploy can happen before the test, which is the opposite of this lesson. In a demo order service, unit tests come first, then sending it anywhere. Point at one line in the file and say what job that line has, then do the same for the next line.
-- **2. when branch main.** when { branch 'main' } is declarative syntax. Jenkins compares the branch of this run with main. If it matches, the steps run. If it does not match, the stage is skipped and the rest of the pipeline can continue when another stage remains. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
-- **3. Order is the safety.** If the Test stage fails, Deploy should not start, even on main. That is the pipeline default when you do not ignore failures. That is why deploy sits after test. Main should not ship with a broken test either.
-- **4. Read this file.** The file has agent any, then a Test stage with no when, then a Deploy stage whose when says branch main, then echo. Echo here is not a real deploy. It shows that the step sits inside steps, not inside when. when and steps are different blocks.
-- **5. Edge.** If tests also run only on main, a bug hides on the feature branch.
+- **Order.** Test first, then Deploy. A failed test does not let deploy start.
+- **Test.** This stage has no `when`, so it runs on every branch.
+- **when.** `branch 'main'` skips Deploy on a feature branch.
+- **Skip.** The stage is not removed from the file. It did not run in this run, and that is not an error.
+- **Lock.** Branch protection is a separate layer. `when` is only a rule of this pipeline.
 
-## Practice Questions
+In the next chapter, Build artifacts, you will read the saved file, archive, and a fingerprint.
 
-1. Why does Test run on every branch in this file?
+## Practice
 
-:::answer
-**Answer:** Because the Test stage has no when block.
-
-1. With no when, the stage runs.
-2. A pull request needs tests.
-3. Deploy is in a separate stage.
-
-**Edges:** If tests also run only on main, a bug hides on the feature branch.
-:::
-
-2. What happens when when { branch 'main' } is false?
+1. Why is the Deploy stage skipped on a feature branch?
 
 :::answer
-**Answer:** The Deploy stage is skipped. It does not vanish from the file.
-
-1. Do not call a skip an error.
-2. Seeing skipped in the log is correct.
-3. Test still runs.
-
-**Edges:** If the branch is named master and the file says main, deploy never runs.
+Deploy has `when { branch 'main' }`. The feature branch name does not match main, so the steps do not run. The stage stays in the file. The log shows skipped, not an error. Test still runs, because it has no `when`. That is why a bug can be caught on the feature branch itself.
 :::
 
-3. Why is when not a substitute for branch protection?
+2. If the test fails and the branch is main, why does Deploy stay closed?
 
 :::answer
-**Answer:** when is a pipeline rule. Git decides who can push to main.
-
-1. The file limits deploy to main.
-2. Git adds review and blocks a direct push.
-3. Mention both layers in an interview.
-
-**Edges:** A run can still start after a local merge when the repo allows it.
+The pipeline does not move forward after a failure when you do not ignore the result. Main should not ship with a broken test either. That is why Deploy sits after Test. `when` only looks at the branch. The failure gate is separate. Both must be true: the branch is main, and Test passed.
 :::
 
-4. Why do you not put Deploy in parallel with Test?
-
-:::answer
-**Answer:** Deploy needs the test result.
-
-1. Use parallel when the results are independent.
-2. A style check can run with tests.
-3. This sample has no parallel block.
-
-**Edges:** Keep the serial file stable first, then think about parallel.
-:::
-
-5. Why does Deploy stop when Test fails, even on main?
-
-:::answer
-**Answer:** If you do not ignore the failure, the next stage does not start.
-
-1. The order is test, then deploy.
-2. Main does not ship a broken test either.
-3. Do not write catchError at the start.
-
-**Edges:** Make an optional check its own stage. Do not make deploy the skippable one.
-:::
-
-6. Which branch case is the example output?
-
-:::answer
-**Answer:** The main branch case, where both echo lines appear.
-
-1. On a feature branch the deploy line should not appear.
-2. No live check happened here.
-3. Echo is not a real deploy.
-
-**Edges:** when and steps are different blocks.
-:::
-
-## Assignment
-
-On paper, write the same two stages: Test with no when, and Deploy with when branch main. For a feature branch named release/demo, make a small table that says which stage runs and which stage is skipped. Then write one line about why branch protection is still separate. Do not replace echo with a real command in this assignment. Write down the brace count.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the relation between a stage and when?
+How do you write Test on every branch and Deploy only on main?
 ---
-A stage is a named phase. when is the decision inside that stage about whether the phase runs or is skipped in this run. You do not write when inside steps. It sits beside steps.
-
-In the sample, Test has no when and Deploy has branch main. Tests stay on every branch, and deploy narrows to one branch. The name becomes the title in the log, so do not give two stages the same name.
+The Test stage has no when, so it runs on every branch and every pull request. The Deploy stage has when { branch 'main' }, so a feature branch skips that phase. A skip is not a failure. The stage stays in the file. If Test fails, Deploy does not start even on main, because the pipeline stops on failure.
 :::
 
 :::qa
-What is the difference between a skip and a failure?
+Why are a skip and a failure different?
 ---
-A skip means the condition was false, such as the branch not being main. That can be expected. A failure means the step ran and went wrong, such as a broken test assertion.
-
-If Deploy shows skipped on a feature branch, the file is doing the right thing. If Test is red, fix the code or the command. Do not remove when. Do not treat the two messages as the same.
+A skip means the condition did not match, so the phase did not run in this run. A failure means the phase ran and a step returned a non-zero result. Skipped in the log is not an error. Do not call it a green pass either, because nothing was deployed. A skip of Deploy on a feature branch is expected. A skip of Test is not, because that stage has no when.
 :::
 
 :::qa
-What do you see when the branch string is wrong?
+Why does when branch main not lock git?
 ---
-If the git branch is master and the file says main, Deploy is always skipped. The log shows a skip instead of an error, so the log can look fine even though a deploy never happened.
-
-The first check is the branch name, not a Jenkins restart. Write the file string and the default branch on one line and compare them. Without a match, when never becomes true.
+This is a pipeline rule. It says when the deploy stage runs. Who may push straight to main is what branch protection decides: review, and no direct push. The two layers are different. Writing when alone does not make the repo safe. In an interview, name both the pipeline rule and the git setting.
 :::
 
 :::qa
-Why are a pipeline rule and git protection different?
+What happens with the wrong branch string?
 ---
-when says which branch runs the deploy stage in this job. It does not decide who may commit on that branch. That is git branch protection: review, and blocking a direct push.
-
-In an interview, only saying when is incomplete. Say that the file limits the stage and git protects the branch. Without one, the other is a hole.
+If the file says main and the repo's default branch is master, Deploy is skipped every time. You will think Jenkins is broken. Check the git branch name first, then match the when string to it. Test still runs, because it has no when. The deploy echo does not appear until the names match.
 :::
-
-:::qa
-Why is parallel not shown in this chapter?
----
-A serial order and when should be stable first. Parallel is for two independent stages, such as tests and a style check. Deploy needs the test result, so it does not sit in parallel with tests.
-
-The sample is serial on purpose so you can read braces and when together. Add parallel after this file makes sense without mistakes. Learn fail-stop first.
-:::
-
-:::qa
-Why would the example output be wrong for a feature branch?
----
-The example shows both echo lines, which is the main branch case. On a feature branch, deploy only from main should not print, because when is false and the stage is skipped.
-
-No live Jenkins checked a branch here. The output is a reading sample. On your own run, check whether the second line is present for that branch.
-:::
-

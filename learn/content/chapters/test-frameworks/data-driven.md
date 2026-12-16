@@ -2,40 +2,73 @@
 title: "Data-Driven Tests"
 slug: data-driven
 section: test-frameworks
-description: "Ek loop teen cases print karta hai: 100, 0, aur 10. Beech wala fail bhi loop ko nahi rokta."
-tags: [parameterized, data, junit]
+description: "Ek method teen rows chalata hai: 2+2=4, 0+5=5, aur 3+3=6. Teen lines pass hain. Copy kiye hue teen methods wahi rule teen jagah rakhte hain."
+tags: ["parameterized", "rows", "junit"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Data-driven test ek method hai aur kai rows. DataLoop teen cases print karta hai: case 1 pass 100, case 2 pass 0, case 3 pass 10. Yeh 25 guna 4, 10 guna 0, aur 5 guna 2 hain. DataFail unhi teen slots mein beech ko todta hai: case 2 fail expected 0 actual 9, aur loop case 3 tak chalta hai. Dono concept-model hain kyunki @ParameterizedTest jar nahi hai. Zomato ke teen totals classroom hain. Koi framework start nahi hota. Teen rows isliye hain taaki ek number se loop na samjho.
+Teen copy kiye methods mein ek hi rule teen jagah rehta hai. Check badlo to ek copy chhoot jati hai aur do pass rehte hain. Interviewer poochta hai ki ek method kai rows kyun chalata hai aur har row alag fact kyun hai. Asli job mein fee ki teen rows ek hi jod ka check share karti hain, aur buri row apni line pe fail hoti hai, poore method ko andha kiye bina.
 
-Fresher teen methods copy karta hai. Teen baar wahi assert, teen baar wahi bug. Loop ek jagah assert rakhta hai. Row badalti hai. Zomato jaisi list lambi hoti hai. Aap teen se rule seekhte ho. UI data-driven chapter ne cities dikhayi thi. Yahan numbers hain, wahi idea. Fail hone pe loop nahi rukta is model mein, taaki teeno lines dikhein. Real JUnit pehla assert pe ruk sakta hai. Aap farq note karo. Yahan teen lines zaroori hain.
+## Definition
 
-## 1. Teen passes
+Data-driven test ek method hai jo har row pe ek baar chalta hai. Har row inputs aur expected result hai. English mein ise parameterized test kehte hain. JUnit 5 `@ParameterizedTest` aur `@CsvSource` se rows deta hai. Is page pe rows ek array mein hain, kyunki woh jar classpath pe nahi hai. Method ek hai. Rows teen hain.
 
-### 1.1 Loop
+Chhota example: `2 + 2` expected 4, `0 + 5` expected 5, `3 + 3` expected 6. Teen lines `pass` hain. Rule jod hai. Numbers badalte hain.
 
-DataLoop teen arrays rakhta hai: price, qty, expected. Index same hai. actual price guna qty hai. Match pe pass aur number. Zomato total 100 pehli row hai, 25 aur 4. Zero qty dusri row hai, total 0, jo valid hai jab rule zero allow kare. Teesri 5 guna 2 = 10. Teen cases ek for loop mein hain. Aap array sort mat karo. Order output ka hissa hai. Parameterized test yahi karta, rows table se. Yahan table array hai. Concept-model comment hai kyunki annotation nahi hai.
+## How it works
 
-Case number 1 se shuru hota hai, index 0 se nahi, kyunki reader 1 samajhta hai. i+1 print hota hai. Zomato ke tester ko case 0 ajeeb lagega. Aap 1 rakhte ho. Teen rows kam hain aur kaafi hain. Chaarvi row nayi class mein. Purani teen lines locked hain. Agar aap 7 add karoge to expected file toot jayegi. Mat add karo. Nayi class, naya output, teen se zyada tab jab aap khud match kar sako.
+### Rule rehta hai, numbers badalte hain
 
-Teen cases ek loop mein hain. 25*4=100, 10*0=0, 5*2=10. Parameterized test ka model hai.
+Method woh fact hai jo nahi badalta: left aur right ka jod expected ke barabar hai. Row woh fact hai jo badalta hai: kaun se numbers. `2, 2, 4` pehli row hai. `0, 5, 5` doosri. `3, 3, 6` teesri. Zero alag method isliye nahi hai kyunki zero koi naya rule nahi hai. Woh sirf ek row hai. Teen rows isliye hain taaki aap dekh sako ki chhote numbers, zero, aur barabar jod ek hi check se guzarte hain. Naya rule, jaise text ka compare, is table mein mat daalo. Alag rule ka shape alag hota hai. Ek table ek sawal.
 
-```java DataLoop.java run
-public class DataLoop {
+### Teen copies alag ho jati hain
+
+Teen methods `twoPlusTwo`, `zeroPlusFive`, aur `threePlusThree` wahi `if` dohraate hain. Output bhi teen `pass` hai. Dikhta wahi hai. Farq tab aata hai jab check badle. Aap teen jagah edit karte ho aur ek chhoot jati hai. Chhoti copy pass rehti hai, naya rule fail hona chahiye tha. Ek method ka matlab ek jagah. Row ka number badlo, `if` ek baar badlo. Copy isliye shuru hoti hai kyunki pehli do tests chhoti lagti hain. Teesri aate aate rule fisal chuka hota hai. Page doosra program wahi copies dikhata hai, taaki aap output same dekho aur jagah teen dekho.
+
+### Buri row sirf apni line fail karti hai
+
+Is sample ki teenon rows sahi hain, isliye teen `pass` hain. Tarika phir bhi alag rakhta hai. Agar doosri row expected 9 hota aur jod 5 hota, doosri line `fail` kehti aur pehli aur teesri `pass` rehti. Wajah yeh hai ki loop har row ko alag call karta hai. Ek return poori table ko nahi rokta, kyunki agla row agla `println` hai. Copy wale teen methods bhi alag fail de sakte hain, par aapko teen bodies padhni padti hain yeh dekhne ke liye ki rule wahi hai. Rows mein rule ek baar likha hai. Fail ki line row ka number ya numbers dikha sakti hai. Is page pe sab `pass` hain, isliye numbers print nahi hue. Alag line phir bhi har row ki hai.
+
+### `@CsvSource` asli list hai
+
+Asli JUnit rows ko text mein likhta hai. `@ParameterizedTest` method ko har row pe chalata hai. `@CsvSource` woh rows hai: `"2, 2, 4"` aur uske saath do aur. Annotation Java file mein import nahi hai. Text fence mein hai. Array uska stand-in hai jo `javac` se chalta hai. Print ka order rows ka order hai, taaki output tikka rahe. Seekh order nahi hai. Seekh yeh hai ki har row usi rule ka ek case hai. Row ulta karoge to lines ka order badlega aur sample tootega. Nayi class mein naya order likh sakte ho. Yahan teen rows isi order mein band hain.
+
+| | Teen copy methods | Ek method aur rows |
+| --- | --- | --- |
+| Kya hai | Wahi if teen jagah | Ek if, teen rows |
+| Syntax | Teen method, teen naam | `@ParameterizedTest` aur `@CsvSource` |
+| Kab use karo | Jab rule sach mein alag ho | Jab sirf numbers badlen |
+| Speed ya memory | Teen bodies, ek edit chhoot sakti hai | Ek body, har row ek line |
+| Common pitfall | Teesri copy purana rule reh jaye | Do alag rules ek table mein |
+
+Ek method aur rows chuno jab rule wahi ho aur numbers badlen, kyunki ek edit har row ko theek karti hai. Alag rule ko copy mat kaho. Uske liye alag method hai.
+
+## Example
+
+Pehla program ek method se teen rows chalata hai. Output se pehle guess karo: teen lines kya hongi.
+
+```java RowChecks.java run
+public class RowChecks {
+    static String check(int left, int right, int expected) {
+        int actual = left + right;
+        if (actual == expected) {
+            return "pass";
+        }
+        return "fail: expected " + expected + " got " + actual;
+    }
+
     public static void main(String[] args) {
-        // concept-model
-        int[] price = {25, 10, 5};
-        int[] qty = {4, 0, 2};
-        int[] expected = {100, 0, 10};
-        for (int i = 0; i < price.length; i++) {
-            int actual = price[i] * qty[i];
-            if (actual == expected[i]) {
-                System.out.println("case " + (i + 1) + " pass " + actual);
-            } else {
-                System.out.println("case " + (i + 1) + " fail " + actual);
-            }
+        // one method runs three rows: 2+2, 0+5, and 3+3
+        int[][] rows = {
+            {2, 2, 4},
+            {0, 5, 5},
+            {3, 3, 6}
+        };
+        for (int[] row : rows) {
+            System.out.println(check(row[0], row[1], row[2]));
         }
     }
 }
@@ -44,32 +77,54 @@ public class DataLoop {
 **Expected output**
 
 ```output
-case 1 pass 100
-case 2 pass 0
-case 3 pass 10
+pass
+pass
+pass
 ```
 
-### 1.2 Beech ka fail
+Pehli row `2 + 2` aur 4 hai. Doosri `0 + 5` aur 5 hai. Teesri `3 + 3` aur 6 hai. Teenon `pass` hain kyunki jod expected se milta hai. Asli annotations text mein yeh hain.
 
-DataFail actual 100, 9, 10 rakhta hai aur expected 100, 0, 10. Beech galat hai. Line fail expected 0 actual 9 hai. Loop return nahi karta. Teesra pass dikhta hai. Zomato ki list mein ek galat row baaki ko chhupa nahi deni chahiye. Aap count 2 pass 1 fail likh sakte ho. Sirf pehla fail dikhana jhooth hai. Yahan pehla pass hai aur doosra fail, teesra pass. Report teeno lines rakhe. Real JUnit ek assert pe rukega agar aap ek method mein assert lagao. Is model mein har row apni line hai, isliye aage badhta hai. Farq yaad rakho.
+```text
+@ParameterizedTest
+@CsvSource({
+  "2, 2, 4",
+  "0, 5, 5",
+  "3, 3, 6"
+})
+void adds(int left, int right, int expected) {
+}
+```
 
-9 kahan se aaya, yeh bug ka sawal hai. Expected 0 tha, qty 0. Actual 9 matlab koi aur factor. Zomato total mein extra item ho sakta hai classroom story mein. Aap message se shuru karte ho. Sirf case 2 fail kaafi nahi. expected aur actual hain. Assertions chapter ka format yahi hai. Aap use loop mein le aaye. Naya shabd nahi. Wahi fail line. Teen cases, ek format.
+Doosra program wahi teen facts teen methods mein rakhta hai. Output se pehle guess karo: kya lines phir bhi teen `pass` hain.
 
-Teen cases mein beech wala fail hai. Loop rukta nahi. Expected aur actual line mein hain.
-
-```java DataFail.java run
-public class DataFail {
-    public static void main(String[] args) {
-        // concept-model
-        int[] actual = {100, 9, 10};
-        int[] expected = {100, 0, 10};
-        for (int i = 0; i < actual.length; i++) {
-            if (actual[i] == expected[i]) {
-                System.out.println("case " + (i + 1) + " pass");
-            } else {
-                System.out.println("case " + (i + 1) + " fail expected " + expected[i] + " actual " + actual[i]);
-            }
+```java CopiedChecks.java run
+public class CopiedChecks {
+    static String twoPlusTwo() {
+        if (2 + 2 == 4) {
+            return "pass";
         }
+        return "fail";
+    }
+
+    static String zeroPlusFive() {
+        if (0 + 5 == 5) {
+            return "pass";
+        }
+        return "fail";
+    }
+
+    static String threePlusThree() {
+        if (3 + 3 == 6) {
+            return "pass";
+        }
+        return "fail";
+    }
+
+    public static void main(String[] args) {
+        // three copied methods repeat the same kind of check
+        System.out.println(twoPlusTwo());
+        System.out.println(zeroPlusFive());
+        System.out.println(threePlusThree());
     }
 }
 ```
@@ -77,208 +132,73 @@ public class DataFail {
 **Expected output**
 
 ```output
-case 1 pass
-case 2 fail expected 0 actual 9
-case 3 pass
+pass
+pass
+pass
 ```
 
-## 2. Ek method
+Output milta hai. Jagah nahi milti. Teen bodies hain, teen jagah galti chhoot sakti hai. Rows wale program mein `if` ek hai. Yahi farak hai. `pass` same hone se copies sahi tarika nahi ban jati.
 
-### 2.1 Copy mat karo
+Khud try karo. Doosri row expected 9 ho aur jod 5 rahe. Teen lines kya hongi?
 
-Teen methods likhoge to multiply ka bug teen jagah fix hoga. Loop mein ek jagah. Zomato ke sau items hon to copy impossible hai. Teen rows se aap yeh mehsoos karte ho. Data alag array mein hai, logic loop mein. Framework ke data folder yahi idea tha. Yahan array us folder ka model hai. Annotation @CsvSource hota. Aap use likhte nahi kyunki import tootega. Comment concept-model kaafi hai. Interview mein bolo: one method, three rows, I did not import JUnit.
-
-Row ka shape same rakho. price, qty, expected. Chaarva column tab jab har row use kare. Zomato city naam tab jab UI test ho. Yahan number test hai. Shape mix mat karo. Ek row mein string aur doosri mein int, loop tootega. Sample teeno int hain. Aap assignment mein string city tab jodna jab teenon rows pe ho. Aur expected lines badalna. Purane arrays mat chhedna.
-
-### 2.2 Independent rows
-
-Row 2 ko row 1 ke 100 ki zaroorat nahi. Woh apna 0 expect karti hai. Zomato ke do orders ek cart share na karen. Yahi independence hai. Agar aap running total rakho to order badalte hi assert tootega. Sample mein running total nahi hai. Har actual sirf us row ke price aur qty se banta hai. Parallel chapter iske baad aayega. Shared total wahan aur tez tootega. Abhi sequential mein bhi mat share karo.
-
-Fixed order ka matlab rows ek doosre pe depend karti hain, yeh nahi. Matlab output file stable hai. Zomato list user ke hisaab se sort ho sakti hai. Classroom array nahi hoti. Aap sort tab karo jab test sort ka ho. Yahan test multiply ka hai. Sort chupake mat karo. DataFail ka beech wala index 1 hai. Use hataoge to case numbers badlenge. Locked rakho.
-
-## 3. Kitni rows
-
-### 3.1 Representatives
-
-Teen rows teen sawal hain: normal multiply, zero qty, chhota multiply. Zomato ke har dish ka row nahi chahiye. Equivalence: ek representative. 25 aur 4 normal class hai. 0 alag class hai kyunki total 0 hota hai. 5 aur 2 wahi normal class ka doosra sample hai, loop dikhane ke liye, naya rule nahi. Aap chaarva normal row se kuch naya nahi seekhte. Isliye teen. Homework mein naya rule ho to nayi row, nayi class. Purani teen mat badhana.
-
-Negative qty is loop mein nahi hai. Woh throw wala case hai, assertions chapter mein. Use data row mat banao jab tak expected throw na ho. Zomato qty -1 alag test hai. Mix karoge to loop ka pass throw ko chhupa dega. Alag method. Data-driven tab jab expected value ek hi type ka ho. Kabhi number kabhi exception, woh do tests hain. Sample teeno numbers hain. Saaf hai.
-
-### 3.2 Report
-
-DataFail ki report 2 pass aur 1 fail hai. Sirf fail dikhana scope chhupata hai. Zomato ke dashboard mein bhi teeno hone chahiye. Aap dashboard claim nahi karte. Aap teen lines gin te ho. case 2 ka expected aur actual likho. Build lesson-42 notebook mein. Program build print nahi karta. Aap jodte ho. Percent 66 mat likho bina count ke. Count pehle. Do aur ek seedha hai.
-
-Agar runner pehle fail pe ruke to aap case 3 ka result nahi jaante. Note likho: model continued, real runner may stop. Yeh honesty hai. Zomato ke JUnit run mein case 3 skip ho sakta hai. Use pass mat samajhna. Skip alag hai. Is model mein skip nahi, pass hai, kyunki loop chalta hai. Dono duniya alag hain. Comment mein farq likho jab aap real runner pe jao. Abhi model ki teen lines sach hain.
-
-## 4. Parallel se pehle
-
-### 4.1 Agle chapter ka join
-
-Agle chapter mein do results join honge fixed order mein. Data rows yahan teen hain aur sequential hain. Parallel unhe ek saath chala sakta hai. Shared array kharab ho jayega. Zomato ke do orders ek list mein likhte waqt lock chahiye. Aap abhi lock nahi seekh rahe. Aap seekh rahe ho ki model race nahi karega. Pehle teen lines stable. Phir do results ko array mein rakh kar print. Thread nahi. Yahi agla page hai.
-
-Assignment: nayi class mein chaarva case 8 guna 2 = 16 pass, aur ek galat actual se fail line. Teen purane cases bhi rakho taaki loop chaar dikhe. concept-model. DataLoop.java mat badalna. Zomato dish ka naam mat jodna jab tak charon rows pe na ho. Output char lines. Case number 1 se. Expected aur actual fail pe likho.
-
-### 4.2 Bolna
-
-Ek minute: one method, three rows, 100 then 0 then 10. The middle fail is expected 0 actual 9 and the loop still prints case 3. I did not import ParameterizedTest. Zomato is the story. Phir DataLoop ki teen lines dikhao. Itna kaafi hai. Annotation ka syntax mat ratto. Loop dikhao.
-
-Teen cases yaad rehni chahiye bina file khole. 100, 0, aur 10. Aur beech ka 9, expected 0 actual 9. Yahi is chapter ka dil hai. Zomato ke sau rows baad mein aayenge. Aaj teen representatives kaafi hain. Parallel agla hai, race ke bina, fixed order ke saath. Aap taiyar ho kyunki loop aur fail line dono aapke muh mein hain.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: One method runs three cases. | Ek method teen cases chalata hai.
-line: The cases are 100, 0, and 10. | Cases 100, 0, aur 10 hain.
-line: The middle fail does not stop the loop in this model. | Is model mein beech ka fail loop nahi rokta.
-line: I did not import a parameterized test annotation. | Maine parameterized annotation import nahi kiya.
-line: Har row apna expected laati hai.
-line: A real runner may stop. This model continues. | Real runner ruk sakta hai. Yeh model aage badhta hai.
+:::answer
+Pehli `pass`, doosri `fail: expected 9 got 5`, teesri `pass`. Loop agli row ko nahi rokta. Copy wale program mein sirf `zeroPlusFive` badlega, aur doosri body chhoot sakti hai. Ek method mein expected 9 ek hi jagah likha jata hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Wahi `if` teen methods mein copy karna, phir ek edit chhod dena.
+- Jod aur text compare ko ek hi row table mein daalna.
+- Zero ko alag rule maan kar alag method bana dena.
+- Buri row pe poori table ka loop rok dena, taaki baaki rows chhup jayein.
+- `@CsvSource` ko Java import bana dena jab jar classpath pe nahi hai.
 
 ## Summary
 
-- **1. Teen passes.** DataLoop teen arrays rakhta hai: price, qty, expected. Index same hai. actual price guna qty hai. Match pe pass aur number. Zomato total 100 pehli row hai, 25 aur 4. Zero qty dusri row hai, total 0, jo valid hai jab rule zero allow kare. Teesri 5 guna 2 = 10. Teen cases ek for loop mein hain. Aap array sort mat karo. Order output ka hissa hai. Parameterized test yahi karta, rows table se. Yahan table array hai. Concept-model comment hai kyunki annotation nahi hai.
-- **2. Ek method.** Teen methods likhoge to multiply ka bug teen jagah fix hoga. Loop mein ek jagah. Zomato ke sau items hon to copy impossible hai. Teen rows se aap yeh mehsoos karte ho. Data alag array mein hai, logic loop mein. Framework ke data folder yahi idea tha. Yahan array us folder ka model hai. Annotation @CsvSource hota. Aap use likhte nahi kyunki import tootega. Comment concept-model kaafi hai. Interview mein bolo: one method, three rows, I did not import JUnit.
-- **3. Kitni rows.** Teen rows teen sawal hain: normal multiply, zero qty, chhota multiply. Zomato ke har dish ka row nahi chahiye. Equivalence: ek representative. 25 aur 4 normal class hai. 0 alag class hai kyunki total 0 hota hai. 5 aur 2 wahi normal class ka doosra sample hai, loop dikhane ke liye, naya rule nahi. Aap chaarva normal row se kuch naya nahi seekhte. Isliye teen. Homework mein naya rule ho to nayi row, nayi class. Purani teen mat badhana.
-- **4. Parallel se pehle.** Agle chapter mein do results join honge fixed order mein. Data rows yahan teen hain aur sequential hain. Parallel unhe ek saath chala sakta hai. Shared array kharab ho jayega. Zomato ke do orders ek list mein likhte waqt lock chahiye. Aap abhi lock nahi seekh rahe. Aap seekh rahe ho ki model race nahi karega. Pehle teen lines stable. Phir do results ko array mein rakh kar print. Thread nahi. Yahi agla page hai.
-- **5. Edge.** Model continued likho jab farq ho.
+- **Ek method.** Rule ek baar likha hai. Rows numbers badalti hain.
+- **Teen rows.** `2+2=4`, `0+5=5`, aur `3+3=6` teen `pass` dete hain.
+- **Alag line.** Buri row sirf apni line fail karti hai. Baaki `pass` rehte hain.
+- **Copy.** Teen methods wahi output de sakte hain aur teen jagah fisal sakte hain.
+- **`@CsvSource`.** Asli list text mein hoti hai. Yahan array woh list hai.
 
-## Practice Questions
+Agla chapter Parallel Runs hai. Wahan do checks ek saath chalte hain, apna result alag rakhte hain, aur print `a` phir `b` hota hai.
 
-1. DataLoop ki teen lines kya hain?
+## Practice
 
-:::answer
-**Jawab:** case 1 pass 100, case 2 pass 0, case 3 pass 10.
-
-1. 25*4, 10*0, 5*2.
-2. Ek loop hai.
-3. Case number 1 se hai.
-4. Annotation nahi hai.
-
-**Edges:** Zomato ka menu nahi hai.
-:::
-
-2. DataFail beech mein kya karta hai?
+1. Teen copy methods `pass` dete hain. Phir bhi rows wala method kyun rakhen?
 
 :::answer
-**Jawab:** case 2 fail expected 0 actual 9. case 3 phir bhi pass.
-
-1. Loop return nahi karta.
-2. Count 2 pass 1 fail.
-3. Sirf pehla fail jhooth hai.
-4. Real runner ruk sakta hai.
-
-**Edges:** Model continued likho jab farq ho.
+Output ab milta hai. Kal check badlega to teen bodies mein se ek purani reh sakti hai. Rows mein `if` ek hai, isliye ek edit har row ko lagti hai. `0 + 5` naya rule nahi, sirf ek row hai.
 :::
 
-3. Teen methods ki jagah loop kyun?
+2. `@CsvSource` ki teesri row `3, 3, 6` hai. Method kitni baar chalti hai, aur har baar kya same hai?
 
 :::answer
-**Jawab:** Bug ek jagah fix hota hai. Sau rows copy nahi hoti.
-
-1. Data array mein hai.
-2. Logic loop mein hai.
-3. CsvSource import nahi karte.
-4. Shape same rakho.
-
-**Edges:** Ek row string aur ek int mat milao.
+Method teen baar chalti hai, har row pe ek baar. Jo same hai woh rule hai: jod expected ke barabar ho. Jo badalta hai woh left, right, aur expected hain. Teeno rows `pass` kehti hain kyunki `3 + 3` 6 hai, `2 + 2` 4 hai, aur `0 + 5` 5 hai.
 :::
 
-4. Rows independent kaise hain?
-
-:::answer
-**Jawab:** Har actual sirf us row ke price aur qty se banta hai. Running total nahi.
-
-1. Row 2 ko 100 nahi chahiye.
-2. Share parallel mein tez tootega.
-3. Order output ke liye fixed hai.
-4. Sort tab jab test sort ka ho.
-
-**Edges:** Do orders ek cart share na karen.
-:::
-
-5. Negative qty is loop mein kyun nahi?
-
-:::answer
-**Jawab:** Woh throw case hai. Expected type alag hai. Do tests.
-
-1. Sample teeno numbers hain.
-2. 0 valid total hai.
-3. -1 alag method.
-4. Mix throw ko chhupa dega.
-
-**Edges:** Data-driven tab jab type same ho.
-:::
-
-6. Kitni rows kaafi hain?
-
-:::answer
-**Jawab:** Teen: normal, zero, aur loop dikhane wala doosra normal. Naya rule ho to nayi class.
-
-1. Har dish ka row nahi.
-2. Equivalence representative hai.
-3. Purani teen mat badhana.
-4. Percent bina count ke nahi.
-
-**Edges:** 2 pass 1 fail seedha hai.
-:::
-
-## Assignment
-
-Nayi class mein chaar cases: purane teen aur 8*2=16 pass, plus ek galat actual ki fail line jisme expected aur actual hon. concept-model. DataLoop.java mat badalna. Zomato dish tabhi jodna jab charon rows pe ho. Case number 1 se. Char ya paanch lines.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 Data-driven test kya hai?
 ---
-Ek method, kai rows. Teen cases 100, 0, aur 10 ek loop mein hain. Beech ka fail loop nahi rokta is model mein.
-
-ParameterizedTest import nahi hai. Zomato menu nahi hai. Annotation ki jagah array hai.
+Ek method hai jo har row pe ek baar chalta hai. Row inputs aur expected result hai. JUnit 5 ise `@ParameterizedTest` aur `@CsvSource` se likhta hai. Is page pe array wahi rows hai, kyunki jar nahi hai. `2+2=4`, `0+5=5`, aur `3+3=6` teen `pass` dete hain. Rule ek hai, numbers teen hain.
 :::
 
 :::qa
-Loop pehli fail pe kyun nahi rukta?
+Teen copy methods same output de to bura kya hai?
 ---
-Taaki teeno lines dikhein. Count 2 pass 1 fail ho sake. Sirf ek fail scope chhupata hai.
-
-Real JUnit ruk sakta hai. Note likho model continued. Skip ko pass mat samjho.
+Aaj output milta hai, isliye galti chhupi rehti hai. Kal `if` badlega to teen jagah edit karni padegi aur ek chhoot sakti hai. Chhoti copy pass rehti hai jab naya rule fail maangta hai. Ek method ek jagah hai. Row sirf numbers badalti hai.
 :::
 
 :::qa
-Teen methods se loop better kyun hai?
+Buri row baaki rows ko kyun nahi rokti?
 ---
-Bug ek jagah fix hota hai. Sau rows copy nahi hoti. Data array mein, logic loop mein.
-
-Shape same rakho. CsvSource yahan import nahi hota.
+Loop har row ko alag call karta hai aur alag line print karta hai. Doosri row fail ho to pehli aur teesri `pass` reh sakti hain. Poora method ek return pe ruk jaye to baaki cases chhup jaate hain. Is sample mein teenon sahi hain, isliye teen `pass` dikhte hain. Tarika phir bhi har row ko alag rakhta hai.
 :::
 
 :::qa
-Rows independent kaise rehti hain?
+Zero wali row alag method kyun nahi hai?
 ---
-Har actual sirf us row ke numbers se banta hai. Running total nahi. Do orders ek cart share nahi karte.
-
-Order output ke liye fixed hai, dependency ke liye nahi. Sort chupake mat karo.
+`0 + 5` wahi rule hai jo `2 + 2` hai. Zero koi naya sawal nahi hai. Alag method tab banta hai jab rule badle, jaise exception ya text. Yahan expected 5 hai aur jod 5 hai, isliye line `pass` hai. Teen rows ek table mein isliye hain taaki zero bhi usi check se guzre.
 :::
-
-:::qa
-Negative qty loop mein kyun nahi hai?
----
-Expected type alag hai, throw. Numbers wale loop mein exception mix mat karo.
-
-0 valid total hai. -1 alag method hai. Sample teeno ints hain.
-:::
-
-:::qa
-Kitni rows kaafi hain?
----
-Teen: normal, zero, aur loop dikhane wala doosra normal. Har dish nahi. Naya rule nayi class.
-
-Equivalence yahan hai. Percent bina 2 aur 1 ke nahi.
-:::
-

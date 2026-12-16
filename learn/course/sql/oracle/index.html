@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Oracle — SQL &amp; Databases" data-title-en="Oracle — SQL &amp; Databases" data-desc-hi="Oracle relational database hai. SQL ka core wahi rehta hai. Type, khali string, sequence, aur page ki line badal jaati hai." data-desc-en="Oracle is a relational database. The SQL you know stays the core. The type, the empty string, the sequence, and the page syntax change." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Oracle — SQL &amp; Databases</title>
+  <meta name="description" content="Oracle relational database hai. SQL ka core wahi rehta hai. Type, khali string, sequence, aur page ki line badal jaati hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/" data-chapter-link="sql/dbms-basics"><span class="num">01</span><span class="nav-title"><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/sql-crud/" data-chapter-link="sql/sql-crud"><span class="num">02</span><span class="nav-title"><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/filtering-sorting/" data-chapter-link="sql/filtering-sorting"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filtering aur sorting</span><span class="lang-en">Filtering and sorting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/aggregation-groupby/" data-chapter-link="sql/aggregation-groupby"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/joins/" data-chapter-link="sql/joins"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/subqueries-cte/" data-chapter-link="sql/subqueries-cte"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Subqueries aur CTE</span><span class="lang-en">Subqueries and CTEs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/window-functions/" data-chapter-link="sql/window-functions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Window functions</span><span class="lang-en">Window functions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/keys-constraints/" data-chapter-link="sql/keys-constraints"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Keys aur constraints</span><span class="lang-en">Keys and constraints</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/indexes/" data-chapter-link="sql/indexes"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/transactions-acid/" data-chapter-link="sql/transactions-acid"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/normalization/" data-chapter-link="sql/normalization"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/views-stored-procedures/" data-chapter-link="sql/views-stored-procedures"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/query-optimization/" data-chapter-link="sql/query-optimization"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/project-college-office/" data-chapter-link="sql/project-college-office"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: College office</span><span class="lang-en">Project: College office</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle/" aria-current="page" data-chapter-link="sql/oracle"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Oracle</span><span class="lang-en">Oracle</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/jdbc/" data-chapter-link="sql/jdbc"><span class="num">16</span><span class="nav-title"><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/nosql-mongodb/" data-chapter-link="sql/nosql-mongodb"><span class="num">17</span><span class="nav-title"><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/redis/" data-chapter-link="sql/redis"><span class="num">18</span><span class="nav-title"><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="sql/oracle">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Oracle</span><span class="lang-en">Oracle</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 15 of 18</p>
+      <p class="lede">Oracle relational database hai. SQL ka core wahi rehta hai. Type, khali string, sequence, aur page ki line badal jaati hai.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=varchar2">varchar2</a> <a class="tag" href="../../../search/?tag=sequence">sequence</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-khali-string-null-ban-jati-hai">Khali string NULL ban jati hai</a></li><li><a href="#hi-varchar2-varchar-aur-varchar">VARCHAR2, varchar, aur VARCHAR</a></li><li><a href="#hi-nextval-identity-aur-autoincrement">NEXTVAL, identity, aur AUTO_INCREMENT</a></li><li><a href="#hi-page-dual-aur-url-ki-shape">Page, DUAL, aur URL ki shape</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>SQLite pe sahi chali hui SQL Oracle pe toot sakti hai, kyunki wahan khali string NULL ban kar save hoti hai. Page ki line bhi alag hoti hai, kyunki wahan aam LIMIT wahi kaam nahi karta. Table, row, aur SELECT ka core phir bhi wahi rehta hai jo aap pehle se likh chuke ho. Interviewer VARCHAR2, khali string, NEXTVAL, aur FETCH FIRST alag alag poochta hai. Asli job mein kai Java shops ab bhi Oracle chalate hain, aur JDBC URL ek shape hota hai, kisi asal host ka naam nahi.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Oracle ek relational database hai. Aap usme tables, rows, aur SQL likhte ho. English mein ise Oracle Database kehte hain. Jo SQL aap jaante ho, woh core hai: SELECT, INSERT, WHERE, aur JOIN. Jo badalta hai woh chaar cheezein hain. Type ka naam, khali string, nayi row ka number, aur pehle page ki line.</p>
+<p>Chhota example: <code>''</code> Oracle pe NULL hai. PostgreSQL aur MySQL usi <code>''</code> ko khali string rakhte hain. NULL wahan alag hai, missing value, khali text nahi.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-khali-string-null-ban-jati-hai"><a href="#hi-khali-string-null-ban-jati-hai">Khali string NULL ban jati hai</a></h3>
+<p>Oracle VARCHAR2 ki zero length ko NULL maan kar rakhta hai. <code>INSERT</code> mein <code>''</code> bhejo to column mein NULL jaata hai. <code>'' IS NULL</code> wahan true hai. <code>name = ''</code> woh rows nahi laata, kyunki NULL kisi cheez ke barabar nahi, NULL ke bhi nahi. Check <code>IS NULL</code> se likho. PostgreSQL <code>''</code> ko length 0 ki string rakhta hai, aur <code>'' IS NULL</code> false hai. MySQL VARCHAR pe bhi khali string NULL nahi hoti. Yahi woh fact hai jo copy ki hui query tod deta hai. <code>WHERE name &lt;&gt; ''</code> Oracle pe NULL wali rows chhod deta hai, aur jinhe aap khali samajh rahe the woh pehle se NULL hain. SQLite, jahan yeh site ka runner hai, khali string ko NULL nahi banata. Isliye woh rule yahan chala kar nahi dikhaya. Dikhayenge to output jhoot bolega.</p>
+<h3 id="hi-varchar2-varchar-aur-varchar"><a href="#hi-varchar2-varchar-aur-varchar">VARCHAR2, varchar, aur VARCHAR</a></h3>
+<p>Oracle pe text ka type <code>VARCHAR2(n)</code> likhte ho. <code>n</code> length ki limit hai. Oracle ke paas VARCHAR naam bhi hai, par jo type aap likhte ho woh VARCHAR2 hai. PostgreSQL <code>varchar</code> likhta hai. MySQL <code>VARCHAR</code> likhta hai. Teeno text rakhte hain. Naam copy mat karo. <code>VARCHAR2</code> PostgreSQL pe wahi type nahi hai. SQLite is page ke chalte hue script mein <code>TEXT</code> maanta hai, isliye shared example <code>TEXT</code> use karta hai. Limit isliye likhi jati hai taaki ek naam column mein poori kitaab na aa jaye. Limit galat engine ka syntax ho to script type pe hi ruk jati hai, data pe pahunchti hi nahi.</p>
+<h3 id="hi-nextval-identity-aur-autoincrement"><a href="#hi-nextval-identity-aur-autoincrement">NEXTVAL, identity, aur AUTO_INCREMENT</a></h3>
+<p>Oracle pe naya id sequence se aata hai. <code>card_seq.NEXTVAL</code> agla number deta hai. Do sessions alag number paate hain. <code>CURRVAL</code> usi session ka pichhla number hai. <code>max(id) + 1</code> mat likho. Do sessions ek hi max padh lenge aur ek hi id bana lenge. PostgreSQL aksar <code>GENERATED AS IDENTITY</code> likhta hai, ya purana <code>serial</code>, jo andar sequence bana deta hai. MySQL column pe <code>AUTO_INCREMENT</code> likhta hai. Teeno ka matlab naya number hai. Jagah alag hai. Oracle pe number table ke bahar sequence mein rehta hai, isliye insert usse <code>NEXTVAL</code> maangta hai. Doosre do engine column ki definition mein counter rakhte hain. Portable SQL yahi bhool jati hai.</p>
+<h3 id="hi-page-dual-aur-url-ki-shape"><a href="#hi-page-dual-aur-url-ki-shape">Page, DUAL, aur URL ki shape</a></h3>
+<p>Oracle 12c pe pehla page <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code> hai. <code>ORDER BY</code> ke bina &quot;pehli&quot; rows ka koi matlab nahi. Purana Oracle <code>ROWNUM</code> use karta tha. Woh number usi level pe ORDER BY se pehle lagta hai, isliye seedha <code>ROWNUM</code> galat rows chun sakta hai jab tak query andar na ho. FETCH FIRST wahi purani aadat ki jagah hai. PostgreSQL aur MySQL aam taur pe <code>LIMIT 2</code> likhte hain. Oracle <code>SELECT 1 FROM DUAL</code> likhta hai. DUAL ek row wali table hai, taaki SELECT ko FROM mile. PostgreSQL <code>SELECT 1</code> bina FROM ke chala sakta hai. MySQL bhi. <code>FROM DUAL</code> PostgreSQL pe dual naam ki table dhoondhta hai. JDBC ka URL <code>jdbc:oracle:thin:@host:1521/service</code> ek shape hai. <code>host</code> jagah ka naam hai, koi asal machine nahi jise yeh page sach kahe. <code>1521</code> aam listener port hai. <code>service</code> service ka naam hai. Thin driver Java se Oracle ka protocol bolta hai. Java se connect karna agle chapter ka kaam hai. Yahan sirf shape hai.</p>
+<table><thead><tr><th></th><th>Oracle</th><th>PostgreSQL</th><th>MySQL</th></tr></thead><tbody><tr><td>Kya hai</td><td>Relational database, Java shops mein ab bhi common</td><td>Relational database, khali string alag rehti hai</td><td>Relational database, column pe auto increment</td></tr><tr><td>Syntax</td><td><code>VARCHAR2</code>, <code>NEXTVAL</code>, <code>FETCH FIRST</code>, <code>DUAL</code></td><td><code>varchar</code>, identity ya <code>serial</code>, <code>LIMIT</code></td><td><code>VARCHAR</code>, <code>AUTO_INCREMENT</code>, <code>LIMIT</code></td></tr><tr><td>Kab use karo</td><td>Jab shop pehle se Oracle chala rahi ho</td><td>Jab khali string aur <code>LIMIT</code> usi engine pe hon</td><td>Jab shop pehle se MySQL chala rahi ho</td></tr><tr><td>Speed ya memory</td><td>Naya id sequence call se, row ke bahar</td><td>Naya id identity se, row ki definition pe</td><td>Naya id auto increment se, column pe</td></tr><tr><td>Common pitfall</td><td><code>''</code> NULL ban jata hai</td><td><code>FROM DUAL</code> dual naam ki table dhoondhta hai</td><td>Oracle wala <code>NEXTVAL</code> yahan ka syntax nahi</td></tr></tbody></table>
+<p>Jis engine pe shop hai, usi ki page, usi ka id, aur usi ki khali string likho, kyunki copy kiya hua <code>LIMIT</code> ya <code>''</code> check Oracle pe fail hota hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Shared script woh core hai jo SQLite chala sakta hai. Output se pehle guess karo: kaun sa naam aur kaun si fee aayegi.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE card (id INTEGER PRIMARY KEY, name TEXT, fee INTEGER);
+INSERT INTO card (id, name, fee) VALUES (1, 'Meera', 40);
+SELECT name, fee FROM card;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|fee
+Meera|40</code></pre></figure>
+<p><code>Meera</code> aur <code>40</code> wahi row hai jo insert ne likhi. Header <code>name|fee</code> runner ka format hai. Yeh Oracle ka khaas syntax nahi hai. Yeh core hai. Neeche ki lines Oracle ki hain. Inke baad output nahi hai, kyunki SQLite <code>''</code>, DUAL, <code>VARCHAR2</code>, aur <code>NEXTVAL</code> pe sach nahi bolega.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT CASE WHEN '' IS NULL THEN 'null' ELSE 'empty' END FROM DUAL;</code></pre></figure>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE SEQUENCE card_seq START WITH 1;
+CREATE TABLE card (
+  id NUMBER,
+  name VARCHAR2(40)
+);
+INSERT INTO card (id, name) VALUES (card_seq.NEXTVAL, 'Meera');
+SELECT name FROM card ORDER BY id FETCH FIRST 2 ROWS ONLY;</code></pre></figure>
+<p>Khud try karo. Oracle pe naam <code>''</code> se save ho chuka hai, matlab woh NULL hai. <code>WHERE name = ''</code> kitni rows laata hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Zero. NULL <code>''</code> ke barabar nahi hota, isliye woh comparison true nahi hai. Khali naam <code>IS NULL</code> se dhoondo. PostgreSQL aur MySQL pe <code>''</code> khali string rehti hai, NULL nahi, isliye wahan <code>= ''</code> alag jawab de sakta hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Oracle pe <code>''</code> ko khali string maan lena aur <code>= ''</code> se dhoondhna.</li><li><code>VARCHAR2</code> ko PostgreSQL ya MySQL ke script mein paste kar dena.</li><li><code>max(id) + 1</code> se naya id banana, do sessions ek hi number le len.</li><li>Purane Oracle pe <code>ROWNUM</code> ko ORDER BY se pehle laga kar pehli rows maan lena.</li><li><code>jdbc:oracle:thin:@host:1521/service</code> ko kisi asal machine ka URL keh dena.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Core.</strong> SELECT, INSERT, WHERE, aur JOIN Oracle pe bhi wahi kaam karte hain.</li><li><strong>Khali string.</strong> Oracle <code>''</code> ko NULL rakhta hai. PostgreSQL aur MySQL khali string rakhte hain.</li><li><strong>Type.</strong> Oracle <code>VARCHAR2</code> hai. PostgreSQL <code>varchar</code> hai. MySQL <code>VARCHAR</code> hai.</li><li><strong>Id.</strong> Oracle <code>NEXTVAL</code> maangta hai. PostgreSQL identity ya <code>serial</code>. MySQL <code>AUTO_INCREMENT</code>.</li><li><strong>Page.</strong> Oracle 12c <code>FETCH FIRST</code> likhta hai. PostgreSQL aur MySQL <code>LIMIT</code> likhte hain.</li></ul>
+<p>Agla chapter JDBC hai. Wahan Java is database se SQL bhejegi, aur URL sirf shape rahega jab tak asal host na ho.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>PostgreSQL pe <code>''</code> NULL hai ya khali string? Oracle pe wahi quote kya banta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>PostgreSQL pe <code>''</code> khali string hai, length 0, aur <code>IS NULL</code> false hai. MySQL VARCHAR pe bhi yahi hai. Oracle pe wahi quote NULL ban kar save hota hai. Dhoondhne ke liye <code>IS NULL</code> likho, <code>= ''</code> nahi.</p></div></details>
+<ol start="2"><li>Do rows chahiye, order id se. Oracle 12c kya likhega, aur MySQL kya?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Oracle 12c <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code> likhega. MySQL aur PostgreSQL aam taur pe <code>ORDER BY id LIMIT 2</code> likhte hain. <code>ORDER BY</code> ke bina pehli rows ka matlab nahi rehta. Purana <code>ROWNUM</code> ORDER BY se pehle lag sakta hai, isliye FETCH FIRST us aadat ki jagah hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Oracle khali string ko kya maanta hai?</summary><div class="qa__a prose"><p>Oracle VARCHAR2 ki zero length ko NULL maan kar rakhta hai. <code>'' IS NULL</code> true hai. <code>name = ''</code> woh rows nahi laata, kyunki NULL kisi value ke barabar nahi hota. <code>IS NULL</code> likho. PostgreSQL aur MySQL <code>''</code> ko khali string rakhte hain, NULL se alag. SQLite bhi khali string rakhta hai, isliye yeh page woh check chala kar nahi dikhata.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Naya id Oracle, PostgreSQL, aur MySQL pe kaise banta hai?</summary><div class="qa__a prose"><p>Oracle <code>sequence_name.NEXTVAL</code> se agla number maangta hai. Do sessions alag number paate hain. <code>max(id) + 1</code> dono ko ek hi max de sakta hai. PostgreSQL identity ya purana <code>serial</code> use karta hai. MySQL column pe <code>AUTO_INCREMENT</code> rakhta hai. Teeno naya number dete hain. Jagah aur syntax alag hain.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>DUAL kya hai, aur FETCH FIRST LIMIT se kaise alag hai?</summary><div class="qa__a prose"><p>DUAL Oracle ki ek row wali table hai, taaki <code>SELECT 1 FROM DUAL</code> ko FROM mile. PostgreSQL aur MySQL <code>SELECT 1</code> bina FROM ke chala sakte hain. Oracle 12c page <code>FETCH FIRST 2 ROWS ONLY</code> se maangta hai, <code>ORDER BY</code> ke saath. PostgreSQL aur MySQL aam taur pe <code>LIMIT</code> likhte hain. Purana <code>ROWNUM</code> sort se pehle lag sakta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Oracle JDBC URL kaun si shape hai?</summary><div class="qa__a prose"><p>Shape <code>jdbc:oracle:thin:@host:1521/service</code> hai. <code>host</code> jagah ka naam hai, koi asal machine nahi. <code>1521</code> aam listener port hai. <code>service</code> service ka naam hai. Thin driver Java se Oracle ka protocol bolta hai. Is page pe connect nahi hota. Java se SQL bhejna agla chapter hai, aur tab bhi URL tabhi sach hai jab host sach ho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-college-office/"><span>Pichla</span><strong>Project: College office</strong></a><a class="pager__next" href="../jdbc/"><span>Agla</span><strong>JDBC</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 15 of 18</p>
+      <p class="lede">Oracle is a relational database. The SQL you know stays the core. The type, the empty string, the sequence, and the page syntax change.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=varchar2">varchar2</a> <a class="tag" href="../../../search/?tag=sequence">sequence</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-an-empty-string-becomes-null">An empty string becomes NULL</a></li><li><a href="#en-varchar2-varchar-and-varchar">VARCHAR2, varchar, and VARCHAR</a></li><li><a href="#en-nextval-identity-and-autoincrement">NEXTVAL, identity, and AUTO_INCREMENT</a></li><li><a href="#en-the-page-dual-and-the-shape-of-the-url">The page, DUAL, and the shape of the URL</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>SQL that ran correctly on SQLite can break on Oracle, because an empty string is saved there as NULL. The page line is different too, because the usual LIMIT does not do that job there. The core of table, row, and SELECT is still the SQL you already write. An interviewer asks about VARCHAR2, the empty string, NEXTVAL, and FETCH FIRST as separate questions. Where you'll see this in a real job: many Java shops still run Oracle, and the JDBC URL is a shape, not the name of a real host.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Oracle is a relational database. You write tables, rows, and SQL in it. The English name is Oracle Database. The SQL you know is the core: SELECT, INSERT, WHERE, and JOIN. Four things change. The type name, the empty string, the number for a new row, and the line that asks for the first page.</p>
+<p>Tiny example: <code>''</code> is NULL on Oracle. PostgreSQL and MySQL keep that same <code>''</code> as an empty string. NULL there is separate, a missing value, not empty text.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-an-empty-string-becomes-null"><a href="#en-an-empty-string-becomes-null">An empty string becomes NULL</a></h3>
+<p>Oracle stores a zero-length VARCHAR2 as NULL. Send <code>''</code> in an INSERT and the column receives NULL. <code>'' IS NULL</code> is true there. <code>name = ''</code> does not bring those rows back, because NULL is not equal to anything, not even NULL. Write the check with <code>IS NULL</code>. PostgreSQL keeps <code>''</code> as a string of length 0, and <code>'' IS NULL</code> is false. On MySQL VARCHAR, an empty string is not NULL either. This is the fact that breaks a copied query. <code>WHERE name &lt;&gt; ''</code> on Oracle drops the rows whose name is NULL, and the ones you thought were empty were already NULL. SQLite, which is this site's runner, does not turn an empty string into NULL. So this page does not run that rule. If it did, the output would lie.</p>
+<h3 id="en-varchar2-varchar-and-varchar"><a href="#en-varchar2-varchar-and-varchar">VARCHAR2, varchar, and VARCHAR</a></h3>
+<p>On Oracle you write the text type as <code>VARCHAR2(n)</code>. The <code>n</code> is a length limit. Oracle also has the name VARCHAR, and the type you write is VARCHAR2. PostgreSQL writes <code>varchar</code>. MySQL writes <code>VARCHAR</code>. All three hold text. Do not copy the name. <code>VARCHAR2</code> is not that type on PostgreSQL. SQLite accepts <code>TEXT</code> in the script this page runs, so the shared example uses <code>TEXT</code>. The limit is written so a name column does not receive a whole book. If the limit uses the wrong engine's syntax, the script stops on the type and never reaches the data.</p>
+<h3 id="en-nextval-identity-and-autoincrement"><a href="#en-nextval-identity-and-autoincrement">NEXTVAL, identity, and AUTO_INCREMENT</a></h3>
+<p>On Oracle a new id comes from a sequence. <code>card_seq.NEXTVAL</code> returns the next number. Two sessions receive different numbers. <code>CURRVAL</code> is the previous number in that same session. Do not write <code>max(id) + 1</code>. Two sessions will read the same max and build the same id. PostgreSQL often writes <code>GENERATED AS IDENTITY</code>, or the older <code>serial</code>, which creates a sequence for you. MySQL writes <code>AUTO_INCREMENT</code> on the column. All three mean a new number. The place is different. On Oracle the number lives in a sequence outside the table, so the insert asks it for <code>NEXTVAL</code>. The other two engines keep the counter in the column definition. Portable SQL forgets that split.</p>
+<h3 id="en-the-page-dual-and-the-shape-of-the-url"><a href="#en-the-page-dual-and-the-shape-of-the-url">The page, DUAL, and the shape of the URL</a></h3>
+<p>On Oracle 12c the first page is <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code>. Without <code>ORDER BY</code>, &quot;first&quot; rows have no meaning. Older Oracle used <code>ROWNUM</code>. That number is applied before <code>ORDER BY</code> in the same query level, so a direct <code>ROWNUM</code> can keep the wrong rows unless the query is nested. FETCH FIRST replaces that habit. PostgreSQL and MySQL usually write <code>LIMIT 2</code>. Oracle writes <code>SELECT 1 FROM DUAL</code>. DUAL is a one-row table, so a SELECT has a FROM. PostgreSQL can run <code>SELECT 1</code> with no FROM. MySQL can too. <code>FROM DUAL</code> on PostgreSQL looks for a table named dual. The JDBC URL <code>jdbc:oracle:thin:@host:1521/service</code> is a shape. <code>host</code> is a placeholder, not a real machine this page claims. <code>1521</code> is the usual listener port. <code>service</code> is the service name. The thin driver speaks Oracle's protocol from Java. Connecting from Java is the next chapter. Here the URL is only the shape.</p>
+<table><thead><tr><th></th><th>Oracle</th><th>PostgreSQL</th><th>MySQL</th></tr></thead><tbody><tr><td>What it is</td><td>A relational database still common in Java shops</td><td>A relational database that keeps an empty string</td><td>A relational database with auto increment on the column</td></tr><tr><td>Syntax</td><td><code>VARCHAR2</code>, <code>NEXTVAL</code>, <code>FETCH FIRST</code>, <code>DUAL</code></td><td><code>varchar</code>, identity or <code>serial</code>, <code>LIMIT</code></td><td><code>VARCHAR</code>, <code>AUTO_INCREMENT</code>, <code>LIMIT</code></td></tr><tr><td>When to use</td><td>When the shop already runs Oracle</td><td>When the empty string and <code>LIMIT</code> belong on that engine</td><td>When the shop already runs MySQL</td></tr><tr><td>Speed or memory</td><td>A new id comes from a sequence call, outside the row</td><td>A new id comes from identity, on the row definition</td><td>A new id comes from auto increment, on the column</td></tr><tr><td>Common pitfall</td><td><code>''</code> becomes NULL</td><td><code>FROM DUAL</code> looks for a table named dual</td><td>Oracle's <code>NEXTVAL</code> is not the syntax here</td></tr></tbody></table>
+<p>Write the page, the id, and the empty-string check in the engine the shop already runs, because a copied <code>LIMIT</code> or a copied <code>''</code> check fails on Oracle.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The shared script is the core SQLite can run. Guess which name and which fee come back, before you read the output.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE card (id INTEGER PRIMARY KEY, name TEXT, fee INTEGER);
+INSERT INTO card (id, name, fee) VALUES (1, 'Meera', 40);
+SELECT name, fee FROM card;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|fee
+Meera|40</code></pre></figure>
+<p><code>Meera</code> and <code>40</code> are the row the insert wrote. The header <code>name|fee</code> is the runner's format. This is not Oracle-only syntax. It is the core. The lines below are Oracle's. There is no output after them, because SQLite would not tell the truth about <code>''</code>, DUAL, <code>VARCHAR2</code>, or <code>NEXTVAL</code>.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT CASE WHEN '' IS NULL THEN 'null' ELSE 'empty' END FROM DUAL;</code></pre></figure>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE SEQUENCE card_seq START WITH 1;
+CREATE TABLE card (
+  id NUMBER,
+  name VARCHAR2(40)
+);
+INSERT INTO card (id, name) VALUES (card_seq.NEXTVAL, 'Meera');
+SELECT name FROM card ORDER BY id FETCH FIRST 2 ROWS ONLY;</code></pre></figure>
+<p>Try it yourself. On Oracle a name was saved from <code>''</code>, which means it is NULL. How many rows does <code>WHERE name = ''</code> return?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Zero. NULL is not equal to <code>''</code>, so that comparison is not true. Look for an empty name with <code>IS NULL</code>. On PostgreSQL and MySQL, <code>''</code> stays an empty string, not NULL, so <code>= ''</code> can return a different answer there.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Treating <code>''</code> as an empty string on Oracle and searching with <code>= ''</code>.</li><li>Pasting <code>VARCHAR2</code> into a PostgreSQL or MySQL script.</li><li>Building a new id with <code>max(id) + 1</code>, so two sessions take one number.</li><li>Treating old <code>ROWNUM</code>, applied before <code>ORDER BY</code>, as the first rows.</li><li>Calling <code>jdbc:oracle:thin:@host:1521/service</code> the URL of a real machine.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Core.</strong> SELECT, INSERT, WHERE, and JOIN do the same work on Oracle.</li><li><strong>Empty string.</strong> Oracle stores <code>''</code> as NULL. PostgreSQL and MySQL keep an empty string.</li><li><strong>Type.</strong> Oracle uses <code>VARCHAR2</code>. PostgreSQL uses <code>varchar</code>. MySQL uses <code>VARCHAR</code>.</li><li><strong>Id.</strong> Oracle asks for <code>NEXTVAL</code>. PostgreSQL uses identity or <code>serial</code>. MySQL uses <code>AUTO_INCREMENT</code>.</li><li><strong>Page.</strong> Oracle 12c writes <code>FETCH FIRST</code>. PostgreSQL and MySQL write <code>LIMIT</code>.</li></ul>
+<p>The next chapter is JDBC. Java will send SQL to this database there, and the URL stays a shape until the host is real.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>On PostgreSQL, is <code>''</code> NULL or an empty string? What does that same quote become on Oracle?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>On PostgreSQL, <code>''</code> is an empty string, length 0, and <code>IS NULL</code> is false. MySQL VARCHAR does the same. On Oracle that quote is saved as NULL. Search with <code>IS NULL</code>, not with <code>= ''</code>.</p></div></details>
+<ol start="2"><li>You want two rows, ordered by id. What does Oracle 12c write, and what does MySQL write?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Oracle 12c writes <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code>. MySQL and PostgreSQL usually write <code>ORDER BY id LIMIT 2</code>. Without <code>ORDER BY</code>, first rows have no meaning. Old <code>ROWNUM</code> can be applied before the sort, which is why FETCH FIRST replaces that habit.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does Oracle do with an empty string?</summary><div class="qa__a prose"><p>Oracle stores a zero-length VARCHAR2 as NULL. <code>'' IS NULL</code> is true. <code>name = ''</code> does not return those rows, because NULL is not equal to any value. Write <code>IS NULL</code>. PostgreSQL and MySQL keep <code>''</code> as an empty string, separate from NULL. SQLite keeps an empty string too, so this page does not run that check.</p></div></details>
+<details class="note qa" id="en-q2"><summary>How is a new id built on Oracle, PostgreSQL, and MySQL?</summary><div class="qa__a prose"><p>Oracle asks <code>sequence_name.NEXTVAL</code> for the next number. Two sessions receive different numbers. <code>max(id) + 1</code> can hand both the same max. PostgreSQL uses identity or the older <code>serial</code>. MySQL puts <code>AUTO_INCREMENT</code> on the column. All three give a new number. The place and the syntax differ.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is DUAL, and how is FETCH FIRST different from LIMIT?</summary><div class="qa__a prose"><p>DUAL is Oracle's one-row table, so <code>SELECT 1 FROM DUAL</code> has a FROM. PostgreSQL and MySQL can run <code>SELECT 1</code> with no FROM. Oracle 12c asks for a page with <code>FETCH FIRST 2 ROWS ONLY</code>, together with <code>ORDER BY</code>. PostgreSQL and MySQL usually write <code>LIMIT</code>. Old <code>ROWNUM</code> can be applied before the sort.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What shape is an Oracle JDBC URL?</summary><div class="qa__a prose"><p>The shape is <code>jdbc:oracle:thin:@host:1521/service</code>. <code>host</code> is a placeholder, not a real machine. <code>1521</code> is the usual listener port. <code>service</code> is the service name. The thin driver speaks Oracle's protocol from Java. This page does not connect. Sending SQL from Java is the next chapter, and the URL is real only when the host is real.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-college-office/"><span>Previous</span><strong>Project: College office</strong></a><a class="pager__next" href="../jdbc/"><span>Next</span><strong>JDBC</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

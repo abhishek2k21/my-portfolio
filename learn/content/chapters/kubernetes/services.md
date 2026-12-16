@@ -1,280 +1,153 @@
 ---
-title: Services
+title: "Services"
 slug: services
 section: kubernetes
+description: "Service pods ko ek stable naam aur virtual IP deti hai. Selector labels se ready pods chunta hai."
+tags: ["kubernetes", "service", "clusterip"]
 code: none
-description: "Service pods ko ek stable naam aur virtual IP deta hai. Selector labels se ready pods chunta hai."
-tags: [kubernetes, service, clusterip]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Service ek stable address hai pods ke saamne. Pod IP badalta rehta hai. Service ka naam aur ClusterIP rehte hain. Selector app: menu-api un pods ko chunta hai jinpe woh label hai. Sirf ready pods endpoints mein aate hain, jab tak aap publishNotReadyAddresses na likho. Port 80 Service ka port hai. targetPort 8080 container ka port hai. Client Service ke 80 pe baat karta hai. kube-proxy, ya uski jagah ka dataplane, node pe rules lagata hai taaki woh virtual address ready pod IPs tak pahunche. Yeh kisi company ka load balancer number nahi hai.
+Pod IP har nayi life pe badal jaata hai, isliye client us address pe tik nahi sakta. Service ek naam aur ek virtual IP deti hai, aur labels se ready pods chunti hai. Bina Service ke aap har naye pod ka IP config mein likhte rahoge. Interviewer `port`, `targetPort`, aur ClusterIP poochta hai. Asli job mein same namespace ka short naam kaafi hota hai, aur pod IP bookmark nahi banta.
 
-Same namespace mein short naam menu-api kaafi hai. Poora naam menu-api.default.svc.cluster.local hai. Doosre namespace se short naam nahi milta. type ClusterIP cluster ke andar hai. NodePort har node pe ek high port kholta hai. LoadBalancer cloud se bahar ka address maangta hai. Laptop pe provider na ho to woh Pending reh jaata hai. Headless Service clusterIP None karke seedha pod DNS deti hai. Sample ClusterIP hai. External IP invent nahi karna. kubectl get svc address dikhata hai jo cluster ne diya.
+## Definition
 
-## 1. Stable address
+Service pods ke saamne ek stable naam aur ek virtual IP hai. English mein is object ko Service kehte hain. Selector, jaise `app: demo-web`, un pods ko chunta hai jinpe woh label hai. Sirf ready pods endpoints mein aate hain. Client Service ke port pe baat karta hai. Woh traffic container ke `targetPort` pe jaata hai. Pod IP badalta rehta hai. Service ka naam aur ClusterIP rehte hain.
 
-### 1.1 Port aur targetPort
+Chhota example: naam `demo-web`, `port: 80`, `targetPort: 8080`, selector `app: demo-web`. Client `http://demo-web` use karta hai. Pod IP config mein nahi likhta. Yeh sample hai. Yeh kisi company ka load balancer nahi hai.
 
-App 8080 sunti hai, jaise Docker chapter mein non-root. Service 80 dikhati hai taaki client ko container port yaad na rahe. Dono same bhi ho sakte hain. Alag rakhna isliye useful hai kyunki aap container port badal sakte ho bina client URL badle. targetPort number ya naam ho sakta hai. Sample number hai. Galat targetPort connection refused jaisa hota hai: Service mil gayi, pod pe koi nahi sun raha. Endpoints empty hon to selector ya readiness galat hai. Pehle endpoints dekho, phir app.
+## How it works
 
-kubectl get endpoints menu-api pod IPs dikhata hai. Naye clusters mein EndpointSlice bhi hota hai. Dono ka idea same hai: ready addresses ki list. Pod NotReady ho to list se hat jaata hai. Traffic uspe nahi jaata. Yeh probe chapter se judega. Abhi yaad rakho Service load ko ready pods pe baant-ti hai, saare pods pe nahi. Ek hi pod ready ho to saara traffic usi pe jaata hai. Zero ready ho to connection fail. Replica count 3 hone ka matlab endpoints 3 nahi, jab tak teeno ready na hon.
+### Port aur targetPort
 
-### 1.2 DNS
+App container `8080` sunti hai. Service `80` dikhati hai, taaki client ko container ka port yaad na rahe. Dono same bhi ho sakte hain. Alag rakhna isliye useful hai kyunki container port badal sakta hai, client URL nahi. `port` Service ka port hai. `targetPort` container ka port hai. `targetPort` number ya named port ho sakta hai. Sample number hai.
 
-Ek pod se curl http://menu-api Service ke port 80 pe jaata hai, phir kisi ready pod ke 8080 pe. Aap pod IP nahi likhte. DNS cluster ke andar hai. Laptop us naam ko nahi jaanta, jab tak aap port-forward na karo. port-forward debug ke liye hai, production path nahi. kubectl port-forward svc/menu-api 8080:80 laptop ke 8080 ko Service ke 80 se jodta hai. Yeh Ingress nahi hai. Yeh aapka local tunnel hai. Band karte hi URL mar jaata hai.
+Galat `targetPort` pe Service mil jaati hai, lekin pod pe koi nahi sunta. Client ko connection refused jaisa result milta hai. Pehle endpoints dekho, phir app ka listen port. `containerPort` ab bhi document hai. Asli mapping Service ke ports se banti hai. kube-proxy, ya uski jagah ka dataplane, node pe rules lagata hai taaki virtual address ready pod IPs tak pahunche.
 
-clusterIP: None headless hai. Koi virtual IP nahi. DNS pod IPs return karta hai. Stateful apps kabhi yeh chahti hain. Sample mein ClusterIP hai, kyunki menu API ko ek address chahiye. Dono ko mix mat karo. None likh doge to client ko ek IP ki expectation toot sakti hai. get svc mein CLUSTER-IP None dikhega. Woh bug nahi agar aapne jaan bujh kar likha. Sample mein field hi nahi, default ClusterIP hai.
+### Endpoints aur DNS
 
-## 2. Types
+`kubectl get endpoints demo-web` ready pod IPs dikhata hai, port ke saath. Naye clusters mein EndpointSlice bhi hota hai. Idea same hai: ready addresses ki list. Pod NotReady ho to list se hat jaata hai. Traffic uspe nahi jaata. Readiness probe is list ko baad ke chapter mein control karegi. Abhi yaad rakho: Service load ready pods pe bhejti hai, saare pods pe nahi. Ek hi pod ready ho to saara traffic usi pe jaata hai. Zero ready ho to connection fail hota hai. `replicas: 3` ka matlab endpoints `3` nahi, jab tak teeno ready na hon.
 
-### 2.1 ClusterIP
+Same namespace mein short naam `demo-web` kaafi hai. Poora naam `demo-web.default.svc.cluster.local` hai. Doosre namespace se short naam nahi milta. Wahan poora naam, ya `demo-web.default`, likho. Yeh DNS cluster ke andar hai. Aapka laptop is naam ko nahi jaanta. `kubectl port-forward` local tunnel hai, production path nahi. Woh debug chapter mein aayega.
 
-10.96.0.12 jaisa address cluster ki service range se aata hai. Woh aapka laptop ka address nahi. Ping uspe aksar fail hota hai, kyunki woh kube-proxy ka rule hai, hamesha ek real interface nahi. curl cluster ke andar se karo. Laptop se directly curl mat karo aur yeh mat kaho Service tooti hai. port-forward use karo. Sample IP example hai. Aapka cluster doosri range de sakta hai. Use company network map mat samajhna.
+`publishNotReadyAddresses: true` NotReady pods ko bhi list mein rakhta hai. Sample ise nahi likhta. Roz ke HTTP app ko sirf ready pods chahiye. Galat selector empty endpoints deta hai. Yeh Service ke missing hone jaisa nahi. Object maujood hai, backends nahi. Label `app: demo-web` Deployment template se match hona chahiye.
 
-Session affinity ClientIP ek client ko ek pod pe chipka sakti hai. Default None hai, har connection alag pod pe ja sakti hai. Stateless app ke liye None theek hai. Local memory session ho to affinity chahiye, lekin behtar hai session bahar rakho, Redis ya token mein. Sample affinity nahi likhta. Interview mein default bolo: Service load ko ready pods pe baant-ti hai, sticky tabhi jab aap likho.
+### ClusterIP, NodePort, aur LoadBalancer
 
-### 2.2 NodePort aur LoadBalancer
+`type` na likho to ClusterIP banta hai. ClusterIP sirf cluster ke andar ka virtual address hai. Pods isi se ek doosre ko bulati hain. Sample yahi rakhta hai. External IP invent mat karo. `kubectl get svc` jo CLUSTER-IP dikhata hai, woh cluster ne diya hua sample shape hai, kisi company ka public address nahi.
 
-type: NodePort CLUSTER-IP ke saath ek nodePort 30000-32767 deta hai. Aap kisi bhi node ke us port pe ja sakte ho, aur kube-proxy pod tak pahunchata hai. Yeh dev ya bare metal pe useful hai. Security ke liye har node pe port khulna soch kar karo. Laptop pe kind mein extra setup ke bina node IP tak nahi pahunchte. Sample ClusterIP rakhta hai taaki aap pehle andar ka DNS seekho. NodePort tab jab aap bahar se bina Ingress ke test karna chaaho.
+NodePort har node pe ek high port kholta hai, range aksar `30000` se `32767`. Andar ek ClusterIP bhi rehta hai. `nodePort: 30080` pin hai. Field chhodo to cluster port chunta hai. Yeh lab ke liye hai, jab aap node ka IP aur woh port browser se kholna chaaho. Production mein har node pe extra port kholna aksar galat hota hai. Jo service private rehni chahiye, use NodePort mat do.
 
-type: LoadBalancer cloud controller se EXTERNAL-IP maangta hai. Minikube ya kind pe woh <pending> reh sakta hai hamesha. Woh bug nahi. Provider nahi hai. minikube tunnel jaisa extra tool IP de sakta hai. Use sample ka hissa mat banao. Interview mein bolo: LoadBalancer tab jab cluster ke bahar ka TCP chahiye aur cloud hai. HTTP host routing Ingress ka kaam hai, agla chapter. Service L4 hai. Ingress L7 hai.
+LoadBalancer cloud se bahar ka address maangta hai. Laptop pe provider na ho to EXTERNAL-IP Pending rehta hai. Woh error ki tarah mat padho jab cloud controller hai hi nahi. Headless Service `clusterIP: None` likhti hai. Virtual IP nahi milta. DNS seedha pod IPs deta hai. Kuch stateful apps yeh chahti hain. Sample ClusterIP hai, kyunki `demo-web` ko ek address chahiye. `None` jaan bujh kar likho, typo se nahi.
 
-## 3. Selector bugs
+| | ClusterIP | NodePort |
+| --- | --- | --- |
+| Kya hai | Cluster ke andar ka virtual IP | Har node pe high port, saath mein ClusterIP |
+| Syntax | `type` chhodo, ya `ClusterIP` | `type: NodePort` |
+| Kab use karo | Pod se pod, roz ka app | Lab jahan node port kholna ho |
+| Speed ya memory | kube-proxy rules, extra public IP nahi | Har node pe `30000`–`32767` ka port |
+| Common pitfall | Laptop DNS cluster naam nahi jaanta | Private app ko bahar khol dena |
 
-### 3.1 Empty endpoints
+Roz ke app-to-app call ke liye ClusterIP choose karo, kyunki naam cluster ke andar stable rehta hai aur aap har node pe extra port nahi kholte.
 
-Sabse common bug label typo hai. Service app: menu dikhe aur pod app: menu-api. Endpoints empty. get pods -l app=menu khali. get pods -l app=menu-api teen pods. Selector ko pod ke label jaisa karo, ya ulta. Deployment ke template labels bhi wahi hone chahiye, pichhle chapter se. Teen jagah ek string: template, selector of deploy, selector of service. Ek jagah galat likha to traffic nahi jaata aur pods chal rahe dikhte hain. Yeh bahut confusing lagta hai. Endpoints se pakdo.
+## Example
 
-Ready na ho to endpoints mein nahi aata, label sahi hone pe bhi. Readiness probe fail ho to yahi hota hai. Abhi probe na ho to container start hote hi ready maan liya jaata hai. CrashLoop mein ready nahi rehta. Isliye endpoints 0 aur pods 3 ek saath ho sakte hain. Pehle pod status, phir endpoints. Sirf Service ko dubara apply karna is bug ko nahi theek karta jab pods hi ready nahi.
-
-### 3.2 Galat port
-
-Client http://menu-api:8080 likhe aur Service port 80 ho to connection fail. Andar target 8080 hai, bahar 80. Docker -p wala left right yaad karo. Yahan port left jaisa hai, targetPort right jaisa. Document karo taaki team ek hi number use kare. Port ka name http Ingress ko number ke bajaye naam se jodne deta hai. Sample mein name http hai. Do ports hon to naam zaroori ho jaata hai. Ek port pe bhi naam achha hai.
-
-ExternalName Service ek bahar ke DNS naam ko cluster naam deta hai, selector ke bina. Woh CNAME jaisa hai. Sample mein nahi hai. Use tab jab aap cluster ke bahar ki service ko andar se naam dena chaaho. IP hardcode se behtar, lekin woh bhi ek dependency hai. Interview mein teen types yaad rakho: ClusterIP, NodePort, LoadBalancer, aur headless ko alag se. ExternalName chautha hai, kam use. Pehle ClusterIP pakka karo.
-
-## 4. Daily use
-
-### 4.1 Apply
-
-kubectl apply -f service.yaml Service banata hai chahe pods abhi na hon. Endpoints baad mein bhar jaate hain jab pods ready hon. Order: Deployment pehle ya Service pehle, dono chalenge. Empty endpoints shuru mein normal hai. Hamesha ke liye empty hai to label bug hai. get svc TYPE aur PORT dikhata hai. CLUSTER-IP None na ho. External-IP ClusterIP type pe empty hota hai. Woh missing cloud nahi hai. Type hi andar ka hai.
-
-Delete service pods ko nahi maarta. Woh sirf address hatata hai. Pods chal rahe rehte hain aur client naam se nahi pahunchta. Ulta, Deployment delete pods hataata hai aur Service empty endpoints ke saath reh jaati hai. Dono objects ki zindagi alag hai. Isliye alag files. Debug mein dono get karo. Ek ke theek hone ka matlab doosra theek hai, yeh mat samajhna.
-
-### 4.2 Kya nahi hai
-
-Service TCP ya UDP ko pods tak le jaati hai. Woh URL path /api ko nahi samajhti. Path Ingress ya app ka kaam hai. Isliye agla chapter Ingress hai. Service ko LoadBalancer bana dena har cheez ko internet pe khol sakta hai jab cloud ho. Andar ki API ko ClusterIP rakho. Bahar sirf woh jo sach mein bahar chahiye. Demo password wale DB ko NodePort mat do. Wahi Docker wala rule hai.
-
-kube-proxy ka exact mode iptables ya IPVS ho sakta hai. Aapko mode yaad nahi karna. Aapko result yaad karna hai: virtual address, ready pods, node pe rules. Naya dataplane bhi yahi result deta hai. Interview mein tool ka naam se zyada behavior bolo. Sample output CLUSTER-IP example hai. Apne cluster ka IP alag hoga. Use screenshot mein company network mat kaho.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-port 80 client ka hai. targetPort 8080 container ka hai. Type ClusterIP hai, bahar ka IP nahi. Selector Deployment ke label se match karta hai.
+Yeh Service port `80` ko container ke `8080` pe bhejti hai. Selector `app: demo-web` hai. Type nahi likha, isliye ClusterIP. Ise kisi company ke cluster pe apply mat karna. kubectl yahan nahi chal raha.
 
 ```yaml service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: menu-api
+  name: demo-web
 spec:
-  type: ClusterIP
   selector:
-    app: menu-api
+    app: demo-web
   ports:
     - name: http
       port: 80
       targetPort: 8080
 ```
 
-Example output, CI mein nahi chalta:
+CLUSTER-IP column khali kyun nahi rahegi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.
 
 ```output
-service/menu-api created
-```
-
-CLUSTER-IP example hai. Endpoints ready pod IPs hain. Khali endpoints label ya readiness ki problem hai.
-
-```bash get-svc.sh
-kubectl apply -f service.yaml
-kubectl get svc menu-api
-kubectl get endpoints menu-api
-```
-
-Example output, CI mein nahi chalta:
-
-```output
-service/menu-api created
 NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
-menu-api   ClusterIP   10.96.0.12    <none>        80/TCP    15s
-NAME       ENDPOINTS
-menu-api   10.0.0.21:8080,10.0.0.22:8080,10.0.0.23:8080
+demo-web   ClusterIP   10.96.12.20   <none>        80/TCP    15s
 ```
 
-### 5.2 Aap agla kya type karte ho
+`10.96.12.20` sample shape hai. Aapka cluster dusra address de sakta hai. EXTERNAL-IP `<none>` hai, kyunki type ClusterIP hai. In numbers ko public address mat samajhna.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Endpoints tab bharte hain jab ready pods ka label match kare. Neeche ka text example output hai. kubectl yahan nahi chal raha.
 
-## Speak it
+```output
+NAME       ENDPOINTS
+demo-web   10.244.0.8:8080,10.244.0.9:8080
+```
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+Port `8080` targetPort hai, Service ka `80` nahi. Do addresses ka matlab do ready pods hain. Teesra pod abhi ready na ho to list mein nahi aata. `10.244.0.8` sample pod IP hai, kisi company ka node nahi.
 
-:::speak
-voice: en-US
-line: A Service is a stable name in front of pods whose IPs change. | Service ek stable naam hai un pods ke saamne jinke IP badalte hain.
-line: The selector only sends traffic to ready pods. | Selector traffic sirf ready pods ko bhejta hai.
-line: port is what the client uses. targetPort is what the container listens on. | port woh hai jo client use karta hai. targetPort woh hai jo container sunta hai.
-line: ClusterIP stays inside the cluster. My laptop needs port-forward. | ClusterIP cluster ke andar rehta hai. Mere laptop ko port-forward chahiye.
-line: A Pending LoadBalancer on a laptop means there is no cloud provider. | Laptop pe Pending LoadBalancer ka matlab hai cloud provider nahi hai.
-line: I keep the inside API as ClusterIP and do not publish the database. | Main andar ki API ko ClusterIP rakhta hoon aur database publish nahi karta.
+Khud try karo. Endpoints empty hon aur Service `get` mein dikhe, to pehle kya check karoge?
+
+:::answer
+Selector aur pod labels compare karo. `app: demo-web` dono pe hona chahiye, aur namespace same hona chahiye. Phir dekho pods Ready hain ya nahi. NotReady pod list mein nahi aata. `targetPort` tab dekho jab endpoints hon aur client ko connection refused mile.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- `port` aur `targetPort` ulta likh dena. Client Service port use karta hai. Container `targetPort` sunta hai.
+- Selector mein typo, jaise `app: demo` jab pods `app: demo-web` hain. Service banti hai, endpoints khaali rehte hain.
+- Client ko pod IP de dena. Agli pod life pe address badal jaata hai aur Service bekaar ho jaati hai.
+- Private app pe `type: NodePort` laga dena. Har node pe high port khul jaata hai.
+- Laptop pe cluster DNS naam expect karna, ya Pending LoadBalancer ko company ka public IP samajhna.
 
 ## Summary
 
-- **1. Stable address.** App 8080 sunti hai, jaise Docker chapter mein non-root. Service 80 dikhati hai taaki client ko container port yaad na rahe. Dono same bhi ho sakte hain. Alag rakhna isliye useful hai kyunki aap container port badal sakte ho bina client URL badle. targetPort number ya naam ho sakta hai. Sample number hai. Galat targetPort connection refused jaisa hota hai: Service mil gayi, pod pe koi nahi sun raha. Endpoints empty hon to selector ya readiness galat hai. Pehle endpoints dekho, phir app.
-- **2. Types.** 10.96.0.12 jaisa address cluster ki service range se aata hai. Woh aapka laptop ka address nahi. Ping uspe aksar fail hota hai, kyunki woh kube-proxy ka rule hai, hamesha ek real interface nahi. curl cluster ke andar se karo. Laptop se directly curl mat karo aur yeh mat kaho Service tooti hai. port-forward use karo. Sample IP example hai. Aapka cluster doosri range de sakta hai. Use company network map mat samajhna.
-- **3. Selector bugs.** Sabse common bug label typo hai. Service app: menu dikhe aur pod app: menu-api. Endpoints empty. get pods -l app=menu khali. get pods -l app=menu-api teen pods. Selector ko pod ke label jaisa karo, ya ulta. Deployment ke template labels bhi wahi hone chahiye, pichhle chapter se. Teen jagah ek string: template, selector of deploy, selector of service. Ek jagah galat likha to traffic nahi jaata aur pods chal rahe dikhte hain. Yeh bahut confusing lagta hai. Endpoints se pakdo.
-- **4. Daily use.** kubectl apply -f service.yaml Service banata hai chahe pods abhi na hon. Endpoints baad mein bhar jaate hain jab pods ready hon. Order: Deployment pehle ya Service pehle, dono chalenge. Empty endpoints shuru mein normal hai. Hamesha ke liye empty hai to label bug hai. get svc TYPE aur PORT dikhata hai. CLUSTER-IP None na ho. External-IP ClusterIP type pe empty hota hai. Woh missing cloud nahi hai. Type hi andar ka hai.
-- **5. Edge.** Replica count 3 hone se endpoints 3 nahi bante jab tak ready na hon.
+- **Naam.** Service ka naam aur ClusterIP rehte hain. Pod IP har life pe badal sakta hai.
+- **Selector.** Label match karne wale ready pods endpoints mein aate hain. Galat label khaali list deta hai.
+- **Ports.** `port` client ka port hai. `targetPort` container ka port hai. Dono alag ho sakte hain.
+- **ClusterIP.** Default type cluster ke andar hai. Short DNS naam same namespace mein chalta hai.
+- **NodePort.** Har node pe high port kholta hai. Lab ke liye hai, private app ke liye nahi.
 
-## Practice Questions
+Agle chapter mein Ingress isi Service tak HTTP host aur path le jayega.
 
-1. Service pod IP se better kyun hai?
+## Practice
 
-:::answer
-**Jawab:** Pod IP marne pe badal jaata hai. Service ka naam aur ClusterIP rehte hain.
-
-1. Selector labels se pods chunta hai.
-2. Sirf ready pods endpoints mein aate hain.
-3. Client naam use karta hai.
-4. Laptop ko woh DNS nahi milta bina port-forward ke.
-
-**Edges:** Replica count 3 hone se endpoints 3 nahi bante jab tak ready na hon.
-:::
-
-2. port aur targetPort ka farq kya hai?
+1. Service mil jaati hai, phir bhi client ko connection refused kyun mil sakta hai?
 
 :::answer
-**Jawab:** port Service pe client ka number hai. targetPort container ka sunne wala number hai.
-
-1. Sample mein 80 aur 8080 hain.
-2. Client 80 use kare.
-3. Galat target refused jaisa lagta hai.
-4. Port name Ingress ke kaam aata hai.
-
-**Edges:** Docker -p ki tarah left aur right alag audience hain.
+Service ka `port` sahi ho aur `targetPort` galat ho to virtual IP mil jaata hai, lekin container us port pe nahi sunta. Endpoints mein jo port dikhe, wahi `targetPort` hai. Container us port pe listen kare yeh alag check hai. Endpoints khaali hon to refused se pehle selector aur Ready status dekho.
 :::
 
-3. Empty endpoints ka pehla reason kya hota hai?
+2. Same namespace mein `demo-web` kyun chal jaata hai, aur doosre namespace se kyun nahi?
 
 :::answer
-**Jawab:** Label match nahi karta, ya pod ready nahi hai.
-
-1. get pods -l se string check karo.
-2. Teen jagah same label honi chahiye.
-3. CrashLoop ready nahi rehta.
-4. Service dubara apply karna pods ko ready nahi karta.
-
-**Edges:** Namespace alag ho to bhi endpoints khali dikhte hain.
+Cluster DNS short naam ko usi namespace mein resolve karta hai. Poora naam `demo-web.default.svc.cluster.local` hai. Doosre namespace se short naam doosri Service dhundhta hai, ya kuch nahi milta. Wahan poora naam likho. Laptop is DNS ko nahi jaanta. `port-forward` debug tunnel hai, roz ka client path nahi.
 :::
 
-4. LoadBalancer laptop pe Pending kyun rehta hai?
-
-:::answer
-**Jawab:** Koi cloud controller external address nahi deta.
-
-1. Yeh bug nahi hai.
-2. ClusterIP andar ke liye kaafi hai.
-3. NodePort high port har node pe kholta hai.
-4. HTTP host routing Ingress ka kaam hai.
-
-**Edges:** Ping ClusterIP pe fail ho sakta hai. Andar se curl karo.
-:::
-
-5. Headless Service kab chahiye?
-
-:::answer
-**Jawab:** Jab aap virtual IP nahi, seedha pod DNS chahte ho.
-
-1. clusterIP None likhte ho.
-2. Sample menu API ke liye ClusterIP hai.
-3. Stateful apps kabhi headless chahti hain.
-4. get svc None dikhata hai.
-
-**Edges:** Client jo ek IP maange, None pe toot sakta hai.
-:::
-
-6. Service delete pods ko kyun nahi marti?
-
-:::answer
-**Jawab:** Dono alag objects hain. Service sirf address hai.
-
-1. Deployment delete pods hatati hai.
-2. Service khali endpoints ke saath reh sakti hai.
-3. Alag files rakho.
-4. Dono ko debug mein get karo.
-
-**Edges:** Har Service ko bahar mat kholo. Andar ki API ClusterIP rahe.
-:::
-
-## Assignment
-
-service.yaml likho: naam menu-api, type ClusterIP, selector app menu-api, port 80, targetPort 8080, name http. Local cluster ho to apply karke get svc aur get endpoints likho. Endpoints khali hon to label check karo. Cluster na ho to port aur targetPort ka farq aur Pending LoadBalancer ka reason likho. Bahar ka IP invent mat karna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Service kya stable rakhti hai?
+ClusterIP aur NodePort mein kya farq hai?
 ---
-Naam aur ClusterIP. Pod IP badalta hai. Selector labels se pods chunta hai aur sirf ready addresses endpoints mein rakhta hai. Client short naam use karta hai same namespace mein.
-
-kube-proxy ya naya dataplane us virtual address ko pod IPs tak pahunchata hai. Mode yaad rakhna zaroori nahi. Behavior yaad rakho. Laptop us DNS ko bina port-forward ke nahi jaanta.
+ClusterIP cluster ke andar ka virtual address hai. Pods isi naam se ek doosre ko bulati hain. Bahar se yeh IP nahi khulta. NodePort har node pe ek high port kholta hai, aksar `30000` se `32767`, aur andar ClusterIP bhi rakhta hai. Roz ke app-to-app call ke liye ClusterIP kaafi hai. NodePort lab ke liye hai. Private service pe NodePort extra surface khol deta hai.
 :::
 
 :::qa
-port 80 aur targetPort 8080 kyun alag hain?
+`port` aur `targetPort` alag kyun hote hain?
 ---
-80 client ka number hai Service pe. 8080 woh hai jo container sunta hai. Aap container port badal sakte ho bina client ke badle. Galat side connection fail karti hai.
-
-Docker -p jaisa left aur right socho. Port name http baad mein Ingress ko naam se jodne deta hai. Client URL mein ClusterIP mat likho. Naam likho.
+`port` woh number hai jo client Service pe use karta hai. `targetPort` woh number hai jo container sunta hai. Dono `80` ho sakte hain. Alag rakhne se container port badal sakta hai, client URL nahi. Galat `targetPort` pe Service milti hai aur connection refused aata hai. Endpoints ki list mein target port dikhta hai, Service port nahi.
 :::
 
 :::qa
-Endpoints khali hon to kya check karte ho?
+Endpoints khaali hon to kya check karoge?
 ---
-Pehle label string teen jagah: deploy selector, template, service selector. Phir pod Ready hai ya CrashLoop. Phir namespace. Service ko dubara apply karna ready nahi banata.
-
-get pods -l se filter dekho. Empty list typo hai. Pods dikhen aur endpoints khali hon to readiness. Shuru ke kuch second khali normal hain.
+Pehle selector aur pod labels match karo, same namespace mein. `app: demo-web` ek taraf ho aur doosri taraf `app: web` ho to list khaali rehti hai, Service object phir bhi `get` mein dikhti hai. Phir Ready status dekho. NotReady pod endpoints mein nahi aata. Zero ready pods pe connection fail hota hai. `replicas: 3` apne aap teen endpoints nahi banata.
 :::
 
 :::qa
-ClusterIP, NodePort, aur LoadBalancer kab?
+Client ko pod IP kyun nahi dete?
 ---
-ClusterIP andar ke liye. NodePort har node pe high port, bare metal ya simple dev. LoadBalancer cloud se bahar ka TCP. Laptop pe LoadBalancer Pending reh sakta hai, provider nahi hai.
-
-HTTP host aur path Ingress ka kaam hai. Har service ko bahar mat kholo. DB ko NodePort mat do. Headless None alag hai, seedha pod DNS.
+Pod ephemeral hai. Delete, crash, ya node reboot pe naya pod naya IP leta hai. Service ka naam aur ClusterIP rehte hain, aur kube-proxy traffic ready pods tak pahunchata hai. Client `http://demo-web` likhta hai, `10.244` wala address nahi. Laptop us DNS naam ko nahi jaanta. Cluster ke andar short naam same namespace mein kaafi hai.
 :::
-
-:::qa
-port-forward production path kyun nahi hai?
----
-Woh aapke laptop se Service tak ka tunnel hai. Aap band karo to URL mar jaata hai. Debug ke liye theek hai. Doosre users ke liye nahi.
-
-ClusterIP ping se prove nahi hota. Andar ke pod se curl karo ya port-forward. ExternalName bahar ke DNS ka naam hai, sample mein nahi.
-:::
-
-:::qa
-Service delete aur Deployment delete alag kyun hain?
----
-Service address hatati hai, pods chhod deti hai. Deployment pods hatati hai, Service khali chhod sakti hai. Dono ki zindagi alag hai isliye alag files hain.
-
-Debug mein dono get karo. Ek ke theek hone se doosra theek nahi maanna. --- is course ki YAML mein nahi. Do apply chalao.
-:::
-

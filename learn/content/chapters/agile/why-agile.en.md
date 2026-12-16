@@ -2,247 +2,130 @@
 title: "Why Agile"
 slug: why-agile
 section: agile
+description: "Ship a small slice this week, learn from it, then ship the next slice. A year-long drop hides mistakes. Agile is not the absence of a plan."
+tags: ["agile", "slice", "release"]
 code: none
-description: "Ship a small slice this week. Learn. Then the next slice Ship a small slice this week. Learn. Then the next slice. One big drop once a year is a large risk. A small release every week makes the risk smaller. This is a way of working, not a private process from a company."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The first line in this chapter is: "Ship a small slice this week. Learn. Then the next slice". Ship a small slice this week. Learn. Then the next slice. One big drop once a year is a large risk. A small release every week makes the risk smaller. This is a way of working, not a private process from a company. The rule comes after the line. Say it with your mouth first. At work and outside, nobody waits while you stare at a chart.
+A single release at the end of the year hides a tax bug, unclear words, and a missing button until the last week. A small slice this week shows those same mistakes while a fix is still cheap. Without a written plan the team cannot decide which piece ships this week. An interviewer asks why Agile keeps a release small, and how the plan is written. Where you'll see this in a real job: refund status reaches users this week, and the receipt stays in next week's slice.
 
-Keep this practice order. Say the line. Then look at how it is built. Then say the three situation lines. Then repair "We are agile so we do not write anything down" into "We ship a small slice this week and write down what we learned". Record one take on your phone. Listen once. Say the rushed word again. Then stop. You do not need ten takes.
+## Definition
 
-## 1. Say the line first
+Agile is a way of building. You ship a small slice this week, learn from users, and build the next slice from that lesson. The English term is Agile. A slice is a piece a user can try this week. The whole shop is not one slice. Refund status is a slice, because a shopper can open the page and see that the money is coming.
 
-### 1.1 The line in your mouth
+Agile does not mean the plan is never written. A plan exists, but it is short, and it can change next week. A long list for the whole year is not locked on day one. Tiny example: this week only the status page. Next week the receipt. Those are two slices, and each one has a written plan.
 
-Say this first: "Ship a small slice this week. Learn. Then the next slice". Ship a small slice this week. Learn. Then the next slice.
+## How it works
 
-One big drop once a year is a large risk. A small release every week makes the risk smaller. This is a way of working, not a private process from a company. Today, in the office, say only that line to a colleague and stop. The listener should leave with one fact. If you start building the sentence from your first language, say the line again. They do not need the grammar name.
+### A year-long drop hides the mistake
 
-### 1.2 Walk the flow
+The team writes the whole checkout in one list. Design, tax, refund, receipt, and payment sit in one release. The release is in December. During the months in between, a shopper tries nothing. If the tax line is wrong, it stays hidden until December. If the words are unclear, they stay hidden too. When the release opens, a lot of code already stands on that wrong guess. The fix is no longer one line. The fix becomes several screens. The long list is risky because the check arrives late, not because a list is a bad object.
 
-Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
+### A one-week slice
 
-Slice: One slice this week. Show: Show it to users. Learn: Write what you learned. Next: The next slice. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "Ship a small slice this week. Learn. Then the next slice" again.
+This week the team takes only refund status. A shopper opens the order and sees that the money is coming. That page ships. The shopper tries it. If the line is unclear, the team learns it this week. Next week that line changes, or the receipt arrives, whichever the lesson asks for. A week works because it is long enough for a real check and short enough that a wrong guess is still cheap. Two days often leave the status page unfinished. Three months turn the same page into a hidden drop again. Some teams use a two-week box. The idea stays the same: a small slice, a fixed date, then learning.
 
-## 2. How the line is built
+### The plan stays written
 
-### 2.1 The pieces
+Agile does not tell you to leave the board empty. This week's slice is written down. It names the user, what that user will try, and how done will be checked. The plan is short. It is not a locked list for the year. The next slice locks after this week's lesson has arrived. People call unwritten work Agile, and that name is wrong. The plan has a short life. The plan still exists. Write what you learned. Otherwise next week repeats the same mistake. Five lines can be enough. Zero lines are not enough.
 
-Plan a little, build, show, change.
+### The date stays, the scope moves
 
-A working slice before a long document. User feedback in the middle, not only at the end. Agile does not mean no plan. It means a short plan you can trust, and scope you can change.
+If the receipt does not fit this week, the receipt moves to next week. The status page still ships this week. Stretching the date means making the slice big again. A big slice brings the old problem back. So the scope moves and the date stays. Regulated work still has a review. Agile does not remove the review. The review sits on the small slice, so the reviewer sees a page that runs, not a month of files. The reviewer's question stays the same. Can a user try this, and does the check pass?
 
-### 2.2 The second piece
+| | One big release | A one-week slice |
+| --- | --- | --- |
+| What it is | The whole shop once, at the end of the year | One user-facing piece this week |
+| Syntax | One long list, one release date | This week's slice, next week's slice |
+| When to use | When a user's answer will not change the next piece | When a user's answer can change the next piece |
+| Speed or memory | A mistake stays hidden for months inside a long list | A short list each week, and the lesson is written that week |
+| Common pitfall | Calling the meetings Agile while the release is still yearly | Changing the slice every day, so nothing ships by Friday |
 
-Agile does not mean no plan.
+Pick the one-week slice when a user's answer can change the next piece, because a mistake hidden for a year costs more than a mistake caught this week.
 
-Agile does not mean no plan. It means a short plan you can trust, and scope you can change. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "Ship a small slice this week. Learn. Then the next slice".
+## Example
 
-## 3. Three situations, one fact
+Two plans are below. Guess which plan shows a tax bug this month, before you read the output. The text below is example output, not a live server.
 
-### 3.1 A short turn
+```text
+This week: refund status
+Show it to shoppers
+Write what was unclear
+Next week: receipt
+```
 
-A four-line turn is enough. Do not look at notes.
+The text below is example output, not a live server.
 
-Here is the turn: The full checkout is too big. This week we ship refund status. Users tell us if the words are clear. Next week we add the receipt. Then ask: What do you think? That is enough for a standup, a counter, or a dinner table. Do not add a fifth line unless someone asks for it.
+```output
+week plan: status ships now
+year plan: checkout waits until December
+```
 
-### 3.2 Who is listening
+In the week plan the status page opens this week. If the tax line is wrong, the shopper says so this week. In the year plan that bug can stay hidden until December, because there is nothing to try in between. You move the receipt to next week. You do not throw the year's work away. You only move the piece that did not fit.
 
-The fact can stay, while the line changes with the listener.
+Try it yourself. Refund status has shipped. Users say the status line is unclear. What should next week's slice be?
 
-Office: "A big-bang release hid the tax bug for a month." Street: "A food app can ship one city first, not the whole country." Home: "I will explain agile in four lines, without jargon." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
-
-## 4. The mistake and the repair
-
-### 4.1 The wrong line
-
-Do not keep "We are agile so we do not write anything down". Keep "We ship a small slice this week and write down what we learned".
-
-Writing nothing is not agile. It is forgetting.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
-
-### 4.2 Repair it out loud
-
-Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
-
-If you stall on the repair, say "Let me think." and then "Ship a small slice this week. Learn. Then the next slice". Regulated work still needs review on a small release. Agile does not remove review.
-
-## 5. Mistakes to drop
-
-Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
-
-### 5.1 The slip and the fix
-
-People say "We are agile so we do not write anything down". Say "We ship a small slice this week and write down what we learned" instead. Writing nothing is not agile. It is forgetting.
-
-### 5.2 Say the right line
-
-:::speak
-voice: en-US
-line: We ship a small slice this week and write down what we learned | Writing nothing is not agile. It is forgetting.
+:::answer
+Next week's slice is the status words, not the receipt. Fix the line users already tried. The receipt comes after that. Write the lesson into the plan so the next slice does not start in the dark. Next week's date still stays fixed.
 :::
 
-Press the speaker, wait, and repeat in the gap. Do not read ahead. One line, then your voice, then the next line.
+## Common mistakes
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Ship a small slice this week. Learn. Then the next slice.
-line: A big-bang release hid the tax bug for a month. | Use this with a teammate or a manager.
-line: A food app can ship one city first, not the whole country. | Use this outside, with a driver, a shop, or a stranger.
-line: I will explain agile in four lines, without jargon. | Use this at home, with family or the people you live with.
-line: We ship a small slice this week and write down what we learned. | Writing nothing is not agile. It is forgetting.
-line: Let me think. | Use this when you need a second, then finish the main line.
-line: What do you think? | Ask this back so the other person has a turn.
-line: This week we ship refund status. | The second line of the short turn. Add it only if they are still listening.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Treating Agile as a reason to write nothing down. What you learned still has to be written.
+- Putting the whole shop in one release and calling the meetings Agile.
+- Changing the slice every day, so users have nothing to try by the end of the week.
+- Treating a document as the slice. A slice is something a user can try.
+- Dropping the review. A small release still needs a review. Agile does not erase it.
 
 ## Summary
 
-- **1. Say the line first.** Say this first: "Ship a small slice this week. Learn. Then the next slice". Ship a small slice this week. Learn. Then the next slice.
-- **2. How the line is built.** Plan a little, build, show, change.
-- **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
-- **4. The mistake and the repair.** Do not keep "We are agile so we do not write anything down". Keep "We ship a small slice this week and write down what we learned".
-- **5. Edge.** Do not change your city or your job in this first pass.
+- **Small slice.** One piece ships this week. The whole shop does not ship at once.
+- **Learning.** Users try the slice, and a mistake is written down before the next slice.
+- **A plan remains.** The plan is short and written. Agile is not work with no plan.
+- **Date and scope.** The week's date stays. A piece that does not fit moves to next week.
+- **A hidden mistake.** A year-long drop can hide a tax bug until the last week. A week shows it early.
 
-## Practice Questions
+The next chapter is Scrum Roles. There the product owner orders the work, the team builds it, and the scrum master clears blockers.
 
-1. Say the main line as yourself.
+## Practice
 
-:::answer
-**Answer:** Model: Ship a small slice this week. Learn. Then the next slice. Do not change your city or your job in this first pass.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: Ship a small slice this week. Learn. Then the next slice
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Do not change your city or your job in this first pass.
-:::
-
-2. Say the same kind of fact about someone else.
+1. A team says it is Agile because no plan is written. What is wrong with that line?
 
 :::answer
-**Answer:** Model: A big-bang release hid the tax bug for a month. If an ending drops, say the line twice.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: A big-bang release hid the tax bug for a month
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** If an ending drops, say the line twice.
+Agile does not erase the plan. The plan is short and it is written. This week's slice and next week's slice are both written down. Writing nothing is forgetting. What users taught you has to be written too, or next week repeats the same mistake.
 :::
 
-3. Say the negative, so the no is clear.
+2. The full checkout does not fit this week. Which slice do you keep this week, and which slice waits?
 
 :::answer
-**Answer:** Model: We ship a small slice this week and write down what we learned. A head shake is not a sentence.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: We ship a small slice this week and write down what we learned
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** A head shake is not a sentence.
+Keep refund status this week, so a shopper can see that the money is coming. Keep the receipt for next week. The rest of checkout comes after that. Stuffing the whole checkout into one week hides the mistake again, and the date stretches.
 :::
 
-4. Turn it into a question.
-
-:::answer
-**Answer:** Model: What do you think? Stop after the question. Do not answer it yourself.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: What do you think?
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Stop after the question. Do not answer it yourself.
-:::
-
-5. Repair the wrong line.
-
-:::answer
-**Answer:** Model: We ship a small slice this week and write down what we learned. Writing nothing is not agile. It is forgetting.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: We ship a small slice this week and write down what we learned
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Writing nothing is not agile. It is forgetting.
-:::
-
-6. Say two lines: the fact, then one detail.
-
-:::answer
-**Answer:** Model: Ship a small slice this week. Learn. Then the next slice. This week we ship refund status. Regulated work still needs review on a small release. Agile does not remove review.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: Ship a small slice this week. Learn. Then the next slice. This week we ship refund status.
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Regulated work still needs review on a small release. Agile does not remove review.
-:::
-
-## Assignment
-
-Today, say "Ship a small slice this week. Learn. Then the next slice" to a colleague in the office, then add one detail from the short turn. Record it. Listen once. Repeat the word you rushed. Regulated work still needs review on a small release. Agile does not remove review.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-I freeze in the middle. Which line should I keep ready?
+What is Agile?
 ---
-Keep this line ready: "Ship a small slice this week. Learn. Then the next slice". Ship a small slice this week. Learn. Then the next slice. One big drop once a year is a large risk. A small release every week makes the risk smaller. This is a way of working, not a private process from a company.
-
-If you stop in the middle, say "Let me think." and come back to the same line. Do not start a new story.
+Agile is a way of working where the team ships a small slice this week, learns from users, and builds the next slice from that lesson. It is not work without a plan. The plan is short, it is written, and the next slice can change. A big drop at the end of the year hides a mistake until the last week.
 :::
 
 :::qa
-In what order do the pieces of the line come?
+Why is a year-long release risky?
 ---
-Plan a little, build, show, change. A working slice before a long document. User feedback in the middle, not only at the end.
-
-Agile does not mean no plan. It means a short plan you can trust, and scope you can change.
+A user cannot try the slice until the end of the year. A tax bug, unclear words, and a missing button stay hidden for months. When the release arrives, the fix is expensive because a lot of work already stands on the wrong guess. A one-week slice shows the mistake in that same week.
 :::
 
 :::qa
-The wrong line feels close enough. People still understand me. Why change it?
+Does Agile mean the team writes no plan?
 ---
-Writing nothing is not agile. It is forgetting. The line to keep is: "We ship a small slice this week and write down what we learned".
-
-A listener can often guess the meaning. You still should not depend on that guess every time. The right line makes you clear with less effort from them.
+No. Agile means the plan stays short and can change after you learn. This week's slice is written down. What users taught you is written down too. Writing nothing is not Agile. It is forgetting, and the next week starts in the dark.
 :::
 
 :::qa
-What is one version of this line at work?
+What is a slice, and why is a document not a slice?
 ---
-Use this with a teammate or a manager. The line is: "A big-bang release hid the tax bug for a month".
-
-In a standup or a short message, that one line is enough. Add a blocker or a question only if you have one.
+A slice is a piece a user can try this week. Refund status is a slice. The whole shop is not a slice. A document can be part of the plan, but the slice has not shipped until someone runs the page and looks. Done means a user can try it, not a pile of files.
 :::
-
-:::qa
-How do I say this outside work, without office words?
----
-Use this outside, with a driver, a shop, or a stranger. Say: "A food app can ship one city first, not the whole country". Use this at home, with family or the people you live with. Say: "I will explain agile in four lines, without jargon".
-
-You can also use the short turn: The full checkout is too big This week we ship refund status Users tell us if the words are clear Next week we add the receipt
-:::
-
-:::qa
-What do I say if I forget a word?
----
-Say "Let me think." Then use a plain word. Do not wait for the perfect noun.
-
-You can also ask: "What do you think?" Giving the other person a turn buys you a second.
-:::
-

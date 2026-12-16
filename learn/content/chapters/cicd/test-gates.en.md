@@ -2,80 +2,67 @@
 title: "Test gates"
 slug: test-gates
 section: cicd
+description: "The test command exit code is the red gate. junit publishes the report and can mark the build unstable."
+tags: ["jenkins", "junit", "test"]
 code: none
-description: "The test command is the red gate, and the junit step publishes the report and can mark the build unstable."
-tags: [jenkins, junit, tests, gate]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A test gate is a check you do not move past. There are two parts. First, the test command itself exits non-zero when an assertion fails, so the sh step turns the build red. Second, the junit step publishes the XML report so the log shows which test broke. If a step can fail, write down that the next step does nothing until that failure is fixed.
+If you only write an XML file and let the command exit zero, the pipeline moves on even when an assertion failed. An empty report can look green too, once you allow an empty result. Where you'll see this in a real job, the test command is the red gate, and junit shows the detail. An interviewer asks how the exit code, unstable, and an empty report differ. This chapter teaches those two signals.
 
-The Jenkins junit step, by default, marks the build unstable when it finds failed tests. It does not mark the build failed by itself. A missing or empty report fails the build until you set allowEmptyResults to true. Do not flip that option at the start. The sample echo is a placeholder and the path is build/test-results/*.xml. No test suite runs here. The step reference is [junit](https://www.jenkins.io/doc/pipeline/steps/junit/). Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+## Definition
 
-## 1. Two different signals
+A test gate is the check that must pass before anything moves forward. There are two signals. First, the test command itself exits non-zero when an assertion fails, so `sh` turns the build red. Second, the `junit` step publishes the XML report so the log shows which test broke.
 
-### 1.1 Exit code is red
+In a small example, echo prints `run unit tests` as a placeholder, and the path is `build/test-results/*.xml`. `allowEmptyResults` is not written, so a missing report fails the build. This page does not run a test suite. Echo does not create XML.
 
-When a Gradle or Maven test command fails, the process exits non-zero. The sh step treats that exit as a build failure. That is the red gate. If you only write an XML file and still exit zero, the pipeline can move on, which is wrong. A green line with a skipped check is not a success, so name the check that must actually run.
+## How it works
 
-The sample uses echo 'run unit tests', not real Gradle, because this page does not start the tool. You are looking at the shape: command first, then junit publish. In your repo, replace echo with the command that exits non-zero on failure. When you retell this to a friend, use the demo order service and do not invent a private company story.
+### The exit code is the red gate
 
-### 1.2 junit marks unstable
+When a Gradle or Maven test command fails, the process exits non-zero. The `sh` step treats that exit as a build failure. That is the red gate. If you only create XML and give the command a zero exit, the pipeline can move on, which is wrong. The sample has `echo 'run unit tests'`, not real Gradle, because this page does not start the tool. The shape is: command first, then junit publish. In your repo, replace echo with a command that exits non-zero on failure.
 
-junit 'build/test-results/*.xml' brings the report into the Jenkins UI. If the report contains even one failure, the build becomes unstable by default, unless skipMarkingBuildUnstable is set. Unstable means yellow: the report was published, but the result is not clean. Do not treat it as a replacement for the red exit code. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+Green on a laptop does not make the pipeline green. The agent runs the command written in the file. A zero exit means the step passed. A non-zero exit means the build is red. Echo always returns zero, so this step cannot be the gate. Read it as a placeholder. When you change the command, first watch a known failing test go red.
 
-Keep both signals. Let the command go red, and let junit show the detail. If you depend only on unstable, some later step can treat yellow as good enough to continue. Leave the defaults at the start, and keep the command exit code strict. Point at one line in the file and say what job that line has, then do the same for the next line.
+### junit marks the build unstable
 
-## 2. Empty is not green
+`junit 'build/test-results/*.xml'` brings the report into the Jenkins UI. If the report contains even one failure, the build becomes unstable by default, unless you set `skipMarkingBuildUnstable`. The sample does not set that option. Unstable means yellow: the report was published, but the result is not clean. Do not treat it as a replacement for the red exit code. Keep both signals. The command turns red, and junit shows the detail. If you depend only on unstable, a later step can move a yellow result forward as if it were success.
 
-### 2.1 Missing files fail
+Do not call yellow a green success. Three lines are enough in an interview: the exit code is the red gate, junit is detail and the unstable signal, and an empty report fails by default. Unstable means the build did not stop, and the result is not clean either. Do not let deploy run on yellow. Leave the default in place at the start, and keep the command's exit code strict.
 
-allowEmptyResults defaults to false. That means a missing report file, or an empty result, fails the build. That is useful because a forgotten test command does not leave the pipeline looking green. Do not call an empty folder a pass. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
+### An empty report is not a pass
 
-When you set allowEmptyResults to true, a misconfigured job hides. The docs say this setting makes mistakes harder to spot. The sample does not set the option, so the default failure stays. If the path is wrong, the build should go red. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+`allowEmptyResults` defaults to false. If the report file is missing or the result is empty, the build fails. That is useful because a forgotten test command does not leave the pipeline looking green. Do not call an empty folder a pass. `allowEmptyResults true` hides a misconfigured job. The docs say this setting makes mistakes harder to catch. The sample does not write the option, so the default fail stays. A wrong path should turn the build red.
 
-### 2.2 A skipped suite
+If a filter is so strict that zero tests run, do not be happy about green. The gate needs at least one expected suite. There is no sample count here, because this is not a live suite. If checkout deletes the test file and the command still exits zero, the XML is empty. Default junit fails on that empty result. Do not ignore that failure.
 
-If a filter is so strict that zero tests run, do not celebrate green. A gate needs at least an expected count, even if that check is your own. No sample count is given here because this is not a live suite. If a step can fail, write down that the next step does nothing until that failure is fixed.
+### Publish the report after the command
 
-Picture a demo order service where the checkout test file was deleted and the command still exited zero. The XML will be empty. Default junit fails on that empty result. Do not ignore that failure. Put the test file back. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+The order is: run the tests, let the XML appear, then publish with `junit`. Publish first and the file does not exist yet. In the sample, echo comes first and junit comes after, so this order is visible. Gradle Surefire often writes XML under `build/test-results`, but your layout can differ. The glob must be where the tool writes. A wrong glob looks like a missing file and fails the build by default. Look at the path in one local run first.
 
-## 3. Where the report sits
+Do not put non-report files in the glob. The pattern should cover only report files. The sample path `build/test-results/*.xml` is a common shape, not a private folder name. When you copy it, use your own folder. If the command fails and turns the stage red, and you still want the report, `post` is a later topic. Keep a straight order at the start. Red gate first, then the report.
 
-### 3.1 The glob
+| | Test command exit | `junit` step |
+| --- | --- | --- |
+| What it is | Non-zero on failure, build goes red | Publish XML, yellow on a failure |
+| Syntax | `sh`, or a real command in place of echo | `junit 'build/test-results/*.xml'` |
+| When to use | Every gate, this is the stop | When the log needs the detail |
+| Speed or memory | The process stops at once | Parse the report, list it in the UI |
+| Common pitfall | A zero exit with an empty suite | `allowEmptyResults true` turns empty into a pass |
 
-Gradle Surefire often writes XML under build/test-results, but your layout can differ. The glob has to be where the tool writes. A wrong glob looks like a missing file, and the build fails by default. Look at the path in one local run first. A green line with a skipped check is not a success, so name the check that must actually run.
+Keep the exit code as the red gate and junit as the detail, because yellow alone does not stop deploy.
 
-Do not include non-report files in the glob. The Jenkins docs say the pattern should cover report files only. The sample path build/test-results/*.xml is a common shape, not a private path from a company. When you copy it, put your own folder in. When you retell this to a friend, use the demo order service and do not invent a private company story.
+### What the sample actually does
 
-### 3.2 Publish after the command
+The file has `agent any`, one Test stage, echo, and a junit glob. There is no `allowEmptyResults`, so fail-on-empty stays. There is no `skipMarkingBuildUnstable` either, so a failure report marks the build unstable. Those three facts come straight from the file. The example output is the sample for when the XML was found. This page did not create XML. A missing report means the path is wrong or the command never wrote the file.
 
-The order is: run the tests, let the XML appear, then publish with junit. If you publish first, the file does not exist yet. In the sample, echo comes first and junit comes after, so this order shows. Know that echo does not create XML. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+After you copy it, remove echo and write your test command. Match the glob to the folder where XML is created. Do not write `allowEmptyResults true` until you deliberately want an optional report. Do not hang deploy on that optional report. This file has no account id and no token.
 
-If the command fails and turns the sh stage red, and you still want the report published, read about post or catch later. At the start, keep a straight order. Red gate first, then the report. Do not tangle both into one confused step. Point at one line in the file and say what job that line has, then do the same for the next line.
+## Example
 
-## 4. Read the sample
-
-### 4.1 What is real
-
-The file has agent any, one Test stage, echo, and a junit glob. allowEmptyResults is not written, so the default fail-on-empty stays. skipMarkingBuildUnstable is absent too, so a failure in the report marks the build unstable. Those three facts come straight from the file. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
-
-The example output shows run unit tests and junit report published. That sample is the case where XML was found. This page did not create XML. If your run says the report is missing, the path is wrong or the command never wrote the file. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
-
-### 4.2 What you will change
-
-After you copy it, remove echo and write your test command that exits non-zero on failure. Match the glob to the folder where XML is created. Do not write allowEmptyResults true until you truly want an optional report, and do not hang deploy on that optional report. If a step can fail, write down that the next step does nothing until that failure is fixed.
-
-Do not call yellow unstable a green success in an interview. Say: the exit code is the red gate, junit is the detail and the unstable signal, and an empty report fails by default. Those three lines are enough. Do not treat the sample output as a result from a live IRCTC system. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This Jenkins junit step is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
+The Test stage below runs echo first, then publishes the XML glob. The step reference is [junit](https://www.jenkins.io/doc/pipeline/steps/junit/). Deploy is the next chapter. Here you only have the gate.
 
 ```groovy Jenkinsfile
 pipeline {
@@ -91,7 +78,7 @@ pipeline {
 }
 ```
 
-Example output, not run in CI:
+Guess whether the publish line comes after the command. The text below is example output, not a live server.
 
 ```output
 run unit tests
@@ -99,159 +86,68 @@ junit report published
 Finished: SUCCESS
 ```
 
-### 5.2 What you type next
+The first line is echo. The second line is for the case where the report was found. `Finished: SUCCESS` is the end of the sample, not the result of a live suite. This page did not create XML. An empty glob should not produce this success.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why leave `allowEmptyResults` at the default false?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The test command exit code is the red gate. | Use this first.
-line: The junit step publishes the report and can mark the build unstable. | Use this for the yellow signal.
-line: An empty report is not a pass. | Use this when zero tests ran.
-line: Do not set allowEmptyResults true at the start. | Use this when someone hides a missing file.
-line: Publish the report after the command writes it. | Use this for the order.
-line: The sample did not run a test suite. | Use this about the example output.
+:::answer
+A missing or empty report fails the build, so a forgotten test command does not leave the pipeline looking green. `true` hides a misconfigured job. Do not write the option at the start. The exit code stays a separate red gate. junit is the detail and the yellow signal.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Giving the test command a zero exit when an assertion failed. XML alone does not make the red gate.
+- Setting `allowEmptyResults true` at the start. An empty folder looks like a pass.
+- Trusting only unstable. Yellow does not stop deploy by itself.
+- Putting junit before the command. The report file does not exist yet.
+- Putting logs or keys in the glob. The pattern should cover only the XML report.
 
 ## Summary
 
-- **1. Two different signals.** When a Gradle or Maven test command fails, the process exits non-zero. The sh step treats that exit as a build failure. That is the red gate. If you only write an XML file and still exit zero, the pipeline can move on, which is wrong. A green line with a skipped check is not a success, so name the check that must actually run.
-- **2. Empty is not green.** allowEmptyResults defaults to false. That means a missing report file, or an empty result, fails the build. That is useful because a forgotten test command does not leave the pipeline looking green. Do not call an empty folder a pass. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
-- **3. Where the report sits.** Gradle Surefire often writes XML under build/test-results, but your layout can differ. The glob has to be where the tool writes. A wrong glob looks like a missing file, and the build fails by default. Look at the path in one local run first.
-- **4. Read the sample.** The file has agent any, one Test stage, echo, and a junit glob. allowEmptyResults is not written, so the default fail-on-empty stays. skipMarkingBuildUnstable is absent too, so a failure in the report marks the build unstable. Those three facts come straight from the file.
-- **5. Edge.** Writing a report file and still exiting zero is not the gate.
+- **Exit.** The test command exits non-zero on failure. That is the red gate.
+- **junit.** The XML is published. A failure report marks the build unstable by default.
+- **Empty.** A missing report fails, unless you set `allowEmptyResults` to true.
+- **Order.** The command writes the XML first, then `junit` publishes it.
+- **Echo.** The sample echo does not run a suite. The real command must be able to exit non-zero.
 
-## Practice Questions
+In the next chapter, Deployments, you will read the main branch, input, and a credential id.
 
-1. Which signal is the red gate?
+## Practice
 
-:::answer
-**Answer:** The test command's non-zero exit, which fails the sh step.
-
-1. Do not let the command exit zero on failure.
-2. XML alone is not enough.
-3. Echo in the sample is a placeholder.
-
-**Edges:** Writing a report file and still exiting zero is not the gate.
-:::
-
-2. What does junit mark the build as when a test fails?
+1. Why are the exit code and junit unstable different?
 
 :::answer
-**Answer:** Unstable by default, unless skipMarkingBuildUnstable is set.
-
-1. Do not call yellow red.
-2. The detail is in the report.
-3. The exit code is a separate signal.
-
-**Edges:** Do not treat unstable as a replacement for success.
+A non-zero exit makes `sh` turn the build red, and the next stage does not start. junit publishes the report and, on a failure, marks the build unstable by default, which is yellow. Yellow means the result is not clean, and it is not a replacement for red. Keep both. The command stops the line, and the report shows the detail. Do not deploy on yellow alone.
 :::
 
-3. Why do you not set allowEmptyResults true at the start?
+2. Why is empty XML not a success?
 
 :::answer
-**Answer:** Because a missing report can still leave the build looking green.
-
-1. Keep the default false.
-2. An empty folder is not a pass.
-3. The docs say mistakes hide.
-
-**Edges:** An optional report should not be the base of a deploy.
+`allowEmptyResults` defaults to false. If the report is missing or the result is empty, the build fails. If the test file is deleted and the command still exits zero, empty XML should not be green. `true` hides that mistake. Do not write that option at the start.
 :::
 
-4. What do you see when the glob is wrong?
-
-:::answer
-**Answer:** A missing report, and the build fails by default.
-
-1. Look at the path in a local run.
-2. Do not put non-report files in the glob.
-3. The sample path is not private.
-
-**Edges:** If the tool writes to another folder, move the glob there.
-:::
-
-5. Why do you not publish before the command?
-
-:::answer
-**Answer:** Because the XML does not exist yet.
-
-1. Tests first.
-2. Then junit.
-3. Echo does not create XML.
-
-**Edges:** Publishing from post is a later topic.
-:::
-
-6. Why are zero tests not green?
-
-:::answer
-**Answer:** A gate needs an expected count, not an empty pass.
-
-1. Do not let a filter cut every test.
-2. Empty XML fails by default.
-3. There is no live count here.
-
-**Edges:** Do not treat a deleted test file as success.
-:::
-
-## Assignment
-
-On paper, write a Test stage: first the name of a test command that exits non-zero on failure, then a junit glob. Do not write allowEmptyResults. Under it, write three lines: what the red signal is, what the yellow signal is, and what should happen on an empty report. Do not write a real failure count. This is the shape of the lesson, not a result from a live suite.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are the two signals in a test gate?
+What are the two signals of a test gate?
 ---
-The first signal is the test command exit code. A non-zero exit turns the sh step red. The second signal is the junit report, which shows detail and, by default, marks the build unstable when tests fail.
-
-Do not merge them into one. XML alone is not the red gate if the command exits zero. The exit code alone also drops the detail of which test broke. Echo in the sample is a placeholder, not a real suite.
+The first signal is the test command's exit code. When an assertion fails, the process exits non-zero, and sh turns the build red. The second signal is the junit step, which publishes XML and marks the build unstable on a failure. Unstable is yellow, not red. Keep both. A report alone does not stop the pipeline if the command exits zero.
 :::
 
 :::qa
-What is the difference between unstable and failed?
+Why not write allowEmptyResults true at the start?
 ---
-Failed, or red, in this lesson arrives when the sh step sees a non-zero exit. Unstable, or yellow, is the junit step default when the report contains a failure and skipMarkingBuildUnstable was not set.
-
-Do not call yellow green. It says the report was published but is not clean. Red says the command broke the gate. Say this difference directly in an interview.
+The default is false, so a missing or empty report fails the build. Set it to true and a forgotten test command can still leave the job looking green. The docs treat this setting as something that hides mistakes. The sample does not include the option. A wrong path should turn the build red. An empty folder is not a pass.
 :::
 
 :::qa
-Why do you not treat an empty report as a pass?
+Why is the report not published before the command?
 ---
-Because the test command can be forgotten, or a filter can leave zero tests. The default of allowEmptyResults is false, so a missing or empty result fails the build. The docs say setting it true hides misconfiguration.
-
-The sample does not set the option, so the default stays. Calling an empty folder a success makes the gate useless. If a test file is deleted and the exit is still zero, the empty XML should still fail.
+junit reads the XML that the test command writes. Publish first and the file does not exist yet, and a missing report fails the build by default. In the sample, echo comes first and junit comes after, so the order is visible. Echo itself does not create XML. In your repo, replace echo with a command that exits non-zero on failure, then point the glob at the folder where the XML is created.
 :::
 
 :::qa
-How do you choose the glob?
+Why not call unstable a success?
 ---
-The glob should be the path where the tool writes XML. Gradle often uses build/test-results, but the layout can change. A wrong glob fails like a missing file.
-
-Keep only report files in the pattern, not random logs. The sample path is a common shape, not a private folder from a company. Look at the path from a local run, then copy.
+Unstable means the report contained a failure, but the build did not stop on a red exit. A yellow result is not clean. Do not let deploy run on this signal, because a later step can ignore yellow. The real stop comes from the exit code. In an interview, say this: the exit code is the red gate, junit is detail and the unstable signal, and an empty report fails by default.
 :::
-
-:::qa
-Why is it wrong to run junit before the command?
----
-The report file appears after the command. If you publish first, the file is missing and the build fails by default, even when the tests are written correctly. The order is command, file, then junit.
-
-Echo in the sample does not create the file. It only shows the place. A real command will write the XML. Publishing from a post block is a later topic, for when you still want the report after a red exit.
-:::
-
-:::qa
-Is the output in this chapter a result from a live suite?
----
-No. The output is an example of the order: an echo line, then a published line. This page did not run tests and did not create an XML file. No failure count here is a real measurement.
-
-On your own run, look at the path and the exit code. A missing report means the glob or the command is wrong. Do not treat the sample as production numbers from IRCTC or any other company.
-:::
-

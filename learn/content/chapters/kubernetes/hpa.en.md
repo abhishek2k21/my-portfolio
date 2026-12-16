@@ -2,91 +2,70 @@
 title: "Horizontal Pod Autoscaler"
 slug: hpa
 section: kubernetes
+description: "The HPA changes replica count from a metric. The CPU percent is against the request, not the limit."
+tags: ["kubernetes", "hpa", "autoscaling"]
 code: none
-description: "The HPA changes replica count from a metric. CPU percent is against the request, not the limit."
-tags: [kubernetes, hpa, autoscaling]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The Horizontal Pod Autoscaler changes a Deployment's replicas from a metric. CPU utilization means the percent of the pod's CPU request that it is using, not the limit. 70 percent means 70 percent of the request. If the request is missing, there is no base for the percent and the HPA cannot compute. You need metrics-server or another metrics source. Without it, the status says failed to get cpu utilization. minReplicas and maxReplicas are the bounds. The sample is 2 and 6. This is not a company traffic capacity. It is the shape of the file.
+A fixed `replicas` can be too small in the evening and leave pods idle at night. The Horizontal Pod Autoscaler changes the count from a metric. Without a request there is no base for a CPU percent, and the HPA cannot compute it. An interviewer asks about request versus limit. Where you'll see this in a real job is unknown TARGETS when metrics-server is missing, and min and max as bounds in the file, not a company traffic capacity.
 
-A CPU metric comes from a running pod. minReplicas 0 is only for when some other metric can signal even with zero pods. On CPU alone, keep min at 1 or more, or there is no pod to measure. The sample keeps min at 2 so one pod remains if another dies. Scale up is quick and scale down is slower, so it does not flap. A behavior block sets that detail. The sample leaves the default. kubectl get hpa shows TARGETS and REPLICAS. An unknown target means the metrics were not found.
+## Definition
 
-## 1. The request is the base
+The Horizontal Pod Autoscaler changes a Deployment replica count from a metric. The short English name is HPA. CPU utilization is the percent of its CPU request that a pod is using. The limit is not the base of that percent. If the request is missing, the percent cannot be calculated. `minReplicas` and `maxReplicas` are the lower and upper walls.
 
-### 1.1 CPU percent
+A tiny example: request `100m`, `averageUtilization: 70`. `100m` means `0.1` CPU, so `70` percent is about `70m`. min `2` and max `6` are sample numbers. They are not a company capacity plan.
 
-Write resources.requests.cpu 100m in the pod spec. 100m is 0.1 CPU. HPA averageUtilization 70 means desired replicas adjust when average use is around 70m. Even if the limit is 500m, the percent is from the request. People treat the limit as the base and get surprised. Say this sentence in an interview. Without a request, the HPA skips the CPU metric. The Deployment chapter left the request optional. If you want autoscaling, the request is required.
+## How it works
 
-A memory metric is possible too, but memory scales up easily and scales down poorly, because a process does not give memory back. CPU is the metric in this chapter. When two metrics exist, the HPA picks the one that wants more replicas. The sample keeps only CPU. A custom metric, such as queue length, is advanced. Use it when you think CPU is the wrong signal. High CPU is not always more users. A loop also eats CPU. Choose the metric with understanding.
+### The percent is built from the request
 
-### 1.2 metrics-server
+Write `resources.requests.cpu: 100m` on the pod template. The HPA compares average use with that request. When average use sits near `70m`, desired replicas stay near the current count. When use is `140m`, the HPA raises the count so the average can fall back near the target. A limit of `500m` does not change the percent. People treat the limit as the base and compute the wrong target. Say this sentence in an interview: the CPU percent is of the request, not of the limit.
 
-kubectl top pods shows CPU and memory when metrics-server is present. The error metrics not available means the HPA will not work either. On local kind, metrics-server is installed separately. Without it the YAML is valid and the scaler is quiet. get hpa shows TARGETS as unknown. Fix top first, then the HPA. That is the debug order. A company cluster may have metrics. The sample does not assume that.
+With no request, the HPA skips the CPU metric. A Deployment could run earlier without a request. If you want autoscaling, the request is required. The request also tells the scheduler how to fit the pod. A huge request makes Pending pods on a small node, and the HPA can ask for a pod that will not schedule. A tiny request makes the percent look falsely high, because a little use already sits near `100` percent.
 
-Because of the metrics scrape interval, the HPA does not react at once. A lag of a minute can be normal. A one-second spike in a load test does not raise replicas. A long load does. This reduces flap. If you want a faster scale, shorten the behavior.scaleUp window, on purpose. Start from the default. The sample does not include a behavior block.
+### min, max, and metrics-server
 
-## 2. Bounds
+`minReplicas: 2` and `maxReplicas: 6` are bounds. The HPA does not go outside them. min `0` is only for a metric that can signal when zero pods exist. CPU alone needs at least one pod to measure. The sample keeps min `2` so one pod remains if another dies. That is a small sample of availability, not a company SLO.
 
-### 2.1 min and max
+A metrics-server, or some metrics source, has to supply the number. Without it, the status says it failed to get cpu utilization. `kubectl get hpa` shows `<unknown>` under TARGETS. Unknown means the HPA did not see a number, not that the pods are fine. Check metrics-server first, then the request. No cluster is running in this sample. The output is an example.
 
-After the HPA is in place, if you kubectl scale, the HPA writes its number back after a short time. Do not make two owners. Either leave replicas to the HPA, or stay manual. The Deployment YAML can still contain replicas, but the HPA will overwrite it. Keep min and max as the source of truth in git. Write in a comment that the HPA owns replicas, so a reviewer does not scale. The sample HPA file is separate.
+`scaleTargetRef` says which Deployment will scale. `apiVersion: apps/v1`, `kind: Deployment`, `name: demo-web`. A wrong name makes the HPA look for another object, and the count does not change. The HPA does not create pods itself. It writes `replicas` on the Deployment, and the Deployment controller creates the pods.
 
-If max is huge, the cluster can run out, nodes full. Tie max to cluster capacity, not to infinity. min 2 in the sample keeps capacity if one pod fails. min 1 is a single replica. Self-heal exists, but there is a short gap when that one pod dies. Do not set min 0 for a CPU percent. Nothing will be measured. Scale to zero wants a queue metric. That is not in this file.
+### Up quickly, down slowly
 
-### 2.2 Targets
+Scale up is quick so pods join under load. Scale down is slow so the count does not flap. A `behavior` block sets those delays. The sample leaves the defaults. Defaults do not mean the same seconds on every cluster version. For an interview this is enough: up fast, down slow, to stop flap.
 
-Desired replicas is roughly current times use divided by target. The exact formula depends on the version. In an interview, say the direction. Do not recite the formula. If use is above target, scale up. If it is below, scale down, slowly. When a new pod's metrics are missing, the HPA counts it carefully. It does not scale again at once. This reduces oscillation. get hpa REPLICAS shows desired, and the Deployment matches it once the scale has happened.
+If the file says `replicas: 2` and the HPA has set `4`, the next `kubectl apply` can bring back the file's `2`. Keep the source of truth clear. When autoscale is on, do not let the file fight the HPA. The next chapter changes the image with a rolling update. This chapter is only the count. Splitting traffic across two versions is not this file's topic.
 
-Pods that fail readiness take no traffic but can still use CPU. The HPA can include them in its math. A bad readiness makes you keep scaling while traffic does not grow. Fix probes first, then the HPA. The two chapters connect. One broken probe fools the autoscaler. The debug order is: top, then pod ready, then hpa describe.
+The HPA uses the average across pods. One pod at `100` percent and another at `40` can leave the average near `70`. One noisy pod does not double the whole Deployment until that average stays above the target. The metric covers a short window, not a one-second spike. The sample leaves `behavior` at the default, so scale down is not instant. This is not a company traffic graph.
 
-## 3. The file
+| | CPU request | CPU limit |
+| --- | --- | --- |
+| What it is | The base of the percent, and the scheduler booking | The ceiling for the container |
+| Syntax | `resources.requests.cpu` | `resources.limits.cpu` |
+| When to use | Always, when HPA uses CPU | When you must cap a noisy pod |
+| Speed or memory | `70%` of `100m` is about `70m` | Throttle near the limit, the percent ignores it |
+| Common pitfall | No request, so the HPA cannot compute | Reading `70%` as a share of the limit |
 
-### 3.1 scaleTargetRef
+For CPU autoscale, set a request and put `averageUtilization` on that request, because the limit is only a ceiling and the percent is not built from it.
 
-On a wrong name the HPA scales nobody and the condition shows a failure. Read describe hpa events. AbleToScale can be false. The first check is that the target exists. Then metrics. Then bounds. Three checks. The sample matches the menu-api Deployment. Without the other file the HPA does nothing alone. Apply both.
+## Example
 
-autoscaling/v2 is the current API. v1 is older, CPU only. v2 has the shape for memory and custom metrics. The sample is v2 even though the metric is CPU. If an old manifest is v1, understand it was CPU only. When you convert, do not forget to add the request. v2 does not create the request automatically.
-
-### 3.2 Describe
-
-kubectl describe hpa menu-api has conditions: AbleToScale, ScalingActive, ScalingLimited. ScalingLimited true means you hit min or max. There is more load and max is stopping you. That is a capacity signal, not always a bug. Events show New size: 4 old size: 2. That is history. get hpa is one line. describe is the reason. As with pods, describe is the second command here too.
-
-After you delete the hpa, the Deployment stays at the last replicas. It does not jump back to the file's number by itself. The next apply of the Deployment file writes that number if you apply it. So before you remove the HPA, think about the current count. A surprise scale down can happen. Do this operation carefully in the sample. In production, use a change window.
-
-## 4. What not to expect
-
-### 4.1 Not magic
-
-The HPA adds capacity. It does not fix a bug. If a leak eats CPU, you scale to max and then ScalingLimited. The bill grows and the bug remains. Profile first, then the HPA. Say this in an interview. Do not make the autoscaler a substitute for an architect. It is a controller that watches one metric. If the metric is wrong, the controller does the wrong job correctly.
-
-The Vertical Pod Autoscaler is a different thing. It changes the request, not the count. The names are similar and the jobs are not. The H in this chapter is horizontal, the count. V is vertical, the size. Using both together is advanced. The sample is only H. In an interview, say the difference so the acronyms do not mix.
-
-### 4.2 A local test
-
-In a local test it is hard to burn CPU if the request is not small. On 100m a small loop can cross 70 percent quickly. A large request makes the test hard. Set the request for your demo. Do not copy a company QPS. Watch TARGETS with get hpa -w. After it goes up, remove the load and see that down is slow. That is the default behavior, not a bug.
-
-If the cluster is small, max pods will not schedule. Pending pods can confuse the HPA further. Look at node capacity first, then max. On kind, one node can leave 6 replicas Pending because of memory. Lower the sample number then. The idea of the YAML stays the same. This is a practical limit, not the formula.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-min 2 and max 6 are example bounds, not a capacity number. CPU 70 percent is against the request. The Deployment must set requests.cpu.
+The Deployment keeps a request of `100m` and a limit of `500m`. The HPA targets `70` percent, with min `2` and max `6`. The numbers are samples. Do not apply this to a company cluster. kubectl is not running here.
 
 ```yaml hpa.yaml
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: menu-api
+  name: demo-web
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: menu-api
+    name: demo-web
   minReplicas: 2
   maxReplicas: 6
   metrics:
@@ -98,186 +77,84 @@ spec:
           averageUtilization: 70
 ```
 
-Example output, not run in CI:
+Guess what TARGETS shows when metrics are missing before you read the output. The text below is example output, not a live cluster.
 
 ```output
-horizontalpodautoscaler.autoscaling/menu-api created
+NAME       REFERENCE             TARGETS         MINPODS   MAXPODS   REPLICAS
+demo-web   Deployment/demo-web   <unknown>/70%   2         6         2
 ```
 
-If TARGETS is unknown, metrics-server is missing. 40 percent is an example. This is not company traffic.
+`<unknown>` means no CPU number arrived. `70%` is the target from the file. REPLICAS sits at the min, `2`. This is not a company live load.
 
-```bash get-hpa.sh
-kubectl apply -f hpa.yaml
-kubectl get hpa menu-api
-```
-
-Example output, not run in CI:
+When the metric arrives and use matches the request target, the line looks like this. The text below is also example output. kubectl is not running here.
 
 ```output
-horizontalpodautoscaler.autoscaling/menu-api created
-NAME       REFERENCE             TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
-menu-api   Deployment/menu-api   40%/70%   2         6         2          30s
+NAME       REFERENCE             TARGETS   MINPODS   MAXPODS   REPLICAS
+demo-web   Deployment/demo-web   70%/70%   2         6         2
 ```
 
-### 5.2 What you type next
+`70%/70%` means the current average equals the target. The count rises when the current percent stays above the target, up to max `6`. The limit `500m` does not change this column.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why does `70` percent lose its meaning when the request is not `100m`?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The HPA percent is of the CPU request, not the limit. | Use this as the definition.
-line: Without metrics-server the target stays unknown. | Use this when get hpa looks empty.
-line: I keep min at least one for CPU, because a pod must exist to measure. | Use this when someone sets min to zero.
-line: The HPA adds capacity. It does not fix a leak. | Use this before raising max.
-line: I do not fight the HPA with kubectl scale. | Use this when two owners show up.
-line: Horizontal changes the count. Vertical changes the size. | Use this so the acronyms stay apart.
+:::answer
+The request is the base of the percent. `70` percent of `100m` is about `70m`. With no request there is no base, and the HPA cannot compute the CPU metric. The limit `500m` is not the base. Write the request first, then the target.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Computing the CPU percent from the limit. `70` percent of `500m` is the wrong base. The base is the request.
+- Adding an HPA with no request. TARGETS stay unknown, or the CPU metric is skipped.
+- Reading unknown, with no metrics-server, as an app bug. Check the metric source first.
+- Setting min `0` for CPU alone. You need at least one pod to measure.
+- Letting the file's `replicas` wipe the HPA number on the next apply. Do not give both ownership of one count.
 
 ## Summary
 
-- **1. The request is the base.** Write resources.requests.cpu 100m in the pod spec. 100m is 0.1 CPU. HPA averageUtilization 70 means desired replicas adjust when average use is around 70m. Even if the limit is 500m, the percent is from the request. People treat the limit as the base and get surprised. Say this sentence in an interview. Without a request, the HPA skips the CPU metric. The Deployment chapter left the request optional. If you want autoscaling, the request is required.
-- **2. Bounds.** After the HPA is in place, if you kubectl scale, the HPA writes its number back after a short time. Do not make two owners. Either leave replicas to the HPA, or stay manual. The Deployment YAML can still contain replicas, but the HPA will overwrite it. Keep min and max as the source of truth in git. Write in a comment that the HPA owns replicas, so a reviewer does not scale. The sample HPA file is separate.
-- **3. The file.** On a wrong name the HPA scales nobody and the condition shows a failure. Read describe hpa events. AbleToScale can be false. The first check is that the target exists. Then metrics. Then bounds. Three checks. The sample matches the menu-api Deployment. Without the other file the HPA does nothing alone. Apply both.
-- **4. What not to expect.** The HPA adds capacity. It does not fix a bug. If a leak eats CPU, you scale to max and then ScalingLimited. The bill grows and the bug remains. Profile first, then the HPA. Say this in an interview. Do not make the autoscaler a substitute for an architect. It is a controller that watches one metric. If the metric is wrong, the controller does the wrong job correctly.
-- **5. Edge.** Memory scale down is hard because a process does not give memory back.
+- **HPA.** It changes a Deployment replica count from a metric. The Deployment creates pods, not the HPA.
+- **Request.** The CPU percent is a share of the request. `70` percent of `100m` is about `70m`.
+- **Limit.** The limit is a ceiling. The percent is not calculated from it. Throttle is a separate fact.
+- **Bounds.** min and max are walls. The sample `2` and `6` are not a capacity plan.
+- **Metrics.** Without metrics-server, TARGETS stay `<unknown>`. Check the source first, then the request.
 
-## Practice Questions
+The next chapter, Rolling Updates, brings new pods in only when they are Ready.
 
-1. Which number does the HPA CPU percent use?
+## Practice
 
-:::answer
-**Answer:** From the CPU request, not from the limit.
-
-1. 100m is 0.1 CPU.
-2. 70 percent is about 70m on that request.
-3. Without a request the metric is not computed.
-4. The limit is a ceiling, not the denominator.
-
-**Edges:** Memory scale down is hard because a process does not give memory back.
-:::
-
-2. What shows when metrics-server is missing?
+1. The request is `100m`, the limit is `500m`, and CPU use is `70m`. About what percent does the HPA see?
 
 :::answer
-**Answer:** kubectl top fails and hpa TARGETS is unknown.
-
-1. The YAML is still valid.
-2. Fix top first.
-3. On kind, metrics-server is installed separately.
-4. Do not assume a company cluster.
-
-**Edges:** Because of scrape lag, a one-second spike does not scale.
+The percent is built from the request. `70m` divided by `100m` is about `70` percent. The limit `500m` is not in that division. Dividing `70m` by `500m` to get `14` percent uses the wrong base. If the target is `70`, the count can stay steady at this sample point.
 :::
 
-3. Why not minReplicas 0 on CPU?
+2. TARGETS shows `<unknown>/70%` on `get hpa`. What do you check first?
 
 :::answer
-**Answer:** You need a running pod to measure CPU.
-
-1. Scale to zero wants a queue metric.
-2. The sample min is 2.
-3. Tie max to capacity.
-4. The HPA overwrites a scale command.
-
-**Edges:** Do not make two owners. Keep min and max in git.
+Check metrics-server, or the metrics source, first. Unknown means the number never arrived. Then see whether the pod has a CPU request. With no request the percent cannot be computed. Also match the Deployment name to `scaleTargetRef`. Do not read unknown as zero traffic.
 :::
 
-4. What does ScalingLimited mean?
-
-:::answer
-**Answer:** You hit min or max. There can be more load.
-
-1. This is not always a bug.
-2. describe shows the conditions.
-3. Events show new size and old size.
-4. Pending pods on a small cluster never reach max.
-
-**Edges:** The HPA does not fix a bug. A leak will scale to max.
-:::
-
-5. How does readiness confuse the HPA?
-
-:::answer
-**Answer:** A NotReady pod takes no traffic but can use CPU. The average goes wrong.
-
-1. Fix probes first.
-2. Then hpa describe.
-3. New pods report metrics late.
-4. A second scale does not happen at once.
-
-**Edges:** The vertical autoscaler changes the request, not the count.
-:::
-
-6. Where do replicas stay after you delete the HPA?
-
-:::answer
-**Answer:** At the last count. The file's number arrives when you apply the Deployment.
-
-1. A surprise scale down can happen.
-2. Write down the current count first.
-3. The v2 API also has the memory shape.
-4. v2 does not create the request automatically.
-
-**Edges:** The default behavior scales down slowly.
-:::
-
-## Assignment
-
-Write hpa.yaml that targets the menu-api Deployment, min 2, max 4, CPU averageUtilization 70. Write a note that the Deployment needs requests.cpu 100m. If you have a cluster and metrics-server, run kubectl top and get hpa. If not, write three lines: why the request is the base, what shows when metrics are missing, and why min 0 is wrong for CPU. Do not write a company QPS.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-How does the HPA treat CPU as a percent?
+Which number does the HPA use for the CPU percent?
 ---
-Against the request, not the limit. A 100m request and 70 percent means about 70m of use. Without a request there is no computation.
-
-The limit is only a ceiling. That sentence is enough in an interview. A memory metric makes scale down hard. The sample is CPU only.
-:::
-
-:::qa
-Why is metrics-server required?
----
-HPA usage comes from the same pipeline as kubectl top. If top fails, TARGETS is unknown. The YAML can stay valid.
-
-On kind it is a separate install. Do not assume it exists on a company cluster. top first, then the HPA. Scrape lag can be a minute.
+The percent is a share of the CPU request, not of the limit. A request of `100m` and a target of `70` means about `70m` of average use. A limit of `500m` is the ceiling. Use near that ceiling can throttle the container, but the percent is still built from the request. If the request is missing, the HPA cannot compute the CPU metric. Say that split in the interview.
 :::
 
 :::qa
 What do min and max stop?
 ---
-Not below min and not above max. Do not set min 0 on CPU. You need a pod to measure. Tie max to cluster capacity.
-
-The HPA overwrites a manual scale. Keep min and max in git. ScalingLimited means you are on a bound. Not always a bug.
+`minReplicas` stops the count from falling lower. `maxReplicas` stops it from going higher. The sample is `2` and `6`, not a company capacity. Do not set min `0` for a CPU-only metric, because you need at least one pod to measure. min `2` leaves a second pod if one dies. The HPA does not write the Deployment outside those bounds.
 :::
 
 :::qa
-How does the HPA make a leak worse?
+Why do TARGETS show unknown?
 ---
-A leak eats CPU, the HPA adds pods, and it stops at max. The bill grows and the bug remains. Profile first.
-
-A readiness failure can use CPU without traffic. Fix probes first. The autoscaler is not an architect.
+The HPA needs a CPU number. With no metrics-server, or no metrics source, the status says it failed to get cpu utilization and TARGETS stays `<unknown>`. Unknown does not mean the pods are fine. Check the metric source first, then the request. If the name in `scaleTargetRef` is wrong, the HPA is not even looking at the right Deployment.
 :::
 
 :::qa
-What is the difference between v1 and v2 HPA?
+Why do the HPA and the file's `replicas` fight?
 ---
-v1 was CPU only. v2 has the shape for memory and custom metrics. The sample is v2. v2 does not create the request itself.
-
-The Vertical Pod Autoscaler does not change the count. It changes the request. H is horizontal. Do not mix the names.
+The HPA writes the Deployment replica field. If the file says `replicas: 2` and the HPA has set `4`, the next `apply` can treat the file as desired state and put `2` back. When autoscale is on, do not give the file and the HPA ownership of the same count. The HPA does not create pods itself. The Deployment controller creates them.
 :::
-
-:::qa
-Why do replicas not fall when you remove the HPA?
----
-The Deployment stays at the last desired count. The file's number is written when you apply the Deployment. An apply without thinking is a surprise scale down.
-
-Note the current replicas first. The default behavior scales down slowly. Keep the delete inside a change window.
-:::
-

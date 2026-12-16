@@ -2,48 +2,76 @@
 title: "JUnit 5 Structure"
 slug: junit5-structure
 section: test-frameworks
-description: "The @Test model is two methods that main calls. They print pass adds to 4 and pass adds zero. There is no jar."
-tags: [junit, test, structure]
+description: "A test is one method that checks one fact and does not depend on another test's order. Plain Java prints pass, then pass."
+tags: ["junit", "test", "method"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-In JUnit 5 a test is a method that @Test marks. There is no annotation here because there is no jar. JunitShape keeps two methods, testAdd and testZero, and main calls them to print pass adds to 4 and pass adds zero. JunitOrder prints those same names as method 1 and method 2 in a fixed order. Both are concept models. There is no internal test runner from Google. This is a classroom calculator. 2 plus 2 and 2 plus 0. No framework starts. The if is the assert.
+Two facts in one method mean a failure does not say which fact broke. If the second check needs the first to run first, a shuffle hides the bug. A print you read by eye can let a 4 pass for a 5, because no name says which check it was. An interviewer asks why a test is its own method and why it must not depend on order. Where you'll see this in a real job: a refund check and a fee check live in two methods, so a red line names the broken fact.
 
-A fresher treats the whole class as one test. The class is a folder. The method is one test. The name should state behaviour, not test1. Reading adds to 4 tells you what broke. A codebase like Google can hold a thousand methods. You learn from two. Lifecycle methods come later. For now, two tests, one class, and one main that runs them in order. A real runner does not promise order. In this model the order is fixed so the output matches. Know the difference.
+## Definition
 
-## 1. The method
+A unit test is one method that checks one fact and returns pass or fail on its own. The English term is a test method. JUnit 5 marks that method with `@Test`. The JUnit jar is not on this classpath, so a plain Java method returns `pass` itself. The idea is the same. The other test does not read this method's result.
 
-### 1.1 Two checks
+Tiny example: the fact `2 + 2` is 4 lives in one method. The fact `2 + 0` is 2 lives in a second method. Both say `pass`, even if the second one runs first.
 
-testAdd expects actual 4. testZero expects actual 2. They are separate methods because the questions differ. Put both ifs in one method and a fail will not say which one broke. A library like Google keeps tests small. You keep them small in the classroom too. main only calls. The logic lives in the methods. That is the runner's job: find and run. Here you are the finder, with a direct call. An annotation will find them later. For now you write the call.
+## How it works
 
-A test prefix is not required when an annotation exists. The prefix is here so you can see which method is a test. adds to 4 is the result. testAdd is the code name. Both are useful. A Google style might use long descriptive names. You claim nothing. You keep a classroom name that shows up in the output. If the name is test1, the output is also test1 and the reader gets stuck. The output is your report until a runner exists.
+### One fact, one method
 
-There is no JUnit @Test here. Main calls two methods and they print pass. There is no jar.
+One method holds one question. `addsToFour` only asks whether `2 + 2` is 4. `addsZero` only asks whether `2 + 0` is 2. Put both `if` checks in one method and the first failure hides the second fact. The name cannot say which one broke, because there is only one name. A separate method means a separate report. The runner, or `main` here, only calls the method and prints the word that came back. The logic stays inside the method. A new fact is a new method, not one more `if` in the old method.
 
-```java JunitShape.java run
-public class JunitShape {
-    static String testAdd() {
+### Do not depend on order
+
+Each method keeps its own numbers. It does not read a field another method wrote. The reason is that JUnit 5 can run methods in any order unless you ask for an order. A test that passes only when it runs second is a broken test. The second program on this page runs the zero check first. The output is still `pass` then `pass`. The order changed. The result did not. A TestNG priority number belongs to a later chapter. The rule here is that the fact stands alone. You may want an order so the output is easy to read. That is separate. The fact should not need that order.
+
+### A class is a folder for one subject
+
+The class name says the subject. `TwoChecks` holds the add checks. Do not put login checks in the same class. A reader finds the subject from the class name. Real JUnit builds a new object for each test, so fields are not shared. This page has no fields, so the methods are static and `main` calls them without an object. When you add a field, do not share it between tests. A shared field is the same order bug. Make a helper when both methods use it and the helper does not change the fact. These two methods do not need a helper. They are direct.
+
+### The real mark is `@Test`
+
+The real runner finds methods marked `@Test` and calls them. Our `main` stands in for that runner, because `org.junit.jupiter.api.Test` is not on this classpath. The annotation is not imported in the Java file. The text fence below shows the mark. The name should say the fact, not `test1`. Reading `addsToFour` tells you what broke. `test1` forces you to open the body. A display name and tags come later. Here the method name is the report, and the print is `pass` or `fail`. A lifecycle step, such as setup before each test, is not needed for these two checks. You will learn that later. There is no setup code here.
+
+| | One test method | A main you read by eye | TestNG |
+| --- | --- | --- | --- |
+| What it is | One method, one fact, pass or fail | One `main` you read by eye | A second framework, and the test is still a method |
+| Syntax | `@Test` on one method | `System.out.println` and you decide | `@Test` on a method, with later knobs |
+| When to use | When the report should name the fact | Not while you have no runner | When the same one-fact rule should live on the other tool |
+| Speed or memory | A failure arrives at once with a name | You have to read the whole print | The method stays small, and the order knob is separate |
+| Common pitfall | Two facts in one method | Seeing 4 and accepting 5 | Making the fact depend on order |
+
+Pick the test method, because a name plus `pass` or `fail` is a report. A `main` you read by eye fails you when you skip a wrong number. TestNG comes later. It does not change the one-fact rule.
+
+## Example
+
+The first program has two methods. Guess both lines before you read the output.
+
+```java TwoChecks.java run
+public class TwoChecks {
+    static String addsToFour() {
         int actual = 2 + 2;
         if (actual == 4) {
-            return "pass adds to 4";
+            return "pass";
         }
-        return "fail adds to 4";
+        return "fail";
     }
 
-    static String testZero() {
+    static String addsZero() {
         int actual = 2 + 0;
         if (actual == 2) {
-            return "pass adds zero";
+            return "pass";
         }
-        return "fail adds zero";
+        return "fail";
     }
 
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(testAdd());
-        System.out.println(testZero());
+        // two independent checks, each returns pass or fail on its own
+        System.out.println(addsToFour());
+        System.out.println(addsZero());
     }
 }
 ```
@@ -51,26 +79,44 @@ public class JunitShape {
 **Expected output**
 
 ```output
-pass adds to 4
-pass adds zero
+pass
+pass
 ```
 
-### 1.2 The order
+`addsToFour` sees actual 4 and returns `pass`. `addsZero` sees actual 2 and returns `pass`. `main` only prints those words. The real annotation is text, not an import.
 
-JunitOrder numbers the array from 1. First adds to 4, then adds zero. That is the model's order, not a JUnit promise. Real JUnit 5 can run methods in any order unless you ask for order. Ask for order only when the second test uses the first test's data, and that is a smell. A suite like Google keeps tests independent. You should too. The model order is fixed because the output must match. Independence means the result does not depend on order. Both ideas sit together.
+```text
+@Test
+void addsToFour() {
+}
 
-If you reverse the array, the output breaks. The sample stays locked. You can change order in a new class and write a new expected result. There is no Google test-order document here. You have a classroom array. The comment says concept-model because @Test is missing. Without the comment someone will think this is a real runner. The comment tells the truth. The output is still useful: two names, fixed lines.
+@Test
+void addsZero() {
+}
+```
 
-The order of two test methods is fixed. An array stands in for the annotation.
+The second program runs the zero fact first. Guess whether the lines are still `pass`, before you read the output.
 
-```java JunitOrder.java run
-public class JunitOrder {
-    public static void main(String[] args) {
-        // concept-model
-        String[] tests = {"adds to 4", "adds zero"};
-        for (int i = 0; i < tests.length; i++) {
-            System.out.println("method " + (i + 1) + " " + tests[i]);
+```java OwnFacts.java run
+public class OwnFacts {
+    static String addsToFour() {
+        if (2 + 2 == 4) {
+            return "pass";
         }
+        return "fail";
+    }
+
+    static String addsZero() {
+        if (2 + 0 == 2) {
+            return "pass";
+        }
+        return "fail";
+    }
+
+    public static void main(String[] args) {
+        // the second fact runs first and still passes on its own
+        System.out.println(addsZero());
+        System.out.println(addsToFour());
     }
 }
 ```
@@ -78,207 +124,72 @@ public class JunitOrder {
 **Expected output**
 
 ```output
-method 1 adds to 4
-method 2 adds zero
+pass
+pass
 ```
 
-## 2. What the class does
+The order is reversed and the words are the same. The zero method does not read the four method's result. A shuffle does not break them. If the zero method read a field the four method wrote, the first line would depend on order.
 
-### 2.1 One subject
+Try it yourself. Both facts sit in one method and the first `if` fails. What happens to the second fact?
 
-The class name should state the subject. JunitShape is fine for this page. PriceMathTest would be better if this were production. A repo like Google finds tests by package and class together. In the classroom you keep one class. Do not put two subjects in one class, login and math. Split. It is like a page object: one thing, one home. Make a helper only when both tests use it. There is no helper yet. Both methods are direct. Direct is fine.
-
-The methods are static in this model so main can call them without an object. Real JUnit runs instance methods, a new object per test, so fields are not shared. There are no fields here, so static is fine. Tests at Google would be instance methods. Note the difference. When you add a field, do not keep it static, or the second test will see the first test's value. That is shared data, a cousin of flaky. There is no field yet. It is safe.
-
-### 2.2 What you do not import
-
-Do not import org.junit.jupiter.api.Test. The class will not be found. A Google monorepo would have the jar. This machine does not. You write an if. The comment says an annotation would be here. The reader knows this is not a tutorial copy that cannot run. It can run, with javac. The output matches. That is the course rule. When you build a Maven project, take the dependency from the docs. Do not invent a version.
-
-Display name and tags come later. For now the method name is the display. A report like Google would be long. You work from two lines. Tags such as smoke and nightly arrive as a model in the TestNG chapter. JUnit 5 has tags too. Grab the structure once. Then tags. Then a separate chapter for assertions, because assertEquals is a different question. Structure first: method, class, call.
-
-## 3. Independent
-
-### 3.1 Why
-
-testAdd does not need testZero. Each builds its own actual value. A parallel suite like Google is safe only when that is true. You are not running parallel yet. You are building the habit. If testZero depended on a static total from testAdd, a new order would fail it. The model has nothing like that. You can see the numbers live inside each method, not outside. That is independence. Show that in an interview.
-
-A setup method comes later, before each test. Shared setup is fine when it builds fresh data and does not read leftover data. Like BeforeEach at Google. It is not here. Note it: fresh, not leftover. The two methods are small enough that they do not need setup. Write setup when there is duplication. Do not write it in advance. An empty setup is like an empty framework folder.
-
-### 3.2 One method fails
-
-If testAdd fails and testZero passes, you look only at the add rule. The whole class is not red. A report like Google shows the method name. Your println does too. That is why there are two calls, not one combined call. In the assignment you can give testAdd a wrong expected result and show a fail, in a new class. Leave the old file passing. Two pass lines are this page's lock. A fail sample lives in the assertions chapter, 90 versus 100.
-
-Two asserts inside one method are fine when they are two parts of one behaviour. 2 plus 2 and a name check are different questions. Do not merge them. A Google style often says one assert per test. Take that as a smell, not a law. If there are two asserts, ask whether they are one question. If not, split. Here each method is one assert. It is clear.
-
-## 4. Assert next
-
-### 4.1 What comes next
-
-The next chapter models assertEquals and assertThrows. Expected total 100 passes. 90 fails with the numbers. A bad qty throws and the catch says pass. Tests at Google would use these two assertions a lot. You do not see their code. You see an if and a catch. Structure is this chapter. The message is the next one. Together they make a test. Without structure the message is a script. Without a message the structure is an empty method.
-
-Assignment: in a new class, run 3 plus 1 like pass adds to 4, and produce a fail line from a wrong expected result. concept-model. Do not edit JunitShape.java. Do not copy a Google test class. Two lines. The name is the behaviour. No import. When that runs, you can say the difference between a method and a class. That is this chapter's exam.
-
-### 4.2 What you say
-
-One minute: a JUnit test is a method. The class groups them. You ran two methods from main because the jar is not here. The names are adds to 4 and adds zero. A real runner may reorder them, so you keep tests independent. Google is the story. Then show the two pass lines. That is enough. Do not write the @Test import on the whiteboard. It will not run.
-
-The data-driven chapter will show three cases in one loop. The structure stays: one method, many rows. Right now two methods, one row each. Know both shapes. Google would use parameterized tests. First grab the direct method. Then the loop. A loop without a name is only numbers. With a name, those are cases.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A test is a method. The class is the group. | A method, and a group.
-line: The names are adds to 4 and adds zero. | adds to 4 and adds zero.
-line: A real runner may reorder methods. | A runner may reorder.
-line: I keep each test independent. | Each test stays independent.
-line: I did not import JUnit. | No JUnit import.
-line: The if is the assert.
+:::answer
+The second fact stays hidden, because the method can return the fail word at the first miss. The name stays one name, so the report does not say which add broke. A separate method returns its own `pass` or `fail`, even when the call order changes.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Putting two facts in one method, so the first failure hides the second.
+- Letting the second test read a field the first test wrote, so a new order changes the result.
+- Naming the method `test1`, so the report does not say the fact.
+- Importing `@Test` in the Java file when the jar is not on the classpath.
+- Reading a whole `main` print by eye and calling it pass.
 
 ## Summary
 
-- **1. The method.** testAdd expects actual 4. testZero expects actual 2. They are separate methods because the questions differ. Put both ifs in one method and a fail will not say which one broke. A library like Google keeps tests small. You keep them small in the classroom too. main only calls. The logic lives in the methods. That is the runner's job: find and run. Here you are the finder, with a direct call. An annotation will find them later. For now you write the call.
-- **2. What the class does.** The class name should state the subject. JunitShape is fine for this page. PriceMathTest would be better if this were production. A repo like Google finds tests by package and class together. In the classroom you keep one class. Do not put two subjects in one class, login and math. Split. It is like a page object: one thing, one home. Make a helper only when both tests use it. There is no helper yet. Both methods are direct. Direct is fine.
-- **3. Independent.** testAdd does not need testZero. Each builds its own actual value. A parallel suite like Google is safe only when that is true. You are not running parallel yet. You are building the habit. If testZero depended on a static total from testAdd, a new order would fail it. The model has nothing like that. You can see the numbers live inside each method, not outside. That is independence. Show that in an interview.
-- **4. Assert next.** The next chapter models assertEquals and assertThrows. Expected total 100 passes. 90 fails with the numbers. A bad qty throws and the catch says pass. Tests at Google would use these two assertions a lot. You do not see their code. You see an if and a catch. Structure is this chapter. The message is the next one. Together they make a test. Without structure the message is a script. Without a message the structure is an empty method.
-- **5. Edge.** There is a concept-model comment.
+- **One fact.** One method checks one question and returns `pass` or `fail`.
+- **Alone.** The second test does not read the first result, so order does not matter.
+- **Name.** `addsToFour` says the fact. `test1` forces you to open the body.
+- **`@Test`.** That is the real mark. On this page `main` stands in for the runner.
+- **Class.** One subject, one class. Login and addition do not share a folder.
 
-## Practice Questions
+The next chapter is Assertions. A check there compares expected and actual, and a wrong number gets a message.
 
-1. What does JunitShape print?
+## Practice
 
-:::answer
-**Answer:** pass adds to 4 and pass adds zero.
-
-1. There are two methods.
-2. main models the runner.
-3. There is no @Test import.
-4. There is no claim of a Google runner.
-
-**Edges:** There is a concept-model comment.
-:::
-
-2. What is the difference between the class and the method?
+1. `addsToFour` and `addsZero` share one method. The first add expects 5 and fails. What does the report say about the second fact?
 
 :::answer
-**Answer:** The class is the group. The method is one test.
-
-1. Two subjects do not share one class.
-2. The name is the behaviour.
-3. A helper waits for duplication.
-4. Static is in the model because there is no field.
-
-**Edges:** When you add a field, do not keep it static.
+Nothing, if the method returns at the first failure. The second fact never runs, or if it runs its name does not get its own line. The two facts need two methods, so the zero check returns its own `pass` or `fail`.
 :::
 
-3. Why does real JUnit not promise order?
+2. The zero test passes only when the four test runs first and sets a field. What is wrong?
 
 :::answer
-**Answer:** Methods should be independent. Asking for order is a smell of shared data.
-
-1. The model order is fixed for the output.
-2. Reversing the array breaks the output.
-3. A new class gets a new expected result.
-4. Independence means the result does not depend on order.
-
-**Edges:** Both ideas sit together.
+The test depends on order. JUnit 5 does not promise an order unless you ask. A shuffle fails this test even when the logic is right. The zero method should keep its own `2 + 0`, with no field from the other test.
 :::
 
-4. Why no import?
-
-:::answer
-**Answer:** The class is not on the path. The compile will break. An if is enough.
-
-1. Do not invent a version.
-2. The comment tells the truth.
-3. Maven waits until you have a project.
-4. The output matches.
-
-**Edges:** Do not write a tutorial that cannot run.
-:::
-
-5. What happens to the class when one method fails?
-
-:::answer
-**Answer:** Only that method is red. The other can stay pass. The name says which one.
-
-1. That is why there are two calls.
-2. The fail sample is in the next chapter.
-3. Leave the old file passing.
-4. One assert, one question.
-
-**Edges:** If there are two asserts, ask about a split.
-:::
-
-6. Why is there no setup yet?
-
-:::answer
-**Answer:** There is no duplication. An empty setup is like an empty folder. Fresh data comes later.
-
-1. Something like BeforeEach should be fresh.
-2. Leftover is shared data.
-3. The numbers are inside the methods for now.
-4. Do not write it in advance.
-
-**Edges:** There is no claim of a Google style. There is an idea.
-:::
-
-## Assignment
-
-New class: a pass line from 3 plus 1 and a fail line from a wrong expected result. concept-model, no import. Do not edit JunitShape.java. Do not copy a Google test. The name is the behaviour. Two lines.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is a JUnit test?
+What is one test in JUnit 5?
 ---
-A method that a runner executes. Here main executes it because there is no jar. The class is the group, not the test.
-
-The name should look like adds to 4. test1 is weak. There is a concept-model comment. There is no claim of a Google runner.
+One test is one method that checks one fact and does not depend on another test's order. JUnit 5 marks it with `@Test` and the runner calls it. This page has no jar, so the method returns `pass` and `main` prints it. Two facts are two methods, so a failure has a clear name.
 :::
 
 :::qa
-Why does a real runner not give you order?
+Why should tests be independent?
 ---
-Tests should be independent. Asking for order is a smell of shared state. The model's array is fixed for the output.
-
-The result should not depend on order. That is independence.
+The runner can call methods in any order. A test that reads another test's field fails on a shuffle even when the logic is right. Each method keeps its own numbers. On this page the zero check ran first and still said `pass`. Order can exist so a report is easy to read. The fact should not need it.
 :::
 
 :::qa
-Why no @Test import?
+What is the difference between the class and the method?
 ---
-The class is missing. The compile will break. The if shows the same job. You do not invent a version.
-
-When you have a Maven project, take it from the docs. Here the comment tells the truth.
+The class is the folder for a subject, such as the add checks. The method is one fact, such as `2 + 2` is 4. Do not put two subjects in one class. A real runner builds a new object per test so fields are not shared. This page has no fields, so the methods are static. A shared field brings the order bug back.
 :::
 
 :::qa
-When are two asserts in one method fine?
+Why is `@Test` not in the Java on this page?
 ---
-When they are two parts of one behaviour. If they are different questions, split. It is a smell, not a law.
-
-Here each method is one assert. A fail stops on one name.
+`org.junit.jupiter.api.Test` is not on the classpath, so an import does not compile. The annotation is shown in a text fence. `main` calls the two methods and prints `pass`. That is a small model of the runner. When the jar is present, the same methods get `@Test` and the name still says the fact.
 :::
-
-:::qa
-What is the difference between a static method and an instance method here?
----
-The model is static because there is no field. Real JUnit builds a new object per test so fields are not shared.
-
-When you add a field, do not keep it static. That is shared data.
-:::
-
-:::qa
-Why do you not write a setup method yet?
----
-There is no duplication. An empty setup is useless. Write it when both tests need the same fresh data.
-
-Reading leftover is a bad setup. Fresh is what you want.
-:::
-

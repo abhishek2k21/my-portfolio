@@ -1,81 +1,64 @@
 ---
-title: EC2
+title: "EC2"
 slug: ec2
 section: aws
+description: "EC2 virtual machine hai. ami-placeholder asli AMI id nahi hai, aur file mein account id nahi hai."
+tags: ["ec2", "aws", "ami"]
 code: none
-description: "EC2 ek virtual machine hai. AMI disk ka template hai, aur sample mein AMI id placeholder hai."
-tags: [ec2, aws, ami, instance]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-EC2 ek virtual machine hai jo aap cloud mein start karte ho, jaise ek computer jiska hardware aap khareedte nahi. Aap image chunte ho, size chunte ho, aur instance start hota hai. Yeh Amazon ke store ka order nahi hai. Yeh compute ka idea hai. Docs yahan hain: [EC2 concepts](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html). Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
+Instance start karke bhool jaoge to bill chalta rehta hai, chahe aap use na karo. Page se AMI id copy karke galat image boot ho sakti hai. Asli job mein aap image, size, aur ek naam tag chunte ho, aur account id file mein nahi likhte. Interviewer AMI, instance type, aur stop versus terminate poochta hai. Yeh chapter woh virtual machine sikhata hai. Yeh page koi instance start nahi karti.
 
-AMI ka matlab Amazon Machine Image hai, yaani disk ka template jisme OS aur base software ho sakta hai. Sample mein ImageId ami-placeholder hai. Woh asli AMI id nahi hai. Apne region ke catalog se id lena, yahan se copy karke mat chalana. Account id is file mein hai hi nahi. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
+## Definition
 
-## 1. Instance, image, type
+EC2 ek virtual machine hai jo aap cloud mein start karte ho. English mein isse instance kehte hain. Hardware aap khareedte nahi. Aap image chunte ho, size chunte ho, aur instance start hota hai. AMI, yaani Amazon Machine Image, disk ka template hai jisme operating system ho sakta hai.
 
-### 1.1 Three choices
+Chhota example `ImageId` ko `ami-placeholder` rakhta hai. Yeh asli AMI id nahi hai. `InstanceType` `t3.micro` lesson choice hai, measured load nahi. `MinCount` aur `MaxCount` dono 1 hain. Tag ka naam `demo-web` hai. Account id, security group id, aur private key is JSON mein nahi hain.
 
-ImageId batata hai kaun si disk se boot hoga. Type, jaise t3.micro, CPU aur memory ka size hai. MinCount aur MaxCount is sample mein 1 hain, kyunki hum ek hi demo machine ki baat kar rahe hain. Yeh numbers lesson choice hain, kisi live fleet ka count nahi. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
+## How it works
 
-t3.micro ek real instance type ka naam hai, lekin iska matlab yeh nahi ki aapko wahi lena hai. Chhote test ke liye chhota type kaafi hota hai. Production size baad mein choose karna, jab aapko apna load pata ho. Yahan koi load measure nahi hua. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
+### Image, type, aur count
 
-### 1.2 Name tag
+`ImageId` batata hai kaun si disk se boot hoga. Region badalne pe AMI id bhi badalti hai, isliye catalog se id lo, is page se copy karke mat chalao. `ami-` se shuru hone wali asli ids hoti hain. `ami-placeholder` unme se nahi hai. Maine aisa isliye likha taaki koi is page se galat image start na kar de. `t3.micro` ek real type ka naam hai, lekin iska matlab yeh nahi ki production mein wahi lo. Chhote test ke liye chhota type kaafi hota hai. Yahan koi load measure nahi hua.
 
-Tag Specifications instance pe Name demo-web lagata hai taaki console mein dhundh sako. demo-web kisi company ki machine ka naam nahi hai. Jab aap apna instance banao to naam badal dena, lekin pehle JSON ka shape samajh lo. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+`MinCount` aur `MaxCount` 1 hain kyunki lesson ek hi demo machine ki baat karta hai. Yeh fleet ka count nahi hai. Count badhana is chapter ka goal nahi. Ek instance ek single point of failure hai. Users ke liye baad mein load balancer aur autoscaling aate hain. Abhi ek machine ko poori duniya mat samajhna. Docs [EC2 concepts](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html) pe field ke naam check karo.
 
-Tags security nahi hain. Woh labels hain. Galat security group ya public IP alag se sochna. Is sample mein security group id jaan boojh kar nahi hai, kyunki woh id account ke andar banti hai aur main use invent nahi karunga. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
+### Naam tag security nahi hai
 
-## 2. What you do not copy
+`TagSpecifications` instance pe `Name` `demo-web` lagata hai taaki console mein dhundh sako. `demo-web` kisi company ki machine ka naam nahi hai. Apna instance banao to naam badal dena, lekin pehle JSON ka shape samajh lo. Tags labels hain. Galat security group ya public IP alag se sochna. Is sample mein security group id jaan boojh kar nahi hai, kyunki woh id account ke andar banti hai aur main use invent nahi karunga.
 
-### 2.1 AMI id
+Region, jaise ek jagah ka naam, account id nahi hota. Is JSON mein region field bhi nahi hai, kyunki bahut si calls region URL se leti hain. Catalog us region ka hota hai jahan aap kaam kar rahe ho. Sample ko ek region se jod kar mat padhna. 12 digit ki account id yahan likhi nahi hai. Agar kisi sample mein aisa number dikhe to woh is lesson ke bahar ki galti hai.
 
-ami- se shuru hone wali asli ids hoti hain, lekin ami-placeholder unme se nahi hai. Maine aisa isliye likha taaki koi is page se copy karke galat image start na kar de. Region badalne pe AMI id bhi badalti hai. Catalog dekho, page ko source mat banao. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.
+### Key file mein nahi aati
 
-Account id 12 digit ka number hota hai. Woh yahan nahi likha. Agar kisi sample mein aisa number dikhe to samajh lena ki woh lesson ke bahar ki galti hai. Is course mein account id invent nahi hoti. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho.
+SSH key pair login ke liye hota hai, lekin private key is JSON mein nahi hai. Private key download hote hi sirf aapke paas rehti hai. Use git mein commit mat karna. Sample mein `KeyName` field hi nahi, taaki koi fake key name official na lage. Password se EC2 login ko roz ka tarika mat banao. Key file mein bhi nahi likhi jaati. User data script baad mein likho to usme secret mat daalna. User data log mein dikh sakta hai.
 
-### 2.2 Keys and passwords
+JSON strict hai: double quotes, koi trailing comma nahi. Pehli field jo badlegi woh `ImageId` hai, aur woh catalog se aayegi. Phir `InstanceType`. Tag ka `Value` bhi badlega. `MinCount` 1 hi rehne do jab tak ek machine seekh rahe ho. Example output sirf itna kehta hai ki shape valid hai. Usme instance id nahi hai, kyunki maine `i-` se koi id invent nahi ki. Jab aap CLI chalaoge tab id aayegi. Use is page pe wapas paste mat karna.
 
-SSH key pair instance tak login ke liye hota hai, lekin private key is JSON mein nahi hai. Private key download hote hi sirf aapke paas rehti hai. Use git mein commit mat karna. Sample mein KeyName field hi nahi, taaki koi fake key name bhi official na lage. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
+### Stop aur terminate alag hain
 
-Password se EC2 login ko default tarika mat banao. Key better default hai, aur key bhi file mein nahi likhi jaati. Agar baad mein user data script likho to usme secret mat daalna. User data log mein dikh sakta hai. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
+Instance jab running hota hai tab paise lagte hain, chahe aap use na karo. Yeh course aapka bill nahi bachata, kyunki yahan se koi instance start nahi hota. Jab khud try karo, practice ke baad stop ya terminate karna. Bhoolna hi common bill hai. Stop machine ko band karta hai aur disk aksar rehta hai. Terminate instance ko hata deta hai. Sample JSON inme se kuch nahi karta. Woh sirf start request ka shape hai. Band karna alag API call hai.
 
-## 3. Stop and cost
+| | Stop | Terminate |
+| --- | --- | --- |
+| Kya hai | Instance band, disk aksar rehta hai | Instance hata diya jaata hai |
+| Syntax | Alag stop API, is JSON mein nahi | Alag terminate API, is JSON mein nahi |
+| Kab use karo | Practice ke baad, disk chahiye ho | Jab demo machine khatam karni ho |
+| Speed ya memory | Compute band, storage reh sakti hai | Compute aur instance dono jaate hain |
+| Common pitfall | Band samajh kar bill ignore kar dena | Bina soch ke disk ka data chala jaata hai |
 
-### 3.1 Running costs money
+Practice ke baad stop choose karo jab disk chahiye, aur terminate jab demo machine khatam karni ho, kyunki running instance paise leti rehti hai.
 
-Instance jab running hota hai tab paise lagte hain, chahe aap use na karo. Yeh course aapka bill nahi bachata, kyunki yahan se koi instance start nahi hota. Jab aap khud try karo, practice ke baad stop ya terminate karna. Bhoolna hi sabse common bill hai. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
+### Jo file mein nahi hai
 
-Stop aur terminate alag hain. Stop machine ko band karta hai aur disk aksar rehta hai. Terminate instance ko hata deta hai. Sample JSON inme se kuch nahi karta. Woh sirf start request ka shape hai. Action ka naam alag API call hai. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
+Account id, password, asli bucket name, aur security group id jaan boojh kar gayab hain. Placeholder `ami-placeholder` aur `demo-web` seekhne ke naam hain. Inhe production mat samajhna. JSON ko upar se neeche padho: image, type, counts, phir tag. Example output `shape accepted` kehta hai. Yeh live create ka response nahi hai. Yeh sirf seekhne ka example hai.
 
-### 3.2 One instance is not a fleet
+## Example
 
-Ek instance ek single point of failure hai. Woh demo ke liye theek hai. Users ke liye aap baad mein load balancer aur autoscaling padhoge. Abhi itna kaafi hai ki ek machine ko poori duniya mat samajhna. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-
-Is chapter ka company box Amazon ka homepage hai, kyunki AWS company list mein alag naam nahi hai. Yeh Amazon ke private server count ka claim nahi hai. Sirf itna hai ki ek system jaise Amazon virtual machines use kar sakta hai. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
-
-## 4. Read the JSON
-
-### 4.1 Field by field
-
-JSON strict hai: double quotes, koi trailing comma nahi. ImageId, InstanceType, MinCount, MaxCount, phir tag. Example output sirf itna kehta hai ki request shape valid hai. Usme instance id nahi hai, kyunki maine koi instance id invent nahi ki. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.
-
-Pehli field jo aap badloge woh ImageId hai, aur woh catalog se aayegi. Doosri InstanceType ho sakti hai. Tag ka Value bhi badlega. MinCount 1 hi rehne do jab tak aap ek machine seekh rahe ho. Count badhana lesson ka goal nahi hai. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho.
-
-### 4.2 Region is not an account
-
-Region jaise ap-south-1 ek jagah ka naam hai, account id nahi. Is JSON mein region field bhi nahi hai, kyunki bahut si calls region ko URL se leti hain. Sample ko ek region se jod kar mat padhna. Catalog us region ka hota hai jahan aap kaam kar rahe ho. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
-
-Jab aap CLI chalaoge tab output mein instance id aayegi, jaise i- se shuru. Woh aapka id hoga, is page ka nahi. Use yahan wapas paste mat karna. Example output mein sirf shape accepted likha hai. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh EC2 run-instances shape asli request ka shape hai. Bucket name ho to woh placeholder hai, koi bana hua bucket nahi. Account id jaan boojh kar gayab hai. Neeche ka output example hai, kyunki yeh site AWS start nahi karti.
+Neeche ki request run-instances ka shape hai. Bucket yahan nahi hai. Account id gayab hai. Docs ke field naam se match kar lena, yaad se mat banana.
 
 ```json run-instances.json
 {
@@ -94,7 +77,7 @@ Yeh EC2 run-instances shape asli request ka shape hai. Bucket name ho to woh pla
 }
 ```
 
-Example output, CI mein nahi chalta:
+Pehle andaaza lagao ki output mein instance id hogi ya nahi. Neeche ka text example output hai, live server nahi.
 
 ```output
 shape accepted
@@ -103,159 +86,68 @@ InstanceType t3.micro
 no account id in file
 ```
 
-### 5.2 Aap agla kya type karte ho
+Output shape dikhata hai. `ami-placeholder` asli id nahi hai. `t3.micro` lesson choice hai. Account id file mein nahi hai. Yeh site ne AWS call nahi kiya.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Khud try karo. Stop aur terminate mein disk ka kya farak hai?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: EC2 is a virtual machine with an image and a size. | EC2 image aur size wali virtual machine hai.
-line: ami-placeholder is not a real AMI id. | ami-placeholder asli AMI id nahi hai.
-line: An account id is not in this file. | Is file mein account id nahi hai.
-line: A private key does not belong in git. | Private key git mein nahi jaati.
-line: Stop the instance after practice. | Practice ke baad instance stop karo.
-line: This page did not start an instance. | Is page ne instance start nahi kiya.
+:::answer
+Stop instance ko band karta hai aur disk aksar rehta hai. Terminate instance ko hata deta hai. Dono is start JSON mein nahi hain. Running instance paise leti hai, isliye practice ke baad ek action chuno. Sample ne koi instance start nahi kiya.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- `ami-placeholder` ko asli AMI id samajh kar chala dena. Catalog se apni region ki id lo.
+- Account id ya security group id invent kar dena. Woh account ke andar banti hai.
+- Private key ko git mein commit kar dena. Key download ke baad sirf aapke paas rehti hai.
+- Running instance ko bhool jaana. Bill tab bhi banta hai jab aap use na karo.
+- Stop aur terminate ko ek hi kaam samajhna. Terminate instance hata deta hai.
 
 ## Summary
 
-- **1. Instance, image, type.** ImageId batata hai kaun si disk se boot hoga. Type, jaise t3.micro, CPU aur memory ka size hai. MinCount aur MaxCount is sample mein 1 hain, kyunki hum ek hi demo machine ki baat kar rahe hain. Yeh numbers lesson choice hain, kisi live fleet ka count nahi. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
-- **2. What you do not copy.** ami- se shuru hone wali asli ids hoti hain, lekin ami-placeholder unme se nahi hai. Maine aisa isliye likha taaki koi is page se copy karke galat image start na kar de. Region badalne pe AMI id bhi badalti hai. Catalog dekho, page ko source mat banao. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.
-- **3. Stop and cost.** Instance jab running hota hai tab paise lagte hain, chahe aap use na karo. Yeh course aapka bill nahi bachata, kyunki yahan se koi instance start nahi hota. Jab aap khud try karo, practice ke baad stop ya terminate karna. Bhoolna hi sabse common bill hai. Yeh page AWS call nahi karti.
-- **4. Read the JSON.** JSON strict hai: double quotes, koi trailing comma nahi. ImageId, InstanceType, MinCount, MaxCount, phir tag. Example output sirf itna kehta hai ki request shape valid hai. Usme instance id nahi hai, kyunki maine koi instance id invent nahi ki.
-- **5. Edge.** ami- se shuru hona akela kaafi nahi.
+- **Instance.** EC2 virtual machine hai. Image aur size aap chunte ho.
+- **AMI.** Disk ka template hai. `ami-placeholder` asli id nahi hai.
+- **Size.** `t3.micro` lesson choice hai, measured load nahi. Count 1 hai.
+- **Tag.** `demo-web` sirf naam hai. Security group id is file mein nahi hai.
+- **Bill.** Running paise leta hai. Stop disk rakhta hai. Terminate instance hataata hai.
 
-## Practice Questions
+Agle chapter S3 mein aap bucket, object, aur HTTPS deny padhoge.
 
-1. EC2 instance kya hai?
+## Practice
 
-:::answer
-**Jawab:** Ek virtual machine jo image aur size se start hoti hai.
-
-1. Image disk hai.
-2. Type size hai.
-3. Yahan se start nahi hota.
-
-**Edges:** Ek instance fleet nahi hai.
-:::
-
-2. ami-placeholder ko chalana kyun nahi?
+1. `ami-placeholder` ko catalog ki id kyun nahi maante?
 
 :::answer
-**Jawab:** Woh asli AMI id nahi hai.
-
-1. Catalog se id lo.
-2. Region badalne pe id badalti hai.
-3. Account id file mein nahi hai.
-
-**Edges:** ami- se shuru hona akela kaafi nahi.
+Asli AMI id `ami-` se shuru hoti hai aur region ke catalog mein hoti hai. `ami-placeholder` jaan boojh kar fake hai, taaki koi is page se copy karke galat image start na kar de. Region badle to id bhi badalti hai. Apni id catalog se lo, aur use is lesson mein wapas mat likho.
 :::
 
-3. t3.micro number kyun nahi hai?
+2. Practice ke baad stop kab choose karoge, terminate kab?
 
 :::answer
-**Jawab:** Woh instance type ka naam hai, measured load nahi.
-
-1. Chhota type test ke liye hai.
-2. Production size baad mein.
-3. Yahan load measure nahi hua.
-
-**Edges:** Count 1 bhi lesson choice hai.
+Stop tab jab machine band karni ho aur disk aksar rehna chahiye. Terminate tab jab demo instance hata dena ho. Dono start JSON ke fields nahi hain. Running state paise leti hai, chahe aap login na karo. Sample ne koi instance start nahi kiya, isliye yahan se bill nahi banta.
 :::
 
-4. Private key JSON mein kyun nahi?
-
-:::answer
-**Jawab:** Kyunki woh secret hai aur git mein nahi jana chahiye.
-
-1. KeyName field bhi omit hai.
-2. User data mein secret mat daalo.
-3. Tags security nahi hain.
-
-**Edges:** Password default login nahi hai.
-:::
-
-5. Stop aur terminate mein farak?
-
-:::answer
-**Jawab:** Stop band karta hai, terminate hata deta hai.
-
-1. Sample sirf start shape hai.
-2. Running pe bill banta hai.
-3. Practice ke baad band karo.
-
-**Edges:** Is page ne bill nahi banaya.
-:::
-
-6. Example output mein instance id kyun nahi?
-
-:::answer
-**Jawab:** Kyunki id invent nahi karni.
-
-1. shape accepted kaafi hai.
-2. Asli id aapki run degi.
-3. Use yahan paste mat karna.
-
-**Edges:** i- se shuru id aapki hogi.
-:::
-
-## Assignment
-
-Paper pe EC2 start JSON ka shape likho: ImageId ko ami-placeholder hi rehne do, type t3.micro, count 1, Name tag demo-web. Neeche teen lines likho: AMI kya hai, account id yahan kyun nahi hai, aur practice ke baad stop kyun karna hai. Koi 12 digit number mat likhna. Security group id bhi mat banao.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-EC2 ko interview mein kaise samjhaoge?
+EC2 instance ko ek line mein kaise explain karoge?
 ---
-Main bolunga ki EC2 virtual machine hai. AMI disk ka template hai, instance type size hai, aur instance woh running machine hai. Ek machine demo ke liye theek hai, users ke liye baad mein load balancer chahiye.
-
-Phir main bolunga ki sample ami-placeholder asli id nahi hai aur account id file mein nahi hoti. Private key git mein nahi jaati. Yahan se koi instance start nahi hota.
+EC2 ek virtual machine hai. Main AMI se disk chunta hoon, instance type se CPU aur memory ka size chunta hoon, aur ek instance start karta hoon. Sample mein ImageId ami-placeholder hai, jo asli id nahi hai, aur type t3.micro lesson choice hai. Account id, security group id, aur private key is file mein nahi hain. Running instance paise leti hai, isliye practice ke baad stop ya terminate karte hain.
 :::
 
 :::qa
 AMI aur instance type alag kyun hain?
 ---
-AMI batati hai disk pe kya hai, jaise OS. Instance type batata hai kitni CPU aur memory milegi. Dono ko ek field mat samajhna. ImageId aur InstanceType alag keys hain.
-
-t3.micro ek real type ka naam hai, measured load nahi. Chhote test ke liye chhota type kaafi hai. Production size tab choose karo jab apna load pata ho.
+AMI disk ka template hai, jisme operating system ho sakta hai. Instance type size hai, jaise t3.micro. Dono alag choices hain. AMI id region ke saath badalti hai, isliye ami-placeholder ko catalog ki id mat samajhna. Type ka naam real ho sakta hai, lekin production size aapke load se aani chahiye. Yahan koi load measure nahi hua.
 :::
 
 :::qa
-Account id is lesson mein kyun nahi hai?
+Private key JSON mein kyun nahi hai?
 ---
-Kyunki main use invent nahi kar sakta. Account id aapke account ki hai, sample ki nahi. 12 digit number yahan likhna jhoot hota. Security group id bhi isliye gayab hai.
-
-Region jaise ap-south-1 jagah ka naam ho sakta hai, lekin is JSON mein region field nahi hai. Catalog us region ka dekho jahan aap kaam karte ho.
+SSH key login ke liye hoti hai, lekin private key download ke baad sirf aapke paas rehti hai. Use git mein commit karna leak hai. Sample mein KeyName field hi nahi, taaki fake naam official na lage. Password se roz ka login mat banao. User data mein bhi secret mat daalna, kyunki woh log mein dikh sakta hai.
 :::
 
 :::qa
-Stop aur terminate interview mein kaise alag karoge?
+Stop aur terminate ka farak kya hai?
 ---
-Stop instance ko band karta hai aur disk aksar rehta hai. Terminate instance ko hata deta hai. Dono billing ko kam karte hain, lekin terminate wapas nahi aata usi instance id ke saath.
-
-Sample JSON start ka shape hai, stop ka nahi. Practice ke baad band karna aapka kaam hai. Is page ne koi machine on nahi ki.
+Stop instance ko band karta hai aur disk aksar rehta hai. Terminate instance ko hata deta hai. Is chapter ki JSON sirf start request ka shape hai. Band karna alag API call hai. Running state paise leti hai, chahe aap use na karo. Practice ke baad ek action zaroor chuno. Yeh page ne koi instance start nahi kiya, isliye example output mein instance id nahi hai.
 :::
-
-:::qa
-Tags ko security kyun nahi kehte?
----
-Tags sirf labels hain, jaise Name demo-web. Woh network ko band nahi karte. Security group, private key, aur public IP alag decisions hain.
-
-Is sample mein security group id nahi hai. Use invent karna galat hota. Pehle label aur image samjho, phir network rules.
-:::
-
-:::qa
-Example output kitna live hai?
----
-Woh sirf itna kehta hai ki shape accepted hai aur account id file mein nahi hai. Koi instance id nahi di gayi. Is page ne EC2 API call nahi ki.
-
-Jab aap khud chalaoge tab i- se id aayegi. Use is lesson mein wapas mat likhna. Bill bhi tab banta hai jab instance running ho, yahan nahi.
-:::
-

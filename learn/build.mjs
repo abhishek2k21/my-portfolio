@@ -2707,7 +2707,7 @@ function renderHome(sections, posts) {
   const main = `<section class="hero">
       <p class="kicker">Learn</p>
       <h1><span class="lang-hi">Java Core se shuru. Jo khula hai, woh padho.</span><span class="lang-en">Start with Java Core. Read what is open.</span></h1>
-      <p class="lede"><span class="lang-hi">Java Core, DSA, SQL, Spring Boot, System Design, aur SDE Projects khule hain. Low Level Design, Java Concurrency, NoSQL Redis Kafka, aur Git Linux DevOps bhi khule hain. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">Java Core, DSA, SQL, Spring Boot, System Design, and SDE Projects are open. Low Level Design, Java Concurrency, NoSQL Redis Kafka, and Git Linux DevOps are open too. The other courses say Coming soon. Do not treat those as finished.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core, DSA, SQL, Spring Boot, System Design, aur SDE Projects khule hain. Low Level Design, Concurrency, NoSQL, Git, Docker, Kubernetes, CI/CD, AWS, Agile, aur Test Frameworks bhi khule hain. Jo card Coming soon kahe, use Ready mat samajhna.</span><span class="lang-en">Java Core, DSA, SQL, Spring Boot, System Design, and SDE Projects are open. Low Level Design, Concurrency, NoSQL, Git, Docker, Kubernetes, CI/CD, AWS, Agile, and Test Frameworks are open too. A card that says Coming soon is not Ready.</span></p>
       <div class="actions">
         <a class="btn" href="${esc(startHref)}"><span class="lang-hi">Yahin se shuru</span><span class="lang-en">Start here</span></a>
         <a class="btn btn--ghost" href="blog/"><span class="lang-hi">Blog kholo</span><span class="lang-en">Open the blog</span></a>
@@ -2856,7 +2856,7 @@ function renderCourseIndex(sections) {
   const main = `<header class="page-head">
       <p class="kicker">Course</p>
       <h1><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h1>
-      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA, SQL, Spring Boot, System Design, SDE Projects, Low Level Design, Java Concurrency, NoSQL, aur Git khule hain. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA, SQL, Spring Boot, System Design, SDE Projects, Low Level Design, Java Concurrency, NoSQL, and Git are open. The other cards say Coming soon and do not open.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA, SQL, Spring Boot, System Design, SDE Projects, Low Level Design, Concurrency, NoSQL, Git, Docker, Kubernetes, CI/CD, AWS, Agile, aur Test Frameworks khule hain. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA, SQL, Spring Boot, System Design, SDE Projects, Low Level Design, Concurrency, NoSQL, Git, Docker, Kubernetes, CI/CD, AWS, Agile, and Test Frameworks are open. The other cards say Coming soon and do not open.</span></p>
     </header>
     ${blocks}`;
   return layout({

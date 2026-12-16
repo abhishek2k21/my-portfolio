@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Probes — Kubernetes" data-title-en="Probes — Kubernetes" data-desc-hi="Liveness restart karti hai, readiness Service se hatati hai, startup dheere boot ko time deti hai." data-desc-en="Liveness restarts, readiness removes the pod from the Service, and startup gives a slow boot time." data-chapter="true">
+<html lang="hi" data-title-hi="Probes — Kubernetes" data-title-en="Probes — Kubernetes" data-desc-hi="Liveness container restart karti hai. Readiness pod ko Service se hatati hai. Startup dheere boot ko time deti hai." data-desc-en="Liveness restarts the container. Readiness removes the pod from the Service. A startup probe gives a slow boot time." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Probes — Kubernetes</title>
-  <meta name="description" content="Liveness restart karti hai, readiness Service se hatati hai, startup dheere boot ko time deti hai.">
+  <meta name="description" content="Liveness container restart karti hai. Readiness pod ko Service se hatati hai. Startup dheere boot ko time deti hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -71,7 +71,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><span class="soon"><span class="nav-title">Docker</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Kubernetes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CI/CD with Jenkins &amp; GitHub Actions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Cloud Basics with AWS</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a><ol class="chapter-nav"><li><a href="../../../course/kubernetes/pods/" data-chapter-link="kubernetes/pods"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Pods</span><span class="lang-en">Pods</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/deployments/" data-chapter-link="kubernetes/deployments"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Deployments</span><span class="lang-en">Deployments</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/services/" data-chapter-link="kubernetes/services"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Services</span><span class="lang-en">Services</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/ingress/" data-chapter-link="kubernetes/ingress"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Ingress</span><span class="lang-en">Ingress</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/configmaps-secrets/" data-chapter-link="kubernetes/configmaps-secrets"><span class="num">05</span><span class="nav-title"><span class="lang-hi">ConfigMaps and Secrets</span><span class="lang-en">ConfigMaps and Secrets</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/probes/" aria-current="page" data-chapter-link="kubernetes/probes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Probes</span><span class="lang-en">Probes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/hpa/" data-chapter-link="kubernetes/hpa"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Horizontal Pod Autoscaler</span><span class="lang-en">Horizontal Pod Autoscaler</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/rolling-updates/" data-chapter-link="kubernetes/rolling-updates"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Rolling Updates</span><span class="lang-en">Rolling Updates</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/helm-basics/" data-chapter-link="kubernetes/helm-basics"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Helm Basics</span><span class="lang-en">Helm Basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/kubectl-debugging/" data-chapter-link="kubernetes/kubectl-debugging"><span class="num">10</span><span class="nav-title"><span class="lang-hi">kubectl Debugging</span><span class="lang-en">kubectl Debugging</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -88,277 +88,175 @@
       <h1><span class="lang-hi">Probes</span><span class="lang-en">Probes</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Kubernetes</a> · Chapter 6 of 10</p>
-      <p class="lede">Liveness restart karti hai, readiness Service se hatati hai, startup dheere boot ko time deti hai.</p>
+      <p class="lede">Liveness container restart karti hai. Readiness pod ko Service se hatati hai. Startup dheere boot ko time deti hai.</p>
       <ul class="meta">
-        <li>13 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=kubernetes">kubernetes</a> <a class="tag" href="../../../search/?tag=probe">probe</a> <a class="tag" href="../../../search/?tag=readiness">readiness</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-teen-checks">1. Teen checks</a><ol><li><a href="#hi-11-liveness">1.1 Liveness</a></li><li><a href="#hi-12-readiness">1.2 Readiness</a></li></ol></li><li><a href="#hi-2-startup">2. Startup</a><ol><li><a href="#hi-21-slow-boot">2.1 Slow boot</a></li><li><a href="#hi-22-port">2.2 Port</a></li></ol></li><li><a href="#hi-3-loops">3. Loops</a><ol><li><a href="#hi-31-galat-liveness">3.1 Galat liveness</a></li><li><a href="#hi-32-debug">3.2 Debug</a></li></ol></li><li><a href="#hi-4-numbers">4. Numbers</a><ol><li><a href="#hi-41-threshold">4.1 Threshold</a></li><li><a href="#hi-42-review">4.2 Review</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p>Probe ek check hai jo kubelet container ke andar ya uske port pe chalata hai. Teen tarah hain. Liveness fail ho to kubelet container restart karta hai. Readiness fail ho to pod Service endpoints se hat jaata hai, restart nahi hota. Startup dheere boot ke liye hai. Jab tak startup success na ho, liveness aur readiness wait karte hain. Isse slow Java app jaldi liveness se mar nahi jaata. httpGet path aur port leta hai. TCP socket ya command bhi ho sakti hai. Sample HTTP hai. Path /health aur /ready alag isliye hain kyunki zinda hona aur traffic lene ke layak hona alag sawal hain.</p>
-<p>Liveness ko readiness ki jagah mat use karo. App abhi ready nahi, lekin process theek hai, to restart loop ban jaata hai. Readiness hatao, process ko jeene do. periodSeconds kitni der baad dubara check. failureThreshold kitni baar fail ke baad action. Startup ka failureThreshold 30 aur period 2 second lagbhag ek minute deta hai. Yeh company SLO nahi hai. Yeh slow start ka example hai. Galat probe CrashLoopBackOff banati hai jabki app theek hoti. Pehle bina liveness ke chalao, phir add karo.</p>
-<h2 id="hi-1-teen-checks"><a href="#hi-1-teen-checks">1. Teen checks</a></h2>
-<h3 id="hi-11-liveness"><a href="#hi-11-liveness">1.1 Liveness</a></h3>
-<p>Liveness tab hai jab process deadlock mein ho aur khud exit na kare. HTTP 500 ya timeout ko aap fail maan sakte ho. Sirf 200 success. App ke /health ko dependencies pe mat rakhna agar aap liveness use kar rahe ho. Database down ho to process restart se database nahi theek hota, aur saare pods saath restart ho jaate hain. Woh outage bada kar deta hai. Liveness sirf apni process ki sehat. Dependency ke liye readiness.</p>
-<p>initialDelaySeconds pehle check se pehle wait hai. Startup probe ke baad yeh kam zaroori hai, kyunki startup hi wait karta hai. Dono laga doge to double wait. Sample startup use karta hai aur liveness pe initialDelay 0 rakhta hai. periodSeconds 10 hai. Bahut chhota period CPU aur log noise karta hai. Bahut bada period atke process ko der se pakadta hai. Beech ka number choose karo aur test karo. Company millisecond yahan nahi hai.</p>
-<h3 id="hi-12-readiness"><a href="#hi-12-readiness">1.2 Readiness</a></h3>
-<p>Readiness fail hone pe Service traffic nahi bhejti. Pod Running dikh sakta hai aur READY 0/1. Yeh CrashLoop nahi hai. Yeh theek design hai jab cache warm nahi hua ya database abhi nahi mila. Thodi der baad probe pass ho to endpoints mein wapas aa jaata hai. Client ko error tab kam milta hai. Liveness yahan lagao to kubelet restart karega aur warm cache phir se gayab. Interview mein yeh farq ek sentence mein bolo.</p>
-<p>Readiness ko hamesha pass mat banao. Tab pod traffic le lega jab woh answer na de sake. Aur hamesha fail mat rakhna, warna endpoints hamesha khali. /ready ko sachchi check banao: listener up, zaroori config loaded. Bahar ki har dependency nahi, warna ek remote slow hone pe aap khud ko hata doge aur cascade banaoge. Judgment chahiye. Sample /ready alag path hai /health se.</p>
-<h2 id="hi-2-startup"><a href="#hi-2-startup">2. Startup</a></h2>
-<h3 id="hi-21-slow-boot"><a href="#hi-21-slow-boot">2.1 Slow boot</a></h3>
-<p>Java app 40 second le sakti hai. Liveness period 10 aur failureThreshold 3 ho to 30 second mein restart. App kabhi ready nahi hoti. Startup failureThreshold 30 aur period 2 second 60 second deta hai. Uske baad liveness normal period pe aati hai. Numbers example hain. Apni app ka start time measure karo, company ka nahi. Local container se time lo. Phir threshold usse thoda upar rakho.</p>
-<p>Startup probe command bhi ho sakti hai, jaise ek file exist karti hai. httpGet tab jab server listen kare. Start se pehle server nahi sunta, isliye failureThreshold high rakho. TCP probe sirf port khula dekhti hai, HTTP 500 nahi. HTTP behtar hai jab aap status code chahte ho. Exec probe container ke andar command hai. Image mein woh binary honi chahiye. wget na ho to exec fail karega. Sample httpGet hai kyunki path clear hai.</p>
-<h3 id="hi-22-port"><a href="#hi-22-port">2.2 Port</a></h3>
-<p>httpGet port 8080 container ka port hai, Service ka 80 nahi. Kubelet pod IP pe check karta hai. Galat port pe probe hamesha fail, phir liveness restart loop. describe events mein Liveness probe failed dikhega. Connection refused ka matlab galat port ya server abhi nahi. Timeout ka matlab process atka ya network policy. Pehle port match karo. Phir path.</p>
-<p>Host header aur scheme bhi set ho sakte hain. Sample http hai. https tab jab container TLS sunta ho. Galat scheme fail. Abhi HTTP rakho. path /health ko app mein banao. 404 probe fail hai. Sirf nginx default page / pe 200 deta hai. /health 404 hai jab tak aap route na banayo. Isliye sample pay-api image maanti hai jo woh routes deti hai. nginx ko / pe probe karo agar wahi image ho.</p>
-<h2 id="hi-3-loops"><a href="#hi-3-loops">3. Loops</a></h2>
-<h3 id="hi-31-galat-liveness"><a href="#hi-31-galat-liveness">3.1 Galat liveness</a></h3>
-<p>Classic outage: database blink, liveness fail, saare pods restart, db pe connections ka naya storm. Readiness se pods endpoints se hat jaate aur process zinda rehta hai. DB wapas aaye to woh phir ready. Liveness sirf deadlock. Agar aap sure nahi, liveness hata do. Kubernetes bina liveness ke bhi chalega. Galat liveness se zyada nuksan hota hai. Yeh senior advice hai aur interview mein strong lagti hai.</p>
-<p>restartPolicy Always Deployment pods ka default hai. Probe restart is policy se judi hai. Job mein Never ya OnFailure hota hai. Sample Deployment style app hai. Probe fail Job ko alag tarah treat karta hai. Is chapter ka focus long-running API hai. Batch job pe liveness mat chipkao bina soche. Job khatam honi chahiye, restart nahi.</p>
-<h3 id="hi-32-debug"><a href="#hi-32-debug">3.2 Debug</a></h3>
-<p>kubectl describe pod pay-api ke events mein Warning Unhealthy aur HTTP probe failed. Message mein path aur status code hota hai. 404 alag hai connection refused se. Logs mein app ki line dekho. Agar events kehte hain probe failed aur logs khali hain, to path galat hai ya server bind nahi. get pod READY column 0/1 readiness ya start. RESTARTS badh rahe hon to liveness ya startup. Dono columns alag padho.</p>
-<p>kubectl get pod -o yaml mein probes dikhti hain jo cluster ne store ki. File se compare karo. Agar file mein readiness hai aur object mein nahi, apply hui nahi. Context galat ho sakta hai. Phir se current-context. Probe debug bhi galat cluster pe time barbaad karti hai. Local pe ek pod se shuru karo.</p>
-<h2 id="hi-4-numbers"><a href="#hi-4-numbers">4. Numbers</a></h2>
-<h3 id="hi-41-threshold"><a href="#hi-41-threshold">4.1 Threshold</a></h3>
-<p>30 failures times 2 seconds is about 60 seconds, plus a little overhead. Startup ko itna do jitna aapka slowest normal start ho, plus margin. 3 failures times 10 seconds liveness ko 30 second deta hai atka process pakadne mein. Yeh mental math interview mein kaafi hai. Exact jitter kubelet add kar sakta hai. Number ko promise mat banao. Apni app measure karo.</p>
-<p>timeoutSeconds ek check kitni der rukhe. Default 1 second kabhi chhote local pe theek hai aur loaded app pe fail. Sample default chhod sakta hai. Agar aap likho to period se chhota rakho. timeout bada aur period chhota overlap karta hai. Simple rakho. successThreshold readiness ke liye 1 se zyada ho sakta hai, kehte hain kai baar pass ke baad hi ready. Sample 1 maanta hai. Zyada karna tab jab check flaky ho.</p>
-<h3 id="hi-42-review"><a href="#hi-42-review">4.2 Review</a></h3>
-<p>PR mein probe dekhte hi teen sawal. Liveness dependency to nahi? Startup slow app pe hai? Port containerPort se match? Teen haan hon to merge. Ek na ho to restart loop ka risk likho. Yeh review comments useful hain. Sirf YAML valid hai kaafi nahi. Valid YAML bhi production ko gira sakti hai. Probe us category mein hai.</p>
-<p>Sample pay-api:1.4 routes maanti hai. Aapke paas woh image na ho to probe ko nginx / pe badal kar local test karo. Concept same rahega. Company health URL copy mat karo. /health aur /ready kaafi generic hain. Apni app ka real path alag ho to wahi likho, sample ko force mat karo.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
-<p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
-<p>Startup lagbhag ek minute deta hai: 30 times 2 seconds. Liveness dependency check nahi hai. Port container ka 8080 hai.</p>
-<figure class="code"><figcaption><span>probes.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>apiVersion: v1
-kind: Pod
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-liveness-sirf-atki-process-ke-liye">Liveness sirf atki process ke liye</a></li><li><a href="#hi-readiness-traffic-ka-gate-hai">Readiness traffic ka gate hai</a></li><li><a href="#hi-startup-http-tcp-aur-command">Startup, HTTP, TCP, aur command</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Bina check ke crash hua process traffic leta rehta hai, ya slow start wala theek process jaldi mar jaata hai. Probe kubelet ka repeated check hai. Liveness fail pe container restart hota hai. Readiness fail pe pod Service se hat ta hai, restart nahi. Interviewer teen probes aur unka asar poochta hai. Asli job mein liveness sirf apni process dekhti hai, database nahi, warna saare pods saath restart ho kar outage bada kar dete hain.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Probe ek check hai jo kubelet container pe baar baar chalata hai. English mein is check ko probe kehte hain. Teen results alag hain. Liveness fail ka matlab process atki hai, isliye kubelet container restart karta hai. Readiness fail ka matlab abhi traffic mat bhejo, isliye pod endpoints se hat ta hai aur process zinda rehta hai. Startup dheere boot ko time deti hai. Jab tak startup success na ho, liveness aur readiness wait karti hain.</p>
+<p>Chhota example: <code>httpGet</code> path <code>/health</code>, port <code>8080</code>. <code>200</code> success hai. <code>500</code> ya timeout fail hai. Yeh sample path hai, kisi company ka health URL nahi.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-liveness-sirf-atki-process-ke-liye"><a href="#hi-liveness-sirf-atki-process-ke-liye">Liveness sirf atki process ke liye</a></h3>
+<p>Liveness tab hai jab process deadlock mein ho aur khud exit na kare. HTTP <code>200</code> success hai. <code>500</code> ya timeout fail hai. <code>failureThreshold</code> kitni lagatar fails ke baad action hoga. <code>periodSeconds</code> do checks ke beech ka gap hai. <code>timeoutSeconds</code> ek check kitni der mein jawab de. <code>initialDelaySeconds</code> start ke baad pehli check tak ka wait hai. In numbers ko company SLO mat samajhna. Yeh kubelet ke timer hain.</p>
+<p>Liveness ko dependency pe mat rakho. Database down ho to process restart se database nahi theek hota. Saare pods ek saath restart hon to outage aur bada ho jaata hai. <code>/health</code> sirf yeh bole: process jawab de sakti hai. Dependency ke liye readiness use karo. Galat liveness CrashLoopBackOff banati hai jabki app theek hoti. Pehle bina liveness ke chalao, phir add karo.</p>
+<h3 id="hi-readiness-traffic-ka-gate-hai"><a href="#hi-readiness-traffic-ka-gate-hai">Readiness traffic ka gate hai</a></h3>
+<p>Readiness fail pe kubelet container restart nahi karta. Pod Service endpoints se hat jaata hai. READY column <code>0/1</code> dikhta hai, STATUS Running reh sakta hai, RESTARTS nahi badhte. Process theek hai, abhi request lene layak nahi. Jaise cache abhi load ho raha ho, ya dependency down ho. Check pass hote hi pod list mein wapas aata hai.</p>
+<p>Liveness ko &quot;abhi ready nahi&quot; ke liye mat use karo. Woh restart loop bana deti hai. Readiness hatao, process ko jeene do. <code>periodSeconds: 5</code> aur <code>failureThreshold: 3</code> ka matlab lagbhag pandrah second ke fail ke baad pod hat ta hai. Utne time tak purana endpoint traffic le sakta hai. Numbers chhote karoge to flap hoga. Bade karoge to kharab pod der tak list mein rahega.</p>
+<h3 id="hi-startup-http-tcp-aur-command"><a href="#hi-startup-http-tcp-aur-command">Startup, HTTP, TCP, aur command</a></h3>
+<p>Startup probe slow boot ko bachati hai. Jab tak yeh success na ho, liveness aur readiness start nahi hoti. <code>failureThreshold: 30</code> aur <code>periodSeconds: 2</code> lagbhag ek minute dete hain. Yeh kisi company ka boot budget nahi hai. Yeh slow start ka sample hai. Startup ke bina slow app pehli liveness pe mar jaata hai, kyunki <code>/health</code> abhi listen nahi kar raha.</p>
+<p><code>httpGet</code> path aur port leta hai. Port container ka hai, Service ka <code>80</code> nahi. Sample <code>8080</code> hai. <code>tcpSocket</code> sirf yeh dekhta hai port open hai. Path ka <code>500</code> yeh nahi pakadta. <code>exec</code> container mein command chalata hai. Exit <code>0</code> success hai, koi aur code fail. HTTP sample isliye hai kyunki path alag sawal pooch sakta hai: <code>/health</code> zinda hai, <code>/ready</code> traffic le sakta hai. Dono path alag rakho.</p>
+<p><code>successThreshold</code> kitni lagatar success ke baad probe pass maani jaaye. Readiness pe kabhi <code>1</code> se zyada rakha jaata hai, taaki ek lucky <code>200</code> turant traffic na khol de. Liveness ka yeh number <code>1</code> hi rehta hai, kyunki restart ke baad ek success kaafi hai. Sample default chhodta hai. <code>timeoutSeconds</code> ek check ki der hai. Use period se lamba mat rakho, warna agla check overlap karta hai. Galat port pe status <code>500</code> nahi aata, timeout aata hai.</p>
+<table><thead><tr><th></th><th>Liveness</th><th>Readiness</th></tr></thead><tbody><tr><td>Kya hai</td><td>Process atki hai ya nahi</td><td>Traffic lene layak hai ya nahi</td></tr><tr><td>Syntax</td><td><code>livenessProbe</code></td><td><code>readinessProbe</code></td></tr><tr><td>Kab use karo</td><td>Deadlock, process khud exit na kare</td><td>Abhi ready nahi, process theek hai</td></tr><tr><td>Speed ya memory</td><td>Restart naya container hai</td><td>Restart nahi, sirf endpoints se bahar</td></tr><tr><td>Common pitfall</td><td>Database check karke sabko restart</td><td>Ise liveness ki jagah na laga kar loop banana</td></tr></tbody></table>
+<p>&quot;Abhi ready nahi&quot; pe readiness choose karo, aur liveness sirf atki process pe rakho, kyunki readiness restart nahi karti aur liveness poore pods ko ek saath maar sakti hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Yeh Deployment <code>/health</code> ko liveness aur <code>/ready</code> ko readiness deta hai. Port <code>8080</code> container ka hai. Startup is sample mein nahi hai. Ise kisi company ke cluster pe apply mat karna. kubectl yahan nahi chal raha.</p>
+<figure class="code"><figcaption><span>probes.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: pay-api
-  labels:
-    app: pay-api
+  name: demo-web
 spec:
-  containers:
-    - name: api
-      image: pay-api:1.4
-      ports:
-        - containerPort: 8080
-      startupProbe:
-        httpGet:
-          path: /health
-          port: 8080
-        failureThreshold: 30
-        periodSeconds: 2
-      readinessProbe:
-        httpGet:
-          path: /ready
-          port: 8080
-        periodSeconds: 5
-      livenessProbe:
-        httpGet:
-          path: /health
-          port: 8080
-        periodSeconds: 10</code></pre></figure>
-<p>Example output, CI mein nahi chalta:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pod/pay-api created</code></pre></figure>
-<p>READY 0/1 readiness fail ho sakta hai, restart nahi. RESTARTS tab badhte hain jab liveness mare. Output example hai.</p>
-<figure class="code"><figcaption><span>probe-events.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kubectl describe pod pay-api</code></pre></figure>
-<p>Example output, CI mein nahi chalta:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Name: pay-api
-Status: Running
-Warning  Unhealthy  Liveness probe failed: HTTP probe failed with statuscode: 404</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
-<p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
-<p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Liveness restarts a stuck process. Readiness only removes traffic." aria-label="Play: Liveness restarts a stuck process. Readiness only removes traffic.">🔊</button><span class="speak__say">Liveness restarts a stuck process. Readiness only removes traffic.</span><span class="speak__gloss">Liveness atki process ko restart karti hai. Readiness sirf traffic hatati hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not put a database check on liveness." aria-label="Play: I do not put a database check on liveness.">🔊</button><span class="speak__say">I do not put a database check on liveness.</span><span class="speak__gloss">Main database check ko liveness pe nahi rakhta.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Startup gives a slow app time before liveness begins." aria-label="Play: Startup gives a slow app time before liveness begins.">🔊</button><span class="speak__say">Startup gives a slow app time before liveness begins.</span><span class="speak__gloss">Startup dheere app ko time deta hai usse pehle ki liveness shuru ho.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The probe port is the container port, not the Service port." aria-label="Play: The probe port is the container port, not the Service port.">🔊</button><span class="speak__say">The probe port is the container port, not the Service port.</span><span class="speak__gloss">Probe port container port hai, Service port nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="READY 0/1 can be healthy design. Rising restarts are not." aria-label="Play: READY 0/1 can be healthy design. Rising restarts are not.">🔊</button><span class="speak__say">READY 0/1 can be healthy design. Rising restarts are not.</span><span class="speak__gloss">READY 0/1 healthy design ho sakta hai. Badhte restarts nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If I am not sure, I remove liveness and keep readiness." aria-label="Play: If I am not sure, I remove liveness and keep readiness.">🔊</button><span class="speak__say">If I am not sure, I remove liveness and keep readiness.</span><span class="speak__gloss">Agar main sure nahi, to liveness hata deta hoon aur readiness rakhta hoon.</span></li></ul>
-  </div>
-<p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo-web
+  template:
+    metadata:
+      labels:
+        app: demo-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3</code></pre></figure>
+<p>Readiness fail pe RESTARTS badhega ya nahi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME                        READY   STATUS    RESTARTS   AGE
+demo-web-7d9f8b6c4-aaaaa    0/1     Running   0          20s</code></pre></figure>
+<p>READY <code>0/1</code> hai aur RESTARTS <code>0</code> hai. Process chal raha hai. <code>/ready</code> pass nahi hua, isliye Service is pod ko nahi chunegi. Yeh CrashLoop nahi hai.</p>
+<p>Liveness fail pe restart badhta hai. Neeche ka text example output hai. kubectl yahan nahi chal raha.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME                        READY   STATUS             RESTARTS   AGE
+demo-web-7d9f8b6c4-bbbbb    0/1     CrashLoopBackOff   4          3m</code></pre></figure>
+<p><code>4</code> restarts ka matlab kubelet ne container baar baar maara. <code>/health</code> dependency pe atka hua ho to yahi loop banta hai. Path ko sirf process ki sehat pe rakho.</p>
+<p>Khud try karo. Startup probe slow app ko pehli liveness se kaise bachati hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Jab tak startup success na ho, liveness aur readiness wait karti hain. Slow process ko <code>/health</code> listen karne ka time milta hai. <code>failureThreshold</code> aur <code>periodSeconds</code> ka product wahi window hai. Startup ke bina pehli liveness fail restart kar deti hai, jabki app abhi boot kar rahi hoti hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>/health</code> mein database call rakh dena. Database down pe saare pods restart ho jaate hain, database theek nahi hota.</li><li>&quot;Abhi ready nahi&quot; ko liveness se restart karna. Readiness <code>0/1</code> dikhati hai aur process ko jeene deti hai.</li><li>Probe port Service ka <code>80</code> likh dena. Kubelet container ke port pe check karta hai, sample mein <code>8080</code>.</li><li><code>failureThreshold: 1</code> aur chhota <code>periodSeconds</code>. Ek slow jawab CrashLoop bana deta hai.</li><li>TCP probe se HTTP <code>500</code> pakadne ki ummeed. TCP sirf port open dekhta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. Teen checks.</strong> Liveness tab hai jab process deadlock mein ho aur khud exit na kare. HTTP 500 ya timeout ko aap fail maan sakte ho. Sirf 200 success. App ke /health ko dependencies pe mat rakhna agar aap liveness use kar rahe ho. Database down ho to process restart se database nahi theek hota, aur saare pods saath restart ho jaate hain. Woh outage bada kar deta hai. Liveness sirf apni process ki sehat. Dependency ke liye readiness.</li><li><strong>2. Startup.</strong> Java app 40 second le sakti hai. Liveness period 10 aur failureThreshold 3 ho to 30 second mein restart. App kabhi ready nahi hoti. Startup failureThreshold 30 aur period 2 second 60 second deta hai. Uske baad liveness normal period pe aati hai. Numbers example hain. Apni app ka start time measure karo, company ka nahi. Local container se time lo. Phir threshold usse thoda upar rakho.</li><li><strong>3. Loops.</strong> Classic outage: database blink, liveness fail, saare pods restart, db pe connections ka naya storm. Readiness se pods endpoints se hat jaate aur process zinda rehta hai. DB wapas aaye to woh phir ready. Liveness sirf deadlock. Agar aap sure nahi, liveness hata do. Kubernetes bina liveness ke bhi chalega. Galat liveness se zyada nuksan hota hai. Yeh senior advice hai aur interview mein strong lagti hai.</li><li><strong>4. Numbers.</strong> 30 failures times 2 seconds is about 60 seconds, plus a little overhead. Startup ko itna do jitna aapka slowest normal start ho, plus margin. 3 failures times 10 seconds liveness ko 30 second deta hai atka process pakadne mein. Yeh mental math interview mein kaafi hai. Exact jitter kubelet add kar sakta hai. Number ko promise mat banao. Apni app measure karo.</li><li><strong>5. Edge.</strong> Database ko liveness mat banao. Saare pods saath restart ho jaayenge.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Liveness aur readiness ka farq kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Liveness restart karti hai. Readiness Service se hatati hai aur process ko jeene deti hai.</p>
-<ol><li>Deadlock liveness ka kaam hai.</li><li>Warm cache readiness ka kaam hai.</li><li>READY 0/1 crash nahi hota zaroori.</li><li>RESTARTS badhna liveness dikhata hai.</li></ol>
-<p><strong>Edges:</strong> Database ko liveness mat banao. Saare pods saath restart ho jaayenge.</p></div></details>
-<ol start="2"><li>Startup probe slow Java ko kaise bachati hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab tak startup pass na ho, liveness wait karti hai. App ko boot time milta hai.</p>
-<ol><li>failureThreshold times period lagbhag total time hai.</li><li>30 times 2 seconds ek minute ke kareeb hai.</li><li>Apni app ka start measure karo.</li><li>Success ke baad startup hat jaati hai.</li></ol>
-<p><strong>Edges:</strong> initialDelay aur startup dono lagane se double wait hota hai.</p></div></details>
-<ol start="3"><li>Probe port Service port kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kubelet pod IP pe container port check karta hai.</p>
-<ol><li>8080 sample container port hai.</li><li>Galat port restart loop banata hai.</li><li>404 path galat hai.</li><li>Connection refused server nahi sun raha.</li></ol>
-<p><strong>Edges:</strong> nginx /health 404 dega jab tak route na ho. / use karo.</p></div></details>
-<ol start="4"><li>Hamesha pass readiness kyun kharab hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pod traffic le lega jab woh answer na de sake.</p>
-<ol><li>Hamesha fail endpoints khali rakhta hai.</li><li>/ready listener aur config check kare.</li><li>Har dependency cascade bana sakti hai.</li><li>Judgment chahiye.</li></ol>
-<p><strong>Edges:</strong> TCP probe HTTP 500 nahi dekhti.</p></div></details>
-<ol start="5"><li>Events mein probe fail kaise dikhta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Warning Unhealthy aur path ke saath HTTP probe failed.</p>
-<ol><li>RESTARTS aur READY alag columns hain.</li><li>Logs empty hon to bind ya path.</li><li>get -o yaml file se compare karo.</li><li>Galat context time barbaad karta hai.</li></ol>
-<p><strong>Edges:</strong> Job pe liveness bina soche mat lagana. Job khatam honi chahiye.</p></div></details>
-<ol start="6"><li>Review ke teen sawal kya hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Liveness dependency to nahi, startup slow app pe hai, port match karta hai.</p>
-<ol><li>Valid YAML bhi loop bana sakti hai.</li><li>Numbers app ke start time se aane chahiye.</li><li>Company SLO invent mat karo.</li><li>Pehle bina liveness ke chalao.</li></ol>
-<p><strong>Edges:</strong> timeoutSeconds period se chhota rakho.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Ek pod YAML likho jisme startup, readiness, aur liveness httpGet hon. /health liveness aur startup pe, /ready readiness pe, port 8080. failureThreshold aur period likho aur total startup time ka hisaab ek line mein. Local cluster ho to galat port laga kar events dekho, phir sahi port. Cluster na ho to teen probes ka farq likho. Company health URL mat use karna.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Teen probes ka kaam kya hai?</summary><div class="qa__a prose"><p>Liveness fail pe restart. Readiness fail pe endpoints se hatao, process zinda. Startup success tak baaki probes wait. Startup khud fail ho to restart.</p>
-<p>/health apni process. /ready traffic ke layak. Dependency ko liveness mat banao. Warna ek blink saare pods restart kar deta hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Startup ke numbers kaise choose karte ho?</summary><div class="qa__a prose"><p>Apni app ka slow start measure karo. failureThreshold times periodSeconds usse thoda zyada ho. 30 times 2 about one minute hai, example hai, SLO nahi.</p>
-<p>initialDelay ke saath double wait mat banao. timeout period se chhota. Jitter ho sakti hai. Number ko promise mat banao.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>READY 0/1 aur RESTARTS badhna alag kyun hain?</summary><div class="qa__a prose"><p>0/1 readiness ya startup abhi fail hai, process chal sakta hai. RESTARTS badhna liveness ya startup ne container maara. describe events path aur code dikhate hain.</p>
-<p>404 path galat. Connection refused port ya bind. Logs empty hon to server start hi nahi hua. nginx /health 404 dega.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Galat liveness outage kaise badhati hai?</summary><div class="qa__a prose"><p>Database blink pe saare pods restart, phir connections ka storm. Readiness pods ko traffic se hatati hai aur process ko rehne deti hai. DB wapas aaye to ready.</p>
-<p>Agar sure nahi, liveness hata do. Kubernetes bina uske chalta hai. Valid YAML bhi yeh galti kar sakti hai. Review ke teen sawal yahi hain.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Probe Service port pe kyun nahi chalti?</summary><div class="qa__a prose"><p>Kubelet pod ke IP aur container port pe check karta hai. Service 80 proxy hai. Probe 8080 pe honi chahiye agar app wahan sunti hai.</p>
-<p>Galat port restart loop hai. Named port chal sakta hai. TCP sirf socket dekhti hai, HTTP code nahi. httpGet status ke liye hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Job pe probe kyun alag hai?</summary><div class="qa__a prose"><p>Job khatam hona chahta hai. restartPolicy Never ya OnFailure hai. Liveness use baar baar restart kar sakti hai. Long-running API Deployment ka topic hai.</p>
-<p>Sample pay-api Deployment style hai. Batch pe probe bina soche mat lagana. Pehle process ko finish karne do.</p></div></details></div>
+<ul><li><strong>Check.</strong> Probe kubelet ka repeated check hai. <code>200</code> success hai. Timeout ya <code>500</code> fail hai.</li><li><strong>Liveness.</strong> Fail pe container restart hota hai. Ise sirf atki process pe rakho, dependency pe nahi.</li><li><strong>Readiness.</strong> Fail pe pod endpoints se hat ta hai. RESTARTS nahi badhte. Process zinda rehta hai.</li><li><strong>Startup.</strong> Slow boot ke dauran liveness wait karti hai. Window <code>failureThreshold</code> aur period se banti hai.</li><li><strong>Path.</strong> <code>/health</code> aur <code>/ready</code> alag sawal hain. Port container ka hota hai, Service ka nahi.</li></ul>
+<p>Agle chapter mein Horizontal Pod Autoscaler CPU request ke hisaab se replica count badlega.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>READY <code>0/1</code>, STATUS Running, RESTARTS <code>0</code>. Kaun si probe fail ho rahi hai, aur traffic kahan jayega?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh readiness fail hai. Process chal raha hai, isliye liveness ne restart nahi kiya. Pod Service endpoints se bahar hai. Doosra ready pod traffic lega. Koi ready na ho to connection fail hoga. Liveness theek karne ke liye pod delete mat karo. <code>/ready</code> kyun fail hai, woh dekho.</p></div></details>
+<ol start="2"><li>Startup na ho aur app ek minute baad <code>/health</code> sunna shuru kare, to kya hota hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Liveness pehle hi fail ho sakti hai, kyunki path abhi listen nahi kar raha. <code>failureThreshold</code> poora hote hi kubelet container restart karta hai. App boot finish karne se pehle mar jaati hai. Startup probe us window mein liveness ko rok ke rakhti hai. Success ke baad liveness aur readiness start hoti hain.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Liveness aur readiness mein kya farq hai?</summary><div class="qa__a prose"><p>Liveness poochti hai process atki to nahi. Fail pe kubelet container restart karta hai. Readiness poochti hai abhi traffic lena theek hai ya nahi. Fail pe pod endpoints se hat ta hai, process zinda rehta hai. READY <code>0/1</code> aur RESTARTS <code>0</code> readiness fail dikhate hain. CrashLoop aur badhte restarts liveness fail dikhate hain. Dono ko ek path pe mat rakhna.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Liveness database kyun nahi check karti?</summary><div class="qa__a prose"><p>Database down ho to restart se database nahi theek hota. Saare pods ek saath restart hon to outage bada ho jaata hai. <code>/health</code> sirf yeh bole ki yeh process jawab de sakti hai. Dependency down ho to readiness fail karo, taaki traffic doosre ready pod pe jaaye ya ruk jaaye. Process deadlock mein ho aur khud exit na kare, tab liveness sahi hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Startup probe slow app ko kaise bachati hai?</summary><div class="qa__a prose"><p>Jab tak startup success na ho, liveness aur readiness wait karti hain. <code>failureThreshold: 30</code> aur <code>periodSeconds: 2</code> lagbhag ek minute dete hain. Yeh company ka SLO nahi hai. Yeh slow boot ka sample hai. Startup na ho to pehli liveness <code>/health</code> pe fail ho kar restart kar deti hai, jabki app abhi listen shuru nahi kar rahi. Success ke baad normal probes chalti hain.</p></div></details>
+<details class="note qa" id="hi-q4"><summary><code>httpGet</code>, TCP, aur exec mein kya farq hai?</summary><div class="qa__a prose"><p><code>httpGet</code> path aur port pe HTTP status dekhta hai. <code>200</code> success hai, <code>500</code> fail hai. <code>tcpSocket</code> sirf port open dekhta hai, isliye <code>500</code> pakad mein nahi aata. <code>exec</code> container mein command chalata hai. Exit code <code>0</code> success hai. Port container ka hona chahiye, Service ka published port nahi. Sample HTTP isliye hai kyunki <code>/health</code> aur <code>/ready</code> alag sawal pooch sakte hain.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../configmaps-secrets/"><span>Pichla</span><strong>ConfigMaps and Secrets</strong></a><a class="pager__next" href="../hpa/"><span>Agla</span><strong>Horizontal Pod Autoscaler</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Kubernetes</a> · Chapter 6 of 10</p>
-      <p class="lede">Liveness restarts, readiness removes the pod from the Service, and startup gives a slow boot time.</p>
+      <p class="lede">Liveness restarts the container. Readiness removes the pod from the Service. A startup probe gives a slow boot time.</p>
       <ul class="meta">
-        <li>14 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=kubernetes">kubernetes</a> <a class="tag" href="../../../search/?tag=probe">probe</a> <a class="tag" href="../../../search/?tag=readiness">readiness</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-three-checks">1. Three checks</a><ol><li><a href="#en-11-liveness">1.1 Liveness</a></li><li><a href="#en-12-readiness">1.2 Readiness</a></li></ol></li><li><a href="#en-2-startup">2. Startup</a><ol><li><a href="#en-21-a-slow-boot">2.1 A slow boot</a></li><li><a href="#en-22-the-port">2.2 The port</a></li></ol></li><li><a href="#en-3-loops">3. Loops</a><ol><li><a href="#en-31-a-bad-liveness">3.1 A bad liveness</a></li><li><a href="#en-32-debug">3.2 Debug</a></li></ol></li><li><a href="#en-4-numbers">4. Numbers</a><ol><li><a href="#en-41-threshold">4.1 Threshold</a></li><li><a href="#en-42-review">4.2 Review</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>A probe is a check the kubelet runs inside the container or against its port. There are three kinds. If liveness fails, the kubelet restarts the container. If readiness fails, the pod leaves the Service endpoints and is not restarted. Startup is for a slow boot. Until startup succeeds, liveness and readiness wait. A slow Java app is not killed early by liveness. httpGet takes a path and a port. A TCP socket or a command is also possible. The sample is HTTP. The paths /health and /ready differ because being alive and being fit for traffic are different questions.</p>
-<p>Do not use liveness in place of readiness. If the app is not ready yet but the process is fine, you get a restart loop. Remove it from readiness and let the process live. periodSeconds is how long until the next check. failureThreshold is how many failures before the action. A startup failureThreshold of 30 and a period of 2 seconds gives about a minute. That is not a company SLO. It is an example of a slow start. A bad probe makes CrashLoopBackOff while the app would have been fine. Run without liveness first, then add it.</p>
-<h2 id="en-1-three-checks"><a href="#en-1-three-checks">1. Three checks</a></h2>
-<h3 id="en-11-liveness"><a href="#en-11-liveness">1.1 Liveness</a></h3>
-<p>Liveness is for when the process is deadlocked and will not exit on its own. You can treat HTTP 500 or a timeout as failure. Only 200 is success. Do not tie /health to dependencies if you use it for liveness. If the database is down, restarting the process does not fix the database, and every pod restarts together. That makes the outage bigger. Liveness is only the health of this process. Dependencies belong to readiness.</p>
-<p>initialDelaySeconds is the wait before the first check. After a startup probe this is less necessary, because startup already waits. If you set both, you wait twice. The sample uses startup and keeps liveness initialDelay at 0. periodSeconds is 10. A very small period makes CPU and log noise. A very large period catches a stuck process late. Choose a middle number and test it. There is no company millisecond here.</p>
-<h3 id="en-12-readiness"><a href="#en-12-readiness">1.2 Readiness</a></h3>
-<p>When readiness fails, the Service sends no traffic. The pod can show Running and READY 0/1. This is not CrashLoop. This is the right design when the cache is not warm or the database is not reachable yet. When the probe passes later, it returns to the endpoints. Clients see fewer errors. If you put liveness here, the kubelet restarts and the warm cache is gone again. In an interview, say this difference in one sentence.</p>
-<p>Do not make readiness always pass. Then the pod takes traffic when it cannot answer. And do not leave it always failing, or the endpoints stay empty. Make /ready a real check: listener up, required config loaded. Not every outside dependency, or one slow remote removes you and builds a cascade. Judgment is required. The sample /ready is a different path from /health.</p>
-<h2 id="en-2-startup"><a href="#en-2-startup">2. Startup</a></h2>
-<h3 id="en-21-a-slow-boot"><a href="#en-21-a-slow-boot">2.1 A slow boot</a></h3>
-<p>A Java app can take 40 seconds. If liveness period is 10 and failureThreshold is 3, it restarts in 30 seconds. The app never becomes ready. A startup failureThreshold of 30 and a period of 2 seconds gives 60 seconds. After that, liveness uses its normal period. The numbers are examples. Measure your app's start time, not a company's. Take the time from a local container. Then set the threshold a little above it.</p>
-<p>A startup probe can also be a command, such as a file that exists. httpGet is for when the server listens. The server does not listen at the very start, so keep failureThreshold high. A TCP probe only sees that the port is open, not an HTTP 500. HTTP is better when you want a status code. An exec probe is a command inside the container. That binary must be in the image. If wget is missing, exec fails. The sample is httpGet because the path is clear.</p>
-<h3 id="en-22-the-port"><a href="#en-22-the-port">2.2 The port</a></h3>
-<p>The httpGet port 8080 is the container port, not the Service's 80. The kubelet checks the pod IP. The wrong port makes the probe fail forever, then liveness becomes a restart loop. describe events show Liveness probe failed. Connection refused means the wrong port or the server is not up yet. Timeout means the process is stuck or a network policy. Match the port first. Then the path.</p>
-<p>Host header and scheme can be set too. The sample is http. https is for when the container listens with TLS. The wrong scheme fails. Keep HTTP for now. Build path /health in the app. A 404 is a probe failure. The nginx default page returns 200 only on /. /health is 404 until you create the route. That is why the sample assumes a pay-api image that serves those routes. Probe nginx on / if that is the image.</p>
-<h2 id="en-3-loops"><a href="#en-3-loops">3. Loops</a></h2>
-<h3 id="en-31-a-bad-liveness"><a href="#en-31-a-bad-liveness">3.1 A bad liveness</a></h3>
-<p>A classic outage: the database blinks, liveness fails, every pod restarts, and a new storm of connections hits the database. With readiness, pods leave the endpoints and the process stays alive. When the database returns, they become ready again. Liveness is only for deadlock. If you are not sure, remove liveness. Kubernetes runs without it. A wrong liveness does more harm. This is senior advice and it sounds strong in an interview.</p>
-<p>restartPolicy Always is the default for Deployment pods. A probe restart joins that policy. A Job uses Never or OnFailure. The sample is a Deployment-style app. A probe failure treats a Job differently. The focus of this chapter is a long-running API. Do not stick liveness on a batch job without thinking. A job should finish, not restart.</p>
-<h3 id="en-32-debug"><a href="#en-32-debug">3.2 Debug</a></h3>
-<p>Events in kubectl describe pod pay-api show Warning Unhealthy and HTTP probe failed. The message has the path and the status code. A 404 is different from connection refused. Look at the app line in the logs. If events say probe failed and the logs are empty, the path is wrong or the server did not bind. The READY column 0/1 is readiness or startup. If RESTARTS are rising, it is liveness or startup. Read the two columns apart.</p>
-<p>kubectl get pod -o yaml shows the probes the cluster stored. Compare them to the file. If the file has readiness and the object does not, apply did not happen. The context can be wrong. Check current-context again. Probe debug also wastes time on the wrong cluster. Start with one pod locally.</p>
-<h2 id="en-4-numbers"><a href="#en-4-numbers">4. Numbers</a></h2>
-<h3 id="en-41-threshold"><a href="#en-41-threshold">4.1 Threshold</a></h3>
-<p>30 failures times 2 seconds is about 60 seconds, plus a little overhead. Give startup as long as your slowest normal start, plus a margin. 3 failures times 10 seconds gives liveness 30 seconds to catch a stuck process. This mental math is enough in an interview. The kubelet can add a little jitter. Do not turn the number into a promise. Measure your app.</p>
-<p>timeoutSeconds is how long one check waits. The default of 1 second is fine on a small local app and fails on a loaded app. The sample can leave the default. If you write it, keep it smaller than the period. A large timeout and a small period overlap. Keep it simple. successThreshold for readiness can be more than 1, meaning ready only after several passes. The sample assumes 1. Raise it when the check is flaky.</p>
-<h3 id="en-42-review"><a href="#en-42-review">4.2 Review</a></h3>
-<p>As soon as you see a probe in a pull request, three questions. Is liveness a dependency? Is there a startup probe on a slow app? Does the port match containerPort? Three yes answers, then merge. If one is no, write the restart-loop risk. These review comments are useful. Valid YAML is not enough. Valid YAML can still take production down. A probe is in that category.</p>
-<p>The sample assumes pay-api:1.4 has those routes. If you do not have that image, change the probe to nginx on / for a local test. The concept stays the same. Do not copy a company health URL. /health and /ready are generic enough. If your app's real path differs, write that. Do not force the sample.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
-<p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
-<p>Startup gives about a minute: 30 times 2 seconds. Liveness is not a dependency check. The port is the container's 8080.</p>
-<figure class="code"><figcaption><span>probes.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>apiVersion: v1
-kind: Pod
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-liveness-is-only-for-a-stuck-process">Liveness is only for a stuck process</a></li><li><a href="#en-readiness-is-the-gate-for-traffic">Readiness is the gate for traffic</a></li><li><a href="#en-startup-http-tcp-and-a-command">Startup, HTTP, TCP, and a command</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>Without a check, a crashed process keeps taking traffic, or a healthy slow start gets killed too soon. A probe is a repeated check from the kubelet. A failed liveness check restarts the container. A failed readiness check removes the pod from the Service and does not restart it. An interviewer asks for the three probes and what each one does. Where you'll see this in a real job is a liveness path that looks only at this process, not the database, so one dependency outage does not restart every pod.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A probe is a check the kubelet runs against the container again and again. That is the English term. The three results differ. A failed liveness check means the process is stuck, so the kubelet restarts the container. A failed readiness check means do not send traffic yet, so the pod leaves the endpoints and the process stays up. A startup probe gives a slow boot time to become ready. Until startup succeeds, liveness and readiness wait.</p>
+<p>A tiny example: <code>httpGet</code> on path <code>/health</code> and port <code>8080</code>. <code>200</code> is success. <code>500</code> or a timeout is failure. This path is a sample, not a company health URL.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-liveness-is-only-for-a-stuck-process"><a href="#en-liveness-is-only-for-a-stuck-process">Liveness is only for a stuck process</a></h3>
+<p>Use liveness when the process is deadlocked and will not exit on its own. HTTP <code>200</code> is success. <code>500</code> or a timeout is failure. <code>failureThreshold</code> is how many failures in a row cause the action. <code>periodSeconds</code> is the gap between checks. <code>timeoutSeconds</code> is how long one check may take to answer. <code>initialDelaySeconds</code> waits after start before the first check. Do not treat these numbers as a company SLO. They are kubelet timers.</p>
+<p>Do not put a dependency on liveness. If the database is down, restarting the process does not fix the database. If every pod restarts together, the outage gets larger. <code>/health</code> should only say that this process can answer. Use readiness for a dependency. A wrong liveness check creates CrashLoopBackOff while the app is fine. Run without liveness first, then add it.</p>
+<h3 id="en-readiness-is-the-gate-for-traffic"><a href="#en-readiness-is-the-gate-for-traffic">Readiness is the gate for traffic</a></h3>
+<p>A failed readiness check does not restart the container. The pod leaves the Service endpoints. The READY column shows <code>0/1</code>, STATUS can stay Running, and RESTARTS do not rise. The process is fine and not ready for requests yet. A cache may still be loading, or a dependency may be down. When the check passes, the pod returns to the list.</p>
+<p>Do not use liveness for &quot;not ready yet.&quot; That builds a restart loop. Remove the pod from traffic and let the process live. <code>periodSeconds: 5</code> and <code>failureThreshold: 3</code> mean the pod leaves after about fifteen seconds of failure. Until then the old endpoint can still take traffic. Smaller numbers flap. Larger numbers leave a bad pod on the list for longer.</p>
+<h3 id="en-startup-http-tcp-and-a-command"><a href="#en-startup-http-tcp-and-a-command">Startup, HTTP, TCP, and a command</a></h3>
+<p>A startup probe protects a slow boot. Until it succeeds, liveness and readiness do not start. <code>failureThreshold: 30</code> and <code>periodSeconds: 2</code> give about one minute. That is not a company boot budget. It is a sample for a slow start. Without startup, a slow app dies on the first liveness check, because <code>/health</code> is not listening yet.</p>
+<p><code>httpGet</code> takes a path and a port. The port is the container port, not the Service port <code>80</code>. The sample uses <code>8080</code>. <code>tcpSocket</code> only checks that the port is open. It does not catch an HTTP <code>500</code>. <code>exec</code> runs a command in the container. Exit <code>0</code> is success, and any other code is failure. The HTTP sample exists because the paths can ask different questions: <code>/health</code> means alive, <code>/ready</code> means able to take traffic. Keep those paths apart.</p>
+<p><code>successThreshold</code> is how many successes in a row count as a pass. Readiness sometimes uses more than <code>1</code>, so one lucky <code>200</code> does not open traffic at once. Liveness keeps that number at <code>1</code>, because one success after a restart is enough. The sample leaves the default. <code>timeoutSeconds</code> is the time for one check. Do not make it longer than the period, or the next check overlaps. A wrong port shows a timeout, not status <code>500</code>.</p>
+<table><thead><tr><th></th><th>Liveness</th><th>Readiness</th></tr></thead><tbody><tr><td>What it is</td><td>Whether the process is stuck</td><td>Whether it can take traffic</td></tr><tr><td>Syntax</td><td><code>livenessProbe</code></td><td><code>readinessProbe</code></td></tr><tr><td>When to use</td><td>Deadlock, the process will not exit</td><td>Not ready yet, the process is fine</td></tr><tr><td>Speed or memory</td><td>A restart is a new container</td><td>No restart, only off the endpoints</td></tr><tr><td>Common pitfall</td><td>Checking the database and restarting everyone</td><td>Using liveness here and building a loop</td></tr></tbody></table>
+<p>Choose readiness for &quot;not ready yet,&quot; and keep liveness for a stuck process, because readiness does not restart and liveness can kill every pod together.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>This Deployment uses <code>/health</code> for liveness and <code>/ready</code> for readiness. Port <code>8080</code> is the container port. Startup is not in this sample. Do not apply it to a company cluster. kubectl is not running here.</p>
+<figure class="code"><figcaption><span>probes.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: pay-api
-  labels:
-    app: pay-api
+  name: demo-web
 spec:
-  containers:
-    - name: api
-      image: pay-api:1.4
-      ports:
-        - containerPort: 8080
-      startupProbe:
-        httpGet:
-          path: /health
-          port: 8080
-        failureThreshold: 30
-        periodSeconds: 2
-      readinessProbe:
-        httpGet:
-          path: /ready
-          port: 8080
-        periodSeconds: 5
-      livenessProbe:
-        httpGet:
-          path: /health
-          port: 8080
-        periodSeconds: 10</code></pre></figure>
-<p>Example output, not run in CI:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pod/pay-api created</code></pre></figure>
-<p>READY 0/1 can be a readiness failure, not a restart. RESTARTS rise when liveness kills the container. The output is an example.</p>
-<figure class="code"><figcaption><span>probe-events.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kubectl describe pod pay-api</code></pre></figure>
-<p>Example output, not run in CI:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Name: pay-api
-Status: Running
-Warning  Unhealthy  Liveness probe failed: HTTP probe failed with statuscode: 404</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
-<p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
-<p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Liveness restarts a stuck process. Readiness only removes traffic." aria-label="Play: Liveness restarts a stuck process. Readiness only removes traffic.">🔊</button><span class="speak__say">Liveness restarts a stuck process. Readiness only removes traffic.</span><span class="speak__gloss">Use this as the one-sentence split.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not put a database check on liveness." aria-label="Play: I do not put a database check on liveness.">🔊</button><span class="speak__say">I do not put a database check on liveness.</span><span class="speak__gloss">Use this to avoid a restart storm.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Startup gives a slow app time before liveness begins." aria-label="Play: Startup gives a slow app time before liveness begins.">🔊</button><span class="speak__say">Startup gives a slow app time before liveness begins.</span><span class="speak__gloss">Use this for Java boot.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The probe port is the container port, not the Service port." aria-label="Play: The probe port is the container port, not the Service port.">🔊</button><span class="speak__say">The probe port is the container port, not the Service port.</span><span class="speak__gloss">Use this when the check always refuses.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="READY 0/1 can be healthy design. Rising restarts are not." aria-label="Play: READY 0/1 can be healthy design. Rising restarts are not.">🔊</button><span class="speak__say">READY 0/1 can be healthy design. Rising restarts are not.</span><span class="speak__gloss">Use this while reading get pods.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If I am not sure, I remove liveness and keep readiness." aria-label="Play: If I am not sure, I remove liveness and keep readiness.">🔊</button><span class="speak__say">If I am not sure, I remove liveness and keep readiness.</span><span class="speak__gloss">Use this in review.</span></li></ul>
-  </div>
-<p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo-web
+  template:
+    metadata:
+      labels:
+        app: demo-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3</code></pre></figure>
+<p>Guess whether RESTARTS rises on a readiness failure before you read the output. The text below is example output, not a live cluster.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME                        READY   STATUS    RESTARTS   AGE
+demo-web-7d9f8b6c4-aaaaa    0/1     Running   0          20s</code></pre></figure>
+<p>READY is <code>0/1</code> and RESTARTS is <code>0</code>. The process is running. <code>/ready</code> did not pass, so the Service will not choose this pod. This is not CrashLoop.</p>
+<p>A liveness failure increases restarts. The text below is example output. kubectl is not running here.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME                        READY   STATUS             RESTARTS   AGE
+demo-web-7d9f8b6c4-bbbbb    0/1     CrashLoopBackOff   4          3m</code></pre></figure>
+<p><code>4</code> restarts means the kubelet killed the container again and again. If <code>/health</code> is stuck on a dependency, this is the loop you get. Keep the path on the health of the process only.</p>
+<p>Try it yourself. How does a startup probe protect a slow app from the first liveness check?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Until startup succeeds, liveness and readiness wait. The slow process gets time to listen on <code>/health</code>. The window is <code>failureThreshold</code> times <code>periodSeconds</code>. Without startup, the first liveness failure restarts the container while the app is still booting.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Putting a database call on <code>/health</code>. When the database is down, every pod restarts, and the database stays down.</li><li>Restarting with liveness for &quot;not ready yet.&quot; Readiness shows <code>0/1</code> and lets the process live.</li><li>Writing the Service port <code>80</code> as the probe port. The kubelet checks the container port, <code>8080</code> in the sample.</li><li>Setting <code>failureThreshold: 1</code> and a tiny <code>periodSeconds</code>. One slow answer becomes CrashLoop.</li><li>Expecting a TCP probe to catch HTTP <code>500</code>. TCP only sees that the port is open.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. Three checks.</strong> Liveness is for when the process is deadlocked and will not exit on its own. You can treat HTTP 500 or a timeout as failure. Only 200 is success. Do not tie /health to dependencies if you use it for liveness. If the database is down, restarting the process does not fix the database, and every pod restarts together. That makes the outage bigger. Liveness is only the health of this process. Dependencies belong to readiness.</li><li><strong>2. Startup.</strong> A Java app can take 40 seconds. If liveness period is 10 and failureThreshold is 3, it restarts in 30 seconds. The app never becomes ready. A startup failureThreshold of 30 and a period of 2 seconds gives 60 seconds. After that, liveness uses its normal period. The numbers are examples. Measure your app's start time, not a company's. Take the time from a local container. Then set the threshold a little above it.</li><li><strong>3. Loops.</strong> A classic outage: the database blinks, liveness fails, every pod restarts, and a new storm of connections hits the database. With readiness, pods leave the endpoints and the process stays alive. When the database returns, they become ready again. Liveness is only for deadlock. If you are not sure, remove liveness. Kubernetes runs without it. A wrong liveness does more harm. This is senior advice and it sounds strong in an interview.</li><li><strong>4. Numbers.</strong> 30 failures times 2 seconds is about 60 seconds, plus a little overhead. Give startup as long as your slowest normal start, plus a margin. 3 failures times 10 seconds gives liveness 30 seconds to catch a stuck process. This mental math is enough in an interview. The kubelet can add a little jitter. Do not turn the number into a promise. Measure your app.</li><li><strong>5. Edge.</strong> Do not make the database into liveness. Every pod will restart together.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>What is the difference between liveness and readiness?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Liveness restarts. Readiness removes it from the Service and lets the process live.</p>
-<ol><li>Deadlock is the job of liveness.</li><li>A warm cache is the job of readiness.</li><li>READY 0/1 is not necessarily a crash.</li><li>Rising RESTARTS point at liveness.</li></ol>
-<p><strong>Edges:</strong> Do not make the database into liveness. Every pod will restart together.</p></div></details>
-<ol start="2"><li>How does a startup probe save a slow Java app?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Until startup passes, liveness waits. The app gets boot time.</p>
-<ol><li>failureThreshold times period is about the total time.</li><li>30 times 2 seconds is about a minute.</li><li>Measure your own app's start.</li><li>After success, startup steps aside.</li></ol>
-<p><strong>Edges:</strong> Setting both initialDelay and startup waits twice.</p></div></details>
-<ol start="3"><li>Why is the probe port not the Service port?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The kubelet checks the container port on the pod IP.</p>
-<ol><li>8080 is the sample container port.</li><li>The wrong port becomes a restart loop.</li><li>A 404 means the path is wrong.</li><li>Connection refused means the server is not listening.</li></ol>
-<p><strong>Edges:</strong> nginx will 404 on /health until a route exists. Use /.</p></div></details>
-<ol start="4"><li>Why is an always-pass readiness bad?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The pod will take traffic when it cannot answer.</p>
-<ol><li>Always fail keeps endpoints empty.</li><li>/ready should check the listener and config.</li><li>Every dependency can build a cascade.</li><li>Judgment is required.</li></ol>
-<p><strong>Edges:</strong> A TCP probe does not see an HTTP 500.</p></div></details>
-<ol start="5"><li>How does a probe failure show in events?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Warning Unhealthy and HTTP probe failed, with the path.</p>
-<ol><li>RESTARTS and READY are different columns.</li><li>If logs are empty, it is the bind or the path.</li><li>Compare get -o yaml with the file.</li><li>The wrong context wastes time.</li></ol>
-<p><strong>Edges:</strong> Do not put liveness on a Job without thinking. A job should finish.</p></div></details>
-<ol start="6"><li>What are the three review questions?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Liveness is not a dependency, startup exists on a slow app, and the port matches.</p>
-<ol><li>Valid YAML can still make a loop.</li><li>Numbers should come from the app start time.</li><li>Do not invent a company SLO.</li><li>Run without liveness first.</li></ol>
-<p><strong>Edges:</strong> Keep timeoutSeconds smaller than the period.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write a pod YAML with startup, readiness, and liveness httpGet. Put /health on liveness and startup, /ready on readiness, port 8080. Write failureThreshold and period and one line of math for the total startup time. If you have a local cluster, set a wrong port, read the events, then the right port. If not, write the difference between the three probes. Do not use a company health URL.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What do the three probes do?</summary><div class="qa__a prose"><p>Liveness failure restarts. Readiness failure removes the pod from the endpoints and leaves the process alive. The other probes wait until startup succeeds. If startup itself fails, it restarts.</p>
-<p>/health is this process. /ready is fit for traffic. Do not turn a dependency into liveness. One blink then restarts every pod.</p></div></details>
-<details class="note qa" id="en-q2"><summary>How do you choose startup numbers?</summary><div class="qa__a prose"><p>Measure your app's slow start. failureThreshold times periodSeconds should be a little more. 30 times 2 is about one minute. It is an example, not an SLO.</p>
-<p>Do not double the wait with initialDelay. Keep timeout smaller than the period. There can be jitter. Do not turn the number into a promise.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why are READY 0/1 and rising RESTARTS different?</summary><div class="qa__a prose"><p>0/1 means readiness or startup is failing now, and the process can still be running. Rising RESTARTS means liveness or startup killed the container. describe events show the path and the code.</p>
-<p>404 is the wrong path. Connection refused is the port or the bind. Empty logs mean the server never started. nginx will 404 on /health.</p></div></details>
-<details class="note qa" id="en-q4"><summary>How does a bad liveness make an outage worse?</summary><div class="qa__a prose"><p>On a database blink every pod restarts, then a storm of connections. Readiness takes pods off traffic and lets the process stay. When the database returns, they become ready.</p>
-<p>If you are not sure, remove liveness. Kubernetes runs without it. Valid YAML can still make this mistake. The three review questions are about this.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why does the probe not use the Service port?</summary><div class="qa__a prose"><p>The kubelet checks the pod IP and the container port. Service 80 is a proxy. The probe should be on 8080 if the app listens there.</p>
-<p>The wrong port is a restart loop. A named port can work. TCP only sees the socket, not the HTTP code. httpGet is for the status.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why is a probe different on a Job?</summary><div class="qa__a prose"><p>A Job wants to finish. restartPolicy is Never or OnFailure. Liveness can restart it again and again. A long-running API is the Deployment topic.</p>
-<p>The sample pay-api is Deployment style. Do not put a probe on a batch job without thinking. Let the process finish first.</p></div></details></div>
+<ul><li><strong>Check.</strong> A probe is a repeated kubelet check. <code>200</code> is success. A timeout or <code>500</code> is failure.</li><li><strong>Liveness.</strong> Failure restarts the container. Use it only for a stuck process, not for a dependency.</li><li><strong>Readiness.</strong> Failure removes the pod from endpoints. RESTARTS do not rise. The process stays up.</li><li><strong>Startup.</strong> Liveness waits during a slow boot. The window is <code>failureThreshold</code> times the period.</li><li><strong>Path.</strong> <code>/health</code> and <code>/ready</code> are different questions. The port is the container port, not the Service port.</li></ul>
+<p>The next chapter, Horizontal Pod Autoscaler, changes the replica count from the CPU request.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>READY is <code>0/1</code>, STATUS is Running, and RESTARTS is <code>0</code>. Which probe is failing, and where does traffic go?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>This is a readiness failure. The process is running, so liveness did not restart it. The pod is off the Service endpoints. Another ready pod takes the traffic. If none are ready, the connection fails. Do not delete the pod to &quot;fix&quot; liveness. Look at why <code>/ready</code> fails.</p></div></details>
+<ol start="2"><li>There is no startup probe, and the app listens on <code>/health</code> only after a minute. What happens?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Liveness can fail first, because the path is not listening yet. When <code>failureThreshold</code> is used up, the kubelet restarts the container. The app dies before boot finishes. A startup probe holds liveness during that window. After success, liveness and readiness start.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between liveness and readiness?</summary><div class="qa__a prose"><p>Liveness asks whether the process is stuck. On failure the kubelet restarts the container. Readiness asks whether it is ok to send traffic now. On failure the pod leaves the endpoints and the process stays up. READY <code>0/1</code> with RESTARTS <code>0</code> shows a readiness failure. CrashLoop and rising restarts show a liveness failure. Do not put both questions on one path.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why should liveness not check the database?</summary><div class="qa__a prose"><p>If the database is down, a restart does not fix it. If every pod restarts together, the outage grows. <code>/health</code> should only say that this process can answer. If a dependency is down, fail readiness so traffic moves to another ready pod or stops. Liveness is right when the process is deadlocked and will not exit on its own.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How does a startup probe protect a slow app?</summary><div class="qa__a prose"><p>Until startup succeeds, liveness and readiness wait. <code>failureThreshold: 30</code> and <code>periodSeconds: 2</code> give about one minute. That is not a company SLO. It is a sample for a slow boot. Without startup, the first liveness check fails on <code>/health</code> and restarts the container before the app is listening. After success, the normal probes run.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is the difference between <code>httpGet</code>, TCP, and exec?</summary><div class="qa__a prose"><p><code>httpGet</code> reads the HTTP status on a path and port. <code>200</code> is success and <code>500</code> is failure. <code>tcpSocket</code> only checks that the port is open, so it misses <code>500</code>. <code>exec</code> runs a command in the container. Exit code <code>0</code> is success. The port must be the container port, not the Service's published port. The sample uses HTTP because <code>/health</code> and <code>/ready</code> can ask different questions.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../configmaps-secrets/"><span>Previous</span><strong>ConfigMaps and Secrets</strong></a><a class="pager__next" href="../hpa/"><span>Next</span><strong>Horizontal Pod Autoscaler</strong></a></nav>
     </div>

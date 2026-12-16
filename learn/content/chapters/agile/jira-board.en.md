@@ -2,247 +2,131 @@
 title: "A Board"
 slug: jira-board
 section: agile
+description: "A card moves through to do, in progress, in review, and done. One card is in progress at a time. Jira is a product, not the idea."
+tags: ["board", "jira", "wip"]
 code: none
-description: "To do, in progress, in review, done. One card in progress To do, in progress, in review, done. One card in progress at a time. The board might be Jira or another tool. The columns are the same. This is not a private Flipkart board. A team could run one like this."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The first line in this chapter is: "To do, in progress, in review, done. One card in progress". To do, in progress, in review, done. One card in progress at a time. The board might be Jira or another tool. The columns are the same. This is not a private Flipkart board. A team could run one like this. The rule comes after the line. Say it with your mouth first. At work and outside, nobody waits while you stare at a chart.
+A hidden list does not show whether a card is stuck in review or was never started. Three cards in progress for one person means no card finishes. An interviewer asks for the column names and for the rule of one card at a time. Where you'll see this in a real job: the refund card stays in review until a second person reads it, and a new card is not pulled while that one card is still in progress.
 
-Keep this practice order. Say the line. Then look at how it is built. Then say the three situation lines. Then repair "I have five cards in progress so I look busy" into "One card in progress. The others stay in to do". Record one take on your phone. Listen once. Say the rushed word again. Then stop. You do not need ten takes.
+## Definition
 
-## 1. Say the line first
+A board is columns that show where each card is. The usual columns are To do, In progress, In review, and Done. Jira is one product that draws this board. The English term for the idea is a task board. The product name is Jira. The same idea works with paper on a wall. The board stays a board without Jira.
 
-### 1.1 The line in your mouth
+Tiny example: refund status moves from To do into In progress. Only one card sits there. After review, when the check passes, it is Done. A second card starts when the first one has left In progress.
 
-Say this first: "To do, in progress, in review, done. One card in progress". To do, in progress, in review, done. One card in progress at a time.
+## How it works
 
-The board might be Jira or another tool. The columns are the same. This is not a private Flipkart board. A team could run one like this. Today, in the office, say only that line to a colleague and stop. The listener should leave with one fact. If you start building the sentence from your first language, say the line again. They do not need the grammar name.
+### Four columns
 
-### 1.2 Walk the flow
+To do holds the cards that have not started. The card at the top is the next pull, because the backlog is ordered. In progress means someone is building it. In review means the slice is ready for another person to read or try. It is not done. Done means the acceptance check passed. Done does not mean the code was pushed. Done means a user could try it. The review column is separate so "waiting for a reader" stays visible. If review is hidden, the card looks in progress for days, and nobody knows the work stopped because of the reader.
 
-Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
+### One card in progress
 
-To do: Not started. Doing: One card. Review: Another person. Done: Acceptance passed. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "To do, in progress, in review, done. One card in progress" again.
+One person keeps one card in progress at a time. Two half-done cards hide which one is stuck. The reason is focus. When attention switches cards, the first card's detail drops. So the limit is one. When the column is full, you do not pull a new card. You finish the first, or you help with review. The rule exists because work that was started, beyond work that was finished, slows the board. Three cards at once make all three late. One card lets one slice reach users this week.
 
-## 2. How the line is built
+### Jira is a product, not the idea
 
-### 2.1 The pieces
+Jira keeps the same columns in software. A login, a filter, and a report are extras. The extras are not the idea. A physical board of paper and tape teaches the same flow. Pick Jira when the team is not in one room, because paper does not travel home. Pick paper when everyone can see the wall. The columns stay the same on both. It is wrong to think that opening Jira makes the team Agile. A private list can keep running outside Jira. Work that is not on the board is work nobody sees, even if the tool costs money.
 
-A card has a story id, a title, an owner.
+### The card tells the truth
 
-One in progress. Review is a tester or another developer. Done when acceptance passes. Put a card in done when it is in production or the environment the team agreed. Running on your laptop is not done.
+Moving a card is a fact. If the card says Done and the check fails, move it back. The board lies when people move cards to look busy. In review becomes Done only after a second person has run the check. Writing Done because you pushed your own file hides the review. The order of To do is the product owner's order. Nobody picks a middle card just because it looks easy. Each morning the board should show the same truth it showed last evening, or the standup cannot find the blocker.
 
-### 2.2 The second piece
+| | Physical board | Jira |
+| --- | --- | --- |
+| What it is | Columns and paper cards on a wall | The same columns inside one product |
+| Syntax | Tape, cards, four columns | A login, the same four columns, a filter |
+| When to use | When everyone can see one wall | When the team is not in one room |
+| Speed or memory | Visible at once in the room, does not travel home | Visible from home, behind a login |
+| Common pitfall | A card falls, or nobody takes a photo | A private list keeps running and the board looks unfinished |
 
-Put a card in done when it is in production or the environment the team agreed.
+Pick the board everyone can see. Take Jira when the team does not share one wall, because a hidden list is not a board. Keep the columns the same on both.
 
-Put a card in done when it is in production or the environment the team agreed. Running on your laptop is not done. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "To do, in progress, in review, done. One card in progress".
+## Example
 
-## 3. Three situations, one fact
+One board is below. Guess whether a second card should start, before you read the output. The text below is example output, not a live server.
 
-### 3.1 A short turn
+```text
+To do: receipt
+In progress: refund status
+In review: empty
+Done: empty
+```
 
-A four-line turn is enough. Do not look at notes.
+The text below is example output, not a live server.
 
-Here is the turn: Refund status is in progress. The receipt story is in review. The font idea is in to do. The tax fix is done. Then ask: What do you think? That is enough for a standup, a counter, or a dinner table. Do not add a fifth line unless someone asks for it.
+```output
+in progress: 1 card
+pull receipt: no
+next move: finish status or ask for review
+```
 
-### 3.2 Who is listening
+Refund status is already in progress. The receipt stays in To do. A second card is not pulled now. Finish the status first, or move it to In review when it is ready for a check. Done is when the "Refund on the way" line passes. Paper or Jira, the rule is the same. A photo of the wall is not a second board, because it goes stale the moment a card moves. When the team is apart, that stale photo is why the same columns live in Jira.
 
-The fact can stay, while the line changes with the listener.
+Try it yourself. The card is in Done and the tester says the line is missing. Where should the card go?
 
-Office: "I move the card when the work moves, not at the end of the day in a batch." Street: "A queue with one person cooking moves faster than five half-made plates." Home: "I will draw four columns and put one real task in progress." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
-
-## 4. The mistake and the repair
-
-### 4.1 The wrong line
-
-Do not keep "I have five cards in progress so I look busy". Keep "One card in progress. The others stay in to do".
-
-Five cards finish nothing. One card can finish.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
-
-### 4.2 Repair it out loud
-
-Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
-
-If you stall on the repair, say "Let me think." and then "To do, in progress, in review, done. One card in progress". Add a blocked column if a card sits sad in progress. Do not hide it.
-
-## 5. Mistakes to drop
-
-Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
-
-### 5.1 The slip and the fix
-
-People say "I have five cards in progress so I look busy". Say "One card in progress. The others stay in to do" instead. Five cards finish nothing. One card can finish.
-
-### 5.2 Say the right line
-
-:::speak
-voice: en-US
-line: One card in progress. The others stay in to do | Five cards finish nothing. One card can finish.
+:::answer
+The card leaves Done and comes back to In progress or In review. Done means the check passed. A push is not done. The board tells the truth when the failed line is visible again, not stuck in Done to look busy.
 :::
 
-Press the speaker, wait, and repeat in the gap. Do not read ahead. One line, then your voice, then the next line.
+## Common mistakes
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: To do, in progress, in review, done. One card in progress at a time.
-line: I move the card when the work moves, not at the end of the day in a batch. | Use this with a teammate or a manager.
-line: A queue with one person cooking moves faster than five half-made plates. | Use this outside, with a driver, a shop, or a stranger.
-line: I will draw four columns and put one real task in progress. | Use this at home, with family or the people you live with.
-line: One card in progress. The others stay in to do. | Five cards finish nothing. One card can finish.
-line: Let me think. | Use this when you need a second, then finish the main line.
-line: What do you think? | Ask this back so the other person has a turn.
-line: The receipt story is in review. | The second line of the short turn. Add it only if they are still listening.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Keeping three cards in progress for one person, so no slice finishes.
+- Removing the review column, so waiting hides inside in progress.
+- Calling a code push Done, before the check has passed.
+- Treating Jira as the idea. Jira is a product. The board is the columns.
+- Keeping a private list and showing only the cards that look good.
 
 ## Summary
 
-- **1. Say the line first.** Say this first: "To do, in progress, in review, done. One card in progress". To do, in progress, in review, done. One card in progress at a time.
-- **2. How the line is built.** A card has a story id, a title, an owner.
-- **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
-- **4. The mistake and the repair.** Do not keep "I have five cards in progress so I look busy". Keep "One card in progress. The others stay in to do".
-- **5. Edge.** Do not change your city or your job in this first pass.
+- **Columns.** To do, In progress, In review, and Done say where a card is.
+- **One card.** One person keeps one card in progress at a time.
+- **Done.** The acceptance check passed. A push alone is not done.
+- **Jira.** It is one board product. The idea also works on a wall.
+- **Truth.** A failed check moves the card back. Done is not a way to look busy.
 
-## Practice Questions
+The next chapter is Estimation and Bugs. Points compare size with work you have done before, and severity and priority are different questions.
 
-1. Say the main line as yourself.
+## Practice
 
-:::answer
-**Answer:** Model: To do, in progress, in review, done. One card in progress. Do not change your city or your job in this first pass.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: To do, in progress, in review, done. One card in progress
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Do not change your city or your job in this first pass.
-:::
-
-2. Say the same kind of fact about someone else.
+1. Refund status is already in your In progress column. The receipt also looks easy. Do you pull it?
 
 :::answer
-**Answer:** Model: I move the card when the work moves, not at the end of the day in a batch. If an ending drops, say the line twice.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: I move the card when the work moves, not at the end of the day in a batch
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** If an ending drops, say the line twice.
+You do not pull the receipt now. One card stays in progress at a time. Finish the status first, or hand it to review. Two half-done cards hide which one is stuck, and no slice reaches users this week.
 :::
 
-3. Say the negative, so the no is clear.
+2. A team opens Jira and says it is now Agile. What can still be missing?
 
 :::answer
-**Answer:** Model: One card in progress. The others stay in to do. A head shake is not a sentence.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: One card in progress. The others stay in to do
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** A head shake is not a sentence.
+The truth of the columns. A private list can still run outside, review can stay hidden, and a push can be called Done. Jira is a product. The idea works when one card is in progress, Done means the check passed, and everyone looks at the same board.
 :::
 
-4. Turn it into a question.
-
-:::answer
-**Answer:** Model: What do you think? Stop after the question. Do not answer it yourself.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: What do you think?
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Stop after the question. Do not answer it yourself.
-:::
-
-5. Repair the wrong line.
-
-:::answer
-**Answer:** Model: One card in progress. The others stay in to do. Five cards finish nothing. One card can finish.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: One card in progress. The others stay in to do
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Five cards finish nothing. One card can finish.
-:::
-
-6. Say two lines: the fact, then one detail.
-
-:::answer
-**Answer:** Model: To do, in progress, in review, done. One card in progress. The receipt story is in review. Add a blocked column if a card sits sad in progress. Do not hide it.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: To do, in progress, in review, done. One card in progress. The receipt story is in review.
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Add a blocked column if a card sits sad in progress. Do not hide it.
-:::
-
-## Assignment
-
-Today, say "To do, in progress, in review, done. One card in progress" to a colleague in the office, then add one detail from the short turn. Record it. Listen once. Repeat the word you rushed. Add a blocked column if a card sits sad in progress. Do not hide it.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-I freeze in the middle. Which line should I keep ready?
+What do the four board columns say?
 ---
-Keep this line ready: "To do, in progress, in review, done. One card in progress". To do, in progress, in review, done. One card in progress at a time. The board might be Jira or another tool. The columns are the same. This is not a private Flipkart board. A team could run one like this.
-
-If you stop in the middle, say "Let me think." and come back to the same line. Do not start a new story.
+To do holds cards that have not started, ordered from the top. In progress means someone is building, one card for one person. In review means the slice is ready to be read, and it is not done. Done means the acceptance check passed. A push alone is not Done. Review is separate so waiting does not hide.
 :::
 
 :::qa
-In what order do the pieces of the line come?
+Why one card at a time?
 ---
-A card has a story id, a title, an owner. One in progress. Review is a tester or another developer. Done when acceptance passes.
-
-Put a card in done when it is in production or the environment the team agreed. Running on your laptop is not done.
+Two half-done cards hide which one is stuck. Switching cards drops the first card's detail. When the column is full, there is no new pull. The first card is finished, or someone helps with review. One card lets one slice reach users this week. Three cards make all three late.
 :::
 
 :::qa
-The wrong line feels close enough. People still understand me. Why change it?
+What is the difference between Jira and a board?
 ---
-Five cards finish nothing. One card can finish. The line to keep is: "One card in progress. The others stay in to do".
-
-A listener can often guess the meaning. You still should not depend on that guess every time. The right line makes you clear with less effort from them.
+A board is the idea: columns that show where a card is. Jira is a product that keeps those columns in software, with a login and a filter. A paper wall is the same idea when everyone shares one room. Jira is for a team that is apart. Opening the product is not Agile. A private list can still make the board lie.
 :::
 
 :::qa
-What is one version of this line at work?
+Why does a card move back from Done?
 ---
-Use this with a teammate or a manager. The line is: "I move the card when the work moves, not at the end of the day in a batch".
-
-In a standup or a short message, that one line is enough. Add a blocker or a question only if you have one.
+Done means the check passed. If a tester says the status line is missing, the card is not Done. Move it to In progress or In review. The board lies when people move cards to look busy. The morning should show the same truth the check stated yesterday.
 :::
-
-:::qa
-How do I say this outside work, without office words?
----
-Use this outside, with a driver, a shop, or a stranger. Say: "A queue with one person cooking moves faster than five half-made plates". Use this at home, with family or the people you live with. Say: "I will draw four columns and put one real task in progress".
-
-You can also use the short turn: Refund status is in progress The receipt story is in review The font idea is in to do The tax fix is done
-:::
-
-:::qa
-What do I say if I forget a word?
----
-Say "Let me think." Then use a plain word. Do not wait for the perfect noun.
-
-You can also ask: "What do you think?" Giving the other person a turn buys you a second.
-:::
-

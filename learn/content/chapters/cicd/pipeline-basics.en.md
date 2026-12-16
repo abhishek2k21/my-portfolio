@@ -2,80 +2,67 @@
 title: "Pipeline basics"
 slug: pipeline-basics
 section: cicd
+description: "A pipeline is a fixed order. A failed step stops the next one, and delivery is not deployment."
+tags: ["pipeline", "ci", "cd"]
 code: none
-description: "What a pipeline is, how CI differs from CD, and why a failed step stops the next one."
-tags: [pipeline, ci, cd, devops]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A pipeline is an automated path that carries one code change through compile, test, and package in a fixed order, so every change gets the same checks. The next step starts only after the previous step passes, so a failed test never produces the jar someone might ship later. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+Without a pipeline, every laptop runs a different test command, and a failed test does not stop the package step. You cannot put one change through compile, test, and package in a fixed order. Where you'll see this in a real job, a pull request merges only when these checks are green. An interviewer asks why a failed step closes the next step. This chapter teaches that order and that stop.
 
-In this chapter you learn to read a pipeline, not to install Jenkins. Continuous Integration, or CI, means you merge small changes often and let the pipeline test them. Continuous Delivery means a tested file stays ready to deploy, and Continuous Deployment means the deploy itself is automatic too. An artifact is a file the pipeline saves, such as a jar, so a later step can use that same file. If a step can fail, write down that the next step does nothing until that failure is fixed.
+## Definition
 
-## 1. Fixed order
+A pipeline is an automatic path that takes one code change through build, test, and package in a fixed order. The next step starts only when the previous step passes. An artifact is the saved file, such as a jar, that a later step uses without compiling again.
 
-### 1.1 Change, build, test
+A small example is a demo order service. A commit arrives, the code compiles, and the unit test runs on that same output. If the test fails, the package step does not start, so a broken jar is not saved. A loose list of scripts is not a pipeline when a later step still runs after a failure.
 
-Read the order from top to bottom: change, then build, then test. The order stays fixed because the tests must run on the code that just compiled, not on some older folder. In a demo order service a commit arrives, the code compiles, and the unit tests run on that same output. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+## How it works
 
-If you put test before build, you check an old class file and the new bug slips through. That is why you do not reorder pipeline steps to taste. Write a short list: compile, unit test, package. Until those three names sit in a straight line, do not treat the file as ready. A green line with a skipped check is not a success, so name the check that must actually run.
+### Why the order stays fixed
 
-### 1.2 A failed step stops the line
+Read the order from top to bottom: change, then build, then test, then package. The order stays fixed because the test must run on the code that just compiled. A test on an old class file lets the new bug slip through. Package comes after the test so a failed test never becomes the artifact. Compile, unit test, package. Until those three names sit in a straight line, the file is not ready.
 
-When a unit test fails, the package step does not start. That stop is the useful part of a pipeline, because a broken jar never becomes the artifact. Picture a kitchen where the cook calls the order wrong: the packer does not pack the bag, and the ticket goes back. When you retell this to a friend, use the demo order service and do not invent a private company story.
+Build creates the bytes, the test reads those same bytes, and package saves those same bytes. The three steps do three jobs. If the test command is missing and package is still green, the pipeline checked nothing. A skipped check is not a success. On a demo order service every commit follows this order. The path written in the file is the shared path, not a private sequence on one laptop.
 
-People sometimes skip a failed step and move on, and that is the mistake that reaches a customer. Do not do that. Read the failure message, fix the code, and run the pipeline again. Until that same step is green, the next step stays closed for you. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+### A failure stops the line
 
-## 2. CI and the two CD words
+When the unit test fails, the package step does not start. That stop is the useful part of a pipeline. A broken jar never becomes the artifact, so a later deploy cannot pick up that file. If you skip a failed step and move on, the same mistake reaches a customer. Read the failure message, fix the code, and run the whole pipeline again. Until that same step is green, the next step stays closed.
 
-### 2.1 Continuous integration
+People see a green package and believe the tests passed. The tests never ran. Do not call a skip a pass. The pipeline becomes a list of scripts when a later step still runs after a failure. An optional style check can stay separate. Deploy is not optional.
 
-CI means you do not hide a long private branch for weeks. You merge a small change and let the pipeline test it. This works because a small diff is easy to read, and a failed test points at that same change right away. Point at one line in the file and say what job that line has, then do the same for the next line.
+### CI works through small merges
 
-If five people work apart and merge on one day, conflicts and hidden bugs arrive together. CI catches them a little at a time. In a demo order service the same test command runs on every pull request, not a different command on somebody's laptop. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
+Continuous Integration, or CI, means you do not hide a long private branch for weeks. Merge a small change and let the pipeline test it. A small diff is easy to read, and a failed test points at that same change. When five people merge on one day, conflicts and hidden bugs arrive together. The responsible change is hard to see. CI catches them a little at a time, every day.
 
-### 2.2 Delivery and deployment
+A shared command is part of the same idea. The same test command runs on every pull request. A different command on a laptop is not CI, because the path and the JDK can differ on every machine. The command in the file runs on the runner. CI does not deploy. It only makes sure the change passed the shared checks.
 
-In Continuous Delivery the pipeline takes the artifact far enough that deploy stays a deliberate click. In Continuous Deployment the pipeline does that click too. Do not call both of them the same CD, because interviews ask for this difference directly. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+### Delivery and deployment differ
 
-For a beginner the first target is delivery: tests pass, the artifact is saved, and the deploy button stays separate. Add an automatic deploy when you can roll a failure back quickly. Until rollback is clear, every deploy needs a person to say yes. If a step can fail, write down that the next step does nothing until that failure is fixed.
+In Continuous Delivery the pipeline takes the artifact far enough that deploy stays a deliberate click. In Continuous Deployment the pipeline does that click too. People call both of them CD, but the work is different. Delivery keeps a tested file ready. Deployment sends that file to users.
 
-## 3. What stays out of the file
+For a beginner the first target is delivery. Tests pass, the artifact is saved, and the deploy button stays separate. Add an automatic deploy when you can bring a failure back quickly. Rollback means putting the old tested file back, not compiling again. Until that plan is clear, every deploy needs a person to say yes. Without that plan, an automatic ship leaves a bad release with users.
 
-### 3.1 No secrets in git
+| | Continuous Integration | Continuous Delivery | Continuous Deployment |
+| --- | --- | --- | --- |
+| What it is | Small daily merges and one shared test | Tested artifact ready, deploy click separate | The pipeline does that click |
+| Syntax | The same test command on every pull request | Save the artifact, keep the button separate | A deploy step with no input |
+| When to use | Daily review and merge | When rollback is not clear yet | When rollback can be fast |
+| Speed or memory | A small diff, feedback in minutes | One tested file, no second compile | Users get it fast, rollback takes time |
+| Common pitfall | A long private branch for weeks | Calling both CD words one word | An automatic ship with no rollback |
 
-The pipeline file goes into git, so do not write a password, a token, or a private key in it. Anything that lands in git history once is hard to erase. You may keep a credential name, such as demo-token-id, but the value stays in the Jenkins credential store. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+Pick Continuous Delivery first, because the artifact is already tested and a person still chooses when to deploy.
 
-Printing a secret in the log is the same mistake, because a build log is often visible to the team. Do not echo a token. If a value in the sample file says demo, treat it as a placeholder, not a real key. Do not paste your key there. A green line with a skipped check is not a success, so name the check that must actually run.
+### A secret stays out of the file
 
-### 3.2 Demo names stay obvious
+The pipeline file goes into git, so do not write a password, a token, or a private key in it. A value that lands in history once is hard to erase. An old commit, a fork, and a build log can all keep that value. You may keep a credential name, such as demo-token-id. That is a placeholder id, not a real secret. The value stays in the store. The file keeps only the id, and the store injects the value at run time.
 
-In the sample the job is named hello-pipeline and the branch is main. Those names are for learning, not an internal name from a company. When you copy this into your repo, change the names, but first learn the shape: trigger, job, then steps. When you retell this to a friend, use the demo order service and do not invent a private company story.
+Printing a secret in the log is the same leak, because a build log is often visible to the team. Do not echo a token. The sample name hello-pipeline is for learning. When you copy it, change the name, but first learn the shape: trigger, then job, then steps. This file has no account id, no real bucket name, and no live number.
 
-If a name looks so real that someone could treat it as production, the copy becomes dangerous. Leave the words demo, example, or placeholder in the file while you are only reading. Before you run a tool, check every name once. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+## Example
 
-## 4. How you read the sample
-
-### 4.1 Top to bottom
-
-The file below is a small GitHub Actions workflow. The name comes first, then the trigger workflow_dispatch, which means a person starts it by hand. Then one job runs on an ubuntu-latest runner, and two steps use echo to say build and test. The syntax page is here: [Understand GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions). Point at one line in the file and say what job that line has, then do the same for the next line.
-
-Echo does not really compile anything. It is there so you can see the step order without a tool. When you move to your own repo, replace echo with your test command. Until the order is clear, do not bolt on a bigger tool. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
-
-### 4.2 Example output is not a live run
-
-The lines in the output fence are an example. This site did not call GitHub, and your laptop is not running the workflow from here. Match the lines to the steps in the file: the first line is the build step, and the second line is the test step. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
-
-When you run the workflow yourself the log will be longer, with timestamps and runner setup. Do not treat the example as a substitute for that full log. Use it only to see which step prints which message. Extra lines will appear, and the order should stay the same. If a step can fail, write down that the next step does nothing until that failure is fixed.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This GitHub Actions workflow is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
+The workflow below shows the shape of a pipeline. `workflow_dispatch` means a person starts it by hand. The job runs on an `ubuntu-latest` runner. Two steps use echo to say build and test. Echo does not compile. It is there so you can see the order. The syntax page is [Understand GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions). The rest of Actions comes in a later chapter.
 
 ```yaml hello-pipeline.yml
 name: hello-pipeline
@@ -91,166 +78,75 @@ jobs:
         run: echo "test step"
 ```
 
-Example output, not run in CI:
+Guess which line comes first. The text below is example output, not a live server.
 
 ```output
 build step
 test step
 ```
 
-### 5.2 What you type next
+The first line is the Build step. The second line is the Test step. A live log adds timestamps and runner setup. Match the order, not every extra line. This site did not call GitHub.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+Try it yourself. Why does package stay closed when the test fails, and how is delivery different from deployment?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A pipeline runs the same checks on every change. | Use this line when you define a pipeline.
-line: If the test fails, the next step does not start. | Use this line for the gate.
-line: Continuous integration means small merges and a shared test. | Use this line for CI.
-line: Continuous delivery keeps a tested artifact ready to deploy. | Use this line for delivery.
-line: Continuous deployment lets the pipeline deploy on its own. | Use this line for deployment.
-line: I will not put a token value in the pipeline file. | Use this line when someone asks about secrets.
+:::answer
+Package stays closed so a broken jar does not become the artifact. Delivery keeps a tested file ready and leaves the deploy click separate. Deployment gives that click to the pipeline. An automatic deploy is not the first target until rollback is clear.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Putting test before build. The check runs on an old class file and the new bug slips through.
+- Skipping a failed step and still running package. A green package does not mean the tests passed.
+- Treating CI and a long private branch as the same work. A week of diff breaks on one day.
+- Calling delivery and deployment the same CD. In one the click belongs to a person, in the other to the pipeline.
+- Writing a token value in the pipeline file. A secret is hard to erase from git history.
 
 ## Summary
 
-- **1. Fixed order.** Read the order from top to bottom: change, then build, then test. The order stays fixed because the tests must run on the code that just compiled, not on some older folder. In a demo order service a commit arrives, the code compiles, and the unit tests run on that same output. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
-- **2. CI and the two CD words.** CI means you do not hide a long private branch for weeks. You merge a small change and let the pipeline test it. This works because a small diff is easy to read, and a failed test points at that same change right away. Point at one line in the file and say what job that line has, then do the same for the next line.
-- **3. What stays out of the file.** The pipeline file goes into git, so do not write a password, a token, or a private key in it. Anything that lands in git history once is hard to erase. You may keep a credential name, such as demo-token-id, but the value stays in the Jenkins credential store.
-- **4. How you read the sample.** The file below is a small GitHub Actions workflow. The name comes first, then the trigger workflow_dispatch, which means a person starts it by hand. Then one job runs on an ubuntu-latest runner, and two steps use echo to say build and test. The syntax page is here: [Understand GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions).
-- **5. Edge.** A list of scripts is not a pipeline if a later step still runs after a failure.
+- **Order.** Change, then build, then test, then package. The test runs on the output that just compiled.
+- **Gate.** A failed step stops the next step. A skipped check is not a success.
+- **CI.** A small merge and one shared test command run on every pull request.
+- **Two CD words.** Delivery keeps the artifact ready. Deployment sends it to users on its own.
+- **Secret.** The file keeps only a credential id. The value stays in the store, not in the log.
 
-## Practice Questions
+In the next chapter, The Jenkinsfile, you will read the declarative pipeline block, a stage, and post.
 
-1. How would you define a pipeline in one line?
+## Practice
 
-:::answer
-**Answer:** A pipeline is a fixed automatic order that takes a change through build and test.
-
-1. First say that the order is fixed.
-2. Then say that a failure stops the next step.
-3. Finally name an artifact as a saved file.
-
-**Edges:** A list of scripts is not a pipeline if a later step still runs after a failure.
-:::
-
-2. What is the difference between CI and a long private branch?
+1. Why should the package step not run after a failed test?
 
 :::answer
-**Answer:** CI merges small changes often and tests them at once.
-
-1. Show a small diff.
-2. Keep the same test command on every pull request.
-3. Do not join weeks of separate work on one day.
-
-**Edges:** Even in a tiny repo, one shared test command is part of CI.
+If package runs, a broken jar can become the artifact, and a later deploy picks up that same file. People see a green package and believe the tests passed, even though the tests were skipped. A correct pipeline does not start package until the test passes. Read the failure, fix the code, and run the whole line again.
 :::
 
-3. Why are Continuous Delivery and Continuous Deployment different?
+2. Why are Continuous Delivery and Continuous Deployment different?
 
 :::answer
-**Answer:** Delivery keeps the artifact ready. Deployment sends it to users.
-
-1. Call the artifact the tested file.
-2. In delivery the deploy click stays separate.
-3. In deployment the pipeline does that click itself.
-
-**Edges:** An automatic deploy is safe only when rollback is clear.
+Delivery keeps a tested artifact ready and can leave the deploy click with a person. Deployment gives that click to the pipeline, so the file goes to users on its own. People call both of them CD, but an automatic deploy before rollback is clear leaves a bad release in place. A beginner learns delivery first.
 :::
 
-4. Why should the package step not run after a failed unit test?
-
-:::answer
-**Answer:** Because otherwise a broken jar becomes the artifact.
-
-1. Treat the failure as a gate.
-2. Keep package closed until then.
-3. After the fix, run the whole pipeline again.
-
-**Edges:** Skipping a step to look green is not a real pass.
-:::
-
-5. Why do you not write a token value in the pipeline file?
-
-:::answer
-**Answer:** The file goes into git, and a secret is hard to erase from git history.
-
-1. Keep only a credential id.
-2. Keep the value in a store.
-3. Do not echo the token in the log.
-
-**Edges:** demo-token-id is a placeholder id, not a real secret.
-:::
-
-6. How do you tell example output from a live run?
-
-:::answer
-**Answer:** An example is short, and the site did not start the tool.
-
-1. Match the lines to the steps in the file.
-2. Do not expect timestamps.
-3. Your own run will add extra setup lines.
-
-**Edges:** The order should match. Every extra log line does not have to match.
-:::
-
-## Assignment
-
-On paper, write four stages for a demo order service: compile, unit test, package, and deploy. Under each stage write one line about the file it creates or the check it runs. Mark which stages stay closed when the unit test fails. Do not write a credential value. Write only that the token stays in a store. At the end, write CI and Continuous Delivery as two separate lines in your own words so the two CD meanings do not get mixed.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 How would you explain a pipeline in an interview?
 ---
-I would say a pipeline is an automatic fixed order that takes every code change through compile, test, and package. The next step runs only when the previous step passes, so a failed test does not create the later file.
-
-Then I would tie CI to small daily merges, and I would keep the two CD meanings apart: in delivery the artifact stays ready, and in deployment the deploy is automatic. I would also say a secret stays in a credential store, not in the file.
+A pipeline is an automatic fixed order that takes every code change through compile, test, and package. The next step runs only when the previous step passes, so a failed test does not create the later file. I tie CI to small daily merges. In delivery the artifact stays ready, and in deployment the deploy is automatic. A secret stays in a credential store, not in the file.
 :::
 
 :::qa
-What happens if someone runs the package step after a failed test?
+How is CI different from a long private branch?
 ---
-A broken jar can become the artifact, and a later deploy picks up that same file. The problem is that people see a green package and believe the tests passed, even though the tests were skipped.
-
-A correct pipeline does not start package until then. You read the failure, fix the code, and run the whole line again. Moving ahead with a skip turns the pipeline into a loose list of scripts.
+CI merges small changes often and runs them through a shared test at once. A small diff is easy to read, and a failed test stops on that change. On a long branch, several days of bugs arrive together, so the responsible change is hard to see. A private laptop command is not CI. The pull request runs the command written in the file.
 :::
 
 :::qa
-How does CI help through small daily merges?
+Why not use one word for delivery and deployment?
 ---
-A small diff is easy to read, and a failed test stops on that change. On a long private branch, five days of bugs arrive together, so you cannot tell which change is responsible.
-
-A shared test command matters too. If every laptop runs a different command, you do not get the benefit of CI. The pull request should run the command the team wrote in the file.
+People call both of them CD, but the work is different. Delivery keeps a tested artifact ready and can leave the deploy decision with a person. Deployment gives that decision to the pipeline. If rollback is not clear and you still add an automatic deploy, a bad release reaches users. Learn delivery first, then deployment.
 :::
 
 :::qa
-Why should you not use one word for delivery and deployment?
+Why do you not write a token value in the pipeline file?
 ---
-People call both of them CD, but the work is different. Delivery keeps a tested artifact ready and can leave the deploy decision with a person. Deployment gives that decision to the pipeline.
-
-If you do not understand rollback and still add an automatic deploy, a bad release reaches users. A beginner should learn delivery first, then deployment.
+The file is committed to git. After one push, history, a fork, and logs can keep that value. Writing only a credential id is enough, such as demo-token-id, which is a placeholder. The store injects the value. Echoing the token is a leak too, because the build log is visible to the team. The word demo in the sample is not a place for a real key.
 :::
-
-:::qa
-Why do you keep a secret out of the pipeline file?
----
-The file is committed to git. After one push, history, forks, and logs can keep that value. Writing only a credential id in the file is enough, and the store injects the value.
-
-Printing it is a leak too. A build log is visible to the team. Sample files keep the word demo so nobody pastes a real key there.
-:::
-
-:::qa
-What mistake do people make while reading example output?
----
-They believe the site ran the workflow and that this is the full log. In fact the output is a short example that matches the steps. A live run adds timestamps and setup lines.
-
-The right habit is to join each example line to one step in the file. Match the order. When the tool is installed, run it yourself and compare. Do not expect this page to run it.
-:::
-

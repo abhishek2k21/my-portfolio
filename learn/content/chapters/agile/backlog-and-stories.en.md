@@ -2,247 +2,130 @@
 title: "Backlog and Stories"
 slug: backlog-and-stories
 section: agile
+description: "A story names who wants what, and why. Acceptance is a check you can run. A task only says add a column."
+tags: ["backlog", "story", "acceptance"]
 code: none
-description: "As a shopper, I want refund status, so I know the money is coming A shopper wants refund status, so they know the money is coming. A backlog is an ordered list. The top is what gives the most value now. A story is in the user's language, not the tool's."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The first line in this chapter is: "As a shopper, I want refund status, so I know the money is coming". A shopper wants refund status, so they know the money is coming. A backlog is an ordered list. The top is what gives the most value now. A story is in the user's language, not the tool's. The rule comes after the line. Say it with your mouth first. At work and outside, nobody waits while you stare at a chart.
+Writing "add column" does not tell a tester when the page is done. If the shopper's name and the reason are missing, the team can build a handsome column that never answers the question. An interviewer asks for the story shape and the acceptance check. Where you'll see this in a real job: the top story says a shopper wants refund status so they know the money is coming, and acceptance is the line you can run on the order page.
 
-Keep this practice order. Say the line. Then look at how it is built. Then say the three situation lines. Then repair "As a developer I want to refactor the utils" into "As a shopper I want refund status so I know the money is coming". Record one take on your phone. Listen once. Say the rushed word again. Then stop. You do not need ten takes.
+## Definition
 
-## 1. Say the line first
+A user story is one line: who wants what, and why. The backlog is the ordered list of those stories. Acceptance criteria are checks you can run to say the story is done. The English terms are user story, backlog, and acceptance criteria. A task is a different thing. A task names a change inside the work, such as adding a column. A story names the person and the reason.
 
-### 1.1 The line in your mouth
+Tiny example: a shopper wants refund status so they know the money is coming. The check is that an accepted refund makes the page say "Refund on the way". "Add a status column" is not that story.
 
-Say this first: "As a shopper, I want refund status, so I know the money is coming". A shopper wants refund status, so they know the money is coming.
+## How it works
 
-A backlog is an ordered list. The top is what gives the most value now. A story is in the user's language, not the tool's. Today, in the office, say only that line to a colleague and stop. The listener should leave with one fact. If you start building the sentence from your first language, say the line again. They do not need the grammar name.
+### Who, what, and why
 
-### 1.2 Walk the flow
+Who is a person, not the system. A shopper, a support agent, or a cashier. If you cannot name a person, you may be writing a task. What is the thing that person wants to do. Here, what is refund status on the order page. Why is the reason the team can stop. Here, why is that the shopper knows the money is coming. Without the why, the team can build a page that looks polished and still does not answer the question. The why says when to stop. When the shopper can read the state, the story is complete, even if more buttons remain to think about.
 
-Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
+### Acceptance is a check
 
-Who: The shopper. Want: Refund status. Why: Whether the money is coming. Test: The date shows, the message shows. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "As a shopper, I want refund status, so I know the money is coming" again.
+Acceptance is a line a second person can run. "Given a refund the bank has accepted, when the shopper opens the order, then the page says Refund on the way." That is a check. "Make it nice" is not a check, because two people draw two meanings from nice. The check is written so done does not rest on memory. Open the page, read the line, yes or no. If the check fails, the card is not done. Several checks can exist, and each one has to be runnable. The checks of one story stay on one reason. A different reason is a different story.
 
-## 2. How the line is built
+### A task is not a story
 
-### 2.1 The pieces
+"Add column" is a task. It is a change inside the database or the screen. It does not say who wants it or why. A task can sit under a story. You add the column when the status line comes from that column. If you keep only tasks on the backlog, the team adds the column, calls it done, and the shopper still cannot read the state. So the story comes first, then the small tasks under it. A task is done when the story's check passes, not merely because the column exists.
 
-As a, I want, so that.
+### A backlog is ordered, not a dump
 
-Acceptance: status is visible, time is visible, a failure message if the bank is down. Enough that a tester can say yes or no. Keep a technical task under the story. Do not turn the user story into a database migration.
+The backlog is the list the product owner orders. At the top is the story that teaches the most this sprint, or the one the user needs first. The team does not grab an easy card because it looks small, unless the product owner agrees. "Build the shop" is not a story. It is a theme. Cut it until one check can pass this week. Two hundred items with no order are a notebook. The order is what makes a backlog a backlog. Remove an old story that nobody wants now. A long list is hard to remember, and the top becomes hard to find.
 
-### 2.2 The second piece
+| | Task | Story |
+| --- | --- | --- |
+| What it is | One change inside the work | Who, what, and why |
+| Syntax | Add column | A shopper wants status so they know the money is coming |
+| When to use | When writing a small step under a story | When deciding what to build and when to stop |
+| Speed or memory | One line, and done still has to be hunted | One check you can run again, without resting on memory |
+| Common pitfall | Calling it done because the column exists | Calling a theme such as build the shop one story |
 
-Keep a technical task under the story.
+Pick the story when you are deciding what to build, because the why tells you when to stop. Keep the task under that story, because a column alone is not the shopper's question.
 
-Keep a technical task under the story. Do not turn the user story into a database migration. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "As a shopper, I want refund status, so I know the money is coming".
+## Example
 
-## 3. Three situations, one fact
+Two kinds of lines are below. Guess which line a tester can run, before you read the output. The text below is example output, not a live server.
 
-### 3.1 A short turn
+```text
+Add a status column
+A shopper wants refund status so they know the money is coming
+Check: accepted refund shows Refund on the way
+```
 
-A four-line turn is enough. Do not look at notes.
+The text below is example output, not a live server.
 
-Here is the turn: As a shopper I want refund status. So I know the money is coming. I can see the date. If the bank is down, I see a clear message. Then ask: What do you think? That is enough for a standup, a counter, or a dinner table. Do not add a fifth line unless someone asks for it.
+```output
+task: add a status column
+story: shopper, status, money is coming
+check: Refund on the way
+```
 
-### 3.2 Who is listening
+The task names a column. The story names the person, the action, and the reason. The check is the line that runs on the order page. A tester does not call it done because the column exists. A tester reads that line. If the line is missing, the story is unfinished, even if the column was created.
 
-The fact can stay, while the line changes with the listener.
+Try it yourself. Is "make the refund page nice" acceptance, and what would a line you can run say?
 
-Office: "The top of the backlog is refund status, not the new font." Street: "A story you cannot test is not ready." Home: "I will write one story with three acceptance lines." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
-
-## 4. The mistake and the repair
-
-### 4.1 The wrong line
-
-Do not keep "As a developer I want to refactor the utils". Keep "As a shopper I want refund status so I know the money is coming".
-
-A developer refactor does not tell the user the value.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
-
-### 4.2 Repair it out loud
-
-Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
-
-If you stall on the repair, say "Let me think." and then "As a shopper, I want refund status, so I know the money is coming". If you leave so that empty, the story becomes a feature list. Write the reason.
-
-## 5. Mistakes to drop
-
-Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
-
-### 5.1 The slip and the fix
-
-People say "As a developer I want to refactor the utils". Say "As a shopper I want refund status so I know the money is coming" instead. A developer refactor does not tell the user the value.
-
-### 5.2 Say the right line
-
-:::speak
-voice: en-US
-line: As a shopper I want refund status so I know the money is coming | A developer refactor does not tell the user the value.
+:::answer
+It is not acceptance, because nice holds two meanings for two people. A line you can run is: on a bank-accepted refund, the page shows "Refund on the way". Anyone can open the order and mark that line pass or fail.
 :::
 
-Press the speaker, wait, and repeat in the gap. Do not read ahead. One line, then your voice, then the next line.
+## Common mistakes
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: As a shopper, I want refund status, so I know the money is coming. | A shopper wants refund status, so they know the money is coming.
-line: The top of the backlog is refund status, not the new font. | Use this with a teammate or a manager.
-line: A story you cannot test is not ready. | Use this outside, with a driver, a shop, or a stranger.
-line: I will write one story with three acceptance lines. | Use this at home, with family or the people you live with.
-line: As a shopper I want refund status so I know the money is coming. | A developer refactor does not tell the user the value.
-line: Let me think. | Use this when you need a second, then finish the main line.
-line: What do you think? | Ask this back so the other person has a turn.
-line: So I know the money is coming. | The second line of the short turn. Add it only if they are still listening.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Writing only "add column" in place of a story, with no who and no why.
+- Writing "make it nice" as acceptance, which nobody can run as pass or fail.
+- Calling "build the shop" a story. It is a theme, not this week's check.
+- Leaving the backlog as two hundred items with no order, a notebook.
+- Calling a task done when the column exists, even if the story's check fails.
 
 ## Summary
 
-- **1. Say the line first.** Say this first: "As a shopper, I want refund status, so I know the money is coming". A shopper wants refund status, so they know the money is coming.
-- **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
-- **4. The mistake and the repair.** Do not keep "As a developer I want to refactor the utils". Keep "As a shopper I want refund status so I know the money is coming".
-- **4. Edge.** Do not change your city or your job in this first pass.
-- **5. Edge.** If an ending drops, say the line twice.
+- **Story.** One line says who wants what, and why.
+- **Acceptance.** It is a check you can run. Nice is not a check.
+- **Task.** It is a change inside the work, such as a column. It sits under the story.
+- **Backlog.** It is an ordered list. Without an order it is a notebook.
+- **Small.** A story is small enough that one check can pass this week.
 
-## Practice Questions
+The next chapter is A Board. A card moves through to do, in progress, in review, and done, and one card is in progress at a time.
 
-1. Say the main line as yourself.
+## Practice
 
-:::answer
-**Answer:** Model: As a shopper, I want refund status, so I know the money is coming. Do not change your city or your job in this first pass.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: As a shopper, I want refund status, so I know the money is coming
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Do not change your city or your job in this first pass.
-:::
-
-2. Say the same kind of fact about someone else.
+1. The backlog only says "add column". It does not say why the shopper wants status. How does a tester call it done?
 
 :::answer
-**Answer:** Model: The top of the backlog is refund status, not the new font. If an ending drops, say the line twice.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: The top of the backlog is refund status, not the new font
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** If an ending drops, say the line twice.
+A tester cannot, because a column existing is not the same as reading the status. Write the story first: a shopper wants refund status so they know the money is coming. Then write the check: on an accepted refund the page says "Refund on the way". The column is a task under that check.
 :::
 
-3. Say the negative, so the no is clear.
+2. Is "build the shop" a story? How do you cut it?
 
 :::answer
-**Answer:** Model: As a shopper I want refund status so I know the money is coming. A head shake is not a sentence.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: As a shopper I want refund status so I know the money is coming
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** A head shake is not a sentence.
+It is not a story. It is a theme, because no single check can pass this week. Cut it. This week's story is refund status. The receipt is a separate story. Each piece has its own who, what, why, and a check that runs.
 :::
 
-4. Turn it into a question.
-
-:::answer
-**Answer:** Model: What do you think? Stop after the question. Do not answer it yourself.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: What do you think?
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Stop after the question. Do not answer it yourself.
-:::
-
-5. Repair the wrong line.
-
-:::answer
-**Answer:** Model: As a shopper I want refund status so I know the money is coming. A developer refactor does not tell the user the value.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: As a shopper I want refund status so I know the money is coming
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** A developer refactor does not tell the user the value.
-:::
-
-6. Say two lines: the fact, then one detail.
-
-:::answer
-**Answer:** Model: As a shopper, I want refund status, so I know the money is coming. So I know the money is coming. If you leave so that empty, the story becomes a feature list. Write the reason.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: As a shopper, I want refund status, so I know the money is coming. So I know the money is coming.
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** If you leave so that empty, the story becomes a feature list. Write the reason.
-:::
-
-## Assignment
-
-Today, say "As a shopper, I want refund status, so I know the money is coming" to a colleague in the office, then add one detail from the short turn. Record it. Listen once. Repeat the word you rushed. If you leave so that empty, the story becomes a feature list. Write the reason.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-I freeze in the middle. Which line should I keep ready?
+Why does a user story have a who, a what, and a why?
 ---
-Keep this line ready: "As a shopper, I want refund status, so I know the money is coming". A shopper wants refund status, so they know the money is coming. A backlog is an ordered list. The top is what gives the most value now. A story is in the user's language, not the tool's.
-
-If you stop in the middle, say "Let me think." and come back to the same line. Do not start a new story.
+Who is a person, not the system, so you can tell a task from a story. What is the thing that person wants, such as refund status. Why is the reason, so the team stops when the question is answered. Without the why, the page can look polished and the shopper can still not know about the money.
 :::
 
 :::qa
-In what order do the pieces of the line come?
+Why should acceptance criteria be a check?
 ---
-As a, I want, so that. Acceptance: status is visible, time is visible, a failure message if the bank is down. Enough that a tester can say yes or no.
-
-Keep a technical task under the story. Do not turn the user story into a database migration.
+Done should not rest on memory. Two people draw two meanings from nice, so "make it nice" is not a check. Anyone can open the order and mark the "Refund on the way" line pass or fail. If the check fails, the card is not done, even if the column already exists.
 :::
 
 :::qa
-The wrong line feels close enough. People still understand me. Why change it?
+What is the difference between a task and a story?
 ---
-A developer refactor does not tell the user the value. The line to keep is: "As a shopper I want refund status so I know the money is coming".
-
-A listener can often guess the meaning. You still should not depend on that guess every time. The right line makes you clear with less effort from them.
+A task is a change inside the work, such as adding a column. A story says who wants what, and why. A task can sit under a story. Calling done on the task alone leaves the shopper's question unfinished. The story is chosen first, then its small tasks.
 :::
 
 :::qa
-What is one version of this line at work?
+How is a backlog different from a notebook?
 ---
-Use this with a teammate or a manager. The line is: "The top of the backlog is refund status, not the new font".
-
-In a standup or a short message, that one line is enough. Add a blocker or a question only if you have one.
+A backlog is ordered. At the top is the story to build first. Two hundred items with no order are a notebook, because the team has to hunt for the first item. The product owner keeps the order. A theme, such as the whole shop, is cut until one check can pass this week. Remove a story nobody wants now.
 :::
-
-:::qa
-How do I say this outside work, without office words?
----
-Use this outside, with a driver, a shop, or a stranger. Say: "A story you cannot test is not ready". Use this at home, with family or the people you live with. Say: "I will write one story with three acceptance lines".
-
-You can also use the short turn: As a shopper I want refund status So I know the money is coming I can see the date If the bank is down, I see a clear message
-:::
-
-:::qa
-What do I say if I forget a word?
----
-Say "Let me think." Then use a plain word. Do not wait for the perfect noun.
-
-You can also ask: "What do you think?" Giving the other person a turn buys you a second.
-:::
-

@@ -2,247 +2,132 @@
 title: "Scrum Events"
 slug: events
 section: agile
+description: "Planning sets the sprint. The standup is the blocker, not a status novel. The review shows the slice. The retro changes one habit."
+tags: ["scrum", "standup", "retro"]
 code: none
-description: "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. A sprint is a fixed length, often two weeks. Do not change the goal in the middle unless it is an emergency."
-tags: [agile, career, english]
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The first line in this chapter is: "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit". Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. A sprint is a fixed length, often two weeks. Do not change the goal in the middle unless it is an emergency. The rule comes after the line. Say it with your mouth first. At work and outside, nobody waits while you stare at a chart.
+Four meetings feel the same when none of them has a written job. Planning turns into status, the standup turns into a novel, and the retro turns into a list of complaints. An interviewer asks what to say in the standup and how many changes a retro should pick. Where you'll see this in a real job: planning makes refund status the sprint goal, the standup names a stuck test account, the review shows the page, and the retro writes one habit for the next sprint.
 
-Keep this practice order. Say the line. Then look at how it is built. Then say the three situation lines. Then repair "Standup is a status meeting for the manager" into "Standup is for the team: yesterday, today, blocker". Record one take on your phone. Listen once. Say the rushed word again. Then stop. You do not need ten takes.
+## Definition
 
-## 1. Say the line first
+A Scrum event is a short meeting with one job. There are four events: sprint planning, the daily standup, the sprint review, and the sprint retrospective. The English names are planning, standup, review, and retro. A sprint is the time box in which the chosen slice ships, often one or two weeks. An event does not mean a long meeting. It means the question is one question, and the time is closed.
 
-### 1.1 The line in your mouth
+Tiny example: planning says this sprint is refund status. The standup says the test account is stuck. The review shows the page to a shopper. The retro says next sprint the standup will not run past ten minutes.
 
-Say this first: "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit". Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit.
+## How it works
 
-A sprint is a fixed length, often two weeks. Do not change the goal in the middle unless it is an emergency. Today, in the office, say only that line to a colleague and stop. The listener should leave with one fact. If you start building the sentence from your first language, say the line again. They do not need the grammar name.
+### Planning sets the sprint
 
-### 1.2 Walk the flow
+Planning happens at the start of the sprint. The product owner brings the ordered list. The team takes stories from the top until this sprint is full. What comes out is one sprint goal and the chosen stories. The goal is one line, such as a shopper can see the state of a refund. The whole year's list is not locked here. The reason is that the sprint's time is closed. An open meeting keeps growing, so planning's time is closed too. If the receipt does not fit, it does not enter this sprint. The date does not stretch. The goal is written, so nobody forgets midweek that the status page is the piece this time.
 
-Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
+### The standup is the blocker, not a novel
 
-Plan: The sprint goal. Daily: The blocker, fifteen minutes. Review: Show the page. Retro: Change one habit. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit" again.
+The standup happens on each working day, and it is short. Each person names a blocker. It is not a story of yesterday's hours. If there is no blocker, the meeting stays short. The reason is that the team needs an unblocked person today, not a report for a boss. A status novel does harm because a stuck account hides inside ten minutes of story. The scrum master writes that blocker and clears it. Tasks are not assigned in the standup. That decision belongs to the roles, and the same rule shows up here. A long technical argument between two people happens after the standup, so the rest of the team does not lose its ten minutes.
 
-## 2. How the line is built
+### The review shows the slice
 
-### 2.1 The pieces
+The review happens at the end of the sprint. The team shows a page that runs, to the people who will use it. A shopper opens the status page. Slides do not prove the page runs. Feedback that arrives is written down. It is input for the next order. Do not show work that did not get built. Do not call an unfinished receipt done. The reason is that the review's question is what the user could try, not how hard the team worked. A story of effort can belong in another conversation. In the review, the slice is the thing that actually ran.
 
-Planning: how much the team can take.
+### The retro changes one habit
 
-Daily: yesterday, today, blocker, fifteen minutes. Review: working software. Retro: one improvement for the next sprint. A retro is not a war on people. One change to the process. Do not attack by name.
+The retro happens after the review, with the team. The question is which one way of working will change next sprint. One habit, because five changes usually mean none of them stick. Writing twenty complaints is a diary. Choosing one change is the work. For example, if the standup crosses ten minutes, the rest of the talk waits. That one line is remembered in the next planning. A retro is not a rating of people. A retro is one fix to the process. The next planning uses that one habit, otherwise the retro ends as writing only.
 
-### 2.2 The second piece
+| | Planning | Standup | Review | Retro |
+| --- | --- | --- | --- | --- |
+| What it is | The set of the sprint | Today's blocker | A slice that runs | One habit changed |
+| Syntax | A sprint goal and the chosen stories | The name of a blocker, not yesterday's hours | A running page in front of users | One change for the next sprint |
+| When to use | At the start of the sprint | On each working day | At the end of the sprint, with users | After the review, with the team |
+| Speed or memory | One meeting, one goal to remember | A short meeting, not a long report | One slice, not a slide deck | One habit, not twenty complaints |
+| Common pitfall | Locking the year's list | Reading a status novel | Showing slides, not the page | Writing twenty changes and doing none |
 
-A retro is not a war on people.
+Keep all four events in this order, because each one answers a different question. Planning sets the sprint, the standup names the blocker, the review shows the slice, and the retro changes one habit.
 
-A retro is not a war on people. One change to the process. Do not attack by name. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit".
+## Example
 
-## 3. Three situations, one fact
+Four lines are below. Guess which line is the standup, before you read the output. The text below is example output, not a live server.
 
-### 3.1 A short turn
+```text
+Goal: shopper can see refund status
+Test account is stuck
+Shopper opens the page
+Next sprint: standup stays under ten minutes
+```
 
-A four-line turn is enough. Do not look at notes.
+The text below is example output, not a live server.
 
-Here is the turn: We planned refund status for this sprint. Today I am blocked on logs. On Friday we show the page. Next sprint we add a test data checklist. Then ask: What do you think? That is enough for a standup, a counter, or a dinner table. Do not add a fifth line unless someone asks for it.
+```output
+planning: goal
+standup: test account
+review: shopper opens the page
+retro: ten minutes
+```
 
-### 3.2 Who is listening
+The first line is the planning goal. The second is the standup blocker. The third is the review, because a shopper is opening the page. The fourth is the retro's one habit. If you push all four into one meeting, the blocker, the slice, and the habit all hide. Separate events exist so each question has its own time.
 
-The fact can stay, while the line changes with the listener.
+Try it yourself. In the retro the team writes twenty complaints and chooses no change. What breaks next sprint?
 
-Office: "The sprint goal does not change because a new idea arrived on Wednesday." Street: "Fifteen minutes, standing if you can. Then back to work." Home: "I will time a pretend standup at home. Fifteen minutes, then stop." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
-
-## 4. The mistake and the repair
-
-### 4.1 The wrong line
-
-Do not keep "Standup is a status meeting for the manager". Keep "Standup is for the team: yesterday, today, blocker".
-
-A status for a manager is an email. Standup is for the team's blockers.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
-
-### 4.2 Repair it out loud
-
-Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
-
-If you stall on the repair, say "Let me think." and then "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit". In the review, do not show a slide if you can show the page. Working software.
-
-## 5. Mistakes to drop
-
-Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
-
-### 5.1 The slip and the fix
-
-People say "Standup is a status meeting for the manager". Say "Standup is for the team: yesterday, today, blocker" instead. A status for a manager is an email. Standup is for the team's blockers.
-
-### 5.2 Say the right line
-
-:::speak
-voice: en-US
-line: Standup is for the team: yesterday, today, blocker | A status for a manager is an email. Standup is for the team's blockers.
+:::answer
+No habit will change, because none of the twenty was chosen. Next sprint's planning will have nothing to remember. A retro works when one change is written and then used in the next sprint.
 :::
 
-Press the speaker, wait, and repeat in the gap. Do not read ahead. One line, then your voice, then the next line.
+## Common mistakes
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit.
-line: The sprint goal does not change because a new idea arrived on Wednesday. | Use this with a teammate or a manager.
-line: Fifteen minutes, standing if you can. Then back to work. | Use this outside, with a driver, a shop, or a stranger.
-line: I will time a pretend standup at home. Fifteen minutes, then stop. | Use this at home, with family or the people you live with.
-line: Standup is for the team: yesterday, today, blocker. | A status for a manager is an email. Standup is for the team's blockers.
-line: Let me think. | Use this when you need a second, then finish the main line.
-line: What do you think? | Ask this back so the other person has a turn.
-line: Today I am blocked on logs. | The second line of the short turn. Add it only if they are still listening.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Locking the whole year's list in planning, with no goal for this sprint.
+- Turning the standup into a novel of yesterday's hours, with no blocker named.
+- Showing slides in the review and never showing a page that runs.
+- Writing twenty changes in the retro and choosing none.
+- Folding all four events into one long status meeting.
 
 ## Summary
 
-- **1. Say the line first.** Say this first: "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit". Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit.
-- **2. How the line is built.** Planning: how much the team can take.
-- **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
-- **4. The mistake and the repair.** Do not keep "Standup is a status meeting for the manager". Keep "Standup is for the team: yesterday, today, blocker".
-- **5. Edge.** Do not change your city or your job in this first pass.
+- **Planning.** The sprint goal and the chosen stories are set here.
+- **Standup.** A blocker gets a name here. Yesterday's hours do not.
+- **Review.** Users try a slice that runs. Slides are not the slice.
+- **Retro.** The team changes one habit. Twenty complaints are not one change.
+- **Order.** Planning, standup, review, then retro. The next plan uses that one habit.
 
-## Practice Questions
+The next chapter is Backlog and Stories. A story says who wants what and why, and acceptance is a check you can run.
 
-1. Say the main line as yourself.
+## Practice
 
-:::answer
-**Answer:** Model: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. Do not change your city or your job in this first pass.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Do not change your city or your job in this first pass.
-:::
-
-2. Say the same kind of fact about someone else.
+1. In the standup each person spends five minutes listing yesterday's files. Nobody names a blocker. What is wrong?
 
 :::answer
-**Answer:** Model: The sprint goal does not change because a new idea arrived on Wednesday. If an ending drops, say the line twice.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: The sprint goal does not change because a new idea arrived on Wednesday
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** If an ending drops, say the line twice.
+The standup's question is the blocker, not yesterday's hours. Stuck work hides inside that novel. Each person names a blocker, and if there is none, that person stops. A long technical argument happens after the meeting.
 :::
 
-3. Say the negative, so the no is clear.
+2. A retro writes twenty points. Which point is enough for the next sprint?
 
 :::answer
-**Answer:** Model: Standup is for the team: yesterday, today, blocker. A head shake is not a sentence.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: Standup is for the team: yesterday, today, blocker
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** A head shake is not a sentence.
+One habit is enough, such as keeping the standup inside ten minutes. The other points can stay on a list, but the promise for the next sprint is one promise. Five promises at once do not stick. Planning remembers that one line.
 :::
 
-4. Turn it into a question.
-
-:::answer
-**Answer:** Model: What do you think? Stop after the question. Do not answer it yourself.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: What do you think?
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** Stop after the question. Do not answer it yourself.
-:::
-
-5. Repair the wrong line.
-
-:::answer
-**Answer:** Model: Standup is for the team: yesterday, today, blocker. A status for a manager is an email. Standup is for the team's blockers.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: Standup is for the team: yesterday, today, blocker
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** A status for a manager is an email. Standup is for the team's blockers.
-:::
-
-6. Say two lines: the fact, then one detail.
-
-:::answer
-**Answer:** Model: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. Today I am blocked on logs. In the review, do not show a slide if you can show the page. Working software.
-
-1. Say the line once, slowly.
-2. Say the line once at a normal pace.
-3. Keep this wording: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. Today I am blocked on logs.
-4. If you stall, say Let me think, then finish the line.
-
-**Edges:** In the review, do not show a slide if you can show the page. Working software.
-:::
-
-## Assignment
-
-Today, say "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit" to a colleague in the office, then add one detail from the short turn. Record it. Listen once. Repeat the word you rushed. In the review, do not show a slide if you can show the page. Working software.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-I freeze in the middle. Which line should I keep ready?
+What are the four Scrum events?
 ---
-Keep this line ready: "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit". Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. A sprint is a fixed length, often two weeks. Do not change the goal in the middle unless it is an emergency.
-
-If you stop in the middle, say "Let me think." and come back to the same line. Do not start a new story.
+Planning sets the sprint goal and the chosen stories. The standup names a blocker on each working day, and it is not a status novel. The review shows users a slice that runs. The retro chooses one habit that will change next sprint. The four stay apart because each one has a different question.
 :::
 
 :::qa
-In what order do the pieces of the line come?
+Why should the standup not become a status meeting?
 ---
-Planning: how much the team can take. Daily: yesterday, today, blocker, fifteen minutes. Review: working software. Retro: one improvement for the next sprint.
-
-A retro is not a war on people. One change to the process. Do not attack by name.
+A status novel counts yesterday's hours and hides today's blocker. The team needs an unblocked person, not a report. If there is no blocker, the meeting stays short. A long argument happens after the standup, so the rest of the people do not lose their time. Assigning tasks is not this meeting's job either.
 :::
 
 :::qa
-The wrong line feels close enough. People still understand me. Why change it?
+What is the difference between the review and the retro?
 ---
-A status for a manager is an email. Standup is for the team's blockers. The line to keep is: "Standup is for the team: yesterday, today, blocker".
-
-A listener can often guess the meaning. You still should not depend on that guess every time. The right line makes you clear with less effort from them.
+The review shows the slice to the people who will use it, and the feedback goes into the next order. The retro changes one habit inside the team. Slides do not do the review's job. A running page does. Twenty complaints do not do the retro's job. One chosen change does. Both sit at the end of the sprint, and the questions differ.
 :::
 
 :::qa
-What is one version of this line at work?
+Why does planning not lock the whole year's list?
 ---
-Use this with a teammate or a manager. The line is: "The sprint goal does not change because a new idea arrived on Wednesday".
-
-In a standup or a short message, that one line is enough. Add a blocker or a question only if you have one.
+The sprint's time is closed, so only the stories that fit this time come in. The next slice locks after this sprint's lesson has arrived. If you close the year's list here, Agile becomes a big drop again. The goal is one line, so the piece is not forgotten in the middle of the week.
 :::
-
-:::qa
-How do I say this outside work, without office words?
----
-Use this outside, with a driver, a shop, or a stranger. Say: "Fifteen minutes, standing if you can. Then back to work". Use this at home, with family or the people you live with. Say: "I will time a pretend standup at home. Fifteen minutes, then stop".
-
-You can also use the short turn: We planned refund status for this sprint Today I am blocked on logs On Friday we show the page Next sprint we add a test data checklist
-:::
-
-:::qa
-What do I say if I forget a word?
----
-Say "Let me think." Then use a plain word. Do not wait for the perfect noun.
-
-You can also ask: "What do you think?" Giving the other person a turn buys you a second.
-:::
-
