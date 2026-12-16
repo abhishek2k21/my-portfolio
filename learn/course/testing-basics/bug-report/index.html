@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Bug Report — Software Testing Fundamentals" data-title-en="Bug Report — Software Testing Fundamentals" data-desc-hi="Bug report woh note hai jise doosra insaan dubara chala sake. Title, steps, expected, actual, aur severity chahiye. It is broken report nahi hai." data-desc-en="A bug report is a note another person can reproduce. It needs a title, steps, expected, actual, and severity. \&quot;It is broken\&quot; is not a report." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Bug Report — Software Testing Fundamentals</title>
+  <meta name="description" content="Bug report woh note hai jise doosra insaan dubara chala sake. Title, steps, expected, actual, aur severity chahiye. It is broken report nahi hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a><ol class="chapter-nav"><li><a href="../../../course/testing-basics/sdlc-stlc/" data-chapter-link="testing-basics/sdlc-stlc"><span class="num">01</span><span class="nav-title"><span class="lang-hi">SDLC and STLC</span><span class="lang-en">SDLC and STLC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/test-levels/" data-chapter-link="testing-basics/test-levels"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Test Levels</span><span class="lang-en">Test Levels</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/test-types/" data-chapter-link="testing-basics/test-types"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Test Types</span><span class="lang-en">Test Types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/boundary-values/" data-chapter-link="testing-basics/boundary-values"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Boundary Value Analysis</span><span class="lang-en">Boundary Value Analysis</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/equivalence-partition/" data-chapter-link="testing-basics/equivalence-partition"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Equivalence Partitioning</span><span class="lang-en">Equivalence Partitioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/decision-table/" data-chapter-link="testing-basics/decision-table"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Decision Tables</span><span class="lang-en">Decision Tables</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/bug-lifecycle/" data-chapter-link="testing-basics/bug-lifecycle"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Bug Life Cycle</span><span class="lang-en">Bug Life Cycle</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/bug-report/" aria-current="page" data-chapter-link="testing-basics/bug-report"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Bug Report</span><span class="lang-en">Bug Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/test-plan/" data-chapter-link="testing-basics/test-plan"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Test Plan</span><span class="lang-en">Test Plan</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/manual-testing/" data-chapter-link="testing-basics/manual-testing"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Manual Testing</span><span class="lang-en">Manual Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/test-case-quality/" data-chapter-link="testing-basics/test-case-quality"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Test Case Quality</span><span class="lang-en">Test Case Quality</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="testing-basics/bug-report">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Bug Report</span><span class="lang-en">Bug Report</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Software Testing Fundamentals</a> · Chapter 8 of 11</p>
+      <p class="lede">Bug report woh note hai jise doosra insaan dubara chala sake. Title, steps, expected, actual, aur severity chahiye. It is broken report nahi hai.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=bug-report">bug-report</a> <a class="tag" href="../../../search/?tag=steps">steps</a> <a class="tag" href="../../../search/?tag=actual">actual</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-doosra-insaan-chala-sake">Doosra insaan chala sake</a></li><li><a href="#hi-classroom-cart">Classroom cart</a></li><li><a href="#hi-kaun-sa-field-kis-kaam-ka-hai">Kaun sa field kis kaam ka hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>&quot;It is broken&quot; sun kar doosra insaan wahi cart nahi chala sakta. Use pata nahi ki size S honi chahiye thi aur screen pe M dikhi. Note tabhi reproduce hota hai jab title, steps, expected, actual, aur severity bhare hon. Interviewer khali actual pe fail maangta hai. Asli job mein classroom jaisa galat size tab tak atka rehta hai jab tak koi doosra wahi steps chala kar M na dekh le.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Bug report woh note hai jise doosra insaan aapke bina reproduce kar sake. English mein ise bug report kehte hain. Usme title, steps, expected, actual, aur severity hote hain. Title behaviour ka naam hai. Steps wahi raasta hain. Expected rule hai. Actual woh hai jo hua. Severity yeh hai ki woh kitna bura hai.</p>
+<p>Chhota example: classroom cart. Expected size <code>S</code> hai. Actual size <code>M</code> hai. Yeh kisi company ka bug nahi hai. &quot;It is broken&quot; is note mein actual gayab hai, isliye woh report nahi hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-doosra-insaan-chala-sake"><a href="#hi-doosra-insaan-chala-sake">Doosra insaan chala sake</a></h3>
+<p>Report isliye likhi jaati hai kyunki aap kal wahan nahi honge. Doosra insaan title padh kar jaanta hai kaun sa behaviour toota. Steps usse wahi cart tak le jaate hain, aapke kandhe ke peeche se nahi. Expected usse batata hai rule kya tha, taaki woh apna andaza expected na bana le. Actual usse batata hai kya dikha. Char ke baad severity batati hai impact, jo pichhle chapter ka alag idea tha. Yahan woh note ka field hai, state ka naam nahi. Life cycle note ko move karta hai. Report woh note hai jispe pehli state tikti hai. Bina note ke new state khali hai.</p>
+<p>&quot;It is broken&quot; inme se kuch nahi deta. Title nahi, steps nahi, expected nahi, actual nahi. Do log do alag bugs soch sakte hain. Ek size sochta hai, doosra price. Isliye woh report nahi hai. Model tab <code>pass</code> print karta hai jab title, steps, expected, aur actual bhare hon. Severity bhi bhara hona chahiye, kyunki impact ke bina reader order nahi jaanta. Khali actual pe model <code>fail</code> print karta hai. Baaki fields bhare hone se actual ki jagah nahi bharti.</p>
+<h3 id="hi-classroom-cart"><a href="#hi-classroom-cart">Classroom cart</a></h3>
+<p>Sample ek classroom cart hai, kisi dukaan ka sachcha order nahi. Title: classroom cart shows size M. Steps: open the classroom cart. Expected: <code>S</code>. Actual: <code>M</code>. Severity: medium, kyunki size galat hai aur checkout is lesson mein rukta nahi. Yeh paanch lines kaafi hain. Essay mat likho. Hypothesis, jaise &quot;shayad size map ulta hai&quot;, steps mein mat milao. Hypothesis alag line hai. Steps woh hain jo doosra insaan bina aapke guess ke chala sake. Screenshot tab rakho jab text kam pade. Screenshot expected ki jagah nahi leta. Pehle <code>S</code> aur <code>M</code> likho.</p>
+<p>Actual blank ho to reproduce ruk jaata hai. Reader title padh kar jaan sakta hai ki koi size tooti, par screen ka letter uske paas nahi hota. <code>M</code> likhe bina note adhoora rehta hai. Reader jaanta hai aapne size maangi thi, par jaanta nahi screen pe kya tha. <code>M</code> hi woh fact hai jo bug ko bug banata hai. Use &quot;wrong&quot; mat likho jab <code>M</code> pata ho. Wrong har reader ke liye alag hai. <code>M</code> ek hai. Expected bhi <code>S</code> hai, &quot;right size&quot; nahi. Right tab tak khali hai jab tak <code>S</code> na likha ho.</p>
+<h3 id="hi-kaun-sa-field-kis-kaam-ka-hai"><a href="#hi-kaun-sa-field-kis-kaam-ka-hai">Kaun sa field kis kaam ka hai</a></h3>
+<p>Title behaviour bole, method ka naam nahi. &quot;Cart shows size M&quot; fail hone ke baad bhi samajh aata hai. &quot;Bug 1&quot; nahi aata. Steps chhote hon. Teen se zyada lambi kahani ho to aap do bugs ek note mein ghol rahe ho. Expected rule se aaye, code ke output se nahi. Actual wahi ho jo aapne dekha, jo aap chahte the woh nahi. Severity alag line ho. Use priority ki jagah mat likho. Priority kab theek karna hai, woh pichhla idea hai. Report pe severity kaafi hai is chapter ke liye. Dono ek box mein hon to reader impact aur order ko ek number samajh lega.</p>
+<p>Report ko green karne ke liye actual mat hatao. Actual <code>M</code> hai to <code>M</code> rehne do, chahe woh expected <code>S</code> se alag ho. Alag hona hi bug hai. Actual ko expected ke barabar likh doge to note jhootha ho jayega aur model pass bhi ho sakta hai, kyunki field khali nahi. Bhara hona sach hona bhi hai. <code>M</code> sach hai. Khali string sach nahi.</p>
+<table><thead><tr><th></th><th>Full report</th><th>&quot;It is broken&quot;</th></tr></thead><tbody><tr><td>Kya hai</td><td>Note jise doosra insaan chala sake</td><td>Ek shikayat, bina fact ke</td></tr><tr><td>Syntax</td><td>title, steps, expected <code>S</code>, actual <code>M</code></td><td>koi field nahi</td></tr><tr><td>Kab use karo</td><td>Jab size galat dikhe</td><td>Kabhi nahi, yeh report nahi</td></tr><tr><td>Speed ya memory</td><td>Paanch chhoti lines</td><td>Ek line, reproduce nahi hota</td></tr><tr><td>Common pitfall</td><td>Actual ko &quot;wrong&quot; likh dena</td><td>Ise ticket maan lena</td></tr></tbody></table>
+<p>Doosra insaan chala sake, yeh chahiye ho to full report chuno, kyunki <code>S</code> aur <code>M</code> dono likhe hain. &quot;It is broken&quot; mat chuno, kyunki usme actual hai hi nahi.</p>
+<p>Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh bhare hue note ko pass aur khali actual ko fail kehte hain. Koi cart yahan khud nahi khulta.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehla model classroom cart ka note bharta hai. Pass hai ya fail? Guess karo.</p>
+<figure class="code"><figcaption><span>FullReport.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FullReport {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson model: a classroom cart report with title, steps, expected, and actual filled</span>
+        String title = <span class="tok-s">&quot;Classroom cart shows size M&quot;</span>;
+        String steps = <span class="tok-s">&quot;Open the classroom cart&quot;</span>;
+        String expected = <span class="tok-s">&quot;S&quot;</span>;
+        String actual = <span class="tok-s">&quot;M&quot;</span>;
+        String severity = <span class="tok-s">&quot;medium&quot;</span>;
+        <span class="tok-k">boolean</span> filled = !title.isEmpty() &amp;&amp; !steps.isEmpty()
+                &amp;&amp; !expected.isEmpty() &amp;&amp; !actual.isEmpty() &amp;&amp; !severity.isEmpty();
+        System.out.println(filled ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;fail&quot;</span>);
+    }
+}</code></pre></figure>
+<p>Actual <code>M</code> bhara hai. Pass aayega ya fail? Guess karke output padho.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass</code></pre></figure>
+<p><code>pass</code> isliye hai kyunki title, steps, expected <code>S</code>, actual <code>M</code>, aur severity medium sab bhare hain. Yeh company ka bug nahi hai. Yeh classroom cart hai. <code>S</code> aur <code>M</code> alag hain, aur note phir bhi pass hai, kyunki report ka pass yeh hai ki doosra insaan use chala sake. Product ka pass yeh nahi hai.</p>
+<p>Doosra model wahi note rakhta hai aur actual khali chhod deta hai. Line guess karo.</p>
+<figure class="code"><figcaption><span>BlankActual.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BlankActual {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson model: the same cart report fails when actual is blank</span>
+        String title = <span class="tok-s">&quot;Classroom cart shows size M&quot;</span>;
+        String steps = <span class="tok-s">&quot;Open the classroom cart&quot;</span>;
+        String expected = <span class="tok-s">&quot;S&quot;</span>;
+        String actual = <span class="tok-s">&quot;&quot;</span>;
+        String severity = <span class="tok-s">&quot;medium&quot;</span>;
+        <span class="tok-k">boolean</span> filled = !title.isEmpty() &amp;&amp; !steps.isEmpty()
+                &amp;&amp; !expected.isEmpty() &amp;&amp; !actual.isEmpty() &amp;&amp; !severity.isEmpty();
+        System.out.println(filled ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;fail&quot;</span>);
+    }
+}</code></pre></figure>
+<p>Actual khali hai. Pass aayega ya fail? Guess karke output padho.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
+<p><code>fail</code> isliye hai kyunki <code>actual</code> khali string hai. Title, steps, expected, aur severity bhare hain, phir bhi note fail hai. Bina <code>M</code> ke doosra insaan yeh nahi jaanta screen pe kya tha. &quot;It is broken&quot; isi tarah fail hai. Usme actual hota hi nahi.</p>
+<p>Khud try karo. Actual <code>M</code> ki jagah &quot;wrong&quot; likha hai. Field khali nahi. Report phir bhi kamzor kyun hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>&quot;wrong&quot; bhara hua field hai, isliye khali-string wala check pass kar dega. Doosra insaan phir bhi size nahi jaanta. <code>M</code> likho. Expected <code>S</code> likho. Wrong aur right har reader ke liye alag hain.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>&quot;It is broken&quot; ko report maan lena.</li><li>Actual khali chhod dena jab <code>M</code> dikha tha.</li><li>Actual ki jagah &quot;wrong&quot; likhna, aur expected ki jagah &quot;right size&quot;.</li><li>Hypothesis ko steps mein ghol dena.</li><li>Severity aur priority ko ek box mein likh dena.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Note.</strong> Bug report woh hai jise doosra insaan reproduce kar sake.</li><li><strong>Paanch fields.</strong> Title, steps, expected, actual, aur severity.</li><li><strong>Cart.</strong> Classroom cart pe expected <code>S</code> hai aur actual <code>M</code> hai. Yeh company bug nahi.</li><li><strong>Khali actual.</strong> Actual blank ho to note fail hai, chahe baaki fields bhare hon.</li><li><strong>Model.</strong> Yeh programs pass aur fail dikhate hain. Yeh test tool nahi hain.</li></ul>
+<p>Agla chapter Test Plan hai. Wahan ek page batayega kya check hoga, kya nahi, aur kab rukna hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Classroom cart pe size <code>M</code> dikhi aur rule <code>S</code> tha. Report ki kaun si do lines zaroori hain, aur &quot;wrong&quot; kyun nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Expected <code>S</code> aur actual <code>M</code>. &quot;wrong&quot; har reader ke liye alag hai. <code>M</code> ek fact hai. Title aur steps us fact tak le jaate hain. Severity alag line pe impact kehti hai.</p></div></details>
+<ol start="2"><li>Title, steps, expected, aur severity bhare hain. Actual khali hai. Model kya print karega, aur kyun?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Model <code>fail</code> print karega. Khali actual pe doosra insaan screen ka fact nahi jaanta. Baaki fields us jagah ko nahi bharti. &quot;It is broken&quot; bhi isi wajah se report nahi hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Bug report mein kaun se fields hote hain?</summary><div class="qa__a prose"><p>Title, steps, expected, actual, aur severity. Title behaviour ka naam hai. Steps doosre insaan ko wahi cart tak le jaate hain. Expected rule hai, jaise size S. Actual woh hai jo dikha, jaise size M. Severity impact hai. &quot;It is broken&quot; inme se kuch nahi deta.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Actual blank ho to note fail kyun hai?</summary><div class="qa__a prose"><p>Doosra insaan yeh nahi jaanta screen pe kya tha. Expected S akela reproduce nahi karta. M woh fact hai jo bug ko dikhata hai. Title aur steps bharne se actual ki jagah nahi bharti. Model isliye fail print karta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Yeh sample company ka bug kyun nahi hai?</summary><div class="qa__a prose"><p>Yeh classroom cart hai. Expected size S hai aur actual size M hai. Kisi dukaan ka order, koi private count, aur koi andar ka design is note mein nahi hai. Sample isliye chhota hai taaki fields dikhen. Sachchai fields mein hai, kisi brand mein nahi.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Hypothesis steps mein kyun nahi likhte?</summary><div class="qa__a prose"><p>Steps woh hain jo doosra insaan bina aapke guess ke chala sake. &quot;Size map ulta hai&quot; ek andaza hai. Use alag line mein rakho. Steps mein ghol doge to reader rule aur guess ko ek samajh lega. Pehle S aur M, phir andaza.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../bug-lifecycle/"><span>Pichla</span><strong>Bug Life Cycle</strong></a><a class="pager__next" href="../test-plan/"><span>Agla</span><strong>Test Plan</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Software Testing Fundamentals</a> · Chapter 8 of 11</p>
+      <p class="lede">A bug report is a note another person can reproduce. It needs a title, steps, expected, actual, and severity. \&quot;It is broken\&quot; is not a report.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=bug-report">bug-report</a> <a class="tag" href="../../../search/?tag=steps">steps</a> <a class="tag" href="../../../search/?tag=actual">actual</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-another-person-has-to-run-it">Another person has to run it</a></li><li><a href="#en-the-classroom-cart">The classroom cart</a></li><li><a href="#en-what-each-field-is-for">What each field is for</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>&quot;It is broken&quot; does not let the next person run the same cart. They do not know the size should have been S and the screen showed M. A note can be reproduced when the title, the steps, the expected, and the actual are filled. An interviewer asks for a fail on a blank actual. Where you'll see this in a real job: a wrong size, like this classroom cart, stays stuck until someone else walks the same steps and sees M.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A bug report is a note another person can reproduce without you. The English term is bug report. It needs a title, steps, an expected result, an actual result, and a severity. The title names the behaviour. The steps are the path. The expected result is the rule. The actual result is what happened. The severity is how bad that is.</p>
+<p>Tiny example: a classroom cart. The expected size is <code>S</code>. The actual size is <code>M</code>. This is not a company bug. &quot;It is broken&quot; has no actual result in the note, so it is not a report.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-another-person-has-to-run-it"><a href="#en-another-person-has-to-run-it">Another person has to run it</a></h3>
+<p>A report is written because you will not be there tomorrow. The next person reads the title and knows which behaviour broke. The steps take them to the same cart, not over your shoulder. The expected result tells them the rule, so they do not invent one. The actual result tells them what showed up. After those four, severity says the impact. That was a separate idea in the previous chapter. Here it is a field on the note, not the name of a state. The life cycle moves the note. The report is the note the first state stands on. Without the note, new is empty.</p>
+<p>&quot;It is broken&quot; gives none of those fields. No title, no steps, no expected result, no actual result. Two people can picture two bugs. One pictures the size. The other pictures the price. That is why it is not a report. The model prints <code>pass</code> when the title, the steps, the expected result, and the actual result are filled. Severity should be filled too, because without the impact the reader does not know the weight. On a blank actual the model prints <code>fail</code>. Filled neighbours do not take the place of the actual result.</p>
+<h3 id="en-the-classroom-cart"><a href="#en-the-classroom-cart">The classroom cart</a></h3>
+<p>The sample is a classroom cart, not a real shop order. Title: classroom cart shows size M. Steps: open the classroom cart. Expected: <code>S</code>. Actual: <code>M</code>. Severity: medium, because the size is wrong and checkout does not stop in this lesson. Those five lines are enough. Do not write an essay. A hypothesis, such as &quot;the size map may be reversed&quot;, does not belong in the steps. A hypothesis is a separate line. The steps are what another person can run without guessing. Keep a screenshot when the text is not enough. A screenshot does not replace the expected result. Write <code>S</code> and <code>M</code> first.</p>
+<p>A blank actual stops the reproduce. The reader can learn from the title that some size broke, and still has no letter from the screen. Without <code>M</code> the note stays unfinished. The reader knows you wanted a size and does not know what the screen showed. <code>M</code> is the fact that makes the bug a bug. Do not write &quot;wrong&quot; when you know <code>M</code>. Wrong means something different to each reader. <code>M</code> means one thing. The expected result is <code>S</code> too, not &quot;the right size&quot;. Right stays empty until <code>S</code> is written.</p>
+<h3 id="en-what-each-field-is-for"><a href="#en-what-each-field-is-for">What each field is for</a></h3>
+<p>The title names the behaviour, not a method. &quot;Cart shows size M&quot; still makes sense after the fail. &quot;Bug 1&quot; does not. Keep the steps short. A long story usually means two bugs in one note. The expected result comes from the rule, not from the code's output. The actual result is what you saw, not what you wanted. Severity is its own line. Do not write it in the place of priority. Priority is when you fix it, and that was the previous idea. Severity on the report is enough for this chapter. One box for both teaches the reader that impact and order are one number.</p>
+<p>Do not clear the actual result to make the report look fine. If the actual result is <code>M</code>, leave <code>M</code>, even though the expected result is <code>S</code>. The difference is the bug. If you set the actual result equal to the expected result, the note becomes a lie and the model can still print pass, because the field is not empty. Filled also has to be true. <code>M</code> is true. An empty string is not.</p>
+<table><thead><tr><th></th><th>Full report</th><th>&quot;It is broken&quot;</th></tr></thead><tbody><tr><td>What it is</td><td>A note another person can run</td><td>A complaint with no fact</td></tr><tr><td>Syntax</td><td>title, steps, expected <code>S</code>, actual <code>M</code></td><td>no fields</td></tr><tr><td>When to use</td><td>The size on screen is wrong</td><td>Never, it is not a report</td></tr><tr><td>Performance or memory</td><td>Five short lines</td><td>One line, and nobody can reproduce it</td></tr><tr><td>Common pitfall</td><td>Writing &quot;wrong&quot; as the actual result</td><td>Treating it as a ticket</td></tr></tbody></table>
+<p>Pick the full report when another person must be able to run it, because both <code>S</code> and <code>M</code> are written. Do not pick &quot;It is broken&quot;, because it has no actual result.</p>
+<p>The programs below are lesson models. They are not a test tool. They call a filled note pass and a blank actual fail. No cart opens by itself here.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The first model fills the classroom cart note. Is it pass or fail? Guess.</p>
+<figure class="code"><figcaption><span>FullReport.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FullReport {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson model: a classroom cart report with title, steps, expected, and actual filled</span>
+        String title = <span class="tok-s">&quot;Classroom cart shows size M&quot;</span>;
+        String steps = <span class="tok-s">&quot;Open the classroom cart&quot;</span>;
+        String expected = <span class="tok-s">&quot;S&quot;</span>;
+        String actual = <span class="tok-s">&quot;M&quot;</span>;
+        String severity = <span class="tok-s">&quot;medium&quot;</span>;
+        <span class="tok-k">boolean</span> filled = !title.isEmpty() &amp;&amp; !steps.isEmpty()
+                &amp;&amp; !expected.isEmpty() &amp;&amp; !actual.isEmpty() &amp;&amp; !severity.isEmpty();
+        System.out.println(filled ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;fail&quot;</span>);
+    }
+}</code></pre></figure>
+<p>The actual result <code>M</code> is filled. Will it pass or fail? Guess, then read the output.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass</code></pre></figure>
+<p>It prints <code>pass</code> because the title, the steps, the expected <code>S</code>, the actual <code>M</code>, and the severity medium are all filled. This is not a company bug. It is a classroom cart. <code>S</code> and <code>M</code> differ, and the note still passes, because a report passes when another person can run it. That is not a pass for the product.</p>
+<p>The second model keeps the same note and leaves the actual result blank. Guess the line.</p>
+<figure class="code"><figcaption><span>BlankActual.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BlankActual {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson model: the same cart report fails when actual is blank</span>
+        String title = <span class="tok-s">&quot;Classroom cart shows size M&quot;</span>;
+        String steps = <span class="tok-s">&quot;Open the classroom cart&quot;</span>;
+        String expected = <span class="tok-s">&quot;S&quot;</span>;
+        String actual = <span class="tok-s">&quot;&quot;</span>;
+        String severity = <span class="tok-s">&quot;medium&quot;</span>;
+        <span class="tok-k">boolean</span> filled = !title.isEmpty() &amp;&amp; !steps.isEmpty()
+                &amp;&amp; !expected.isEmpty() &amp;&amp; !actual.isEmpty() &amp;&amp; !severity.isEmpty();
+        System.out.println(filled ? <span class="tok-s">&quot;pass&quot;</span> : <span class="tok-s">&quot;fail&quot;</span>);
+    }
+}</code></pre></figure>
+<p>The actual result is blank. Will it pass or fail? Guess, then read the output.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
+<p>It prints <code>fail</code> because <code>actual</code> is an empty string. The title, the steps, the expected result, and the severity are filled, and the note still fails. Without <code>M</code> the next person does not know what the screen showed. &quot;It is broken&quot; fails in the same way. It never has an actual result.</p>
+<p>Try it yourself. The actual result says &quot;wrong&quot; instead of <code>M</code>. The field is not empty. Why is the report still weak?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>&quot;wrong&quot; is a filled field, so the empty-string check would pass. The next person still does not know the size. Write <code>M</code>. Write expected <code>S</code>. Wrong and right mean something different to each reader.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Treating &quot;It is broken&quot; as a report.</li><li>Leaving the actual result blank when the screen showed <code>M</code>.</li><li>Writing &quot;wrong&quot; as the actual result, and &quot;the right size&quot; as the expected result.</li><li>Mixing a hypothesis into the steps.</li><li>Writing severity and priority in one box.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Note.</strong> A bug report is what another person can reproduce.</li><li><strong>Five fields.</strong> Title, steps, expected, actual, and severity.</li><li><strong>Cart.</strong> On the classroom cart the expected size is <code>S</code> and the actual size is <code>M</code>. This is not a company bug.</li><li><strong>Blank actual.</strong> A blank actual fails the note, even when the other fields are filled.</li><li><strong>Model.</strong> These programs show pass and fail. They are not a test tool.</li></ul>
+<p>The next chapter is Test Plan. There one page says what will be checked, what will not, and when to stop.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>The classroom cart showed size <code>M</code> and the rule was <code>S</code>. Which two lines does the report need, and why not &quot;wrong&quot;?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Expected <code>S</code> and actual <code>M</code>. &quot;wrong&quot; means something different to each reader. <code>M</code> is one fact. The title and the steps lead to that fact. Severity says the impact on its own line.</p></div></details>
+<ol start="2"><li>The title, the steps, the expected result, and the severity are filled. The actual result is blank. What does the model print, and why?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The model prints <code>fail</code>. With a blank actual the next person does not know the fact on the screen. The other fields do not fill that place. &quot;It is broken&quot; is not a report for the same reason.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Which fields does a bug report have?</summary><div class="qa__a prose"><p>A title, steps, an expected result, an actual result, and a severity. The title names the behaviour. The steps take another person to the same cart. The expected result is the rule, such as size S. The actual result is what showed, such as size M. Severity is the impact. &quot;It is broken&quot; gives none of these.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why does a blank actual fail the note?</summary><div class="qa__a prose"><p>The next person does not know what the screen showed. Expected S alone does not reproduce the bug. M is the fact that shows the bug. Filling the title and the steps does not fill the actual result. That is why the model prints fail.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is this sample not a company bug?</summary><div class="qa__a prose"><p>It is a classroom cart. The expected size is S and the actual size is M. There is no shop order, no private count, and no internal design in the note. The sample stays small so the fields are visible. The truth is in the fields, not in a brand.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does a hypothesis stay out of the steps?</summary><div class="qa__a prose"><p>The steps are what another person can run without your guess. &quot;The size map is reversed&quot; is a guess. Keep it on a separate line. Mix it into the steps and the reader treats the rule and the guess as one thing. Write S and M first, then the guess.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../bug-lifecycle/"><span>Previous</span><strong>Bug Life Cycle</strong></a><a class="pager__next" href="../test-plan/"><span>Next</span><strong>Test Plan</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

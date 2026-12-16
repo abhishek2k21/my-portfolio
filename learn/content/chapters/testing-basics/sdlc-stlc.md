@@ -2,228 +2,162 @@
 title: "SDLC and STLC"
 slug: sdlc-stlc
 section: testing-basics
-code: none
-description: "SDLC product banata hai aur STLC use check karta hai. Fresher SDET ko phases, entry, aur exit ek line mein aane chahiye."
-tags: [sdlc, stlc, testing]
+description: "SDLC product banata hai aur STLC us build ko check karta hai. Entry se check shuru hota hai, exit se rukta hai."
+tags: ["sdlc", "stlc", "entry", "exit"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-STLC ka matlab Software Testing Life Cycle hota hai. Yeh testing ka woh cycle hai jo build ke saath chalta hai: requirement analysis, test planning, test case design, environment setup, execution, aur closure. SDLC Software Development Life Cycle hai, jisme requirement, design, build, test, release, aur maintain aate hain. Dono cycle ek dusre ke against nahi hain. Testing tab shuru hoti hai jab requirement likhi ja rahi hoti hai, code ke baad ka gift nahi hoti. Is chapter mein aap ek order flow ko lesson ki tarah padhoge, jaise ek food app mein cart se payment tak ka raasta.
+Product users tak tab pahunchta hai jab banane ka order clear ho. Check tab sach hota hai jab pata ho ki woh shuru ho sakta hai aur ruk sakta hai. Sirf code likh dena SDLC nahi hai. Sirf ek screen khol dena STLC nahi hai. Interviewer phases, entry, aur exit alag-alag poochta hai. Asli job mein release ka faisla us line pe tikta hai jo kehti hai check shuru hua aur ab ruk sakta hai.
 
-Ek fresher SDET ko yeh sawal roz milta hai: testing kab shuru hoti hai? Sahi jawab yeh hai ki analysis pehle din se hota hai. Aap requirement mein vague line dhoondhte ho, risk ka naam rakhte ho, aur entry criteria likhte ho. Entry ka matlab hai ab test shuru karna allowed hai. Exit ka matlab hai ab is round ko rokna allowed hai. Bina in dono ke team kabhi green build ko release samajh leti hai, chahe checkout ka ek rule check hi na hua ho. Swiggy jaisa system is idea ko roz use kar sakta hai, par yahan koi private metric nahi hai.
+## Definition
 
-## 1. Do cycles
+SDLC woh raasta hai jisse product banta hai. STLC woh raasta hai jisse us build ko check kiya jata hai. English mein pehle ko Software Development Life Cycle kehte hain aur dusre ko Software Testing Life Cycle. Dono saath chalte hain. Banane wala raasta requirement se release tak jaata hai. Check wala raasta usi build pe sawal poochta hai.
 
-### 1.1 SDLC kya cover karta hai
+Entry ka matlab hai check shuru ho sakta hai. Exit ka matlab hai check ruk sakta hai. Chhota example: build ready hai, isliye entry `build-ready` hai. Koi open blocker nahi bacha, isliye exit `no-open-blocker` hai. Yeh do lines check ka shuru aur check ka ant hain.
 
-SDLC ka kaam product ko ek sochi hui need se lekar users tak pahunchana hota hai. Pehle koi likhta hai ki cart mein item add hona chahiye, price dikhna chahiye, aur payment ke baad order id milni chahiye. Phir design batati hai screen, API, aur database ka role. Build us design ko code, review, aur merge mein todta hai. Release ke baad maintain ka phase bugs aur chhote changes ko sambhalta hai. Aapko har phase ka owner yaad rakhna chahiye, kyunki bug report mein aap phase ka naam likhoge. Yeh Swiggy ka internal chart nahi hai. Yeh lesson ka map hai jisse aap interview mein cycle ko order se bola sakte ho.
+## How it works
 
-Fresher aksar SDLC ko sirf coding samajh leta hai. Coding build ka hissa hai, poora cycle nahi. Agar aap design ko skip karke seedha automation likhoge, to aap galat screen ka locator bana doge aur baad mein poora suite todna padega. Isliye pehle yeh poochho: requirement stable hai ya abhi badal rahi hai? Agar sentences mein 'and' bahut zyada ho, to shayad do needs ek line mein chipki hain. Unhe alag karo, phir test socho. Hum yahan tools ko baad ke tracks mein rakhenge. Is chapter ka maqsad yeh hai ki aap cycle ka naam aur uska kaam alag alag bol sako, bina kisi jar ke.
+### Banane ka order
 
-### 1.2 STLC kya cover karta hai
+Product ek line mein isliye chalta hai kyunki har phase agle phase ko ek clear cheez deta hai. Requirement batati hai user kya maangta hai. Design screen aur data ka shape batati hai. Code us shape ko program banata hai. Test us program ko check karta hai. Release users ko woh build deta hai. Maintain baad ke changes sambhalta hai. Sirf code ko poora SDLC bolne se design aur release gayab ho jaate hain. Phir cases us need pe bante hain jo kisi ne likhi hi nahi. Galat order check ko late shuru karta hai. Galat requirement pehle din pakdi ja sakti thi.
 
-STLC ko pehli baar padhte waqt is line ko yaad rakho: yeh development ka duplicate nahi hai. Yeh checks ka life cycle hai. Analysis mein aap requirement ko testable statements mein todte ho. Planning mein aap likhte ho kya is round mein hai aur kya nahi hai. Design mein steps, data, aur expected result aate hain. Environment setup mein aap wahi build, browser, aur accounts taiyar karte ho jinpe run hoga. Execution mein aap cases chalate ho aur result likhte ho. Closure mein aap report dete ho: pass, fail, blocked, aur open risks. Bina closure ke agla release purani baat bhool jaata hai.
+Lesson model poora cycle nahi chapta. Woh code, phir test, phir release print karta hai. Code pehle hai kyunki check ko ek build chahiye. Test beech mein hai kyunki bina check ke release andaza reh jaata hai. Release aakhir mein hai. Requirement aur design is print se pehle ho chuke hote hain.
 
-Interview mein agar koi pooche STLC ke phases, to aap unhe ek story se jodo. Socho ek coupon code sirf naye user pe kaam kare. Analysis poochta hai: naya user ka definition kya hai? Planning kehti hai is sprint mein sirf happy path aur ek negative case. Design woh do cases likhta hai. Setup ek fresh account banata hai. Execution dikhata hai code lagaa ya error aaya. Closure likhta hai ki purane user ka case agle sprint mein hai. Yeh story Swiggy ke andar ka data nahi hai. Yeh aapke muh ka rehearsal hai, taaki aap phases ko list ki tarah ratta na maaro.
+### Check ka apna cycle
 
-## 2. Entry aur exit
+STLC development ki copy nahi hai. Yeh checks ka cycle hai. Analysis requirement ko aise statements mein todta hai jinpe pass ya fail bola ja sake. Planning is round ka andar aur bahar likhti hai. Design steps, data, aur expected result likhta hai. Environment build aur demo account taiyar karta hai. Execution actual result likhta hai. Closure likhta hai kya pass hua, kya fail hua, aur kahan haath nahi laga. Bina closure ke agla release purani baat bhool jaata hai.
 
-### 2.1 Entry ka matlab
+Test SDLC ke andar ek phase hai. STLC us ek phase se bada hai, kyunki analysis requirement ke din shuru ho sakta hai. Code complete ka wait zaroori nahi. Dono cycles ko ek naam dene se team yeh samajh baithti hai ki testing sirf code ke baad aati hai. Banane ka sawal yeh hai ki product kaise banega. Check ka sawal yeh hai ki is build pe kaun sa check chalega aur kab rukega.
 
-Entry criteria woh conditions hain jinpe aap test round shuru karne ki permission dete ho. Typical lesson list mein yeh hota hai: build deploy ho chuki hai, smoke se pehle wala health check pass hai, test accounts ka password pata hai, aur requirement version number likha hai. Agar inme se ek bhi missing hai, to aap execution ko blocked likhte ho, fail nahi. Fail ka matlab product ne rule toda. Blocked ka matlab aap check kar hi nahi paye. Yeh farq bug lifecycle mein kaam aayega. Fresher aksar blocked ko fail bol deta hai aur developer ko galat signal chala jaata hai.
+### Entry aur exit
 
-Entry ko ek checklist banao jise aap do minute mein padh sako. Lambi essay entry nahi hoti. Har line haan ya naa mein jawab deti hai. Build id likhi hai? Demo user login karta hai? Payment stub lesson mode mein hai? Agar teen mein se ek naa hai, to aap standup mein wahi ek line bolte ho. Aap yeh nahi kehte ki testing ho nahi rahi. Aap kehte ho execution is build pe blocked hai kyunki demo user ka login fail ho raha hai. Us sentence mein owner bhi chhupa hota hai: jisko login theek karna hai. Clear entry se aapka din shuru hota hai, tool se nahi.
+Entry woh haan hai jispe check shuru karna allowed hota hai. Model ki line `entry:build-ready` hai. Build ready na ho to product fail nahi hota. Check shuru hi nahi hota. Adhoori build pe red result galat signal hai, kyunki product ne rule nahi toda aur build aap tak pahunchi hi nahi. Entry ek haan-naa line hai, lambi kahani nahi. Haan pe run shuru karo. Naa pe ruk jao aur kami ka naam lo, jaise build id gayab hai ya demo user login nahi karta.
 
-### 2.2 Exit ka matlab
+Exit woh haan hai jispe round ruk sakta hai. Model `exit:no-open-blocker` print karta hai. Matlab koi open bug is release ko nahi rok raha. Exit yeh promise nahi hai ki bug zero hain. Yeh kehta hai ki jis scope pe team ne haan ki thi, uske checks ho chuke hain, aur blocker ab open nahi hai. Blocker open ho to exit nahi milti. Release ka faisla tab doosre log lete hain. Aap fact likhte ho, apni raay nahi.
 
-Exit criteria batate hain ki is testing round ko band karna allowed hai. Lesson example: saare planned cases run ho chuke hain, koi severity-high bug open nahi hai, aur jo cases blocked the unka reason likha hai. Exit yeh promise nahi karta ki product mein zero bugs hain. Exit yeh kehta hai ki is scope ke andar aapne woh checks kar liye jinpe team ne haan ki thi. Agar ek high bug open hai, to exit fail hai aur release decision alag se logon ko karni hai. Aap apne report mein opinion ko fact se alag rakhte ho. Fact yeh hai ki kaun sa case red hai.
+Entry aage badhne ki permission hai. Exit rukne ki permission hai. Dono missing hon to green screen release lag sakti hai, chahe ek rule check hua hi na ho. `build-ready` shuru hai. `no-open-blocker` ant hai.
 
-Aapka pehla exit draft chhota hoga aur yeh theek hai. Teen lines kaafi hain: scope complete, open defects ki list, aur known gaps. Known gap woh jagah hai jahan aapne jaan boojh kar test nahi kiya, jaise ek rare city ya ek slow network. Use gap ko chhupana baad mein mushkil banata hai, kyunki log sochte hain aapne cover kar liya. Interviewer poochhe to bolo: exit ek decision record hai, victory speech nahi. Main likhta hoon kya chal gaya, kya nahi chala, aur kya maine is round mein haath hi nahi lagaya. Us teesri line se trust badhta hai.
+| | SDLC | STLC |
+| --- | --- | --- |
+| Kya hai | Product banane ka raasta | Us build ko check karne ka raasta |
+| Syntax | `code` phir `test` phir `release` | `entry:build-ready` aur `exit:no-open-blocker` |
+| Kab use karo | Jab sawal yeh ho ki product kaise banta hai | Jab sawal yeh ho ki check kab shuru hota hai aur kab rukta hai |
+| Speed ya memory | Poora product life, kai phases | Check ka cycle, usi build ke saath |
+| Common pitfall | Sirf code ko poora cycle samajh lena | Entry ke bina red result ko product ka fail bol dena |
 
-## 3. Design se report
+Banane ka sawal ho to SDLC chuno, aur check ka sawal ho to STLC chuno, kyunki dono alag kaam karte hain.
 
-### 3.1 Cases aur data
+Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh labels print karte hain taaki order aur do haan-naa lines screen pe dikhen. Koi product yahan khud check nahi hota.
 
-Test design woh phase hai jahan aap soch ko likhit case mein badalte ho. Ek case mein chaar cheezein hoti hain: title, preconditions, steps, aur expected result. Data ko steps ke andar chhupa mat dena. Agar amount 100 hai to use data ki tarah likho, taaki kal koi 101 try kar sake bina step ko dobara likhe. Title mein 'verify login' se behtar hai 'new user sees home after valid demo password'. Doosra title fail hone pe bhi meaning rakhta hai. Design ke time aap environment ko assume karte ho, lekin assumption ko precondition mein likh dete ho, jaise 'demo user exists'.
+## Example
 
-Data design alag skill hai. Boundary allowed range ka edge hota hai, aur equivalence class un inputs ka set hota hai jinhe rule ek jaisa treat kare. Dono ke chapters baad mein aayenge. Abhi itna kaafi hai ki aap valid data aur invalid data ko alag rows mein rakho. Ek row mein dono mat milao, kyunki fail hone pe pata nahi chalega kaun si value ne toda. Lesson cart mein item id, qty, aur coupon ko teen fields samjho. Har field ka ek valid sample aur ek invalid sample likho. Yeh samples company ke production secrets nahi hain. Yeh aapke notebook ke rows hain. Jab aap baad mein automation likhoge, yahi rows data file ban jayengi. Abhi unhe saaf Hindi-English mix mein samajh lo aur English title rakho.
+Pehla model teen phases ko us order mein print karta hai jisme build aage badhti hai. Teeno lines guess karo.
 
-### 3.2 Run aur closure
+```java PhaseOrder.java run
+public class PhaseOrder {
+    public static void main(String[] args) {
+        // lesson model of build order: code, then test, then release
+        System.out.println("code");
+        System.out.println("test");
+        System.out.println("release");
+    }
+}
+```
 
-Execution ke time aap case ko waisa chalate ho jaisa likha hai, beech mein naya step add karke usi case ko pass nahi karte. Agar naya step zaroori hai, to case ko update karo aur dubara chalao. Actual result ko 'worked' mat likho. Likho kya dikha: home screen, error text, ya blank page. Pass tab hai jab actual expected se match kare. Fail tab hai jab match na kare aur product rule ke against ho. Blocked tab hai jab aap tak pahunch hi na sako. Yeh teen words aapke roz ke notes hain. Inhe mix karoge to metrics jhoothe ho jayenge, chahe tool koi bhi ho.
+Pehli line code hai ya release? Guess karke output padho.
 
-Closure report ek page ka hota hai. Upar build id, scope ki ek line, aur counts: pass, fail, blocked. Neeche open bugs ki id aur known gaps. Aap opinion ko end mein ek line mein rakh sakte ho, jaise 'checkout happy path is stable on this lesson build'. Us line ko fact mat banao agar aapne sirf paanch cases chalaye. Reader ko pata hona chahiye ki stability kis scope ke andar hai. Fresher report mein screenshot ka naam bhi likh sakta hai, lekin screenshot expected result ki jagah nahi leta. Pehle text, phir picture. Is habit se aapka STLC close hota hai aur agla chapter levels pe jaata hai.
+```output
+code
+test
+release
+```
 
-## 4. Pehla hafta
+Pehli line `code` hai, kyunki check se pehle ek build chahiye. Doosri line `test` hai. Teesri line `release` hai. Ulta order yahan nahi hai. Requirement is print mein nahi hai, par woh code se pehle hi aati hai. Yeh teen shabd poora SDLC nahi hain. Yeh woh hissa hain jahan fresher order ulta kar deta hai.
 
-### 4.1 Roz ke sawal
+Doosra model entry aur exit print karta hai. Dono lines guess karo.
 
-Pehle hafte mein aap hero suite nahi likhte. Aap sawal likhte ho. Scope kya hai? Kaun si requirement version test ho rahi hai? Build kahan deploy hoti hai? Demo user ka password kis shared note mein hai, aur kya woh note secret manager ki jagah galat jagah to nahi? Aap password ko apne chapter ya chat mein paste nahi karte. Aap sirf yeh kehte ho ki access missing hai. Owner ka naam lo: kaun requirement clear karega, kaun bug fix karega, kaun release haan bolega. Yeh char naam aapke STLC ko zinda rakhte hain. Bina naam ke aapka plan ek akela document reh jaata hai.
+```java EntryExit.java run
+public class EntryExit {
+    public static void main(String[] args) {
+        // lesson model: the check starts when the build is ready and stops when no blocker is open
+        System.out.println("entry:build-ready");
+        System.out.println("exit:no-open-blocker");
+    }
+}
+```
 
-Standup mein aapki line chhoti honi chahiye. 'Aaj main checkout ke do cases likhunga aur ek vague requirement pe sawal puchhunga.' Yeh line STLC ke design aur analysis ko ek din mein dikhati hai. Aap yeh nahi kehte ki main poora product test kar raha hoon. Poora product ek din ka scope nahi hota. Agar koi aapse automation tool pooche, to bolo pehle cases, phir tool. Is track mein Selenium aur Playwright baad mein aayenge, aur woh is machine pe jars ki tarah nahi chalenge. Aaj aapko cycle bolni aani chahiye. Kal aap usi cycle ke andar levels choose karoge.
+Shuru ki line entry hai ya exit? Guess karke output padho.
 
-### 4.2 Jo skip nahi hota
+```output
+entry:build-ready
+exit:no-open-blocker
+```
 
-Chaar cheezein aap skip nahi karte, chahe time kam ho. Pehli, risk ka naam: 'payment timeout pe order id missing' jaisi line, sirf 'payment risky' nahi. Doosri, expected result, kyunki bina uske pass ka matlab nahi banta. Teesri, build id, kyunki kal wahi case doosri build pe alag behave kar sakta hai. Chauthi, known gap, taaki coverage ka claim sach rahe. In char ko aap notebook mein ek table bana sakte ho. Tool baad mein aayega. Agar aap in char ko roz likhte ho, to aapka STLC paper pe bhi sahi hai aur baad ki automation usi table se janam legi.
+Pehli line kehti hai check shuru ho sakta hai, kyunki build ready hai. Doosri line kehti hai check ruk sakta hai, kyunki koi open blocker nahi hai. Dono labels ek saath isliye hain taaki aap unhe ek doosre ki jagah na bol do. Yeh program kisi build ko deploy nahi karta. Yeh sirf woh do shabd print karta hai jo aap round ke shuru aur ant pe likhte ho.
 
-Is chapter ka assignment wahi table hai. Aap ek chhoti story loge, phases ke naam likhoge, entry aur exit ki teen teen lines likhoge, aur ek case mein expected result rakhenge. Aap kisi company ka internal document copy nahi karoge. Aap apna lesson order banaoge: item add, price check, pay, order id. Har step pe aap yeh poochoge ki fail kaise dikhega. Agar aap fail ko describe nahi kar sakte, to aapka expected result abhi adhoora hai. Us adhoore pan ko likhna bhi progress hai. STLC mein sachchai counts se pehle aati hai. Counts tab useful hote hain jab words saaf hon.
+Khud try karo. Build ready nahi hai aur ek blocker ab bhi open hai. Entry ki line kya honi chahiye, aur exit milni chahiye ya nahi?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I will read the requirement before I write a test. | Pehle requirement, phir test. Yeh order hai.
-line: STLC means the testing life cycle, from analysis to closure. | STLC analysis se closure tak ka cycle hai.
-line: Entry criteria tell us we may start this round. | Entry ka matlab hai round shuru ho sakta hai.
-line: Exit criteria tell us we may stop this round. | Exit ka matlab hai round ruk sakta hai.
-line: I will name the risk in one concrete line. | Risk ko ek seedhi line mein bolo.
-line: A test without an expected result is incomplete. | Bina expected result ke test adhoora hai.
+:::answer
+Entry `build-ready` nahi milti, isliye check shuru nahi hota. Exit bhi nahi milti, kyunki blocker open hai. Product ko fail tab bolo jab check chal chuka ho aur rule toota ho. Yahan check shuru hi nahi hua. Dono lines alag facts hain.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- SDLC ko sirf coding bol dena, aur design aur release ko order se hata dena.
+- STLC ko code ke baad ka chhota phase samajhna, jabki analysis requirement ke din shuru ho sakta hai.
+- Entry missing ho to bhi result ko product ka fail likh dena.
+- Exit ko yeh promise samajhna ki product mein koi bug nahi bacha.
+- Entry aur exit ko ek hi line mein ghol dena, taaki shuru aur ant ka farq mit jaye.
 
 ## Summary
 
-- **1. Do cycles.** SDLC ka kaam product ko ek sochi hui need se lekar users tak pahunchana hota hai. Pehle koi likhta hai ki cart mein item add hona chahiye, price dikhna chahiye, aur payment ke baad order id milni chahiye. Phir design batati hai screen, API, aur database ka role. Build us design ko code, review, aur merge mein todta hai. Release ke baad maintain ka phase bugs aur chhote changes ko sambhalta hai. Aapko har phase ka owner yaad rakhna chahiye, kyunki bug report mein aap phase ka naam likhoge. Yeh Swiggy ka internal chart nahi hai. Yeh lesson ka map hai jisse aap interview mein cycle ko order se bola sakte ho.
-- **2. Entry aur exit.** Entry criteria woh conditions hain jinpe aap test round shuru karne ki permission dete ho. Typical lesson list mein yeh hota hai: build deploy ho chuki hai, smoke se pehle wala health check pass hai, test accounts ka password pata hai, aur requirement version number likha hai. Agar inme se ek bhi missing hai, to aap execution ko blocked likhte ho, fail nahi. Fail ka matlab product ne rule toda. Blocked ka matlab aap check kar hi nahi paye. Yeh farq bug lifecycle mein kaam aayega. Fresher aksar blocked ko fail bol deta hai aur developer ko galat signal chala jaata hai.
-- **3. Design se report.** Test design woh phase hai jahan aap soch ko likhit case mein badalte ho. Ek case mein chaar cheezein hoti hain: title, preconditions, steps, aur expected result. Data ko steps ke andar chhupa mat dena. Agar amount 100 hai to use data ki tarah likho, taaki kal koi 101 try kar sake bina step ko dobara likhe. Title mein 'verify login' se behtar hai 'new user sees home after valid demo password'. Doosra title fail hone pe bhi meaning rakhta hai. Design ke time aap environment ko assume karte ho, lekin assumption ko precondition mein likh dete ho, jaise 'demo user exists'.
-- **4. Pehla hafta.** Pehle hafte mein aap hero suite nahi likhte. Aap sawal likhte ho. Scope kya hai? Kaun si requirement version test ho rahi hai? Build kahan deploy hoti hai? Demo user ka password kis shared note mein hai, aur kya woh note secret manager ki jagah galat jagah to nahi? Aap password ko apne chapter ya chat mein paste nahi karte. Aap sirf yeh kehte ho ki access missing hai. Owner ka naam lo: kaun requirement clear karega, kaun bug fix karega, kaun release haan bolega. Yeh char naam aapke STLC ko zinda rakhte hain. Bina naam ke aapka plan ek akela document reh jaata hai.
-- **5. Edge.** Agar requirement badle to analysis us badle hue hisse pe dubara hota hai.
+- **Do cycles.** SDLC product banata hai, aur STLC us build ko check karta hai.
+- **Order.** Lesson model code, phir test, phir release print karta hai.
+- **Entry.** Check tab shuru hota hai jab build ready ho.
+- **Exit.** Check tab rukta hai jab koi open blocker na bache.
+- **Model.** Yeh programs labels dikhate hain. Yeh test tool nahi hain.
 
-## Practice Questions
+Agla chapter Test Levels hai. Wahan aap dekhenge ki check kitna chauda hai.
 
-1. STLC ka matlab kya hai aur phases kaun se hain?
+## Practice
 
-:::answer
-**Jawab:** STLC Software Testing Life Cycle hai: analysis, planning, design, environment setup, execution, aur closure.
-
-1. Analysis requirement ko testable points mein todta hai.
-2. Planning scope, risk, entry, aur exit likhta hai.
-3. Design cases, data, aur expected result rakhta hai.
-4. Execution run karta hai aur closure report likhta hai.
-
-**Edges:** Agar requirement badle to analysis us badle hue hisse pe dubara hota hai.
-:::
-
-2. SDLC aur STLC mein farq kaise samjhaoge?
+1. SDLC aur STLC ka farq ek fresher ko kaise samjhaoge?
 
 :::answer
-**Jawab:** SDLC product banane ka cycle hai. STLC us product ko check karne ka cycle hai. Dono saath chalte hain.
-
-1. SDLC mein requirement, design, build, release, maintain aate hain.
-2. STLC mein analysis se lekar closure tak checks hote hain.
-3. Test phase SDLC ke andar ek hissa hai, poora STLC nahi.
-4. Dono ka exit alag document ho sakta hai, same meeting mein.
-
-**Edges:** Agar koi sirf coding ko SDLC bole, to aap design aur release ko wapas line mein lao.
+SDLC product banane ka raasta hai, requirement se release tak. STLC us build ko check karne ka raasta hai, analysis se closure tak. Test SDLC ke andar ek phase hai, poora STLC nahi. Entry aur exit STLC ke shuru aur ant hain, banane ke phases nahi.
 :::
 
-3. Entry aur exit criteria ka ek example do.
+2. Build ready nahi hai. Aap result ko fail likhoge ya rukoge, aur kyun?
 
 :::answer
-**Jawab:** Entry: build deploy hai aur demo user login karta hai. Exit: planned cases run ho chuke aur high bug open nahi hai.
-
-1. Entry ko haan ya naa lines mein likho.
-2. Missing login ko blocked bolo, fail nahi.
-3. Exit mein open bugs ki id likho.
-4. Known gap ko alag line mein rakho.
-
-**Edges:** Agar smoke health check fail ho to execution start mat karo.
+Aap rukoge. Entry `build-ready` nahi mili, isliye check shuru hi nahi hota. Fail tab likhte hain jab product ne rule toda ho. Yahan product tak check pahuncha hi nahi. Exit ka sawal baad mein aata hai, jab run ho chuka ho aur blocker ki baat ho.
 :::
 
-4. Blocked aur fail mein kya farq hai?
-
-:::answer
-**Jawab:** Fail ka matlab product ne expected result toda. Blocked ka matlab aap check tak pahunch na sake.
-
-1. Actual result ko likho, sirf color mat lagao.
-2. Blocked pe environment ya access ka reason likho.
-3. Fail pe expected aur actual dono rakho.
-4. Dono ko alag count karo.
-
-**Edges:** Agar data hi nahi bana to woh blocked hai, product defect nahi.
-:::
-
-5. Ek acchi test case title kaisi hoti hai?
-
-:::answer
-**Jawab:** Title behaviour bolti hai, jaise new user sees home after a valid demo password.
-
-1. Method ka private naam title mein mat rakho.
-2. User aur result dono dikhne chahiye.
-3. Data ko title ke bahar rakho agar woh change hoga.
-4. Fail hone pe bhi title samajh aana chahiye.
-
-**Edges:** Sirf 'test1' ya 'verify login' title kamzor hota hai.
-:::
-
-6. Closure report mein kaun si teen cheezein honi chahiye?
-
-:::answer
-**Jawab:** Build id aur scope, pass fail blocked counts, aur open bugs ke saath known gaps.
-
-1. Scope ek line mein likho.
-2. Counts ko teen alag numbers rakho.
-3. Open bug ids ko list karo.
-4. Opinion ko fact se alag rakho.
-
-**Edges:** Agar aapne paanch cases chalaye to poore product ko stable mat kaho.
-:::
-
-## Assignment
-
-Ek lesson order likho: item add, price check, pay, order id. STLC ke chhe phases ke saamne ek ek line likho. Entry ki teen haan-naa lines aur exit ki teen lines likho. Ek case banao jisme title, teen steps, data, aur expected result ho. Known gap ki ek line likho jise aapne jaan boojh kar is round mein nahi chhua. Kisi company ka private number mat bharna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 Testing kab shuru honi chahiye?
 ---
-Testing analysis se shuru hoti hai, jab requirement likhi ja rahi hoti hai. Aap vague lines aur risks ko usi din note karte ho. Code complete ka wait karna STLC ko ek chhote phase mein sikoḍ deta hai.
-
-Build ke baad execution hota hai, lekin execution poora testing nahi hai. Interview mein bolo: main pehle testable points nikalta hoon, phir entry likhta hoon, phir cases. Is order se bugs saste padte hain kyunki galat requirement jaldi pakdi jaati hai.
+Testing analysis se shuru hoti hai, jis din requirement likhi ja rahi hoti hai. Aap usi din yeh dekhte ho ki kaun si line pass ya fail bol sakti hai. Code complete ka wait STLC ko ek chhote phase mein sikoḍ deta hai. Execution baad mein hota hai, jab entry milti hai.
 :::
 
 :::qa
-Entry criteria kyun likhte hain?
+Entry aur exit mein farq kya hai?
 ---
-Entry criteria batati hain ki round shuru karna allowed hai. Build id, demo login, aur data ready hone jaise haan-naa points hote hain. Bina entry ke log adhoori jagah pe cases chala kar product ko dosh denge.
-
-Agar login hi nahi ho raha to result blocked hai. Aap developer ko product bug ka signal nahi bhejte. Aap owner ko setup ki line bhejte ho. Yeh farq trust rakhta hai aur retest ko saaf rakhta hai.
+Entry woh haan hai jispe check shuru karna allowed hota hai. Is lesson mein woh `build-ready` hai. Exit woh haan hai jispe round rokna allowed hota hai. Is lesson mein woh `no-open-blocker` hai. Exit yeh nahi kehta ki product mein koi bug nahi hai. Woh kehta hai is scope ka blocker open nahi bacha.
 :::
 
 :::qa
-Exit criteria kya promise karte hain?
+SDLC ke phases ko aap kis order mein bolte ho?
 ---
-Exit yeh promise karta hai ki is scope ke planned checks ho chuke hain aur open risks likhe hain. Yeh zero-bug promise nahi hai. High bug open ho to exit miss ho sakta hai aur release decision alag log lete hain.
-
-Report mein pass, fail, blocked, aur known gaps hote hain. Opinion ko alag line mein rakho. Agar scope paanch cases ka hai to stability ka waada usi scope tak rakho. Reader ko scope dikhna chahiye.
+Requirement aur design code se pehle aate hain. Phir code aata hai, phir test, phir release, aur uske baad maintain. Lesson model code, test, aur release print karta hai, kyunki yahi woh teen hain jinhe log ulta kar dete hain. Poora cycle un teen shabdon se lamba hai.
 :::
 
 :::qa
-Aap requirement analysis mein kya karte ho?
+Exit miss ho to release ka faisla kaun karta hai?
 ---
-Aap requirement ko testable statements mein todte ho. Har statement pe aap poochte ho input kya hai aur pass ka result kya hai. Vague words jaise fast, user friendly, ya properly ko aap concrete banane ki koshish karte ho.
-
-Agar sentence mein do jobs chipki hon to unhe alag karte ho. Aap sawal likhte ho jinka jawab bina developer ke guess ke nahi milta. Analysis ka output ek sawal list aur testable points hote hain, code nahi.
+Aap fact likhte ho ki open blocker ab bhi hai, isliye exit nahi mili. Release ka haan ya naa us fact ke baad alag log lete hain. Aap apni raay ko fact ki jagah nahi rakhte. Report mein scope, checks, aur blocker ka naam hota hai.
 :::
-
-:::qa
-Fresher pehle hafte mein kaun si galti karta hai?
----
-Woh poore product ko ek din mein test karne ka waada kar deta hai, ya seedha tool khol leta hai. Scope ek chhoti story honi chahiye. Tool cases ke baad aata hai. Bina expected result ke green run sirf demo hota hai.
-
-Doosri galti blocked ko fail bolna hai. Setup ki problem product defect nahi hoti. Aap reason likho, build id likho, aur known gap chhupao mat. Yeh teen habits pehle hafte mein kaafi hain.
-:::
-
-:::qa
-Closure ke bina kya nuksan hota hai?
----
-Agla release purani baatein bhool jaata hai. Log sochte hain jo pichhli baar cover hua woh is baar bhi cover hai, chahe aapne likha hi na ho. Open bugs chat mein gum ho jaate hain.
-
-Closure ek page ka record hota hai: build, counts, bugs, gaps. Isse retest ka scope banta hai aur interview mein aap ek round ko shuru se end tak suna sakte ho. Record na ho to aap yaad pe depend karte ho, aur yaad release ka tool nahi hai.
-:::
-

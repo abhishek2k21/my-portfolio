@@ -2,42 +2,77 @@
 title: "Page Object"
 slug: page-object
 section: ui-automation
-description: "A page class keeps the locators and the method names the user action. The test does not repeat the steps."
-tags: [page-object, pom]
+description: "A page object keeps one page's locators and actions in one class. The test calls the action, not the locator."
+tags: ["page-object", "locator", "action"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A page object is a class that keeps one screen's locators and that screen's actions. The test does not say find css #user. The test says log in with demo. The locator, the wait, and the click hide inside the method. The lesson screen is a ride request. This is not a private app from Uber. It is a classroom page with a user field, a password field, and a login button. PageAction prints the user locator, login submitted for demo, and stay for an empty user. PageSplit separates two pages: LoginPage submits and HomePage says the title is visible. Both are concept models. No browser opens.
+Copy the locator string into every test, and a changed button id becomes an edit in ten places. The test should show the user's job, not an html address. An interviewer asks where the locator lives and why the test method does not hold that string. Where you'll see this in a real job, sign in on the login screen is one method, and the cart total lives in a second class. No browser starts in this chapter, and sign in does not open Chrome.
 
-A fresher writes the whole html inside the test method. When the button changes, ten tests change. A page object changes in one place. It is the constant from the locator chapter, grown into a class. The wait stays inside the method, not inside the test. If login fails, the test learns that the method returned stay. It does not learn which div it was. An app like Uber holds many screens. You claim no real screens. You keep two classroom pages so the split is visible. Do not put the whole app in one class.
+## Definition
 
-## 1. What the class does
+A page object is the class that keeps one page's locators and that page's actions in one place. That is the English term: page object. The test calls the action. The test does not hold the locator string.
 
-### 1.1 Fields and an action
+A small example is login. `LoginPage.signIn("Meera")` prints `signed-in Meera`. The second class is `CartPage`. `total` returns `40`. The test does not know `css #cart-total`. Both classes sit in one file, and the public class name matches the file.
 
-PageAction shows three things. The USER constant is css #user. submit returns login submitted when both user and pass are filled. An empty user returns stay. The output is three lines. A click is not happening here. A decision is happening: the action completed or it did not. The visible check from the wait chapter will move inside the method when you attach a real driver. An if is enough now. A request screen like Uber would not allow an empty pickup. The classroom does not allow an empty user. You do not put a real rider id. demo and lesson are classroom words.
+## How it works
 
-Name the method in the user's language. submit is sound. clickCssUserButton is weak because it speaks html. When you read the test you should see the screen, not the DOM. If the name is html, the page object has failed. The locator field can stay private. The test should not read it directly. In the lesson the field is static so main can print it. Later the field will sit on an object. The idea is the same: the test does not see the string. Tests for an app like Uber grow long when the string sits in every method. One field, many calls.
+### One page, one class
 
-A page object holds locator strings and one action. An empty user stays. A demo user prints login submitted.
+One screen's fields and buttons stay in that class. A login page holds the name, the password, and the button. This lesson shows only `signIn`, so the idea fits in one method. The method name is in the user's language. `signIn` is right. `clickCssName` is wrong, because it speaks html. While you read the test, you should see the job, not the DOM. If the name is html, the page object has lost its job.
 
-```java PageAction.java run
-public class PageAction {
-    static final String USER = "css #user";
+Inside the class the locator is a local string. `signIn` checks that the string starts with `css ` and that the name is not empty. Then it returns `signed-in` joined with the name. The test method never sees this string. It only writes `LoginPage.signIn("Meera")`. When the id changes tomorrow, you change one class. Ten tests that pasted the string would change in ten places. That is the saving. No browser starts in this chapter. `signIn` does not open a window. This is not command output. The print is the lesson's fixed result.
 
-    static String submit(String user, String pass) {
-        if (user.isEmpty() || pass.isEmpty()) {
-            return "stay";
+### The test does not hold the locator
+
+The public class name matches the file. In `LoginSign.java` the public class is `LoginSign`. `LoginPage` is not public, so it can live in that same file. Java allows one public type in a file. Make the page class public as well and the second public class in that file will not compile. In this lesson both are together so you can read where the string is and where the test is. The word `css` does not appear in the test class's `main`.
+
+The split exists so the kind of change stays different. A changed button id changes the page class. A changed expected name changes the test. If both live in one method, every small design change also touches the test. A reviewer should be able to see the difference. The locator line is in the page class. The name line is in the test. No browser starts from these lines.
+
+### A second page is a second class
+
+A cart is not a login. Do not put its total on the login method. `CartPage` is a second class. `total` keeps the locator `css #cart-total` inside the class and returns the lesson value `40`. The test prints `CartPage.total()`. It does not know the address of the field. If the total is wrong, you open the page class. The test does not need to hunt for the locator. `40` is not a sum the test computes. The page class knows the number. The test only asks for the number.
+
+Put the whole app in one class and that class owns every screen. Change the login button and the cart methods shift in the same file. Two classes exist so a change on two screens stays separate. In this file the public class is `CartTotal`. `CartPage` is in the same file, and it is not public. That is the same rule as the login file.
+
+### Work hidden inside the action
+
+On a real driver, `signIn` would hold the locator, the wait, and the click. The wait was the previous chapter. An if is enough here, because no browser starts. The idea is that those three things stay outside the test. The test reads `signed-in Meera`. It does not read which div that was. An empty name can make the method return `stay`. In this program the name is `Meera`, so that path does not run. You can see that the action returns a result, not a locator.
+
+Keep the page class small. One method does one job. `signIn` signs in. The total is a different method, on a different page. If one method both prints the locator and computes the total, the test is looking at html again. The return value should be in the user's language. `signed-in Meera` tells you who got in. `css #name` does not.
+
+| | Page class | Locator in the test |
+| --- | --- | --- |
+| What it is | One page's locators and actions | The string pasted into every test |
+| Syntax | `LoginPage.signIn("Meera")` | `css #name` inside the test |
+| When to use | When more than one test touches that page | Do not keep it there in this lesson |
+| Speed or memory | The string is in one place, one edit | The same string in every test, on every edit |
+| Common pitfall | Putting the whole app in one class | A changed id breaks ten tests |
+
+Pick the page class. The test calls the action and does not hold the locator string. The id changes in one place.
+
+## Example
+
+The first program signs Meera in. Guess the print before you read it.
+
+```java LoginSign.java run
+class LoginPage {
+    static String signIn(String name) {
+        String locator = "css #name";
+        if (locator.startsWith("css ") && name.length() > 0) {
+            return "signed-in " + name;
         }
-        return "login submitted";
+        return "stay";
     }
+}
 
+public class LoginSign {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(USER);
-        System.out.println(submit("demo", "lesson"));
-        System.out.println(submit("", "lesson"));
+        // the test calls signIn and does not hold the locator
+        System.out.println(LoginPage.signIn("Meera"));
     }
 }
 ```
@@ -45,35 +80,29 @@ public class PageAction {
 **Expected output**
 
 ```output
-css #user
-login submitted
-stay
+signed-in Meera
 ```
 
-### 1.2 Two pages
+`LoginPage` holds the locator. The name `Meera` is not empty, and the string starts with `css `, so the return is `signed-in Meera`. `LoginSign` only makes the call. Its `main` has no locator word. No browser started. This is not command output.
 
-PageSplit shows that one class is one screen. LoginPage submits. HomePage shows a title. Put both in one UberPage and the class swells, and every change gets risky. Small classes are sound. The output is two lines: LoginPage login submitted and HomePage title visible. Unknown page exists in the method and does not run in this sample. You can run that branch in the assignment. An app like Uber has map, request, and trip as different pages. You do not copy their names. You keep two classroom names so the rule shows: one screen, one class.
+The second program asks for the cart total. Guess the number before you read it. Also look at whether the test knows the locator.
 
-The test joins two pages. It calls login, then checks the home title. The joining code lives in the test, not in the page class. A page class should not import the next page and build the flow. Otherwise you get one large god class. The flow can later be the test or a small journey class. Two separate returns are enough now. A trip flow like Uber is long. Two steps are enough in the classroom. The concept model exists because a real page class holds a driver. Here a string stands in for the driver.
-
-Two pages return different actions. The login page submits. The home page says the title is visible.
-
-```java PageSplit.java run
-public class PageSplit {
-    static String home(String page) {
-        if (page.equals("LoginPage")) {
-            return "login submitted";
+```java CartTotal.java run
+class CartPage {
+    static int total() {
+        String locator = "css #cart-total";
+        int price = 40;
+        if (locator.equals("css #cart-total")) {
+            return price;
         }
-        if (page.equals("HomePage")) {
-            return "title visible";
-        }
-        return "unknown page";
+        return 0;
     }
+}
 
+public class CartTotal {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println("LoginPage " + home("LoginPage"));
-        System.out.println("HomePage " + home("HomePage"));
+        // the test prints the total and does not know the locator
+        System.out.println(CartPage.total());
     }
 }
 ```
@@ -81,207 +110,71 @@ public class PageSplit {
 **Expected output**
 
 ```output
-LoginPage login submitted
-HomePage title visible
+40
 ```
 
-## 2. Keep the test thin
+`CartPage.total` matches the locator and returns `40`. `CartTotal` prints that number. The public class's `main` has no `css`. The second screen is a second class. The login page is not in this file. No browser starts. `40` is the lesson total, not a bill from a live cart.
 
-### 2.1 What stays in the test
+Try it yourself. What does `signIn("")` return, and where does the locator stay?
 
-Three lines are enough in the test. Data: demo and lesson. Call: submit. Expect: login submitted. The CSS line is not in the test. It is in the PageAction field. If you also write css inside the expected result, the page object is unfinished. The expected result is the user's outcome, not the locator. login submitted is sound. css #user is not sound as an expected result. On an app like Uber the rider sees an outcome, not html. Your assert should speak that language too. The program does not assert yet. It prints. A later framework chapter will turn the if into pass or fail. Here the print is the check.
-
-Data comes from the test, not from the page. Do not hard-code the demo user inside the page. Every new user would demand a new class. Take method arguments. PageAction does that: submit(user, pass). An empty string is stay. That negative case lives in the page because the rule belongs to the screen: do not continue without a user. A business rule that crosses pages stays in the test or in a journey. Think about the split. A fare rule like Uber is not a page object. It is the calculation that lived in a unit test. A page object is only the screen.
-
-### 2.2 What stays in the page
-
-The inside order of a page method is locator, wait, action, return. The string from the locator chapter. The visible check from the wait chapter. Then the click. Then a word the test can understand. In the concept model the wait is an if and the click is a return. With a real driver the wait will be WebDriverWait and the click will be element.click. You do not import those now. A real driver for an app like Uber is not here. You learn the order. If the order is wrong, the test starts speaking html again. If the order is right, the test stays small when the screen changes.
-
-Do not hide the return behind an exception when stay is expected. An empty user is a valid negative path. An exception is for when the page itself is missing. The two differ. stay prints so the test can decide pass or fail. The page should not say pass or fail when that decision belongs to the test. Sometimes a page returns a boolean. The lesson uses a word because it is easy to read. An error message like Uber will later become the expected text of an assertion. For now the words login submitted and stay are enough.
-
-## 3. Antipatterns
-
-### 3.1 One large class
-
-A god class holds login, map, payment, and profile methods together. Any change touches that file. Review gets hard. PageSplit is the answer. Two small classes. You add a third when there is a third screen. Do not create fifty methods in advance. An app like Uber is large. Your classroom has two pages. When you write the Selenium flow, the test will call these classes. A locator will not appear in the middle of the test. If it does, the page object rule broke. Move it back into a method.
-
-A second antipattern is a jungle of inheritance. Everything sits in BasePage and the child holds nothing. Inheritance is fine when the shared behaviour is real, such as open. Otherwise composition or simple fields are enough. The lesson has no inheritance. Add it when a second screen uses the same open. You claim no base class from Uber. Keep it simple. A fresher should learn fields and methods first. Inheritance is an extra interview question, not the first design.
-
-### 3.2 An html name
-
-Read the test out loud. If you hear div, span, or xpath, the name is wrong. You should hear ride, login, or fare. This small review stops many bugs. submit passes that test. clickCssUserButton fails it. On a screen like Uber the button text changes and the task does not. Keep the name on the task. The string can change on its own. The locator chapter's rule now applies to the method name. The two chapters are one design.
-
-If a team will not drop old html names, write a new method with the right name and let the old method call it. Renaming everything in one sprint is risky. A wrapper is fine. Write why in a comment. In the concept model you can start with the right name because no old suite is breaking. You claim no legacy code from Uber. In the classroom you start with the right name. This is the cheap moment. Changing the habit later is expensive.
-
-## 4. The flow ahead
-
-### 4.1 Selenium comes next
-
-The next chapter is a Selenium flow: open, find, wait, click. The page object wraps that flow in a method. Without the page object those four steps get copied into every test. Read the two chapters together. On a booking flow like Uber those four steps sit on every button. Write them once. The concept model remains because there is no driver. You will see from the print that the order is right. A real jar is a later concern. Design comes first.
-
-Playwright also has a page, with a slightly different name and the same idea. Auto-wait is its extra. You learn the page object before the tool so a tool change does not break the design. You claim no stack from Uber. You learn the boundary of the class. The test keeps data and the expected result. The page keeps the locator and the wait. Say that split in one minute in an interview. Then show the three lines from PageAction. An empty user is stay, the negative case. A demo user is login submitted, the happy path.
-
-### 4.2 A checklist
-
-Four questions: is the class one screen? Is the method name free of html? Is the data an argument? Does the comment say concept-model? Do not make the class the base of a suite without four yes answers. A review like that would matter daily on an app like Uber. In the classroom you ask yourself. Run the unknown branch of PageSplit in the assignment, and do not edit the old file. New class. Fixed output. Browser closed. That is the rhythm of the UI track.
-
-When this is clear, the Selenium flow is only the order of these methods. You will not learn a brand new idea. You will join the old locator and the old wait into one line. The page object is the home of that line. Without a home the line scatters into every test. The Uber name here only says a ride screen holds many actions and splitting them into pages is sound. There is no screenshot of a private screen. The print is your screenshot.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The test names the action. The page keeps the locator.
-line: One class is one screen. | One class, one screen.
-line: An empty user stays on the page. | An empty user stays.
-line: I do not put CSS in the expected result. | CSS stays out of the expected result.
-line: The method name should not be html.
-line: No browser opens for this model.
+:::answer
+`stay`. The name length is 0, so the `signed-in` return does not run. The locator still stays inside `LoginPage`. The test still does not hold it. An empty name is the page class's decision, not the test's.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Writing `css #name` inside the test method, instead of in the page class.
+- Naming the method `clickCssName`, so the test reads html.
+- Putting the cart total on `LoginPage`. Two screens get tangled in one class.
+- Making both classes public. One file allows one public type.
+- Treating `signIn` as a browser start. This chapter opens no window.
 
 ## Summary
 
-- **1. What the class does.** PageAction shows three things. The USER constant is css #user. submit returns login submitted when both user and pass are filled. An empty user returns stay. The output is three lines. A click is not happening here. A decision is happening: the action completed or it did not. The visible check from the wait chapter will move inside the method when you attach a real driver. An if is enough now. A request screen like Uber would not allow an empty pickup. The classroom does not allow an empty user. You do not put a real rider id. demo and lesson are classroom words.
-- **2. Keep the test thin.** Three lines are enough in the test. Data: demo and lesson. Call: submit. Expect: login submitted. The CSS line is not in the test. It is in the PageAction field. If you also write css inside the expected result, the page object is unfinished. The expected result is the user's outcome, not the locator. login submitted is sound. css #user is not sound as an expected result. On an app like Uber the rider sees an outcome, not html. Your assert should speak that language too. The program does not assert yet. It prints. A later framework chapter will turn the if into pass or fail. Here the print is the check.
-- **3. Antipatterns.** A god class holds login, map, payment, and profile methods together. Any change touches that file. Review gets hard. PageSplit is the answer. Two small classes. You add a third when there is a third screen. Do not create fifty methods in advance. An app like Uber is large. Your classroom has two pages. When you write the Selenium flow, the test will call these classes. A locator will not appear in the middle of the test. If it does, the page object rule broke. Move it back into a method.
-- **4. The flow ahead.** The next chapter is a Selenium flow: open, find, wait, click. The page object wraps that flow in a method. Without the page object those four steps get copied into every test. Read the two chapters together. On a booking flow like Uber those four steps sit on every button. Write them once. The concept model remains because there is no driver. You will see from the print that the order is right. A real jar is a later concern. Design comes first.
-- **5. Edge.** Do not write the locator as the expected result.
+- **One class.** A page object keeps one page's locators and actions in one class.
+- **The test's job.** The test calls `signIn`. It does not hold the locator string.
+- **Meera.** `LoginPage.signIn("Meera")` prints `signed-in Meera`.
+- **Second page.** `CartPage.total` returns `40`, and the test does not know `css #cart-total`.
+- **One public.** The public class name matches the file. The page class in that file is not public.
 
-## Practice Questions
+The next chapter is A Selenium Flow. There one check runs from the session through quit.
 
-1. What does a page object hide from the test?
+## Practice
 
-:::answer
-**Answer:** The locator, the wait, and the click. The test keeps the data, the call, and the expected result.
-
-1. CSS should not sit in the test.
-2. The method name is the task.
-3. An empty user returns stay.
-4. No browser starts.
-
-**Edges:** Do not write the locator as the expected result.
-:::
-
-2. Why do you avoid many screens in one class?
+1. Which class holds `css #name`, `LoginSign` or `LoginPage`? What does the test print?
 
 :::answer
-**Answer:** Every change touches that file. One screen, one class. The flow stays in the test.
-
-1. LoginPage and HomePage are separate.
-2. A god class makes review hard.
-3. Unknown page is a separate return.
-4. Do not copy real Uber screen names.
-
-**Edges:** Do not create fifty methods in advance.
+The locator is in `LoginPage`. `LoginSign` only calls `signIn("Meera")` and prints `signed-in Meera`. That string is not in the public class's main. When the id changes, the edit is in the page class.
 :::
 
-3. What is the output of PageAction?
+2. Why does the cart test print `40` without knowing the locator?
 
 :::answer
-**Answer:** css #user, then login submitted, then stay.
-
-1. demo and lesson are the happy path.
-2. An empty user is the negative path.
-3. This is a concept model.
-4. There is no real rider id.
-
-**Edges:** The field can move onto an object later.
+`CartPage.total` keeps the locator inside the class and returns the lesson value `40`. `CartTotal` only prints that number. The test does not know `css #cart-total`. If the total is wrong, you open the page class, not the test.
 :::
 
-4. Why do you avoid hard-coding data in the page class?
-
-:::answer
-**Answer:** Every new user would demand a new class. Take an argument. The page is the screen. The data belongs to the test.
-
-1. submit takes user and pass.
-2. A fare calculation is not a page object.
-3. Keep a cross-page rule in the journey.
-4. The negative path is stay, not an exception.
-
-**Edges:** Use an exception when the page itself is missing.
-:::
-
-5. How do you check a method name?
-
-:::answer
-**Answer:** Read the test out loud. If you hear div or xpath, rename. If you hear ride or login, it is sound.
-
-1. submit passes.
-2. clickCssUserButton fails.
-3. You can leave an old name as a wrapper.
-4. In the classroom, start with the right name.
-
-**Edges:** The string can change. The task name stays.
-:::
-
-6. Why is inheritance not the first design?
-
-:::answer
-**Answer:** Everything in BasePage and an empty child is a jungle. Fields and methods come first.
-
-1. Consider inheritance when open is truly shared.
-2. The lesson has no inheritance.
-3. Simple fields are enough.
-4. There is no claim of an Uber base class.
-
-**Edges:** It is an extra interview question, not the first rule.
-:::
-
-## Assignment
-
-Write the idea of two small classes: RequestPage and TripPage. Each needs one method name in the user's language. Then write a new Java class that prints unknown page for an unknown page and ride requested for RequestPage. Keep a concept-model comment. Do not edit PageSplit.java. Do not open a browser. Do not copy a real Uber screen.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the benefit of a page object?
+What is a page object?
 ---
-The locator and the wait stay in one place. When the button changes, one class changes, not ten tests. The test keeps the data and the expected result.
-
-The method name is the task, not the html. An empty user returns stay. This is a classroom page, not a private Uber app. No browser starts.
+A page object is a class that keeps one page's locators and that page's actions. The test calls the action, such as signIn. The test does not hold the locator string. When the id changes, one class changes, not every test. The method name sounds like the user's job, not like html.
 :::
 
 :::qa
-What is a god class?
+Why does the test not hold the locator?
 ---
-One class that holds methods for many screens. Every change can break that file. The answer is one screen, one class.
-
-Keep the flow in the test. A page should not import the next page and build the journey. PageSplit shows two small returns.
+The locator stays inside the page class so a design change is in one place. The test keeps the expected result, such as signed-in Meera or a total of 40. If the string is in the test, every copy breaks when the id changes. A reviewer should also see that the locator line and the result line are separate.
 :::
 
 :::qa
-Why should CSS stay out of the test?
+Why are login and cart different classes?
 ---
-CSS is a locator, not a result. The test should expect login submitted. Expecting css #user leaves the page object unfinished.
-
-A rider sees an outcome. The assert should speak that language. The program prints for now. Pass and fail come later.
+They are two screens. Put the cart total on the login method and one class owns the whole app. Change the login button and the cart methods shift in the same file. A separate class means a separate change. In this lesson each page class sits with the public test class in its own file.
 :::
 
 :::qa
-Why is the data an argument?
+Why does the public class name match the file?
 ---
-A hard-coded demo user turns every new account into a new class. submit takes user and pass. The page knows the screen rule, not the list of accounts.
-
-A calculation such as fare stays in a unit test. A page object is only the screen. Keep a cross-page rule in the journey.
+Java keeps one public type in a source file, and that name has to match the file name. The page class is not public, so it can stay in the same file. Make both public and the file will not compile. No browser starts in this chapter. The classes only return the lesson result.
 :::
-
-:::qa
-When is inheritance a sound choice?
----
-When the shared behaviour is real, such as open. Putting everything in BasePage is a jungle. Learn fields and methods first.
-
-The lesson has no inheritance. There is no claim of an Uber base class. In an interview this is an extra question.
-:::
-
-:::qa
-What is the concept-model page object standing in for?
----
-A driver and element.click. Here you have a string and an if. The name is the one that can later take a real body.
-
-Do not import the driver. Do not open a browser. The output is fixed. Design first, the jar later.
-:::
-

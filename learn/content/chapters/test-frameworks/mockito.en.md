@@ -137,7 +137,7 @@ The first line is `2`, because each `send` adds one to the count. The second lin
 - **Neighbor.** A double stands in for the neighbor. The subject's class is not stubbed.
 - **Network.** The real mailer stays out of this check. The server is not the fact.
 
-This course ends here.
+The next course is Performance Testing. Load, stress, soak, and spike start there.
 
 ## Practice
 

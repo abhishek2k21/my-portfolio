@@ -1,40 +1,75 @@
 ---
-title: Locators
+title: "Locators"
 slug: locators
 section: ui-automation
-description: "Locator woh string hai jo element dhundhti hai. Stable id ya data-test rakho. Absolute xpath chhodo."
-tags: [locator, css, xpath]
+description: "Locator woh string hai jo ek element dhoondhti hai. Pehle stable id, phir data-test, phir chhota CSS, phir text."
+tags: ["locator", "css", "xpath"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Locator woh string hai jisse automation ek element ko dhoondhti hai. Id sabse seedha hota hai jab woh stable ho, jaise login-button. CSS un attributes pe chal sakta hai jo team ne test ke liye rakhe, jaise data-test. XPath powerful hai aur absolute xpath sabse kamzor hai kyunki woh poora html path likhta hai. Lesson screen ek search box hai. Yeh Amazon ka private DOM nahi hai. Yeh classroom page hai jisme id login-button ho sakta hai aur na ho to data-test=login. Program LocatorPick yahi faisla print karta hai. Browser start nahi hota.
+Bina locator ke script login button tak pahunchti hi nahi. Browser tool se copy kiya hua absolute path agle din toot jaata hai, kyunki beech mein ek div aa jaaye to har index khisak jaata hai. Interviewer order poochta hai: stable id, phir data-test, phir chhota CSS, phir text. Asli job mein login button ka id team khud rakhti hai, aur check wahi chhoti string use karti hai. Is chapter mein koi browser start nahi hota, aur program sirf woh string chunta hai aur print karta hai.
 
-Fresher aksar jo bhi xpath tool de de use copy kar leta hai. Woh xpath kal toot jata hai jab ek div aur lag jaye. Aapka kaam yeh hai ki aap locator ko user ke kaam se jodo, page ke accident se nahi. Agar button ka text badalta hai to text locator bhi toota hai. Agar id build ke saath random ho jaye to id bhi toota hai. Stable ka matlab team ne jo naam jaan boojh kar rakha. Is chapter ke dono programs concept-model hain. Comment wahi kehta hai. Output deterministic hai taaki aap string ko expected se match kar sako.
+## Definition
 
-## 1. Kaun si string
+Locator woh string hai jo page par ek element ko dhoondhti hai. English mein isi string ko locator kehte hain. Yeh click nahi hai aur yeh button ka visible text bhi nahi hai. Yeh sirf woh pata hai jisse find ek element tak jaati hai.
 
-### 1.1 Pehla choice
+Chhota example login button hai. Jab id maujood ho to string `css #login-button` hoti hai. Jab woh id missing ho to agla string `css [data-test=login]` hota hai. Dono mein se ek string usi ek button ko chunti hai. Doosra element is string se match nahi hona chahiye.
 
-Choice ka order yaad rakho. Pehle stable id, phir data-test ya data-testid, phir ek chhota css jo role ya name use kare, aakhir mein visible text. Text isliye aakhri hai kyunki copy badalti hai aur kai buttons ka text same ho sakta hai. Lesson login button ka id login-button hai. Program true pe `css #login-button` print karta hai. Jab hasId false ho to `css [data-test=login]` print hota hai. Yeh Selenium ka findElement nahi hai. Yeh woh string hai jo aap page object mein rakhenge. Amazon jaisi site ka real id yahan nahi hai.
+## How it works
 
-CSS ko is page pe isliye likha hai kyunki woh id aur attribute dono ko ek style mein rakhta hai. Aap xpath se bhi id likh sakte ho, lekin css chhota hai aur padhne mein seedha hai. Index wala css, jaise div:nth-child(3), absolute xpath jaisa hi kamzor hai. Index tab badalta hai jab koi banner upar aa jaye. Locator review mein index dekhte hi ruk jao. Lesson rule: no nth-child unless the list order is the rule you are testing. Search result ka order alag case hai. Login button ka index nahi hona chahiye.
+### Ek string sirf ek element ke liye
 
-Yeh concept-model hai. Browser start nahi hota. Program sirf locator string choose karke print karta hai.
+Find string ko page par lagati hai. Jo element milta hai, agla kaam usi par hota hai. Agar string do buttons se mil jaaye to click ko chunna padta hai, aur woh galat button daba sakta hai. Isliye string itni tight honi chahiye ki ek hi element bache. HTML ka rule hai ki ek page par ek id ek hi baar aaye. `login-button` doosre button par copy nahi hota. Is chapter mein koi browser start nahi hota. Yahan koi command output nahi hai, kyunki Chrome khulta hi nahi. Program fixed string print karta hai, aur wahi output har run par same rehta hai.
 
-```java LocatorPick.java run
-public class LocatorPick {
-    static String choose(boolean hasId) {
-        if (hasId) {
-            return "css #login-button";
-        }
-        return "css [data-test=login]";
-    }
+Locator ko user ke kaam se jodo, page ke accident se nahi. Login karna kaam hai. Upar wala teesra div accident hai. Accident kal badal jaata hai. Kaam wahi rehta hai. Jo string accident par tiki ho, woh agle layout par galat element pakad leti hai. Jo string kaam par tiki ho, woh layout ke wrapper se bach jaati hai.
 
+### Pehle stable id kyun
+
+Order ki pehli choice stable id hai. Stable ka matlab yeh hai ki team ne woh naam jaan boojh kar rakha hai. Build har load par naya random id nahi banati. `#login-button` parents ka naam nahi leta. Designer upar ek wrapper div daal de to bhi id wahi rehti hai. Button wahi element rehta hai. String nahi tootti. Random id, jaise `button-9f3a`, agle build mein badal jaati hai. Syntax id wala hone se woh stable nahi ban jaati. Id tabhi pehli choice hai jab kal bhi wahi naam rahe.
+
+Id isliye pehli hai kyunki woh element ki apni pehchaan hai. Class style ke liye hoti hai aur kai elements par same class ho sakti hai. Id ka contract alag hai. Ek page, ek naam. Test us contract par tik sakti hai. Jab product woh contract tod de aur id ko generate kare, tab test ko id par zor nahi dena chahiye. Tab agla step aata hai.
+
+### Data-test, chhota CSS, phir text
+
+Jab id missing ho, ya id random ho, agla string `data-test` hai. Kai teams `data-testid` likhti hain. Dono attribute hain. Yeh style ki class nahi hai. Designer class ka naam badal sakta hai, aur test phir bhi attribute se button dhoondh leti hai. Lesson mein attribute ki value `login` hai, isliye string `css [data-test=login]` hai. CSS isliye kyunki id aur attribute dono ek hi chhoti likhaai mein aa jaate hain. `#login-button` id ke liye hai. `[data-test=login]` attribute ke liye hai. Dono seedhe padh lete hain.
+
+Chhota CSS woh hai jo element ka apna naam le. Lamba CSS jo har div ko gin kar neeche utre, absolute path jitna hi kamzor hai. Index wala CSS, jaise `div:nth-child(3)`, tab badal jaata hai jab upar ek banner aa jaaye. Login button ka index nahi hona chahiye. List ka order alag sawal hai. Woh tab theek hai jab check order hi dekh rahi ho. Login ek fixed button hai, list ka teesra item nahi.
+
+Text aakhri choice hai. Button par likha `Login` badal kar `Sign in` ho sakta hai. Do buttons par same word ho sakta hai, jaise do jagah `Submit`. Text tab lo jab product ka wada hi woh words hon. Matlab button ko `Login` kehna hi check ka hissa ho. Copy badalti hai, isliye text order mein aakhri hai. Pehle id aur data-test try karo. Text se shuru mat karo.
+
+### Absolute XPath ek inserted div par toot-ti hai
+
+Absolute XPath `/html/body/div[1]/div[2]/button` jaisa hota hai. Har step ek child ka index hai. Beech mein ek div insert ho to uske baad ka har index ek slot khisak jaata hai. Button product mein wahi kaam karta rehta hai. String purane slot par pahunchti hai. Woh slot ab banner ho sakta hai, ya khaali wrapper. Isliye path toot-ti hai. Button nahi toota. Browser ka tool aksar yahi lamba path de deta hai. Copy karna aasaan hai. Agle din ka fail bhi aasaan hai.
+
+Relative form `//` se shuru ho sakti hai. Woh root se har parent nahi likhti. Phir bhi is lesson mein id aur data-test ke liye CSS chhota aur seedha hai. Absolute path ko check mein mat bhejo. Agar review mein `/html` dikhe to ruk jao aur id ya data-test maango. Index wala CSS bhi usi wajah se rukna chahiye. Dono parent ke slot par tikte hain, element ke naam par nahi.
+
+| | Stable id | Absolute XPath |
+| --- | --- | --- |
+| Kya hai | Element ki apni pehchaan | Root se har child ka index |
+| Syntax | `css #login-button` | `/html/body/div[1]/button` |
+| Kab use karo | Id kal bhi wahi ho | Is lesson mein use mat karo |
+| Speed ya memory | Ek attribute ka check | Root se har step, lambi string |
+| Common pitfall | Random generated id | Beech mein div aate hi tootna |
+
+Stable id chuno jab woh maujood ho aur random na ho. Ek inserted div us string ko nahi todta. Absolute XPath usi div par toot jaati hai.
+
+## Example
+
+Pehla program tab chalta hai jab id maujood ho. Print se pehle guess karo: kaun si string aayegi?
+
+```java IdLocator.java run
+public class IdLocator {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(choose(true));
-        System.out.println(choose(false));
+        // an id exists, so the locator is the css id
+        boolean hasId = true;
+        String locator = "css [data-test=login]";
+        if (hasId) {
+            locator = "css #login-button";
+        }
+        System.out.println(locator);
     }
 }
 ```
@@ -43,33 +78,22 @@ public class LocatorPick {
 
 ```output
 css #login-button
-css [data-test=login]
 ```
 
-### 1.2 Absolute xpath
+`hasId` true hai. If ke andar string badal kar `css #login-button` ho jaati hai. Data-test wali line tab rehti jab if na chale. Yahan if chali, isliye print id wali string hai. Koi browser start nahi hua. Yeh command output nahi hai. Yeh program ka fixed print hai.
 
-LocatorReject do strings judge karta hai. Jo `/html/body` se shuru ho use reject absolute xpath kehta hai. Jo `css #` se shuru ho use keep stable id kehta hai. Output do lines hai. Yeh batata hai ki aap tool ki pehli suggestion ko blindly mat lo. Absolute path aaj chal sakta hai aur kal ek wrapper div se toot sakta hai. Fail tab flaky lagega jab asal mein locator kharab hai. Flaky ka matlab test bina product change ke pass aur fail ho. Yahan product nahi badla, page ka wrapper badla. Locator ko us change se bachana aapka kaam hai.
+Doosra program tab chalta hai jab id missing ho. Print se pehle guess karo.
 
-Review checklist chhoti rakho. Kya locator id ya data-test hai? Kya usme index hai? Kya usme poora text copy hai jo marketing badal sakti hai? Teen naa hon to locator wapas likho. Amazon jaisi catalogue pe text bahut badalta hai. Aap classroom button pe id maango, developer se, bina private DOM ke. Agar id nahi mil sakti to data-test maango. XPath tab rakho jab relation hi rule ho, jaise label ke baad wala input. Relation ko chhota likho, root se nahi. Program aapko yaad dilata hai: lamba path reject, stable id keep.
-
-Absolute xpath ko reject kiya jata hai. Stable id ko rakha jata hai. Koi Selenium call nahi hai.
-
-```java LocatorReject.java run
-public class LocatorReject {
-    static String judge(String locator) {
-        if (locator.startsWith("/html/body")) {
-            return "reject absolute xpath";
-        }
-        if (locator.startsWith("css #")) {
-            return "keep stable id";
-        }
-        return "review";
-    }
-
+```java MissingId.java run
+public class MissingId {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(judge("/html/body/div[2]/button"));
-        System.out.println(judge("css #login-button"));
+        // the id is missing, so the locator falls back to data-test
+        boolean hasId = false;
+        String locator = "css [data-test=login]";
+        if (hasId) {
+            locator = "css #login-button";
+        }
+        System.out.println(locator);
     }
 }
 ```
@@ -77,207 +101,71 @@ public class LocatorReject {
 **Expected output**
 
 ```output
-reject absolute xpath
-keep stable id
+css [data-test=login]
 ```
 
-## 2. Page object se pehle
+`hasId` false hai. If skip ho jaati hai. Jo string pehle se `locator` mein thi, wahi print hoti hai. Woh `css [data-test=login]` hai. Dono programs ka farak sirf boolean hai. Order wahi hai jo upar likha hai. Id ho to id. Id na ho to data-test. Text aur absolute path dono programs mein aate hi nahi.
 
-### 2.1 Ek jagah
+Khud try karo. `hasId` true ho aur koi data-test attribute bhi ho. Program 1 kaun si string print karega?
 
-Locator ko test ke har step mein copy karna quality todta hai. Ek id badli aur das tests toote. Page object baad mein aayega. Abhi itna kaafi hai ki string ek constant mein rahe. Lesson constant USER jaisa idea PageAction mein dikhega. Yahan aap LocatorPick ki string ko ek naam se socho: LOGIN. Test yeh kahe: click LOGIN. Test yeh na kahe: click css #login-button har jagah. Amazon jaisi site pe button ka id ek sprint mein badal sakta hai. Ek constant ek edit hai. Dus copies dus edits hain. Fresher ko yahi farq pehle din samajhna chahiye.
-
-Constant ka naam user ke kaam se rakho, html se nahi. LOGIN, SEARCH, ADD_TO_CART. DIV_2_BUTTON naam kharab hai kyunki woh structure batata hai. Jab structure badle, naam jhootha ho jayega. String badal sakti hai, naam nahi, jab tak kaam wahi rahe. Yeh page object ka pehla niyam hai. Aap abhi class nahi bana rahe. Aap naam choose kar rahe ho. Interview mein bolo: I keep the locator in one place and I name it for the action. Us line ke baad aap program ka output dikha sakte ho, browser ke bina.
-
-### 2.2 Galat string
-
-Weak string ki pehchan teen nishaan se hoti hai. Pehla, `/html` ya bahut saare div. Doosra, nth-child ya [1]. Teesra, ek lamba sentence jo button ke andar dikhta hai. Inme se koi bhi ho to aap LocatorReject wala sawal poocho: keep ya reject? Lesson mein absolute path reject hai aur css id keep hai. Aap apna teesra example notebook mein likho, jaise button:contains('Buy now') jab text badalne wala ho. Use review mark karo. Amazon jaisi listing pe Buy now ka text offer ke saath badal sakta hai. Classroom button ka text lesson-login rakho aur id ko asli locator banao.
-
-Agar stable id possible na ho to aap fail mat chhupao. Aap ticket likho: login control needs a data-test. Yeh testing ka kaam hai, sirf script ka nahi. Bina us attribute ke aapka suite kal tootega aur log product ko dosh denge. Locator ka bug bhi bug hai, lekin use product bug se alag likho. Title: test cannot find login without a stable hook. Actual: only absolute xpath exists. Expected: data-test=login. Build lesson-42. Yeh report developer ko clear kaam deta hai. Program jo string choose karta hai, wahi aapka expected hook hai.
-
-## 3. Search box
-
-### 3.1 Field aur button
-
-Ek search flow mein teen locators hote hain, ek nahi. Input jahan aap 'notebook' likhte ho. Button jo search chalata hai. List jahan pehla item dikhta hai. Teen ko ek xpath mein jodna atomic rule todta hai. Fail yeh nahi batayega type hua ya click hua ya list khali thi. Alag strings, alag steps. Lesson names: SEARCH_BOX, SEARCH_GO, RESULT_LIST. Aap inhe abhi constant socho. Amazon jaisi search pe yeh teen hamesha hote hain. Aap unke real selectors claim nahi karte. Aap classroom ids search-box, search-go, result-list rakhte ho.
-
-Result list ka locator tab theek hai jab woh pehla item pakde, poora page nahi. `css [data-test=result-list] li` jaise idea theek hai agar list ka order hi rule ho. Agar aap sirf pehle item ka text chahte ho to text assertion alag hai, locator alag hai. Locator element dhundhta hai. Assertion text check karti hai. Dono ko ek string mein mat milao. Yeh baad ke wait chapter se bhi judta hai: list visible hone ke baad assertion. Abhi locator ko visibility se mat ladwao. Pehle sahi string, phir wait. Program sirf string print karta hai, isliye wait ka bug is output mein nahi aayega.
-
-### 3.2 Dynamic id
-
-Dynamic id woh hai jo har render pe badal jaye, jaise input-8492. Aap use stable samajh kar copy karoge to agla run fail hoga. Do baar page kholo aur id compare karo. Badla to data-test maango. Lesson mein aap random id ko reject list mein rakhte ho, absolute xpath ke saath. Program abhi random id nahi dekhta. Aap notebook mein teesra judge likh sakte ho: if the id ends with a long number, reject. Amazon jaisi site frameworks use karti hogi jo aise ids banate hain. Aap unka stack claim nahi karte. Aap sign pehchante ho: number badla, locator kharab.
-
-Hook ka naam short aur stable rakho. data-test=login theek hai. data-test=button1 kamzor hai kyunki button1 kaam nahi batata. Aap developer ko example do: data-test=login on the submit control. Yeh chhota change hai aur suite ko saal bhar bachata hai. Ticket mein program ki do lines attach kar sakte ho taaki expected string dikhe. Concept-model hone ka matlab yeh hai ki Selenium yahan nahi chala. Matlab yeh nahi ki string jhoothi hai. String wahi hai jo baad mein real driver ko doge. Abhi aap use print karke seekhte ho.
-
-## 4. Interview
-
-### 4.1 Tees second
-
-Interview mein tees second ka jawab: I prefer a stable id, then a data-test attribute, then a short css. I avoid absolute xpath and nth-child unless the order is the rule. I keep the string in one named place. The numbers and ids on my example are a lesson, not a private DOM from Amazon. Phir aap LocatorPick ka output bolo: css #login-button jab id ho, warna css data-test login. Itna kaafi hai. Lamba xpath whiteboard pe mat likho. Woh aapko weak dikhata hai. Chhoti string confidence dikhati hai.
-
-Agar woh poochein Selenium aur Playwright mein locator alag hota hai kya, to bolo idea same hai, syntax thoda alag ho sakta hai. Dono ko stable hook chahiye. Is course mein dono baad mein apne flow chapters mein aayenge, concept-model ke saath, kyunki driver yahan install nahi hai. Aaj ka skill string choose karna hai. Kal ka skill us string pe wait lagana hai. Wait bina sahi locator ke galat element pe click karega. Isliye locator pehle chapter hai. Amazon jaisi search pe galat element ka matlab galat product. Classroom mein galat string ka matlab galat button.
-
-### 4.2 Aaj ka table
-
-Aaj ka table char columns ka hai: name, string, keep or reject, reason. Teen rows: LOGIN with css #login-button keep, FALLBACK with css data-test login keep, ABSOLUTE with the html body path reject. Reason column mein likho wrapper div will break this. Program ki lines pehli do rows se match karni chahiye. Teesri row aapka extra hai. Amazon ka real html mat scrape karo is exercise ke liye. Classroom strings kaafi hain. Jab table poora ho, aap agle chapter ke wait ko inhi strings pe lagaoge. Hidden button pe click nahi, wait.
-
-Agar aap apna judge likho to nayi class rakho, LocatorPick ko mat badalna. Public class ka naam file se match kare. Comment mein concept-model likho kyunki aap browser ka natak kar rahe ho. Output fixed rakho. Random id generate mat karna, warna expected toot jayega. Yahi rule baaki UI chapters mein chalta hai. Hum tool ko model karte hain, start nahi karte. String sachchi honi chahiye. Side effect nahi hona chahiye. Jab yeh clear ho, wait ka faisla agla sawal hai: click, wait, ya timeout.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I prefer a stable id, then a data-test attribute. | Pehle stable id, phir data-test.
-line: I avoid an absolute xpath. | Absolute xpath avoid karta hoon.
-line: The locator string lives in one named place. | Locator string ek naam ke peeche rehti hai.
-line: Random id stable hook nahi hai.
-line: No browser starts in this lesson. | Is lesson mein browser start nahi hota.
-line: Three search jobs need three locators. | Search ke teen kaam teen locators maangte hain.
+:::answer
+`css #login-button`. Id maujood hai, isliye pehli choice wahi rehti hai. Data-test tab aata hai jab id missing ho. Dono attributes ek saath hon to bhi id jeetti hai, kyunki order mein woh pehle hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Browser tool se `/html/body/...` copy kar lena aur use hi locator maan lena.
+- Random id par test tikana, sirf isliye ki syntax `#` se shuru hoti hai.
+- Do `Submit` buttons par text locator laga dena, bina yeh dekhe ki doosra button bhi wahi word dikhata hai.
+- `div:nth-child` se login button chunna. Upar banner aate hi index badal jaata hai.
+- Ek hi string se do elements match hone dena, phir click par bharosa kar dena.
 
 ## Summary
 
-- **1. Kaun si string.** Choice ka order yaad rakho. Pehle stable id, phir data-test ya data-testid, phir ek chhota css jo role ya name use kare, aakhir mein visible text. Text isliye aakhri hai kyunki copy badalti hai aur kai buttons ka text same ho sakta hai. Lesson login button ka id login-button hai. Program true pe `css #login-button` print karta hai. Jab hasId false ho to `css [data-test=login]` print hota hai. Yeh Selenium ka findElement nahi hai. Yeh woh string hai jo aap page object mein rakhenge. Amazon jaisi site ka real id yahan nahi hai.
-- **2. Page object se pehle.** Locator ko test ke har step mein copy karna quality todta hai. Ek id badli aur das tests toote. Page object baad mein aayega. Abhi itna kaafi hai ki string ek constant mein rahe. Lesson constant USER jaisa idea PageAction mein dikhega. Yahan aap LocatorPick ki string ko ek naam se socho: LOGIN. Test yeh kahe: click LOGIN. Test yeh na kahe: click css #login-button har jagah. Amazon jaisi site pe button ka id ek sprint mein badal sakta hai. Ek constant ek edit hai. Dus copies dus edits hain. Fresher ko yahi farq pehle din samajhna chahiye.
-- **3. Search box.** Ek search flow mein teen locators hote hain, ek nahi. Input jahan aap 'notebook' likhte ho. Button jo search chalata hai. List jahan pehla item dikhta hai. Teen ko ek xpath mein jodna atomic rule todta hai. Fail yeh nahi batayega type hua ya click hua ya list khali thi. Alag strings, alag steps. Lesson names: SEARCH_BOX, SEARCH_GO, RESULT_LIST. Aap inhe abhi constant socho. Amazon jaisi search pe yeh teen hamesha hote hain. Aap unke real selectors claim nahi karte. Aap classroom ids search-box, search-go, result-list rakhte ho.
-- **4. Interview.** Interview mein tees second ka jawab: I prefer a stable id, then a data-test attribute, then a short css. I avoid absolute xpath and nth-child unless the order is the rule. I keep the string in one named place. The numbers and ids on my example are a lesson, not a private DOM from Amazon. Phir aap LocatorPick ka output bolo: css #login-button jab id ho, warna css data-test login. Itna kaafi hai. Lamba xpath whiteboard pe mat likho. Woh aapko weak dikhata hai. Chhoti string confidence dikhati hai.
-- **5. Edge.** Amazon ka real DOM claim nahi hai.
+- **Ek string.** Locator woh string hai jo ek element ko dhoondhti hai, click ka poora kaam nahi.
+- **Pehli choice.** Stable id pehle aati hai, kyunki wrapper div us naam ko nahi todta.
+- **Doosri choice.** Id missing ho to `data-test` aata hai, aur CSS us attribute ko chhota likhta hai.
+- **Aakhri choice.** Text tab aata hai jab words khud check hon. Copy badalte hi woh toot sakta hai.
+- **Absolute path.** Root se likha hua index path ek inserted div par khisak jaata hai.
 
-## Practice Questions
+Agla chapter Selenium Setup hai. Wahan aap ek session ka shape dekhenge, bina Chrome khole.
 
-1. Locator choose karne ka order kya hai?
+## Practice
 
-:::answer
-**Jawab:** Stable id, phir data-test, phir chhota css. Absolute xpath aur index aakhri mein nahi, avoid.
-
-1. Text tab jab aur kuch na ho.
-2. Index tab jab order hi rule ho.
-3. String ek naam ke peeche rakho.
-4. Program browser start nahi karta.
-
-**Edges:** Random id stable nahi hoti.
-:::
-
-2. LocatorPick kya print karta hai?
+1. Login button par stable id `login-button` hai, aur page ke root se ek lamba path bhi copy ho sakta hai. Check kaun si string rakhe, aur kyun?
 
 :::answer
-**Jawab:** hasId true pe css #login-button. false pe css [data-test=login].
-
-1. Yeh concept-model hai.
-2. FindElement call nahi hoti.
-3. Output do lines hai.
-4. String baad mein page object mein jayegi.
-
-**Edges:** Amazon ka real DOM claim nahi hai.
+`css #login-button`. Id stable hai, isliye woh pehli choice hai. Absolute path beech ke div par toot jaati hai. Data-test tab chahiye jab yeh id missing ho ya har build mein badal jaaye.
 :::
 
-3. Absolute xpath kyun reject hai?
+2. Id missing hai. Button par `data-test=login` hai, aur screen par text `Login` bhi dikhta hai. Agli string kya hai?
 
 :::answer
-**Jawab:** Ek naya div path tod deta hai. Fail flaky lagta hai jab locator kharab ho.
-
-1. Program /html/body pe reject print karta hai.
-2. css id pe keep print hota hai.
-3. Flaky ka matlab bina product change ke pass aur fail.
-4. Relation chhota likho, root se nahi.
-
-**Edges:** Wrapper badla, product rule nahi.
+`css [data-test=login]`. Id gayi, isliye data-test aata hai. Text uske baad aata hai, kyunki copy badal sakti hai aur doosra button bhi `Login` keh sakta hai.
 :::
 
-4. Search flow mein kitne locators hote hain?
-
-:::answer
-**Jawab:** Teen: input, button, aur result list. Ek xpath mein mat jodo.
-
-1. Alag strings se fail ka reason dikhta hai.
-2. Names SEARCH_BOX, SEARCH_GO, RESULT_LIST.
-3. Assertion text locator se alag hai.
-4. Classroom ids search-box jaise rakho.
-
-**Edges:** List order tab locator ka hissa hai jab wahi rule ho.
-:::
-
-5. Dynamic id ko kaise pehchaanoge?
-
-:::answer
-**Jawab:** Do runs mein number badle, jaise input-8492. Phir data-test maango.
-
-1. Random id reject list mein hai.
-2. data-test=login theek hai.
-3. data-test=button1 kamzor hai.
-4. Ticket mein expected hook likho.
-
-**Edges:** Stack claim mat karo. Sign pehchano.
-:::
-
-6. Locator bug aur product bug alag kaise likhte ho?
-
-:::answer
-**Jawab:** Title: test cannot find login without a stable hook. Expected: data-test=login. Product rule alag id mein.
-
-1. Actual: only absolute xpath exists.
-2. Build lesson-42 likho.
-3. Program ki string expected hook hai.
-4. Product fail ko is id mein mat chipkao.
-
-**Edges:** Bina hook ke suite kal tootega.
-:::
-
-## Assignment
-
-Teen rows ka locator table banao: ek keep id, ek keep data-test, ek reject absolute xpath. Har row mein name, string, aur reason ho. Phir ek nayi Java class likho jo ek aur weak sign judge kare, jaise id ke end mein lamba number ho to reject. Concept-model comment rakho. LocatorPick.java mat badalna. Browser mat kholna. Output fixed rakho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Aap locator kaise choose karte ho?
+Locator kya hai, aur yeh click se alag kaise hai?
 ---
-Stable id pehle, phir data-test, phir chhota css. Absolute xpath aur index tab tak nahi jab tak order hi rule na ho. String ek naam ke peeche rehti hai.
-
-Lesson output css #login-button ya css data-test login hai. Yeh Amazon ka private DOM nahi hai. Program concept-model hai, browser start nahi hota.
+Locator woh string hai jo ek element ko dhoondhti hai. Click uske baad ka kaam hai. Bina string ke find ko pata hi nahi hota ki kaun sa button chahiye. Interview mein pehle string bolo, phir action. Dono ko ek shabd mat banao.
 :::
 
 :::qa
-Absolute xpath flaky kyun lagta hai?
+Id, data-test, CSS, aur text ka order kyun hai?
 ---
-Ek wrapper div path tod deta hai. Product rule nahi badla, phir bhi test fail ho jata hai. Agli run div hat jaye to pass. Yahi flaky ka matlab hai: bina product change ke pass aur fail.
-
-Isliye program us path ko reject kehta hai aur css id ko keep. Locator ko structure ke accident se bachao.
+Stable id element ki apni pehchaan hai aur wrapper se nahi tootti. Id missing ya random ho to data-test aata hai, kyunki team ne woh attribute test ke liye rakha hota hai. Chhota CSS in dono ko seedha likhta hai. Text aakhri hai, kyunki copy badalti hai aur do buttons par same word ho sakta hai.
 :::
 
 :::qa
-data-test=button1 kamzor kyun hai?
+Absolute XPath ek naye div par kyun toot jaati hai?
 ---
-Naam kaam nahi batata. Button1 login bhi ho sakta hai aur cancel bhi. Jab doosra button aaye, naam jhootha ho jayega.
-
-data-test=login kaam batata hai. Developer ko example do. Chhota attribute suite ko lambi umar deta hai. Ticket mein yahi expected hook likho.
+Absolute path root se har child ka index likhta hai. Beech mein ek div insert ho to uske baad ka har index ek slot khisak jaata hai. Button wahi rehta hai, lekin string purane slot par chali jaati hai. Isliye review mein `/html` dikhe to id ya data-test maango.
 :::
 
 :::qa
-Teen search locators kyun hain?
+Random id par CSS id locator kyun kaafi nahi?
 ---
-Input, button, aur list alag kaam hain. Ek string mein jodoge to fail yeh nahi batayega type hua, click hua, ya list khali thi.
-
-Assertion text ka kaam locator se alag hai. Pehle element dhoondo, phir text check karo. Classroom ids search-box, search-go, result-list hain.
+`#` wala syntax tabhi mazboot hai jab naam kal bhi wahi ho. Build jo har load par naya id banaye, woh stable id nahi hai. Test agle run mein purana naam dhoondhti rahegi aur element missing lagega. Us case mein data-test ya koi jaan boojh kar rakha hua attribute lo.
 :::
-
-:::qa
-Concept-model comment kyun hai?
----
-Kyunki Selenium ya Playwright yahan driver ke saath nahi chal rahe. Program string choose karta hai aur print karta hai. Browser daemon nahi hai.
-
-String phir bhi wahi hai jo baad mein driver ko doge. Comment yeh kehta hai ki yeh natak hai, jhootha locator nahi. Output fixed hai.
-:::
-
-:::qa
-Dynamic id ko stable id se kaise alag karoge?
----
-Do baar page kholo. Number badla to dynamic hai, jaise input-8492. Stable id dono runs mein same rehti hai.
-
-Dynamic ko copy mat karo. data-test maango. Program abhi yeh case nahi chalata. Aap use notebook ke judge mein likh sakte ho, nayi class mein.
-:::
-

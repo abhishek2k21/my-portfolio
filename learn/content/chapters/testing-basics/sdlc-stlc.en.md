@@ -2,228 +2,162 @@
 title: "SDLC and STLC"
 slug: sdlc-stlc
 section: testing-basics
-code: none
-description: "SDLC builds the product and STLC checks it. A fresher SDET should be able to name the phases, the entry, and the exit in one pass."
-tags: [sdlc, stlc, testing]
+description: "SDLC is how the product is built. STLC is how that build is checked. Entry starts the check. Exit stops it."
+tags: ["sdlc", "stlc", "entry", "exit"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-STLC means the Software Testing Life Cycle. It is the testing work that runs beside the build: requirement analysis, test planning, test case design, environment setup, execution, and closure. SDLC means the Software Development Life Cycle: requirements, design, build, test, release, and maintenance. The two cycles support one product. Testing starts while the requirement is being written. It is a planned activity with its own exit, and the team can name that exit before the first line of code. This chapter walks an order flow as a lesson, the way a food app moves from cart to payment.
+A product reaches users when the build order is clear. A check is real when you know it may start and it may stop. Writing code alone is not the SDLC. Opening one screen alone is not the STLC. An interviewer asks for the phases, the entry, and the exit as separate facts. Where you'll see this in a real job: a release decision that rests on a line saying the check has started and may now stop.
 
-A fresher SDET hears one question often: when does testing start? The useful answer is that analysis starts on day one. You look for a vague line in the requirement, you name the risk, and you write entry criteria. Entry means the team may start this test round. Exit means the team may stop this round. With both written down, a green build is a release decision with a known list of checks. This page claims no private metric from that company.
+## Definition
 
-## 1. Two cycles
+The SDLC is the path that builds the product. The STLC is the path that checks that build. The English names are Software Development Life Cycle and Software Testing Life Cycle. The two paths do not fight each other. The build path runs from the requirement to the release. The check path asks questions about that same build.
 
-### 1.1 What SDLC covers
+Entry means the check may start. Exit means the check may stop. Tiny example: the build is ready, so the entry is `build-ready`. No blocker is still open, so the exit is `no-open-blocker`. Those two lines are the start of the check and the end of the check.
 
-SDLC carries a product from a stated need to the people who use it. Someone writes that an item can be added to a cart, that a price is shown, and that an order id appears after payment. Design then names the screen, the API, and the database role. Build turns that design into code, review, and a merge. After release, maintenance handles bugs and small changes. You should remember an owner for each phase, because a bug report names the phase where the miss appeared. This is a lesson map, so you can recite the cycle in order during an interview. It is a classroom sketch of the work.
+## How it works
 
-A fresher sometimes treats SDLC as coding alone. Coding is the build phase, and the cycle is wider than that phase. If you skip design and write automation immediately, you can lock a locator to the wrong screen and later rebuild the suite. Ask first whether the requirement is stable or still moving. A sentence packed with many jobs often hides two needs. Split them, then design the checks. Later tracks open the tools. This chapter asks you to name each phase and its job in plain speech, with no jar and no daemon on the machine.
+### The order of the build
 
-### 1.2 What STLC covers
+The product moves in a line because each phase hands the next phase one clear thing. The requirement says what the user asked for. The design says the shape of the screen and the data. The code turns that shape into a program. The test checks that program. The release gives users that build. Maintenance handles later changes. If you call the code the whole SDLC, the design and the release disappear. Cases then grow from a need nobody wrote down. A wrong order starts the check late. A wrong requirement could have been caught on the first day.
 
-When you meet STLC for the first time, keep this line: it is the life cycle of the checks. Analysis breaks a requirement into testable statements. Planning writes what this round includes and what it leaves out. Design adds steps, data, and an expected result. Environment setup prepares the build, the browser, and the accounts for the run. Execution runs the cases and records the result. Closure reports pass, fail, blocked, and the open risks. Closure gives the next release a record of what this round already learned, so the same question does not start from zero.
+The lesson model does not print the whole cycle. It prints code, then test, then release. Code is first because a check needs a build. Test sits in the middle because a release without a check is only a guess. Release is last. The requirement and the design already happened before this print.
 
-If an interviewer asks for the STLC phases, join them with one story. Suppose a coupon works only for a new user. Analysis asks how the team defines a new user. Planning says this sprint holds the happy path and one negative case. Design writes those two cases. Setup creates a fresh account. Execution shows whether the code applied or an error appeared. Closure notes that the returning-user case waits for the next sprint. This story is rehearsal for your own voice, so the phases stay tied to work. It is a classroom coupon, with no claim about a live campaign.
+### The check has its own cycle
 
-## 2. Entry and exit
+The STLC is not a copy of development. It is the cycle of checks. Analysis breaks the requirement into statements that can pass or fail. Planning writes what is in this round and what is out. Design writes the steps, the data, and the expected result. The environment prepares the build and the demo account. Execution writes the actual result. Closure writes what passed, what failed, and where this round never looked. Without closure, the next release forgets the old notes.
 
-### 2.1 What entry means
+Test is one phase inside the SDLC. The STLC is larger than that one phase, because analysis can start on the day the requirement is written. It does not wait for the code to be complete. One name for both cycles teaches the team that testing starts only after the code. The build question is how the product will be made. The check question is which check will run on this build, and when it may stop.
 
-Entry criteria are the conditions that allow a test round to start. A typical lesson list says the build is deployed, a short health check has passed, the test account password is known, and the requirement version is written down. If one item is missing, you mark execution blocked. A fail means the product broke a rule. Blocked means you could not run the check. That difference matters again in the bug life cycle. A fresher who calls a blocked case a fail sends the developer a signal about the product when the real gap is the setup.
+### Entry and exit
 
-Turn entry into a checklist you can read in two minutes. A long essay is a weak entry. Each line answers yes or no. Is the build id written? Does the demo user log in? Is the payment stub in lesson mode? If one answer is no, say that one line in standup. Say that execution is blocked on this build because the demo user cannot log in. The sentence also hides the owner: the person who repairs login. A clear entry starts your day before any tool does. The checklist is the gate, and the tool only runs after the gate is open.
+Entry is the yes that allows the check to start. The model prints `entry:build-ready`. If the build is not ready, the product has not failed. The check has not started. A red result on a half-built drop is the wrong signal, because the product broke no rule and the build never reached you. Entry is one yes-or-no line, not a long story. Yes means start the run. No means stop and name the gap, such as a missing build id or a demo user who cannot log in.
 
-### 2.2 What exit means
+Exit is the yes that allows the round to stop. The model prints `exit:no-open-blocker`. No open bug is blocking this release. Exit is not a promise of zero bugs. It says the checks the team agreed to, inside this scope, are done, and the blocker is not open now. If a blocker is still open, exit is not met. Other people then make the release decision. You write the fact, not your opinion.
 
-Exit criteria say the team may close this testing round. A lesson example: every planned case has run, no high-severity bug is still open, and each blocked case has a written reason. Exit does not promise a product with zero bugs. Exit says that inside this scope you finished the checks the team agreed to run. If one high bug is open, the exit is missed and the release decision belongs to the people who own that call. In the report, keep opinion apart from fact. The fact is which case is red, which case is blocked, and which risk stays named.
+Entry is permission to go forward. Exit is permission to stop. If both are missing, a green screen can look like a release even when one rule was never checked. `build-ready` is the start. `no-open-blocker` is the end.
 
-Your first exit draft will be short, and that is a good draft. Three lines are enough: scope complete, the list of open defects, and the known gaps. A known gap is a place you chose to leave untested, such as a rare city or a slow network. Hiding that gap makes the next week harder, because people believe the area was covered. If an interviewer asks, say that exit is a decision record. You write what ran, what failed, and what you left untouched in this round. The third line builds trust with the team that will read the note tomorrow.
+| | SDLC | STLC |
+| --- | --- | --- |
+| What it is | The path that builds the product | The path that checks that build |
+| Syntax | `code` then `test` then `release` | `entry:build-ready` and `exit:no-open-blocker` |
+| When to use | The question is how the product is built | The question is when the check starts and when it stops |
+| Performance or memory | The whole product life, many phases | The check cycle, beside that same build |
+| Common pitfall | Treating code as the whole cycle | Calling a red result a product fail when entry was never met |
 
-## 3. From design to the report
+Pick the SDLC when the question is about building, and pick the STLC when the question is about the check, because the two jobs are different.
 
-### 3.1 Cases and data
+The programs below are lesson models. They are not a test tool. They print labels so the order and the two yes-or-no lines show up on the screen. No product is checked by itself here.
 
-Test design is the phase where you turn a thought into a written case. A case holds four parts: a title, preconditions, steps, and an expected result. Keep data out of the middle of a sentence. If the amount is 100, write it as data so someone can try 101 tomorrow without rewriting the step. A strong title says 'new user sees home after a valid demo password'. That title still means something when the case fails. During design you may assume an environment, and you write the assumption as a precondition, such as 'demo user exists'. The next runner can see the assumption before the first click.
+## Example
 
-Data design is its own skill. A boundary is the edge of an allowed range, and an equivalence class is a set of inputs the rule should treat the same way. Both get their own chapters later. For now, keep valid data and invalid data on separate rows. Mixing both in one row hides which value broke the rule when the case fails. Treat a lesson cart as three fields: item id, quantity, and coupon. Write one valid sample and one invalid sample for each field. These samples are notebook rows, and later they can become a data file for automation. Keep the English title clear so a teammate can run the row without an extra meeting. The field names stay stable even when the sample values change.
+The first model prints three phases in the order a build moves forward. Guess the three lines.
 
-### 3.2 Run and closure
+```java PhaseOrder.java run
+public class PhaseOrder {
+    public static void main(String[] args) {
+        // lesson model of build order: code, then test, then release
+        System.out.println("code");
+        System.out.println("test");
+        System.out.println("release");
+    }
+}
+```
 
-During execution, run the case as written. Adding a quiet extra step and then marking a pass hides the real procedure. If a new step is required, update the case and run it again. Write the actual result as what you saw: a home screen, an error text, or a blank page. A pass means the actual result matches the expected result. A fail means it does not, and the product broke the rule. Blocked means you could not reach the check. Those three words are your daily notes. Mixing them makes the counts lie, whichever tool stores the run.
+Is the first line code or release? Guess, then read the output.
 
-A closure report fits on one page. At the top put the build id, one line of scope, and the counts for pass, fail, and blocked. Below that, list open bug ids and known gaps. You may add one opinion line at the end, such as a note that the checkout happy path looked stable on this lesson build. That line stays an opinion when you ran only five cases. The reader should see the scope around the word stable. A fresher may also name a screenshot, and the picture supports the text. The text states the expected result. This habit closes STLC before the next chapter opens test levels.
+```output
+code
+test
+release
+```
 
-## 4. The first week
+The first line is `code`, because a check needs a build. The second line is `test`. The third line is `release`. The reverse order is not here. The requirement is not in this print, but it already comes before the code. These three words are not the whole SDLC. They are the stretch where a fresher reverses the order.
 
-### 4.1 Questions for day one
+The second model prints entry and exit. Guess both lines.
 
-In the first week you write questions before you write a hero suite. What is in scope? Which requirement version is under test? Where does the build deploy? Where is the demo user recorded, and is that record a safe place? You do not paste a password into a chapter or a chat. You say that access is missing. Learn four names: who clarifies a requirement, who fixes a bug, who prepares data, and who says yes to a release. Those names keep STLC alive. A plan with roles is a working plan, and a plan with only headings waits on a shelf.
+```java EntryExit.java run
+public class EntryExit {
+    public static void main(String[] args) {
+        // lesson model: the check starts when the build is ready and stops when no blocker is open
+        System.out.println("entry:build-ready");
+        System.out.println("exit:no-open-blocker");
+    }
+}
+```
 
-Your standup line should be short. Say that today you will write two checkout cases and ask one question about a vague requirement. That line shows analysis and design inside a single day. Avoid saying that you are testing the whole product. The whole product is not a one-day scope. If someone asks about an automation tool, say that cases come first. Selenium and Playwright arrive later in this track, and this course will not start those products as daemons. Today you should be able to speak the cycle. Tomorrow you will choose a test level inside that same cycle.
+Is the first line entry or exit? Guess, then read the output.
 
-### 4.2 What you keep
+```output
+entry:build-ready
+exit:no-open-blocker
+```
 
-Four things stay even when time is short. First, a concrete risk name, such as 'payment timeout leaves the order id missing', which is sharper than 'payment is risky'. Second, an expected result, because a pass needs a definition. Third, a build id, because the same case can behave differently on the next build. Fourth, a known gap, so a coverage claim stays true. You can keep these four in a notebook table. A tool can arrive later. If you write the four every day, STLC is already sound on paper, and later automation can grow from that same table.
+The first line says the check may start, because the build is ready. The second line says the check may stop, because no blocker is open. The two labels sit together so you do not swap the words. This program does not deploy a build. It only prints the two words you write at the start of a round and at the end of a round.
 
-The assignment for this chapter is that table. You take a small story, name the phases, write three entry lines and three exit lines, and put an expected result on one case. You invent a lesson order: add an item, check the price, pay, see an order id. At each step you ask how a fail would look. If you cannot describe the fail, the expected result is still thin. Writing that gap is progress. In STLC, clear words come before counts. Counts become useful once the words already say what pass and fail mean for this build.
+Try it yourself. The build is not ready, and a blocker is still open. What should the entry line be, and is exit met?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: I will read the requirement before I write a test. | Read first, then write the test.
-line: STLC means the testing life cycle, from analysis to closure. | STLC runs from analysis to closure.
-line: Entry criteria tell us we may start this round. | Entry means the round may start.
-line: Exit criteria tell us we may stop this round. | Exit means the round may stop.
-line: I will name the risk in one concrete line. | Say the risk in one straight line.
-line: A test without an expected result is incomplete. | A test needs an expected result.
+:::answer
+Entry is not `build-ready`, so the check does not start. Exit is not met either, because a blocker is open. Call the product a fail only after the check has run and a rule broke. Here the check never started. The two lines are separate facts.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Calling the SDLC "just coding", and dropping design and release from the order.
+- Treating the STLC as a small phase after the code, when analysis can start on the requirement day.
+- Writing a product fail when entry was never met.
+- Treating exit as a promise that the product has no bugs left.
+- Folding entry and exit into one line, so the start and the end look the same.
 
 ## Summary
 
-- **1. Two cycles.** SDLC carries a product from a stated need to the people who use it. Someone writes that an item can be added to a cart, that a price is shown, and that an order id appears after payment. Design then names the screen, the API, and the database role. Build turns that design into code, review, and a merge. After release, maintenance handles bugs and small changes. You should remember an owner for each phase, because a bug report names the phase where the miss appeared. This is a lesson map, so you can recite the cycle in order during an interview. It is a classroom sketch of the work.
-- **2. Entry and exit.** Entry criteria are the conditions that allow a test round to start. A typical lesson list says the build is deployed, a short health check has passed, the test account password is known, and the requirement version is written down. If one item is missing, you mark execution blocked. A fail means the product broke a rule. Blocked means you could not run the check. That difference matters again in the bug life cycle. A fresher who calls a blocked case a fail sends the developer a signal about the product when the real gap is the setup.
-- **3. From design to the report.** Test design is the phase where you turn a thought into a written case. A case holds four parts: a title, preconditions, steps, and an expected result. Keep data out of the middle of a sentence. If the amount is 100, write it as data so someone can try 101 tomorrow without rewriting the step. A strong title says 'new user sees home after a valid demo password'. That title still means something when the case fails. During design you may assume an environment, and you write the assumption as a precondition, such as 'demo user exists'. The next runner can see the assumption before the first click.
-- **4. The first week.** In the first week you write questions before you write a hero suite. What is in scope? Which requirement version is under test? Where does the build deploy? Where is the demo user recorded, and is that record a safe place? You do not paste a password into a chapter or a chat. You say that access is missing. Learn four names: who clarifies a requirement, who fixes a bug, who prepares data, and who says yes to a release. Those names keep STLC alive. A plan with roles is a working plan, and a plan with only headings waits on a shelf.
-- **5. Edge.** When the requirement changes, analysis runs again on the changed part.
+- **Two cycles.** The SDLC builds the product, and the STLC checks that build.
+- **Order.** The lesson model prints code, then test, then release.
+- **Entry.** The check starts when the build is ready.
+- **Exit.** The check stops when no blocker is still open.
+- **Model.** These programs show labels. They are not a test tool.
 
-## Practice Questions
+The next chapter is Test Levels. There you will see how wide the check is.
 
-1. What does STLC mean, and which phases does it include?
+## Practice
 
-:::answer
-**Answer:** STLC is the Software Testing Life Cycle: analysis, planning, design, environment setup, execution, and closure.
-
-1. Analysis breaks the requirement into testable points.
-2. Planning writes scope, risk, entry, and exit.
-3. Design holds cases, data, and the expected result.
-4. Execution runs the checks and closure writes the report.
-
-**Edges:** When the requirement changes, analysis runs again on the changed part.
-:::
-
-2. How would you explain the difference between SDLC and STLC?
+1. How would you explain the difference between the SDLC and the STLC to a fresher?
 
 :::answer
-**Answer:** SDLC is the cycle that builds the product. STLC is the cycle that checks the product. They run together.
-
-1. SDLC includes requirements, design, build, release, and maintenance.
-2. STLC runs checks from analysis through closure.
-3. The test phase inside SDLC is one slice, and STLC is the fuller check cycle.
-4. Each cycle can have its own exit note, even in the same meeting.
-
-**Edges:** If someone calls coding the whole SDLC, put design and release back in the line.
+The SDLC is the path that builds the product, from the requirement to the release. The STLC is the path that checks that build, from analysis to closure. Test is one phase inside the SDLC, not the whole STLC. Entry and exit are the start and the end of the check, not build phases.
 :::
 
-3. Give one example of entry criteria and exit criteria.
+2. The build is not ready. Do you write a fail, or do you stop, and why?
 
 :::answer
-**Answer:** Entry: the build is deployed and the demo user can log in. Exit: planned cases have run and no high bug is open.
-
-1. Write entry as yes or no lines.
-2. Call a missing login blocked, and keep fail for a broken product rule.
-3. Write open bug ids in the exit note.
-4. Keep each known gap on its own line.
-
-**Edges:** If the short health check fails, hold execution.
+You stop. Entry is not `build-ready`, so the check never starts. You write a fail when the product broke a rule. Here the check never reached the product. The exit question comes later, after a run, when you are talking about a blocker.
 :::
 
-4. What is the difference between blocked and fail?
-
-:::answer
-**Answer:** Fail means the product missed the expected result. Blocked means you could not reach the check.
-
-1. Write the actual result, and keep the color as a label on top of the words.
-2. On blocked, write the environment or access reason.
-3. On a fail, keep both the expected result and the actual result.
-4. Count the two outcomes separately.
-
-**Edges:** If the data was never created, the result is blocked, and the product rule stayed untested.
-:::
-
-5. What does a strong test case title look like?
-
-:::answer
-**Answer:** The title states behaviour, such as a new user seeing home after a valid demo password.
-
-1. Leave private method names out of the title.
-2. The user and the result should both be visible.
-3. Keep data outside the title when it will change.
-4. The title should still make sense when the case fails.
-
-**Edges:** A title that says only test1 or verify login is weak.
-:::
-
-6. Which three things belong in a closure report?
-
-:::answer
-**Answer:** The build id with scope, the pass fail and blocked counts, and open bugs with known gaps.
-
-1. Write the scope in one line.
-2. Keep the three counts as separate numbers.
-3. List the open bug ids.
-4. Keep opinion apart from fact.
-
-**Edges:** If you ran five cases, keep any stability comment inside that scope.
-:::
-
-## Assignment
-
-Write a lesson order: add an item, check the price, pay, and see an order id. Put one line beside each of the six STLC phases. Write three yes or no entry lines and three exit lines. Build one case with a title, three steps, data, and an expected result. Add one known gap you chose to leave for this round. Leave out any private company figure.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 When should testing start?
 ---
-Testing starts in analysis, while the requirement is being written. You note vague lines and risks on that same day. Waiting for code complete squeezes STLC into a tiny phase at the end.
-
-Execution happens after a build, and execution is one phase. In an interview, say that you pull testable points first, then write entry, then write cases. That order catches a wrong requirement while the change is still cheap.
+Testing starts in analysis, on the day the requirement is being written. That same day you look for lines that can pass or fail. Waiting for the code to be complete squeezes the STLC into a small phase. Execution comes later, once entry is met.
 :::
 
 :::qa
-Why do teams write entry criteria?
+What is the difference between entry and exit?
 ---
-Entry criteria say the round is allowed to start. They are yes or no points such as a build id, a working demo login, and ready data. Without them, people run cases in a broken setup and blame the product.
-
-If login itself fails, the result is blocked. You send the setup line to the owner of access. The product team still receives only the fails that broke a rule. That split keeps retest clean.
+Entry is the yes that allows the check to start. In this lesson that yes is `build-ready`. Exit is the yes that allows the round to stop. In this lesson that yes is `no-open-blocker`. Exit does not say the product has no bugs. It says no blocker in this scope is still open.
 :::
 
 :::qa
-What do exit criteria promise?
+In what order do you name the SDLC phases?
 ---
-Exit promises that the planned checks in this scope are done and the open risks are written down. It is not a zero-bug promise. An open high bug can miss the exit, and other people own the release decision.
-
-The report shows pass, fail, blocked, and known gaps. Keep opinion on a separate line. If the scope is five cases, keep any stability comment inside those five. The reader should see the scope.
+The requirement and the design come before the code. Then comes code, then test, then release, and after that maintenance. The lesson model prints code, test, and release, because those are the three people reverse. The full cycle is longer than those three words.
 :::
 
 :::qa
-What do you do during requirement analysis?
+Who makes the release decision when exit is missed?
 ---
-You break the requirement into testable statements. For each statement you ask what the input is and what result counts as a pass. You push vague words such as fast, user friendly, or properly toward something you can observe.
-
-If one sentence hides two jobs, you split them. You write questions that need an answer from the author of the requirement. The output of analysis is a question list and testable points, and the code comes later.
+You write the fact that a blocker is still open, so exit was not met. Other people then say yes or no to the release, after that fact. You do not put your opinion in the place of the fact. The report names the scope, the checks, and the blocker.
 :::
-
-:::qa
-What mistake does a fresher often make in week one?
----
-They promise to test the whole product in one day, or they open a tool first. Scope should be one small story. The tool comes after the cases. A green run with no expected result is only a demo.
-
-Another miss is calling blocked a fail. A setup problem is different from a product defect. Write the reason, write the build id, and leave known gaps visible. Those three habits are enough for week one.
-:::
-
-:::qa
-What goes wrong when a round has no closure?
----
-The next release forgets the previous round. People assume an area was covered because nobody wrote that it was skipped. Open bugs disappear into chat.
-
-Closure is a one-page record: build, counts, bugs, and gaps. Retest scope comes from that page, and in an interview you can tell a round from start to end. Without the record you depend on memory, and memory is a weak release tool.
-:::
-

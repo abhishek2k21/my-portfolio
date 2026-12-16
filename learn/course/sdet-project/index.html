@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="hi" data-title-hi="SDET Project: Desk suite — Course" data-title-en="SDET Project: Desk suite — Course" data-desc-hi="Ek chhota suite: UI check, API check, aur ek gate. Browser aur server yahan start nahi hote. Wahi main CI stage chalati." data-desc-en="Ek chhota suite: UI check, API check, aur ek gate. Browser aur server yahan start nahi hote. Wahi main CI stage chalati.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>SDET Project: Desk suite — Course</title>
+  <meta name="description" content="Ek chhota suite: UI check, API check, aur ek gate. Browser aur server yahan start nahi hote. Wahi main CI stage chalati.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../search-index.json" data-root="../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../course/testing-cicd/">Testing in CI/CD</a></li><li><a href="../../course/sdet-project/" aria-current="page">SDET Project: Desk suite</a><ol class="chapter-nav"><li><a href="../../course/sdet-project/desk-suite/" data-chapter-link="sdet-project/desk-suite"><span class="num">01</span><span class="nav-title"><span class="lang-hi">The Desk Suite</span><span class="lang-en">The Desk Suite</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">SDET</p>
+      <h1>SDET Project: Desk suite</h1>
+      <p class="lede"><span class="lang-hi">Ek chhota suite: UI check, API check, aur ek gate. Browser aur server yahan start nahi hote. Wahi main CI stage chalati.</span><span class="lang-en">A small suite: a UI check, an API check, and a gate. The browser and the server do not start here. A CI stage would call the same main.</span></p>
+      <p class="progress-label"><span class="lang-hi">1 / 1 chapters poori standard pe hain. Baaki Coming soon hain.</span><span class="lang-en">1 / 1 chapters meet the full standard. The rest are Coming soon.</span></p>
+      
+      <p class="progress-label" data-course-progress data-chapters="sdet-project/desk-suite"><span class="lang-hi">0 / 1 ho gaye</span><span class="lang-en">0 / 1 done</span></p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-label="Chapters you marked done"><span data-course-meter style="width:0"></span></div><p class="continue-row"><a class="btn btn--ghost" data-continue-course="sdet-project" href="desk-suite/"><span class="lang-hi">Aage</span><span class="lang-en">Continue</span></a></p><script type="application/json" data-course-path="sdet-project">[{"id":"sdet-project/desk-suite","href":"desk-suite/","title":"The Desk Suite","titleEn":"The Desk Suite"}]</script>
+    </header>
+    <ol class="chapter-list"><li><a href="desk-suite/" data-chapter-link="sdet-project/desk-suite"><span class="num">01</span><span><strong><span class="lang-hi">The Desk Suite</span><span class="lang-en">The Desk Suite</span></strong><span class="summary"><span class="lang-hi">UI pass aur API pass ke baad gate pass hai. API fail ho to gate block hai.</span><span class="lang-en">The Desk suite is a small suite you can show: one UI check and one API check in one main, then a gate that reads both words. No browser and no server start.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

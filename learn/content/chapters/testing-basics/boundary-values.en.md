@@ -2,293 +2,166 @@
 title: "Boundary Value Analysis"
 slug: boundary-values
 section: testing-basics
-description: "A boundary is the edge of an allowed range. A small program prints the included and excluded values."
-tags: [boundary, bva, off-by-one]
+description: "Bugs sit on the edge of a range. A fee from 1 to 100 inclusive passes at 1 and 100, and fails at 0 and 101."
+tags: ["boundary", "off-by-one", "inclusive"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A boundary is the edge of an allowed range. It is the last value that still belongs inside the rule and the first value that falls outside. Boundary value analysis checks those edges on purpose, because a comparison sign often goes wrong there. A greater-than where the rule meant greater-than-or-equal rejects the minimum value. The lesson range is 1 to 100. It is a classroom assumption, not a Paytm transfer limit. The included edges are 1 and 100. The excluded neighbours are 0 and 101. Write a middle value such as 50 after the edges already pass.
+A middle number can pass while the comparison sign is wrong. A fee of `40` is still inside when the code throws `100` out. The edge is where the sign makes the decision. An interviewer asks for the list `0`, `1`, `100`, and `101`. Where you'll see this in a real job: the last legal value of an allowed range and the first illegal value are separate cases, not one happy path.
 
-You will hear two styles. Two-point writes only the minimum and the maximum. Three-point writes minimum minus one, the minimum, minimum plus one, and the same trio at the maximum. The program in this chapter prints the three-point list, because an excluded value is how you prove the sign. The Java is real logic. There is no testing jar and no network call. The output is deterministic, the same lines on every run. You match your run to the expected output. A fresher SDET should be able to write this list on a whiteboard in an interview, with no tool open.
+## Definition
 
-## 1. Six points
+A boundary value is the edge of a range, where the rule decides inside from outside. The English term is boundary value. A bug sits here because the comparison sign can be wrong on this number. A middle number can pass under both signs. The edge cannot.
 
-### 1.1 Inside and outside
+Tiny example: a fee from `1` to `100` is allowed, both ends included. `1` and `100` pass. `0` and `101` fail. A sign that pushes `100` outside is an off-by-one. Those four numbers are the check in this chapter.
 
-A closed range includes both ends. The lesson amount allows 1 through 100, so 1 and 100 are included. 0 is excluded because it is one below the minimum. 101 is excluded because it is one above the maximum. 2 and 99 sit inside, and they are not the edge itself. You still write them so the off-by-one is not only at the end. A single check at 50 can pass even when the sign is wrong. The bug appears when a user sends exactly 1 or exactly 100. That is why the boundary list comes before the happy path in the middle.
+## How it works
 
-An open range is different. If the rule says the amount must be less than 100, then 100 is excluded and 99 is included. Read the requirement words: between, up to, less than, at least. Each word maps to a different sign. Keep the lesson closed until the requirement says it is open. A payment app like Paytm has real limits, and you do not guess them here. You call 1 and 100 classroom numbers. Tell the interviewer the same thing so nobody hears a claim about a live limit. Then write the six values and mark each one included or excluded.
+### The sign decides at the edge
 
-### 1.2 A bug in the sign
+A range rule is a comparison. Inclusive means both ends count. A fee from `1` to `100` needs both `fee >= 1` and `fee <= 100`. `1` is the first legal value. `100` is the last legal value. `0` is the first illegal value on the low side. `101` is the first illegal value on the high side. You run these four because the sign shows up here. `40` is not one of the four. `40` still passes when the high sign is `<`, because `40` is less than `100`. The wrong sign stays hidden until you send `100`.
 
-The most common boundary bug is an off-by-one. A developer writes value greater than min when the rule was value greater than or equal to min. The minimum input returns an error and minimum plus one passes. If your cases hold only minimum plus one, the bug escapes. That is why the included minimum is its own case. At the maximum the mirror happens: value less than max throws the maximum out when the rule wanted it inside. The excluded neighbour proves you closed the range on both sides. Picture three messages: too small, ok, and too big. Each boundary value maps to one of those messages.
+The spoken phrase "1 to 100" does not say whether `100` is inside. Read the requirement words: up to, less than, at least, inclusive. This lesson says inclusive, so `100` passes. An open range would fail `100` and make `99` the last legal value. Change the requirement word and the four numbers change. Remember the shape, not a memorised list. The fee is an integer. `abc` is not a boundary, because it is not a number. That is a different question.
 
-Put both the value and the expected message in the case title. 'amount 0 shows too small' and 'amount 1 shows ok' are different cases. Keep only the number in the data column so that if the range later becomes 1 to 200 you can recompute the six values. Remember the formula: min minus 1, min, min plus 1, max minus 1, max, max plus 1. A range whose minimum is greater than its maximum is a separate negative case, not this list. If the field is not an integer, write the type case first, then the boundary. The text abc is not a boundary amount. It belongs to an invalid class, which is the next chapter. Stay on the numeric edge here.
+### Four values, four cases
 
-## 2. A program that prints the list
+`0` fails because it is one below `1`. If the code says `fee > 1`, `0` still fails and `1` fails too. Running only `0` does not prove the low sign. `1` is its own case. `101` fails because it is one above `100`. Only `101` does not prove that `100` is inside. `100` is its own case. Do not put the four values in one case. A fail would not say which number broke. Each value has its own expected result: pass or fail.
 
-### 2.1 Amount 1 to 100
+An inside neighbour, such as `2` or `99`, does not decide the sign when the ends are inclusive. `99` passes under `<= 100` and under `< 100`. This chapter leaves those values off the list. Their group is the next chapter. The point here is that the edge is the first question and the middle comes later. The program is deterministic. There is no random number and no today's date. Every run prints the same lines.
 
-The first program, BoundaryCheck, keeps a method named mark. If the value sits between min and max with both ends included, mark returns included. Otherwise it returns excluded. Main builds six samples: min minus 1, min, min plus 1, max minus 1, max, and max plus 1. A loop prints them in a fixed order. There is no Scanner, no random source, and no socket. The output stays the same on every run. You can compile with javac, run java BoundaryCheck, and match the lines below. This is not a concept model. It is the same comparison you write in the case.
+### Off-by-one
 
-When you read the output, look at the number and the word. 0 excluded is correct. 1 included is correct. If the code someday uses only greater-than, 1 prints as excluded and the expected output fails. That failure is the point of the check. The comment names the lesson range so a reader does not treat it as a live Paytm limit. You may change the range in your own assignment, and then the expected output changes too. The sample on this page stays locked to 1 and 100 so the page can check the lines. Do that experiment in a separate file. Leave this sample able to match.
+The straight boundary bug is an off-by-one. The rule is `fee <= 100` and the code says `fee < 100`. `99` still passes. `100` fails, even though `100` is a legal fee. If you only checked `99`, the bug never appears. The second model uses `fee < 100` and prints fail on `100`. `99` still passes in that model, so you can see the bug does not kill the whole range. It cuts the last legal value. The low end stays `fee >= 1`. Both ends do not have to break together. One sign breaks one edge.
 
-This program prints included and excluded values for a lesson range. It needs no test library, and it does not open a network connection.
+An off-by-one can point the other way. `fee <= 101` pulls `101` inside. The first model keeps `101` as fail so that reversed sign can be caught too. The expected result comes from the requirement, not from the code. If the code says fail and the requirement says pass, the bug is in the code. Do not copy the code's output into the expected result just to go green.
 
-```java BoundaryCheck.java run
-public class BoundaryCheck {
-    static String mark(int value, int min, int max) {
-        if (value >= min && value <= max) {
-            return "included";
-        }
-        return "excluded";
-    }
+| | Inclusive check | Off-by-one |
+| --- | --- | --- |
+| What it is | Both ends included, `1` and `100` pass | The high sign is `<`, so `100` is out |
+| Syntax | `fee >= 1 && fee <= 100` | `fee >= 1 && fee < 100` |
+| When to use | The requirement is inclusive | You are showing the wrong sign |
+| Performance or memory | Four values, a short run | Two values, only the broken edge |
+| Common pitfall | Running only `40` and calling the range done | Seeing `99` pass and skipping `100` |
 
+When the requirement is inclusive, pick the `<= 100` check, because `100` is legal. Show `< 100` when you are explaining the off-by-one, because that is what fails `100`.
+
+The programs below are lesson models. They are not a test tool. They print pass and fail so the edge is visible. No fee is charged here.
+
+## Example
+
+The first model marks `0`, `1`, `100`, and `101` with the inclusive rule. Guess the four lines.
+
+```java InclusiveFee.java run
+public class InclusiveFee {
     public static void main(String[] args) {
-        // Inclusive lesson range. The neighbours just outside are excluded.
-        int min = 1;
-        int max = 100;
-        int[] samples = {min - 1, min, min + 1, max - 1, max, max + 1};
-        for (int value : samples) {
-            System.out.println(value + " " + mark(value, min, max));
+        // lesson model: a fee allows 1 to 100 inclusive, so 0 and 101 fail
+        int[] fees = {0, 1, 100, 101};
+        for (int fee : fees) {
+            String mark = (fee >= 1 && fee <= 100) ? "pass" : "fail";
+            System.out.println(fee + ":" + mark);
         }
     }
 }
 ```
 
-**Expected output**
+Does `100` pass or fail? Guess, then read the output.
 
 ```output
-0 excluded
-1 included
-2 included
-99 included
-100 included
-101 excluded
+0:fail
+1:pass
+100:pass
+101:fail
 ```
 
-### 2.2 Password length
+`0` fails because it is outside `1`. `1` passes because the low end is included. `100` passes because the high end is included. `101` fails because it is outside `100`. The `<=` sign is what keeps `100` inside. The middle value `40` is not in this print, because it is not the edge.
 
-The second program puts the same idea on a length. The lesson rule says a password length runs from 8 to 16 with both ends included. 7 is too short and 17 is too long. 9 and 15 show that one step inside the edge is still included. The program does not inspect characters, only the length. A special-character rule is a different case. Keep it out of this boundary list. This is not a real password policy from an app like Paytm. Read 8 and 16 as classroom numbers. The output uses the words included and excluded again so you can compare both programs at a glance.
+The second model checks the same range with `fee < 100`. Guess the line for `100`.
 
-The two programs stay separate so you do not bind the formula to a single example. Amount and length both need a minimum, a maximum, and the neighbours. If an interviewer changes the range, apply the formula again instead of reciting the old list. If they ask whether two-point is enough, say that three-point shows the excluded neighbour and two-point shows only the ends. Both styles are valid. This page uses three-point because the excluded value should print. Build a small table yourself: value, included or excluded, and the message. Each program line is one row of that table.
-
-The second program checks a lesson password length. Lengths 8 through 16 are included. Lengths 7 and 17 are excluded. This is a classroom rule.
-
-```java PasswordLength.java run
-public class PasswordLength {
-    static String mark(int length) {
-        if (length >= 8 && length <= 16) {
-            return "included";
-        }
-        return "excluded";
-    }
-
+```java OffByFee.java run
+public class OffByFee {
     public static void main(String[] args) {
-        // Lesson bounds for a password length, printed in a fixed order.
-        int[] lengths = {7, 8, 9, 15, 16, 17};
-        for (int length : lengths) {
-            System.out.println(length + " " + mark(length));
+        // lesson model: fee < 100 drops the included edge, so 100 fails
+        int[] fees = {99, 100};
+        for (int fee : fees) {
+            String mark = (fee >= 1 && fee < 100) ? "pass" : "fail";
+            System.out.println(fee + ":" + mark);
         }
     }
 }
 ```
 
-**Expected output**
+Does `99` pass, or does `100`? Guess, then read the output.
 
 ```output
-7 excluded
-8 included
-9 included
-15 included
-16 included
-17 excluded
+99:pass
+100:fail
 ```
 
-## 3. How you write the case
+`99` passes because it is less than `100`. `100` fails because `<` throws it out. The requirement is inclusive, so this fail is a bug. A case that only sends `99` never sees it. The two programs differ only in the high sign.
 
-### 3.1 One value, one row
+Try it yourself. The real rule is now `fee < 100`, not inclusive. Should `100` pass or fail, and what does `99` do?
 
-A boundary case is weak when one step says try 0, 1, and 100. A fail will not say which number broke. Each number needs its own row and its own expected message. 0 expects too small. 1 expects ok. 100 expects ok. 101 expects too big. In preconditions, write that the demo account is signed in and the field starts empty. The steps only fill the amount and press submit. The expected result is the exact message. If the requirement has no message yet, open an analysis question and skip the assumed pass. That is the same STLC habit from the first chapter.
-
-When two fields both sit on a boundary, the combinations grow. Six values for amount and six for note length would be 36 rows. You do not run every combination. You lock one field at a valid middle value and walk the boundary of the other field, then swap. People sometimes call this a boundary combination. In the lesson, master one field first. Keep password length and amount out of the same case. A form like Paytm can hold many fields. In the classroom you start with one field so the expected result stays in one column. When that field is clear, build the list for the next field.
-
-### 3.2 What is not a boundary
-
-Not every bad input is a boundary. abc is a type mismatch. An empty string is a required-field case. 50 is a valid middle, not an edge. 0 is a boundary because it is the neighbour of the minimum. -1000 is also too small, and it sits in the same class as 0. You run -1000 extra only when the class hides a second rule, such as overflow. Otherwise 0 is enough as the representative, and 0 is also the boundary. The next chapter goes deeper on the equivalence class. For now, a boundary is the edge of a class, not every member of that class.
-
-Write a boundary fail like this: input 1, expected ok, actual too small, the build id, and the rule text '1 to 100 inclusive, lesson'. The developer can see the sign. 'Amount validation failed' is thin. You may attach the program output because it prints the same comparison. If the product uses different words, write the expected result in the product's words, not only in the program's words. The program teaches included and excluded. The product might show too small and ok. Map them. Do not copy one onto the other without looking. That care is part of becoming a careful fresher.
-
-## 4. A whiteboard habit
-
-### 4.1 The formula
-
-On an interview whiteboard, write the formula, then the numbers. Ask whether the range is inclusive. If they do not say, state the assumption and continue: you will treat both ends as included unless told otherwise. Then write the six numbers and an expected result for each. Add a middle number when they ask for a happy path. Do not call 50 a boundary. Also say that abc is a separate case. The interviewer then sees that you keep edges and invalid types apart. Paytm's public site shows recharge amounts. The limit numbers on the whiteboard are the lesson, not a Paytm limit.
-
-When time is short, say at least four values: min minus 1 excluded, min included, max included, max plus 1 excluded. Add min plus 1 and max minus 1 when time allows. Four values still beat zero values. A happy path alone is not boundary testing. Keep a small box in your notes with the formula so a new range does not cause a panic. The program is that box running on a machine. You can run the box by hand too. Matching the two outputs on a new range is today's assignment.
-
-### 4.2 A weak list
-
-You can spot a weak list by a missing excluded value. If your notes hold only 1, 50, and 100, you never checked the outside sign. Add 0 and 101. Another weak list marks 1 as excluded without a requirement that says so. In the closed lesson, 1 is included. A third weak list joins numbers and abc under one expected result. Split them. You can run the program and see 0 print as excluded and 1 print as included. If your handwritten table disagrees, the table is the piece to fix. The program states the lesson rule directly.
-
-After this chapter you will read equivalence classes. There you will see that 0, -1, and -1000 can share one too-small class, while the boundary of that class is the edge at 0. The two ideas work together. Build the class first, then pick the boundary of that class. Today you printed the edges. Tomorrow you will pick representatives. You are taking only lesson numbers from this page. There is no private limit, no real account, and no network call. The process ends when main ends, because the loop is short and fixed.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A boundary is the edge of the range.
-line: I will list the included value and the excluded neighbour. | Write the included value and the excluded neighbour.
-line: Zero is excluded and one is included for the lesson range. | In the lesson range, zero is excluded and one is included.
-line: A middle value alone can miss an off-by-one.
-line: These numbers are a classroom assumption.
-line: Each boundary value gets its own row. | Each boundary value has its own row.
+:::answer
+`100` should fail, because it is no longer legal. `99` still passes, because it is the new last legal value. The expected result comes from the requirement words. Do not write it by watching the code. If the rule becomes inclusive again, `100` passes once more.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Running only `40` and treating the range as checked.
+- Hearing "1 to 100" and pushing `100` outside without reading the word.
+- Writing `fee < 100` and still expecting `100` to pass.
+- Putting `0` and `1` in one case, so a fail does not say which number broke.
+- Treating `abc` as a boundary. It is not a number, so it is not an edge question.
 
 ## Summary
 
-- **1. Six points.** A closed range includes both ends. The lesson amount allows 1 through 100, so 1 and 100 are included. 0 is excluded because it is one below the minimum. 101 is excluded because it is one above the maximum. 2 and 99 sit inside, and they are not the edge itself. You still write them so the off-by-one is not only at the end. A single check at 50 can pass even when the sign is wrong. The bug appears when a user sends exactly 1 or exactly 100. That is why the boundary list comes before the happy path in the middle.
-- **2. A program that prints the list.** The first program, BoundaryCheck, keeps a method named mark. If the value sits between min and max with both ends included, mark returns included. Otherwise it returns excluded. Main builds six samples: min minus 1, min, min plus 1, max minus 1, max, and max plus 1. A loop prints them in a fixed order. There is no Scanner, no random source, and no socket. The output stays the same on every run. You can compile with javac, run java BoundaryCheck, and match the lines below. This is not a concept model. It is the same comparison you write in the case.
-- **3. How you write the case.** A boundary case is weak when one step says try 0, 1, and 100. A fail will not say which number broke. Each number needs its own row and its own expected message. 0 expects too small. 1 expects ok. 100 expects ok. 101 expects too big. In preconditions, write that the demo account is signed in and the field starts empty. The steps only fill the amount and press submit. The expected result is the exact message. If the requirement has no message yet, open an analysis question and skip the assumed pass. That is the same STLC habit from the first chapter.
-- **4. A whiteboard habit.** On an interview whiteboard, write the formula, then the numbers. Ask whether the range is inclusive. If they do not say, state the assumption and continue: you will treat both ends as included unless told otherwise. Then write the six numbers and an expected result for each. Add a middle number when they ask for a happy path. Do not call 50 a boundary. Also say that abc is a separate case. The interviewer then sees that you keep edges and invalid types apart. Paytm's public site shows recharge amounts. The limit numbers on the whiteboard are the lesson, not a Paytm limit.
-- **5. Edge.** If the rule says less than 100, then 100 becomes excluded.
+- **Edge.** A bug sits on the comparison sign, not in the middle of the range.
+- **Inclusive.** The fee runs from `1` to `100`, and both ends count.
+- **Four values.** `0` and `101` fail. `1` and `100` pass.
+- **Off-by-one.** `fee < 100` fails the legal value `100`. `99` still passes.
+- **Model.** These programs show pass and fail. They are not a test tool.
 
-## Practice Questions
+The next chapter is Equivalence Partitioning. There the edge is not the point. One representative runs for the whole class.
 
-1. For an inclusive range from 1 to 100, which values are included and which are excluded?
+## Practice
 
-:::answer
-**Answer:** 1, 2, 99, and 100 are included. 0 and 101 are excluded. 50 is a middle happy path, not the edge.
-
-1. Mark min and max included when the range is closed.
-2. Mark min minus 1 and max plus 1 excluded.
-3. Keep min plus 1 and max minus 1 as inside samples.
-4. Do not treat 50 as a substitute for the boundary list.
-
-**Edges:** If the rule says less than 100, then 100 becomes excluded.
-:::
-
-2. How does an off-by-one bug hide at a boundary?
+1. The fee is `1` to `100` inclusive. `50` passes. Why is the range not done?
 
 :::answer
-**Answer:** The code writes greater-than when the rule was greater-than-or-equal. The minimum is rejected and minimum plus one still passes.
-
-1. Keep a separate case for the included minimum.
-2. Use the excluded neighbour to show the outside sign.
-3. A lone 50 can miss this bug.
-4. Put both the value and the message in the title.
-
-**Edges:** At the maximum, a less-than sign can throw the maximum out.
+`50` can pass under both signs, `<= 100` and `< 100`. The sign is decided at `1` and at `100`. `0` and `101` show that an outside number is rejected. The four values are separate cases.
 :::
 
-3. What is the difference between two-point and three-point analysis?
+2. The code is `fee >= 1 && fee < 100`. What prints for `100`, and why is that a bug?
 
 :::answer
-**Answer:** Two-point writes only min and max. Three-point also writes the neighbours, so the excluded value is visible.
-
-1. The program on this page prints the three-point list.
-2. Both styles are valid.
-3. When time is short, say at least four values.
-4. Write the formula, and skip reciting a frozen list.
-
-**Edges:** A happy path alone does not count as boundary testing.
+It prints `100:fail`. The requirement keeps `100` inside, so this is an off-by-one. `99` still passes, which is why a case that only sends `99` misses the bug. The expected result is not copied from the code.
 :::
 
-4. For a password length from 8 to 16, what are 7 and 17?
-
-:::answer
-**Answer:** 7 and 17 are excluded. 8, 9, 15, and 16 are included. This is a lesson rule, not a live policy.
-
-1. The program looks only at length.
-2. A special character is a separate case.
-3. The output uses the words included and excluded.
-4. Compare the formula with the amount program.
-
-**Edges:** Keep character content out of this list.
-:::
-
-5. Why is abc not a boundary for an amount?
-
-:::answer
-**Answer:** abc is a type mismatch. A boundary is the edge of a numeric range. Write the type case separately.
-
-1. An empty field is a required-field case.
-2. 0 is the neighbour of the minimum, so it is a boundary.
-3. -1000 can sit in the same too-small class.
-4. Run an extra value when overflow is a second rule.
-
-**Edges:** Do not join abc and 1 under one expected result.
-:::
-
-6. How do you test boundaries when two fields are involved?
-
-:::answer
-**Answer:** Lock one field at a valid middle value, walk the six values of the other, then swap. You do not need all 36 combinations.
-
-1. Master one field first.
-2. Keep amount and length out of one case.
-3. Keep the expected result in one column.
-4. Then build the list for the second field.
-
-**Edges:** Run every combination only when the requirement states an explicit cross rule.
-:::
-
-## Assignment
-
-Choose a new closed range, such as age 18 to 60. Write the six values and mark each included or excluded. Then write a small Java program that prints those lines, in the same style as BoundaryCheck, with your range. Do not use Scanner and do not open a network connection. Separately, write a weak list that holds only the middle value, and add one line naming the bug that list misses.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is boundary value analysis?
+What is a boundary value?
 ---
-A boundary is the edge of an allowed range. The analysis checks those edges: the last included value and the first excluded value. On the lesson range 1 to 100, 0 is excluded and 1 is included, and 100 is included and 101 is excluded.
-
-The middle value 50 is a happy path. A wrong sign can still pass the happy path and fail the edge. That is why the edges are written first. This is a classroom range, not a live Paytm limit.
+A boundary value is the edge of a range, where the rule decides inside from outside. For a fee from `1` to `100` inclusive, `1` and `100` are the inside edges, and `0` and `101` are the outside neighbours. A middle `40` can hide the sign. That is why the edge is its own case.
 :::
 
 :::qa
-Why is the program not marked as a concept model?
+Which four numbers do you run on an inclusive range?
 ---
-Because it runs a real comparison. The mark method compares the value with min and max and prints included or excluded. It does not pretend a missing jar is present.
-
-There is no network, no Scanner, and no random source. The output is fixed. You can compile it with javac. A concept-model comment belongs on code that acts like Selenium or JUnit when that tool is not on this machine.
+`0` fails, `1` passes, `100` passes, and `101` fails. `0` shows the low end is closed before `1`. `101` shows the high end is closed after `100`. Do not put the four in one case. Each number has its own expected result.
 :::
 
 :::qa
-How do you handle inclusive and exclusive ranges in an interview?
+How does an off-by-one show up?
 ---
-You ask first whether the range is closed or open. Words like between and up to often include the ends. Less than keeps the end outside. If there is no answer, you state an assumption and continue.
-
-Then you apply the formula. On a closed 1 to 100, 1 is included. On an open less than 100, 100 is excluded and 99 can be the last included value. The requirement's word becomes the sign.
+The rule is `fee <= 100` and the code says `fee < 100`. `99` still passes. `100` fails, even though `100` is legal. If you only check `99`, the bug stays hidden. The expected result comes from the requirement, not from the code's output.
 :::
 
 :::qa
-Why do you avoid writing several boundary values in one step?
+When is a middle number enough?
 ---
-A fail would not say which number broke. 0, 1, and 100 expect different messages. Separate rows let retest focus on one value.
-
-Keep the number in the data column and the message in its own column. When the range changes, build new rows from the formula. Stop copying a mixed step.
+A middle number is enough when you only want to show that some inside value passes. It is not enough to prove the sign. `40` passes under both `<` and `<=`. The edge case stays separate.
 :::
-
-:::qa
-Why do you skip running all 36 cases for two fields?
----
-The product of six values per field grows quickly, and most rows add no new information. You lock one field at a valid middle value and walk the boundary of the other.
-
-A cross rule belongs in the requirement before you run every combination. Without that rule, the combinations mostly add cost. Clear one field's list first.
-:::
-
-:::qa
-How do a boundary and an equivalence class relate?
----
-An equivalence class is a set of inputs the rule should treat the same way. A boundary is the edge of that set. A too-small class can hold 0, -1, and -1000, with the edge at 0.
-
-You pick one representative from inside the class and you check the edge on its own. The next chapter prints a representative in a program. The two ideas form one suite.
-:::
-

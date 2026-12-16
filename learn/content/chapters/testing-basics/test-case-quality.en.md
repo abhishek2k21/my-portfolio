@@ -2,293 +2,166 @@
 title: "Test Case Quality"
 slug: test-case-quality
 section: testing-basics
-description: "A strong case has a title, steps, and an expected result. Too many steps make it weak. A program prints pass or fail."
-tags: [test-case, quality, atomic]
+description: "A useful case has a title that names the behaviour, short steps, and an expected result a second person can judge. One case, one behaviour."
+tags: ["test-case", "expected", "atomic"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-The quality of a test case is that another person can run it without you and reach one meaning of pass or fail. The title states behaviour. Preconditions name the data and the account. Steps stay short. The expected result is concrete. The lesson story is a size select: the user picks a small size and the cart shows that same size. This is not a private catalogue from Myntra. It is a classroom dress with size S and price 100. The program CaseScore checks three fields and prints pass or fail. StepCount prints focused or weak from the number of steps. Both are plain Java, with no JUnit jar.
+A second person can run a case only when the title names the behaviour and the expected result means one thing. On "works" two people make two decisions. When size and price share one case, a red result does not say which rule broke. An interviewer asks for one behaviour and an expected result that can be judged. Where you'll see this in a real job: a case that says the cart line shows size S means the same pass or fail to everyone. A case that says works does not.
 
-A weak case has the title test size, ten clicks in the steps, and the expected result works. When it fails, nobody knows whether the size was wrong or the price was wrong. An atomic case holds one behaviour. An independent case does not depend on another case's side effect. If the cart case depends on a shared user left behind by the login case, and login fails, the cart case is blocked rather than failed, and the suite gets slow. Each case should bring its own demo user or its own row. That was the shared-row point in the integration chapter. Here it is a rule of case design.
+## Definition
 
-## 1. Parts of a case
+A useful test case has a title that names the behaviour, short steps, and an expected result a second person can judge. The English term is test case, and this quality is those three things. One case holds one behaviour. A second behaviour is a second case.
 
-### 1.1 Four parts
+Tiny example: the title is `Cart line shows size S`. The steps open the dress, choose S, and add it to the cart. The expected result is that same line. If the expected result is `works`, the case is weak, because the second person does not know whether S showed up.
 
-Keep the four parts apart. Title: the small size appears on the cart line. Preconditions: demo-buyer exists, dress lesson-1 has sizes S and M, price 100. Steps: open lesson-1, choose S, add to cart. Expected: the cart line shows lesson-1, size S, and price 100. Do not add an essay around the four. If price is a different rule, it is a different case: the price on the cart matches the sheet. Do not stuff it into the size case. A catalogue like Myntra can hold many checks on one dress. In the classroom you keep two cases, one for size and one for price, so a fail stops on one rule.
+## How it works
 
-The title does not contain a method name. Click the size chip is a step, not a title. The title should still make sense after a fail. The password does not belong in preconditions. The demo user name does. The steps do not contain etc. Etc means the writer does not know either. The expected result does not say correct size unless correct means S. Write S. All of this is quality, not decoration. The program will later catch three empty fields: title, steps, and expected. You keep preconditions in their own column. An empty expected result prints fail.
+### The title names the behaviour
 
-### 1.2 One behaviour
+The title is not a method name. "Click the size chip" is a step. The title still says what broke after the fail: the cart line shows size S. "Test size" or "case 1" is empty after the fail. The reader does not know which size or which screen. The title is also not so long that it becomes a copy of the steps. One behaviour, one short name. A password case takes a different title. The size title does not hide the password inside it.
 
-Atomic means one fail has one reason. If you put size, price, and wishlist in one case, a red mark will not say which one broke. Write three cases. That is not a long list. It is a clear list. A product page on an app like Myntra shows many things. You do not put all of them in one script. You choose from the risks in the plan. A wrong size can be high risk because the user would wear the wrong dress. Wishlist can be low risk this sprint. The low-risk case stays short. It does not disappear.
+The steps are short so a second person can walk them without you. Three steps are enough: open the dress, choose S, add it to the cart. Ten clicks usually mix several behaviours. "Etc" is not a step. Etc means the writer does not know the next click either. Preconditions are a separate line, such as the demo user exists. A password is not pasted into the steps. The demo user's name is.
 
-Independent means case B does not wait for case A to pass. Each brings its own dress id, lesson-1 and lesson-2. If you leave lesson-1 in the cart in the first case and the second case assumes that cart, a new order changes the result. Parallel runs come later. You still want independence now because you will run one case alone while debugging. A shared cart behaves like a flaky test. Flaky means pass and fail with no product change. Bring your own row and remove your own row. That is the quality rule.
+### The expected result can be judged
 
-## 2. The score program
+The expected result is something a second person can answer yes or no. `Cart line shows size S` is a yes or a no. `works` is not. One reader calls the home screen works. Another calls only the button works. Both can write pass when the size is M. That is why the model prints `weak` when the expected word is `works`. Filled is not enough. The word has to mean one thing.
 
-### 2.1 CaseScore
+The expected result comes from the rule, not from your hope. If the rule says size S, the expected result is S. If the screen shows M, the case fails, and that fail is useful because both people know M is not S. Do not write "the correct size" until correct means S. Write S. A screenshot does not replace the expected result. Write the line first, then a picture if the text is not enough.
 
-CaseScore keeps a method named score. An empty title returns fail missing title. Empty steps return fail missing steps. An empty expected result returns fail missing expected. If all three are present, it returns pass. Main makes three calls. The first is happy: title, steps, and expected are filled, so pass. The second has an empty expected result, so fail missing expected. The third has an empty title, so fail missing title. The order is fixed. There is no JUnit annotation. These if statements show the same job an assertion will do: the field is present or it is not. This is not a concept model, because no missing library is being acted out. You can apply the same check by hand in a case review.
+### One case, one behaviour
 
-The program only catches an empty string. It does not catch a weak title such as test1. That is the second part of quality, and you see it with your eyes. The machine checks presence. You check meaning. You want both. If you trust only the program, the expected result works will pass because the string is not empty. So the review asks one more question: does the expected result contain a concrete word such as size S or a status? On a listing site like Myntra, looks good is not a pass. In the lesson, S and 100 are concrete. Write them.
+One fail should have one reason. If size and price share a case, red does not say whether the size was wrong or the price was wrong. Write two cases. A long list is not the problem. A vague list is. The price expected result comes from the sheet. The size expected result comes from S. Join both in one expected line and the judge is two questions again.
 
-Plain if statements print pass or fail. A case needs a title, steps, and an expected result. No JUnit jar is used here.
+A second person judges without the author in the room, so the expected result lives on the page, not in your head. If you stand beside them, "works" can seem fine, because you point at the size with your hand. You will not be there tomorrow. Then only the written line speaks. If the line is `Cart line shows size S`, they can see yes or no. If the line is `works`, they guess what you meant. An expected result that needs a guess makes the case weak, even when the title looks tidy.
 
-```java CaseScore.java run
-public class CaseScore {
-    static String score(String title, String steps, String expected) {
-        if (title.isEmpty()) {
-            return "fail missing title";
-        }
-        if (steps.isEmpty()) {
-            return "fail missing steps";
-        }
-        if (expected.isEmpty()) {
-            return "fail missing expected";
-        }
-        return "pass";
-    }
+A case does not ride on another case's side effect. Each one brings its own dress. If the first case leaves S in the cart and the second assumes that cart, a new order changes the result. Run the second alone and it sticks. Bring your own row. That is the quality, not a slogan about speed. The model prints `pass` when the title, the steps, and the expected result are all filled and the expected result is not `works`. The second model shows only `works` and says `weak`. Do not treat a filled `works` as a pass.
 
+| | Useful case | Weak case |
+| --- | --- | --- |
+| What it is | The title names the behaviour, and the expected result can be judged | The expected word is `works` |
+| Syntax | `Cart line shows size S` | `works` |
+| When to use | A second person can say yes or no | Never, it cannot be judged |
+| Performance or memory | One behaviour, short steps | One word, two meanings |
+| Common pitfall | Mixing size and price in one case | Treating `works` as a filled expected result |
+
+Pick a useful case when a second person must judge it, because the expected result `Cart line shows size S` means one thing. Do not pick `works`, because two people make two decisions.
+
+The programs below are lesson models. They are not a test tool. They call a filled case pass and `works` weak. No dress opens by itself here.
+
+## Example
+
+The first model fills the title, the steps, and the expected result. Is it pass or weak? Guess.
+
+```java FilledCase.java run
+public class FilledCase {
     public static void main(String[] args) {
-        // Three lesson cases. Empty text is the defect in the case itself.
-        System.out.println(score("Login happy path", "Open login. Enter demo user.", "Home is shown"));
-        System.out.println(score("Missing expected", "Open login.", ""));
-        System.out.println(score("", "Open login.", "Home is shown"));
+        // lesson model: a useful case has a behaviour title, short steps, and a judgeable expected result
+        String title = "Cart line shows size S";
+        String steps = "Open the dress. Choose S. Add it.";
+        String expected = "Cart line shows size S";
+        boolean filled = !title.isEmpty() && !steps.isEmpty() && !expected.isEmpty();
+        boolean judgeable = !expected.equals("works");
+        System.out.println(filled && judgeable ? "pass" : "weak");
     }
 }
 ```
 
-**Expected output**
+The expected result names size S. Will it pass or be weak? Guess, then read the output.
 
 ```output
 pass
-fail missing expected
-fail missing title
 ```
 
-### 2.2 Review order
+It prints `pass` because the title names the behaviour, the steps are short, and the expected result is `Cart line shows size S`. A second person can look at the cart line and say yes or no. This is one behaviour. The price is not in this case.
 
-The review order goes from cheap to costly. First a presence check like CaseScore, because an empty field is the cheapest mistake. Then read the expected result with your eyes. Then ask whether the case holds two rules. Then ask whether it sits on another case's row. Four questions. Two minutes a case. Twenty minutes for ten cases. This is not a claim about a review meeting at Myntra. It is your classroom review. Give a classmate the case without saying what to do. If they get stuck, the case is weak. If they can run it, the case is doing its job.
+The second model sets the expected result to `works`. Guess the line.
 
-Do not aim a failed review at the author of the case. You fix the case, not the person. A comment sounds like: the expected result says works, please name the size. A blame comment goes unread. This is the same habit as the bug report. Write the behaviour. The author's name is not the charge. When the case is fixed, the score should pass again and the meaning should pass too. Those are separate ticks. Do not merge presence and meaning into one tick, or the word works will slip back in.
-
-## 3. How many steps
-
-### 3.1 StepCount
-
-The judge method in StepCount looks at the count. Zero or below is fail empty. One through eight is pass focused. Above eight is weak split this case. Main prints 0, 4, and 12. Four is a sound count because the size-select steps fit: open, choose, add, read the cart. Twelve happens when you put login, search, filter, sort, size, coupon, address, and payment in one case. That is not one behaviour. It is a whole journey, which can be a system smoke, not one functional case. The number eight is a lesson heuristic, not a company law. Understand it. Do not chant it.
-
-When you split, give a new title. Do not write part 1 on the old title. Part 1 does not say the behaviour. Size S appears on the cart line and coupon lesson-10 reduces the price by 10 are two titles. The 10 is a classroom number, not a Myntra offer. Each new case has its own expected result. Delete the old long case or turn it into a smoke charter whose expected result is only that the door opens. Do not leave it pretending to be a functional case. StepCount reminds you that length hurts quality. A short case debugs faster.
-
-A case with too many steps is weak. Zero steps fail the check. Four steps earn a focused pass.
-
-```java StepCount.java run
-public class StepCount {
-    static String judge(int steps) {
-        if (steps < 1) {
-            return "fail empty";
-        }
-        if (steps > 8) {
-            return "weak split this case";
-        }
-        return "pass focused";
-    }
-
+```java WorksWord.java run
+public class WorksWord {
     public static void main(String[] args) {
-        // A long case hides the failing step. Split it before you automate it.
-        int[] counts = {0, 4, 12};
-        for (int count : counts) {
-            System.out.println(count + " " + judge(count));
-        }
+        // lesson model: the expected result "works" is too vague for a second person to judge
+        String title = "Cart line shows size S";
+        String steps = "Open the dress. Choose S. Add it.";
+        String expected = "works";
+        boolean filled = !title.isEmpty() && !steps.isEmpty() && !expected.isEmpty();
+        boolean judgeable = !expected.equals("works");
+        System.out.println(filled && judgeable ? "pass" : "weak");
     }
 }
 ```
 
-**Expected output**
+The fields are filled, but the expected result is `works`. Will it pass or be weak? Guess, then read the output.
 
 ```output
-0 fail empty
-4 pass focused
-12 weak split this case
+weak
 ```
 
-### 3.2 The heuristic
+It prints `weak` because the expected word is `works`. The title and the steps are filled, and the case is still weak. Two people take two meanings from `works`. Size M can look like works to someone. `Cart line shows size S` ends that argument.
 
-Do not turn the heuristic into a law. Sometimes nine steps are one wizard where you cannot assert in the middle. Then you write why you are above eight, and you note the middle expected result you cannot see. Keeping 12 steps quietly is weak. Keeping them with a written reason is honest. The program will print weak on 12. You may set that output aside only when the reason is in the case comment. Ignoring it without a reason makes the program useless. A flow like Myntra can be long. On the classroom dress you keep the steps short so you rarely need the reason.
+Try it yourself. The expected result is `Cart line shows size S and price 100`. Do you keep one case or split it, and why?
 
-A case with zero steps sometimes sneaks in under the name exploratory. Exploratory work has a charter, not an empty case. An empty case is fail empty. Fill it from the session note or remove it. A four-step case is pass focused, and you still read the meaning with your eyes. The program counts. It does not read the words. Run both programs together: presence first, then length, then your eyes. The three checks make quality. One of them alone is not enough. This is the last habit of the fundamentals track.
-
-## 4. A last checklist
-
-### 4.1 Five questions
-
-The five questions are on the diagram, and the build id belongs on every run. Does the title state behaviour? Does the expected result contain S or 100? Is there one rule? Is there a dress id of its own? Is build lesson-42 written? Do not put the case in the suite without five yes answers. This is like entry, for a case. A team like Myntra will have its own checklist. You use yours here. You can write it on a card. When you write UI automation, these five questions come before the locator. A locator does not save an empty expected result.
-
-If one question fails, keep the case as a draft, not in the suite. A draft is fine. An unfinished case in the suite gives false confidence. If CaseScore prints fail, it is still a draft. If StepCount prints weak, the draft needs a split. If your eyes see works, the draft needs new wording. Those are three different drafts. Do not merge them into one bad test. Each fix is different. With that precision you can review a case in an interview without a tool. The tool will later keep these same questions in code.
-
-### 4.2 Close of the track
-
-Remember this fundamentals track in one breath. STLC is the testing cycle. Level is size. Type is purpose. A boundary is an edge. An equivalence class is a set with the same treatment. A decision table is combinations. A bug's state changes with retest. A plan is scope. Manual work is a session or a script. A case has quality when another person can run it. The Java programs in these chapters ran with no network. The chapters marked none lived on paper. In the next track you will write a locator, and a browser still will not start. The concept-model comment will sit there.
-
-The last practice is to take one weak case and split it into three drafts: an empty field, a long step list, and the word works. Write a separate fix for each draft. Then write one strong case with size S, its own dress id, and build lesson-42. Run the programs and match presence and length. Do not use a real Myntra SKU. Lesson-1 is enough. When another person can run this case, the fundamentals track is in your hands. The first question of the next track will be: which locator will find this expected text on the screen.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A strong case has one behaviour and a concrete expected result. | One behaviour and a concrete expected result.
-line: I keep size and price in separate cases. | Size and price stay in separate cases.
-line: An empty expected result fails.
-line: Twelve steps are a signal to split the case. | Twelve steps mean split the case.
-line: Each case brings its own row.
-line: Another person should be able to run this case without me. | Another person can run this case without me.
+:::answer
+Split it. Size and price are two behaviours. Red would not say which one broke. One case says size S. The other says the price. Both keep short steps, and each expected result means one thing.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Using a title such as "test size" or "case 1".
+- Writing `works` as the expected result and treating it as filled.
+- Mixing size and price in one case.
+- Writing "etc" in the steps.
+- Running the second case on the cart the first case left behind.
 
 ## Summary
 
-- **1. Parts of a case.** Keep the four parts apart. Title: the small size appears on the cart line. Preconditions: demo-buyer exists, dress lesson-1 has sizes S and M, price 100. Steps: open lesson-1, choose S, add to cart. Expected: the cart line shows lesson-1, size S, and price 100. Do not add an essay around the four. If price is a different rule, it is a different case: the price on the cart matches the sheet. Do not stuff it into the size case. A catalogue like Myntra can hold many checks on one dress. In the classroom you keep two cases, one for size and one for price, so a fail stops on one rule.
-- **2. The score program.** CaseScore keeps a method named score. An empty title returns fail missing title. Empty steps return fail missing steps. An empty expected result returns fail missing expected. If all three are present, it returns pass. Main makes three calls. The first is happy: title, steps, and expected are filled, so pass. The second has an empty expected result, so fail missing expected. The third has an empty title, so fail missing title. The order is fixed. There is no JUnit annotation. These if statements show the same job an assertion will do: the field is present or it is not. This is not a concept model, because no missing library is being acted out. You can apply the same check by hand in a case review.
-- **3. How many steps.** The judge method in StepCount looks at the count. Zero or below is fail empty. One through eight is pass focused. Above eight is weak split this case. Main prints 0, 4, and 12. Four is a sound count because the size-select steps fit: open, choose, add, read the cart. Twelve happens when you put login, search, filter, sort, size, coupon, address, and payment in one case. That is not one behaviour. It is a whole journey, which can be a system smoke, not one functional case. The number eight is a lesson heuristic, not a company law. Understand it. Do not chant it.
-- **4. A last checklist.** The five questions are on the diagram, and the build id belongs on every run. Does the title state behaviour? Does the expected result contain S or 100? Is there one rule? Is there a dress id of its own? Is build lesson-42 written? Do not put the case in the suite without five yes answers. This is like entry, for a case. A team like Myntra will have its own checklist. You use yours here. You can write it on a card. When you write UI automation, these five questions come before the locator. A locator does not save an empty expected result.
-- **5. Edge.** A whole journey can be a smoke, not one functional case.
+- **Title.** A useful title names the behaviour, not a method.
+- **Steps.** The steps are short so a second person can walk them.
+- **Expected.** `Cart line shows size S` can be judged. `works` cannot.
+- **One behaviour.** One case holds one rule. Size and price are separate.
+- **Model.** These programs show pass and weak. They are not a test tool.
 
-## Practice Questions
+The next course is UI Automation. There you repeat the case that became something a second person can judge here.
 
-1. What does an atomic test case mean?
+## Practice
 
-:::answer
-**Answer:** One fail has one reason. Size, price, and wishlist are three cases, not one.
-
-1. The title states one behaviour.
-2. The expected result belongs to that behaviour.
-3. A second rule is a separate case.
-4. Low risk stays short. It does not disappear.
-
-**Edges:** A whole journey can be a smoke, not one functional case.
-:::
-
-2. When does CaseScore print fail?
+1. The title, the steps, and the expected result are all filled. The expected result is `works`. What does the model print?
 
 :::answer
-**Answer:** When the title, the steps, or the expected result is empty. When all three are present, it prints pass.
-
-1. This is not JUnit.
-2. An empty expected result is its own line.
-3. An empty title is its own line.
-4. The string works will pass because it is not empty.
-
-**Edges:** Read the meaning with your eyes. The program only checks presence.
+The model prints `weak`. Filled is not enough. `works` means two things to two people. When the expected result is `Cart line shows size S`, those same fields pass.
 :::
 
-3. What do you do with a case that has twelve steps?
+2. One case asks for both size S and the price. How do you split it?
 
 :::answer
-**Answer:** You split it. StepCount prints weak split this case. Above eight is a lesson heuristic.
-
-1. Do not keep a title that says part 1.
-2. Each new case has its own expected result.
-3. You can turn the journey into smoke.
-4. Nine steps are fine when the reason is written.
-
-**Edges:** The heuristic is not a law. Write the reason.
+Make two cases. The first expected result is that the cart line shows size S. The second expected result is that the price matches the sheet. One red then has one reason. The steps stay short. Each case brings its own dress.
 :::
 
-4. How is an independent case different from a shared cart?
-
-:::answer
-**Answer:** An independent case brings its own dress id. A shared cart changes the result when the order changes.
-
-1. Lesson-1 and lesson-2 are different ids.
-2. A case should run alone while you debug.
-3. A shared row behaves like a flaky test.
-4. Remove your own row.
-
-**Edges:** Do not seat the cart case on a side effect of login.
-:::
-
-5. Why is the expected result works weak?
-
-:::answer
-**Answer:** Every reader hears a different meaning. Size S or price 100 is concrete.
-
-1. CaseScore will pass this string.
-2. The eye review is separate.
-3. Do not write etc in the steps.
-4. Do not put a password in the preconditions.
-
-**Edges:** A concrete word stops the fail on one rule.
-:::
-
-6. When do you put a case into the suite?
-
-:::answer
-**Answer:** When the title, the expected result, one rule, its own row, and the build id are five yes answers.
-
-1. If one is missing, keep it as a draft.
-2. Presence, length, and meaning are three ticks.
-3. These questions come before a locator.
-4. Use lesson-1 instead of a real SKU.
-
-**Edges:** An unfinished case gives false confidence.
-:::
-
-## Assignment
-
-Write one weak case whose title is test size, whose steps number 12, and whose expected result is works. Split it into three drafts and write a fix for each. Then write one strong case: dress lesson-1, size S, price 100, build lesson-42, and its own row. Using CaseScore and StepCount, say why the strong case passes presence and why 12 steps are weak. Do not use a real catalogue id. Write new Java only if you want to print your own count, and do not rename the classes on this page.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are the four parts of a strong test case?
+What does a useful test case contain?
 ---
-A title that states behaviour, preconditions that name the data without a password, short steps, and a concrete expected result. An essay around them is not required.
-
-Size and price are separate cases. One fail should have one reason. A page like Myntra can hold many checks. You choose from the risks in the plan.
+The title names the behaviour, such as the cart line shows size S. The steps are short, so a second person can walk them without you. The expected result is something they can judge as yes or no. One case holds one behaviour. Works cannot take the place of that expected result.
 :::
 
 :::qa
-Why is CaseScore not JUnit?
+Why is an expected result of works weak?
 ---
-Because if statements print fail on an empty field. There is no annotation and no jar. It is the same presence check an assertion will do.
-
-The program does not read meaning. Works is not empty, so it will pass. Look for a concrete word with your eyes. The two checks stay apart.
+Two people take two meanings from works. One calls the home screen works. Another calls the button works. Size M can look like works to someone. Cart line shows size S means one thing. That is why the model prints weak on works, even when the title and the steps are filled.
 :::
 
 :::qa
-Where does the limit of eight steps come from?
+Why keep one behaviour in one case?
 ---
-It is a lesson heuristic, not a law. Above it, you ask whether two rules are present. If it is a wizard, write the reason. Twelve quiet steps are weak.
-
-The program prints fail empty on 0, pass focused on 4, and weak split on 12. Turn the journey into smoke. Do not leave it as a functional case.
+One fail should have one reason. If size and price sit together, red does not say which rule broke. Two short cases keep the reason straight. Each case brings its own dress, so the cart left by the first case does not move the second.
 :::
 
 :::qa
-Why do you want an independent case?
+What is the difference between a title and a step?
 ---
-So you can run it alone. A shared cart changes the result when the order changes and it looks flaky. Flaky means pass and fail with no product change.
-
-Bring your own dress id and remove it. Do not seat the next case on a side effect of login. Debugging stays straight.
+The title says what broke, such as the cart line shows size S. A step says what to do, such as Choose S. Click the size chip is not a title. Test size and case 1 are empty after a fail. Keep the title short enough that it does not become a copy of the steps.
 :::
-
-:::qa
-Why do you avoid blaming the author in a review?
----
-Because the fix is in the case. The comment is about the words in the expected result: change works to size S. Blame goes unread.
-
-Presence, length, and meaning are three different drafts. Do not merge them into one bad test. Each fix is different.
-:::
-
-:::qa
-Which five questions come before a case enters the suite?
----
-Does the title state behaviour? Is the expected result concrete? Is there one rule? Is there a row of its own? Is there a build id? If one answer is no, keep the draft.
-
-That is entry for a case. The locator comes later and will not save an empty expected result. Lesson-1 is enough in place of a real SKU.
-:::
-

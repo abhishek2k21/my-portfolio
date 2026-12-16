@@ -2,261 +2,169 @@
 title: "Quality Gates"
 slug: quality-gates
 section: testing-cicd
-code: none
-description: "Quality gate ek pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Unit aur no critical bug classroom checks hain. Paytm ki policy nahi."
-tags: [quality-gate, release, checks]
+description: "Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai."
+tags: ["quality-gate", "merge", "not-run"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Quality gate ek pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Chuna hua ka matlab hai naam likha ho, andaza nahi. Is lesson mein do checks hain: unit, aur no_critical_bug. fail_stops_release true hai. Yeh Paytm ki policy nahi hai. Unka release process aapne nahi dekha. Label classroom rule hai. not_a_live_pipeline true hai. Agar unit fail ho, classroom rule release rok dega, lekin yahan unit chala hi nahi. Jenkins aur Actions text the. State not run hai. Jo run nahi hua, uspe gate fire nahi hota.
+Merge ho jaaye jab tests fail hon, to galat code agle insaan ki branch mein chala jaata hai, aur gate woh rule hai jo is merge ko rokta hai. Bina gate ke report ka fail sirf ek line reh jaata hai, rokne wala kaam nahi. Interviewer poochta hai not-run ko pass kyun nahi kehte, aur skip ko bhi pass kyun nahi likhte jab check chala hi nahi. Asli job mein gate chune hue checks padhta hai, aur unme se koi pass na ho to merge rukta hai. Is page pe koi server merge nahi karta, aap rule plain Java mein padhte ho.
 
-Pyramid shape tha: bahut fast unit, kam service, bahut kam slow UI. Gate shape nahi hai. Gate rukna hai. UI ko is gate mein nahi daala, kyunki UI flaky ho sakta hai. Flaky ka matlab test bina product badle pass aur fail ho. Aisi check release ko bina wajah rok degi. Isliye classroom checks unit aur no_critical_bug hain. Bug list is file mein nahi hai. Aap critical bug ka count invent nahi karte. Likhte ho bug list not in file. Paytm ke open bugs aap nahi jaante. 70, 20, 10 is rule ka input nahi hai.
+## Definition
 
-## 1. Rule
+Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Check jo chala hi nahi, woh pass nahi hai. English mein is rule ko quality gate kehte hain. Block ka matlab merge rukna hai. Pass ka matlab chuna hua check sahi nikla.
 
-### 1.1 Checks
+Chhota example: tests `fail` hon to line `block` hai. Tests `not-run` hon to bhi `block` hai. Tests `pass` hon to hi line `pass` hai.
 
-Bina naam ke gate adhoora hai. Sirf quality bolna kaafi nahi. Is yaml mein list hai: unit, no_critical_bug. Paytm ke extra checks, jaise security scan, aap jodte nahi jab tak file mein na hon. Security scan not in file. Aap list padhte ho. fail_stops_release true ka matlab classroom mein fail release ko aage nahi jaane deta. Live pipeline nahi hai, isliye aaj koi release nahi ruki. Example output mein dono naam aur not fired likho.
+## How it works
 
-no_critical_bug ka matlab file yeh maanti hai ki koi critical bug open nahi hona chahiye. Open list yahan nahi hai. Aap zero bugs claim nahi karte. Aap kehte ho the check is named, the list is absent. Paytm ke bug tracker ka screenshot nahi. Agar koi 3 critical likhe, aap hataate ho. Woh number lesson mein nahi hai.
+### Gate ek chuna hua check padhta hai
 
-### 1.2 Not fired
+Gate har file nahi padhta. Woh woh check padhta hai jo aapne chuna, is lesson mein tests. Tests ka word `pass`, `fail`, ya `not-run` ho sakta hai. Gate in teen ko alag rakhta hai. Agar aap doosra check baad mein jodna chaaho, use alag rule chahiye. Is page pe sirf tests hain, taaki ek rule saaf dikhe. Merge ka matlab hai code ko agle hisse mein jaane dena. Gate us jaane ko rokta hai jab word pass na ho. Koi git server yahan nahi chal raha. Program sirf word print karta hai.
 
-Gate tab fire hoti hai jab check chale aur fail ho. Yahan check chala nahi. Isliye na pass, na fail, na fired. Teesra shabd not fired hai, not run ke saath. Paytm ka release green hai, yeh sentence mana hai. Aapne release dekhi nahi. Jenkins SUCCESS bhi nahi tha. Actions tick bhi nahi tha. Gate un dono ke text se apne aap nahi chalti.
+### Fail block hai
 
-Agar kal runner ho aur unit fail ho, tab classroom rule release rokega. Tab bhi Paytm policy nahi kehna jab tak unki file na ho. Aaj ka output not fired hi rahega. Assignment mein bhi fired true mat likhna. Aap rule ka text likhte ho, run ka natija nahi. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+Tests `fail` hon to program `block` print karta hai. Wajah wahi hai jo stage mein thi: galat check ke baad aage badhna galat code ko aage le jaata hai. Gate stage se ek kadam aage hai. Stage pipeline rokta hai. Gate merge rokta hai. Dono ka idea same hai, jagah alag hai. Is page pe Jenkins nahi chal raha aur koi merge button nahi hai. Aap fixed string `fail` se `block` dekhte ho. Fail ko warning mat banao jo merge hone de. Warning chhup jaati hai. Block rukta hai.
 
-## 2. Kya bahar hai
+### Not-run pass nahi hai
 
-### 2.1 UI bahar
+Tests `not-run` hon to bhi `block` hai. Yeh is chapter ka naya hissa hai. Not-run ka matlab check chala hi nahi. Report wale chapter mein ise skip kaha gaya tha. Gate ke liye skip aur not-run dono ka matlab yahi hai: result bana hi nahi. Result bina pass nahi hota. Isliye gate use pass nahi maanta. Sirf word `pass` line `pass` deta hai. Program doosri file pehle not-run pe `block` print karta hai, phir pass pe `pass`. Dono lines isliye hain taaki aap dekh sako ki block default hai aur pass ek khaas word hai. Khaali report, gayab job, ya skip, teeno not-run ki tarah padhe jaate hain is lesson mein. Unhe green mat likho.
 
-Flaky UI gate pe ho to release bina product badle ruk jaati hai. Is classroom rule ne UI ko list se bahar rakha. Pyramid ne UI ko chhota rakha. Dono ek hi reason se: timing, animation, shared data. Paytm ka UI suite is list mein nahi aata. Aap use jodte nahi. Information ke taur pe UI chal sakta hai jab project ho. Rukne ka kaam unit aur named bug check ka hai, is lesson mein.
+### Ek fail kaafi hai
 
-Assignment: nayi yaml jismein checks sirf unit ho, fail_stops_release true, label classroom rule, not_a_live_pipeline true. no_critical_bug ko is nayi file mein mat daalna, taaki ek check wali gate dikhe. Paytm wallet id mat likhna. UI mat jodna. Example output: one check unit, not fired, not a Paytm policy. Purani do-check file mat badalna. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+Gate average nahi nikalta. Teen checks mein se do pass hon aur ek fail, to word pass nahi banta. Is lesson mein program ek hi check dikhata hai, tests, taaki rule saaf rahe. Wahi rule kai checks pe lagta hai: koi ek chosen check pass na ho, merge rukta hai. Khali string bhi pass nahi hai. `""` word `pass` ke barabar nahi. Not-run, skip, aur khali, teeno block hain. Report ka green count gate ko dhokha de sakta hai agar us count mein skip chhupa ho. Gate count nahi padhta. Gate word padhta hai. Word pass ke alawa sab block hai. Isliye doosra program do cases print karta hai, ek block aur ek pass, taaki aap dekh sako pass kitna patla rule hai. Koi server is word ko merge button se nahi jodta. Yeh page sirf rule hai.
 
-### 2.2 Numbers bahar
+| | Pass | Fail | Not-run |
+| --- | --- | --- | --- |
+| Kya hai | Chuna hua check sahi nikla | Check chala, result galat | Check chala hi nahi |
+| Syntax | `pass` | `block` | `block` |
+| Kab use karo | Merge jaane de | Merge roko | Merge roko |
+| Speed ya memory | Ek chala hua sahi check | Ek chala hua galat check | Koi run nahi |
+| Common pitfall | Har green count ko pass kehna | Fail ko warning bana dena | Not-run ko pass likh dena |
 
-Log gate ko percent se bhar dete hain. 80 percent coverage, 99 percent pass. Is file mein percent hai hi nahi. Paytm ka coverage aap invent karke mat bolo. 12 tests aur 1 failed report wali file hai. 70 pyramid picture hai. Teeno ko ek slide pe mat chipkao. Gate ki slide pe sirf do naam, flag, aur not fired. Woh saaf hai. Percent jodte hi jhoot shuru hota hai.
+Sirf `pass` pe gate kholo, kyunki fail aur not-run dono ka matlab hai ki chuna hua check pass nahi hua. Agar report pass 2 dikhaye aur skip 1 chhupa de, gate phir bhi word maangta hai. Word pass na mile to block rehta hai. Count ka green hona gate ko nahi kholta. Yahi wajah hai ki program strings compare karta hai, totals nahi.
 
-Performance ke 50 users bhi is gate mein nahi hain. Load command mvn -B test nahi tha. Gate unit text se judta hai, JMeter se nahi. Paytm ka traffic is rule ko prove nahi karta. Aap layers alag rakhte ho. SDET wahi karta hai: shape alag, report alag, rule alag, load alag. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+Yeh words lesson rules hain. Koi company ki pipeline yahan merge nahi kar rahi. Koi server start nahi hota.
 
-## 3. Track band
+## Example
 
-### 3.1 Kya seekha
+Pehla program tests fail dekhta hai. Line kya hogi?
 
-CI track yahan band hota hai. Aapne Groovy stage dekha, Actions yaml dekhi, report counts padhe, pyramid shape samjha, aur ab gate. Kisi bhi page pe Jenkins, Actions, JMeter, ya k6 start nahi hua. Paytm, Google, LinkedIn, Zomato, Uber stories the. Policies nahi. mvn -B test dono pipeline files mein text tha. Gate us command ka natija nahi hai jab tak run na ho.
-
-Fresher ab yeh bol sakta hai. Test pyramid many fast unit, fewer service, very few UI. Quality gate stops a release when a chosen check fails. Chosen checks here are unit and no_critical_bug. Nothing fired. Paytm is the story. Yeh poora jawab hai bina account ke. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-### 3.2 Yaad
-
-Char lines. Quality gate pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Naam unit aur no_critical_bug hain. not fired, kyunki run nahi hua. UI list mein nahi, kyunki flaky. Paytm policy nahi. Bug count not in file. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-SDET track ke testing modules yahin tak hai. Aap basics, UI, API, frameworks, performance, aur CI padh chuke ho. Har jagah jahan tool nahi tha, aapne text ya plain Java se shape dikhaya. Gate bhi text hai. Fire nahi hui. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-## 4. Bolna
-
-### 4.1 Minute
-
-Ek minute: quality gate release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain. Run nahi hua, isliye not fired. Paytm ki policy nahi hai. UI is list mein nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-Agar woh bug count maangein, bolo not in file. Agar coverage maangein, bolo not in file. Naam aur flag kaafi hain. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-### 4.2 Band
-
-Paytm story hai, source gate yaml hai. 70 aur 12 doosri files hain. Aap unhe gate slide pe nahi laate. Track ka ant yahi hai. not fired. classroom rule. not a live pipeline. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-Aap ab stage, workflow, report, pyramid, aur gate alag alag bol sakte ho. Koi bhi unme se live claim nahi hai. Yahi SDET ka pehla imaandaar jawab hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh classroom gate hai. Release tab rukta hai jab chuna hua check fail ho. Yahan fire nahi hui.
-
-```yaml gate-lesson.yml
-gate: lesson
-checks:
-  - unit
-  - no_critical_bug
-fail_stops_release: true
-label: classroom rule
-not_a_live_pipeline: true
+```java GateFail.java run
+public class GateFail {
+    public static void main(String[] args) {
+        // a failed test blocks the merge
+        String tests = "fail";
+        if (tests.equals("fail")) {
+            System.out.println("block");
+        } else {
+            System.out.println("pass");
+        }
+    }
+}
 ```
 
-Example output, CI mein nahi chalta:
+**Expected output**
 
 ```output
-gate lesson
-checks unit and no_critical_bug
-fail stops the release
-not fired
-label classroom rule
-not a Paytm policy
+block
 ```
 
-### 5.2 Aap agla kya type karte ho
+Tests `fail` hain, isliye line `block` hai. Merge nahi hota, is lesson ke rule mein. Yeh kisi server ka button nahi hai. Fixed string hai. Gate average nahi nikalta, isliye ek fail kaafi hai. Doosre checks ka pass is line ko pass nahi bana deta.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Doosra program not-run aur pass dono dekhta hai. Pehli line kya hogi, aur doosri?
 
-## Speak it
+```java GateCases.java run
+public class GateCases {
+    public static void main(String[] args) {
+        // not-run blocks; only the word pass opens the gate
+        String missed = "not-run";
+        String clean = "pass";
+        if (missed.equals("pass")) {
+            System.out.println("pass");
+        } else {
+            System.out.println("block");
+        }
+        if (clean.equals("pass")) {
+            System.out.println("pass");
+        } else {
+            System.out.println("block");
+        }
+    }
+}
+```
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: A quality gate stops a release when a chosen check fails. | Quality gate release rokta hai jab chuna hua check fail ho.
-line: The checks here are unit and no critical bug. | Yahan checks unit aur no critical bug hain.
-line: The gate did not fire because nothing ran. | Gate fire nahi hui kyunki kuch chala nahi.
-line: UI is not on this gate because it can be flaky. | UI is gate pe nahi hai kyunki woh flaky ho sakta hai.
-line: This is a classroom rule, not a Paytm policy. | Yeh classroom rule hai, Paytm ki policy nahi.
-line: Bug count and coverage are not in the file. | Bug count aur coverage file mein nahi hain.
+```output
+block
+pass
+```
+
+Pehli line `block` hai kyunki `not-run` pass nahi hai. Doosri line `pass` hai kyunki word exactly `pass` hai. Sirf yahi word gate kholta hai. Koi network nahi khuli. Khali string bhi is program mein pass nahi banti, kyunki woh `pass` ke barabar nahi hoti.
+
+Khud try karo. Tests ka word `skip` ho to doosre program jaisa check use pass kyun nahi maanta?
+
+:::answer
+`skip` word `pass` nahi hai, isliye line `block` hogi. Skip aur not-run dono ka matlab check chala nahi. Result bana hi nahi, isliye gate pass nahi deta. Sirf exact word pass merge ko is lesson mein jaane deta hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Tests fail hone pe bhi merge ko jaane dena.
+- Not-run ko pass likh dena. Check chala hi nahi.
+- Skip ko gate ke liye pass maan lena. Result hai hi nahi.
+- Green count ko gate ka pass keh dena jab usme skips hon.
+- Is page ke `block` ko kisi company ki live pipeline keh dena. Yeh lesson rule hai.
 
 ## Summary
 
-- **1. Rule.** Bina naam ke gate adhoora hai. Sirf quality bolna kaafi nahi. Is yaml mein list hai: unit, no_critical_bug. Paytm ke extra checks, jaise security scan, aap jodte nahi jab tak file mein na hon. Security scan not in file. Aap list padhte ho. fail_stops_release true ka matlab classroom mein fail release ko aage nahi jaane deta. Live pipeline nahi hai, isliye aaj koi release nahi ruki. Example output mein dono naam aur not fired likho.
-- **2. Kya bahar hai.** Flaky UI gate pe ho to release bina product badle ruk jaati hai. Is classroom rule ne UI ko list se bahar rakha. Pyramid ne UI ko chhota rakha. Dono ek hi reason se: timing, animation, shared data. Paytm ka UI suite is list mein nahi aata. Aap use jodte nahi. Information ke taur pe UI chal sakta hai jab project ho. Rukne ka kaam unit aur named bug check ka hai, is lesson mein.
-- **3. Track band.** CI track yahan band hota hai. Aapne Groovy stage dekha, Actions yaml dekhi, report counts padhe, pyramid shape samjha, aur ab gate. Kisi bhi page pe Jenkins, Actions, JMeter, ya k6 start nahi hua. Paytm, Google, LinkedIn, Zomato, Uber stories the. Policies nahi. mvn -B test dono pipeline files mein text tha. Gate us command ka natija nahi hai jab tak run na ho.
-- **4. Bolna.** Ek minute: quality gate release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain. Run nahi hua, isliye not fired. Paytm ki policy nahi hai. UI is list mein nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-- **5. Edge.** Lesson choice hai, policy nahi.
+- **Gate.** Chuna hua check pass na ho to merge rukta hai. Is lesson mein check tests hai.
+- **Fail.** Tests fail hon to line `block` hai. Warning se kaam nahi chalta.
+- **Not-run.** Tests not-run hon to bhi `block` hai. Chala hi nahi, woh pass nahi.
+- **Only pass.** Word `pass` hi doosri line `pass` deta hai. Baaki block hai.
+- **No server.** Koi merge server yahan nahi chal raha. Words fixed strings hain.
 
-## Practice Questions
+Agla kaam SDET project Desk suite hai. Wahan ek UI check aur ek API check ek main mein chalenge, phir gate dono words padhega.
 
-1. Quality gate kya hai?
+## Practice
 
-:::answer
-**Jawab:** Pipeline rule jo release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug.
-
-1. Paytm policy nahi hai.
-2. fail_stops_release true hai.
-3. Live pipeline nahi hai.
-4. not fired hai.
-
-**Edges:** Security scan not in file.
-:::
-
-2. Gate fire kyun nahi hui?
+1. Tests `fail` aur tests `not-run` dono pe gate kya karta hai?
 
 :::answer
-**Jawab:** Check chala nahi. mvn -B test text tha. Jo run nahi hua uspe fire nahi hoti.
-
-1. not run aur not fired.
-2. SUCCESS nahi tha.
-3. Tick nahi tha.
-4. Green claim mana hai.
-
-**Edges:** Aaj koi release nahi ruki.
+Dono pe line `block` hai. Fail ka matlab check chala aur galat tha. Not-run ka matlab check chala hi nahi. Dono mein chuna hua check pass nahi hua, isliye merge rukta hai. Sirf word pass gate kholta hai. Koi server yahan merge nahi karta.
 :::
 
-3. UI gate pe kyun nahi hai?
+2. Skip gate ke liye pass kyun nahi hai?
 
 :::answer
-**Jawab:** UI flaky ho sakta hai. Bina product badle release ruk jaayegi. Flaky ka matlab wahi hai.
-
-1. Timing, animation, shared data.
-2. Pyramid ne UI chhota rakha.
-3. Information ho sakta hai.
-4. Paytm UI suite nahi jodte.
-
-**Edges:** Lesson choice hai, policy nahi.
+Skip ka matlab check chala nahi, report wale chapter ki tarah. Result bana hi nahi. Gate pass sirf tab deta hai jab word pass ho. Skip us word ke barabar nahi hai, isliye block hai. Yeh lesson rule hai, live pipeline nahi.
 :::
 
-4. Bug count kyun nahi likhte?
-
-:::answer
-**Jawab:** List file mein nahi hai. 3 critical invent hai. not in file likho.
-
-1. Zero bugs claim nahi.
-2. Screenshot nahi.
-3. Check ka naam hai, list nahi.
-4. Paytm tracker nahi dekha.
-
-**Edges:** Naam likha hai, count nahi.
-:::
-
-5. 70 aur 12 gate pe kyun nahi?
-
-:::answer
-**Jawab:** 70 picture hai. 12 report hai. Gate ke do naam hain. Mix jhoot hai.
-
-1. Coverage percent nahi hai.
-2. 50 users bhi nahi.
-3. Load command alag hai.
-4. Slide pe sirf naam aur not fired.
-
-**Edges:** Percent jodte hi jhoot shuru.
-:::
-
-6. Assignment mein fired true kyun nahi?
-
-:::answer
-**Jawab:** Aap rule ka text likhte ho, run ka natija nahi. Runner nahi hai.
-
-1. Sirf unit check.
-2. Purani file mat badalna.
-3. Wallet id nahi.
-4. UI mat jodna.
-
-**Edges:** not fired likho.
-:::
-
-## Assignment
-
-Nayi yaml: checks sirf unit, fail_stops_release true, label classroom rule, not_a_live_pipeline true. no_critical_bug aur UI mat jodo. Paytm wallet id nahi. Purani file mat badalna. Example output: one check unit, not fired, not a Paytm policy.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Quality gate kya hota hai?
+Quality gate kya karta hai?
 ---
-Pipeline rule jo release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain.
-
-Yeh Paytm policy nahi hai. fail_stops_release true hai. Live pipeline nahi hai.
+Quality gate merge rokta hai jab chuna hua check pass na ho. Is lesson mein woh check tests hai. Fail pe block hai, not-run pe bhi block hai, aur sirf word pass pe pass hai. Koi merge server is page pe nahi chal raha. Aap fixed strings se rule dikhate ho.
 :::
 
 :::qa
-not fired kyun likhte ho?
+Not-run pass kyun nahi hai?
 ---
-Gate tab fire hoti hai jab check chale aur fail ho. Yahan unit chala nahi.
-
-Jenkins aur Actions text the. Green claim nahi. Aaj release nahi ruki.
+Not-run ka matlab check chala hi nahi. Result bana hi nahi, isliye use sahi nahi keh sakte. Report mein ise skip bhi kehte hain. Gate ke liye dono ka matlab same hai: pass nahi. Program pehli line block print karta hai jab word not-run ho. Green count is baat ko chhupa sakta hai, gate nahi chhupata.
 :::
 
 :::qa
-UI is list mein kyun nahi?
+Gate aur Jenkins stage mein farak kya hai?
 ---
-UI flaky ho sakta hai. Bina product badle release ruk jaati hai.
-
-Pyramid ne use chhota rakha. Gate ne use bahar rakha. Dono lesson choices hain.
+Stage pipeline rokta hai jab suite fail ho. Gate merge rokta hai jab chuna hua check pass na ho. Idea same hai, jagah alag hai. Is page pe Jenkins nahi chal raha aur koi merge nahi ho raha. Dono rules lesson text hain. Fail ko warning mat banana, kyunki warning aage badhne deti hai.
 :::
 
 :::qa
-Bug count kyun gayab hai?
+Sirf pass hi gate kyun kholta hai?
 ---
-Check ka naam hai, open list nahi. 3 critical invent hai.
-
-not in file likho. Paytm tracker ka screenshot nahi hai.
+Pass ka matlab chuna hua check chala aur sahi nikla. Fail galat result hai. Not-run missing result hai. Teeno mein se sirf pass merge ko jaane de sakta hai, is lesson mein. Program do lines dikhata hai: not-run pe block, pass pe pass. Koi company pipeline yahan merge nahi kar rahi.
 :::
-
-:::qa
-Pyramid aur report gate se alag kyun hain?
----
-70 picture hai. 12 counts hain. Gate ke paas do naam hain.
-
-Percent file mein nahi. Ek slide pe teenon jhoot ban jaate hain.
-:::
-
-:::qa
-SDET in files se kya kehta hai?
----
-Stage text hai, workflow text hai, report assumption hai, pyramid shape hai, gate rule hai.
-
-Koi live claim nahi. not fired. Paytm story hai, source yaml hai.
-:::
-

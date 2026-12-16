@@ -2,263 +2,156 @@
 title: "Finding the Slow Part"
 slug: finding-bottlenecks
 section: performance-testing
-code: none
-description: "Bottleneck woh sabse dheema hissa hai jo poore path ko limit karta hai. Error, database, pool, lock. Razorpay incident nahi. Numbers assumption hain."
-tags: [bottleneck, database, pool]
+description: "Bottleneck woh hissa hai jis pe baaki wait karte hain. Pehle signal padho, phir part ka naam. Server guess nahi karte. Confirm baad ke real run pe hoga."
+tags: ["bottleneck", "signal", "pool"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Bottleneck woh sabse dheema hissa hai jo poore path ko limit karta hai. Agar database dheema hai to checkout bhi dheema dikhega, chahe app code tez ho. Is chapter mein aap chaar jagah dekhte ho: error rate, slow database, connection pool, aur lock. Yeh Razorpay ka incident nahi hai. Koi outage date nahi hai. Koi loss number nahi hai. Path classroom mein checkout hai. Pichhli table ka 1 percent aur 450 ms is page ka proof nahi hain. Woh alag file thi, PhonePe story, phir bhi assumption. Yahan aap tareeka seekhte ho, result nahi. Tool start nahi hota.
+Naam pehle bol doge to aap ek server ko blame kar dete ho, aur signal abhi table mein pada hai. p95 up hai ya errors up hain, yeh do alag signals hain, aur dono ka part same nahi hota. Interviewer poochta hai ki aap pehle kya padhte ho, signal ya machine ka naam. Asli job mein aap result row se signal likhte ho, phir us signal ke saath ek part ka naam rakhte ho, aur us naam ko tab tak guess kehte ho jab tak real run use confirm na kare. Is page pe woh confirm nahi hota, yahan sirf padhne ka order hai.
 
-Fresher seedha network ko dosh deta hai. Network ho sakta hai, lekin pehle wahi signals dekho jo file mein hain. File look_first mein error_rate, slow_db, pool, aur lock hain. Incident false hai. Razorpay ke engineers apna order rakhte honge. Aap unka order claim nahi karte. Aap classroom order likhte ho aur label lesson assumption rakhte ho. Jab signal na ho, bolo not in file. Andaza ko root cause mat kaho.
+## Definition
 
-## 1. Chaar jagah
+Bottleneck woh hissa hai jis pe baaki system wait karta hai. Aap pehle signal padhte ho, phir part ka naam rakhte ho. Aap server guess nahi karte. English mein is hisse ko bottleneck kehte hain. Signal woh badlaav hai jo result row dikhati hai, jaise p95 up ya errors up.
 
-### 1.1 Error aur database
+Chhota example: signal `p95-up` ke saath part `db` hai. Signal `errors-up` ke saath part `pool` hai. Yeh lesson pairs hain. Aap inhe real run pe baad mein confirm karoge. Yeh page sirf order sikhata hai.
 
-Agar errors badh rahe hon to aur users mat jodo. Yeh pehle chapter ka rule hai, yahan bhi. Razorpay checkout ko classroom mein bhi aur load nahi dete jab errors chal rahe hon. Slow database ka matlab query ya index, jo aapne file mein nahi maapa. Aap slow_db ko list mein rakhte ho taaki yaad rahe kahan dekhna hai. Aap yeh nahi likhte ki unki query kharab hai. Likhte ho: look at the database next, if the error rate is calm and time is high. Time ka number is file mein nahi hai. Use 450 mat bharna.
+## How it works
 
-Error rate high aur time high alag kahani ho sakti hai. Errors pe pehle errors ka reason. Time pe pehle dheema hissa. Dono ko ek slide pe milao to Razorpay down lagta hai. File incident false kehti hai. Down mat likho. Aap order likhte ho: error rate, then database. Order rule hai, measurement nahi. Bina measurement ke root cause nahi hota.
+### Signal pehle kyun
 
-### 1.2 Pool aur lock
+Signal woh column hai jo badla. p95 up ka matlab is lesson mein tail aur slow ho gayi. Errors up ka matlab fails badh gaye. Dono ko ek hi naam "slow" mat do. Slow time ho sakta hai, ya fail ho sakta hai. Order isliye signal se shuru hota hai kyunki naam signal ke bina ek guess hai. Guess galat part pe time barbaad karta hai. Aap table kholte ho, signal likhte ho, phir part. Ulta order yeh kehta hai ki aapne machine pehle choose kar li aur table baad mein fit ki. Interview mein yahi farak poochte hain.
 
-Connection pool woh limit hai jitni database connections ek waqt pe khul sakti hain. Agar pool khatam ho to naye request wait karte hain. Lock ka matlab koi transaction row pakde hue hai aur doosra wait karta hai. Dono bottleneck ho sakte hain. Is file mein pool ka size nahi hai aur lock ka naam nahi hai. Razorpay ka pool size guess mat karo. Likho pool size not in file, lock name not in file. Phir bhi unhe look_first mein rakho, kyunki jagah yaad rakhni hai.
+### p95-up aur db, is lesson mein
 
-Soak test pool ko dheere khaata hai. Spike lock ko achanak dikha sakta hai. Dono scenarios alag file mein hain, 30 aur 5 to 200. Unhe yahan result mat banao. Razorpay ne soak chalaya, yeh sentence mana hai. Aap sirf itna kehte ho: if a long run and a jump exist, look at pool and lock. They do not exist as runs here. Tool off hai. incident false hai.
+Is lesson ka pehla pair signal `p95-up` aur part `db` hai. Database woh jagah hai jahan query wait kar sakti hai, aur tail us wait ko dikha sakti hai. Yeh wajah lesson ke pair ki hai, kisi live server ki diagnosis nahi. Aap yeh nahi kehte ki har slow tail database hai. Aap yeh kehte ho ki is page pe signal pehle aaya, phir part ka naam. Real run pe aap query time, lock, ya index alag se dekho ge. Woh confirm is page pe nahi hai. Aap use baad mein karoge. Abhi program sirf do lines print karta hai taaki order yaad rahe: signal, phir part.
 
-## 2. Kya nahi kehna
+### errors-up aur pool
 
-### 2.1 Andaza
+Doosra pair signal `errors-up` aur part `pool` hai. Pool woh seats hain jo connection ke liye rakhi jaati hain. Seats khatam hon to nayi request error paa sakti hai, jabki CPU theek dikhe. Isliye errors up is lesson mein pool ki taraf ishara karta hai. Yeh phir bhi lesson pair hai. Aap yeh nahi jaante ki kisi company ka pool chhota hai. Aap sirf reading order practice kar rahe ho. Errors up ko database guess se mat badlo, aur p95 up ko pool guess se mat badlo, is page ke pairs mein. Signal decide karta hai kaun sa naam aage aayega. Confirm real run pe hoga. Yeh page woh run nahi karta.
 
-Andaza useful hai jab aap use andaza kaho. Root cause tab hai jab aapne signal maapa ho. Is page pe measurement nahi hai. Razorpay ka root cause likhna jhoot hai. Safe line: the lesson list says look at error rate, database, pool, and lock, and incident is false. Network is list mein nahi, isliye use pehle mat rakho. Agar baad mein team network joode, tab list badlegi. Abhi nahi.
+### Do lines, ek word nahi
 
-Assignment: nayi yaml jismein path search ho, look_first mein sirf error_rate aur slow_db hon, pool aur lock na hon, incident false, label lesson assumption. Razorpay payment id mat likho. 450 ms mat jodo. Example output: search, two places, incident false, not a root cause. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
+Ek word "slow" signal ko mita deta hai. p95 up time hai. Errors up fail hai. Program do lines isliye print karta hai. Pehli line signal ka naam hai. Doosri line part ka naam hai. Aap unhe ek string mein chipkaoge to order gayab ho jaata hai, aur reader part ko pehle padh leta hai. Baad ke real run pe aap wahi order dobara lagate ho. Aap row kholte ho aur dekhte ho kaun sa column badla. Agar p95 ab bhi upar hai, lesson pair db tab tak rehta hai jab tak query time us pair ko confirm na kare. Agar errors upar hain, pair pool hai. Is page pe woh row kisi tool se nahi khulti. Aap sirf order ko do lines mein dekhte ho. Part ko host name mat banao. `db` aur `pool` hisse hain, machine ka address nahi. Address bina signal ke wahi guess hai jise yeh page mana karta hai. Confirm baad mein hoga. Abhi naam signal ke baad aata hai.
 
-### 2.2 Developer ko kya do
+| | Signal first | Server guess |
+| --- | --- | --- |
+| Kya hai | Pehle row ka badlaav | Pehle machine ka naam |
+| Syntax | `signal p95-up` then `part db` | A server name with no signal |
+| Kab use karo | Result table ke baad | Is page pe kabhi nahi |
+| Speed ya memory | Ek column padhna | Galat hissa pe time |
+| Common pitfall | Part ko signal se pehle likh dena | Bina signal ke server blame karna |
 
-Developer ko ek paragraph do, graph nahi. Path checkout. Look first at error rate, then database, then pool, then lock. Pool size not in file. Lock name not in file. incident false. label lesson assumption. Razorpay is the story, not the source. Source bottleneck-lesson.yml hai. Itna packet kaafi hai. CPU percent mat jodo kyunki woh key nahi hai. CPU ho sakta hai dheema hissa, lekin is list mein nahi, isliye not on this list likho.
+Signal first chuno, kyunki part ka naam signal se aata hai. Bina signal ke server ka naam ek guess hai.
 
-Agar developer pooche kitne percent CPU, bolo not in file. Agar pooche kaun si query, bolo not in file. Agar pooche kab outage hua, bolo incident false, no date. Yeh teen jawab fresher ko bachaate hain. Razorpay ke status page ka screenshot mat bhejo. Aapne dekha nahi. File bhejo. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
+Aap is pair ko real run pe baad mein confirm karoge. Yeh page sirf padhne ka order sikhata hai. Yeh kisi company ka incident nahi hai.
 
-## 3. Track band
+## Example
 
-### 3.1 Kya seekha
+Pehla program p95 wala signal aur uska lesson part print karta hai. Doosri line kya hogi?
 
-Performance track yahan band hota hai. Aapne chaar prakar dekhe, do tools ka shape dekha bina start kiye, paanch scenario counts dekhe, ek result table padhi, aur ab bottleneck ka tareeka. Har number pe lesson assumption tha. Flipkart, Amazon, Swiggy, IRCTC, PhonePe, aur Razorpay stories the, traffic nahi. JMeter aur k6 start nahi hue. Agla track CI hai. Wahan Jenkins aur GitHub Actions ka text hoga, process nahi.
-
-Quality gate us track mein define hoga: ek pipeline rule jo release rokta hai jab chuna hua check fail ho. Use is bottleneck list se mat milana. List dheeme hisse ki jagah hai. Gate release ka rukna hai. Razorpay release is file se nahi rukti. incident false wahi yaad dilata hai. Aap dono shabdon ko alag rakhoge.
-
-### 3.2 Yaad
-
-Char lines. Bottleneck sabse dheema hissa hai jo poora path rokta hai. Chaar jagah: error rate, database, pool, lock. incident false. Root cause nahi, kyunki measurement nahi. Razorpay story hai. 450 ms is file mein nahi. Pool size not in file. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-
-Aap performance ko bina tool chalaye samjha sakte ho. Yeh track ka maksad tha. Agle track mein bhi process off rahega, lekin pipeline ka text dikhega. Test command mvn -B test hoga, load command nahi. Dono ko milana mat. Load yahan khatam. CI agla hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-
-## 4. Bolna
-
-### 4.1 Minute
-
-Ek minute: bottleneck woh dheema hissa hai jo poore checkout path ko limit karta hai. Main error rate, database, pool, aur lock dekhta hoon. Yeh Razorpay incident nahi hai. Pool size file mein nahi hai. Main root cause nahi likhta. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-
-Agar woh network poochein, bolo woh is list mein nahi, pehle file ki chaar jagah. Andaza ko andaza kaho. Measurement ke bina cause nahi. File bhejo, screenshot nahi. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-
-### 4.2 Band
-
-Razorpay story hai, source nahi. Source bottleneck lesson yaml hai. Agle track pe pipeline text hoga. Quality gate wahan define hoga, yahan nahi. Load command aur test command alag rahenge. Aap farq jaante ho. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-
-Performance track khatam. Numbers assumptions the. Tools off the. Bottleneck ek tareeka hai, ek outage nahi. Itna interview ke liye kaafi hai jab tak asli run na ho. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh list jagah batati hai. Razorpay incident nahi. Measurement nahi hai.
-
-```yaml bottleneck-lesson.yml
-label: lesson assumption
-path: checkout
-look_first:
-  - error_rate
-  - slow_db
-  - pool
-  - lock
-incident: false
+```java SlowSignal.java run
+public class SlowSignal {
+    public static void main(String[] args) {
+        // read the signal first, then name the part
+        System.out.println("signal p95-up");
+        System.out.println("part db");
+    }
+}
 ```
 
-Example output, CI mein nahi chalta:
+**Expected output**
 
 ```output
-label lesson assumption
-path checkout
-look first error_rate slow_db pool lock
-incident false
-pool size not in file
-not a root cause
-tool not started
+signal p95-up
+part db
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line signal hai, p95 up. Doosri line part hai, db. Order signal phir part hai. Yeh lesson pair hai, live diagnosis nahi. Aap ise real run pe baad mein confirm karoge. Is page pe koi database start nahi hota.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Doosra program errors wala signal print karta hai. Part kaun sa hai?
 
-## Speak it
+```java ErrorSignal.java run
+public class ErrorSignal {
+    public static void main(String[] args) {
+        // rising errors name the pool in this lesson
+        System.out.println("signal errors-up");
+        System.out.println("part pool");
+    }
+}
+```
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: A bottleneck is the slowest part that limits the whole path. | Bottleneck woh dheema hissa hai jo poore path ko limit karta hai.
-line: I look at error rate, the database, the pool, and the lock. | Main error rate, database, pool, aur lock dekhta hoon.
-line: This is not a Razorpay incident. | Yeh Razorpay ka incident nahi hai.
-line: Pool size file mein nahi hai.
-line: I do not call a guess a root cause. | Main andaze ko root cause nahi kehta.
-line: A quality gate is a different word and comes later. | Quality gate alag shabd hai aur baad mein aata hai.
+```output
+signal errors-up
+part pool
+```
+
+Signal `errors-up` hai aur part `pool` hai. Errors badhne ko is lesson mein pool se joda gaya hai, database se nahi. Yeh bhi lesson pair hai. Confirm baad mein hoga. Program koi server guess print nahi karta.
+
+Khud try karo. Agar aap pehle `part db` likho aur signal na likho, woh line kis column ki hai, signal ya guess?
+
+:::answer
+Woh guess hai. Part ka naam signal ke bina table se nahi aaya. Is page ka order pehle `signal p95-up` hai, phir `part db`. Signal hataoge to naam ek server guess ban jaata hai. Confirm is page pe hota nahi.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Server ka naam signal se pehle bol dena.
+- Har slow tail ko database keh dena. Is page pe woh ek lesson pair hai.
+- Errors up ko p95 up ka hi naam de dena. Dono signals alag hain.
+- Lesson pair ko kisi company ka incident keh dena. Confirm baad ke real run pe hoga.
+- CPU theek hai isliye pool ko chhod dena. Errors up is lesson mein pool ki taraf ishara karta hai.
 
 ## Summary
 
-- **1. Chaar jagah.** Agar errors badh rahe hon to aur users mat jodo. Yeh pehle chapter ka rule hai, yahan bhi. Razorpay checkout ko classroom mein bhi aur load nahi dete jab errors chal rahe hon. Slow database ka matlab query ya index, jo aapne file mein nahi maapa. Aap slow_db ko list mein rakhte ho taaki yaad rahe kahan dekhna hai. Aap yeh nahi likhte ki unki query kharab hai. Likhte ho: look at the database next, if the error rate is calm and time is high. Time ka number is file mein nahi hai. Use 450 mat bharna.
-- **2. Kya nahi kehna.** Andaza useful hai jab aap use andaza kaho. Root cause tab hai jab aapne signal maapa ho. Is page pe measurement nahi hai. Razorpay ka root cause likhna jhoot hai. Safe line: the lesson list says look at error rate, database, pool, and lock, and incident is false. Network is list mein nahi, isliye use pehle mat rakho. Agar baad mein team network joode, tab list badlegi. Abhi nahi.
-- **3. Track band.** Performance track yahan band hota hai. Aapne chaar prakar dekhe, do tools ka shape dekha bina start kiye, paanch scenario counts dekhe, ek result table padhi, aur ab bottleneck ka tareeka. Har number pe lesson assumption tha. Flipkart, Amazon, Swiggy, IRCTC, PhonePe, aur Razorpay stories the, traffic nahi. JMeter aur k6 start nahi hue. Agla track CI hai. Wahan Jenkins aur GitHub Actions ka text hoga, process nahi.
-- **4. Bolna.** Ek minute: bottleneck woh dheema hissa hai jo poore checkout path ko limit karta hai. Main error rate, database, pool, aur lock dekhta hoon. Yeh Razorpay incident nahi hai. Pool size file mein nahi hai. Main root cause nahi likhta. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-- **5. Edge.** Pehle network dosh dena fresher wali galti hai.
+- **Bottleneck.** Woh hissa hai jis pe baaki wait karte hain. Naam signal ke baad aata hai.
+- **Order.** Pehle signal, phir part. Server guess is page ka pehla step nahi hai.
+- **p95-up.** Is lesson mein part `db` hai. Yeh diagnosis nahi, reading pair hai.
+- **errors-up.** Is lesson mein part `pool` hai. Fails aur slow tail alag signals hain.
+- **Confirm later.** Real run pe aap pair ko confirm karoge. Yeh page sirf order sikhata hai.
 
-## Practice Questions
+Agla course Testing in CI/CD hai. Wahan aap suite ko ek stage mein chalana seekhoge, aur Jenkins is build mein start nahi hoga.
 
-1. Bottleneck kya hai?
+## Practice
 
-:::answer
-**Jawab:** Sabse dheema hissa jo poore path ko limit karta hai. Checkout dheema dikhega agar database dheema ho.
-
-1. Yeh Razorpay incident nahi hai.
-2. Date nahi hai.
-3. Loss number nahi hai.
-4. 450 ms is file mein nahi.
-
-**Edges:** Andaza root cause nahi hai.
-:::
-
-2. look_first mein kya hai?
+1. p95-up aur errors-up ka lesson part alag kyun hai?
 
 :::answer
-**Jawab:** error_rate, slow_db, pool, lock. Network pehle nahi. incident false.
-
-1. Errors pe aur load nahi.
-2. Order rule hai, measurement nahi.
-3. Down mat likho.
-4. Label assumption hai.
-
-**Edges:** Unka order claim nahi.
+p95-up tail ka signal hai, isliye is lesson ka part db hai. errors-up fails ka signal hai, isliye is lesson ka part pool hai. Dono ko ek naam slow mat do. Yeh pairs reading exercise hain. Aap inhe real run pe baad mein confirm karoge. Yeh page sirf order sikhata hai.
 :::
 
-3. Pool aur lock file mein kitne hain?
+2. Bina signal ke `part db` kyun guess hai?
 
 :::answer
-**Jawab:** Size nahi, naam nahi. not in file likho. Jagah list mein hai.
-
-1. Pool connections ki limit hai.
-2. Lock wait badha sakta hai.
-3. Razorpay size guess nahi.
-4. Soak result yahan nahi.
-
-**Edges:** Tool off hai.
+Part ka naam tab banta hai jab signal pehle likha ho. Signal na ho to db ek machine ka naam hai jo aapne choose kiya. Is page ka order `signal p95-up` phir `part db` hai. Ulta order table ko baad mein fit karta hai. Confirm is page pe nahi hota.
 :::
 
-4. Developer ko kya dete ho?
-
-:::answer
-**Jawab:** Ek paragraph: path, chaar jagah, gayab keys, incident false, source file.
-
-1. Graph nahi.
-2. CPU percent nahi.
-3. Screenshot nahi.
-4. Razorpay source nahi hai.
-
-**Edges:** Status page mat bhejo.
-:::
-
-5. Quality gate is list se alag kyun hai?
-
-:::answer
-**Jawab:** Gate release rokta hai. List dheeme hisse ki jagah hai. Gate agle track mein define hoga.
-
-1. Razorpay release is file se nahi rukti.
-2. incident false yaad dilata hai.
-3. Load command alag hai.
-4. mvn -B test load nahi hai.
-
-**Edges:** Dono shabd alag rakho.
-:::
-
-6. Network ko pehle kyun nahi rakhte?
-
-:::answer
-**Jawab:** Woh look_first mein nahi hai. Pehle file ki chaar jagah. List baad mein badal sakti hai.
-
-1. Andaza ko andaza kaho.
-2. Root cause measurement hai.
-3. Abhi measurement nahi.
-4. Safe line list aur flag hai.
-
-**Edges:** Pehle network dosh dena fresher wali galti hai.
-:::
-
-## Assignment
-
-Nayi yaml: path search, look_first mein sirf error_rate aur slow_db, incident false, label lesson assumption. Pool aur lock mat jodo. Razorpay payment id mat likho. 450 ms mat jodo. Example output: search, two places, incident false, not a root cause.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Bottleneck kya hota hai?
+Bottleneck kya hai, aur aap use kaise naam dete ho?
 ---
-Sabse dheema hissa jo poore path ko limit karta hai. Database dheema ho to checkout dheema dikhta hai.
-
-Yeh Razorpay incident nahi hai. Date aur loss number nahi hain. Tool start nahi hota.
+Bottleneck woh hissa hai jis pe baaki system wait karta hai. Aap pehle signal padhte ho, jaise p95-up ya errors-up, phir part ka naam rakhte ho. Is lesson mein p95-up ka part db hai aur errors-up ka part pool hai. Yeh reading pairs hain. Aap inhe real run pe baad mein confirm karoge. Yeh page sirf order sikhata hai.
 :::
 
 :::qa
-Pehle kahan dekhte ho?
+Server ka naam pehle kyun nahi bolte?
 ---
-error rate, phir database, phir pool, phir lock. Network is list mein nahi.
-
-incident false hai. Order rule hai, unka internal order nahi. 450 ms mat bharna.
+Naam signal ke bina ek guess hai. Guess galat part pe time le jaata hai. Order yeh hai ki table se signal likho, phir part. Ulta order yeh kehta hai ki machine pehle choose ho gayi aur row baad mein fit hui. Is page pe koi server start nahi hota aur koi incident file nahi hai.
 :::
 
 :::qa
-Pool size kyun nahi likhte?
+p95-up ko pool se kyun nahi jodte, is lesson mein?
 ---
-File mein size nahi hai. Razorpay ka size guess nahi karte. not in file likhte ho.
-
-Jagah list mein rehti hai. Soak ko result mat banao.
+Is page pe p95-up ka pair db hai, kyunki tail wait ko dikhati hai aur lesson us wait ko database se jodta hai. errors-up ka pair pool hai, kyunki fails seats khatam hone pe aa sakte hain. Signals ko aapas mein mat badlo. Yeh diagnosis nahi hai. Confirm real run pe hoga.
 :::
 
 :::qa
-Root cause kab likhte ho?
+Is page pe aap confirm kyun nahi karte?
 ---
-Jab signal maapa ho. Is page pe measurement nahi hai. Andaza ko andaza kaho.
-
-Safe line list aur incident false hai. Down mat likho.
+Confirm ke liye real run chahiye, jismein query time ya pool ki free seats dikhein. Woh run yahan nahi hai. Program sirf signal aur part print karta hai. Aap order seekhte ho: signal pehle, naam baad mein. Real run baad mein aayega, aur tab aap is lesson pair ko check karoge.
 :::
-
-:::qa
-Developer ko kya bhejte ho?
----
-Path, chaar jagah, gayab keys, label, aur source file. Graph nahi.
-
-CPU percent nahi. Status page nahi. Razorpay source nahi hai.
-:::
-
-:::qa
-Quality gate yahan kyun nahi hai?
----
-Gate release rokta hai. Yeh list dheeme hisse ki jagah hai. Define agle track mein hoga.
-
-Razorpay release is yaml se nahi rukti. Load command aur mvn -B test alag hain.
-:::
-

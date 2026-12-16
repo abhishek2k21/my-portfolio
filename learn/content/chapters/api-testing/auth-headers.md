@@ -2,46 +2,71 @@
 title: "Auth Headers"
 slug: auth-headers
 section: api-testing
-description: "Authorization demo-token pass hai. Khali token fail. Galat naam fail. 401 missing header ka naam hai. Koi request nahi."
-tags: [auth, header, token]
+description: "Auth header woh token hai jise server pehle se trust karta hai. Header gayab ho ya token galat ho, dono pe 401 aata hai. Test token print nahi karta."
+tags: ["auth", "header"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Auth header ka naam Authorization hai aur value ek token hai. Lesson value demo-token hai. HeaderCheck teen cases print karta hai: pass demo token, fail empty token, fail wrong header. AuthMissing header present pe pass aur missing pe fail 401 missing header. Yeh IRCTC ki live login nahi hai. Yeh classroom ticket API hai. Koi request nahi jaati. 401 yahan ek naam hai jo aap tab use karte ho jab header gayab ho. Server ne yeh 401 nahi bheja. Aapne condition likhi. Real key is file mein nahi hai.
+Bina header ke request card tak pahunchti hai aur aap use 200 samajh lete ho. Server us request ko jaanta hi nahi, isliye jawab 401 hona chahiye. Galat token bhi 401 hai, kyunki trust us value pe hai jo pehle se thi. Test woh value screen pe nahi likhta. Asli job mein report mein token ki copy reh jaati hai, isliye yahan sirf 200 ya 401 print hota hai aur lesson token desk-40 production secret nahi hai.
 
-Fresher token ko URL mein chipka deta hai ya report mein paste kar deta hai. Dono galat hain. Header mein naam rakho. Report mein sirf present ya missing likho, value tabhi jab woh lesson word ho. IRCTC jaisi site ki session id bahut sensitive hoti hai. Aap classroom word se seekhte ho. Galat header naam X-Other fail hai kyunki contract Authorization maangta hai. Koi bhi custom naam tab tak theek nahi jab tak lesson contract use na kahe. Yahan contract Authorization hai.
+## Definition
 
-## 1. Naam aur value
+Auth header woh line hai jo token ko request ke saath le jaati hai. English mein ise Authorization header kehte hain. Token woh value hai jise server pehle se trust karta hai. Header gayab ho to status 401 hai. Token galat ho to status 401 hai. Header Authorization ho aur token lesson value se mile to status 200 hai. Chhota example: header maujood ho aur token desk-40 ho to line 200 hai. Header null ho to line 401 hai. Galat token pe bhi 401 hai. Test token ki value print nahi karta. desk-40 lesson token hai, production secret nahi.
 
-### 1.1 Teen results
+## How it works
 
-HeaderCheck pehle naam dekhta hai. Authorization na ho to fail wrong header, value sahi hone pe bhi. Naam sahi ho aur value khaali ho to fail empty token. Naam sahi aur value demo-token ho to pass. Teesri shart unexpected value ko fail unexpected deti hai, sample mein nahi chalti. IRCTC jaisa client token bhejta hoga. Aap demo-token ke alawa kuch print nahi karte. Order of checks matter karta hai: naam pehle, khali baad, exact value aakhir. Ulta order empty ko wrong header bol sakta hai. Message galat ho jayega.
+### Trust pehle se hai, test use prove nahi karta
 
-Bearer shabd is lesson mein nahi hai. Value sirf demo-token hai. Asli scheme baad mein padhna, jab project ho. IRCTC ka header format claim nahi karte. Aap naam Authorization lock karte ho. Scheme mix karne se sample tootega. Assignment mein Bearer demo-token ko alag class mein pass kar sakte ho agar aap expected badal do. Purani file mein Bearer mat jodna. Output teen lines locked hain. Naya scheme naya test hai.
+Server token ko is request mein invent nahi karta. Koi pehle se us value ko trust kar chuka hai. Test woh trust check karta hai, naya trust nahi banata. Is page pe trusted value desk-40 hai. Yeh lesson token hai. Production secret nahi hai. Ise report mein, log mein, ya screenshot mein mat chhodna, chahe yeh jhoothi value ho. Aadat wahi hai jo asli token pe chalegi. Program compare karti hai aur sirf status print karti hai. `println` token ko nahi chhuta. Output mein 200 ya 401 hai, desk-40 nahi.
 
-Authorization demo-token pass hai. Khali token fail hai. Galat naam fail hai. Token lesson hai.
+Header ka naam Authorization hai. Koi aur naam, ya null, missing hai. Missing pe server request ko identify nahi kar pata, isliye 401 hai. 401 client family hai. Server toota nahi. Client ne woh cheez nahi bheji jise server trust karta hai. 404 id ki baat hai. 401 identity ki baat hai. Dono ko ek ticket mein mat likho.
 
-```java HeaderCheck.java run
-public class HeaderCheck {
-    static String check(String name, String value) {
-        if (!name.equals("Authorization")) {
-            return "fail wrong header";
+### Galat token bhi 401 hai, alag row
+
+Header maujood ho aur token desk-40 na ho, to bhi 401 hai. Number same hai, row alag hai. Missing pe aap kehte ho header gayab hai. Galat token pe aap kehte ho header tha aur value trusted list mein nahi thi. Sirf 401 likhoge to developer yeh nahi jaanta ki header jodna hai ya value badalni hai. Doosra program pehle null header bhejta hai, phir Authorization ke saath galat token. Dono lines 401 hain. Token ka text output mein nahi aata. `wrong` source mein compare ke liye hai, print ke liye nahi.
+
+Pehla program tab 200 deta hai jab naam Authorization ho aur token desk-40 ho. Dono shartein ek saath chahiye. Naam sahi ho aur token galat ho to 200 nahi. Token sahi ho aur naam null ho to bhi 200 nahi. Order yeh hai: pehle naam, phir value. Ulta likhoge to null token pe aap galat header ka message bana doge. Is code mein dono 401 laute hain, message ek number hai. Prose row ka naam rakhti hai.
+
+### Lesson value source mein hai, screen pe nahi
+
+desk-40 source mein isliye hai kyunki compare ko koi value chahiye. Woh production secret nahi hai. Agar yeh asli key hoti, file git mein reh jaati. Lesson value chhoti aur jaani pehchaani hai, taaki koi use live samajh kar copy na kare. Phir bhi test use print nahi karta. Wajah yeh hai ki print log mein chali jaati hai. Log share hota hai. Header ki presence bolna kaafi hai: Authorization tha, ya nahi tha. Value tab likho jab woh lesson word ho aur aap jaan boojh kar padha rahe ho. Output fence mein value nahi hai.
+
+Build kisi server ko call nahi karti. Koi socket nahi khulta. `allow` do strings leta hai aur number lautaata hai. Asli server token ko apni store se milata. Yahan store ek literal hai. Result har machine pe same rehta hai.
+
+401 aur 200 ka farak report ki pehli line hona chahiye. Tester aksar body ka naam dekh kar header bhool jaata hai. Naam Meera tab bhi aa sakta hai jab header missing ho, kyunki purani copy body mein reh gayi ho. Status 401 us copy ko pass nahi banne deta. Isliye pehle header check karo, phir body. Galat order se aap paid card dikha doge jis request ko server jaanta hi nahi. Lesson token tab bhi print mat karo jab status 200 ho. Match ka matlab value screen pe likhna nahi hai.
+
+| | Missing header | Wrong token |
+| --- | --- | --- |
+| Kya hai | Authorization aaya hi nahi | Naam sahi hai, value trusted nahi |
+| Syntax | header null, status `401` | token match nahi, status `401` |
+| Kab use karo | Jab request pe header hi na ho | Jab header ho aur value alag ho |
+| Speed ya memory | Ek null check | Ek `equals`, value print nahi |
+| Common pitfall | 401 ko 500 kehna | Token ko output mein likh dena |
+
+Dono rows chuno, kyunki number 401 same hai aur fix alag hai. Missing pe header jodo. Galat value pe token badlo, use print mat karo.
+
+## Example
+
+Pehla program header Authorization aur lesson token bhejta hai. Output se pehle guess karo: 200 aayega ya 401. Token print hoga ya nahi.
+
+```java LessonAuth.java run
+public class LessonAuth {
+    static int allow(String headerName, String token) {
+        if (headerName == null || !headerName.equals("Authorization")) {
+            return 401;
         }
-        if (value.isEmpty()) {
-            return "fail empty token";
+        if (token == null || !token.equals("desk-40")) {
+            return 401;
         }
-        if (value.equals("demo-token")) {
-            return "pass demo token";
-        }
-        return "fail unexpected";
+        return 200;
     }
 
     public static void main(String[] args) {
-        // The token is a lesson word. No request leaves this program.
-        System.out.println(check("Authorization", "demo-token"));
-        System.out.println(check("Authorization", ""));
-        System.out.println(check("X-Other", "demo-token"));
+        // lesson token desk-40 is not printed; it is not a production secret
+        System.out.println(allow("Authorization", "desk-40"));
     }
 }
 ```
@@ -49,32 +74,29 @@ public class HeaderCheck {
 **Expected output**
 
 ```output
-pass demo token
-fail empty token
-fail wrong header
+200
 ```
 
-### 1.2 Missing
+Naam Authorization hai aur token lesson value se milta hai, isliye 200 hai. Token output mein nahi hai. desk-40 lesson token hai, production secret nahi. Build kisi server ko call nahi karti.
 
-AuthMissing boolean leta hai. true pass header present. false fail 401 missing header. 401 HTTP chapter ki client family hai. Aap body nahi padhte. IRCTC ki error HTML ho sakti hai. Skip likho. Yeh status ka naam hai jo aap condition se dete ho, socket se nahi. Program mein koi URL nahi. Aap present ko value se alag rakhte ho. Present ka matlab naam aaya. Value sahi hai ya nahi, HeaderCheck ka kaam hai. Do programs, do sawal. Ek sawal: hai ya nahi. Doosra: value theek hai ya nahi.
+Doosra program pehle header hataata hai, phir galat token bhejta hai. Output se pehle guess karo: dono lines kaun sa number hongi.
 
-401 ko 403 se mat milao. 401 matlab aap kaun ho yeh nahi pata, header missing ya token kharab. 403 matlab pata hai aur ijazat nahi. Lesson mein 403 nahi hai. IRCTC jaisa system dono use karta hoga. Aap sirf 401 ko missing se jodte ho. Galat token ko HeaderCheck unexpected maan sakta hai, sample mein nahi. Report mein exact shabd likho: missing header, not forbidden. Forbidden 403 ka area hai. Galat shabd galat team ko ticket bhejta hai.
-
-Header ho to pass. Na ho to fail 401. Yeh status ka naam hai, asal HTTP response nahi.
-
-```java AuthMissing.java run
-public class AuthMissing {
-    static String gate(boolean present) {
-        if (present) {
-            return "pass header present";
+```java AuthReject.java run
+public class AuthReject {
+    static int allow(String headerName, String token) {
+        if (headerName == null || !headerName.equals("Authorization")) {
+            return 401;
         }
-        return "fail 401 missing header";
+        if (token == null || !token.equals("desk-40")) {
+            return 401;
+        }
+        return 200;
     }
 
     public static void main(String[] args) {
-        // No Authorization header is sent anywhere.
-        System.out.println(gate(true));
-        System.out.println(gate(false));
+        // a missing header is 401, and a wrong token is 401; the token is not printed
+        System.out.println(allow(null, "desk-40"));
+        System.out.println(allow("Authorization", "wrong"));
     }
 }
 ```
@@ -82,207 +104,72 @@ public class AuthMissing {
 **Expected output**
 
 ```output
-pass header present
-fail 401 missing header
+401
+401
 ```
 
-## 2. Secret
+Pehli line missing header hai, isliye 401. Doosri line header hai aur token trusted value nahi hai, isliye phir 401. Dono rows alag hain. Output mein token ka text nahi hai.
 
-### 2.1 Kahan likhein
+Khud try karo. Header null ho to kaun sa number aata hai? Authorization ho aur token galat ho to kaun sa number aata hai? desk-40 output mein kyun nahi hai?
 
-demo-token isliye print ho sakta hai kyunki woh jhoothi hai. Real IRCTC session print nahi honi chahiye. Aap galti se dekh lo to line se hatao aur rotate kauno. Classroom mein rotate karne ko kuch hai hi nahi. Habit likho. Report mein pass header present kaafi hai. Value dobara likhna leak hai. Log bhi leak hai. Test output CI mein save hota hai. CI is course mein header nahi bhejta, phir bhi aap output ko saaf rakhte ho. Program ka output saaf hai. Use kharab mat karo assignment mein real key laga kar.
-
-URL mein token query mat banao. ?token=demo-token logs mein chhap jata hai. Header behtar hai kyunki kai servers query ko alag log karte hain. IRCTC jaisi site pe yeh common mistake hai. Aap classroom mein bhi query token nahi rakhte. HeaderCheck query dekhta hi nahi. Agar koi query bheje to woh is test ka scope nahi. Alag bug: token in query. Use header bug se mat milao. Do leaks, do tickets.
-
-### 2.2 Kis request pe
-
-Har request pe header zaroori nahi. Login token deta hai. Create aur fetch use karte hain. Negative folder mein ek request bina header ke 401 expect karti hai. IRCTC jaisi booking pe login alag hota hai, ticket alag. Aap classroom mein yahi split rakhte ho. Collection ke folders yahi kehte the: auth, orders, negative. Header test orders pe hai, login pe nahi. Galat request pe assert galat fail dega. Naam likho: request create, header Authorization.
-
-Token expire ho to naya login, purana header nahi. Lesson mein expire nahi hai. IRCTC session expire hoti hogi. Aap clock nahi chalate. Aap ek line likhte ho: expired token is a later case, not this sample. Sample teen lines time pe depend nahi karti. Time aaya to flaky. Header check deterministic hai kyunki string compare hai. Date.now mat lagana. Woh output badal dega.
-
-## 3. 401 ka report
-
-### 3.1 Facts
-
-401 report: request create, header Authorization missing, expected 401, actual 401, body skipped. Agar actual 200 aaye bina header ke to fail: expected 401 actual 200, server ne open chhod diya. IRCTC jaisi API ko bina token ke ticket nahi dena chahiye. Aap classroom mein yahi expect karte ho. 200 bina header ke security bug hai, success nahi. Use pass mat kaho. Family success hone ke baad bhi expected 401 tha. Exact code jeetta hai.
-
-Value report mein mat likho chahe fail ho. fail empty token kaafi hai. demo-token bhi sirf is lesson ke pass line mein hai kyunki woh public classroom word hai. IRCTC ka real cookie nahi. Aap assignment mein apna word choose karo, jaise lesson-token-2, aur use pass line mein rakho. Real booking id mat rakho. Program ko string compare karne do. Network mat dena.
-
-### 3.2 Galat jagah
-
-Token ki ek jagah honi chahiye. Lesson mein header. Query nahi. Body tab jab koi contract clearly kahe ki login body mein password hai, token nahi. Password aur token alag hain. IRCTC login password body mein ho sakta hai aur baad ki calls header mein. Aap dono ko ek field mat banao. Login request header test nahi hai. Create request header test hai. Collection folders yeh yaad dilate hain. Galat folder galat assert hai.
-
-Do headers ek saath, Authorization aur X-Other, tab pass nahi jab contract ek maange. Extra header ignore ho sakta hai ya nahi, contract kahe. Lesson mein extra ko alag case mat banao. Sample X-Other ko akela bhejta hai aur fail karta hai. Dono saath nayi class mein. IRCTC ke extra headers ka claim nahi. Aap ek required naam seekhte ho. Required missing hai to 401. Required present hai aur value theek hai to pass. Extra baad ki baat.
-
-## 4. Negative se pehle
-
-### 4.1 Alag case
-
-Header ke teen results negative folder ki shuruaat hain, lekin amount ke negative alag hain. Mat milao. IRCTC ticket amount galat ho to 400. Header missing ho to 401. Ek request mein dono galat hon to do bugs chhup jaate hain. Ek galat cheez ek request. Happy path ek. Missing ek. Empty ek. Agle chapter amount required, type, aur range. Aap pehle header saaf karo. Phir body ke negatives. Order se debug hota hai.
-
-Assignment: nayi class jo lesson-token-2 pe pass kare, khali pe fail empty, aur naam Cookie pe fail wrong header. Concept-model nahi, seedha Java. IRCTC URL nahi. HeaderCheck.java mat badalna. Teen lines. Real PNR mat likhna. Cookie is lesson mein required nahi hai. Fail theek hai. Aap dekhoge ki naam match exact hai. cookie aur Cookie alag ho sakte hain. Sample exact Authorization maangta hai. Case bhi exact rakho.
-
-### 4.2 Yaad
-
-Char lines: naam exact, value lesson, missing ka code 401, value report se bahar. IRCTC story hai. Call nahi. Yahi auth chapter hai. Aap negative chapter mein body ke galat values padhoge, header ko wahan dobara mat samjho. Ek baar yahan lock karo. Phir amount. Phir contract jo kehta hai kaun si keys honi chahiye. Header bhi ek required key hai, body se alag.
-
-Interview mein bolo: I send Authorization only on the calls that need it, I expect 401 when it is missing, and I never print a real token. The lesson word is demo-token. I did not call IRCTC. Phir teen lines dikhao. Bearer ka syntax tab bolo jab aapne use project mein dekha ho. Yahan nahi dekha. Sach chhota hai aur kaafi hai.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The header name is Authorization. | Header ka naam Authorization hai.
-line: Lesson token demo-token hai.
-line: A missing header expects 401. | Missing header 401 expect karta hai.
-line: I do not put the token in the URL. | Token URL mein nahi rakhta.
-line: I do not print a real session. | Real session print nahi karta.
-line: I did not call IRCTC. | Maine IRCTC ko call nahi kiya.
+:::answer
+Dono pe 401 aata hai. Pehla row missing header hai. Doosra row galat token hai. Number same hai, fix alag hai. Test token print nahi karta, isliye output mein sirf 401 hai. desk-40 lesson token hai, production secret nahi.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Missing header ko 500 kehna. 401 client ki identity hai, server fail nahi.
+- Galat token aur missing header ko ek hi row maan lena, sirf isliye ki number 401 hai.
+- Token ko `println` kar dena. Test value print nahi karta.
+- desk-40 ko production secret samajhna. Yeh lesson token hai.
+- Header ka naam chhod kar sirf token check karna. Naam Authorization hona chahiye.
 
 ## Summary
 
-- **1. Naam aur value.** HeaderCheck pehle naam dekhta hai. Authorization na ho to fail wrong header, value sahi hone pe bhi. Naam sahi ho aur value khaali ho to fail empty token. Naam sahi aur value demo-token ho to pass. Teesri shart unexpected value ko fail unexpected deti hai, sample mein nahi chalti. IRCTC jaisa client token bhejta hoga. Aap demo-token ke alawa kuch print nahi karte. Order of checks matter karta hai: naam pehle, khali baad, exact value aakhir. Ulta order empty ko wrong header bol sakta hai. Message galat ho jayega.
-- **2. Secret.** demo-token isliye print ho sakta hai kyunki woh jhoothi hai. Real IRCTC session print nahi honi chahiye. Aap galti se dekh lo to line se hatao aur rotate kauno. Classroom mein rotate karne ko kuch hai hi nahi. Habit likho. Report mein pass header present kaafi hai. Value dobara likhna leak hai. Log bhi leak hai. Test output CI mein save hota hai. CI is course mein header nahi bhejta, phir bhi aap output ko saaf rakhte ho. Program ka output saaf hai. Use kharab mat karo assignment mein real key laga kar.
-- **3. 401 ka report.** 401 report: request create, header Authorization missing, expected 401, actual 401, body skipped. Agar actual 200 aaye bina header ke to fail: expected 401 actual 200, server ne open chhod diya. IRCTC jaisi API ko bina token ke ticket nahi dena chahiye. Aap classroom mein yahi expect karte ho. 200 bina header ke security bug hai, success nahi. Use pass mat kaho. Family success hone ke baad bhi expected 401 tha. Exact code jeetta hai.
-- **4. Negative se pehle.** Header ke teen results negative folder ki shuruaat hain, lekin amount ke negative alag hain. Mat milao. IRCTC ticket amount galat ho to 400. Header missing ho to 401. Ek request mein dono galat hon to do bugs chhup jaate hain. Ek galat cheez ek request. Happy path ek. Missing ek. Empty ek. Agle chapter amount required, type, aur range. Aap pehle header saaf karo. Phir body ke negatives. Order se debug hota hai.
-- **5. Edge.** IRCTC ka header format claim nahi hai.
+- **Header.** Authorization token ko le jaata hai jise server pehle se trust karta hai.
+- **200.** Naam Authorization ho aur lesson token mile to status 200 hai.
+- **401.** Header missing ho to 401 hai. Token galat ho to bhi 401 hai.
+- **Print nahi.** Test token ki value print nahi karta. Output mein sirf status hai.
+- **Lesson.** desk-40 lesson token hai, production secret nahi. Build kisi server ko call nahi karti.
 
-## Practice Questions
+Agla chapter Negative API Cases hai. Wahan jaan kar kharab request 4xx expect karti hai, 200 nahi.
 
-1. HeaderCheck teen lines kya hain?
+## Practice
 
-:::answer
-**Jawab:** pass demo token, fail empty token, fail wrong header.
-
-1. Naam pehle check hota hai.
-2. X-Other value sahi hone pe bhi fail hai.
-3. Bearer is sample mein nahi hai.
-4. Request nahi jaati.
-
-**Edges:** IRCTC ka header format claim nahi hai.
-:::
-
-2. Missing header ka status naam kya hai?
+1. Authorization aur lesson token pe kaun sa status aata hai, aur token output mein kyun nahi hota?
 
 :::answer
-**Jawab:** 401. Body skip. Yeh socket ka jawab nahi, aapka condition hai.
-
-1. 401 client family hai.
-2. 403 forbidden alag hai.
-3. Present aur value do sawal hain.
-4. URL program mein nahi hai.
-
-**Edges:** 200 bina header ke security bug hai.
+Status 200 aata hai, kyunki naam Authorization hai aur token lesson value se milta hai. Output mein token nahi hai, kyunki test use print nahi karta. desk-40 lesson token hai, production secret nahi. Compare source mein hai, screen pe nahi.
 :::
 
-3. Token URL mein kyun nahi?
+2. Missing header aur galat token pe kaun se status aate hain?
 
 :::answer
-**Jawab:** Query logs mein chhap jata hai. Header behtar ghar hai.
-
-1. Do leaks do tickets.
-2. Report mein value mat likho.
-3. demo-token jhoothi hai isliye print ho sakti hai.
-4. Real session print nahi honi chahiye.
-
-**Edges:** CI output saaf rakho.
+Dono pe 401 aata hai. Pehli line header null hai. Doosri line naam sahi hai aur token trusted value nahi hai. Number same hai, rows alag hain. 401 ko 500 mat kaho.
 :::
 
-4. Login request pe yeh test kyun nahi?
-
-:::answer
-**Jawab:** Login token banata hai. Create aur fetch use karte hain. Galat request galat fail hai.
-
-1. Folders auth orders negative hain.
-2. Naam likho request create.
-3. Expire is sample mein nahi hai.
-4. Current time mat lagao.
-
-**Edges:** Negative bina header 401 expect karta hai.
-:::
-
-5. 401 aur 403 mein farq kya hai?
-
-:::answer
-**Jawab:** 401 kaun ho yeh nahi pata. 403 pata hai aur ijazat nahi. Lesson mein 403 nahi hai.
-
-1. missing header likho, forbidden nahi.
-2. Galat shabd galat team.
-3. IRCTC dono use kar sakta hai, claim nahi.
-4. Exact shabd rakho.
-
-**Edges:** Forbidden 403 ka area hai.
-:::
-
-6. Cookie naam pass kyun nahi?
-
-:::answer
-**Jawab:** Contract Authorization maangta hai. Cookie exact match nahi hai.
-
-1. Case match exact hona chahiye.
-2. Nayi class mein Cookie fail dikhao.
-3. Purani teen lines mat todna.
-4. PNR mat likhna.
-
-**Edges:** Required naam ek hai.
-:::
-
-## Assignment
-
-Nayi class: lesson-token-2 pe pass, khali value pe fail empty, naam Cookie pe fail wrong header. Seedha Java, concept-model nahi, koi URL nahi, koi real PNR nahi. HeaderCheck.java mat badalna. Teen lines ka output likho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Authorization header ka lesson check kya hai?
+Auth header kya le ke jaata hai?
 ---
-Naam Authorization ho aur value demo-token ho to pass. Khali value fail empty. Galat naam fail wrong header.
-
-Koi request nahi jaati. IRCTC login nahi hai. Real key file mein nahi hai.
+Auth header token le ke jaata hai jise server pehle se trust karta hai. Is page pe naam Authorization hai. Test naya trust nahi banata. Woh dekhta hai ki header maujood hai aur value lesson token se milti hai. Milne pe status 200 hai. Build kisi server ko call nahi karti.
 :::
 
 :::qa
-Missing header pe aap kya expect karte ho?
+Missing header aur galat token dono 401 kyun hain?
 ---
-401. Body skip. 200 bina header ke security bug hai, pass nahi.
-
-401 client family hai. 403 alag hai. Report mein missing header likho.
+Missing header pe server request ko identify nahi kar pata. Galat token pe header hai aur value trusted list mein nahi. Dono client ki galti hain, isliye 401 hai, 500 nahi. Number same hai aur fix alag hai. Report mein row ka naam likho, sirf 401 nahi.
 :::
 
 :::qa
-Token ko URL mein kyun nahi rakhte?
+Test token ko print kyun nahi karta?
 ---
-Query logs mein chhapta hai. Header usse behtar ghar hai. Do jagah do tickets.
-
-Report mein real value nahi. demo-token sirf isliye print hota hai kyunki woh jhoothi hai.
+Print log mein chali jaati hai, aur log share hota hai. Test ko sirf itna chahiye ki header tha ya nahi, aur value match hui ya nahi. Output mein 200 ya 401 hai. desk-40 lesson token hai, production secret nahi, phir bhi use screen pe nahi likhte. Aadat asli key ke liye bhi yahi rehni chahiye.
 :::
 
 :::qa
-Login aur create pe header same kyun nahi?
+desk-40 production secret kyun nahi hai?
 ---
-Login token banata hai. Create use karta hai. Galat request pe assert galat fail hai.
-
-Folders yeh yaad dilate hain. Expire is sample mein nahi. Clock mat chalao.
+desk-40 is page ka lesson token hai taaki compare ke paas ek value ho. Yeh kisi live store ki key nahi hai. Ise git pe asli secret ki tarah mat samjho, aur output mein mat likho. Agar value asli hoti to file history mein reh jaati. Lesson value chhoti isliye hai taaki koi use copy karke live na maane.
 :::
-
-:::qa
-401 aur 403 ka farq kya hai?
----
-401 identity nahi pata. 403 identity pata hai aur ijazat nahi. Lesson sirf 401 ko missing se jodta hai.
-
-Forbidden shabd 403 ke liye rakho. Galat shabd galat team ko bhejta hai.
-:::
-
-:::qa
-Bearer is page pe kyun nahi?
----
-Scheme mix sample tod deta hai. Naya scheme nayi class hai. Project mein dekho tab bolo.
-
-Yahan value sirf demo-token hai. Interview mein syntax mat ratto jo aapne chalaya nahi.
-:::
-

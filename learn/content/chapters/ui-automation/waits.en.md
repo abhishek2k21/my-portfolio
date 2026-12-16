@@ -1,44 +1,81 @@
 ---
-title: Waits
+title: "Waits"
 slug: waits
 section: ui-automation
-description: "Click when the element is visible. Wait while it is hidden. Time out when it is missing. The decision comes from state, not from a sleep."
-tags: [wait, timeout, visible]
+description: "A wait pauses until a condition is true, or until a timeout. A fixed sleep is wrong on both sides."
+tags: ["wait", "timeout", "visible"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A wait decides whether to click now. If the element is visible, click. If it is hidden, wait. If it stays missing and the limit is crossed, time out. The lesson screen is a play button. This is not a private player from Netflix. It is a classroom control whose state you pass into the program. WaitDecision prints three states: visible click, hidden wait, and missing timeout. WaitTimeout uses numbers to show that 200 still waits, 1000 times out, and visible clicks even when the limit is full. There is no Thread.sleep. There is no browser.
+A fixed sleep keeps waiting even after the element is already there, and it still acts too early when the machine is slower. A condition wait pauses until the state is true, or until the timeout is over. An interviewer asks why a sleep makes the suite slow and still leaves a failure behind. Where you'll see this in a real job, the login button is sometimes visible early and sometimes hidden until the timeout. No browser starts in this chapter, and no fixed sleep call runs either.
 
-A fresher adds a fixed sleep, such as five seconds before every click. That makes the suite slow and it can still break when the page takes six seconds. A sound wait stops on a condition: visible, enabled, or the text arrived. The time limit exists so the test does not sit forever. An implicit wait puts one default on the whole driver. An explicit wait is one condition on one element. In the lesson you think explicit. Both names come up in interviews. Here you model them without Selenium WebDriverWait. That is why the concept-model comment is there.
+## Definition
 
-## 1. Three decisions
+A wait is a pause that holds until a condition becomes true, or until a timeout is over. That is the English term: wait. True, in this lesson, means visible. Timeout means the ticks are finished and the element is still hidden.
 
-### 1.1 Action from state
+A small example is two separate checks. In the first, the element becomes visible at tick 2 and the timeout is 5, so the print is `visible`. In the second, the element stays hidden and the timeout is 3, so the print is `timeout`. Neither check sleeps.
 
-WaitDecision takes one string and returns one action. Visible is click because the user can see the button. Hidden is wait because the button may be in the DOM and still sit under an animation or an overlay. Missing is timeout because the locator found nothing. The three output lines are fixed. You learn that a wait is an if, not a magic sleep. A screen like Netflix can show a play button late. You claim no player timing. You name classroom states. The locator comes from the previous chapter. A wrong locator stays missing no matter how long you wait.
+## How it works
 
-Do not treat hidden and missing as one word. Hidden means the element exists and is not ready for a click. Missing means the locator failed. Each one is a different bug. On hidden, look for an animation or an overlay. On missing, look at the locator. If you call both timeout, you send the developer to the wrong place. The program calls missing a timeout because the test should stop after the limit, and the report should say the locator found nothing. A UI like Netflix can hold many overlays. In the classroom you learn three words: click, wait, and timeout.
+### A tick is a count, not a clock
 
-The state is given. There is no sleep and no browser. Visible means click, hidden means wait, and missing means timeout.
+In this lesson a tick is a number the loop increases itself. It is not a wall clock and it is not a pause. The program prints `visible` or `timeout`. No browser starts, and there is no command output. The print is the program's fixed result.
 
-```java WaitDecision.java run
-public class WaitDecision {
-    static String decide(String state) {
-        if (state.equals("visible")) {
-            return "click";
-        }
-        if (state.equals("hidden")) {
-            return "wait";
-        }
-        return "timeout";
-    }
+The shape of the loop is direct. Start the result as `timeout`. Walk tick 1 through the timeout. On each tick, ask whether the element is showing. If it is, set the result to `visible` and break the loop. If it is not, take the next tick. If the loop ends and the result is still `timeout`, the element never showed. This is an if, not a magic pause. You supply the state. The program decides from that state.
 
+### Visible at tick 2, timeout 5
+
+In the first check the element becomes visible at tick 2. The timeout is 5. At tick 1 it is still hidden, so the loop moves on. At tick 2 the condition becomes true. The result becomes `visible`, and `break` skips the remaining ticks. Ticks 3, 4, and 5 never run. That is why a condition wait is cheap when the element arrives early. You set the limit at 5, but the work finished at 2. The limit is only a ceiling. It is not spent in full every time.
+
+If the element is already visible at tick 1, the loop stops on the first look. The timeout stays in the source, but it is not spent. This is the opposite of a fixed sleep. A sleep gets no signal that it can finish early. It spends its whole number, even when the button is present on the first look.
+
+### A hidden element, timeout 3
+
+In the second check the element never becomes visible. The flag stays false. The timeout is 3. On ticks 1, 2, and 3 the condition stays false. Break never runs. The loop ends at its limit. The result stays what it was at the start, `timeout`. After three looks the check stops. That is the promise. Without a timeout the loop can spin forever, and the suite never moves on. The timeout is the cap on failure, not the number that means success.
+
+A timeout that is too small fails a real button on a slow machine. A timeout that is too large hides a missing element for a long time. The condition decides success. The timeout only decides how long to keep asking. The two numbers do different jobs. Do not collapse them into one number.
+
+### A fixed sleep is wrong on both sides
+
+A fixed sleep waits for a number, not for a state. A sleep of 5 still spends 5 when the element arrived at tick 2. The suite gets slow, because every check also pays for the useless ticks. The other side is this. The machine needs 6 and the sleep is 5, so the click happens while the element is still hidden. The check fails, even if the button appears a moment later. The sleep neither saved time nor covered a slower machine. It brings both complaints at once.
+
+A condition wait keeps the two apart. When the element is visible early, the wait stops early. On a slower machine it keeps asking until the timeout. The first program in this lesson shows that first complaint, without a sleep. The visible tick is 2, the timeout is 5, and the print is `visible`. The second program shows the other limit. The element is hidden, the timeout is 3, and the print is `timeout`. There is no sleep call in the source. The next chapter is the page object, where the wait will live inside the action. Here you only have the decision.
+
+An explicit wait is one condition on one element. That is this model. An implicit wait is a default on the driver for every find. A default can slow a find that did not need a pause. This lesson uses one condition and one timeout, which is the explicit way.
+
+| | Condition wait | Fixed sleep |
+| --- | --- | --- |
+| What it is | Until the state is true, or the timeout | Waiting for one fixed number |
+| Syntax | A visible check on each tick, then break | The whole number is always spent |
+| When to use | The element may arrive late | Do not use it in this lesson |
+| Speed or memory | It stops at tick 2 | The full pause, and it still fails on a slower machine |
+| Common pitfall | A timeout so small that a real button fails | A full wait even when the element is early |
+
+Pick the condition wait. It stops when the element is visible, and it still stops when the timeout arrives and the element never shows.
+
+## Example
+
+The first program uses tick 2 and timeout 5. Guess the print before you read it.
+
+```java EarlyVisible.java run
+public class EarlyVisible {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println("visible " + decide("visible"));
-        System.out.println("hidden " + decide("hidden"));
-        System.out.println("missing " + decide("missing"));
+        // visible at tick 2, timeout 5, so the wait ends as visible
+        int visibleAt = 2;
+        int timeout = 5;
+        String result = "timeout";
+        int tick = 1;
+        while (tick <= timeout) {
+            if (tick == visibleAt) {
+                result = "visible";
+                break;
+            }
+            tick = tick + 1;
+        }
+        System.out.println(result);
     }
 }
 ```
@@ -46,36 +83,29 @@ public class WaitDecision {
 **Expected output**
 
 ```output
-visible click
-hidden wait
-missing timeout
+visible
 ```
 
-### 1.2 The limit
+At tick 1 there is no match with `visibleAt`. At tick 2 there is a match. The result becomes `visible` and break leaves the loop. The code from tick 3 through 5 never runs. The print is `visible`, not `timeout`. No browser started. This is not command output.
 
-WaitTimeout makes three calls. 200 with a limit of 1000 and hidden is wait, because time remains and the state is not ready. 1000 and hidden is timeout, because the limit is full and the state is still hidden. 1000 and visible is click, because a ready state wins over the clock. The order lets you see that visible is always click. Sleep does not run here. The numbers are only data. Do not read 1000 as a real Netflix timeout. It is a classroom millisecond count. Your team's limit can differ. The idea is: condition first, clock second, and the clock has an end.
+The second program keeps the element hidden. The timeout is 3. Guess the print before you read it.
 
-Write a timeout apart from a product fail when the reason is the locator. Title: the play button is still hidden after the lesson limit. Actual: state hidden at 1000. Expected: visible then click. If the button is absent, change the title: the locator found nothing. The two reports differ. An implicit wait can hide the difference because every find gets the same delay and you cannot see which call spent the time. An explicit wait names one element. In an interview say: you wait for a condition on one element, and you keep a limit so the run ends. A fixed sleep is not your first choice.
-
-Waited time and the limit are numbers, not a live clock. A visible state clicks. Crossing the limit times out.
-
-```java WaitTimeout.java run
-public class WaitTimeout {
-    static String after(int waitedMs, int limitMs, String state) {
-        if (state.equals("visible")) {
-            return "click";
-        }
-        if (waitedMs >= limitMs) {
-            return "timeout";
-        }
-        return "wait";
-    }
-
+```java StayHidden.java run
+public class StayHidden {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(after(200, 1000, "hidden"));
-        System.out.println(after(1000, 1000, "hidden"));
-        System.out.println(after(1000, 1000, "visible"));
+        // the element stays hidden, so timeout 3 ends the wait
+        int timeout = 3;
+        boolean shown = false;
+        String result = "timeout";
+        int tick = 1;
+        while (tick <= timeout) {
+            if (shown) {
+                result = "visible";
+                break;
+            }
+            tick = tick + 1;
+        }
+        System.out.println(result);
     }
 }
 ```
@@ -83,208 +113,71 @@ public class WaitTimeout {
 **Expected output**
 
 ```output
-wait
 timeout
-click
 ```
 
-## 2. Why not a fixed sleep
+`shown` stays false, so the if never runs. Ticks 1, 2, and 3 finish. The result stays the starting `timeout`. The limit stopped the check. The lesson does not say the element was missing, because this page only prints visible or timeout. There is no sleep call. No browser starts.
 
-### 2.1 Slow and still broken
+Try it yourself. The visible tick is 6 and the timeout is 5. What does the first program print?
 
-A fixed sleep loses in two directions. If the page is fast, you waited for nothing. If the page is slow, you clicked too early anyway. Both lose. A condition wait clicks quickly on a fast page and keeps waiting on a slow page until the limit. That is what WaitTimeout shows: wait at 200, click when visible. Timing is a large cause of a flaky test. Flaky means the test passes and fails with no product change. Sleep hides timing. It does not repair it. A media app like Netflix often shows a spinner. You claim no spinner seconds. You name the condition: visible.
-
-Animation is a second reason. The button is on screen and still moving, so the click lands on the wrong coordinate. Do not treat the state as visible until the animation is idle. The flaky chapter gives that its own fix: wait until idle. For now, know that hidden is sometimes the name of an animation. You can see it in a screenshot, and a screenshot does not replace the wait. Condition first. The reporting chapter will attach a screenshot to a fail. Here you decide from a state string. No pixel compare runs.
-
-### 2.2 Implicit and explicit
-
-An implicit wait gives every findElement a default time. You forget it is on, and then you add an explicit wait too. Together the timing becomes strange. The lesson rule is: pick one style. Here it is explicit, because you name the state. Keep implicit only when the whole team agrees and you document it. The program does not print implicit. You remember it as a word. Tests for an app like Netflix should share one style. You claim no style of theirs. In the classroom you choose explicit because the state string is clear.
-
-Name an explicit wait after the condition, not after the seconds. Wait until play is visible. Wait 5 seconds is a bad name because it is a sleep. The methods decide and after do that naming job. When you later attach a real driver, the method name can stay and the body can change. That is the point of a concept model. You keep the body as an if so the output can be checked. Real WebDriverWait is not on this machine. Do not import it. The compile would fail. Keep the concept-model comment so a reader knows this is a model.
-
-## 3. A wait in the report
-
-### 3.1 Which line
-
-Write three facts in a timeout report. Locator: css #play. Last state: hidden. Limit: 1000 lesson ms. Expected: visible. With that, a developer can see that the click never happened. The word timeout alone is not enough. A player like Netflix can hold many buttons. Without the locator you do not know which one. Without the state you do not know whether it was missing or hidden. Without the limit you do not know whether you allowed a millisecond or a minute. These three lines come straight from the concept model. You copy them into a bug when a classroom page is actually late. There is no page here, so the bug is optional. The facts are required.
-
-If timeout keeps returning, check the locator first, then the product. An absolute xpath will go missing and time out. Do not call that a slow product. The reject from the locator chapter earns its place here. If a stable id still times out, then look at the state. If it stays hidden, think animation or overlay. If it stays missing, the hook is gone. That order is the cheap debug. The reverse order takes you inside the player when the string was wrong. A fresher should be able to say this order. The wait chapter follows the locator chapter for that reason.
-
-### 3.2 After the click
-
-After the click, the next wait belongs to the next element. After play, you wait until the title is visible, and you still do not sleep. Do not put two conditions in one wait. If you need visible and text together, use two waits or one clearly named condition. In the lesson, play visible is separate from title text. Stuff both into one if and the fail becomes fuzzy. The page object chapter will keep these waits inside methods, not inside the test. For now, think of the method name: clickPlayWhenVisible. The name states the condition. A flow like Netflix changes many screens. Each screen has its own wait.
-
-Data-driven rows come later. Each row should share the same wait condition, not a private sleep. Different seconds for Pune and Jaipur make the run flaky. Keep one condition and separate data. That is a rule of a later chapter. Remember it now. The limit in WaitTimeout is the same 1000 across the three calls. Do not change the limit per row unless the requirement says one screen is slow on purpose. Document a slow screen. Do not hide it. In the classroom every screen uses one limit.
-
-## 4. The answer you say
-
-### 4.1 Thirty seconds
-
-The interview line: you click when the element is visible, you wait while it is hidden, and you time out when the limit passes and it is still missing. You do not start with a fixed sleep. The lesson numbers are 200 and 1000, a classroom, not a Netflix player budget. Then say the three output lines. That is enough. If they ask about implicit waits, say that is a driver default and you prefer an explicit condition so you know which element is waiting. Mixing the two makes time strange. One style, written down.
-
-If they ask about flaky timing, say three causes get detail later: timing, animation, and shared data. This chapter catches timing with a condition. Idle-after-animation is the next fix. A shared coupon is a different chapter. You can name all three now and show the timing model now. The Netflix name only says a play button can arrive late. You do not know their incident times. You know the states. That is the honest answer.
-
-### 4.2 Your own model
-
-In the assignment you can add an enabled state. Visible but disabled is wait. Visible and enabled is click. That is a new if. Do not push it into WaitDecision. New file, new public class, a concept-model comment, no sleep, and no WebDriver import. Write three or four output lines yourself. Do not hunt a real Netflix control. Classroom names are enough. When the output matches, the page object chapter will keep this decision inside a method. The test will only say clickPlay. The wait stays inside the method.
-
-This chapter closes on click, wait, and timeout. Those three mean something when the locator is right. When the locator is wrong, timeout is the name of missing. Sleep hides both. Write the condition. Write the limit. Write both in the report. The next chapter's page object will wrap the three inside a class so the test does not repeat them. The split matters on a screen like Netflix. It matters in the classroom too. A browser still will not start. The model is enough.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: I click when the element is visible. | Click when it is visible.
-line: I wait while it is hidden. | Wait while it is hidden.
-line: I time out when the limit passes and it is still missing. | Timeout when it is still missing after the limit.
-line: A fixed sleep is not the first choice.
-line: I write the locator and the last state in the report. | Write the locator and the last state.
-line: These numbers are a classroom limit.
+:::answer
+`timeout`. Tick 6 comes after timeout 5. The loop stops at tick 5, and it never matches `visibleAt`. A longer sleep does not save this. The condition has to become true inside the timeout.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Using a fixed sleep and thinking a bigger number will also cover a slower machine.
+- Spending the whole pause even though the element arrived at tick 2.
+- Treating the timeout as the success number. It is only a cap.
+- Setting the timeout so small that a real late button fails.
+- Calling hidden and missing the same word, then sending the developer to the wrong place.
 
 ## Summary
 
-- **1. Three decisions.** WaitDecision takes one string and returns one action. Visible is click because the user can see the button. Hidden is wait because the button may be in the DOM and still sit under an animation or an overlay. Missing is timeout because the locator found nothing. The three output lines are fixed. You learn that a wait is an if, not a magic sleep. A screen like Netflix can show a play button late. You claim no player timing. You name classroom states. The locator comes from the previous chapter. A wrong locator stays missing no matter how long you wait.
-- **2. Why not a fixed sleep.** A fixed sleep loses in two directions. If the page is fast, you waited for nothing. If the page is slow, you clicked too early anyway. Both lose. A condition wait clicks quickly on a fast page and keeps waiting on a slow page until the limit. That is what WaitTimeout shows: wait at 200, click when visible. Timing is a large cause of a flaky test. Flaky means the test passes and fails with no product change. Sleep hides timing. It does not repair it. A media app like Netflix often shows a spinner. You claim no spinner seconds. You name the condition: visible.
-- **3. A wait in the report.** Write three facts in a timeout report. Locator: css #play. Last state: hidden. Limit: 1000 lesson ms. Expected: visible. With that, a developer can see that the click never happened. The word timeout alone is not enough. A player like Netflix can hold many buttons. Without the locator you do not know which one. Without the state you do not know whether it was missing or hidden. Without the limit you do not know whether you allowed a millisecond or a minute. These three lines come straight from the concept model. You copy them into a bug when a classroom page is actually late. There is no page here, so the bug is optional. The facts are required.
-- **4. The answer you say.** The interview line: you click when the element is visible, you wait while it is hidden, and you time out when the limit passes and it is still missing. You do not start with a fixed sleep. The lesson numbers are 200 and 1000, a classroom, not a Netflix player budget. Then say the three output lines. That is enough. If they ask about implicit waits, say that is a driver default and you prefer an explicit condition so you know which element is waiting. Mixing the two makes time strange. One style, written down.
-- **5. Edge.** 1000 is not a real Netflix timeout.
+- **Condition.** A wait stops when the state is true, or when the timeout is over.
+- **Early visible.** If the element arrives at tick 2 and the timeout is 5, the later ticks never run.
+- **Timeout.** If the element stays hidden and the limit is 3, the print is timeout, and the loop does not spin forever.
+- **Fixed sleep.** It spends the whole number, and on a slower machine it still fails too early.
+- **No browser.** This chapter counts ticks. There is no sleep call and no Chrome.
 
-## Practice Questions
+The next chapter is Page Object. The locator and the action will live in one class, and the test will only call the action.
 
-1. What action follows visible, hidden, and missing?
+## Practice
 
-:::answer
-**Answer:** Visible clicks. Hidden waits. Missing becomes timeout after the limit.
-
-1. The program prints three lines.
-2. There is no sleep.
-3. A wrong locator stays missing.
-4. Hidden and missing are different bugs.
-
-**Edges:** 1000 is not a real Netflix timeout.
-:::
-
-2. What does WaitTimeout do at 200 and at 1000?
+1. The element becomes visible at tick 2 and the timeout is 5. What is the result, and why does tick 4 not run?
 
 :::answer
-**Answer:** 200 and hidden is wait. 1000 and hidden is timeout. 1000 and visible is click.
-
-1. Visible wins over the clock.
-2. The numbers are data, not a live clock.
-3. The limit has an end.
-4. The three calls are in a fixed order.
-
-**Edges:** Your team's limit can differ.
+The result is `visible`. At tick 2 the condition becomes true and break ends the loop. Ticks 3, 4, and 5 never run. Timeout 5 is a ceiling. It runs to the end only when the element does not show before that.
 :::
 
-3. Why is a fixed sleep weak?
+2. The element is hidden on every tick and the timeout is 3. Why is that different from a fixed sleep of 3?
 
 :::answer
-**Answer:** A fast page wastes the time and a slow page still gets an early click. Both lose.
-
-1. A condition clicks early on a fast page.
-2. Timing is a large flaky cause.
-3. Flaky means pass and fail with no product change.
-4. Idle after animation is a separate fix.
-
-**Edges:** Sleep hides timing.
+The print is `timeout`, because the condition never became true. A fixed sleep of 3 also spends three ticks, but it never asks about the state. If the element shows at tick 1, the condition wait stops and the sleep still spends the whole number.
 :::
 
-4. What is the difference between implicit and explicit?
-
-:::answer
-**Answer:** Implicit is a driver default. Explicit is one condition on one element.
-
-1. Mixing both makes time strange.
-2. The lesson chooses explicit.
-3. Name the wait after the condition, not the seconds.
-4. Do not import WebDriverWait.
-
-**Edges:** Document one style.
-:::
-
-5. Which facts belong in a timeout report?
-
-:::answer
-**Answer:** The locator, the last state, the limit, and the expected visible.
-
-1. The word timeout alone is not enough.
-2. If it is missing, write that the locator found nothing.
-3. Check the locator first, then the product.
-4. An absolute xpath can become missing.
-
-**Edges:** The screenshot belongs to a later chapter.
-:::
-
-6. How does an enabled state join the assignment?
-
-:::answer
-**Answer:** Visible and disabled is wait. Visible and enabled is click. New class, not the old file.
-
-1. Keep the concept-model comment.
-2. Do not add a sleep.
-3. Do not import WebDriver.
-4. Write the output yourself and match it.
-
-**Edges:** Later the test will only say clickPlay.
-:::
-
-## Assignment
-
-Write a new class that prints wait for visible-disabled and click for visible-enabled. Also keep wait for hidden and timeout for missing. Add a concept-model comment, no sleep, and no WebDriver import. Write four expected lines and match them to the run. Do not edit WaitDecision.java. Do not measure a real Netflix control. Keep the numbers in the classroom.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What do you check before a click?
+What is the difference between a wait and a fixed sleep?
 ---
-The state. Visible means click. Hidden means wait. Missing becomes timeout after the limit. That is an if, not a sleep.
-
-A wrong locator stays missing. First the stable id from the locator chapter, then this wait. 200 and 1000 are classroom numbers, not a player budget.
+A wait stops when the condition is true, or when the timeout arrives. A fixed sleep spends a number, even if the element is already there. If the machine is slower than that number, the sleep still acts too early and the check fails. A sleep makes the suite slow and wrong at the same time.
 :::
 
 :::qa
-How does a fixed sleep become flaky?
+Why is the timeout not success?
 ---
-Sometimes the page arrives before the sleep and you waste the time. Sometimes the page arrives after the sleep and the click is early. Pass and fail swap with no product change.
-
-A condition wait clicks early on a fast page and waits up to the limit on a slow page. Timing is one flaky cause. Animation and shared data are separate causes.
+The timeout is only the cap on how long the loop keeps asking. Success is when the element is visible. In the first program the timeout is 5 and the result is visible, because the condition became true at tick 2. In the second program the timeout of 3 is the result itself, because the element stayed hidden. The two numbers do different jobs.
 :::
 
 :::qa
-Why do you avoid making an implicit wait the default?
+What is an explicit wait?
 ---
-Every find gets the same delay and you cannot see which call spent the time. An explicit wait names one element.
-
-Using both together makes time strange. The lesson picks one style: explicit. If a team keeps implicit, document it. Do not hide it.
+An explicit wait is one condition on one element, with one timeout. The loop in this lesson is that model. An implicit wait is a default on the driver and can apply to every find, even a find that did not need a pause. In an interview, say that you attach the condition to the element you actually need to see.
 :::
 
 :::qa
-What do you write in a timeout bug?
+Why does this chapter not open a browser?
 ---
-The locator, the last state, the limit, and the expected result. The word timeout alone is not enough. Hidden and missing get different titles.
-
-Check the locator first. An absolute xpath can go missing and make the product look slow. Go inside the player only after a stable id still times out.
+The ticks are written in the source, so the result stays the same on every run. Chrome does not start, and no sleep call runs. The print is visible or timeout. This is not command output. A real driver would make the same decision later, but this page does not import that jar.
 :::
-
-:::qa
-What is the concept model standing in for?
----
-WebDriverWait or Playwright auto-wait. Those libraries are not on this machine. An if on the state prints the same decision.
-
-Do not import them. The compile would fail. Keep a name that can later take a real body, such as click when visible. Keep the output fixed.
-:::
-
-:::qa
-Why do you avoid two conditions in one wait?
----
-The fail would not say whether visible was missing or the text never arrived. Play visible is separate from title text.
-
-A page object will keep these inside methods. The test only names the action. Each screen has its own wait. Do not change the limit per data row unless the requirement says so.
-:::
-

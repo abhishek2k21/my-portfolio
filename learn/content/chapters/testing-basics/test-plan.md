@@ -2,228 +2,158 @@
 title: "Test Plan"
 slug: test-plan
 section: testing-basics
-code: none
-description: "Test plan scope, risks, environment, schedule, aur entry exit ko ek page pe rakhta hai."
-tags: [test-plan, scope, risk]
+description: "Test plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur rukna kab hai."
+tags: ["test-plan", "scope", "exit"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Test plan woh page hai jo batata hai is round mein kya test hoga, kya nahi hoga, kaun se risks hain, kaun si build pe chalega, aur kab aap rukoge. Yeh novel nahi hai. Fresher aksar das pages likh deta hai aur scope ek line mein nahi bol pata. Lesson story ek order screen hai jisme buy, quantity, aur price check hain. Yeh Zerodha ka private trading plan nahi hai. Yeh classroom broker flow hai. Aap real balance, real order id, ya live market number invent nahi karoge. Plan ka kaam yeh hai ki team same sawal pe same jawab de.
+Cases ki lambi list yeh nahi kehti ki payments is round mein hain ya nahi. Log maan lete hain jo list mein nahi woh bhi check ho gaya. Ek page andar, bahar, risk, environment, aur rukne ki line likhta hai. Interviewer scope aur exit ek saans mein maangta hai. Asli job mein login is round mein hai aur payments bahar hain, yeh tabhi sach hai jab dono lines likhi hon.
 
-Plan STLC ke planning phase ka output hai. Analysis se testable points aate hain. Plan unme se is sprint ka hissa choose karta hai. Baaki known gaps hain, chhupaye hue zeros nahi. Entry aur exit yahin likhe jaate hain taaki execution ke din koi naya rule na ghadhe. Bugs jo aap life cycle mein seekh chuke ho, unka owner bhi plan mein hota hai. Bina owner ke risk ek feeling reh jaati hai. Is chapter mein aap ek page likhoge. Tools baad mein aayenge. Aaj ka plan paper pe bhi sahi hona chahiye.
+## Definition
 
-## 1. Scope
+Test plan ek page hai jo kehta hai is round mein kya check hoga, kya nahi hoga, risk kya hai, environment kaun sa hai, aur aap kab rukoge. English mein ise test plan kehte hain. Yeh cases ka dher nahi hai. Cases alag list hain. Plan unka faisla hai.
 
-### 1.1 Andar kya hai
+Chhota example: `scope:login` andar hai. `out:payments` bahar hai. Risk yeh hai ki password rule galat ho. Environment lesson build aur demo user hai. Exit `no-open-blocker` hai. Paanch lines, paanch faisle.
 
-In scope ko verbs se likho, features ke vague naam se nahi. Lesson in scope: place a buy for quantity 1 to 10, see the lesson price before confirm, and read an order id after confirm. Teen sentences. Koi bhi inhe test case mein tod sakta hai. Quantity ki boundary yahin se aati hai, 0 excluded aur 1 included, 10 included aur 11 excluded, classroom range. Price ka expected sheet se aata hai, live tick se nahi. Order id ka expected yeh hai ki woh khali na ho aur dubara same na dikhe is lesson session mein. Aap market depth aur options ko is round mein nahi laate.
+## How it works
 
-Scope ek line mein bolna interview ka sawal hai. 'I will test buy quantity, the price check, and the order id on the lesson build.' Usse lamba pehla jawab kamzor hai. Zerodha jaisi brokerage app mein kai products hote hain. Aap unka list claim nahi karte. Aap ek classroom order tak rukte ho. Agar koi pooche baaki kahan hai, to aap out of scope ki line padhte ho. Scope tabhi clear hai jab andar aur bahar dono likhe hon. Sirf andar likhoge to log assume karenge baaki bhi cover hai.
+### Andar aur bahar
 
-### 1.2 Bahar kya hai
+Scope verbs se likho, vague naam se nahi. Is round mein login check hoga: page khule, demo user andar aaye, galat password bahar rahe. Itna ek line mein bola ja sake. Payments is round mein nahi. Bahar likhna sharm ki baat nahi hai. Bahar wali line plan ka sabse useful hissa ho sakti hai. Sirf andar likhoge to log payments ko bhi cover maan lenge. Closure mein wahi bahar wali line wapas aati hai. Plan mein payments bahar hon aur report mein payments cover dikhen to plan jhootha ho gaya.
 
-Out of scope ko sharm se mat chhupao. Woh plan ka sabse useful hissa ho sakta hai. Lesson out: market depth, options, mobile app, aur live prices. Aap likhte ho kyun: time is sprint ka chhota hai, aur live prices deterministic nahi hain. Deterministic ka matlab expected result kal bhi wahi rahe. Live tick har second badalta hai, isliye usse classroom case mein expected nahi banta. Aap sheet price use karte ho. Yeh Zerodha ki strategy nahi hai. Yeh aapki lesson boundary hai taaki test pass ya fail stable rahe.
+Bahar ka reason bhi ek line hai. Is lesson mein payments isliye bahar hain kyunki unka result har run pe naya ho sakta hai aur is page ka time login pe hai. Reason likhe bina "baad mein" khali shabd hai. Owner ka naam ho to likho kaun agle round mein payments uthayega. Naam na ho to likho owner missing hai. Chhupana baad mein mushkil banata hai, kyunki team sochti hai aapne haath laga liya.
 
-Out of scope ko known gap se jodo. Closure report mein wahi lines aati hain. Agar aap plan mein options bahar likhte ho aur report mein options cover dikha dete ho, to plan jhootha ho gaya. Dono documents ko ek doosre se match karo. Fresher galati se 'phase 2' likh deta hai bina owner ke. Phase 2 tab meaningful hai jab koi naam aur koi agla round ho. Warna likho deferred, owner missing. Decision table wala deferred yahin baithta hai. Plan un columns ko yaad rakhta hai jinhe aapne is sprint mein nahi chalaya.
+### Risk aur environment
 
-## 2. Risk aur environment
+Risk ek concrete line hai, "login risky" nahi. Lesson risk: galat password sahi user ko andar kar de. Yeh line case ban sakti hai. "Risky" case nahi banta, kyunki expected result nahi niklta. Risk scope ke andar hona chahiye. Payments ka risk is page pe nahi, kyunki payments bahar hain. Bahar ke risk ko andar ka kaam mat banao.
 
-### 2.1 Risk ka naam
+Environment woh jagah hai jahan run hoga. Lesson build, demo user, aur wahi password note jo shared secret mein hai, chat mein nahi. Live payment is environment mein nahi hai, kyunki payments scope se bahar hain. Environment likhe bina do log do builds pe chala sakte hain aur alag result ko product ka bug maan sakte hain. Build id plan pe ho to baad ki report usi se milti hai. Id na ho to aap yaad pe depend karte ho, aur yaad release ka record nahi hai. Demo user ka naam likho, password mat likho. Password shared secret mein rehta hai. Plan pe sirf itna ho ki access hai ya missing hai.
 
-Risk ko 'trading is risky' mat likho. Likho: a duplicate click can place two lesson orders. Nuksan: user do baar quantity dekhe. Check: double submit on the confirm button expects one order id. Owner: the person who owns the confirm action. Yeh char lines ek risk card hain. Doosra risk: quantity 0 accepted. Check: boundary 0 excluded. Teesra: price on screen disagrees with the sheet. Check: system level compare. Teen risks is page ke liye kaafi hain. Zerodha ke real incident se mat jodo. Aap classroom harm likh rahe ho taaki case ka reason dikhe.
+Plan ko cases se isliye alag rakho kyunki case yeh batata hai ek behaviour kaise dikhega, aur plan yeh batata hai is round mein kaun sa behaviour aayega hi nahi. Payments ka ek bhi case is page pe mat likho. Use bahar ki line mein rakho. Andar ke login cases plan ke neeche alag list mein reh sakte hain. List lambi ho to bhi plan ek page ka rehta hai. Page ka faisla badle to scope badla, list apne aap nahi. Is farq se pehla jawab paanch lines hota hai, das pages nahi. Login ke cases us list mein tab aate hain jab yeh paanch lines likh chuki hon.
 
-Har in-scope sentence ka kam se kam ek risk socho. Agar risk nahi sujhta to ya to sentence bahut safe hai ya aapne use samjha nahi. Safe sentence bhi ek line maangti hai: low risk, still one happy path. Low risk ko plan se mat hatao. Use kam cases do. High risk ko boundary aur negative do. Priority yahin se aati hai. Aap sab kuch ek jaise gehra nahi chalate. Plan woh document hai jo gehraai ka faisla pehle le leta hai, execution ke beech mein nahi. Is se aapka din panic se nahi chalta.
+### Kab rukna hai
 
-### 2.2 Kahan chalega
+Exit woh line hai jispe round rukta hai. Model `exit:no-open-blocker` print karta hai. Yeh wahi stop hai jo pehle chapter mein check ke ant pe thi. Plan use isliye dobara likhta hai taaki execution ke din koi naya rule na ghadhe. Blocker open ho to rukna allowed nahi. Cases khatam ho gaye hon aur blocker open ho to bhi exit nahi milti. Plan yeh promise nahi karta ki bug zero hain. Woh kehta hai is scope ka blocker open nahi bacha.
 
-Environment section teen cheezein kehti hai: kaun si build, kaun sa data, kaun sa account. Lesson build id lesson-42. Data: sheet price 100, quantity 1 to 10. Account: demo-buyer, password team note mein, plan mein nahi. Stub: price screen sheet ko padhe, live socket ko nahi. Aap URL likh sakte ho agar woh public lesson host ho. Aap production URL ko test plan mein default mat banao. Galati se live order padna is course ka goal nahi hai. Zerodha ka real terminal yahan target nahi hai. Aapka target hai environment ko itna saaf likhna ki doosra banda wahi jagah khole.
+Plan ek page pe isliye rehta hai kyunki paanch faisle ek nazar mein dikhne chahiye. Das pages mein scope ek line mein nahi milta. Cases ki file alag reh sakti hai. Plan un cases ka dher nahi hai. Dher yeh nahi batata kya bahar hai, kaun sa risk pehle hai, kaun si build hai, aur kab rukna hai. Interview mein pehla jawab wahi paanch lines hain. Lambi kahani uske baad aati hai, unki jagah nahi.
 
-Agar environment ready nahi hai to entry fail hai. Plan mein likho kaun stub banayega aur kab. Owner ke bina 'env TBD' ek risk hai jise aap chhupa rahe ho. Use risk card banao: lesson sheet missing, harm: price check blocked, owner: the person who owns test data. Phir execution ko blocked rakhna allowed hai. Yeh pehle chapter ki entry criteria ka hi roop hai. Plan use ek jagah likh deta hai taaki roz naya email na likhna pade. Fresher ko yahi page standup mein dikhana chahiye.
+| | Test plan | Pile of cases |
+| --- | --- | --- |
+| Kya hai | Ek page, paanch faisle | Cases ki lambi list |
+| Syntax | `scope:login`, `out:payments`, `exit:no-open-blocker` | title, steps, expected, bar bar |
+| Kab use karo | Round shuru hone se pehle | Jab har behaviour ka case likhna ho |
+| Speed ya memory | Ek nazar, chhota | Lambi file, bahar chhup jaata hai |
+| Common pitfall | Sirf andar likhna | List ko plan maan lena |
 
-## 3. Schedule aur exit
+Round ka faisla chahiye to test plan chuno, kyunki bahar, risk, environment, aur exit ek page pe hain. Cases ki list tab chuno jab behaviour likhna ho, plan ki jagah nahi.
 
-### 3.1 Samay
+Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh scope ki lines aur exit print karte hain. Koi login yahan khud nahi chalta.
 
-Schedule ko ghanton ki fantasy mat banao. Lesson schedule: day one analysis questions, day two cases for quantity and price, day three run on lesson-42, day four retest and closure. Yeh Zerodha ki team calendar nahi hai. Yeh aapka practice calendar hai. Order of work plan mein likho: boundary before middle, smoke before deep cases, retest before Closed. Agar din slip ho to aap scope kaatte ho, cases ko chupke se skip nahi karte. Kaata hua hissa out of scope ki line mein aa jata hai, owner ke saath. Schedule ka maksad yeh hai ki slip dikhe, chhupe nahi.
+## Example
 
-Exit ko schedule se jodo. Lesson exit: teen in-scope sentences ke planned cases run ho chuke, quantity 0 ka bug open na ho, aur out of scope ki lines report mein hon. High bug open ho to exit miss hai. Release ka faisla plan nahi karta, woh log karte hain jinhe plan ne pehle se naam diya. Aap apne page pe likho who can accept the exit. Naam na ho to exit adhoora hai. Zerodha jaisi company mein yeh role hota hoga. Aap classroom mein classmate ko owner bana sakte ho. Role ka practice asli naam chori kiye bina hota hai.
+Pehla model andar aur bahar print karta hai. Dono lines guess karo.
 
-### 3.2 Ek page
+```java ScopeLine.java run
+public class ScopeLine {
+    public static void main(String[] args) {
+        // lesson model: the plan names login as in scope and payments as out
+        System.out.println("scope:login");
+        System.out.println("out:payments");
+    }
+}
+```
 
-Ek page ka layout yaad rakho. Upar title, build, environment, author. Phir in scope, out of scope. Phir teen risk cards. Phir entry ki haan-naa lines. Phir exit ki teen lines. Phir schedule ke char din. Isse zyada text tab likho jab koi risk explain maange. Default chhota rakho. Lamba plan padha nahi jata aur update nahi hota. Purana plan naya build pe jhooth bolta hai. Har build pe build id badlo, baaki tab badlo jab scope badle. Version number likho, plan-1, plan-2. Zerodha ka internal template copy mat karo. Yeh layout aapka hai.
+Login andar hai ya payments? Guess karke output padho.
 
-Plan ko case document se mat milao. Plan scope hai. Cases steps hain. Dono ka link risk card ka check hai. Aap plan mein 'see case QTY-0' likh sakte ho. Poora case plan mein paste mat karo, warna page phat jayega. Interviewer pooche plan aur strategy mein farq, to ek simple line kaafi hai: the plan is for this round, the strategy is the way you choose cases, such as boundary and equivalence. Strategy kai rounds mein rehti hai. Plan ek build pe rehta hai. Dono shabd mix mat karo.
+```output
+scope:login
+out:payments
+```
 
-## 4. Fresher ka page
+Pehli line `scope:login` hai. Is round mein login check hoga. Doosri line `out:payments` hai. Payments is round mein nahi. Dono lines saath isliye hain taaki sirf andar wali line plan na bane. Payments ko chhupao ge to log use cover maan lenge.
 
-### 4.1 Bolne ki line
+Doosra model rukne ki line print karta hai. Shabd guess karo.
 
-Standup line plan se aati hai, yaad se nahi. 'Today I run quantity boundaries on lesson-42. Top risk is a double submit. Entry is open because the sheet is ready. Tomorrow I retest.' Char sentences. Agar sheet missing ho to 'entry is blocked' bolo aur owner ka naam lo. Aap yeh nahi kehte ki testing ho rahi hai. Aap kehte ho kaun sa verb, kaun si build, kaun sa risk. Zerodha jaisi team lambi update sun sakti hai. Aapka practice chhota hai taaki aap plan ko zubaan pe la sako. Page ke bina line banati nahi hai.
+```java ExitLine.java run
+public class ExitLine {
+    public static void main(String[] args) {
+        // lesson model: the plan stops when no blocker is open
+        System.out.println("exit:no-open-blocker");
+    }
+}
+```
 
-Agar koi scope badalta hai beech round mein, to plan-2 likho. Purana plan mat mitao. Diff dikhna chahiye: options ab in scope hain, isliye exit bhi badla. Chup chap cases jodna plan ko toda hai. Aap version badalte ho aur standup mein wahi kehte ho. Yeh audit baad mein kaam aata hai jab koi pooche aapne options kyun chhode the. Plan-1 jawab hai. Fresher ko git ki zaroorat nahi is exercise ke liye. Do files, plan-1 aur plan-2, kaafi hain. Baad mein wohi files repo mein ja sakti hain.
+Round kab rukta hai? Guess karke output padho.
 
-### 4.2 Review sawal
+```output
+exit:no-open-blocker
+```
 
-Apne plan ko char sawalon se review karo. Verbs hain ya noun pile? Out of scope hai ya sirf andar? Har risk ka owner hai? Exit miss ka matlab likha hai? Char haan ke bina aap execution start mat karo. Yeh entry ka hissa ban sakta hai: plan-1 reviewed. Bina review ke aap galat jagah gehre cases chalaoge. Zerodha jaisa system bhi review karta hoga. Aap yahan classmate se page padhwao. Woh ek risk ka naam na samjhe to naam kamzor hai. Samajh aaye to plan kaam ka hai.
+`exit:no-open-blocker` ka matlab hai koi open blocker nahi bacha. Cases ki ginti is line mein nahi hai. Blocker open ho to yeh exit nahi milti, chahe login ke cases chal chuke hon. Yeh promise nahi ki bug zero hain. Yeh is scope ka stop hai.
 
-Agle chapter mein manual testing hai, jisme aap plan ke verbs ko scripted cases aur exploratory session mein todoge. Plan pehle yeh pakka karta hai ki session ka time box kis risk pe kharch hoga. Bina plan ke exploratory ghoomta rehta hai. Bina exploratory ke plan sirf paper reh sakta hai. Dono chahiye. Aaj aap page likho. Kal aap us page se ek session shuru karoge. Live market ko mat chhedna. Sheet price 100 aur quantity 1 se 10 aapke lesson ki poori duniya hai.
+Khud try karo. Plan mein sirf `scope:login` hai, `out:payments` nahi. Reader payments ke baare mein kya maan lega?
 
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The plan says what is in this round and what is out. | Plan batata hai is round mein kya hai aur kya bahar hai.
-line: I will name the risk in one concrete line. | Risk ko ek seedhi line mein naam doonga.
-line: Live prices stay out of this lesson because they change. | Live prices is lesson se bahar hain kyunki woh badalte hain.
-line: The password stays in the team note, not in the plan. | Password team note mein rehta hai, plan mein nahi.
-line: If the day slips, I cut scope and I write plan-2. | Din fisle to main scope kaatunga aur plan-2 likhunga.
-line: Exit names the person who can accept this round. | Exit us insaan ka naam leti hai jo round accept kare.
+:::answer
+Reader maan lega ki payments bhi cover hain, kyunki bahar wali line gayab hai. `out:payments` likho aur ek line mein reason likho. Sirf andar wali line plan adhoora chhodti hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Cases ki list ko plan maan lena.
+- Sirf andar likhna aur payments ko chhupa dena.
+- Risk ko "login risky" likhna, bina concrete line ke.
+- Environment aur build id khali chhod dena.
+- Exit ko yeh promise banana ki bug zero hain.
 
 ## Summary
 
-- **1. Scope.** In scope ko verbs se likho, features ke vague naam se nahi. Lesson in scope: place a buy for quantity 1 to 10, see the lesson price before confirm, and read an order id after confirm. Teen sentences. Koi bhi inhe test case mein tod sakta hai. Quantity ki boundary yahin se aati hai, 0 excluded aur 1 included, 10 included aur 11 excluded, classroom range. Price ka expected sheet se aata hai, live tick se nahi. Order id ka expected yeh hai ki woh khali na ho aur dubara same na dikhe is lesson session mein. Aap market depth aur options ko is round mein nahi laate.
-- **2. Risk aur environment.** Risk ko 'trading is risky' mat likho. Likho: a duplicate click can place two lesson orders. Nuksan: user do baar quantity dekhe. Check: double submit on the confirm button expects one order id. Owner: the person who owns the confirm action. Yeh char lines ek risk card hain. Doosra risk: quantity 0 accepted. Check: boundary 0 excluded. Teesra: price on screen disagrees with the sheet. Check: system level compare. Teen risks is page ke liye kaafi hain. Zerodha ke real incident se mat jodo. Aap classroom harm likh rahe ho taaki case ka reason dikhe.
-- **3. Schedule aur exit.** Schedule ko ghanton ki fantasy mat banao. Lesson schedule: day one analysis questions, day two cases for quantity and price, day three run on lesson-42, day four retest and closure. Yeh Zerodha ki team calendar nahi hai. Yeh aapka practice calendar hai. Order of work plan mein likho: boundary before middle, smoke before deep cases, retest before Closed. Agar din slip ho to aap scope kaatte ho, cases ko chupke se skip nahi karte. Kaata hua hissa out of scope ki line mein aa jata hai, owner ke saath. Schedule ka maksad yeh hai ki slip dikhe, chhupe nahi.
-- **4. Fresher ka page.** Standup line plan se aati hai, yaad se nahi. 'Today I run quantity boundaries on lesson-42. Top risk is a double submit. Entry is open because the sheet is ready. Tomorrow I retest.' Char sentences. Agar sheet missing ho to 'entry is blocked' bolo aur owner ka naam lo. Aap yeh nahi kehte ki testing ho rahi hai. Aap kehte ho kaun sa verb, kaun si build, kaun sa risk. Zerodha jaisi team lambi update sun sakti hai. Aapka practice chhota hai taaki aap plan ko zubaan pe la sako. Page ke bina line banati nahi hai.
-- **5. Edge.** Das pages ka plan tab useful hai jab pehla page yahi ho.
+- **Ek page.** Test plan paanch faisle hai, cases ka dher nahi.
+- **Scope.** Login andar hai. Payments bahar hain.
+- **Risk.** Galat password sahi user ko andar kar de, yeh concrete line hai.
+- **Environment.** Lesson build aur demo user. Live payment bahar hai.
+- **Exit.** Round tab rukta hai jab koi open blocker na bache.
 
-## Practice Questions
+Agla chapter Manual Testing hai. Wahan ek insaan check chalayega, likhe hue steps se ya ek charter se.
 
-1. Test plan mein kaun se hisson hone chahiye?
+## Practice
 
-:::answer
-**Jawab:** In scope, out of scope, risks with owners, environment, entry, exit, aur ek chhota schedule.
-
-1. In scope verbs mein likho.
-2. Out of scope ko chhupao mat.
-3. Password plan mein mat likho.
-4. Exit ko teen lines mein rakho.
-
-**Edges:** Das pages ka plan tab useful hai jab pehla page yahi ho.
-:::
-
-2. Risk ko ek line mein kaise likhte ho?
+1. Login is round mein hai aur payments nahi. Plan ki kaun si do lines likhoge?
 
 :::answer
-**Jawab:** Concrete harm, jaise duplicate click se do lesson orders. Phir check aur owner.
-
-1. Trading is risky bahut vague hai.
-2. Har risk ka ek case hota hai.
-3. Low risk ko hatao mat, kam cases do.
-4. Owner ke bina feeling reh jaati hai.
-
-**Edges:** Classroom harm likho, real incident claim mat karo.
+`scope:login` aur `out:payments`. Bahar wali line ke saath ek reason likho. Sirf andar likhoge to payments cover maan li jayengi. Dono lines ek page pe rehti hain.
 :::
 
-3. Live price lesson case ka expected kyun nahi hai?
+2. Login ke saare cases chal gaye aur ek blocker open hai. Exit mili ya nahi?
 
 :::answer
-**Jawab:** Live tick badalta rehta hai, isliye kal wahi expected nahi rehta. Sheet price deterministic hai.
-
-1. Deterministic ka matlab kal bhi wahi result.
-2. Sheet 100 classroom number hai.
-3. Production URL default mat banao.
-4. Out of scope mein live prices likho.
-
-**Edges:** Yeh kisi brokerage ki strategy ka claim nahi hai.
+Exit nahi mili. `no-open-blocker` ka matlab blocker open nahi hai. Cases khatam hona alag fact hai. Exit bug zero ka promise nahi hai. Open blocker ko report mein naam do.
 :::
 
-4. Plan aur strategy mein farq kya hai?
-
-:::answer
-**Jawab:** Plan is round aur is build ke liye hai. Strategy woh tarika hai jaise boundary aur equivalence, jo kai rounds mein rehta hai.
-
-1. Plan pe build id hoti hai.
-2. Strategy pe technique ka naam hota hai.
-3. Dono shabd mix mat karo.
-4. Cases plan mein poore paste mat karo.
-
-**Edges:** Link 'see case QTY-0' se kaafi hai.
-:::
-
-5. Scope beech mein badle to kya karte ho?
-
-:::answer
-**Jawab:** Plan-2 likho, plan-1 mat mitao. Diff mein naya in scope aur naya exit dikhe.
-
-1. Chup chap cases mat jodo.
-2. Standup mein version bolo.
-3. Do files kaafi hain.
-4. Purana plan jawab hai kyun kuch bahar tha.
-
-**Edges:** Git is exercise ke liye zaroori nahi.
-:::
-
-6. Exit miss kab hota hai?
-
-:::answer
-**Jawab:** Jab planned cases na chale ya high bug open reh jaye, jaise quantity 0 accept ho jaye.
-
-1. Out of scope report mein hona chahiye.
-2. Release faisla named log karte hain.
-3. Naam na ho to exit adhoora hai.
-4. Plan release ka button nahi hai.
-
-**Edges:** Classroom owner classmate ho sakta hai.
-:::
-
-## Assignment
-
-Ek page ka lesson plan likho buy quantity, price check, aur order id pe. In scope teen verbs, out of scope kam se kam teen lines, teen risk cards jisme harm, check, aur owner ho. Environment mein build lesson-42, sheet price 100, demo user ka naam, password nahi. Entry ki teen haan-naa lines aur exit ki teen lines likho. Plan-1 ke neeche ek line likho ki live prices is round se bahar kyun hain. Kisi company ka private number mat daalna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Test plan ka sabse useful hissa kaun sa hai?
+Test plan cases ki list se alag kaise hai?
 ---
-Aksar out of scope, kyunki wahi assume ko rokta hai. Log andar ki list padh kar baaki ko cover samajh lete hain. Bahar ki lines woh assumption todti hain.
-
-In scope verbs mein hona chahiye. Risks ka owner hona chahiye. Exit ka naam hona chahiye. Page chhota rakho taaki woh update ho. Lamba plan purani build pe jhooth bolta hai.
+Plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur kab rukna hai. Cases ki list har behaviour likhti hai. Woh yeh nahi kehti ki payments bahar hain. List ko plan mat kaho.
 :::
 
 :::qa
-Environment section mein password kyun nahi likhte?
+Out of scope kyun likhte hain?
 ---
-Plan kai log padhte hain aur woh repo mein ja sakta hai. Password team ke secret note mein rehta hai. Plan mein sirf demo user ka naam hota hai.
-
-URL production default nahi hona chahiye. Lesson sheet live socket ki jagah hai. Galati se live order is course ka goal nahi hai.
+Sirf andar likhoge to log baaki ko cover maan lenge. `out:payments` ek line mein kehti hai payments is round mein nahi. Reason bhi likho. Report mein wahi line wapas aati hai. Plan aur report alag bolen to plan jhootha hai.
 :::
 
 :::qa
-Risk card mein kaun si char lines hoti hain?
+Risk ki line kaisi honi chahiye?
 ---
-Risk ka concrete naam, nuksan, check ka naam, aur owner. Duplicate click se do orders, ek order id expected, confirm action ka owner. Itna kaafi hai.
-
-Vague line jaise trading is risky card nahi hai. Low risk ko hatao mat. Use kam cases do. High risk ko boundary do.
+Concrete, jaise galat password sahi user ko andar kar de. "Login risky" se expected result nahi nikalta. Risk scope ke andar hota hai. Payments bahar hain to unka risk is page ka kaam nahi. Ek line case ban sake, itna kaafi hai.
 :::
 
 :::qa
-Schedule slip ho to aap kya kaatte ho?
+Exit plan mein kya karti hai?
 ---
-Scope, chupke hue cases nahi. Kaata hua hissa out of scope mein jata hai, owner ke saath, plan-2 mein. Plan-1 rehta hai taaki diff dikhe.
-
-Boundary ko happy path se pehle rakho. Smoke ko deep cases se pehle. Retest ko Closed se pehle. Slip chhupna plan ka kaam nahi hai.
+Exit woh line hai jispe round rukta hai. Is lesson mein `no-open-blocker` hai. Cases chal chuke hon aur blocker open ho to exit nahi milti. Yeh bug zero ka promise nahi hai. Plan use isliye likhta hai taaki din ke beech naya stop na ghadha jaye.
 :::
-
-:::qa
-Plan aur test cases ek document kyun nahi hote?
----
-Plan scope aur exit hai. Cases steps hain. Dono ko chipkane se page phatata hai aur update rukta hai. Link kaafi hai: see case QTY-0.
-
-Strategy teesra shabd hai. Woh technique hai, jaise equivalence, jo kai builds pe rehti hai. Plan ek build pe rehta hai.
-:::
-
-:::qa
-Entry plan se kaise judti hai?
----
-Plan mein haan-naa lines hoti hain: build id, sheet ready, demo user known. Ek naa ho to execution blocked hai. Env TBD ko risk card banao, chhupao mat.
-
-Yeh STLC ki entry hai ek jagah likhi hui. Roz naya email nahi chahiye. Standup mein wahi lines padho.
-:::
-

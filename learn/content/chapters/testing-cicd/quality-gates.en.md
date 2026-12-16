@@ -2,261 +2,169 @@
 title: "Quality Gates"
 slug: quality-gates
 section: testing-cicd
-code: none
-description: "A quality gate is a pipeline rule that stops a release when a chosen check fails. Unit and no critical bug are classroom checks. Not a Paytm policy."
-tags: [quality-gate, release, checks]
+description: "A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass."
+tags: ["quality-gate", "merge", "not-run"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A quality gate is a pipeline rule that stops a release when a chosen check fails. Chosen means the name is written down, not guessed. In this lesson there are two checks: unit, and no_critical_bug. fail_stops_release is true. This is not a Paytm policy. You have not seen their release process. The label is classroom rule. not_a_live_pipeline is true. If unit fails, the classroom rule would stop the release, but unit did not run here. Jenkins and Actions were text. The state is not run. A gate does not fire on a run that never happened.
+If a merge happens while tests are fail, the wrong code moves into the next person's branch, and a gate is the rule that stops that merge. Without a gate, a fail in the report stays a line, not a stop. An interviewer asks why not-run is not a pass, and why a skip is not a pass when the check did not run. Where you'll see this in a real job: a gate reads the checks you chose, and the merge stops when one of them is not pass. No server merges anything on this page, and you read the rule in plain Java.
 
-The pyramid was a shape: many fast unit checks, fewer service checks, and very few slow UI checks. A gate is not a shape. A gate is a stop. UI is not in this gate, because UI can be flaky. Flaky means a test passes and fails with no product change. That kind of check would stop a release for no product reason. So the classroom checks are unit and no_critical_bug. The bug list is not in this file. You do not invent a critical-bug count. You write bug list not in file. You do not know the open bugs at Paytm. 70, 20, and 10 are not inputs to this rule.
+## Definition
 
-## 1. The rule
+A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass. The English name for this rule is quality gate. Block means the merge stops. Pass means the chosen check came out right.
 
-### 1.1 The checks
+Tiny example: when tests are `fail`, the line is `block`. When tests are `not-run`, the line is also `block`. The line is `pass` only when tests are `pass`.
 
-A gate without names is thin. Saying only the word quality is not enough. This yaml lists unit and no_critical_bug. You do not add extra checks at a company like Paytm, such as a security scan, until they are in the file. Security scan is not in file. You read the list. fail_stops_release true means, in the classroom, a fail does not let the release go forward. There is no live pipeline, so no release stopped today. In the example output write both names and not fired.
+## How it works
 
-no_critical_bug means the file expects no critical bug to be open. The open list is not here. You do not claim zero bugs. You say the check is named and the list is absent. There is no screenshot of a Paytm bug tracker. If someone writes 3 critical, you remove it. That number is not in the lesson.
+### The gate reads one chosen check
 
-### 1.2 Not fired
+The gate does not read every file. It reads the check you chose, tests in this lesson. The word for tests can be `pass`, `fail`, or `not-run`. The gate keeps the three apart. If you want to add another check later, it needs its own rule. This page has only tests, so one rule stays clear. A merge means letting the code move into the next part. The gate stops that move when the word is not pass. No git server is running here. The program only prints a word.
 
-A gate fires when a check runs and fails. Here the check did not run. So there is no pass, no fail, and no fired. The third word is not fired, next to not run. The sentence that a Paytm release is green is forbidden. You did not see a release. There was no Jenkins SUCCESS either. There was no Actions tick either. A gate does not run itself from those two pieces of text.
+### Fail is a block
 
-If a runner exists tomorrow and unit fails, the classroom rule will stop the release. Even then, do not call it a Paytm policy until their file exists. Today's output stays not fired. In the assignment, do not write fired true either. You write the text of a rule, not the outcome of a run.
+When tests are `fail`, the program prints `block`. The reason is the same one the stage had: moving on after a wrong check carries the wrong code forward. The gate is one step past the stage. The stage stops a pipeline. The gate stops a merge. The idea is the same, and the place is different. Jenkins is not running on this page, and there is no merge button. You see `block` from the fixed string `fail`. Do not turn a fail into a warning that still allows the merge. A warning gets missed. A block stops.
 
-## 2. What stays out
+### Not-run is not a pass
 
-### 2.1 UI stays out
+When tests are `not-run`, the line is still `block`. This is the new part of this chapter. Not-run means the check did not run. The report chapter called that a skip. For the gate, skip and not-run both mean the same thing: no result was produced. Without a result there is no pass. That is why the gate does not treat it as pass. Only the word `pass` produces the line `pass`. The second program prints `block` for not-run first, then `pass` for pass. Both lines are there so you can see that block is the ordinary answer and pass is one specific word. An empty report, a missing job, or a skip are all read like not-run in this lesson. Do not write them as green.
 
-If flaky UI sits on the gate, the release stops with no product change. This classroom rule kept UI off the list. The pyramid kept UI small. Both share one reason: timing, animation, and shared data. A UI suite at Paytm does not enter this list. You do not add it. UI can run as information when you have a project. In this lesson, stopping belongs to unit and to the named bug check.
+### One fail is enough
 
-Assignment: a new yaml whose only check is unit, with fail_stops_release true, label classroom rule, and not_a_live_pipeline true. Do not put no_critical_bug in that new file, so a one-check gate is visible. Do not write a Paytm wallet id. Do not add UI. Example output: one check unit, not fired, not a Paytm policy. Do not edit the old two-check file.
+The gate does not take an average. If two of three checks are pass and one is fail, the word pass is not earned. In this lesson the program shows one check, tests, so the rule stays clear. The same rule applies to many checks: if any one chosen check is not pass, the merge stops. An empty string is not pass either. `""` is not equal to the word `pass`. Not-run, skip, and empty are all block. A green count in a report can fool the gate if a skip is hiding inside that count. The gate does not read the count. The gate reads the word. Everything other than the word pass is block. That is why the second program prints two cases, one block and one pass, so you can see how narrow pass is. No server joins this word to a merge button. This page is only the rule.
 
-### 2.2 Numbers stay out
+| | Pass | Fail | Not-run |
+| --- | --- | --- | --- |
+| What it is | The chosen check came out right | The check ran, the result was wrong | The check did not run |
+| Syntax | `pass` | `block` | `block` |
+| When to use | Let the merge move | Stop the merge | Stop the merge |
+| Speed or memory | One check that ran and was right | One check that ran and was wrong | No run |
+| Common pitfall | Calling every green count a pass | Turning a fail into a warning | Writing not-run as pass |
 
-People fill a gate with percents. 80 percent coverage, 99 percent pass. This file has no percent at all. Do not invent Paytm coverage and say it. 12 tests and 1 failed belong to the report file. 70 belongs to the pyramid picture. Do not stick the three on one slide. The gate slide has only two names, the flag, and not fired. That is clear. The moment you add a percent, a lie starts.
+Open the gate only on `pass`, because fail and not-run both mean the chosen check did not pass.
 
-The 50 users from performance are not in this gate either. A load command was not mvn -B test. The gate joins to unit text, not to JMeter. Paytm traffic does not prove this rule. You keep the layers apart. That is what an SDET does: shape apart, report apart, rule apart, load apart. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
+These words are lesson rules. No company's pipeline is merging here. No server starts.
 
-## 3. Track close
+## Example
 
-### 3.1 What you learned
+The first program looks at tests that are fail. What will the line be?
 
-The CI track closes here. You saw a Groovy stage, an Actions yaml, report counts, the pyramid shape, and now a gate. On no page did Jenkins, Actions, JMeter, or k6 start. Paytm, Google, LinkedIn, Zomato, and Uber were stories. Not policies. mvn -B test was text in both pipeline files. A gate is not the outcome of that command until a run exists.
-
-A fresher can now say this. A test pyramid is many fast unit checks, fewer service checks, and very few UI checks. A quality gate stops a release when a chosen check fails. The chosen checks here are unit and no_critical_bug. Nothing fired. Paytm is the story. That is a full answer without an account.
-
-### 3.2 Remember
-
-Four lines. A quality gate is a pipeline rule that stops a release when a chosen check fails. The names are unit and no_critical_bug. not fired, because there was no run. UI is not on the list, because it can be flaky. Not a Paytm policy. Bug count is not in the file. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-The testing modules of the SDET track end here. You have read basics, UI, API, frameworks, performance, and CI. Wherever a tool was missing, you showed the shape with text or with plain Java. The gate is text too. It did not fire. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 4. What you say
-
-### 4.1 One minute
-
-One minute: a quality gate stops a release when a chosen check fails. Here the checks are unit and no_critical_bug. There was no run, so not fired. It is not a Paytm policy. UI is not on the list. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-If they ask for a bug count, say not in file. If they ask for coverage, say not in file. The names and the flag are enough. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-### 4.2 Close
-
-Paytm is the story. The source is the gate yaml. 70 and 12 live in other files. You do not bring them onto the gate slide. This is the end of the track. not fired. classroom rule. not a live pipeline. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-You can now say the stage, the workflow, the report, the pyramid, and the gate apart from each other. None of them is a live claim. That is the first honest answer of an SDET. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This is a classroom gate. The release stops when a chosen check fails. It did not fire here.
-
-```yaml gate-lesson.yml
-gate: lesson
-checks:
-  - unit
-  - no_critical_bug
-fail_stops_release: true
-label: classroom rule
-not_a_live_pipeline: true
+```java GateFail.java run
+public class GateFail {
+    public static void main(String[] args) {
+        // a failed test blocks the merge
+        String tests = "fail";
+        if (tests.equals("fail")) {
+            System.out.println("block");
+        } else {
+            System.out.println("pass");
+        }
+    }
+}
 ```
 
-Example output, not run in CI:
+**Expected output**
 
 ```output
-gate lesson
-checks unit and no_critical_bug
-fail stops the release
-not fired
-label classroom rule
-not a Paytm policy
+block
 ```
 
-### 5.2 What you type next
+Tests are `fail`, so the line is `block`. The merge does not happen, in this lesson's rule. This is not a button on a server. It is a fixed string.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+The second program looks at both not-run and pass. What will the first line be, and the second?
 
-## Speak it
+```java GateCases.java run
+public class GateCases {
+    public static void main(String[] args) {
+        // not-run blocks; only the word pass opens the gate
+        String missed = "not-run";
+        String clean = "pass";
+        if (missed.equals("pass")) {
+            System.out.println("pass");
+        } else {
+            System.out.println("block");
+        }
+        if (clean.equals("pass")) {
+            System.out.println("pass");
+        } else {
+            System.out.println("block");
+        }
+    }
+}
+```
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: A quality gate stops a release when a chosen check fails. | A chosen check can stop a release.
-line: The checks here are unit and no critical bug. | Two named checks.
-line: The gate did not fire because nothing ran. | not fired.
-line: UI is not on this gate because it can be flaky. | UI stays off the gate.
-line: This is a classroom rule, not a Paytm policy. | Not a Paytm policy.
-line: Bug count and coverage are not in the file. | Not in the file.
+```output
+block
+pass
+```
+
+The first line is `block` because `not-run` is not pass. The second line is `pass` because the word is exactly `pass`. That is the only word that opens the gate. No network opened.
+
+Try it yourself. If the tests word is `skip`, why does a check like the second program not treat it as pass?
+
+:::answer
+`skip` is not the word `pass`, so the line is `block`. Skip and not-run both mean the check did not run. No result was produced, so the gate does not give pass. Only the exact word pass lets the merge move in this lesson.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Letting the merge move when tests are fail.
+- Writing not-run as pass. The check did not run.
+- Treating a skip as pass for the gate. There is no result.
+- Calling a green count the gate's pass when that count includes skips.
+- Calling this page's `block` a company's live pipeline. It is a lesson rule.
 
 ## Summary
 
-- **1. The rule.** A gate without names is thin. Saying only the word quality is not enough. This yaml lists unit and no_critical_bug. You do not add extra checks at a company like Paytm, such as a security scan, until they are in the file. Security scan is not in file. You read the list. fail_stops_release true means, in the classroom, a fail does not let the release go forward. There is no live pipeline, so no release stopped today. In the example output write both names and not fired.
-- **2. What stays out.** If flaky UI sits on the gate, the release stops with no product change. This classroom rule kept UI off the list. The pyramid kept UI small. Both share one reason: timing, animation, and shared data. A UI suite at Paytm does not enter this list. You do not add it. UI can run as information when you have a project. In this lesson, stopping belongs to unit and to the named bug check.
-- **3. Track close.** The CI track closes here. You saw a Groovy stage, an Actions yaml, report counts, the pyramid shape, and now a gate. On no page did Jenkins, Actions, JMeter, or k6 start. Paytm, Google, LinkedIn, Zomato, and Uber were stories. Not policies. mvn -B test was text in both pipeline files. A gate is not the outcome of that command until a run exists.
-- **4. What you say.** One minute: a quality gate stops a release when a chosen check fails. Here the checks are unit and no_critical_bug. There was no run, so not fired. It is not a Paytm policy. UI is not on the list. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-- **5. Edge.** A security scan is not in the file.
+- **Gate.** The merge stops when the chosen check did not pass. In this lesson the check is tests.
+- **Fail.** When tests are fail, the line is `block`. A warning does not do this job.
+- **Not-run.** When tests are not-run, the line is still `block`. It did not run, so it is not a pass.
+- **Only pass.** Only the word `pass` makes the second line `pass`. Everything else is block.
+- **No server.** No merge server is running here. The words are fixed strings.
 
-## Practice Questions
+The next piece of work is the SDET project Desk suite. There one UI check and one API check will run in one main, and then a gate will read both words.
 
-1. What is a quality gate?
+## Practice
 
-:::answer
-**Answer:** A pipeline rule that stops a release when a chosen check fails. Here, unit and no_critical_bug.
-
-1. It is not a Paytm policy.
-2. fail_stops_release is true.
-3. There is no live pipeline.
-4. It is not fired.
-
-**Edges:** A security scan is not in the file.
-:::
-
-2. Why did the gate not fire?
+1. What does the gate do for tests `fail` and for tests `not-run`?
 
 :::answer
-**Answer:** The check did not run. mvn -B test was text. A gate does not fire on a run that never happened.
-
-1. not run and not fired.
-2. There was no SUCCESS.
-3. There was no tick.
-4. A green claim is forbidden.
-
-**Edges:** No release stopped today.
+The line is `block` for both. Fail means the check ran and was wrong. Not-run means the check did not run. In both cases the chosen check did not pass, so the merge stops. Only the word pass opens the gate. No server merges anything here.
 :::
 
-3. Why is UI not on the gate?
+2. Why is a skip not a pass for the gate?
 
 :::answer
-**Answer:** UI can be flaky. The release would stop with no product change. That is what flaky means.
-
-1. Timing, animation, shared data.
-2. The pyramid kept UI small.
-3. It can be information.
-4. You do not add a Paytm UI suite.
-
-**Edges:** It is a lesson choice, not a policy.
+Skip means the check did not run, as in the report chapter. No result was produced. The gate gives pass only when the word is pass. Skip is not equal to that word, so the line is block. This is a lesson rule, not a live pipeline.
 :::
 
-4. Why not write a bug count?
-
-:::answer
-**Answer:** The list is not in the file. 3 critical is an invention. Write not in file.
-
-1. There is no claim of zero bugs.
-2. No screenshot.
-3. The check has a name, not a list.
-4. You did not see a Paytm tracker.
-
-**Edges:** The name is written. The count is not.
-:::
-
-5. Why are 70 and 12 not on the gate?
-
-:::answer
-**Answer:** 70 is a picture. 12 is a report. The gate has two names. The mix is a lie.
-
-1. There is no coverage percent.
-2. 50 users are not here either.
-3. A load command is separate.
-4. The slide has only names and not fired.
-
-**Edges:** A percent is where a lie starts.
-:::
-
-6. Why not write fired true in the assignment?
-
-:::answer
-**Answer:** You write the text of a rule, not the outcome of a run. There is no runner.
-
-1. Only the unit check.
-2. Do not edit the old file.
-3. No wallet id.
-4. Do not add UI.
-
-**Edges:** Write not fired.
-:::
-
-## Assignment
-
-New yaml: checks only unit, fail_stops_release true, label classroom rule, not_a_live_pipeline true. Do not add no_critical_bug or UI. No Paytm wallet id. Do not edit the old file. Example output: one check unit, not fired, not a Paytm policy.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is a quality gate?
+What does a quality gate do?
 ---
-A pipeline rule that stops a release when a chosen check fails. Here the checks are unit and no_critical_bug.
-
-This is not a Paytm policy. fail_stops_release is true. There is no live pipeline.
+A quality gate blocks the merge when a chosen check did not pass. In this lesson that check is tests. Fail is block, not-run is also block, and only the word pass is pass. No merge server is running on this page. You show the rule with fixed strings.
 :::
 
 :::qa
-Why do you write not fired?
+Why is not-run not a pass?
 ---
-A gate fires when a check runs and fails. Unit did not run here.
-
-Jenkins and Actions were text. There is no green claim. No release stopped today.
+Not-run means the check did not run. No result was produced, so you cannot call it right. The report also calls that a skip. For the gate both mean the same thing: not a pass. The program prints block on the first line when the word is not-run. A green count can hide this. The gate does not hide it.
 :::
 
 :::qa
-Why is UI not on this list?
+What is the difference between the gate and a Jenkins stage?
 ---
-UI can be flaky. The release would stop with no product change.
-
-The pyramid kept it small. The gate kept it out. Both are lesson choices.
+A stage stops a pipeline when the suite fails. A gate stops a merge when a chosen check did not pass. The idea is the same, and the place is different. Jenkins is not running on this page, and no merge is happening. Both rules are lesson text. Do not turn a fail into a warning, because a warning still lets you move on.
 :::
 
 :::qa
-Why is the bug count absent?
+Why does only pass open the gate?
 ---
-The check has a name, not an open list. 3 critical is an invention.
-
-Write not in file. There is no screenshot of a Paytm tracker.
+Pass means the chosen check ran and came out right. Fail is a wrong result. Not-run is a missing result. Of the three, only pass can let the merge move, in this lesson. The program shows two lines: block for not-run, pass for pass. No company pipeline is merging here.
 :::
-
-:::qa
-Why are the pyramid and the report apart from the gate?
----
-70 is a picture. 12 is counts. The gate has two names.
-
-There is no percent in the file. All three on one slide become a lie.
-:::
-
-:::qa
-What does an SDET say from these files?
----
-The stage is text, the workflow is text, the report is an assumption, the pyramid is a shape, and the gate is a rule.
-
-There is no live claim. not fired. Paytm is the story. The source is the yaml.
-:::
-

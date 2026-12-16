@@ -10,32 +10,37 @@
       "slug": "suites-in-jenkins",
       "title": "A Test Stage in Jenkins",
       "summary": "Ek Jenkins stage ka text, process ke bina.",
-      "summaryEn": "The text of one Jenkins stage, without the process."
+      "summaryEn": "The text of one Jenkins stage, without the process.",
+      "status": "ready"
     },
     {
       "slug": "github-actions-tests",
       "title": "Tests in GitHub Actions",
       "summary": "Ek Actions workflow ka text, runner ke bina.",
-      "summaryEn": "The text of one Actions workflow, without a runner."
+      "summaryEn": "The text of one Actions workflow, without a runner.",
+      "status": "ready"
     },
     {
       "slug": "reports",
       "title": "Reading a Test Report",
       "summary": "Report ke counts, fail aur skip ka farq.",
-      "summaryEn": "Report counts, and the difference between fail and skip."
+      "summaryEn": "Report counts, and the difference between fail and skip.",
+      "status": "ready"
     },
     {
       "slug": "test-pyramid",
       "title": "The Test Pyramid",
       "summary": "Pyramid ka shape aur lesson picture 70, 20, 10.",
-      "summaryEn": "The pyramid shape and the lesson picture 70, 20, 10."
+      "summaryEn": "The pyramid shape and the lesson picture 70, 20, 10.",
+      "status": "ready"
     },
     {
       "slug": "quality-gates",
       "title": "Quality Gates",
       "summary": "Gate ka rule, chune hue checks, aur not run.",
-      "summaryEn": "The gate rule, the chosen checks, and not run."
+      "summaryEn": "The gate rule, the chosen checks, and not run.",
+      "status": "ready"
     }
   ],
-  "status": "soon"
+  "status": "secondary"
 }

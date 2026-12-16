@@ -2,35 +2,79 @@
 title: "Postman Collections"
 slug: postman-collections
 section: api-testing
-description: "Collection requests ka folder hai. Lesson mein login, create, fetch. Postman UI nahi khulti."
-tags: [postman, collection, requests]
+description: "Collection requests ki named list hai. Folder ek job ko group karta hai, aur uska order hi run ka order hai."
+tags: ["postman", "collection"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Postman collection requests ka named folder hai. Lesson collection ka naam lesson-orders hai. Usme teen requests hain: login, create, fetch. PostmanCount yahi print karta hai, requests 3 ke saath. FolderOrder auth, orders, aur negative ko 1 2 3 print karta hai. Dono concept-model hain kyunki Postman app yahan nahi chalti. Yeh Paytm ka private collection export nahi hai. Yeh classroom folder hai. Koi request network pe nahi jaati. Aap naam aur order seekhte ho. UI baad mein khud khologe jab tool install ho.
+Teen requests alag files mein gum ho jaati hain jab unka ek shared naam na ho. Create, read, aur delete ek hi card job hain, phir bhi order likhe bina delete pehle chal sakta hai. Collection us list ka naam hai, aur folder us ek job ko ek saath rakhta hai. Folder ka order wahi order hai jo run hota hai, kyunki runner upar se neeche chalta hai. Asli job mein delete create se pehle aa jaaye to hatane ke liye card hota hi nahi, isliye check reject kehta hai.
 
-Fresher collection ko test plan samajh leta hai. Collection requests ka group hai. Plan scope hai. Dono alag hain. Login pehle isliye hai kyunki create ko token chahiye ho sakta hai. Fetch create ke baad hai kyunki id create se aati hai. Yeh order data dependency hai, company ka secret flow nahi. Paytm jaisi wallet API mein bhi pehle auth hota hoga. Aap unka order claim nahi karte. Aap classroom order rakhte ho taaki output stable rahe. Environment variable ka naam baad mein aayega. Abhi request ke naam.
+## Definition
 
-## 1. Naam
+Collection requests ki named list hai. English mein ise collection kehte hain. Folder us list ke andar ek job ka group hai. Is page pe collection ka naam desk-cards hai, aur folder ka naam cards hai. Us folder mein teen requests hain: create, read, phir delete. Order wahi hai jo aap chalate ho. Delete create se pehle ho to result reject hai, kyunki card abhi bana hi nahi. Chhota example: pehli line create hai, doosri read hai, teesri delete hai. Doosra program delete ko pehle rakh kar reject print karta hai. Yeh list ek model hai. Postman ki window yahan nahi khulti.
 
-### 1.1 Teen requests
+## How it works
 
-PostmanCount pehle collection lesson-orders print karta hai, phir requests 3, phir har naam. Array ka length count hai, hard-coded 3 nahi, taaki naam badalne pe count saath badle. Aap chaarva naam jodoge to line requests 4 ho jayegi aur expected badlega. Isliye sample locked hai. Paytm jaisi collection mein darjan requests ho sakti hain. Aap teen se seekhte ho. Har request ka method alag ho sakta hai: login POST, create POST, fetch GET. Program method print nahi karta. Woh agla detail hai. Abhi naam aur count.
+### Naam list ko ghar deta hai
 
-Naam behaviour se rakho. login, create, fetch. request1 kharab hai. Paytm ke real endpoint names copy mat karo. Classroom naam kaafi hain. Collection ka naam bhi lesson-orders hai, production orders nahi. Galat naam se koi live host samajh baithta hai. Aap comment mein likho yeh model hai. Concept-model comment program mein hai. Report mein bhi likho Postman did not run. Jhooth mein collection run green mat dikhao. Print hi aapka run hai.
+Bina naam ke teen requests teen alag notes hain. Koi doosra tester nahi jaanta ki yeh ek job hai. Collection ka naam desk-cards unhe ek list mein baandhta hai. Naam behaviour se aata hai, request1 se nahi, kyunki request1 yeh nahi kehta ki card banta hai ya hataata hai. Create card banata hai. Read usi card ko padhta hai. Delete usi card ko hataata hai. Teen naam ek folder mein hain, kyunki teenon ek job hain. Doosra job, jaise login, alag folder maangta hai. Ek folder mein do jobs mila doge to order ka matlab khatam ho jaata hai. Reader ko pata nahi chalta kaun si line kis kaam ki hai.
 
-Postman yahan nahi chal raha. Collection ka naam aur teen request names print hote hain.
+Collection test plan nahi hai. Plan yeh kehta hai ki is round mein kaun sa folder chalega. Collection woh requests hain. Dono ko ek shabd mat do. Plan mein poori JSON mat chipkao. Naam kaafi hai. JSON shape neeche example hai, run nahi. Build kisi server ko call nahi karti.
 
-```java PostmanCount.java run
-public class PostmanCount {
+### Folder ka order run ka order hai
+
+Runner folder ko upar se neeche padhta hai. Koi hidden sort nahi hai. Array mein pehla naam pehle chalta hai. Isliye create, read, delete likhna hi order likhna hai. Read create ke baad hai, kyunki id create se aati hai. Delete aakhir mein hai, kyunki card pehle banna chahiye, phir hatna. Delete ko upar khinch doge to agli run pehle delete karegi. Hatane ke liye card nahi hai. Check do naam dekhta hai. Pehla delete ho aur doosra create ho to method reject lautaata hai. Yeh network ka jawab nahi hai. Yeh order ka faisla hai, jo har machine pe same rehta hai.
+
+Sahi order pe method ok lauta sakta hai. Program woh line print nahi karta, kyunki sawal galat order ka hai. Aap ok tab expect karo jab create pehle ho. Reject tab expect karo jab delete pehle ho. Dono results ek hi method mein hain, taaki rule ek jagah rahe. Output mein sirf reject hai, kyunki wahi case chalaya gaya hai.
+
+### JSON shape example hai, call nahi
+
+Neeche ki JSON collection ka chhota shape hai. `info.name` list ka naam hai. Bahar wala `item` folder hai. Andar wale teen `name` requests hain. Yahi order file mein likha hai. Postman is file ko yahan import nahi karti, aur build kisi server ko call nahi karti. Shape isliye dikhai hai taaki aap naam aur order ko file mein dekh sako, sirf Java array mein nahi. Response ka check agle chapter mein aayega. Yahan ghar hai, check nahi.
+
+Ek akeli saved request order yaad nahi rakhti. Create ko alag save karo, read ko alag, aur delete ko alag, to agli baar koi bhi pehle chal sakta hai. Folder isliye hai kyunki teen calls ka sequence ek jagah likha rehta hai. Sequence tootne pe doosra case pehle case ka card nahi dekh pata. Yahi wajah hai ki delete pehle reject hai. Collection ka naam desk-cards sirf list ko bulata hai. Woh yeh nahi kehta ki card bana ya nahi. Naam dhoondhne ke liye hai. Order chalane ke liye hai. Dono ko ek line mein mat likho, warna reader naam ko result samajh baithta hai.
+
+```json
+{
+  "info": {
+    "name": "desk-cards"
+  },
+  "item": [
+    {
+      "name": "cards",
+      "item": [
+        { "name": "create" },
+        { "name": "read" },
+        { "name": "delete" }
+      ]
+    }
+  ]
+}
+```
+
+| | Collection | Folder |
+| --- | --- | --- |
+| Kya hai | Requests ki named list | Ek job ke requests ka group |
+| Syntax | `info.name` desk-cards | Andar create, read, delete |
+| Kab use karo | Jab poori list ka naam chahiye | Jab ek job ka order chalana ho |
+| Speed ya memory | Ek chhoti JSON file | Teen naam, order likha hua |
+| Common pitfall | Naam ko check samajh lena | Delete ko create se pehle rakhna |
+
+Order ke liye folder chuno, kyunki folder ka order hi run ka order hai. Collection us list ka naam hai, check nahi.
+
+## Example
+
+Pehla program folder ke teen naam print karta hai. Output se pehle guess karo: kaun sa naam pehle aayega, aur kaun sa aakhir mein.
+
+```java RequestNames.java run
+public class RequestNames {
     public static void main(String[] args) {
-        // concept-model
-        String[] names = {"login", "create", "fetch"};
-        System.out.println("collection lesson-orders");
-        System.out.println("requests " + names.length);
+        // a folder runs create, then read, then delete
+        String[] names = {"create", "read", "delete"};
         for (String name : names) {
-            System.out.println("request " + name);
+            System.out.println(name);
         }
     }
 }
@@ -39,29 +83,27 @@ public class PostmanCount {
 **Expected output**
 
 ```output
-collection lesson-orders
-requests 3
-request login
-request create
-request fetch
+create
+read
+delete
 ```
 
-### 1.2 Folders
+Pehli line create hai, kyunki card pehle banta hai. Doosri read hai, kyunki id create ke baad aati hai. Teesri delete hai, kyunki card baad mein hataata hai. Array ka order hi run ka order hai. Build kisi server ko call nahi karti.
 
-FolderOrder teen folders ko number deta hai. Auth pehle kyunki token. Orders beech mein kyunki happy path. Negative aakhir mein kyunki woh happy path ke baad padha jata hai, pehle nahi. Yeh Postman UI ka tree hai, model ke roop mein. Paytm jaisi app mein negative folder alag rakhna useful hai taaki koi use smoke na samajhe. Smoke chhota hota hai. Negative poora folder ho sakta hai. Dono ko ek folder mat banao. Program order print karta hai, request nahi bhejta. UI nahi khulti.
+Doosra program delete ko create se pehle rakhta hai. Output se pehle guess karo: ok aayega ya reject.
 
-Folder ke andar request ka order bhi likho. Auth mein sirf login. Orders mein create phir fetch. Negative mein khali amount aur bad type, jo baad ke chapter mein hain. Paytm ka real negative set claim nahi karte. Aap do names rakhte ho. Collection tab samajh aati hai jab aap kisi aur ko tree dikha sako bina app khole. Print wahi tree hai. Agar order badalna ho to array badlo aur expected badlo, chupke nahi. Chupka hua order doosre machine pe alag dikhega.
+```java DeleteFirst.java run
+public class DeleteFirst {
+    static String check(String first, String second) {
+        if (first.equals("delete") && second.equals("create")) {
+            return "reject";
+        }
+        return "ok";
+    }
 
-Collection ke andar folder ka order fixed hai: auth, orders, negative. Postman UI nahi khulti.
-
-```java FolderOrder.java run
-public class FolderOrder {
     public static void main(String[] args) {
-        // concept-model
-        String[] folders = {"auth", "orders", "negative"};
-        for (int i = 0; i < folders.length; i++) {
-            System.out.println((i + 1) + " " + folders[i]);
-        }
+        // delete before create has no card to remove
+        System.out.println(check("delete", "create"));
     }
 }
 ```
@@ -69,208 +111,71 @@ public class FolderOrder {
 **Expected output**
 
 ```output
-1 auth
-2 orders
-3 negative
+reject
 ```
 
-## 2. Variable ka naam
+Pehla naam delete hai aur doosra create hai, isliye method reject lautaata hai. Hatane ke liye card abhi nahi bana. Sahi order create phir delete hota, aur woh call yahan nahi hai. Postman ki window nahi khuli.
 
-### 2.1 Kya store hota hai
+Khud try karo. Folder ka order delete, phir create ho. Check kya print karega, aur create pehle ho to rule kya kehta hai?
 
-Collection variables ka idea: login ke baad token ka naam save hota hai, create ke baad id. Agli request wahi naam padhti hai. Value classroom mein demo-token aur 10 hain. Paytm ki live token yahan nahi aayegi. Aap variable ka naam likhte ho, value ko secret manager mein chhodte ho jab woh sachchi ho. Lesson value print ho sakti hai kyunki woh jhoothi hai. Real value print nahi honi chahiye. Program abhi variable print nahi karta. Aap notebook mein likho: lesson-token, lesson-id. Naam stable, value badal sakti hai.
-
-Hard-coded id 10 har run pe toot sakta hai agar create naya id de. Isliye variable. Data-driven UI jaisa: flow ek, value badle. Paytm jaisa order id har baar naya hota hoga. Aap 10 ko sirf tab lock karte ho jab body example ho, live create nahi. Is chapter mein create chalta hi nahi. Id 10 ek label hai. Jab aap Postman tests likhoge, tab aap id=10 ko body mein dhundhoge, network pe nahi. Agle chapter ka program yahi karega. Collection pehle structure hai. Test baad mein assert hai.
-
-### 2.2 Environment
-
-Postman environment variables ka set hota hai: baseUrl, token. Lesson baseUrl lesson-host hai, https real domain nahi. Production ko default mat banao. Paytm ka real host yahan nahi likhna. Ek waqt pe ek environment choose karo warna aap sochte ho local chal raha hai aur request kahin aur jaati hai. Yahan request jaati nahi, phir bhi habit. Program host print nahi karta is chapter mein. Aap notebook mein ek line likho: environment lesson, baseUrl lesson-host. Collection se environment alag hota hai. Collection requests hain. Environment values hain.
-
-Environment file ko git mein tab commit karo jab values lesson hon. Real token commit mat karo. Paytm ki key history mein reh jayegi. Classroom file mein sirf lesson-host aur demo-token shabd ho sakte hain. Agar file share karni ho to pehle values padho. Yeh UI framework wala secret rule hai. Collection JSON bhi share hota hai. Usme token value nahi, sirf variable ka naam {{lesson-token}}. Naam safe hai. Value nahi. Model mein aap double brace nahi print karte, concept simple rakhte ho.
-
-## 3. Chalana nahi
-
-### 3.1 Sach
-
-Sach yeh hai ki aapne Postman ki window nahi kholi. Aapne Java mein naam print kiye. Paytm ke collection runner ka claim nahi karte. Interview mein bolo: I modeled a collection with three requests and three folders. I did not send them. Jab aap tool install karoge, tab yahi naam bana lena. Order mat badalna bina reason ke. Reason ho to expected output bhi badlega, kyunki yahan order hi test hai. Collection ka test yahi hai ki naam aur count stable hon.
-
-Agar koi kahe collection export bhejo, to classroom JSON ka shape notebook mein likh sakte ho, file mein secret nahi. Name, item names, folder names. Paytm ka exported file mat maango aur mat bhejo. Woh unka data ho sakta hai. Aapka data teen strings hain. Program wahi strings deta hai. Aap unhe copy karke apni note mein rakho. Phir agle chapter mein unhi names pe status check lagao. Collection bina test ke list hai. Test agla page hai.
-
-### 3.2 Review
-
-Review ke char sawal. Kya naam request1 se better hain? Kya negative smoke mein to nahi ghus gaya? Kya token value file mein hai? Kya comment batata hai ki Postman nahi chala? Char haan ke bina collection share mat karo. Paytm jaisi team yahi review karti hogi. Aap classroom mein khud karo. PostmanCount aur FolderOrder dono chalao. Output match karo. Match na ho to aapne array badal diya hai. Wapas locked sample pe aao.
-
-Collection ko test plan ki jagah mat use karo. Plan mein scope aur exit hote hain. Collection mein requests hote hain. Aap plan mein likh sakte ho: this round runs the lesson-orders collection. Poora JSON plan mein paste mat karo. Link kaafi hai. Paytm ka plan aapka plan nahi hai. Aapka plan pehle track mein seekha hua page hai. Collection us page ka ek tool hai. Tool page ko replace nahi karta.
-
-## 4. Agla test
-
-### 4.1 Kya check hoga
-
-Agle chapter mein aap status aur body check karoge, collection ke request names pe. 200 pass, 500 fail. Body mein id=10 pass, bina id fail. Yeh pm.test ka model hai. Paytm ka script editor nahi khulega. Java if khulega. Aap collection ko pehle samajh chuke ho, isliye test ka ghar pata hai: kaun si request, kaun sa folder. Bina ghar ke assert ek number hai. Ghar ke saath woh ek case hai.
-
-Abhi ka assignment collection ka tree likhna hai, teen folders aur teen requests, aur ek line ki environment lesson-host. Java nayi class tab likho jab aap chaarva folder ka number print karna chahein. FolderOrder mat badalna. Paytm ka export mat lagana. Concept-model comment rakhna. Output fixed. Network nahi. Yahi pattern baaki API chapters ka hai.
-
-### 4.2 Ek minute
-
-Ek minute: a collection is a folder of requests, not the test plan. My lesson has login, create, and fetch, inside auth, orders, and negative. I keep token values out. I did not open Postman. Paytm is the story, not the export. Phir PostmanCount ki pehli do lines dikhao. Itna kaafi hai. Lamba JSON whiteboard pe mat likho. Naam likho. Naam yaad rahe to JSON baad mein ban jayega.
-
-Jab naam stable hon, agla sawal assert hai. Status kya expected hai. Body mein kaun si key hai. Dono agle chapter mein Java se print honge, phir bhi bina network. Aap collection ko assert se pehle rakhte ho kyunki bina request ke naam ke assert ka ghar nahi hota. Paytm jaisa dashboard assert dikha sakta hai. Aap pehle ghar dikhate ho. Ghar ka naam lesson-orders hai.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A collection is a folder of requests, not the test plan. | Collection requests ka folder hai, plan nahi.
-line: The lesson requests are login, create, and fetch. | Lesson requests login, create, aur fetch hain.
-line: Auth comes before the happy path. | Auth happy path se pehle aata hai.
-line: I keep the token value out of the file. | Token ki value file se bahar hai.
-line: I did not open Postman. | Maine Postman nahi khola.
-line: Print hi run hai.
+:::answer
+Delete pehle ho to print reject hai, kyunki card bana hi nahi. Create pehle ho to wahi method ok lautaata hai, kyunki delete ke paas hatane ke liye card hota hai. Program sirf reject wala call chalata hai. Build kisi server ko call nahi karti.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Collection ke naam ko test maan lena. Naam list hai, status ka check nahi.
+- Delete ko folder ke upar rakhna, phir bhi pass expect karna.
+- Requests ko request1, request2 naam dena, kyunki naam kaam nahi batata.
+- JSON ko live run samajhna. Yeh shape hai. Postman yahan nahi chalti.
+- Do jobs ko ek folder mein mila dena, taaki order ka matlab khatam ho jaaye.
 
 ## Summary
 
-- **1. Naam.** PostmanCount pehle collection lesson-orders print karta hai, phir requests 3, phir har naam. Array ka length count hai, hard-coded 3 nahi, taaki naam badalne pe count saath badle. Aap chaarva naam jodoge to line requests 4 ho jayegi aur expected badlega. Isliye sample locked hai. Paytm jaisi collection mein darjan requests ho sakti hain. Aap teen se seekhte ho. Har request ka method alag ho sakta hai: login POST, create POST, fetch GET. Program method print nahi karta. Woh agla detail hai. Abhi naam aur count.
-- **2. Variable ka naam.** Collection variables ka idea: login ke baad token ka naam save hota hai, create ke baad id. Agli request wahi naam padhti hai. Value classroom mein demo-token aur 10 hain. Paytm ki live token yahan nahi aayegi. Aap variable ka naam likhte ho, value ko secret manager mein chhodte ho jab woh sachchi ho. Lesson value print ho sakti hai kyunki woh jhoothi hai. Real value print nahi honi chahiye. Program abhi variable print nahi karta. Aap notebook mein likho: lesson-token, lesson-id. Naam stable, value badal sakti hai.
-- **3. Chalana nahi.** Sach yeh hai ki aapne Postman ki window nahi kholi. Aapne Java mein naam print kiye. Paytm ke collection runner ka claim nahi karte. Interview mein bolo: I modeled a collection with three requests and three folders. I did not send them. Jab aap tool install karoge, tab yahi naam bana lena. Order mat badalna bina reason ke. Reason ho to expected output bhi badlega, kyunki yahan order hi test hai. Collection ka test yahi hai ki naam aur count stable hon.
-- **4. Agla test.** Agle chapter mein aap status aur body check karoge, collection ke request names pe. 200 pass, 500 fail. Body mein id=10 pass, bina id fail. Yeh pm.test ka model hai. Paytm ka script editor nahi khulega. Java if khulega. Aap collection ko pehle samajh chuke ho, isliye test ka ghar pata hai: kaun si request, kaun sa folder. Bina ghar ke assert ek number hai. Ghar ke saath woh ek case hai.
-- **5. Edge.** Plan mein poora JSON paste mat karo.
+- **Collection.** Yeh requests ki named list hai. Is page pe naam desk-cards hai.
+- **Folder.** Folder ek job ko group karta hai. Cards job mein teen requests hain.
+- **Order.** Folder ka order hi run ka order hai. Create, phir read, phir delete.
+- **Reject.** Delete create se pehle ho to card nahi hota, isliye check reject kehta hai.
+- **Shape.** Chhoti JSON naam aur order dikhati hai. Build kisi server ko call nahi karti.
 
-## Practice Questions
+Agla chapter Postman Tests hai. Wahan request pe status aur name ka script check aata hai.
 
-1. Collection aur test plan mein farq kya hai?
+## Practice
 
-:::answer
-**Jawab:** Collection requests ka folder hai. Plan scope aur exit hai.
-
-1. Lesson naam lesson-orders hai.
-2. Teen requests login create fetch hain.
-3. Postman app nahi chali.
-4. Paytm export claim nahi hai.
-
-**Edges:** Plan mein poora JSON paste mat karo.
-:::
-
-2. Folder order kyun auth, orders, negative hai?
+1. Folder ke teen naam kis order mein print hote hain, aur read beech mein kyun hai?
 
 :::answer
-**Jawab:** Token pehle, happy path beech, negative baad. Smoke aur negative alag hain.
-
-1. Program 1 2 3 print karta hai.
-2. Order chupke mat badlo.
-3. Negative ko smoke mat banao.
-4. Request send nahi hoti.
-
-**Edges:** UI nahi khulti.
+Order create, read, delete hai. Create card banata hai. Read usi card ko padhta hai, isliye beech mein hai. Delete aakhir mein hai, kyunki card pehle banna chahiye. Array ka order hi run ka order hai.
 :::
 
-3. Variable mein value kyun nahi commit karte?
+2. Delete create se pehle ho to kya print hota hai, aur wajah kya hai?
 
 :::answer
-**Jawab:** Real token history mein reh jayega. Lesson-token naam safe hai. demo-token sirf classroom hai.
-
-1. Live Paytm token nahi aayega.
-2. Id 10 label hai jab tak create na chale.
-3. Environment collection se alag hai.
-4. baseUrl lesson-host hai.
-
-**Edges:** Production default nahi.
+Print reject hai. Delete ko hatane ke liye card chahiye, aur create abhi chala hi nahi. Method do naam compare karti hai. Yeh server ka jawab nahi hai. Build kisi server ko call nahi karti.
 :::
 
-4. PostmanCount requests 3 kahan se aata hai?
-
-:::answer
-**Jawab:** Array ki length se, hard-coded number se nahi.
-
-1. Chaarva naam expected badal dega.
-2. Sample locked hai.
-3. Naam behaviour hain.
-4. request1 kharab hai.
-
-**Edges:** Method is program mein print nahi hota.
-:::
-
-5. Aapne Postman chalaya, sach kya hai?
-
-:::answer
-**Jawab:** Nahi chalaya. Teen requests aur teen folders model kiye. Send nahi kiya.
-
-1. Install baad mein.
-2. Report mein Postman did not run likho.
-3. Green collection run mat dikhao.
-4. Print hi run hai.
-
-**Edges:** Exported company file mat bhejo.
-:::
-
-6. Environment aur collection alag kyun hain?
-
-:::answer
-**Jawab:** Collection requests hain. Environment values hain. Ek waqt pe ek environment.
-
-1. Galat host ka khatra habit se rukta hai.
-2. Program host print nahi karta.
-3. lesson-host shabd kaafi hai.
-4. Real domain mat likho.
-
-**Edges:** Values lesson hon tab hi commit karo.
-:::
-
-## Assignment
-
-Notebook pe collection tree likho: auth/login, orders/create, orders/fetch, negative ke do naam. Environment line lesson-host. Phir nayi Java class jo chaarva folder reports ko number 4 print kare, pehle teen ke saath. Concept-model, no network. FolderOrder.java mat badalna. Paytm export mat lagana.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 Postman collection kya hai?
 ---
-Requests ka named folder. Lesson-orders mein login, create, fetch hain. Yeh test plan nahi hai.
-
-App yahan nahi chalti. Java print karta hai. Paytm ka export nahi hai. Network pe kuch nahi jata.
+Collection requests ki named list hai. Is page pe naam desk-cards hai. Yeh test plan nahi hai, aur yeh status ka check bhi nahi hai. Plan yeh kehta hai ki kaun sa folder chalega. Collection woh requests rakhti hai jinhe aap ek naam se bulata ho.
 :::
 
 :::qa
-Folder order ka kya matlab hai?
+Folder ek job ko kaise group karta hai?
 ---
-Auth pehle token ke liye. Orders happy path. Negative baad mein taaki smoke na bane. Numbers 1 2 3 fixed hain.
-
-Chupke order badalne se doosri machine pe farq dikhta hai. Expected ke saath badlo.
+Folder ek job ke requests ko ek saath rakhta hai. Cards folder mein create, read, aur delete hain. Doosra job alag folder maangta hai. Ek folder mein do jobs mila doge to order ka matlab khatam ho jaata hai, kyunki reader ko pata nahi chalta kaun si line kis kaam ki hai.
 :::
 
 :::qa
-Token variable mein kaise rakhte ho?
+Folder ka order run ka order kyun hai?
 ---
-Naam lesson-token likho. Real value secret manager mein. Classroom demo-token print ho sakta hai kyunki woh jhoothi hai.
-
-Id 10 label hai jab tak create chalta nahi. Hard-coded id naya id aane pe tootega.
+Runner list ko upar se neeche padhta hai. Koi hidden sort nahi hai. Create pehle hai kyunki card banta hai. Read baad mein hai kyunki id create se aati hai. Delete aakhir mein hai kyunki card pehle banna chahiye. Delete upar ho to agli run pehle delete karti hai.
 :::
 
 :::qa
-Environment collection se alag kyun hai?
+Delete pehle ho to reject kyun aata hai, aur Postman chali?
 ---
-Requests ek jagah, values doosri. baseUrl lesson-host. Production default nahi. Ek waqt pe ek environment.
-
-Real Paytm host nahi likhte. Galat host ka khatra tab bhi hai jab call na ho, habit ke roop mein.
+Delete ko hatane ke liye card chahiye, aur create abhi chala hi nahi, isliye method reject lautaata hai. Postman ki window yahan nahi khulti. JSON sirf shape hai. Build kisi server ko call nahi karti, isliye har machine pe wahi teen naam aur wahi reject aate hain.
 :::
-
-:::qa
-Aapne collection run kiya?
----
-Nahi. Maine naam print kiye. Postman did not run yeh report ki line hai. Green run ka jhooth nahi dikhata.
-
-Install ke baad yahi naam banaunga. Order bina reason ke nahi badlega.
-:::
-
-:::qa
-Collection bina assert ke kya hai?
----
-Ek list. Assert agle chapter mein status aur body pe aayega, phir bhi bina network. Ghar pehle, test baad mein.
-
-Bina request ke naam ke assert ka ghar nahi hota. Isliye collection pehle hai.
-:::
-

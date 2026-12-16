@@ -1,44 +1,81 @@
 ---
-title: Waits
+title: "Waits"
 slug: waits
 section: ui-automation
-description: "Click tab karo jab element visible ho. Hidden pe wait. Missing pe timeout. Sleep nahi, state se faisla."
-tags: [wait, timeout, visible]
+description: "Wait tab rukta hai jab condition sach ho, ya jab timeout poora ho. Fixed sleep dono mein galat padta hai."
+tags: ["wait", "timeout", "visible"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Wait ka faisla yeh hai ki ab click karna hai ya nahi. Element visible ho to click. Hidden ho to wait. Missing rahe aur limit cross ho jaye to timeout. Lesson screen ek play button hai. Yeh Netflix ka private player nahi hai. Yeh classroom control hai jiska state aap program ko dete ho. WaitDecision teen states print karta hai: visible click, hidden wait, missing timeout. WaitTimeout numbers se dikhata hai ki 200 pe abhi wait hai, 1000 pe timeout hai, aur visible pe click hai chahe limit poori ho. Koi Thread.sleep nahi hai. Koi browser nahi hai.
+Fixed sleep tab bhi rukta hai jab element pehle se aa chuka ho, aur machine dheemi ho to phir bhi jaldi kaam kar jaata hai. Condition wait tab tak rukta hai jab state sach ho, ya jab timeout poora ho jaaye. Interviewer poochta hai ki sleep suite ko dheela kyun banata hai aur phir bhi fail kyun chhod deta hai. Asli job mein login button kabhi jaldi dikhta hai aur kabhi timeout tak chhupa rehta hai. Is chapter mein koi browser start nahi hota, aur koi fixed sleep call bhi nahi chalti.
 
-Fresher fixed sleep lagata hai, jaise paanch second har click se pehle. Woh suite dheela banata hai aur phir bhi toot sakta hai jab page chhe second le. Sahi wait condition pe rukta hai: visible, enabled, ya text aaya. Time limit sirf isliye hai taaki test hamesha ke liye na atke. Implicit wait poore driver pe ek default lagata hai. Explicit wait ek element ki ek condition hai. Lesson mein aap explicit sochte ho. Dono ke naam interview mein aate hain. Yahan aap unhe model karte ho, Selenium ke WebDriverWait ke bina. Concept-model comment isi liye hai.
+## Definition
 
-## 1. Teen faisle
+Wait woh rukaav hai jo tab tak rukti hai jab ek condition sach ho jaaye, ya jab timeout poora ho jaaye. English mein isi rukaav ko wait kehte hain. Condition sach ka matlab yahan visible hai. Timeout ka matlab ticks khatam ho gaye aur element phir bhi chhupa hai.
 
-### 1.1 State se action
+Chhota example do alag checks hain. Pehli check mein element tick 2 par visible hota hai aur timeout 5 hai, isliye print `visible` hai. Doosri check mein element chhupa rehta hai aur timeout 3 hai, isliye print `timeout` hai. Dono mein sleep nahi hai.
 
-WaitDecision ek string leta hai aur ek action deta hai. visible click hai kyunki user button dekh sakta hai. hidden wait hai kyunki button DOM mein ho sakta hai lekin abhi animation ya overlay ke neeche ho. missing timeout hai kyunki locator ko kuch mila hi nahi. Teen lines ka output fixed hai. Aap isse yeh samajhte ho ki wait ek if hai, ek magic sleep nahi. Netflix jaisi screen pe play button late aa sakta hai. Aap unka player time claim nahi karte. Aap classroom states ka naam lete ho. Locator pehle chapter se aata hai. Galat locator missing hi rahega, chahe aap kitna bhi wait karo.
+## How it works
 
-Hidden aur missing ko ek mat samjho. Hidden ka matlab element hai aur abhi click ke layak nahi. Missing ka matlab locator fail. Dono pe alag bug hota hai. Hidden pe aap animation ya overlay dhundo. Missing pe aap locator dhundo. Agar aap dono ko timeout bol doge to developer ko galat jagah bhejoge. Program missing ko timeout isliye kehta hai kyunki limit ke baad test rukna chahiye, lekin report mein likho locator found nothing. Netflix jaisa UI kai overlays rakhta hoga. Classroom mein aap sirf teen shabd seekhte ho: click, wait, timeout.
+### Tick ek ginti hai, ghadi nahi
 
-State diya hua hai. Sleep nahi hai aur browser nahi hai. Visible pe click, hidden pe wait, missing pe timeout.
+Is lesson mein tick ek number hai jo loop khud badhati hai. Yeh wall clock nahi hai aur yeh pause nahi hai. Program `visible` ya `timeout` print karta hai. Beech ke seconds print nahi hote, kyunki output fixed rehna chahiye. Asli suite mein har look ke beech thoda time hota hai. Yahan woh time gaya nahi, kyunki koi browser start nahi hota aur koi command output nahi hai. Chrome khulta hi nahi. Jo print hai woh program ka fixed result hai.
 
-```java WaitDecision.java run
-public class WaitDecision {
-    static String decide(String state) {
-        if (state.equals("visible")) {
-            return "click";
-        }
-        if (state.equals("hidden")) {
-            return "wait";
-        }
-        return "timeout";
-    }
+Loop ka shape seedha hai. Result pehle `timeout` rakho. Tick 1 se timeout tak chalo. Har tick par poocho ki element dikh raha hai ya nahi. Dikhe to result `visible` karo aur loop tod do. Na dikhe to agla tick. Loop khatam ho aur result ab bhi `timeout` ho to element kabhi nahi dikha. Yeh if hai, magic pause nahi. Aap state dete ho. Program state se faisla karta hai.
 
+### Tick 2 par visible, timeout 5
+
+Pehli check mein element tick 2 par visible hota hai. Timeout 5 hai. Tick 1 par abhi hidden hai, isliye loop aage badhta hai. Tick 2 par condition sach ho jaati hai. Result `visible` ban jaata hai aur `break` baaki ticks ko chhod deta hai. Tick 3, 4, aur 5 chalte hi nahi. Wahi wajah hai ki condition wali wait sasti padti hai jab element jaldi aa jaaye. Aapne limit 5 rakhi thi, par kaam 2 par khatam ho gaya. Limit sirf ceiling hai. Woh har baar poori kharch nahi hoti.
+
+Agar element tick 1 par hi dikh jaaye to loop pehli look par ruk jaata hai. Timeout 5 phir bhi source mein likha rehta hai, par use kharch nahi hota. Yeh baat fixed sleep ke ult hai. Sleep ko jaldi khatam hone ka koi signal nahi milta. Woh apna poora number kharch karta hai, chahe button pehli look par hi maujood ho.
+
+### Chhupa element, timeout 3
+
+Doosri check mein element kabhi visible nahi hota. Flag false rehta hai. Timeout 3 hai. Tick 1, 2, aur 3 teeno par condition jhooth rehti hai. Break nahi chalta. Loop apni limit par khatam hota hai. Result wahi rehta hai jo shuru mein rakha tha, `timeout`. Teen looks ke baad check ruk jaati hai. Woh promise hai. Bina timeout ke loop hamesha ke liye ghoom sakta hai, aur suite kabhi aage nahi badhti. Timeout isliye failure ka cap hai, success ka number nahi.
+
+Timeout bahut chhota ho to dheemi machine par sachcha button bhi fail dikhta hai. Timeout bahut bada ho to missing element der tak chhupa rehta hai aur log wait karte rehte hain. Condition success decide karti hai. Timeout sirf yeh decide karta hai ki kitni der tak poochte rahna hai. Dono numbers alag kaam karte hain. Unhe ek hi number mat banao.
+
+### Fixed sleep dono taraf se galat hai
+
+Fixed sleep ek number ke liye rukta hai, state ke liye nahi. Sleep 5 tab bhi 5 kharch karta hai jab element tick 2 par aa chuka ho. Suite dheeli ho jaati hai, kyunki har check bekaar ke ticks bhi jeeti hai. Ulti taraf yeh hai. Machine ko 6 chahiye aur sleep 5 hai to click tab hota hai jab element abhi chhupa hai. Check fail ho jaati hai, chahe thodi der baad button aa jaata. Sleep ne na time bachaya, na dheemi machine ko cover kiya. Isliye woh dono complaints ek saath laata hai.
+
+Condition wali wait in dono ko alag rakhti hai. Jaldi visible ho to jaldi rukti hai. Dheemi machine par timeout tak poochti rehti hai. Is lesson ka pehla program wahi pehli complaint dikhata hai, bina sleep ke. Visible tick 2 hai, timeout 5 hai, print `visible` hai. Doosra program doosri sima dikhata hai. Element chhupa hai, timeout 3 hai, print `timeout` hai. Koi sleep call source mein nahi hai. Agla chapter page object hai. Wahan yeh wait action ke andar rahega. Yahan sirf faisla hai.
+
+Explicit wait ek element ki ek condition hai. Yahi model hai. Implicit wait driver par ek default hota hai jo har find par lagta hai. Interview mein dono naam aate hain. Default har find ko dheela kar sakta hai, chahe us find ko wait chahiye hi na ho. Is lesson mein aap ek condition aur ek timeout dekhte ho. Wahi explicit soch hai.
+
+| | Condition wait | Fixed sleep |
+| --- | --- | --- |
+| Kya hai | State sach ho ya timeout aaye | Ek fixed number tak rukna |
+| Syntax | Tick par visible check, phir break | Poora number hamesha kharch |
+| Kab use karo | Element late aa sakta hai | Is lesson mein use mat karo |
+| Speed ya memory | Tick 2 par ruk jaati hai | Poora pause, dheemi machine par bhi fail |
+| Common pitfall | Timeout itna chhota ki sachcha button fail ho | Jaldi element par bhi poora wait |
+
+Condition wait chuno. Woh tab rukti hai jab element visible ho, aur tab bhi rukti hai jab timeout aa jaaye aur element na dikhe.
+
+## Example
+
+Pehla program tick 2 aur timeout 5 leta hai. Print se pehle guess karo.
+
+```java EarlyVisible.java run
+public class EarlyVisible {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println("visible " + decide("visible"));
-        System.out.println("hidden " + decide("hidden"));
-        System.out.println("missing " + decide("missing"));
+        // visible at tick 2, timeout 5, so the wait ends as visible
+        int visibleAt = 2;
+        int timeout = 5;
+        String result = "timeout";
+        int tick = 1;
+        while (tick <= timeout) {
+            if (tick == visibleAt) {
+                result = "visible";
+                break;
+            }
+            tick = tick + 1;
+        }
+        System.out.println(result);
     }
 }
 ```
@@ -46,36 +83,29 @@ public class WaitDecision {
 **Expected output**
 
 ```output
-visible click
-hidden wait
-missing timeout
+visible
 ```
 
-### 1.2 Limit
+Tick 1 par `visibleAt` se match nahi hota. Tick 2 par match hota hai. Result `visible` ban jaata hai aur break loop chhod deta hai. Tick 3 se 5 tak ka code chalta hi nahi. Isliye print `visible` hai, `timeout` nahi. Koi browser start nahi hua. Yeh command output nahi hai.
 
-WaitTimeout teen calls karta hai. 200 aur limit 1000 aur hidden: wait, kyunki time bacha hai aur state ready nahi. 1000 aur hidden: timeout, kyunki limit poori ho gayi aur state abhi hidden hai. 1000 aur visible: click, kyunki ready state time se pehle jeetti hai. Yeh order isliye hai taaki aap dekho ki visible hamesha click hai. Sleep yahan nahi chalta. Numbers sirf data hain. Aap 1000 ko Netflix ka real timeout mat samjho. Yeh classroom millisecond hai. Apni team ka limit alag ho sakta hai. Idea yahi hai: condition pehle, clock baad mein, aur clock ka ek ant hai.
+Doosra program element ko chhupa rakhta hai. Timeout 3 hai. Print se pehle guess karo.
 
-Timeout ko product fail se alag likho jab reason locator ho. Title: play button still hidden after the lesson limit. Actual: state hidden at 1000. Expected: visible then click. Agar button hai hi nahi to title badlo: locator found nothing. Dono reports alag hain. Implicit wait is farq ko chhupa sakta hai kyunki har find ko ek hi delay milta hai aur aapko pata nahi chalta kaun si call ne time liya. Explicit wait ek element ka naam leti hai. Interview mein bolo: I wait for a condition on one element, and I keep a limit so the run ends. Fixed sleep meri pehli choice nahi hai.
-
-Waited time aur limit numbers hain, asli clock nahi. Visible hote hi click. Limit cross ho to timeout.
-
-```java WaitTimeout.java run
-public class WaitTimeout {
-    static String after(int waitedMs, int limitMs, String state) {
-        if (state.equals("visible")) {
-            return "click";
-        }
-        if (waitedMs >= limitMs) {
-            return "timeout";
-        }
-        return "wait";
-    }
-
+```java StayHidden.java run
+public class StayHidden {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(after(200, 1000, "hidden"));
-        System.out.println(after(1000, 1000, "hidden"));
-        System.out.println(after(1000, 1000, "visible"));
+        // the element stays hidden, so timeout 3 ends the wait
+        int timeout = 3;
+        boolean shown = false;
+        String result = "timeout";
+        int tick = 1;
+        while (tick <= timeout) {
+            if (shown) {
+                result = "visible";
+                break;
+            }
+            tick = tick + 1;
+        }
+        System.out.println(result);
     }
 }
 ```
@@ -83,208 +113,71 @@ public class WaitTimeout {
 **Expected output**
 
 ```output
-wait
 timeout
-click
 ```
 
-## 2. Sleep kyun nahi
+`shown` false rehta hai, isliye if kabhi nahi chalta. Tick 1, 2, aur 3 khatam hote hain. Result shuru wala `timeout` hi rehta hai. Limit ne check ko rok diya. Element missing nahi bola gaya, kyunki yeh lesson sirf visible ya timeout print karti hai. Koi sleep call nahi hai. Koi browser start nahi hota.
 
-### 2.1 Dheela aur toota
+Khud try karo. Visible tick 6 ho aur timeout 5 ho. Pehla program kya print karega?
 
-Fixed sleep do taraf se haarta hai. Agar page tez hai to aap bekaar ruke. Agar page slow hai to aap phir bhi jaldi click kar gaye. Dono haarte hain. Condition wait tez page pe jaldi click karta hai aur slow page pe tab tak rukta hai jab tak limit ho. Yahi WaitTimeout dikhata hai: 200 pe wait, visible pe click. Flaky ka ek bada reason timing hai. Flaky ka matlab test bina product change ke kabhi pass ho kabhi fail. Sleep timing ko chhupata hai, theek nahi karta. Netflix jaisi media app pe spinner aam hai. Aap spinner ke seconds claim nahi karte. Aap condition ka naam lete ho: visible.
-
-Animation doosra reason hai. Button dikhta hai lekin abhi move kar raha hai, isliye click galat coordinate pe jaata hai. State ko visible mat maano jab tak animation idle na ho. Agle flaky chapter mein iska alag fix hai: wait until idle. Abhi itna jaan lo ki hidden kabhi kabhi animation ka naam hai. Aap screenshot se yeh dekh sakte ho, lekin screenshot wait ka replacement nahi. Pehle condition. Reporting chapter screenshot ko fail ke saath jodega. Yahan aap state string se faisla lete ho. Koi pixel compare nahi hota.
-
-### 2.2 Implicit aur explicit
-
-Implicit wait har findElement ko ek default time deta hai. Aap bhool jaate ho ki woh laga hai, aur phir explicit bhi laga dete ho. Dono milkar time ajeeb ho jata hai. Lesson rule: ek style choose karo. Yahan explicit hai, kyunki aap state ka naam lete ho. Implicit ko sirf tab rakho jab poori team ka agreement ho aur aap use document karo. Program implicit ko print nahi karta. Aap use shabd se yaad rakho. Netflix jaisi app ke tests mein team ka ek hi style hona chahiye. Aap unka style claim nahi karte. Aap classroom mein explicit chunte ho kyunki state string saaf hai.
-
-Explicit wait ka naam condition se rakho, seconds se nahi. wait until play is visible. wait 5 seconds naam kharab hai kyunki woh sleep hai. Aapka method decide ya after yahi naamkaam karta hai. Jab aap baad mein real driver lagao ge, method ka naam same rahega aur body badlegi. Concept-model ka yahi fayda hai. Aap abhi body ko if pe rakhte ho taaki output check ho sake. Real WebDriverWait is machine pe nahi hai. Use import mat karna. Compile tab tootega. Comment concept-model rakho taaki reader ko pata chale yeh natak hai.
-
-## 3. Report mein wait
-
-### 3.1 Kaun si line
-
-Timeout report mein teen facts likho. Locator: css #play. Last state: hidden. Limit: 1000 lesson ms. Expected: visible. Itne se developer yeh jaan sakta hai ki click hua hi nahi. Sirf timeout likhna kaafi nahi. Netflix jaisi player pe kai buttons hote hain. Bina locator ke pata nahi kaun sa. Bina state ke pata nahi missing tha ya hidden. Bina limit ke pata nahi aapne ek millisecond diya ya ek minute. Yeh teen lines aapke concept-model se seedha aati hain. Aap unhe copy karke bug banate ho jab classroom page sach mein late ho. Yahan page nahi hai, isliye bug optional hai. Facts zaroori hain.
-
-Agar timeout baar baar aaye to pehle locator check karo, phir product. Absolute xpath missing bankar timeout dega. Usse product slow mat kaho. Locator chapter ka reject yahin kaam aata hai. Stable id ke baad bhi timeout aaye to phir state dekho. Hidden rahe to animation ya overlay. Missing rahe to hook gayab. Yeh order sasta debug hai. Ulta order aapko player ke andar le jata hai jab string hi galat thi. Fresher ko yahi order bolna chahiye. Wait chapter locator chapter ke baad isliye hai.
-
-### 3.2 Click ke baad
-
-Click ke baad agla wait agle element ka hai. Play ke baad aap title visible ka wait lagate ho, phir se sleep nahi. Ek wait mein do conditions mat daalo. visible aur text saath hon to do waits ya ek clearly named condition. Lesson mein play visible alag hai aur title text alag hai. Dono ko ek if mein ghusaoge to fail dhundla hoga. Page object agle chapter mein in waits ko method ke andar rakhega, test ke andar nahi. Abhi aap method ka naam socho: clickPlayWhenVisible. Naam condition batata hai. Netflix jaisa flow kai screens badalta hai. Har screen ka apna wait hota hai.
-
-Data-driven rows baad mein aayengi. Har row ka wait same condition hona chahiye, alag sleep nahi. Pune aur Jaipur ke liye alag seconds rakhna flaky banata hai. Condition ek rakho, data alag. Yahi baad ke chapter ka niyam hai. Abhi yaad rakho. WaitTimeout ka limit ek hi hai teen calls mein, 1000. Aap row ke hisaab se limit mat badalna jab tak requirement na kahe ki koi screen jaan ke slow hai. Slow screen ko document karo, chhupao mat. Classroom mein sab screens ek hi limit use karti hain.
-
-## 4. Bolne ka jawab
-
-### 4.1 Tees second
-
-Interview line: I click when the element is visible, I wait while it is hidden, and I time out when the limit passes and it is still missing. I do not start with a fixed sleep. The lesson numbers are 200 and 1000, a classroom, not a Netflix player budget. Phir aap teen output lines bolo. Itna kaafi hai. Agar woh implicit poochein to bolo woh driver ka default hai aur main explicit condition prefer karta hoon taaki pata rahe kaun sa element ruk raha hai. Mix karna time ko ajeeb bana deta hai. Ek style, document karke.
-
-Agar woh flaky timing poochein to bolo teen causes baad mein detail mein hain: timing, animation, aur shared data. Wait chapter timing ko condition se pakadta hai. Animation idle agla fix hai. Shared data ka coupon alag chapter mein hai. Aap teeno ka naam abhi le sakte ho aur timing ka model abhi dikha sakte ho. Netflix ka naam sirf itna hai ki ek play button late ho sakta hai. Aap unke incident ka time nahi jaante. Aap state jaante ho. Yahi honest answer hai.
-
-### 4.2 Apna model
-
-Assignment mein aap enabled state jod sakte ho. Visible lekin disabled ho to wait, visible aur enabled ho to click. Yeh naya if hai. Use WaitDecision mein mat ghusana. Nayi file, naya public class, concept-model comment, koi sleep nahi, koi import of WebDriver nahi. Teen ya char lines ka output khud likho. Netflix ka real control mat dhundo. Classroom names kaafi hain. Jab output match ho, aap page object chapter mein yahi faisla method ke andar rakhenge. Test sirf clickPlay bolega. Wait method ke andar chhupa rahega.
-
-Is chapter ka close: click, wait, timeout. Locator sahi ho tab yeh teen ka matlab hai. Locator galat ho to timeout missing ka naam hai. Sleep dono ko chhupata hai. Aap condition likho. Aap limit likho. Aap report mein dono likho. Agle chapter ka page object in teens ko ek class mein band karega taaki test unhe baar baar na kahe. Netflix jaisi screen pe yeh split zaroori hai. Classroom mein bhi. Browser abhi bhi start nahi hoga. Model kaafi hai.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I click when the element is visible. | Element visible ho to main click karta hoon.
-line: I wait while it is hidden. | Hidden ho to main wait karta hoon.
-line: I time out when the limit passes and it is still missing. | Limit ke baad bhi missing ho to timeout.
-line: Fixed sleep meri pehli choice nahi hai.
-line: I write the locator and the last state in the report. | Report mein locator aur last state likhta hoon.
-line: Yeh numbers classroom limit hain.
+:::answer
+`timeout`. Tick 6 timeout 5 ke baad aata hai. Loop tick 5 par ruk jaata hai, aur `visibleAt` se match kabhi nahi hota. Bada sleep isko nahi bachata. Condition timeout ke andar sach honi chahiye.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Fixed sleep lagana aur sochna ki bada number dheemi machine ko bhi cover kar lega.
+- Element tick 2 par aa chuka ho aur phir bhi poora pause kharch karna.
+- Timeout ko success ka number samajhna. Woh sirf cap hai.
+- Timeout itna chhota rakhna ki sachcha late button bhi fail ho jaaye.
+- Hidden aur missing ko ek shabd bol dena, phir developer ko galat jagah bhej dena.
 
 ## Summary
 
-- **1. Teen faisle.** WaitDecision ek string leta hai aur ek action deta hai. visible click hai kyunki user button dekh sakta hai. hidden wait hai kyunki button DOM mein ho sakta hai lekin abhi animation ya overlay ke neeche ho. missing timeout hai kyunki locator ko kuch mila hi nahi. Teen lines ka output fixed hai. Aap isse yeh samajhte ho ki wait ek if hai, ek magic sleep nahi. Netflix jaisi screen pe play button late aa sakta hai. Aap unka player time claim nahi karte. Aap classroom states ka naam lete ho. Locator pehle chapter se aata hai. Galat locator missing hi rahega, chahe aap kitna bhi wait karo.
-- **2. Sleep kyun nahi.** Fixed sleep do taraf se haarta hai. Agar page tez hai to aap bekaar ruke. Agar page slow hai to aap phir bhi jaldi click kar gaye. Dono haarte hain. Condition wait tez page pe jaldi click karta hai aur slow page pe tab tak rukta hai jab tak limit ho. Yahi WaitTimeout dikhata hai: 200 pe wait, visible pe click. Flaky ka ek bada reason timing hai. Flaky ka matlab test bina product change ke kabhi pass ho kabhi fail. Sleep timing ko chhupata hai, theek nahi karta. Netflix jaisi media app pe spinner aam hai. Aap spinner ke seconds claim nahi karte. Aap condition ka naam lete ho: visible.
-- **3. Report mein wait.** Timeout report mein teen facts likho. Locator: css #play. Last state: hidden. Limit: 1000 lesson ms. Expected: visible. Itne se developer yeh jaan sakta hai ki click hua hi nahi. Sirf timeout likhna kaafi nahi. Netflix jaisi player pe kai buttons hote hain. Bina locator ke pata nahi kaun sa. Bina state ke pata nahi missing tha ya hidden. Bina limit ke pata nahi aapne ek millisecond diya ya ek minute. Yeh teen lines aapke concept-model se seedha aati hain. Aap unhe copy karke bug banate ho jab classroom page sach mein late ho. Yahan page nahi hai, isliye bug optional hai. Facts zaroori hain.
-- **4. Bolne ka jawab.** Interview line: I click when the element is visible, I wait while it is hidden, and I time out when the limit passes and it is still missing. I do not start with a fixed sleep. The lesson numbers are 200 and 1000, a classroom, not a Netflix player budget. Phir aap teen output lines bolo. Itna kaafi hai. Agar woh implicit poochein to bolo woh driver ka default hai aur main explicit condition prefer karta hoon taaki pata rahe kaun sa element ruk raha hai. Mix karna time ko ajeeb bana deta hai. Ek style, document karke.
-- **5. Edge.** 1000 Netflix ka real timeout nahi hai.
+- **Condition.** Wait tab rukti hai jab state sach ho, ya jab timeout poora ho jaaye.
+- **Jaldi visible.** Tick 2 par element aa jaaye aur timeout 5 ho to baaki ticks chalte hi nahi.
+- **Timeout.** Element chhupa rahe aur limit 3 ho to print timeout hai, loop hamesha nahi ghoomta.
+- **Fixed sleep.** Woh poora number kharch karta hai, aur dheemi machine par phir bhi jaldi fail ho jaata hai.
+- **Koi browser nahi.** Yeh chapter ticks ginta hai. Koi sleep call nahi, koi Chrome nahi.
 
-## Practice Questions
+Agla chapter Page Object hai. Wahan locator aur action ek class mein rahenge, aur test sirf action ko call karega.
 
-1. Visible, hidden, aur missing ka action kya hai?
+## Practice
 
-:::answer
-**Jawab:** Visible click. Hidden wait. Missing limit ke baad timeout.
-
-1. Program teen lines print karta hai.
-2. Sleep nahi hai.
-3. Galat locator missing hi rahega.
-4. Hidden aur missing alag bugs hain.
-
-**Edges:** 1000 Netflix ka real timeout nahi hai.
-:::
-
-2. WaitTimeout 200 aur 1000 pe kya karta hai?
+1. Element tick 2 par visible hota hai aur timeout 5 hai. Result kya hai, aur tick 4 kyun nahi chalta?
 
 :::answer
-**Jawab:** 200 hidden pe wait. 1000 hidden pe timeout. 1000 visible pe click.
-
-1. Visible time se jeetata hai.
-2. Numbers data hain, clock nahi.
-3. Limit ka ek ant hai.
-4. Teen calls fixed order mein hain.
-
-**Edges:** Apni team ka limit alag ho sakta hai.
+Result `visible` hai. Tick 2 par condition sach ho jaati hai aur break loop tod deta hai. Tick 3, 4, aur 5 chalte hi nahi. Timeout 5 ceiling hai. Woh tabhi poora chalta hai jab element usse pehle na dikhe.
 :::
 
-3. Fixed sleep kyun kamzor hai?
+2. Element har tick par chhupa hai aur timeout 3 hai. Fixed sleep 3 se yeh alag kyun hai?
 
 :::answer
-**Jawab:** Tez page pe time barbaad, slow page pe jaldi click. Dono haarte hain.
-
-1. Condition tez page pe jaldi click karti hai.
-2. Timing flaky ka bada reason hai.
-3. Flaky bina product change ke pass aur fail hai.
-4. Animation idle alag fix hai.
-
-**Edges:** Sleep timing ko chhupata hai.
+Print `timeout` hai, kyunki condition kabhi sach nahi hui. Fixed sleep 3 bhi teen ticks kharch karta, par woh state nahi poochta. Agar element tick 1 par dikh jaaye to condition wait ruk jaati hai aur sleep phir bhi poora number kharch karta hai.
 :::
 
-4. Implicit aur explicit mein farq kya hai?
-
-:::answer
-**Jawab:** Implicit driver ka default hai. Explicit ek element ki ek condition hai.
-
-1. Dono ko mix karna time ajeeb karta hai.
-2. Lesson explicit choose karta hai.
-3. Naam seconds se nahi, condition se rakho.
-4. WebDriverWait import mat karo.
-
-**Edges:** Ek style document karo.
-:::
-
-5. Timeout report mein kaun se facts hain?
-
-:::answer
-**Jawab:** Locator, last state, limit, aur expected visible.
-
-1. Sirf timeout kaafi nahi.
-2. Missing ho to locator found nothing likho.
-3. Pehle locator check karo, phir product.
-4. Absolute xpath missing ban sakta hai.
-
-**Edges:** Screenshot baad ke chapter ka hai.
-:::
-
-6. Enabled state assignment mein kaise judta hai?
-
-:::answer
-**Jawab:** Visible disabled pe wait. Visible enabled pe click. Nayi class, purani file nahi.
-
-1. concept-model comment rakho.
-2. Sleep mat lagao.
-3. WebDriver import mat karo.
-4. Output khud likho aur match karo.
-
-**Edges:** Test baad mein sirf clickPlay bolega.
-:::
-
-## Assignment
-
-Ek nayi class likho jo visible-disabled pe wait aur visible-enabled pe click print kare. Hidden pe wait aur missing pe timeout bhi rakho. Concept-model comment, koi sleep nahi, koi WebDriver import nahi. Char lines ka expected output likho aur run se match karo. WaitDecision.java mat badalna. Netflix ka koi real control measure mat karna. Numbers classroom rakho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Aap click se pehle kya check karte ho?
+Wait aur fixed sleep mein farak kya hai?
 ---
-State. Visible ho to click. Hidden ho to wait. Missing limit ke baad timeout. Yeh if hai, sleep nahi.
-
-Galat locator missing hi rahega. Pehle locator chapter ka stable id, phir yeh wait. 200 aur 1000 classroom numbers hain, kisi player ka budget nahi.
+Wait tab rukti hai jab condition sach ho, ya jab timeout aa jaaye. Fixed sleep ek number kharch karta hai, chahe element pehle se wahan ho. Machine us number se dheemi ho to sleep phir bhi jaldi kaam kar jaata hai aur check fail ho jaati hai. Isliye sleep suite ko dheela bhi banata hai aur galat bhi.
 :::
 
 :::qa
-Fixed sleep flaky kaise banata hai?
+Timeout success kyun nahi hai?
 ---
-Kabhi page sleep se pehle aa jata hai aur aap time barbaad karte ho. Kabhi page sleep ke baad aata hai aur click jaldi ho jata hai. Bina product change ke pass aur fail swap hote hain.
-
-Condition wait tez page pe jaldi click karta hai aur slow page pe limit tak rukta hai. Timing flaky ka ek reason hai. Animation aur shared data alag reasons hain.
+Timeout sirf yeh cap hai ki loop kitni der tak poochta rahe. Success tab hai jab element visible ho. Pehle program mein timeout 5 hai aur result visible hai, kyunki tick 2 par condition sach ho gayi. Doosre program mein timeout 3 result khud hai, kyunki element chhupa hi raha. Dono numbers ka kaam alag hai.
 :::
 
 :::qa
-Implicit wait ko aap kyun default nahi banate?
+Explicit wait kya hai?
 ---
-Har find ko ek hi delay milta hai aur pata nahi chalta kaun si call ne time liya. Explicit ek element ka naam leti hai.
-
-Dono ko saath lagane se time ajeeb ho jata hai. Lesson ek style choose karta hai: explicit. Team agar implicit rakhe to use document karo, chhupao mat.
+Explicit wait ek element ki ek condition hai, ek timeout ke saath. Is lesson ka loop wahi model hai. Implicit wait driver par default hota hai aur har find par lag sakta hai, chahe us find ko rukaav chahiye na ho. Interview mein bolo ki aap condition ko us element par lagate ho jise aap dekhna chahte ho.
 :::
 
 :::qa
-Timeout bug mein kya likhte ho?
+Yeh chapter browser kyun nahi kholta?
 ---
-Locator, last state, limit, aur expected. Sirf shabd timeout kaafi nahi. Hidden aur missing alag titles hain.
-
-Pehle locator check karo. Absolute xpath missing ban kar product ko slow keh dega. Stable id ke baad hi player ke andar jao.
+Ticks source mein likhe hain, isliye result har run par same rehta hai. Koi Chrome start nahi hota aur koi sleep call nahi chalti. Print visible ya timeout hai. Yeh command output nahi hai. Asli driver baad mein yahi faisla karega, lekin yeh page us jar ko import nahi karti.
 :::
-
-:::qa
-Concept-model yahan kya chhupa raha hai?
----
-WebDriverWait ya Playwright ka auto-wait. Woh libraries is machine pe nahi hain. If state se wahi faisla print karta hai.
-
-Import mat karna, compile tootega. Naam wahi rakhna jo baad mein real body le sake, jaise click when visible. Output fixed rakho.
-:::
-
-:::qa
-Ek wait mein do conditions kyun nahi rakhte?
----
-Fail yeh nahi batata visible nahi tha ya text nahi aaya. Play visible alag hai, title text alag hai.
-
-Page object inhe method ke andar rakhega. Test sirf action bolega. Har screen ka apna wait hota hai. Data row ke hisaab se limit mat badalna jab tak requirement na kahe.
-:::
-

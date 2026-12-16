@@ -2,47 +2,68 @@
 title: "HTTP for Testers"
 slug: http-for-testers
 section: api-testing
-description: "Method, path, status, and body. 2xx is success, 4xx is client, and 5xx is server. No request is sent."
-tags: [http, status, api]
+description: "An HTTP response has a status code and a body. 2xx means accepted, 4xx means the client was rejected, and 5xx means the server failed."
+tags: ["http", "status"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Four words matter for an HTTP tester: method, path, status, and body. The method says what to do, such as POST. The path says where, such as /lesson/orders. The status number says what the server answered. The body is the data inside, such as amount=100. StatusFamily prints 200 and 201 as success, 400, 401, and 404 as client, and 500 as server. RequestLine prints the three parts. Neither program opens a socket. This is not a live payment API from Razorpay. It is a classroom order. The codes are data, not a response.
+A card desk returns id 1 when the card is there, and id 9 tells you nothing if you only read a name. A tester who skips the status code writes the bug report on the wrong side. The status code is the number on the response, and the body is the text that rides with it. 200 means the card was found, 404 means the id is missing, 400 means the name was blank, and 500 means the server failed. Where you'll see this in a real job: the ticket starts with that number, because a missing id and a failed server are different work even when the body is empty.
 
-A fresher treats only 200 as pass and treats 201 as fail. 201 created is still in the success family. 401 is in the client family, which means something is missing in the request, not that the server crashed. 500 is the server family. The family is how you first decide which side owns the bug. A payment API like Razorpay will use these families. You claim no exact code list of theirs. You learn six lesson codes. The program prints them in a fixed order. There is no HttpURLConnection. Even if you import it, do not call it. There is no call here.
+## Definition
 
-## 1. The status family
+An HTTP response is the answer that comes back after a request. It has two parts: a status code and a body. The status code is a number. The body is the text with it, such as a card name. The English terms are status code and body. The first digit is the family. 2xx means the server accepted the request. 4xx means the client sent something the server rejects. 5xx means the server failed. Tiny example: id 1 is in the list, so the status is 200. Id 9 is missing, so the status is 404. A blank name gets status 400. This page prints those numbers from methods. No socket opens.
 
-### 1.1 Three groups
+## How it works
 
-The family method in StatusFamily puts a number in a group. 200 through 299 is success. 400 through 499 is client. 500 through 599 is server. The rest is other. Main runs six codes. The output is those six lines. Seeing 201 as success tells you a create can still be a pass. A create order like Razorpay often returns 201. You claim no contract of theirs. In the lesson you keep 201 as success when the expected result is a create. If the expected result is 200 and 201 arrives, that is a separate case, even inside the same family. Family is the first filter. The exact code is the second.
+### Two parts of a response
 
-401 and 404 are both client, and the bugs differ. 401 means auth is missing or wrong. 404 means the path is wrong or the resource is absent. Do not put them in one ticket. On an API like Razorpay, 401 is often about a header. 404 is about a path. You will name 401 in the header chapter. Here only the family matters. The program prints both as client. Your report should still write the exact code: 401 client, not 404. Without the exact code the developer opens the wrong file. Start with the family. Finish with the code.
+A response is the answer after a request. The status code is a number. The body is the text with that number, such as a card name. Testers often stop at the body, because a name is easy to see and a number looks small. The reason runs the other way. The number comes first because it stays stable. A body can be long, and the order of fields can change. If id 1 is in the list, the status is 200. If id 9 is not in the list, the status is 404. In both cases the body can be empty. If you read only the body, the two answers look the same. The status says whether the server accepted the request, rejected what the client sent, or failed itself. A report therefore starts with the number.
 
-This is real Java. The status codes are data. No socket opens. 2xx is success, 4xx is client, and 5xx is server.
+Do not treat only 200 as accepted. Codes from 200 through 299 are 2xx. A first digit of 2 means the server accepted the request. This page uses 200 because the card is already in the list. The ticket still needs the exact number, because mistakes inside one group can differ. Accepted does not mean every body field is the one you hoped for.
 
-```java StatusFamily.java run
-public class StatusFamily {
-    static String family(int code) {
-        if (code >= 200 && code <= 299) {
-            return "success";
+### Why the first digit is a family
+
+Codes from 400 through 499 are 4xx. The client sent something the server rejects. The server read the request and refused it. 404 means the id is not in the list. 400 means the name is blank. Both are 4xx, and the numbers differ so the ticket opens the right file. Codes from 500 through 599 are 5xx. The server failed. Calling that a 400 sends the developer to the form instead of the desk.
+
+The family is the first filter, and the exact code is the second. 200 is found, 404 is missing, 400 is blank, and 500 is the server. The body comes after the number. If a name is still in the body and the status is 404, that name can be an old copy.
+
+### The program decides, and it does not call
+
+The programs do not open a socket. `FoundCard` keeps a small list that holds id 1. A found id returns 200. Id 9 returns 404 after the loop. `BlankName` uses `isBlank`, which is true for an empty string and for spaces only, because a space is not a name. An empty string returns 400, not 404, because the field is present and the letters are not. The numbers live in the methods. The build does not call a server. A real call can change when a host is down, so the lesson would change with it. The model prints the same lines on every machine. A tool that sends a request comes in a later chapter. Do not call a 400 a 500.
+
+| | 2xx | 4xx | 5xx |
+| --- | --- | --- | --- |
+| What it is | The server accepted the request | The client sent something the server rejects | The server failed |
+| Syntax | `200` for a found card | `404` missing id, `400` blank name | `500` when the desk fails |
+| When to use | When the id is in the list | When the id is absent or the name is blank | When the request is fine and the desk breaks |
+| Speed or memory | One number, no second call | Do not send the bad body again | A retry spends another call |
+| Common pitfall | Treating only `200` as accepted | Calling `404` a server crash | Blaming the client's name |
+
+Pick the exact code from the family that matches the fact. Use 2xx on accept, 4xx on a client mistake, and 5xx on a server failure, because the first digit is the group.
+
+## Example
+
+The first program looks for an id in the list. Before the output, guess which number arrives for id 1, and which number arrives for id 9.
+
+```java FoundCard.java run
+public class FoundCard {
+    static int statusFor(int id) {
+        int[] cards = {1};
+        for (int card : cards) {
+            if (card == id) {
+                return 200;
+            }
         }
-        if (code >= 400 && code <= 499) {
-            return "client";
-        }
-        if (code >= 500 && code <= 599) {
-            return "server";
-        }
-        return "other";
+        return 404;
     }
 
     public static void main(String[] args) {
-        // Lesson codes only. No request is sent.
-        int[] codes = {200, 201, 400, 401, 404, 500};
-        for (int code : codes) {
-            System.out.println(code + " " + family(code));
-        }
+        // a found card is 200 and a missing id is 404
+        System.out.println(statusFor(1));
+        System.out.println(statusFor(9));
     }
 }
 ```
@@ -50,29 +71,26 @@ public class StatusFamily {
 **Expected output**
 
 ```output
-200 success
-201 success
-400 client
-401 client
-404 client
-500 server
+200
+404
 ```
 
-### 1.2 Parts of a request
+The first line is 200, because id 1 is in the list. The second line is 404, because id 9 is still missing after the loop. Both numbers are status codes. The body is not printed in this program, so you can see the number on its own. The build does not call a server. The list is data, not a network answer.
 
-RequestLine prints three lines: method POST, path /lesson/orders, and body amount=100. That is the classroom shape of a create. GET does not ask for a body. POST does. Match the method to the body. A GET with a body is a different lesson, not this one. A charge like Razorpay would be a POST. You do not guess their path. /lesson/orders is yours. Amount 100 is a classroom value, not real money. The program comment says nothing is sent. Opening a URL would break the rule of this chapter. Print the string. Do not open a socket.
+The second program looks at a blank name. Before the output, guess whether an empty string prints 200 or 400.
 
-A field in the path query and a field in the body are different. amount=100 is the body. ?amount=100 would be the query. Do not mix them in one test unless the contract says so. An API like Razorpay chooses one style. In the classroom you choose the body because create data lives in the body. A query can wait for a later read. One style for now. When you join the request line to a status, the full check appears: POST this path, expect 201, body contains id. StatusFamily and RequestLine are separate programs so you can see the parts apart.
+```java BlankName.java run
+public class BlankName {
+    static int statusFor(String name) {
+        if (name.isBlank()) {
+            return 400;
+        }
+        return 200;
+    }
 
-Method, path, and body are three lines. Nothing is sent. This is a classroom HTTP line.
-
-```java RequestLine.java run
-public class RequestLine {
     public static void main(String[] args) {
-        // Lesson request parts. Nothing is sent.
-        System.out.println("method POST");
-        System.out.println("path /lesson/orders");
-        System.out.println("body amount=100");
+        // a blank name is a client mistake, so the status is 400
+        System.out.println(statusFor(""));
     }
 }
 ```
@@ -80,208 +98,71 @@ public class RequestLine {
 **Expected output**
 
 ```output
-method POST
-path /lesson/orders
-body amount=100
+400
 ```
 
-## 2. What pass means
+An empty string is blank, so the method returns 400. That is not 404. A missing id is a different mistake. A blank name is a client mistake, so the family is 4xx and the exact code is 400. A name with letters would be 200. That line does not run here.
 
-### 2.1 The exact code
+Try it yourself. `statusFor(1)` is followed by `statusFor(9)`, and a blank name sits in a separate method. What number does id 9 get, and what number does an empty name get?
 
-Family is not the whole meaning of pass. If a create expects 201, 200 is still success and the case can still fail. Write the expected number. Family only stops you from treating 500 like 400. API docs like Razorpay write the expected code. You claim no private docs page. You write a lesson expected result: POST /lesson/orders expects 201. If 200 arrives, the fail is expected 201 actual 200. That line looks like StatusMatch later. Here you start from the family so you do not call 500 a client bug.
-
-A status without the body can be unfinished. 200 with a body of error=true is a bad pattern. Do not call that a pass. In the lesson the body amount=100 is one line and the status is another. Both should match. A response like Razorpay would contain an id. You will keep id=10 as a classroom value when the body chapter arrives. For now the request line treats the body as input, not as a response. Keep the words clear. You send a request body. You read a response body. In this chapter you do not send. You only write.
-
-### 2.2 No socket
-
-The strict rule of this chapter: no network call. The codes in StatusFamily live in an array. There is no URL. There is no HttpURLConnection. Reaching a Razorpay server is not the job of this page. Do not poke their API from home either, unless you have a test key and permission. The classroom has no such permission. The print is enough. If the assignment contains a real host, treat that as wrong. A lesson host can be a word. It cannot be a call.
-
-The tool comes later. A Postman collection in the next chapter is a concept model because Postman will not run here. REST Assured is a model later too. Right now you can say the HTTP words without a tool. That is the real skill of a fresher. Do not show a Razorpay dashboard screenshot in an interview unless it is your own test account. Show the six lines. Say 401 is client and 500 is server. Say 201 can be success. That is enough.
-
-## 3. The report
-
-### 3.1 Four facts
-
-An API bug line is shorter than a UI bug line and more exact. Method POST, path /lesson/orders, expected 201, actual 500, body amount=100. On a payment like Razorpay you do not put a card number in this line. The classroom amount is enough. 500 is the server family, so you check your payload first and then the server. If the payload is amount=abc, write the client case first and do not blame 500. The family gives you that order. Also write the family word in the report: actual 500 server.
-
-A header enters this line when the code is 401. The header chapter is separate for now. On 401, write whether the header is present or missing. Do not write the value. Write demo-token only when it is the lesson word, not a real key. A live Razorpay key never belongs in this report. If you see one by mistake, remove it from the line and say the key should be rotated. The classroom has no key. You can work from the status and the path. This safety is part of HTTP testing, not an extra.
-
-### 3.2 The word idempotent
-
-Running POST twice can create two lesson orders. GET twice reads. Protect test data with that difference. Each POST should bring its own amount or its own lesson id, or the second test will read the first order. This is the same idea as the shared coupon in UI. A charge like Razorpay landing twice would be bad, so in the classroom you also refuse a second POST without a new key. There is no call here, and the habit starts now. RequestLine prints once. A loop arrives later in data-driven API work.
-
-Read GET as safe. A wrong path can still return 404. Safe means the data does not change. It does not mean the status is always 200. Write the expected result. A fetch like Razorpay can return 200 and a body id. 404 can also be a valid expected result when the resource is absent. The negative case comes later. For now remember this: the method says the side effect, the status says the result, and the body says the detail. Three columns. Do not write them in one cell.
-
-## 4. A collection next
-
-### 4.1 What comes next
-
-In the next chapter you will keep requests in a collection. Login, create, and fetch. The order is fixed. Postman the product will not run. A Java array will run, with a concept-model comment. A team like Razorpay will keep a collection. You claim no file of theirs. You learn three names. The HTTP status is already yours. A collection is only a folder of those requests. Without the status, a collection is a pretty list. Family first, then the folder.
-
-In an interview, say this much for now: you group status codes into success, client, and server, then you still assert the exact code. 201 can be success. 401 is client. 500 is server. You do not call the network in this lesson. Amount 100 is a classroom value, not a Razorpay charge. Then show the six lines. If they ask for a live call, say you have no test key and you do not call without permission. That refusal is a skill too.
-
-### 4.2 A checklist
-
-Every API note has four things. The actual code, the family, the expected code, and the classroom part of the body. No card number. No key. Do not copy a Razorpay test card here either. Lesson amount=100 is enough. A StatusFamily line is the actual result. You write the expected result. They are different. When they match, it is a pass. That will stay the rule for later tools. The tool will change. The four things will not.
-
-Assignment: a new class that prints 204 as success, 403 as client, and 503 as server. Do not use HttpURLConnection. Do not write a Razorpay URL. Three output lines. Do not edit StatusFamily.java. Then write one line on why 204 can still fail a case that expected 201, even though both are success. Both ideas together. Family and the exact code.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: 201 can still be a success. | 201 can be success.
-line: 401 is a client problem. 500 is a server problem. | 401 client. 500 server.
-line: I write the method, the path, and the body. | Method, path, and body.
-line: I do not send a request in this lesson. | No request is sent.
-line: I will not put a live key in the report. | No live key in the report.
-line: Family first, then the exact code.
+:::answer
+Id 9 is not in the list, so the print is 404. An empty name is blank, so the print is 400. 404 is a missing id. 400 is an empty field from the client. Both are 4xx, and the ticket still writes the exact code apart. The build does not call a server.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Reading only the body and skipping the status code, so 200 and 404 look the same.
+- Treating only 200 as accepted, when a first digit of 2 means the whole 2xx group is accepted.
+- Calling a missing id a 500. 404 is a client mistake, not a server failure.
+- Calling a blank name a 404. The field is empty, the id is not missing, so the code is 400.
+- Opening a socket on this page. The build does not call a server. The numbers live in the methods.
 
 ## Summary
 
-- **1. The status family.** The family method in StatusFamily puts a number in a group. 200 through 299 is success. 400 through 499 is client. 500 through 599 is server. The rest is other. Main runs six codes. The output is those six lines. Seeing 201 as success tells you a create can still be a pass. A create order like Razorpay often returns 201. You claim no contract of theirs. In the lesson you keep 201 as success when the expected result is a create. If the expected result is 200 and 201 arrives, that is a separate case, even inside the same family. Family is the first filter. The exact code is the second.
-- **2. What pass means.** Family is not the whole meaning of pass. If a create expects 201, 200 is still success and the case can still fail. Write the expected number. Family only stops you from treating 500 like 400. API docs like Razorpay write the expected code. You claim no private docs page. You write a lesson expected result: POST /lesson/orders expects 201. If 200 arrives, the fail is expected 201 actual 200. That line looks like StatusMatch later. Here you start from the family so you do not call 500 a client bug.
-- **3. The report.** An API bug line is shorter than a UI bug line and more exact. Method POST, path /lesson/orders, expected 201, actual 500, body amount=100. On a payment like Razorpay you do not put a card number in this line. The classroom amount is enough. 500 is the server family, so you check your payload first and then the server. If the payload is amount=abc, write the client case first and do not blame 500. The family gives you that order. Also write the family word in the report: actual 500 server.
-- **4. A collection next.** In the next chapter you will keep requests in a collection. Login, create, and fetch. The order is fixed. Postman the product will not run. A Java array will run, with a concept-model comment. A team like Razorpay will keep a collection. You claim no file of theirs. You learn three names. The HTTP status is already yours. A collection is only a folder of those requests. Without the status, a collection is a pretty list. Family first, then the folder.
-- **5. Edge.** Do not treat 201 as fail only because it is not 200.
+- **Two parts.** A response has a status code and a body, and the report starts with the number.
+- **2xx.** A first digit of 2 means the server accepted the request, even if a field is a later question.
+- **4xx.** The client sent something the server rejects. A missing id is 404. A blank name is 400.
+- **5xx.** The server failed. Do not call a good request a 400, or the developer walks to the form.
+- **Model.** The programs look at a small list and a string. The build does not call a server.
 
-## Practice Questions
+The next chapter is Postman Collections. A named list of requests and the order inside a folder come there.
 
-1. Which family holds 200, 201, 401, and 500?
+## Practice
 
-:::answer
-**Answer:** 200 and 201 are success. 401 is client. 500 is server.
-
-1. The program prints six lines.
-2. 404 is also client.
-3. Family is not the exact code.
-4. No socket opens.
-
-**Edges:** Do not treat 201 as fail only because it is not 200.
-:::
-
-2. What are the three parts of the request line?
+1. Which statuses arrive for id 1 and id 9, and why are they not one family?
 
 :::answer
-**Answer:** method POST, path /lesson/orders, body amount=100. Nothing is sent.
-
-1. This lesson's GET does not ask for a body.
-2. Query and body are different.
-3. 100 is a classroom amount.
-4. You do not guess a Razorpay path.
-
-**Edges:** Opening a URL breaks the rule.
+Id 1 gets 200, because the card is in the list. Id 9 gets 404, because the id is still missing after the loop ends. 200 is 2xx, which means accepted. 404 is 4xx, which means a missing id from the client. The families differ, so the tickets differ too.
 :::
 
-3. Why are 401 and 404 not one ticket?
+2. Why is a blank name 400, and not 404 or 500?
 
 :::answer
-**Answer:** 401 is auth. 404 is the path or the resource. Both are client, and the bugs differ.
-
-1. Write the exact code in the report.
-2. Family first, code after.
-3. Do not write the header value on a 401.
-4. A live key never belongs in the report.
-
-**Edges:** Do not call 500 a client bug.
+A blank name is empty. The client sent a field with no letters, so the server rejects it and the code is 400. 404 happens when the id is not in the list at all. 500 happens when the desk itself fails. An empty field is a client mistake.
 :::
 
-4. Why is POST twice dangerous?
-
-:::answer
-**Answer:** Two orders can be created. Each call should bring its own key. GET twice is a read.
-
-1. This is like a shared coupon.
-2. There is no call here.
-3. Build the habit now.
-4. A loop comes later.
-
-**Edges:** Do not land a real charge twice.
-:::
-
-5. Why is 200 with error=true not a pass?
-
-:::answer
-**Answer:** Status and body should both match. A bad pattern is not a pass.
-
-1. Request body and response body are different.
-2. This chapter does not send.
-3. id=10 arrives later.
-4. Write the expected result.
-
-**Edges:** Family is the first filter.
-:::
-
-6. Why do you not make a live API call?
-
-:::answer
-**Answer:** There is no permission and no test key. The classroom print is enough. A real host in the assignment is wrong.
-
-1. HttpURLConnection is not here.
-2. A Razorpay server is not the target.
-3. The refusal is a skill too.
-4. Show the six lines.
-
-**Edges:** A lesson host can be a word, not a call.
-:::
-
-## Assignment
-
-Write a new class that prints 204 as success, 403 as client, and 503 as server. No network import. No Razorpay URL. Do not edit StatusFamily.java. Also write one paragraph on why 204 can still fail a case that expected 201 even though both are in the success family. Do not write a card number.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does a status code family tell you?
+What are the two parts of an HTTP response?
 ---
-2xx is success, 4xx is client, and 5xx is server. 201 can be success. 401 is client. 500 is server. Family is the first filter.
-
-Write the exact expected code separately. 200 can fail when 201 was required. No socket opens. This is not a live Razorpay API.
+An HTTP response has a status code, which is a number, and a body, which is the text with it, such as a card name. The number comes first because it stays stable and the order of the body can change. A report starts with the status. If you read only the body, a found card and a missing id look the same.
 :::
 
 :::qa
-What is the difference between 401 and 500?
+What do 2xx, 4xx, and 5xx mean?
 ---
-401 is client, an auth problem in the request. 500 is server. Do not put them in one ticket. 404 is also client, and it is a path bug.
-
-Write both the exact code and the family in the report. Do not write the header value.
+2xx means the server accepted the request. 4xx means the client sent something the server rejects. 5xx means the server failed. The first digit is the family. Write the exact code after that, because 400 and 404 are both 4xx and the mistakes differ.
 :::
 
 :::qa
-Which parts of a request do you write?
+Why is a missing id 404, and not 500?
 ---
-Method, path, and body. The lesson is POST /lesson/orders with amount=100. Nothing is sent. GET in this lesson does not ask for a body.
-
-The query is different. You do not guess a real path. The amount is a classroom value.
+404 means the id is not in the card list. The server read the request and refused it, so this is the client family. 500 happens when the desk itself cannot answer, even if the id is real. Calling a missing id a 500 sends the developer to the wrong place.
 :::
 
 :::qa
-Why is running POST twice different from GET?
+Which code does a blank name get, and why does the build not call?
 ---
-POST can create two orders. GET reads again. Each POST should bring its own key. That is flaky in the same way as shared data.
-
-There is no call in this chapter. The habit starts in the writing.
+A blank name gets 400, because the client sent an empty field. That is not 404, because a missing id is a different mistake. The build does not call a server. The numbers live in the methods, so every machine prints the same lines and a down host cannot change the output.
 :::
-
-:::qa
-Why is a network call forbidden in this lesson?
----
-There is no permission and no test key. The codes live in an array. Reaching a Razorpay server is not the job of the page.
-
-Do not call in homework without permission either. The refusal is a skill. The print is enough.
-:::
-
-:::qa
-What do you call 200 with error=true?
----
-Not a pass. Status and body both need an expected result. The bad pattern is its own bug.
-
-Keep the words request body and response body apart. In this chapter you do not send.
-:::
-

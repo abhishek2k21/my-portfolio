@@ -2,39 +2,71 @@
 title: "Test Reporting"
 slug: reporting
 section: ui-automation
-description: "Pass pe naam, fail pe screenshot ka lesson file. Report library nahi chalti. Naam disk pe file nahi banata."
-tags: [report, screenshot, fail]
+description: "Report check ka naam, pass ya fail, aur dekhne ki jagah likhti hai. Screenshot ka naam clue hai, proof tab hai jab koi use khole."
+tags: ["report", "screenshot", "fail"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Report woh line hai jo baad mein koi padh sake bina aapke. Pass pe test ka naam aur shabd pass. Fail pe naam, shabd fail, aur screenshot ka file naam. ReportLine cart pass aur pay fail shot lesson-cart.png print karta hai. ShotName cart-pass.png aur pay-fail.png banata hai. Yeh LinkedIn ka private dashboard nahi hai. Yeh classroom run hai. Koi HTML report nahi banti, koi png bytes nahi likhi jaati. Concept-model hai kyunki Allure ya Extent jaisi library yahan nahi hai. Naam hi report ka skeleton hai.
+Sirf green bar yeh nahi kehti kaun sa check tha aur fail par kya dikha. Interviewer poochta hai ki line mein naam kyun hai aur screenshot proof kyun nahi. Asli job mein login ki fail line ke saath shot ka naam hota hai, aur insaan use khol kar dekhta hai. Is chapter mein koi browser start nahi hota, koi file disk par nahi likhi jaati, aur koi command output nahi hai.
 
-Fresher sirf green bar dikhata hai. Green bar yeh nahi kehta kaun sa case tha aur fail pe kya dikha. Line mein naam hona chahiye. Fail pe file ka naam hona chahiye taaki baad mein insaan dhund sake. LinkedIn jaisi feed pe screenshot useful hota hai kyunki UI badalti hai. Aap unki feed claim nahi karte. Aap lesson-cart.png rakhte ho. File exist karti hai ya nahi, is chapter ka sawal nahi. Sawal yeh hai ki naam predictable ho. cart-pass.png padh kar pata chale kaun sa test aur kya result.
+## Definition
 
-## 1. Ek line
+Report woh line hai jo check ka naam, pass ya fail, aur dekhne ki jagah likhti hai. English mein isi line ko report kehte hain. Screenshot ka naam ek clue hai. Woh proof tab banta hai jab koi insaan use khole.
 
-### 1.1 Do results
+Chhota example pass par `login pass` hai. Fail par `login fail` hai aur agli line `shot login-fail.png` hai. Program yeh naam print karta hai. Woh png file nahi banata. Koi browser start nahi hota.
 
-ReportLine boolean leta hai. true pe naam aur pass. false pe naam, fail, aur lesson-cart.png. Dono tests ek hi png naam use karte hain is sample mein, taaki aap dekho ki fail ka attachment fixed string hai. Asli run mein naam test se banna chahiye, ShotName wahi karta hai. LinkedIn jaisi page pe har fail ka alag shot hona chahiye warna aap galat screen dekhoge. Classroom mein pehle fixed naam seekho, phir dynamic naam. Green bar yahan nahi hai. Text hai. Text copy ho sakta hai. Bar nahi.
+## How it works
 
-Pass pe screenshot optional hai. Har pass pe png banana suite ko bhari karta hai aur log dekhte nahi. Fail pe naam zaroori hai. LinkedIn jaisi review meeting fail ki line padhti hai. Aap meeting claim nahi karte. Aap line likhte ho. Agar pass pe bhi shot rakhna ho to alag flag rakho, default nahi. Program default mein pass pe shot nahi lagata. Yeh choice disk bachati hai jab aap baad mein sachchi file banoge. Abhi disk pe kuch nahi banta. Choice pehle seekho.
+### Naam, result, aur jagah
 
-Pass pe sirf naam. Fail pe screenshot ka lesson file name. Report library nahi chalti.
+Line mein pehla shabd check ka naam hai. Yahan naam `login` hai. Doosra shabd `pass` ya `fail` hai. Bina naam ke green yeh nahi batata kaun sa case hara ya laal hua. Kal koi aur log padhega. Woh aapko phone nahi karega. Line ko khud bolna chahiye. Is chapter mein koi browser start nahi hota. Koi file likhi nahi jaati. Print fixed hai. Yeh command output nahi hai.
 
-```java ReportLine.java run
-public class ReportLine {
-    static String line(String name, boolean pass) {
-        if (pass) {
-            return name + " pass";
-        }
-        return name + " fail shot lesson-cart.png";
-    }
+Pass par itna kaafi hai: `login pass`. Fail par jagah bhi chahiye. Jagah is lesson mein shot ka naam hai, `login-fail.png`. Naam predictable hai. Check ka naam, phir fail, phir png. Koi random suffix nahi, taaki output har run par same rahe. Asli run mein time lag sakta hai. Yahan time nahi hai.
 
+### Screenshot clue hai, proof nahi
+
+`shot login-fail.png` yeh kehta hai ki dekhne ki jagah yeh naam hai. Yeh yeh nahi kehta ki aapne picture dekh li. Picture tab proof hai jab koi use khole aur screen par wahi fail dikhe. Band file kuch sabit nahi karti. Ho sakta hai shot purana ho, galat check ka ho, ya khaali ho. Isliye report mein naam clue hai. Insaan ka kholna proof hai.
+
+Program file nahi likhta. `println` sirf string deta hai. Disk par `login-fail.png` nahi banti. Aap directory mein use mat dhoondhna. Jab aap apni machine par asli run chalaoge tab shot banta hai, aur tab bhi use kholna padta hai. Yeh build woh file nahi banati. Koi browser start nahi hota, isliye kholne ko pixels hain hi nahi.
+
+### Pass par shot default nahi
+
+Har pass par png suite ko bhari karti hai aur log use kholte nahi. Fail par naam zaroori hai, kyunki wahi woh pal hai jab screen galat thi. Pehla program sirf `login pass` print karta hai. Shot ki line nahi hai. Doosra program fail hai, isliye do lines hain. Yeh choice baad mein disk bachati hai. Abhi disk par kuch hai hi nahi. Choice pehle seekho.
+
+Agar pass par bhi shot rakhna ho to alag flag hota hai. Default nahi. Is lesson mein default pass par naam aur result hai. Fail par result aur shot ka naam hai. Dono ko ek format mein mat mila dena warna pass ki line bhi png maangegi. Report padhne wale ko fail jaldi dikhni chahiye.
+
+### Kahan dekho
+
+"Kahan dekho" fail ka teesra hissa hai. Naam batata hai kaun sa check. Result batata hai kya hua. Shot ka naam batata hai kaun si file kholni hai. Teeno ke bina aap green bar ke saamne ruk jaate ho. Login fail ho aur shot ka naam `cart-fail.png` ho to aap galat screen khologe. Isliye naam check se banta hai: `login-fail.png`. Cart ka shot alag hoga. Is program mein sirf login hai.
+
+Report library yahan nahi chalti. Allure ya koi html file nahi banti. Aap line ka shape seekhte ho. Library baad mein isi shape ko sundar bana sakti hai. Sundar panel bina naam ke phir bhi adhoora hai. Pehle text sahi rakho. Koi browser start nahi hota.
+
+Fail ki line ko baad mein dhoondhna tab sasta hai jab naam stable ho. `login fail` kal bhi `login fail` hai. Random id wala shot naam, jaise `shot-9f3.png`, agle din kisi ko nahi batata ki yeh login tha. Isliye `login-fail.png` check ke naam se banta hai. Pass ki line chhoti rehti hai taaki log fail ko beech ki lambi list mein khoein nahi. Agar pass aur fail dono par same lambai ho to aankh `fail` shabd ko chhod sakti hai. Doosra program do lines isliye rakhta hai. Pehli result hai. Doosri jagah hai. Jagah file ka wada nahi hai. Woh string hai.
+
+Ek aur baat line ke order ki hai. Naam pehle aata hai, result uske baad, shot sabse aakhir mein. Ulta order mein aankh pehle png dekhti hai aur check ka naam baad mein. Review mein pehle yeh chahiye ki kaun sa check fail hua. Picture uske baad khulti hai, aur tab bhi tab jab koi use khole. Is page ne pixels banaye hi nahi. Print ko screenshot mat kehna. Print clue hai.
+
+| | Report ki line | Sirf green bar |
+| --- | --- | --- |
+| Kya hai | Naam, pass ya fail, aur dekhne ki jagah | Rang, bina case ke |
+| Syntax | `login pass` ya `login fail` aur shot | Ek hi green |
+| Kab use karo | Jab log baad mein padhein | Is lesson mein kaafi nahi |
+| Speed ya memory | Ek chhoti line, png yahan banti nahi | Bar halka hai aur kuch batata nahi |
+| Common pitfall | Shot ko bina khole proof maan lena | Fail par kaun sa login tha, yeh gayab |
+
+Report ki line chuno. Shot ka naam clue hai. Proof tab hai jab koi insaan file khole. Yeh program file likhta nahi.
+
+## Example
+
+Pehla program pass likhta hai. Line se pehle guess karo.
+
+```java PassLine.java run
+public class PassLine {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(line("cart", true));
-        System.out.println(line("pay", false));
+        // the check passed, so the report names it
+        System.out.println("login pass");
     }
 }
 ```
@@ -42,28 +74,19 @@ public class ReportLine {
 **Expected output**
 
 ```output
-cart pass
-pay fail shot lesson-cart.png
+login pass
 ```
 
-### 1.2 Naam ka formula
+Naam `login` hai aur result `pass` hai. Shot ki line nahi hai, kyunki pass par default shot nahi. Koi file nahi bani. Koi browser start nahi hua. Yeh command output nahi hai.
 
-ShotName test aur status ko jod kar file naam banata hai. cart aur pass se cart-pass.png. pay aur fail se pay-fail.png. Dash beech mein hai taaki naam kate. Space nahi, kyunki space baad mein command todta hai. LinkedIn jaisi report mein space wale naam mushkil hote hain. Aap classroom mein dash rakhte ho. Program file nahi kholta. Woh string return karta hai. Aap us string ko ReportLine ke shot se match kar sakte ho jab aap khud jodna chahein. Sample mein ReportLine fixed lesson-cart.png use karta hai. Dono programs alag sawal hain: kab shot lagana hai, aur naam kaisa hona chahiye.
+Doosra program fail aur shot ka naam likhta hai. Dono lines se pehle guess karo.
 
-Naam mein secret mat daalo. User id, token, ya real profile url file naam mein nahi. LinkedIn profile ka real slug yahan nahi aayega. cart aur pay kaafi hain. Agar aap engine jodna chahein to webkit-pay-fail.png, pichhle chapter jaisa. Use ShotName mein mat ghusaao. Nayi class. Purana output locked hai. Status sirf pass ya fail rakho. Flaky teesra status ho sakta hai baad mein, abhi nahi. Do shabd se report simple rehti hai. Teesra shabd tab jab aap do runs ka evidence likh chuke ho.
-
-Screenshot ka naam test aur status se banta hai. File disk pe nahi likhi jaati.
-
-```java ShotName.java run
-public class ShotName {
-    static String file(String test, String status) {
-        return test + "-" + status + ".png";
-    }
-
+```java FailShot.java run
+public class FailShot {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(file("cart", "pass"));
-        System.out.println(file("pay", "fail"));
+        // the check failed; the shot name is a clue, and no file is written
+        System.out.println("login fail");
+        System.out.println("shot login-fail.png");
     }
 }
 ```
@@ -71,207 +94,72 @@ public class ShotName {
 **Expected output**
 
 ```output
-cart-pass.png
-pay-fail.png
+login fail
+shot login-fail.png
 ```
 
-## 2. Line ka matlab
+Pehli line check aur result hai. Doosri line dekhne ki jagah hai. `login-fail.png` disk par nahi bani. Naam clue hai. Koi insaan use yahan khol nahi sakta, kyunki file hai hi nahi. Koi browser start nahi hota.
 
-### 2.1 Reader
+Khud try karo. Fail cart ka ho. Shot ki line kya honi chahiye, aur kya file banegi?
 
-Report future ke liye hai. Aaj aap jaante ho pay kyun fail hua. Kal nahi. Line mein naam, result, aur shot ka naam hona chahiye. Developer usse bina call ke shuru kar sake. LinkedIn jaisi team async kaam karti hogi. Aap unka chat claim nahi karte. Aap line ko poora rakhte ho. Exit chapter wala count in lines se aata hai: kitne pass, kitne fail. Program do lines deta hai, ek pass ek fail. Aap unhe gin sakte ho. Ek pass, ek fail. Woh hi closure ki seed hai.
-
-Build id line ke saath honi chahiye jab aap sachchi report likho. Sample mein build chhupa hai taaki output chhota rahe. Notebook mein lesson-42 jod do. LinkedIn ka real build number nahi. Bina build ke shot kal ke page se match nahi karega. UI badal chuki hogi. Aap galat screen se bug file karoge. Build id us galti ko rokta hai. Program ko badalne ki zaroorat nahi. Aap line ko apne note mein extend karte ho: pay fail shot pay-fail.png build lesson-42.
-
-### 2.2 Kya nahi
-
-Report mein novel mat likho. Char shabd kaafi hain: naam, result, shot, build. LinkedIn jaisa post lamba ho sakta hai. Aapka test report post nahi hai. Woh index hai. Index se aadmi file kholta hai. Index khud file nahi hota. Isliye program string deta hai, bytes nahi. Agar aap base64 image program mein daaloge to output check toot jayega aur secret bhi aa sakta hai. Mat daalo. Naam rakho. Baad mein tool naam se file banayega. Abhi naam seekho.
-
-Token, cookie, ya session id report mein nahi. Fail ki line share hoti hai. LinkedIn jaisi company ki session id yahan paste karna khatarnak hai. Classroom mein aisi id hai hi nahi. Agar aap debug ke dauran dekh lo to line mein mat likho. Shot ke naam mein bhi nahi. Yahi framework chapter ka secret rule hai, report pe lagta hai. Program ke inputs cart aur pay hain. Woh safe hain. Unhe password se replace mat karna assignment mein bhi.
-
-## 3. Count
-
-### 3.1 Do numbers
-
-Sample ka count 1 pass aur 1 fail hai. Skip zero hai kyunki program skip nahi janta. Skip tab hota hai jab case chala hi nahi, blocked jaisa. Use fail mat banao. LinkedIn jaisi suite mein skip chhup jata hai agar aap sirf pass fail dikhao. Notebook mein teesra number rakho. Exit report: pass 1, fail 1, skip 0, build lesson-42. Yeh classroom count hai, kisi company ka dashboard nahi. Program ki do lines se aap yeh count haath se nikal sakte ho. Automation baad mein count karegi. Abhi aankh se ginna seekho.
-
-Fail ko ignore karke pass percent 100 mat likho. Ek fail hai to 100 jhooth hai. LinkedIn jaisa green badge agar fail chhupa kar bane to woh report kharab hai. Aap percent tab likho jab pass, fail, aur skip teeno hon. Sample mein 1 aur 1 hai, percent 50 hoga agar skip 0 ho. Use headline mat banao. Headline count hai. Percent baad mein. Log percent se scope bhool jaate hain. Do cases ka 50 aur do hazar ka 50 alag baat hai. Count pehle.
-
-### 3.2 Fail ka agla kadam
-
-Fail line se bug ka title aata hai: pay failed, shot pay-fail.png. Steps alag se case mein hain. Report steps ki copy nahi hai. Woh pointer hai. LinkedIn jaisi app pe pay ek lesson action hai, real billing nahi. Aap amount nahi lagate. Aap pointer lagate ho. Bug lifecycle wapas yahan aata hai. Fixed ke baad retest. Report nayi line banegi, pass ya phir fail. Purani line delete mat karo. History dikhni chahiye. Program har run nayi lines deta hai. Aap purani lines notebook mein rakhte ho.
-
-Agar shot ka naam hai aur file nahi hai to report adhoori hai jab aap real tool chalate ho. Is chapter mein file hai hi nahi, isliye naam kaafi hai aur aap use note mein likh dete ho: file not created, concept model. Jhooth mein mat likho ki png attached hai. LinkedIn ke reviewer ko sach chahiye. Classroom mein bhi. Jab baad mein tool file banaye, tab note hata dena. Tab tak naam aur note dono rakho. Yeh honesty reporting ka hissa hai.
-
-## 4. Data rows ke saath
-
-### 4.1 Teen cases
-
-Agle chapter mein teen cities hain. Har city ki report line alag honi chahiye: case 1 pass, case 2 fail, case 3 pass. Ek hi line teen rows ko chhupa deti hai. LinkedIn jaisi list pe aap ek failure ko alag dekhna chahte ho. Classroom mein bhi. ShotName har row ka naam bana sakta hai agar aap test naam mein case number jod do. Use abhi mat badlo. Agle program CityRows teen pass print karega. RowFail beech mein fail karega. Report un lines ko count karegi. Yahi jod hai.
-
-Agar aap teen rows ka ek hi shot rakho to aap galat city dekhoge. Naam mein city ya case number hona chahiye. lesson-cart.png sample ke liye theek hai kyunki ek fail hai. Teen fails pe woh toot jayega. LinkedIn feed ki tarah, galat item galat context. Aap nayi class mein pune-fail.png jaisa naam bana sakte ho. Purani class mat chhedna. Output locked hai. Yahi discipline poore UI track mein raha hai.
-
-### 4.2 Track close
-
-UI track ka close: aapne locator choose kiya, wait ka faisla liya, page object mein chhupaya, Selenium aur Playwright ko model kiya, folders banaye, flaky ke teen causes bole, teen browsers ke naam rakhe, aur ab report ki line likhi. Kisi ne browser launch nahi kiya. LinkedIn ka dashboard nahi khula. Aapke paas strings hain jo baad mein driver ko milengi. Yeh kaafi hai fresher ke interview ke liye agar aap sach bolo: model, not the jar. Agle tracks API aur frameworks hain. Wahan bhi jars missing honge jahan library chahiye.
-
-Aakhri practice: ek fail line likho jisme naam, result, shot, aur build ho. Shot ShotName ke formula se aaye. Secret na ho. Phir count likho. LinkedIn ka real post mat banao. Classroom cart aur pay kaafi hain. Jab yeh line doosra banda padh le, reporting ho gayi. Data-driven chapter teeno rows pe yahi line lagayega. Wahi aapka agla das minute hai.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The report line has a name and a result. | Report line mein naam aur result hota hai.
-line: Fail mein screenshot ka naam hota hai.
-line: I do not write image bytes in the program. | Program mein image bytes nahi likhta.
-line: Skip fail nahi hai.
-line: I keep the old line when I retest. | Retest pe purani line rehti hai.
-line: The file was not created. The name still matters. | File nahi bani. Naam phir bhi maayne rakhta hai.
+:::answer
+Line `shot cart-fail.png` honi chahiye, check ke naam se. `login-fail.png` galat screen dikhayegi. Is chapter ka program file nahi likhta. Naam print hota hai. Proof tab hai jab koi asli png khole.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Sirf green bar dikhana, check ka naam gayab rakhna.
+- `login-fail.png` ko is program ka banaya hua file maan lena. Yahan koi file nahi likhi jaati.
+- Shot ko bina khole proof maan lena.
+- Pass par bhi har baar png ka naam jod dena.
+- Login ki fail par `cart-fail.png` likh dena.
 
 ## Summary
 
-- **1. Ek line.** ReportLine boolean leta hai. true pe naam aur pass. false pe naam, fail, aur lesson-cart.png. Dono tests ek hi png naam use karte hain is sample mein, taaki aap dekho ki fail ka attachment fixed string hai. Asli run mein naam test se banna chahiye, ShotName wahi karta hai. LinkedIn jaisi page pe har fail ka alag shot hona chahiye warna aap galat screen dekhoge. Classroom mein pehle fixed naam seekho, phir dynamic naam. Green bar yahan nahi hai. Text hai. Text copy ho sakta hai. Bar nahi.
-- **2. Line ka matlab.** Report future ke liye hai. Aaj aap jaante ho pay kyun fail hua. Kal nahi. Line mein naam, result, aur shot ka naam hona chahiye. Developer usse bina call ke shuru kar sake. LinkedIn jaisi team async kaam karti hogi. Aap unka chat claim nahi karte. Aap line ko poora rakhte ho. Exit chapter wala count in lines se aata hai: kitne pass, kitne fail. Program do lines deta hai, ek pass ek fail. Aap unhe gin sakte ho. Ek pass, ek fail. Woh hi closure ki seed hai.
-- **3. Count.** Sample ka count 1 pass aur 1 fail hai. Skip zero hai kyunki program skip nahi janta. Skip tab hota hai jab case chala hi nahi, blocked jaisa. Use fail mat banao. LinkedIn jaisi suite mein skip chhup jata hai agar aap sirf pass fail dikhao. Notebook mein teesra number rakho. Exit report: pass 1, fail 1, skip 0, build lesson-42. Yeh classroom count hai, kisi company ka dashboard nahi. Program ki do lines se aap yeh count haath se nikal sakte ho. Automation baad mein count karegi. Abhi aankh se ginna seekho.
-- **4. Data rows ke saath.** Agle chapter mein teen cities hain. Har city ki report line alag honi chahiye: case 1 pass, case 2 fail, case 3 pass. Ek hi line teen rows ko chhupa deti hai. LinkedIn jaisi list pe aap ek failure ko alag dekhna chahte ho. Classroom mein bhi. ShotName har row ka naam bana sakta hai agar aap test naam mein case number jod do. Use abhi mat badlo. Agle program CityRows teen pass print karega. RowFail beech mein fail karega. Report un lines ko count karegi. Yahi jod hai.
-- **5. Edge.** Fixed png naam sample ke liye hai.
+- **Line.** Report check ka naam, pass ya fail, aur dekhne ki jagah likhti hai.
+- **Pass.** `login pass` kaafi hai. Shot ki line default nahi hai.
+- **Fail.** `login fail` ke saath `shot login-fail.png` aata hai.
+- **Clue.** Screenshot ka naam jagah batata hai. Proof tab hai jab koi use khole.
+- **Koi file nahi.** Program sirf print karta hai. Disk par png nahi banti aur koi browser start nahi hota.
 
-## Practice Questions
+Agla chapter Data-Driven UI hai. Wahan ek flow kai rows par chalta hai, aur khaali naam fail hai.
 
-1. ReportLine pass aur fail pe kya print karta hai?
+## Practice
 
-:::answer
-**Jawab:** cart pass. pay fail shot lesson-cart.png.
-
-1. Pass pe shot default nahi hai.
-2. Green bar yahan nahi hai.
-3. File disk pe nahi banti.
-4. LinkedIn dashboard claim nahi hai.
-
-**Edges:** Fixed png naam sample ke liye hai.
-:::
-
-2. ShotName naam kaise banata hai?
+1. Login check pass hai. Report ki line kya hai, aur shot kyun nahi?
 
 :::answer
-**Jawab:** test-status.png. cart-pass.png aur pay-fail.png. Space nahi.
-
-1. Dash command ke liye safe hai.
-2. Secret naam mein nahi.
-3. Status pass ya fail.
-4. Engine wali class alag hai.
-
-**Edges:** Flaky teesra status abhi nahi.
+`login pass`. Pass par shot default nahi hai, kyunki har pass ki png log kholte nahi aur suite bhari ho jaati hai. Naam aur result line mein hain. Koi file disk par nahi banti.
 :::
 
-3. Count mein skip kyun alag hai?
+2. Login fail hai. Do lines kya hain, aur `login-fail.png` proof kyun nahi?
 
 :::answer
-**Jawab:** Skip chala hi nahi. Use fail mat banao. Sample mein skip 0 hai.
-
-1. 1 pass aur 1 fail sample hai.
-2. 100 percent fail ko chhupa kar jhooth hai.
-3. Percent headline nahi hai.
-4. Build lesson-42 notebook mein jodo.
-
-**Edges:** Do cases ka 50 do hazar ka 50 nahi hai.
+`login fail` aur `shot login-fail.png`. Naam clue hai. Program file likhta nahi, isliye kholne ko kuch hai hi nahi. Proof tab banta hai jab koi insaan asli picture khole aur wahi fail dekhe. Band naam screen nahi hai.
 :::
 
-4. Fail line se bug kaise banta hai?
-
-:::answer
-**Jawab:** Title line se aata hai. Steps case mein rehte hain. Report pointer hai.
-
-1. Purani line delete mat karo.
-2. Retest nayi line banati hai.
-3. Real billing nahi hai.
-4. Amount mat lagao.
-
-**Edges:** History dikhni chahiye.
-:::
-
-5. File na ho to note mein kya likhte ho?
-
-:::answer
-**Jawab:** file not created, concept model. Jhooth mein attached mat likho.
-
-1. Naam phir bhi rakho.
-2. Tool baad mein file banayega.
-3. Reviewer ko sach chahiye.
-4. Base64 image mat daalo.
-
-**Edges:** Secret line mein nahi aata.
-:::
-
-6. Teen rows ke liye ek shot kyun nahi?
-
-:::answer
-**Jawab:** Galat city dikhegi. Naam mein case ya city hona chahiye.
-
-1. lesson-cart.png ek fail ke liye theek hai.
-2. Nayi class mein pune-fail.png.
-3. Purana output locked hai.
-4. CityRows agle chapter mein hai.
-
-**Edges:** Ek line teen rows ko chhupati hai.
-:::
-
-## Assignment
-
-Ek fail line likho: naam, result, ShotName wala file, build lesson-42. Secret mat daalo. Count pass fail skip likho. Phir nayi Java class likho jo pune-fail.png aur pune-pass.png print kare. Concept-model, no bytes on disk. ShotName.java mat badalna. LinkedIn post mat banao.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Test report mein kam se kam kya hota hai?
+Report ki line mein kya hota hai?
 ---
-Naam aur result. Fail pe shot ka naam. Build notebook mein. Green bar akela kaafi nahi.
-
-Yeh LinkedIn dashboard nahi hai. Program do lines deta hai. File create nahi hoti. Concept-model hai.
+Line check ka naam, pass ya fail, aur fail par dekhne ki jagah rakhti hai. Is lesson mein pass par login pass hai. Fail par login fail hai aur shot login-fail.png hai. Bina naam ke green yeh nahi batati kaun sa case tha. Koi browser start nahi hota.
 :::
 
 :::qa
-Pass pe screenshot kyun default nahi hai?
+Screenshot proof kyun nahi hai?
 ---
-Suite bhari ho jati hai aur log dekhte nahi. Fail pe naam zaroori hai kyunki wahi debug ka start hai.
-
-Alag flag rakh sakte ho. Program default mein pass pe shot nahi lagata. Disk baad mein bachegi.
+Naam sirf clue hai ki kaun si file kholni hai. Proof tab hai jab koi insaan picture khole aur screen par wahi fail dikhe. Band file purani ho sakti hai, galat check ki ho sakti hai, ya khaali ho sakti hai. Is program ne file likhi hi nahi. Print ko pixels mat samajhna.
 :::
 
 :::qa
-File naam mein space kyun nahi?
+Pass par shot default kyun nahi?
 ---
-Space baad ki command todta hai. Dash saaf kaat-ta hai. cart-pass.png padh kar result pata chalta hai.
-
-Secret, token, ya profile slug naam mein nahi. cart aur pay safe hain.
+Har pass ki png suite ko bhari karti hai aur log use kholte nahi. Fail woh pal hai jab screen galat thi, isliye wahan naam zaroori hai. Is lesson ka pehla program sirf login pass print karta hai. Doosra fail par shot ka naam jodta hai. Default ko pass par mat rakhna.
 :::
 
 :::qa
-Pass percent 100 kab jhooth hai?
+Yeh chapter file kyun nahi likhta?
 ---
-Jab ek fail ko ignore kiya gaya ho. Sample mein 1 pass aur 1 fail hai. Headline count hai, percent nahi.
-
-Skip ko fail mat banao. Skip chala nahi. Teeno numbers ke bina percent mat likho.
+Aap pehle line ka shape seekhte ho. Disk par login-fail.png banana is page ka kaam nahi hai. Print naam aur result deta hai. Asli run aapki machine par shot bana sakti hai, aur tab bhi use kholna padta hai. Koi browser start nahi hota. Yeh command output nahi hai.
 :::
-
-:::qa
-Report steps ki copy kyun nahi hai?
----
-Woh pointer hai. Steps case mein rehte hain. Line bug ka title ban sakti hai. History delete nahi hoti.
-
-Retest nayi line banati hai. Purani line rehti hai. Amount yahan nahi lagta.
-:::
-
-:::qa
-Concept model mein png attached kyun nahi likhte?
----
-Kyunki file bani hi nahi. Note: file not created. Naam phir bhi useful hai. Jhooth reviewer ko galat screen dikhata hai.
-
-Jab tool file banaye, note hata dena. Tab tak dono rakho.
-:::
-

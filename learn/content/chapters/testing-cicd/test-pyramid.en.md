@@ -2,265 +2,164 @@
 title: "The Test Pyramid"
 slug: test-pyramid
 section: testing-cicd
-code: none
-description: "A test pyramid is a shape: many fast unit checks, fewer service checks, and very few slow UI checks. 70, 20, and 10 are a lesson picture, not a suite at Uber."
-tags: [pyramid, unit, ui]
+description: "The pyramid says most checks are small and fast, fewer go through the API, and the fewest drive the UI. 70, 20, 10 is a lesson shape, not a law."
+tags: ["pyramid", "unit", "ui"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A test pyramid is a shape: many fast unit checks, fewer service checks, and very few slow UI checks. The bottom is unit because those checks are fast and cheap. The middle is service, which looks at one request without a full screen. The top is UI, which is slow and breaks more often. The picture in this lesson is 70 unit, 20 service, and 10 UI. This is not a suite at Uber. You do not know their percentages. The label is lesson picture. not_a_live_suite is true. The 12 from the report is not part of this 70. It is a different file.
+If most checks drive the UI, a small change makes the whole screen run again, and the suite gets slow. A small check asks one method directly, and a UI check asks the whole screen. An interviewer asks which of unit, API, and UI should be the largest share, and why 70 is not a law. Where you'll see this in a real job: a review looks at the mix of the suite, many small checks, fewer API checks, and a few UI checks. The 70, 20, 10 on this page is a lesson shape, not a measured mix from a company.
 
-The UI sits on top and stays small because it can be flaky. Flaky means a test passes and fails with no product change. Timing, animation, and shared data are common causes. Too many UI checks make a pipeline slow and doubtful. Unit checks stay away from those causes. In this lesson you do not run a ride screen a hundred times on every build, and you also do not claim that Uber does that. You say the shape. The tool does not start. 70 is not a count someone measured. It is a picture.
+## Definition
 
-## 1. Three layers
+The test pyramid says most checks are small and fast, fewer checks go through the API, and the fewest checks drive the UI. The English name is test pyramid. The picture 70, 20, 10 is a lesson shape, not a law.
 
-### 1.1 Unit and service
+Tiny example: the program prints `unit 70`, `api 20`, `ui 10`, and the word `lesson`. When UI is 70 and unit is 10, the word is `warn`. 70, 20, and 10 are lesson numbers, not a measurement.
 
-A unit check looks at one function or one rule, without a screen. A service check looks at one request and its answer, without the whole app. They sit at the bottom and the middle of the pyramid. 70 and 20 are a lesson picture. The sentence that Uber has that many services is forbidden. You do not know. You say the picture says many and fewer. If a team later says 200 unit checks, the picture will change and the label will come off only when their number is written down. Not now.
+## How it works
 
-mvn -B test was the text of a unit command in this lesson. It does not run the 70. Jenkins and Actions did not measure the picture. The command text is in a different file. The pyramid yaml is separate. There is no Uber ride id in any file. Do not add one. Do not turn the shape and the command into one SUCCESS.
+### Why unit checks are small and fast
 
-### 1.2 UI on top
+A unit check calls one method directly. No screen opens, and no server wakes up. That is why it is fast and can run many times a day. The pyramid keeps this share the largest because these checks catch a bug next to the method where it was made. In this lesson unit is 70. 70 is not a percent from a study. It is a number in a picture, and the word lesson sits with it. You do not say 70 is our team's rule. You say lesson shape. When a team gives its own mix, the number can change. The idea of the shape stays: small checks are the most.
 
-10 UI checks are a picture, not an automation job at Uber. They stay few because each UI check is expensive and can be flaky. Timing, animation, shared data. Those three are hard to bring into a unit test, so you keep UI small, not zero. Some flows only show on a screen. A map screen at a company like Uber might be such a flow. You do not write their test count. You call 10 a picture and you write not a live suite.
+### The API sits in the middle
 
-If the picture flips, 10 unit and 70 UI, call it inverted. That is a smell. The pipeline will feel slow and flaky failures will grow. You do not say whether Uber does that. You recognize the smell. In this yaml, unit is many and ui is few, so it is not inverted. The numbers 70 and 10 turn that into a picture. Do not call them a measurement.
+An API check sends a request and reads the response. That is a longer path than a unit check, because two parts meet. It is a shorter path than the UI, because the screen's buttons do not run. That is why the pyramid gives the middle share to the API. In this lesson that share is 20. 20 is a lesson number too. In this picture, API checks are fewer than unit checks and more than UI checks. You cannot replace every API check with a unit check, because a bug in the meeting of two parts does not show in one method. You also do not turn every API check into a UI check, because the screen is slow. The middle share is that balance.
 
-## 2. The picture
+### Why the UI is the smallest
 
-### 2.1 The label
+A UI check drives the screen. That is the most expensive time, because a window, a click, and a wait all show up. No browser opens on this page. You only read the idea of the count. In the lesson the UI is 10. If the UI is 70 and the unit share is 10, the picture is upside down. The program says `warn`. Warn is not a fine for breaking a law. Warn says the shape is the reverse of the lesson: the slow checks are many, and the fast checks are few. You still do not call 70, 20, 10 a company target. It is a lesson picture. A team can choose 60, 30, 10. The idea stays that the UI is the smallest share.
 
-The YAML has the words many, fewer, and few, and also picture_unit 70, picture_service 20, and picture_ui 10. The words are the shape. The numbers are the picture. Both are the lesson. Do not match them to a dashboard at Uber. If someone sets the flag to false, you set it back to true. The example output should contain both 70, 20, 10 and not a live suite. Do not put the report's 12 into this list.
+### 70 is not a quota
 
-Assignment: a new yaml with picture_unit 40, picture_service 8, picture_ui 2, label lesson picture, and not_a_live_suite true. Do not write an Uber city. Do not change the old 70. Example output: 40, 8, 2, not an Uber suite. The shape words many, fewer, and few should stay. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
+If someone treats 70 as a quota and deletes API checks so the unit share grows, the shape looks won and the suite gets weaker. A bug where two parts meet does not show in a unit check. That is why the API share sits in the middle. The picture is not a quota you complete by chasing a number. 60, 30, 10 is still a fair picture when the UI is the smallest share and unit is the largest. Warn is for the case when the UI is 70 and unit is 10. That means the slow share got large. You do not match 70 to a company's dashboard. You say the shape, not a measured percent. No suite on this page runs enough checks to measure 70. The program prints the numbers and adds the word lesson.
 
-### 2.2 A bad use
+| | Unit | API | UI |
+| --- | --- | --- | --- |
+| What it is | A direct method check | Request and response | A check that drives the screen |
+| Syntax | `unit 70` | `api 20` | `ui 10` |
+| When to use | Daily, many times | Two parts meet | You need the whole path |
+| Speed or memory | Small and fast | The middle path | The slowest |
+| Common pitfall | Calling 70 a law | Turning every meeting into UI | Missing warn when UI is 70 |
 
-Three mistakes. Calling 70 the coverage at Uber. Joining the 12 from the failed report into this picture. Setting UI to zero and saying UI tests are useless. UI is small, not absent. A coverage percent is not in this file. Do not invent one. A quality gate is different. A gate is a pipeline rule that stops a release when a chosen check fails. A pyramid is a shape, not a stop. An Uber release does not stop from this yaml.
+Pick unit as the largest share, because it is fast and it catches a bug next to the method. 70 is a lesson shape, not a law.
 
-In an interview, say the shape first, the numbers after, and the label at once. You keep many fast unit checks, fewer service checks, and very few slow UI checks. The 70, 20, 10 picture is a lesson, not a suite at Uber. Flaky UI is why the top stays small. That is enough. Do not add a city or a ride id.
+70, 20, and 10 are lesson numbers. They are not a measured mix from a company.
 
-## 3. Apart from a gate
+## Example
 
-### 3.1 Two words
+The first program prints the lesson shape. What will the last line be?
 
-A pyramid says how many checks sit on each layer. A gate says whether a fail stops the release. A company like Uber might keep both. You do not claim their mix. This chapter has only the shape. The next chapter will have the rule: unit and no_critical_bug, fail_stops_release true, a classroom rule. 70 is not an input to that rule. Do not carry it there.
-
-If UI is flaky and the gate sits on UI, the release stops with no product change. So it is often better to keep the gate on unit checks and keep UI as information. That is a lesson choice, not a policy at Paytm or Uber. The next page will not claim a policy either. You say the reason: a flaky top should not be the only check that stops a release.
-
-### 3.2 Remember
-
-Four lines. A pyramid is many fast unit checks, fewer service checks, and very few slow UI checks. The picture is 70, 20, 10, a lesson, not Uber. UI is small because it can be flaky. The report's 12 is not in this picture. The gate is a different chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-The next page is the rule. You end the shape here. The flag should stay true. No ride id. No coverage percent. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 4. What you say
-
-### 4.1 One minute
-
-One minute: a test pyramid is many fast unit checks, fewer service checks, and very few slow UI checks. UI can be flaky, so the top stays small. 70, 20, and 10 are a lesson picture, not a suite at Uber. The tool does not start. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-If they ask for coverage, say not in file. If they ask for a ride count, say not in file. The shape is enough. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-### 4.2 Close
-
-A pyramid does not stop a release. It is a shape. Stopping is the job of a gate. Uber is the story. The source is the yaml. You keep the two words apart. The chapter ends here. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-Next is the quality gate. When a chosen check fails, the release stops. Unit and no critical bug will be the classroom checks. It will not be a Paytm policy. You will read the rule after the shape. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This is a lesson picture of a pyramid. 70, 20, and 10 are not a suite at Uber. The tool does not start.
-
-```yaml pyramid-lesson.yml
-shape: pyramid
-unit: many
-service: fewer
-ui: few
-picture_unit: 70
-picture_service: 20
-picture_ui: 10
-label: lesson picture
-not_a_live_suite: true
+```java PyramidLesson.java run
+public class PyramidLesson {
+    public static void main(String[] args) {
+        // lesson shape: many unit checks, fewer API, fewest UI
+        System.out.println("unit 70");
+        System.out.println("api 20");
+        System.out.println("ui 10");
+        System.out.println("lesson");
+    }
+}
 ```
 
-Example output, not run in CI:
+**Expected output**
 
 ```output
-shape pyramid
-unit many
-service fewer
-ui few
-picture 70 20 10
-label lesson picture
-not a live suite
-not an Uber suite
+unit 70
+api 20
+ui 10
+lesson
 ```
 
-### 5.2 What you type next
+Unit 70 is the largest. API 20 is in the middle. UI 10 is the smallest. The word `lesson` says this is a picture, not a law. 70, 20, and 10 are lesson numbers, not a company's mix.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+The second program looks at UI 70 and unit 10. What will the word be?
 
-## Speak it
+```java PyramidWarn.java run
+public class PyramidWarn {
+    public static void main(String[] args) {
+        // a UI-heavy count warns in this lesson
+        int ui = 70;
+        int unit = 10;
+        if (ui == 70 && unit == 10) {
+            System.out.println("warn");
+        } else {
+            System.out.println("lesson");
+        }
+    }
+}
+```
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: A test pyramid has many fast unit checks, fewer service checks, and very few slow UI checks. | Many unit, fewer service, few UI.
-line: Seventy, twenty, and ten are a lesson picture, not an Uber suite. | 70 20 10 is a picture.
-line: UI stays small because it can be flaky. | UI stays small.
-line: Flaky means pass and fail with no product change. | Pass and fail with no change.
-line: I do not call this coverage. | Not coverage.
-line: A pyramid does not stop a release. | A shape does not stop a release.
+```output
+warn
+```
+
+UI is 70 and unit is 10, so the line is `warn`. The picture is upside down: the slow share is large, and the fast share is small. This is not a fine for breaking a law. It is the lesson's signal. No browser opened.
+
+Try it yourself. Why does the second program not say `warn` for unit 70, API 20, and UI 10?
+
+:::answer
+The second program says warn when ui is 70 and unit is 10. In the lesson shape ui is 10 and unit is 70, so that condition is not true. The first program prints the word lesson. 70, 20, and 10 are lesson numbers, not a law.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Calling 70, 20, 10 a law or a company's target.
+- Making UI checks the largest share. The program says `warn` on that pair.
+- Turning every API check into a UI check. The screen is slow.
+- Leaving unit at zero and trusting only the screen.
+- Dropping the word lesson. The number alone looks like a measurement.
 
 ## Summary
 
-- **1. Three layers.** A unit check looks at one function or one rule, without a screen. A service check looks at one request and its answer, without the whole app. They sit at the bottom and the middle of the pyramid. 70 and 20 are a lesson picture. The sentence that Uber has that many services is forbidden. You do not know. You say the picture says many and fewer. If a team later says 200 unit checks, the picture will change and the label will come off only when their number is written down. Not now.
-- **2. The picture.** The YAML has the words many, fewer, and few, and also picture_unit 70, picture_service 20, and picture_ui 10. The words are the shape. The numbers are the picture. Both are the lesson. Do not match them to a dashboard at Uber. If someone sets the flag to false, you set it back to true. The example output should contain both 70, 20, 10 and not a live suite. Do not put the report's 12 into this list.
-- **3. Apart from a gate.** A pyramid says how many checks sit on each layer. A gate says whether a fail stops the release. A company like Uber might keep both. You do not claim their mix. This chapter has only the shape. The next chapter will have the rule: unit and no_critical_bug, fail_stops_release true, a classroom rule. 70 is not an input to that rule. Do not carry it there.
-- **4. What you say.** One minute: a test pyramid is many fast unit checks, fewer service checks, and very few slow UI checks. UI can be flaky, so the top stays small. 70, 20, and 10 are a lesson picture, not a suite at Uber. The tool does not start. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-- **5. Edge.** You do not invent a coverage percent.
+- **Pyramid.** Most checks are small and fast, fewer go through the API, and the fewest drive the UI.
+- **Lesson shape.** Unit 70, API 20, UI 10, and the word lesson. This is not a law.
+- **Unit.** A direct method, no screen. That is why it is the largest share in this picture.
+- **API.** The middle path. Two parts meet, and the screen does not run.
+- **Warn.** When UI is 70 and unit is 10, the program says `warn`. The picture is upside down.
 
-## Practice Questions
+The next chapter is Quality Gates. There the merge stops when a chosen check did not pass, and not-run will not be called a pass.
 
-1. What is a test pyramid?
+## Practice
 
-:::answer
-**Answer:** Many fast unit checks, fewer service checks, and very few slow UI checks. That is the shape.
-
-1. 70 20 10 is a picture.
-2. It is not an Uber suite.
-3. The flag is true.
-4. The tool does not start.
-
-**Edges:** You do not invent a coverage percent.
-:::
-
-2. Why is UI small at the top?
+1. Why are 70, 20, and 10 not a law?
 
 :::answer
-**Answer:** UI is slow and can be flaky. Flaky means pass and fail with no product change.
-
-1. Timing, animation, shared data.
-2. Small, not zero.
-3. Inverted is a smell.
-4. There is no Uber policy claim.
-
-**Edges:** There is no claim of a hundred screen runs.
+This is a lesson shape. The idea is that unit is the largest, API is in the middle, and UI is the smallest. The number 70 was not measured from a company on this page. A team can choose another mix. The word lesson is the reminder. UI 70 and unit 10 is a warn, because the picture is upside down.
 :::
 
-3. Why is 70 not a measurement?
+2. Why is a UI check treated as slower than a unit check?
 
 :::answer
-**Answer:** It is a lesson picture. Jenkins did not run it. mvn -B test was text.
-
-1. The label is lesson picture.
-2. There is no ride id.
-3. Do not build a SUCCESS.
-4. It changes when a team number is written.
-
-**Edges:** Do not remove the label now.
+A UI check drives the screen, so the time of a window and a click shows up. A unit check asks a method directly and does not open a screen. No browser opens on this page. You only read the idea of the count. In the lesson the UI is 10 and unit is 70.
 :::
 
-4. Why not add 12 into 70?
-
-:::answer
-**Answer:** Different file, different question. A report is counts. A pyramid is a picture.
-
-1. The 12 from that report is not here.
-2. The mix is a lie.
-3. The source is the yaml.
-4. Keep the flag true.
-
-**Edges:** The company is not the source.
-:::
-
-5. Why is a pyramid not a gate?
-
-:::answer
-**Answer:** A shape says where the checks are. A gate stops a release when a check fails.
-
-1. 70 is not an input to the rule.
-2. An Uber release does not stop.
-3. The files differ.
-4. Flaky UI should not be the only gate.
-
-**Edges:** This is a lesson choice, not a policy.
-:::
-
-6. What does inverted mean?
-
-:::answer
-**Answer:** 10 unit and 70 UI. That is a smell. The pipeline gets slow and flaky.
-
-1. This yaml is not like that.
-2. unit is many, ui is few.
-3. You do not say whether Uber does it.
-4. The numbers are not a measurement.
-
-**Edges:** Recognize the smell. Do not claim it.
-:::
-
-## Assignment
-
-New yaml: picture_unit 40, picture_service 8, picture_ui 2, label lesson picture, not_a_live_suite true. Keep the shape words many, fewer, few. Do not write an Uber city. Do not change the old 70. Example output: 40, 8, 2, not an Uber suite.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is a test pyramid?
+What does the test pyramid say?
 ---
-A shape: many fast unit checks, fewer service checks, and very few slow UI checks.
-
-70, 20, and 10 are a lesson picture. Not a suite at Uber. The tool does not start.
+Most checks are small and fast, fewer checks go through the API, and the fewest checks drive the UI. In this lesson the picture is unit 70, api 20, ui 10, with the word lesson. This is not a law and it is not a measured mix from a company. When UI is 70 and unit is 10, the program says warn.
 :::
 
 :::qa
-Why keep UI small?
+Why is the unit share the largest?
 ---
-UI is slow and can be flaky. Flaky means pass and fail with no product change.
-
-Timing, animation, and shared data. Not zero. Some flows only show on a screen.
+A unit check calls one method directly. No screen opens and no server wakes up, so it is fast and can run many times a day. A bug is caught next to that method. API and UI are longer paths. The picture gives them a smaller share. 70 is a lesson number, not a team's measured percent.
 :::
 
 :::qa
-Why is 70 not a measurement?
+Why does the API sit in the middle?
 ---
-It is a picture. Jenkins and Actions did not run it. The command text is a different file.
-
-The label comes off when a team number is written. You do not write a ride id.
+An API check looks at a request and a response. It is longer than a unit check, because two parts meet. It is shorter than the UI, because the screen's buttons do not run. That is why the lesson has api 20, between unit 70 and ui 10. Do not turn every meeting into UI. Do not hide every meeting inside only a unit check either.
 :::
 
 :::qa
-What is an inverted pyramid?
+Does warn mean a law was broken?
 ---
-Few unit checks and many UI checks. That is a smell. The pipeline gets slow and doubtful.
-
-In this yaml unit is many. You do not claim whether Uber does the inverted shape.
+No. Warn means the picture is upside down: ui 70 and unit 10. The slow share got large, and the fast share got small. That is the lesson's signal, not a fine from a company. 70, 20, 10 is not itself a law. The word lesson is the reminder. No browser opens on this page.
 :::
-
-:::qa
-Why is the report's 12 not here?
----
-It is a different file. Counts and a picture are different questions.
-
-The mix is a lie. The source is the yaml. The company is not the source.
-:::
-
-:::qa
-Why is a pyramid different from a gate?
----
-A pyramid is a shape. A gate stops a release when a chosen check fails.
-
-70 is not an input to that rule. Flaky UI should not be the only gate. This is a lesson choice.
-:::
-

@@ -9,8 +9,8 @@
     {
       "id": "sdet",
       "title": "SDET",
-      "blurb": "Testing path: manual se automation, API, performance, aur CI mein quality gates.",
-      "blurbEn": "The testing path: from manual cases to automation, APIs, performance, and quality gates in CI."
+      "blurb": "SDET path khula hai: manual case aur bug report, Selenium aur Playwright, API, JUnit, performance, CI gate, aur aakhir mein Desk suite.",
+      "blurbEn": "The SDET path is open: manual cases and bug reports, Selenium and Playwright, APIs, JUnit, performance, a CI gate, and the Desk suite at the end."
     },
     {
       "id": "frontend",

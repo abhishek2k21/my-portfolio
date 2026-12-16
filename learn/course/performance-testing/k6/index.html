@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="k6 Script Shape — Performance Testing with JMeter &amp; k6" data-title-en="k6 Script Shape — Performance Testing with JMeter &amp; k6" data-desc-hi="VU, duration, check, aur threshold ka shape. 10 VU aur 30 seconds lesson assumption hain. k6 start nahi hota. Swiggy traffic nahi hai." data-desc-en="The shape of a VU, a duration, a check, and a threshold. 10 VUs and 30 seconds are lesson assumptions. k6 does not start. This is not Swiggy traffic." data-chapter="true">
+<html lang="hi" data-title-hi="k6 Script Shape — Performance Testing with JMeter &amp; k6" data-title-en="k6 Script Shape — Performance Testing with JMeter &amp; k6" data-desc-hi="k6 script ek function hai jo har virtual user ke liye chalta hai, aur options count aur duration rakhte hain. 10 aur 30s lesson options hain. k6 installed nahi hai." data-desc-en="A k6 script is a function the tool calls for each virtual user, plus options for the count and the duration. 10 and 30s are lesson options. k6 is not installed." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>k6 Script Shape — Performance Testing with JMeter &amp; k6</title>
-  <meta name="description" content="VU, duration, check, aur threshold ka shape. 10 VU aur 30 seconds lesson assumption hain. k6 start nahi hota. Swiggy traffic nahi hai.">
+  <meta name="description" content="k6 script ek function hai jo har virtual user ke liye chalta hai, aur options count aur duration rakhte hain. 10 aur 30s lesson options hain. k6 installed nahi hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -71,7 +71,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDET</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">Software Testing Fundamentals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">UI Automation with Selenium &amp; Playwright</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">API Testing with Postman &amp; REST Assured</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><span class="soon"><span class="nav-title">Performance Testing with JMeter &amp; k6</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Testing in CI/CD</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/" data-chapter-link="performance-testing/why-performance-tests"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/jmeter/" data-chapter-link="performance-testing/jmeter"><span class="num">02</span><span class="nav-title"><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/k6/" aria-current="page" data-chapter-link="performance-testing/k6"><span class="num">03</span><span class="nav-title"><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/scenarios/" data-chapter-link="performance-testing/scenarios"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/reading-results/" data-chapter-link="performance-testing/reading-results"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/" data-chapter-link="performance-testing/finding-bottlenecks"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -88,225 +88,171 @@
       <h1><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Performance Testing with JMeter &amp; k6</a> · Chapter 3 of 6</p>
-      <p class="lede">VU, duration, check, aur threshold ka shape. 10 VU aur 30 seconds lesson assumption hain. k6 start nahi hota. Swiggy traffic nahi hai.</p>
+      <p class="lede">k6 script ek function hai jo har virtual user ke liye chalta hai, aur options count aur duration rakhte hain. 10 aur 30s lesson options hain. k6 installed nahi hai.</p>
       <ul class="meta">
-        <li>12 min read</li>
-        <li><a class="tag" href="../../../search/?tag=k6">k6</a> <a class="tag" href="../../../search/?tag=vu">vu</a> <a class="tag" href="../../../search/?tag=threshold">threshold</a></li>
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=k6">k6</a> <a class="tag" href="../../../search/?tag=vus">vus</a> <a class="tag" href="../../../search/?tag=check">check</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-script-ke-hisse">1. Script ke hisse</a><ol><li><a href="#hi-11-vu-aur-duration">1.1 VU aur duration</a></li><li><a href="#hi-12-check-aur-threshold">1.2 Check aur threshold</a></li></ol></li><li><a href="#hi-2-echo-kyun">2. Echo kyun</a><ol><li><a href="#hi-21-teen-lines">2.1 Teen lines</a></li><li><a href="#hi-22-galat-padhna">2.2 Galat padhna</a></li></ol></li><li><a href="#hi-3-scenario-aage">3. Scenario aage</a><ol><li><a href="#hi-31-ek-script-kai-plans">3.1 Ek script kai plans</a></li><li><a href="#hi-32-yaad">3.2 Yaad</a></li></ol></li><li><a href="#hi-4-bolna">4. Bolna</a><ol><li><a href="#hi-41-minute">4.1 Minute</a></li><li><a href="#hi-42-yaad">4.2 Yaad</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p>k6 ek script se load chalata hai. Is page pe binary start nahi hoti. Aap chaar shabd seekhte ho. VU virtual user hai, scripted user, koi insaan nahi jo Swiggy pe order de. Duration kitni der tak woh script chalegi. Is lesson mein 10 VU hain aur duration 30 seconds hai. Yeh lesson assumption hai, Swiggy ka dinner rush nahi. Check ek if hai jo status dekhega jab run ho. Threshold ek limit hai jo run ko fail kar sakti hai. Dono yahan execute nahi hote. Bash file sirf echo karti hai.</p>
-<p>JMeter card pe 20 users aur 10 seconds the. Is card pe 10 VU aur 30 seconds hain. Unhe ek run mat kehna. Swiggy ka ek number nahi banta. Alag file, alag sawal. Fresher script ko chalata samajh leta hai kyunki echo line mein k6 run likha hai. Echo print karta hai. Woh process start nahi karta. Interview mein bolo: the line is text, the binary is absent, and the numbers are a lesson assumption. Host mat likho. Order id mat likho.</p>
-<h2 id="hi-1-script-ke-hisse"><a href="#hi-1-script-ke-hisse">1. Script ke hisse</a></h2>
-<h3 id="hi-11-vu-aur-duration"><a href="#hi-11-vu-aur-duration">1.1 VU aur duration</a></h3>
-<p>VU ko thread group ka cousin samjho, GUI ke bina. 10 ka matlab das scripts ek saath sochne ke liye, das Swiggy orders nahi. Duration 30 seconds poori raat nahi hai. Soak alag hota hai aur lamba hota hai. Yahan aap 30 seconds isliye rakhte ho taaki number chhota aur yaad rahe. Swiggy ke kitchen ka time aap nahi jaante. Label lesson assumption file ke echo mein hai. Agar koi echo hata kar asli k6 run likhe, aap use wapas echo banao jab tak binary na ho, aur yahan binary nahi hai.</p>
-<p>Duration bina VU ke adhoori hai, aur VU bina duration ke bhi. Dono echo ki doosri line mein hain. Pehli line command ka text hai, command nahi. Teesri line label hai. Teen lines example output se milni chahiye. Swiggy ka city naam mat jodna. City add karte hi reader sochega yeh live city hai. Classroom mein city nahi hai. Sirf 10 aur 30 seconds hain, assumption ke saath.</p>
-<h3 id="hi-12-check-aur-threshold"><a href="#hi-12-check-aur-threshold">1.2 Check aur threshold</a></h3>
-<p>Check functional assert jaisa hai, ek sample pe. Status 200 hai ya nahi. Threshold poore run pe hai. Jaise p95 800 ms se upar ho to run fail. Is page pe na check chalta hai na threshold. Aap unka idea rakhte ho taaki baad mein results padh sako. Swiggy ka SLO aap invent nahi karte. 800 ms pichhle chapter ka lesson number tha, is script ka result nahi. Use yahan result mat likho. Result tab aata hai jab run ho. Run nahi hua.</p>
-<p>Threshold ko quality gate se mat milao abhi. Quality gate pipeline ka rule hoga jo release rokta hai. Woh CI chapter mein define hoga. Yahan threshold sirf load run ka limit hai, aur run hai hi nahi. Swiggy deploy ko is echo se mat roko. Echo kisi release ko nahi chhuta. Yeh farq bolo. Warna fresher bash file ko production switch samajh leta hai.</p>
-<h2 id="hi-2-echo-kyun"><a href="#hi-2-echo-kyun">2. Echo kyun</a></h2>
-<h3 id="hi-21-teen-lines"><a href="#hi-21-teen-lines">2.1 Teen lines</a></h3>
-<p>Bash file comment se shuru hoti hai: example only, k6 is not started. Phir teen echo. Aap unhe padhte ho jaise koi plan card. Swiggy ke server pe ssh nahi karte. Is course ka rule hai. Output example hai. Agar aapki machine pe k6 ho bhi, is page ka sample use start nahi karta. Aap CI ko bhi yeh command run karte hue mat dikhana. Build ne echo ko execute nahi kiya. Usne text check kiya.</p>
-<p>Assignment: echo ki ek aur line likho jismein threshold p95 under 800 ms lesson assumption ho, aur not a measured run ho. k6 binary mat chalao. Swiggy order id mat likho. Purani teen lines mat todna. Chaar lines example output mein dikhao. 800 ms ko result mat kehna. Use limit ka text kehna.</p>
-<h3 id="hi-22-galat-padhna"><a href="#hi-22-galat-padhna">2.2 Galat padhna</a></h3>
-<p>Log echo ko screenshot samajh lete hain. Screenshot hota to bhi bina label ke jhoot hota. Yahan screenshot hai hi nahi. Sirf text hai. Swiggy ka app version mat likho. Version likhte hi lagta hai aapne test kiya. Aapne text likha. 10 VU ko JMeter ke 20 se compare mat karo. Woh compare tab hai jab ek hi script, ek hi din, ek hi tool ho. Woh din nahi hai. Dono files assumptions hain.</p>
-<p>Threshold line ko gate mat kaho. Gate release rokta hai. Yeh echo release ko dekhta bhi nahi. Swiggy ke deploy button ka koi rishta is file se nahi hai. Aap yeh clearly bolte ho. Baad mein CI chapter gate ko define karega. Tab aap load threshold aur pipeline gate ko alag rakhoge. Abhi sirf alag rakhna seekho.</p>
-<h2 id="hi-3-scenario-aage"><a href="#hi-3-scenario-aage">3. Scenario aage</a></h2>
-<h3 id="hi-31-ek-script-kai-plans"><a href="#hi-31-ek-script-kai-plans">3.1 Ek script kai plans</a></h3>
-<p>Agle chapter mein ek hi checkout path pe kai counts honge: smoke 5, average 50, peak 200, soak 30, spike 5 se 200. Sab lesson assumptions honge. IRCTC ki story hogi, Swiggy ki nahi. k6 ki 10 VU unme se koi nahi hai. Use un counts mein mat ghusa dena. Har plan ka apna naam hota hai. Swiggy dinner ko peak 200 mat kehna. 200 IRCTC wale chapter ka assumption hoga, live booking nahi.</p>
-<p>Aap ab do tools ka shape jaante ho aur abhi tak ek bhi number measure nahi hua. Yeh theek hai. SDET pehle shape bolta hai, phir measure karta hai jab tool aur environment hon. Swiggy ka environment yahan nahi hai. Aap bash dikha kar rukte ho. Agle page pe yaml kai numbers dikhayegi, phir bhi tool off rahega.</p>
-<h3 id="hi-32-yaad"><a href="#hi-32-yaad">3.2 Yaad</a></h3>
-<p>Char lines. 10 VU aur 30 seconds lesson assumption hain, Swiggy rush nahi. Echo text hai, run nahi. Check aur threshold yahan execute nahi hote. JMeter ka 20 is card pe nahi hai. Binary start nahi hoti. Bas. Order id nahi. City nahi. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</p>
-<p>Agla chapter scenarios ke naam sikhayega: smoke, average, peak, soak, spike. Har naam ka apna count hoga aur har count pe label hoga. IRCTC booking claim nahi hoga. Aap k6 ko yahin khatam karte ho. Script ka shape yaad hai. Process ka output nahi hai, kyunki process chala hi nahi. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</p>
-<h2 id="hi-4-bolna"><a href="#hi-4-bolna">4. Bolna</a></h2>
-<h3 id="hi-41-minute"><a href="#hi-41-minute">4.1 Minute</a></h3>
-<p>Ek minute: k6 script VU aur duration rakhti hai. Yahan 10 aur 30 seconds hain, Swiggy traffic nahi. Bash echo hai, binary nahi. Check aur threshold idea hain, run nahi. Main host nahi likhta. Yeh kaafi hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</p>
-<p>Agar woh poochein kitne orders deliver hue, bolo zero measure hue, kyunki run nahi hua. 10 VU das deliveries nahi hain. Swiggy ki rider count is echo se nahi nikalti. Sahi jawab label aur teen lines hain. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</p>
-<h3 id="hi-42-yaad"><a href="#hi-42-yaad">4.2 Yaad</a></h3>
-<p>Char lines yaad rakho. Echo run nahi hai. 10 VU aur 30 seconds assumption hain. JMeter ke 20 alag file mein hain. Agle scenarios kai counts honge, sab labeled. Swiggy story hai. Binary off hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</p>
-<p>Aap ab JMeter card aur k6 echo dono dikha sakte ho bina kisi tool ke. Dono pe not started likha hai. Dono pe assumption likha hai. Company ka naam traffic ka proof nahi hai. Yahi is chapter ka ant hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
-<p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
-<p>Yeh bash sirf echo hai. k6 start nahi hota. 10 VU lesson assumption hain.</p>
-<figure class="code"><figcaption><span>k6-lesson.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code># example only, k6 is not started
-echo &quot;k6 run lesson.js&quot;
-echo &quot;vus 10 duration 30s&quot;
-echo &quot;label lesson assumption&quot;</code></pre></figure>
-<p>Example output, CI mein nahi chalta:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>k6 run lesson.js
-vus 10 duration 30s
-label lesson assumption
-binary not started
-not Swiggy traffic</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
-<p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
-<p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Ten VUs and thirty seconds are a lesson assumption." aria-label="Play: Ten VUs and thirty seconds are a lesson assumption.">🔊</button><span class="speak__say">Ten VUs and thirty seconds are a lesson assumption.</span><span class="speak__gloss">10 VU aur 30 seconds lesson assumption hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The echo prints text. It does not start k6." aria-label="Play: The echo prints text. It does not start k6.">🔊</button><span class="speak__say">The echo prints text. It does not start k6.</span><span class="speak__gloss">Echo text print karta hai. k6 start nahi karta.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A check is one sample. A threshold is the whole run." aria-label="Play: A check is one sample. A threshold is the whole run.">🔊</button><span class="speak__say">A check is one sample. A threshold is the whole run.</span><span class="speak__gloss">Check ek sample hai. Threshold poora run hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This file does not stop a release." aria-label="Play: This file does not stop a release.">🔊</button><span class="speak__say">This file does not stop a release.</span><span class="speak__gloss">Yeh file release nahi rokti.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not mix these numbers with the JMeter card." aria-label="Play: I do not mix these numbers with the JMeter card.">🔊</button><span class="speak__say">I do not mix these numbers with the JMeter card.</span><span class="speak__gloss">Main in numbers ko JMeter card se nahi milata.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="No order id and no city on this page." aria-label="Play: No order id and no city on this page.">🔊</button><span class="speak__say">No order id and no city on this page.</span><span class="speak__gloss">Is page pe order id nahi, city nahi.</span></li></ul>
-  </div>
-<p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-function-ek-user-ka-kaam-hai">Function ek user ka kaam hai</a></li><li><a href="#hi-options-count-aur-duration-hain">Options count aur duration hain</a></li><li><a href="#hi-check-status-padhta-hai">Check status padhta hai</a></li><li><a href="#hi-200-time-nahi-hai">200 time nahi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Script ka body ek user ka kaam dikhata hai, aur woh yeh nahi kehta ki kitne users hain aur kitni der, kyunki woh do baatein options mein rehti hain. Agar aap count ko function ke andar chhupa do, har reader ko use dhoondhna padta hai, aur do log do count padh lete hain. Interviewer function aur options alag poochta hai, aur status 200 ko pass aur 500 ko fail kyun kehte ho yeh bhi poochta hai. Asli job mein script repo mein rehti hai aur options upar likhe hote hain, taaki review count ko body ke beech na dhundhe. Is build mein k6 installed nahi hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>k6 script ek function hai jise tool har virtual user ke liye call karta hai, aur options jo count aur duration set karte hain. Virtual user ek script hai, koi insaan nahi. English mein function ko default function kehte hain, aur count ko <code>vus</code> aur time ko <code>duration</code>. Is build mein k6 installed nahi hai. Aap shape padhte ho. Tool start nahi hota.</p>
+<p>Chhota example: lesson options <code>vus 10</code> aur <code>duration 30s</code> hain. 10 aur 30s lesson numbers hain, measurement nahi. Status 200 pe program <code>pass</code> kehta hai. Status 500 pe <code>fail</code>.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-function-ek-user-ka-kaam-hai"><a href="#hi-function-ek-user-ka-kaam-hai">Function ek user ka kaam hai</a></h3>
+<p>Tool har virtual user ke liye wahi function call karta hai. Function ke andar ek request ka shape hota hai: kaun sa path, aur kaun sa check. Function khud yeh decide nahi karta ki kitni baar tool use bulaye. Woh kaam options ka hai. Dono ko ek jagah likhoge to sawal mix ho jaata hai. Ek reader duration ko request ka hissa samajh leta hai. Doosra use count samajh leta hai. Isliye default function sirf ek user ka kaam rakhta hai. Is page pe woh function chalta nahi, kyunki k6 installed nahi hai. Aap text fence mein uska shape dekhte ho aur Java program mein lesson options print karte ho.</p>
+<p>Neeche ka text example hai. Yeh woh script nahi hai jise k6 ne chalaya ho. k6 is build mein installed nahi hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>export default function () {
+  // one virtual user runs this body
+}
+export const options = { vus: 10, duration: &quot;30s&quot; };</code></pre></figure>
+<h3 id="hi-options-count-aur-duration-hain"><a href="#hi-options-count-aur-duration-hain">Options count aur duration hain</a></h3>
+<p><code>vus</code> virtual users ka count hai. <code>duration</code> woh der hai jitni der tool function call karta rahe. Is lesson mein count 10 hai aur duration 30s hai. Dono lesson options hain. Yeh kisi company ka measured load nahi hai. Options upar isliye rehte hain kyunki yeh sawal ka size hain. Body ke andar chhupne se yeh size har edit pe kho sakta hai. 10 ko 100 bana doge to sawal badal gaya, chahe function same ho. Duration 30s ko ghanta bana doge to woh soak ka sawal ban sakta hai. Is page pe aap number nahi badalte. Aap unhe lesson label ke saath padhte ho. Tool start nahi hota, isliye 30s yahan clock nahi hai. Yeh text hai.</p>
+<h3 id="hi-check-status-padhta-hai"><a href="#hi-check-status-padhta-hai">Check status padhta hai</a></h3>
+<p>Check yeh poochta hai ki response ka status expected number hai ya nahi. Is lesson mein 200 pass hai aur 500 fail hai. 200 ka matlab lesson mein request complete hui. 500 ka matlab server ne error diya. Aap in dono ko ek hi word &quot;done&quot; mat kaho. Done yeh nahi kehta ki result sahi tha. Pass aur fail alag lines hain taaki report chhup na sake. k6 ka asli <code>check</code> ek call hai jo yahan nahi chalti. Java program wahi rule plain <code>if</code> se dikhata hai. Status fixed numbers hain. Koi network nahi khulti. Yeh lesson rows hain, measured result nahi.</p>
+<h3 id="hi-200-time-nahi-hai"><a href="#hi-200-time-nahi-hai">200 time nahi hai</a></h3>
+<p>Status 200 ek code hai, millisecond nahi. Status 500 bhi code hai. Dono ko duration se mat milao. Duration options mein rehti hai aur yeh kehti hai kitni der tool function ko bulata rahe, jab tool ho. Is build mein tool hai hi nahi, isliye 30s clock nahi bani. Check sirf itna kehta hai ki status expected number hai ya nahi. Time ka tail is page ka number nahi hai. Agar aap 500 ko pass likh do kyunki response jaldi aaya, aap error ko speed keh doge. Lesson yeh mana karta hai. Pass sirf 200 hai. Fail 500 hai. Dono lesson rules hain, measured timings nahi.</p>
+<table><thead><tr><th></th><th>Default function</th><th>Options</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek virtual user ka kaam</td><td>Count aur duration</td></tr><tr><td>Syntax</td><td><code>export default function</code></td><td><code>vus</code> aur <code>duration</code></td></tr><tr><td>Kab use karo</td><td>Path aur check likhna ho</td><td>Sawal ka size likhna ho</td></tr><tr><td>Speed ya memory</td><td>Ek user, ek call</td><td>Kitni calls, kitni der</td></tr><tr><td>Common pitfall</td><td>Count ko body mein chhupa dena</td><td>10 aur 30s ko measured load keh dena</td></tr></tbody></table>
+<p>Dono rakho, kyunki function ek user ka kaam hai aur options sawal ka size hain. Ek ke bina script adhoori reh jaati hai.</p>
+<p>10 aur 30s lesson assumptions hain. Inhe kisi company ke dashboard ka number mat banao. k6 ne inhe chalaaya nahi.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehla program lesson options print karta hai. Output se pehle guess karo: pehli line kya hai?</p>
+<figure class="code"><figcaption><span>LessonOptions.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LessonOptions {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson options for a k6 script, not a live run</span>
+        System.out.println(<span class="tok-s">&quot;vus 10&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;duration 30s&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>vus 10
+duration 30s</code></pre></figure>
+<p>Pehli line count hai, 10 virtual users. Doosri line duration hai, 30s. Dono lesson options hain, measurement nahi. Program k6 start nahi karta. k6 is build mein installed nahi hai. Yeh do lines options ka shape hain, clock nahi.</p>
+<p>Doosra program do status dekhta hai. 200 pe kya hoga, aur 500 pe kya hoga?</p>
+<figure class="code"><figcaption><span>StatusCheck.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StatusCheck {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pass on status 200 and fail on status 500</span>
+        <span class="tok-k">int</span> ok = <span class="tok-n">200</span>;
+        <span class="tok-k">int</span> bad = <span class="tok-n">500</span>;
+        <span class="tok-k">if</span> (ok == <span class="tok-n">200</span>) {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;fail&quot;</span>);
+        }
+        <span class="tok-k">if</span> (bad == <span class="tok-n">200</span>) {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;fail&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
+fail</code></pre></figure>
+<p>Pehli line <code>pass</code> hai kyunki status 200 hai. Doosri <code>fail</code> hai kyunki 500, 200 nahi hai. Dono fixed numbers hain. Koi server start nahi hua. k6 ka <code>check</code> yahan call nahi hua. Java wahi faisla dikhata hai jo lesson mein pass aur fail kehte hain.</p>
+<p>Khud try karo. Status 200 ki jagah 201 ho to doosra program us status pe kaun sa word print karega?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>201, 200 ke barabar nahi hai, isliye word <code>fail</code> hoga. Lesson ka pass sirf 200 hai. 201 ko pass mat likhna jab tak lesson ka rule use pass na kahe. Yeh phir bhi network call nahi hai. k6 installed nahi hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Count ko function ke body mein chhupa dena. Count options mein rehta hai.</li><li>10 aur 30s ko kisi company ka measured load keh dena. Yeh lesson options hain.</li><li>Status 500 ko pass keh dena kyunki response aa gaya. Lesson mein 500 fail hai.</li><li>k6 binary ke bina script ko live run keh dena. Is build mein k6 installed nahi hai.</li><li>Function aur options ko ek hi cheez keh dena. Dono alag sawal hain.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. Script ke hisse.</strong> VU ko thread group ka cousin samjho, GUI ke bina. 10 ka matlab das scripts ek saath sochne ke liye, das Swiggy orders nahi. Duration 30 seconds poori raat nahi hai. Soak alag hota hai aur lamba hota hai. Yahan aap 30 seconds isliye rakhte ho taaki number chhota aur yaad rahe. Swiggy ke kitchen ka time aap nahi jaante. Label lesson assumption file ke echo mein hai. Agar koi echo hata kar asli k6 run likhe, aap use wapas echo banao jab tak binary na ho, aur yahan binary nahi hai.</li><li><strong>2. Echo kyun.</strong> Bash file comment se shuru hoti hai: example only, k6 is not started. Phir teen echo. Aap unhe padhte ho jaise koi plan card. Swiggy ke server pe ssh nahi karte. Is course ka rule hai. Output example hai. Agar aapki machine pe k6 ho bhi, is page ka sample use start nahi karta. Aap CI ko bhi yeh command run karte hue mat dikhana. Build ne echo ko execute nahi kiya. Usne text check kiya.</li><li><strong>3. Scenario aage.</strong> Agle chapter mein ek hi checkout path pe kai counts honge: smoke 5, average 50, peak 200, soak 30, spike 5 se 200. Sab lesson assumptions honge. IRCTC ki story hogi, Swiggy ki nahi. k6 ki 10 VU unme se koi nahi hai. Use un counts mein mat ghusa dena. Har plan ka apna naam hota hai. Swiggy dinner ko peak 200 mat kehna. 200 IRCTC wale chapter ka assumption hoga, live booking nahi.</li><li><strong>4. Bolna.</strong> Ek minute: k6 script VU aur duration rakhti hai. Yahan 10 aur 30 seconds hain, Swiggy traffic nahi. Bash echo hai, binary nahi. Check aur threshold idea hain, run nahi. Main host nahi likhta. Yeh kaafi hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</li><li><strong>5. Edge.</strong> Check functional assert jaisa hai, ek sample pe.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>VU aur duration yahan kya hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 10 virtual users aur 30 seconds. Lesson assumption. Swiggy rush nahi.</p>
-<ol><li>VU insaan nahi hai.</li><li>30 seconds raat nahi hai.</li><li>Echo text hai.</li><li>Binary off hai.</li></ol>
-<p><strong>Edges:</strong> Order id nahi likhte.</p></div></details>
-<ol start="2"><li>Echo aur run mein farq?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Echo text print karta hai. Run process start karta hai. Yahan run nahi hai.</p>
-<ol><li>k6 run line text hai.</li><li>CI ne use execute nahi kiya.</li><li>Screenshot nahi hai.</li><li>Label teesri line hai.</li></ol>
-<p><strong>Edges:</strong> Server pe shell nahi kholte.</p></div></details>
-<ol start="3"><li>Check aur threshold alag kyun hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Check ek sample pe hai. Threshold poore run pe hai. Dono yahan chalte nahi.</p>
-<ol><li>800 ms is script ka result nahi.</li><li>SLO invent nahi karte.</li><li>Gate abhi nahi hai.</li><li>Run nahi hua.</li></ol>
-<p><strong>Edges:</strong> Echo release nahi rokta.</p></div></details>
-<ol start="4"><li>JMeter ke 20 ko yahan kyun nahi laate?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Alag file aur alag sawal hai. Mix karoge to ek jhoot ka number banega.</p>
-<ol><li>10 deliveries nahi hain.</li><li>Same day same tool nahi hai.</li><li>Report mein file naam likho.</li><li>Swiggy number nahi banta.</li></ol>
-<p><strong>Edges:</strong> City mat jodo.</p></div></details>
-<ol start="5"><li>Threshold gate kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gate release rokta hai. Yeh echo release ko dekhta nahi. Gate CI mein define hoga.</p>
-<ol><li>Deploy button se koi link nahi.</li><li>Limit ka text result nahi.</li><li>Dono ko alag rakho.</li><li>Swiggy deploy claim nahi.</li></ol>
-<p><strong>Edges:</strong> Quality gate baad mein hai.</p></div></details>
-<ol start="6"><li>Agle chapter ke counts is 10 se alag kyun hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Unka naam smoke, average, peak, soak, spike hai. 10 unme se koi nahi. IRCTC story hogi.</p>
-<ol><li>Har plan ka apna naam hai.</li><li>200 live booking nahi hoga.</li><li>Label har count pe hoga.</li><li>Tool off rahega.</li></ol>
-<p><strong>Edges:</strong> 10 ko list mein mat ghusaana.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Echo mein ek aur line: threshold p95 under 800 ms lesson assumption, not a measured run. k6 mat chalao. Swiggy order id mat likho. Purani teen lines mat todna. 800 ms ko result mat kehna.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>k6 VU kya hai?</summary><div class="qa__a prose"><p>Virtual user, yani script. 10 VU das Swiggy orders nahi hain. Duration 30 seconds hai.</p>
-<p>Yeh lesson assumption hai. Binary start nahi hoti. Echo text hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Echo ko run kyun nahi kehte?</summary><div class="qa__a prose"><p>Echo print karta hai. Process start nahi karta. Comment kehta hai k6 is not started.</p>
-<p>CI ne bhi use execute nahi kiya. Output example hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Check aur threshold mein farq?</summary><div class="qa__a prose"><p>Check ek sample ka status dekhta hai. Threshold poore run ki limit hai.</p>
-<p>Dono yahan chalte nahi. 800 ms is script ka result nahi hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Quality gate se threshold alag kyun hai?</summary><div class="qa__a prose"><p>Gate release rokta hai. Yeh echo release ko chhuta nahi. Gate baad mein define hoga.</p>
-<p>Swiggy deploy ko is file se mat jodo.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>JMeter ke 20 users yahan kyun nahi hain?</summary><div class="qa__a prose"><p>Alag file hai. 10 aur 30 seconds is card ke hain. Mix jhoot banata hai.</p>
-<p>Compare tab jab same script, same day, same tool ho. Woh din nahi hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Kitne orders deliver hue?</summary><div class="qa__a prose"><p>Zero measure hue, kyunki run nahi hua. 10 deliveries nahi hain.</p>
-<p>Rider count is echo se nahi nikalti. Jawab label aur teen lines hain.</p></div></details></div>
+<ul><li><strong>Function.</strong> Tool har virtual user ke liye default function call karta hai. Woh ek user ka kaam hai.</li><li><strong>Options.</strong> <code>vus</code> count hai aur <code>duration</code> der hai. Is lesson mein 10 aur 30s hain.</li><li><strong>Lesson numbers.</strong> 10 aur 30s lesson assumptions hain. Yeh measured result nahi hai.</li><li><strong>Check.</strong> Status 200 pe <code>pass</code> hai aur 500 pe <code>fail</code>. Koi network nahi khulti.</li><li><strong>No binary.</strong> k6 is build mein installed nahi hai. Text fence example hai, chali hui script nahi.</li></ul>
+<p>Agla chapter Load Scenarios hai. Wahan ek path same rahega aur count 10, 50, aur 100 pe badlega, har line pe lesson label ke saath.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Default function aur options ka alag kaam kya hai? 10 aur 30s kis tarah ke numbers hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Default function ek virtual user ka kaam hai. Options count aur duration set karte hain. Is lesson mein <code>vus 10</code> aur <code>duration 30s</code> hain. 10 aur 30s lesson options hain, measurement nahi. k6 is build mein installed nahi hai, isliye yeh text hai, clock nahi.</p></div></details>
+<ol start="2"><li>Status 200 aur 500 pe program kya print karta hai, aur kyun?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>200 pe <code>pass</code> print hota hai. 500 pe <code>fail</code> print hota hai, kyunki 500, 200 nahi hai. Lesson ka pass sirf status 200 hai. Dono numbers fixed hain. Koi server aur koi k6 process start nahi hota.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>k6 script ke do hisse kaun se hain?</summary><div class="qa__a prose"><p>Ek default function hai, jise tool har virtual user ke liye call karta hai. Doosra options hain, jo count aur duration set karte hain. Function ek user ka kaam hai. Options sawal ka size hain. Is build mein k6 installed nahi hai, isliye aap shape padhte ho aur tool start nahi karte.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>vus 10 aur duration 30s ko result kyun nahi kehte?</summary><div class="qa__a prose"><p>Dono lesson options hain. k6 ne unhe chalaya nahi, kyunki binary is build mein hai hi nahi. Aap kehte ho in this lesson the options are 10 virtual users and 30 seconds. Jab team real target de, tab number badalta hai. Tab tak label lesson rehta hai. Yeh kisi company ka measured load nahi hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Status 200 aur 500 mein farak kya hai?</summary><div class="qa__a prose"><p>Lesson mein 200 pass hai. 500 fail hai. Response aa gaya, itna pass ke liye kaafi nahi. 500 ka matlab server ne error diya, is lesson ke rule mein. Java program fixed numbers se wahi lines print karta hai. k6 ka check yahan call nahi hota, aur koi network nahi khulti.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Count ko function ke andar kyun nahi likhte?</summary><div class="qa__a prose"><p>Count sawal ka size hai. Woh options mein upar rehta hai taaki review use turant dekhe. Body mein chhupne se do reader do count padh sakte hain. Function ko ek user ka kaam rehna chahiye. Size badlo to sawal badalta hai, chahe path same ho. Isliye dono hisse alag rehte hain.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jmeter/"><span>Pichla</span><strong>JMeter Plan Shape</strong></a><a class="pager__next" href="../scenarios/"><span>Agla</span><strong>Load Scenarios</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Performance Testing with JMeter &amp; k6</a> · Chapter 3 of 6</p>
-      <p class="lede">The shape of a VU, a duration, a check, and a threshold. 10 VUs and 30 seconds are lesson assumptions. k6 does not start. This is not Swiggy traffic.</p>
+      <p class="lede">A k6 script is a function the tool calls for each virtual user, plus options for the count and the duration. 10 and 30s are lesson options. k6 is not installed.</p>
       <ul class="meta">
-        <li>13 min read</li>
-        <li><a class="tag" href="../../../search/?tag=k6">k6</a> <a class="tag" href="../../../search/?tag=vu">vu</a> <a class="tag" href="../../../search/?tag=threshold">threshold</a></li>
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=k6">k6</a> <a class="tag" href="../../../search/?tag=vus">vus</a> <a class="tag" href="../../../search/?tag=check">check</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-parts-of-the-script">1. Parts of the script</a><ol><li><a href="#en-11-vu-and-duration">1.1 VU and duration</a></li><li><a href="#en-12-check-and-threshold">1.2 Check and threshold</a></li></ol></li><li><a href="#en-2-why-an-echo">2. Why an echo</a><ol><li><a href="#en-21-three-lines">2.1 Three lines</a></li><li><a href="#en-22-a-bad-reading">2.2 A bad reading</a></li></ol></li><li><a href="#en-3-scenarios-next">3. Scenarios next</a><ol><li><a href="#en-31-one-script-several-plans">3.1 One script, several plans</a></li><li><a href="#en-32-remember">3.2 Remember</a></li></ol></li><li><a href="#en-4-what-you-say">4. What you say</a><ol><li><a href="#en-41-one-minute">4.1 One minute</a></li><li><a href="#en-42-remember">4.2 Remember</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>k6 runs load from a script. On this page the binary does not start. You learn four words. A VU is a virtual user, a scripted user, not a person placing a Swiggy order. Duration is how long that script would run. In this lesson there are 10 VUs and a duration of 30 seconds. That is a lesson assumption, not a Swiggy dinner rush. A check is an if that would look at status when a run exists. A threshold is a limit that could fail the run. Neither one executes here. The bash file only echoes text.</p>
-<p>The JMeter card had 20 users and 10 seconds. This card has 10 VUs and 30 seconds. Do not call them one run. They do not become one Swiggy number. Different file, different question. A fresher thinks the script ran because the echo line says k6 run. Echo prints text. It does not start a process. In an interview, say the line is text, the binary is absent, and the numbers are a lesson assumption. Do not write a host. Do not write an order id.</p>
-<h2 id="en-1-parts-of-the-script"><a href="#en-1-parts-of-the-script">1. Parts of the script</a></h2>
-<h3 id="en-11-vu-and-duration"><a href="#en-11-vu-and-duration">1.1 VU and duration</a></h3>
-<p>Think of a VU as a cousin of a thread group, without a window. 10 means ten scripts to think about, not ten Swiggy orders. A duration of 30 seconds is not a whole night. A soak is different and it is long. You keep 30 seconds here so the number stays small and easy to remember. You do not know a kitchen time at Swiggy. The label lesson assumption is in the echo. If someone removes the echo and writes a real k6 run, put the echo back until a binary exists, and there is no binary here.</p>
-<p>Duration without a VU is thin, and a VU without duration is thin too. Both sit on the second echo line. The first line is the text of a command, not the command. The third line is the label. Three lines should match the example output. Do not add a Swiggy city name. The moment you add a city, the reader thinks it is a live city. There is no city in the classroom. There are only 10 and 30 seconds, with the assumption.</p>
-<h3 id="en-12-check-and-threshold"><a href="#en-12-check-and-threshold">1.2 Check and threshold</a></h3>
-<p>A check is like a functional assert, on one sample. Is the status 200 or not. A threshold sits on the whole run. For example, if p95 goes over 800 ms, the run fails. On this page neither the check nor the threshold runs. You keep the idea so you can read results later. You do not invent a Swiggy target. 800 ms was a lesson number in the previous chapter, not a result of this script. Do not write it here as a result. A result arrives when a run happens. The run did not happen.</p>
-<p>Do not merge a threshold with a quality gate yet. A quality gate will be a pipeline rule that stops a release. That will be defined in a CI chapter. Here a threshold is only a limit on a load run, and there is no run. Do not stop a Swiggy deploy from this echo. The echo does not touch a release. Say that difference. Otherwise a fresher treats the bash file as a production switch.</p>
-<h2 id="en-2-why-an-echo"><a href="#en-2-why-an-echo">2. Why an echo</a></h2>
-<h3 id="en-21-three-lines"><a href="#en-21-three-lines">2.1 Three lines</a></h3>
-<p>The bash file starts with a comment: example only, k6 is not started. Then three echoes. You read them the way you read a plan card. You do not open a shell on a Swiggy server. That is a rule of this course. The output is an example. Even if k6 exists on a machine, this page's sample does not start it. Do not show CI running this command either. The build did not execute the echo. It checked the text.</p>
-<p>Assignment: add one more echo line that says threshold p95 under 800 ms is a lesson assumption, and not a measured run. Do not start the k6 binary. Do not write a Swiggy order id. Do not break the old three lines. Show four lines in the example output. Do not call 800 ms a result. Call it the text of a limit.</p>
-<h3 id="en-22-a-bad-reading"><a href="#en-22-a-bad-reading">2.2 A bad reading</a></h3>
-<p>People treat an echo like a screenshot. Even a screenshot would be a lie without a label. There is no screenshot here. There is only text. Do not write a Swiggy app version. The moment you write a version, it looks like you tested. You wrote text. Do not compare 10 VUs with the JMeter 20. That compare is fair only when it is the same script, the same day, and the same tool. That day does not exist. Both files are assumptions.</p>
-<p>Do not call the threshold line a gate. A gate stops a release. This echo does not even look at a release. A Swiggy deploy button has no link to this file. You say that clearly. Later, a CI chapter will define a gate. Then you will keep a load threshold and a pipeline gate apart. For now, learn only to keep them apart.</p>
-<h2 id="en-3-scenarios-next"><a href="#en-3-scenarios-next">3. Scenarios next</a></h2>
-<h3 id="en-31-one-script-several-plans"><a href="#en-31-one-script-several-plans">3.1 One script, several plans</a></h3>
-<p>The next chapter will put several counts on one checkout path: smoke 5, average 50, peak 200, soak 30, and a spike from 5 to 200. All of them will be lesson assumptions. The story will be IRCTC, not Swiggy. The k6 10 VUs are none of those counts. Do not push 10 into that list. Each plan has its own name. Do not call a Swiggy dinner a peak of 200. 200 will be an assumption in the IRCTC chapter, not a live booking.</p>
-<p>You now know two tool shapes, and not one number has been measured yet. That is fine. An SDET says the shape first, then measures when a tool and an environment exist. A Swiggy environment is not here. You show the bash and you stop. The next page will show several numbers in yaml, and the tool will stay off.</p>
-<h3 id="en-32-remember"><a href="#en-32-remember">3.2 Remember</a></h3>
-<p>Four lines. 10 VUs and 30 seconds are a lesson assumption, not a Swiggy rush. An echo is text, not a run. The check and the threshold do not execute here. The JMeter 20 is not on this card. The binary does not start. That is all. No order id. No city.</p>
-<p>The next chapter will teach the names of scenarios: smoke, average, peak, soak, and spike. Each name will have its own count, and each count will have a label. There will be no IRCTC booking claim. You end k6 here. The shape of the script stays in your head. There is no process output, because the process never ran.</p>
-<h2 id="en-4-what-you-say"><a href="#en-4-what-you-say">4. What you say</a></h2>
-<h3 id="en-41-one-minute"><a href="#en-41-one-minute">4.1 One minute</a></h3>
-<p>One minute: a k6 script holds VUs and a duration. Here that is 10 and 30 seconds, not Swiggy traffic. Bash is an echo, not a binary. The check and the threshold are ideas, not a run. You do not write a host. That is enough. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.</p>
-<p>If they ask how many orders were delivered, say zero were measured, because there was no run. 10 VUs are not ten deliveries. A Swiggy rider count does not come out of this echo. The right answer is the label and the three lines. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.</p>
-<h3 id="en-42-remember"><a href="#en-42-remember">4.2 Remember</a></h3>
-<p>Remember four lines. An echo is not a run. 10 VUs and 30 seconds are an assumption. The JMeter 20 lives in a different file. The next scenarios will have several counts, all labeled. Swiggy is the story. The binary is off. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.</p>
-<p>You can now show both the JMeter card and the k6 echo without either tool. Both say not started. Both say assumption. A company name is not proof of traffic. That is the end of this chapter. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
-<p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
-<p>This bash only echoes. k6 does not start. 10 VUs is a lesson assumption.</p>
-<figure class="code"><figcaption><span>k6-lesson.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code># example only, k6 is not started
-echo &quot;k6 run lesson.js&quot;
-echo &quot;vus 10 duration 30s&quot;
-echo &quot;label lesson assumption&quot;</code></pre></figure>
-<p>Example output, not run in CI:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>k6 run lesson.js
-vus 10 duration 30s
-label lesson assumption
-binary not started
-not Swiggy traffic</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
-<p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
-<p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Ten VUs and thirty seconds are a lesson assumption." aria-label="Play: Ten VUs and thirty seconds are a lesson assumption.">🔊</button><span class="speak__say">Ten VUs and thirty seconds are a lesson assumption.</span><span class="speak__gloss">10 VUs and 30 seconds are an assumption.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The echo prints text. It does not start k6." aria-label="Play: The echo prints text. It does not start k6.">🔊</button><span class="speak__say">The echo prints text. It does not start k6.</span><span class="speak__gloss">Echo is text, not a start.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A check is one sample. A threshold is the whole run." aria-label="Play: A check is one sample. A threshold is the whole run.">🔊</button><span class="speak__say">A check is one sample. A threshold is the whole run.</span><span class="speak__gloss">Check versus threshold.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This file does not stop a release." aria-label="Play: This file does not stop a release.">🔊</button><span class="speak__say">This file does not stop a release.</span><span class="speak__gloss">It does not stop a release.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not mix these numbers with the JMeter card." aria-label="Play: I do not mix these numbers with the JMeter card.">🔊</button><span class="speak__say">I do not mix these numbers with the JMeter card.</span><span class="speak__gloss">Do not mix the two cards.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="No order id and no city on this page." aria-label="Play: No order id and no city on this page.">🔊</button><span class="speak__say">No order id and no city on this page.</span><span class="speak__gloss">No order id and no city.</span></li></ul>
-  </div>
-<p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-function-is-one-users-work">The function is one user's work</a></li><li><a href="#en-options-are-the-count-and-the-duration">Options are the count and the duration</a></li><li><a href="#en-a-check-reads-the-status">A check reads the status</a></li><li><a href="#en-200-is-not-a-time">200 is not a time</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>The body of a script shows one user's work, and it does not say how many users there are or how long the run is, because those two facts live in the options. If you hide the count inside the function, every reader has to hunt for it, and two people can read two counts. An interviewer asks for the function and the options separately, and also asks why status 200 is a pass and 500 is a fail. Where you'll see this in a real job: the script lives in the repo and the options are written at the top, so a review does not hunt for the count in the middle of the body. k6 is not installed in this build.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A k6 script is a function the tool calls for each virtual user, plus options that set the count and the duration. A virtual user is a script, not a person. The English name for the function is the default function, and the count is <code>vus</code> and the time is <code>duration</code>. k6 is not installed in this build. You read the shape. The tool does not start.</p>
+<p>Tiny example: the lesson options are <code>vus 10</code> and <code>duration 30s</code>. 10 and 30s are lesson numbers, not a measurement. On status 200 the program says <code>pass</code>. On status 500 it says <code>fail</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-function-is-one-users-work"><a href="#en-the-function-is-one-users-work">The function is one user's work</a></h3>
+<p>The tool calls the same function for each virtual user. Inside the function is the shape of one request: which path, and which check. The function does not decide how many times the tool calls it. That job belongs to the options. If you write both in one place, the question gets mixed. One reader treats the duration as part of the request. Another treats it as the count. That is why the default function holds only one user's work. That function does not run on this page, because k6 is not installed. You see its shape in a text fence and you print the lesson options from a Java program.</p>
+<p>The text below is an example. It is not a script k6 ran. k6 is not installed in this build.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>export default function () {
+  // one virtual user runs this body
+}
+export const options = { vus: 10, duration: &quot;30s&quot; };</code></pre></figure>
+<h3 id="en-options-are-the-count-and-the-duration"><a href="#en-options-are-the-count-and-the-duration">Options are the count and the duration</a></h3>
+<p><code>vus</code> is the count of virtual users. <code>duration</code> is how long the tool keeps calling the function. In this lesson the count is 10 and the duration is 30s. Both are lesson options. They are not a measured load from a company. The options stay at the top because they are the size of the question. Hidden inside the body, that size can get lost on every edit. If you change 10 to 100, the question changed, even if the function stayed the same. If you change 30s into an hour, that can become a soak question. On this page you do not change the numbers. You read them with the label lesson. The tool does not start, so 30s is not a clock here. It is text.</p>
+<h3 id="en-a-check-reads-the-status"><a href="#en-a-check-reads-the-status">A check reads the status</a></h3>
+<p>A check asks whether the response status is the expected number. In this lesson 200 is pass and 500 is fail. In the lesson, 200 means the request completed. 500 means the server returned an error. Do not call both of them the one word done. Done does not say the result was right. Pass and fail are separate lines so the report cannot hide. The real k6 <code>check</code> is a call that does not run here. The Java program shows the same rule with a plain <code>if</code>. The statuses are fixed numbers. No network opens. These are lesson rows, not a measured result.</p>
+<h3 id="en-200-is-not-a-time"><a href="#en-200-is-not-a-time">200 is not a time</a></h3>
+<p>Status 200 is a code, not a millisecond. Status 500 is a code too. Do not mix either one with the duration. The duration lives in the options and says how long the tool would keep calling the function, when the tool exists. In this build the tool does not exist, so 30s never became a clock. A check only says whether the status is the expected number. A time tail is not a number on this page. If you write 500 as pass because the response arrived quickly, you call an error speed. The lesson refuses that. Pass is only 200. Fail is 500. Both are lesson rules, not measured timings.</p>
+<table><thead><tr><th></th><th>Default function</th><th>Options</th></tr></thead><tbody><tr><td>What it is</td><td>One virtual user's work</td><td>The count and the duration</td></tr><tr><td>Syntax</td><td><code>export default function</code></td><td><code>vus</code> and <code>duration</code></td></tr><tr><td>When to use</td><td>You are writing the path and the check</td><td>You are writing the size of the question</td></tr><tr><td>Speed or memory</td><td>One user, one call</td><td>How many calls, and for how long</td></tr><tr><td>Common pitfall</td><td>Hiding the count inside the body</td><td>Calling 10 and 30s a measured load</td></tr></tbody></table>
+<p>Keep both, because the function is one user's work and the options are the size of the question. Without one of them the script stays incomplete.</p>
+<p>10 and 30s are lesson assumptions. Do not turn them into a number from a company's dashboard. k6 did not run them.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The first program prints the lesson options. Before the output, guess: what is the first line?</p>
+<figure class="code"><figcaption><span>LessonOptions.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LessonOptions {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson options for a k6 script, not a live run</span>
+        System.out.println(<span class="tok-s">&quot;vus 10&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;duration 30s&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>vus 10
+duration 30s</code></pre></figure>
+<p>The first line is the count, 10 virtual users. The second line is the duration, 30s. Both are lesson options, not a measurement. The program does not start k6. k6 is not installed in this build. These two lines are the shape of the options, not a clock.</p>
+<p>The second program looks at two statuses. What happens at 200, and what happens at 500?</p>
+<figure class="code"><figcaption><span>StatusCheck.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StatusCheck {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pass on status 200 and fail on status 500</span>
+        <span class="tok-k">int</span> ok = <span class="tok-n">200</span>;
+        <span class="tok-k">int</span> bad = <span class="tok-n">500</span>;
+        <span class="tok-k">if</span> (ok == <span class="tok-n">200</span>) {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;fail&quot;</span>);
+        }
+        <span class="tok-k">if</span> (bad == <span class="tok-n">200</span>) {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;fail&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
+fail</code></pre></figure>
+<p>The first line is <code>pass</code> because the status is 200. The second is <code>fail</code> because 500 is not 200. Both are fixed numbers. No server started. The k6 <code>check</code> was not called. Java shows the same decision the lesson calls pass and fail.</p>
+<p>Try it yourself. If the status is 201 instead of 200, which word does the second program print for that status?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>201 is not equal to 200, so the word is <code>fail</code>. The lesson pass is only 200. Do not write 201 as pass unless the lesson rule says it is pass. This is still not a network call. k6 is not installed.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Hiding the count inside the function body. The count stays in the options.</li><li>Calling 10 and 30s a measured load from a company. They are lesson options.</li><li>Calling status 500 a pass because a response arrived. In the lesson, 500 is fail.</li><li>Calling the script a live run when the binary is missing. k6 is not installed in this build.</li><li>Calling the function and the options one thing. They are different questions.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. Parts of the script.</strong> Think of a VU as a cousin of a thread group, without a window. 10 means ten scripts to think about, not ten Swiggy orders. A duration of 30 seconds is not a whole night. A soak is different and it is long. You keep 30 seconds here so the number stays small and easy to remember. You do not know a kitchen time at Swiggy. The label lesson assumption is in the echo. If someone removes the echo and writes a real k6 run, put the echo back until a binary exists, and there is no binary here.</li><li><strong>2. Why an echo.</strong> The bash file starts with a comment: example only, k6 is not started. Then three echoes. You read them the way you read a plan card. You do not open a shell on a Swiggy server. That is a rule of this course. The output is an example. Even if k6 exists on a machine, this page's sample does not start it. Do not show CI running this command either. The build did not execute the echo. It checked the text.</li><li><strong>3. Scenarios next.</strong> The next chapter will put several counts on one checkout path: smoke 5, average 50, peak 200, soak 30, and a spike from 5 to 200. All of them will be lesson assumptions. The story will be IRCTC, not Swiggy. The k6 10 VUs are none of those counts. Do not push 10 into that list. Each plan has its own name. Do not call a Swiggy dinner a peak of 200. 200 will be an assumption in the IRCTC chapter, not a live booking.</li><li><strong>4. What you say.</strong> One minute: a k6 script holds VUs and a duration. Here that is 10 and 30 seconds, not Swiggy traffic. Bash is an echo, not a binary. The check and the threshold are ideas, not a run. You do not write a host. That is enough. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.</li><li><strong>5. Edge.</strong> You do not open a shell on a server.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>What are the VU and the duration here?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 10 virtual users and 30 seconds. A lesson assumption. Not a Swiggy rush.</p>
-<ol><li>A VU is not a person.</li><li>30 seconds is not a night.</li><li>The echo is text.</li><li>The binary is off.</li></ol>
-<p><strong>Edges:</strong> You do not write an order id.</p></div></details>
-<ol start="2"><li>What is the difference between an echo and a run?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An echo prints text. A run starts a process. There is no run here.</p>
-<ol><li>The k6 run line is text.</li><li>CI did not execute it.</li><li>There is no screenshot.</li><li>The label is the third line.</li></ol>
-<p><strong>Edges:</strong> You do not open a shell on a server.</p></div></details>
-<ol start="3"><li>Why are a check and a threshold different?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A check is on one sample. A threshold is on the whole run. Neither runs here.</p>
-<ol><li>800 ms is not a result of this script.</li><li>You do not invent a target.</li><li>A gate is not here yet.</li><li>The run did not happen.</li></ol>
-<p><strong>Edges:</strong> The echo does not stop a release.</p></div></details>
-<ol start="4"><li>Why not bring the JMeter 20 here?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is a different file and a different question. Mixing them builds a fake number.</p>
-<ol><li>10 is not deliveries.</li><li>It is not the same day or the same tool.</li><li>Write the file name in the report.</li><li>It does not become a Swiggy number.</li></ol>
-<p><strong>Edges:</strong> Do not add a city.</p></div></details>
-<ol start="5"><li>Why is a threshold not a gate?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A gate stops a release. This echo does not look at a release. A gate will be defined in CI.</p>
-<ol><li>There is no link to a deploy button.</li><li>The text of a limit is not a result.</li><li>Keep the two apart.</li><li>There is no Swiggy deploy claim.</li></ol>
-<p><strong>Edges:</strong> A quality gate comes later.</p></div></details>
-<ol start="6"><li>Why are the next chapter's counts apart from this 10?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Their names are smoke, average, peak, soak, and spike. 10 is none of them. The story will be IRCTC.</p>
-<ol><li>Each plan has its own name.</li><li>200 will not be a live booking.</li><li>Each count will have a label.</li><li>The tool will stay off.</li></ol>
-<p><strong>Edges:</strong> Do not push 10 into that list.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Add one echo line: threshold p95 under 800 ms is a lesson assumption, not a measured run. Do not start k6. Do not write a Swiggy order id. Do not break the old three lines. Do not call 800 ms a result.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is a k6 VU?</summary><div class="qa__a prose"><p>A virtual user, which means a script. 10 VUs are not ten Swiggy orders. The duration is 30 seconds.</p>
-<p>This is a lesson assumption. The binary does not start. The echo is text.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why not call the echo a run?</summary><div class="qa__a prose"><p>An echo prints. It does not start a process. The comment says k6 is not started.</p>
-<p>CI did not execute it either. The output is an example.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What is the difference between a check and a threshold?</summary><div class="qa__a prose"><p>A check looks at one sample's status. A threshold is a limit on the whole run.</p>
-<p>Neither runs here. 800 ms is not a result of this script.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is a threshold different from a quality gate?</summary><div class="qa__a prose"><p>A gate stops a release. This echo does not touch a release. A gate will be defined later.</p>
-<p>Do not join a Swiggy deploy to this file.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why are the JMeter 20 users not here?</summary><div class="qa__a prose"><p>It is a different file. 10 and 30 seconds belong to this card. Mixing them builds a lie.</p>
-<p>Compare only for the same script, the same day, and the same tool. That day is not here.</p></div></details>
-<details class="note qa" id="en-q6"><summary>How many orders were delivered?</summary><div class="qa__a prose"><p>Zero were measured, because there was no run. These are not 10 deliveries.</p>
-<p>A rider count does not come out of this echo. The answer is the label and the three lines.</p></div></details></div>
+<ul><li><strong>Function.</strong> The tool calls the default function for each virtual user. That is one user's work.</li><li><strong>Options.</strong> <code>vus</code> is the count and <code>duration</code> is the time. In this lesson they are 10 and 30s.</li><li><strong>Lesson numbers.</strong> 10 and 30s are lesson assumptions. They are not a measured result.</li><li><strong>Check.</strong> Status 200 is <code>pass</code> and 500 is <code>fail</code>. No network opens.</li><li><strong>No binary.</strong> k6 is not installed in this build. The text fence is an example, not a script that ran.</li></ul>
+<p>The next chapter is Load Scenarios. There one path stays the same and the count changes at 10, 50, and 100, with the label lesson on each line.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What do the default function and the options do separately? What kind of numbers are 10 and 30s?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The default function is one virtual user's work. The options set the count and the duration. In this lesson they are <code>vus 10</code> and <code>duration 30s</code>. 10 and 30s are lesson options, not a measurement. k6 is not installed in this build, so this is text, not a clock.</p></div></details>
+<ol start="2"><li>What does the program print for status 200 and status 500, and why?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It prints <code>pass</code> for 200. It prints <code>fail</code> for 500, because 500 is not 200. The lesson pass is only status 200. Both numbers are fixed. No server and no k6 process starts.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What are the two parts of a k6 script?</summary><div class="qa__a prose"><p>One part is the default function, which the tool calls for each virtual user. The other part is the options, which set the count and the duration. The function is one user's work. The options are the size of the question. k6 is not installed in this build, so you read the shape and you do not start the tool.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why do you not call vus 10 and duration 30s a result?</summary><div class="qa__a prose"><p>Both are lesson options. k6 did not run them, because the binary is not in this build. You say that in this lesson the options are 10 virtual users and 30 seconds. When a team gives a real target, the number changes. Until then the label stays lesson. This is not a measured load from a company.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is the difference between status 200 and status 500?</summary><div class="qa__a prose"><p>In the lesson, 200 is pass. 500 is fail. A response arrived, and that is not enough for pass. In this lesson's rule, 500 means the server returned an error. The Java program prints those lines from fixed numbers. The k6 check is not called here, and no network opens.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why do you not write the count inside the function?</summary><div class="qa__a prose"><p>The count is the size of the question. It stays in the options at the top so a review sees it at once. Hidden in the body, two readers can read two counts. The function should stay one user's work. Change the size and the question changes, even if the path stays the same. That is why the two parts stay apart.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jmeter/"><span>Previous</span><strong>JMeter Plan Shape</strong></a><a class="pager__next" href="../scenarios/"><span>Next</span><strong>Load Scenarios</strong></a></nav>
     </div>

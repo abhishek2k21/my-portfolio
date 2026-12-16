@@ -137,7 +137,7 @@ Pehli line `2` hogi, kyunki har `send` count mein ek jodta hai. Doosri line phir
 - **Padosi.** Double padosi ki jagah hai. Subject ki class stub nahi hoti.
 - **Network.** Asli mailer is check mein nahi khulta. Server is fact ka hissa nahi.
 
-Yeh course yahin khatam hota hai.
+Agla course Performance Testing hai. Wahan load, stress, soak, aur spike ka sawal shuru hota hai.
 
 ## Practice
 

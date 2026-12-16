@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="A Test Stage in Jenkins — Testing in CI/CD" data-title-en="A Test Stage in Jenkins — Testing in CI/CD" data-desc-hi="Groovy stage Test mvn -B test chalane ka text hai. Jenkins start nahi hota. LinkedIn ka live job nahi hai." data-desc-en="A Groovy stage named Test is text for mvn -B test. Jenkins does not start. This is not a live LinkedIn job." data-chapter="true">
+<html lang="hi" data-title-hi="A Test Stage in Jenkins — Testing in CI/CD" data-title-en="A Test Stage in Jenkins — Testing in CI/CD" data-desc-hi="Jenkins ka test stage suite chalata hai aur suite fail ho to pipeline rok deta hai. Stage ka text repo mein rehta hai. Jenkins yahan nahi chal raha." data-desc-en="A Jenkins test stage runs the suite and stops the pipeline when the suite fails. The stage text lives in the repo. Jenkins is not running here." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>A Test Stage in Jenkins — Testing in CI/CD</title>
-  <meta name="description" content="Groovy stage Test mvn -B test chalane ka text hai. Jenkins start nahi hota. LinkedIn ka live job nahi hai.">
+  <meta name="description" content="Jenkins ka test stage suite chalata hai aur suite fail ho to pipeline rok deta hai. Stage ka text repo mein rehta hai. Jenkins yahan nahi chal raha.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -71,7 +71,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDET</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">Software Testing Fundamentals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">UI Automation with Selenium &amp; Playwright</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">API Testing with Postman &amp; REST Assured</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><span class="soon"><span class="nav-title">Performance Testing with JMeter &amp; k6</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Testing in CI/CD</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/" aria-current="page" data-chapter-link="testing-cicd/suites-in-jenkins"><span class="num">01</span><span class="nav-title"><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/" data-chapter-link="testing-cicd/github-actions-tests"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/reports/" data-chapter-link="testing-cicd/reports"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/" data-chapter-link="testing-cicd/test-pyramid"><span class="num">04</span><span class="nav-title"><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/quality-gates/" data-chapter-link="testing-cicd/quality-gates"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -88,239 +88,155 @@
       <h1><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Testing in CI/CD</a> · Chapter 1 of 5</p>
-      <p class="lede">Groovy stage Test mvn -B test chalane ka text hai. Jenkins start nahi hota. LinkedIn ka live job nahi hai.</p>
+      <p class="lede">Jenkins ka test stage suite chalata hai aur suite fail ho to pipeline rok deta hai. Stage ka text repo mein rehta hai. Jenkins yahan nahi chal raha.</p>
       <ul class="meta">
-        <li>11 min read</li>
-        <li><a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=groovy">groovy</a> <a class="tag" href="../../../search/?tag=stage">stage</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=stage">stage</a> <a class="tag" href="../../../search/?tag=suite">suite</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-stage-ka-shape">1. Stage ka shape</a><ol><li><a href="#hi-11-braces">1.1 Braces</a></li><li><a href="#hi-12-command">1.2 Command</a></li></ol></li><li><a href="#hi-2-kya-nahi-hai">2. Kya nahi hai</a><ol><li><a href="#hi-21-secrets">2.1 Secrets</a></li><li><a href="#hi-22-actions-se-farq">2.2 Actions se farq</a></li></ol></li><li><a href="#hi-3-padhna">3. Padhna</a><ol><li><a href="#hi-31-order">3.1 Order</a></li><li><a href="#hi-32-bolna">3.2 Bolna</a></li></ol></li><li><a href="#hi-4-yaad">4. Yaad</a><ol><li><a href="#hi-41-checklist">4.1 Checklist</a></li><li><a href="#hi-42-aage">4.2 Aage</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p>Jenkins ek server hai jo stages chalata hai. Is page pe server start nahi hota. Aap Groovy ka chhota snippet padhte ho. pipeline ke andar agent any hai, phir stages, phir stage Test, phir steps, phir sh 'mvn -B test'. Braces balance hain. Yeh LinkedIn ka live job nahi hai. Unka Jenkins aapne nahi dekha. Yeh classroom text hai. Example output kehta hai stage Test, command mvn -B test, Jenkins not started. Aap SUCCESS mat likhna, kyunki run hua hi nahi.</p>
-<p>mvn -B test unit tests ka command hai is lesson mein. -B ka matlab batch mode, taaki koi question na pooche. Yahan maven bhi nahi chalta. Line text hai. Load command nahi hai. JMeter aur k6 is stage mein nahi hain. Fresher stage ko green samajh leta hai kyunki shabd Test hai. Green tab hota hai jab process pass ho. Process nahi chala. Aap file dikhate ho aur kehte ho this is the shape of a stage.</p>
-<h2 id="hi-1-stage-ka-shape"><a href="#hi-1-stage-ka-shape">1. Stage ka shape</a></h2>
-<h3 id="hi-11-braces"><a href="#hi-11-braces">1.1 Braces</a></h3>
-<p>Har brace ka joda hona chahiye. pipeline khulta hai aur ant mein band hota hai. stages, stage, aur steps bhi. Agar ek brace gayab ho to file padhi nahi jaati. Is snippet mein chaar khule aur chaar band hain. LinkedIn ka asli Jenkinsfile lamba hoga. Aap use invent nahi karte. Aap chhota shape rakhte ho taaki fresher naam pehchane: agent, stage, steps, sh. Agent any ka matlab koi bhi available node, aur yahan koi node hai hi nahi.</p>
-<p>Stage ka naam Test rakhne se yeh deploy nahi ban jaata. Deploy alag stage hota hai aur is file mein hai hi nahi. LinkedIn production ko is text se mat chhedo. sh ek shell step hai. Woh tab chalta jab controller ho. Controller nahi hai. Example output mein command likho, Finished SUCCESS mat likho. Woh jhoot hoga.</p>
-<h3 id="hi-12-command"><a href="#hi-12-command">1.2 Command</a></h3>
-<p>mvn -B test sirf itna kehta hai: tests chalao, quiet mode mein, jab maven ho. Yahan maven nahi hai. LinkedIn ka repo bhi nahi hai. Aap command ko yaad rakhte ho kyunki wahi line GitHub Actions mein bhi aayegi. Do files, ek command, dono text. JMeter ko is stage mein daalna is course ke against hai, kyunki woh tool yahan start nahi hota. Performance numbers is Jenkinsfile mein nahi hain. Unhe yahan mat chipkao.</p>
-<p>Agar command fail ho to stage fail hota hai, jab controller ho. Yahan fail bhi nahi hua aur pass bhi nahi. State not run hai. Fresher red aur green dono bol deta hai. Aap teesra shabd seekhte ho: not run. LinkedIn ke build badge ko is lesson se mat jodo. Badge tab hota hai jab server ho. Server nahi hai.</p>
-<h2 id="hi-2-kya-nahi-hai"><a href="#hi-2-kya-nahi-hai">2. Kya nahi hai</a></h2>
-<h3 id="hi-21-secrets"><a href="#hi-21-secrets">2.1 Secrets</a></h3>
-<p>Jenkinsfile mein password, token, ya LinkedIn cookie nahi honi chahiye. Is snippet mein nahi hai. Achhi baat hai. agent any ke baad koi credentials() nahi hai. Aap use add mat karo assignment mein bhi. Host bhi nahi. sh ke andar sirf mvn -B test hai. Agar koi curl chipka de, aap hataate ho. Yeh course network is tarah nahi kholta. Example output mein no secret aur not started likho.</p>
-<p>Assignment: stage ka naam Unit rakho, command wahi mvn -B test, aur ek comment likho jo kehe not started. Purani file mat badalna. LinkedIn member id mat likhna. Deploy stage mat jodna. Braces check karo. Example output: stage Unit, mvn -B test, Jenkins not started. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h3 id="hi-22-actions-se-farq"><a href="#hi-22-actions-se-farq">2.2 Actions se farq</a></h3>
-<p>Agle chapter mein GitHub Actions ki yaml hogi. runs-on ubuntu-latest, step unit, run mvn -B test. Wahi command, doosri file. LinkedIn Actions use karti ho ya Jenkins, aap assume nahi karte. Aap dono shapes padh sakte ho. Dono pe not started likhoge. Ek ko doosre ka result mat kehna. Groovy ka stage Test yaml ke job verify ka cousin hai, copy nahi.</p>
-<p>Report chapter uske baad 12 tests aur 1 failed lesson assumption dikhayega. Woh is Jenkinsfile ka output nahi hai. Use yahan mat likho. Pyramid aur quality gate aur aage hain. Pyramid ka matlab bahut unit, kam service, bahut kam UI. Quality gate ka matlab pipeline rule jo release rokta hai jab chuna hua check fail ho. Dono ko is stage se alag rakho. Abhi sirf stage ka text hai.</p>
-<h2 id="hi-3-padhna"><a href="#hi-3-padhna">3. Padhna</a></h2>
-<h3 id="hi-31-order"><a href="#hi-31-order">3.1 Order</a></h3>
-<p>Upar se neeche padho. agent any. Phir ek hi stage. Phir ek hi sh. LinkedIn ka multi-stage flow aap nahi jaante. Doosra stage jodna tab jab sawal ho. Is lesson ka sawal sirf test command ka shape hai. Agar aap build aur deploy jod doge, reader sochega woh chale. Woh nahi chalte. Kam lines, saaf jhoot se bachaati hain.</p>
-<p>Quote ke andar command hai. Quote ke bahar braces hain. Dono ko mix mat karo jab aap balance ginoge. Comment ho to use hata kar ginna, lekin is file mein comment nahi hai. Assignment mein comment aayega, usse braces nahi badalte. Yeh chhoti baat interview mein kaam aati hai jab koi pooche file valid kyun hai.</p>
-<h3 id="hi-32-bolna"><a href="#hi-32-bolna">3.2 Bolna</a></h3>
-<p>Ek minute: Jenkins stage Test ke andar mvn -B test hai. Yeh text hai. Server start nahi hua. LinkedIn job nahi hai. Secret nahi hai. Deploy nahi hai. State not run hai. Main SUCCESS nahi likhta. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>Agla page yaml hai, wahi command. Aap Groovy ko yahin band karte ho. Braces yaad hain. Command yaad hai. Process ka output nahi hai, kyunki process chala nahi. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h2 id="hi-4-yaad"><a href="#hi-4-yaad">4. Yaad</a></h2>
-<h3 id="hi-41-checklist"><a href="#hi-41-checklist">4.1 Checklist</a></h3>
-<p>Char checks. Braces balance. Command sirf mvn -B test. Koi secret nahi. State not run. LinkedIn story hai, source file hai. Jenkins controller is classroom mein nahi hai. Itna stage chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>Agar koi pooche build green hai kya, bolo not run. Green ka saboot log hota hai. Log nahi hai. File hai. Yeh farq SDET ko jhoot se bachata hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h3 id="hi-42-aage"><a href="#hi-42-aage">4.2 Aage</a></h3>
-<p>Aage teen ideas hain jo is file ka result nahi hain. Actions yaml, report counts, pyramid, aur gate. Unhe Jenkins SUCCESS se mat jodo. Har ek ka apna page hai. Aap pehle stage bolte ho, phir aage badhte ho. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>Chapter band. Aap Groovy snippet dikha sakte ho, braces gin sakte ho, aur not run bol sakte ho. LinkedIn account nahi chahiye. Controller nahi chahiye. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
-<p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
-<p>Yeh Groovy stage ka text hai. Jenkins start nahi hota. Command mvn -B test hai.</p>
-<figure class="code"><figcaption><span>Jenkinsfile</span><span class="code__lang">Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pipeline {
-  agent any
-  stages {
-    stage('Test') {
-      steps {
-        sh 'mvn -B test'
-      }
-    }
-  }
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-stage-suite-ko-bulata-hai">Stage suite ko bulata hai</a></li><li><a href="#hi-fail-pe-pipeline-rukti-hai">Fail pe pipeline rukti hai</a></li><li><a href="#hi-text-green-nahi-hota">Text green nahi hota</a></li><li><a href="#hi-naam-test-kyun-hai">Naam test kyun hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Suite ko sirf apni machine pe chalaoge to doosre insaan ka push bina check ke aage badh sakta hai. Stage woh jagah hai jahan pipeline suite ko bulati hai aur fail pe rukti hai, aur bina is rule ke green button ek yaad reh jaata hai, result nahi. Interviewer poochta hai stage fail hone pe aage ka stage kyun nahi chalta. Asli job mein stage ka text repo ki file mein rehta hai, taaki review wahi line dekhe jo pipeline padhegi. Is page pe Jenkins nahi chal raha, aap text padhte ho, controller nahi, aur SUCCESS ki line bina process ke jhoot hogi.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Jenkins test stage suite chalata hai aur suite fail ho to pipeline rok deta hai. Stage ka text repo mein rehta hai. English mein is hisse ko stage kehte hain, aur rukne ko stop. Jenkins is page pe nahi chal raha. Aap shape seekhte ho.</p>
+<p>Chhota example: result <code>pass</code> ho to lines <code>stage test</code> aur <code>result pass</code> hain. Result <code>fail</code> ho to line <code>stop</code> hai. Yeh lesson words hain. Koi controller ne inhe print nahi kiya.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-stage-suite-ko-bulata-hai"><a href="#hi-stage-suite-ko-bulata-hai">Stage suite ko bulata hai</a></h3>
+<p>Stage ka naam is lesson mein <code>test</code> hai. Naam se yeh deploy nahi ban jaata. Deploy alag stage hota, aur woh is page pe hai hi nahi. Test stage ka kaam suite chalana hai. Suite woh checks hain jo ek main se chalte hain. Is lesson ki example line <code>java DeskSuite</code> hai. Woh line text hai. Java process yahan us naam se start nahi hota, kyunki Jenkins nahi chal raha. Aap line isliye padhte ho kyunki wahi shape baad ke chapter ke workflow mein bhi aata hai. Abhi sirf itna hai ki stage ek command rakhta hai, aur command suite ko bulati hai.</p>
+<p>Neeche ka Groovy example text hai. Yeh kisi controller ka log nahi hai. Jenkins yahan nahi chal raha. Braces ka joda hai.</p>
+<figure class="code"><figcaption><span>Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stage('test') {
+    sh 'java DeskSuite'
 }</code></pre></figure>
-<p>Example output, CI mein nahi chalta:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stage Test
-command mvn -B test
-braces balanced
-no secret
-Jenkins not started
-not a LinkedIn job</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
-<p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
-<p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This Jenkins stage is text. The server does not start." aria-label="Play: This Jenkins stage is text. The server does not start.">🔊</button><span class="speak__say">This Jenkins stage is text. The server does not start.</span><span class="speak__gloss">Yeh Jenkins stage text hai. Server start nahi hota.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Command mvn -B test hai." aria-label="Play: Command mvn -B test hai.">🔊</button><span class="speak__say">Command mvn -B test hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The state is not run. I do not write SUCCESS." aria-label="Play: The state is not run. I do not write SUCCESS.">🔊</button><span class="speak__say">The state is not run. I do not write SUCCESS.</span><span class="speak__gloss">State not run hai. Main SUCCESS nahi likhta.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="There is no secret and no deploy stage." aria-label="Play: There is no secret and no deploy stage.">🔊</button><span class="speak__say">There is no secret and no deploy stage.</span><span class="speak__gloss">Secret nahi hai aur deploy stage nahi hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The braces balance." aria-label="Play: The braces balance.">🔊</button><span class="speak__say">The braces balance.</span><span class="speak__gloss">Braces balance hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is not a live LinkedIn job." aria-label="Play: This is not a live LinkedIn job.">🔊</button><span class="speak__say">This is not a live LinkedIn job.</span><span class="speak__gloss">Yeh LinkedIn ka live job nahi hai.</span></li></ul>
-  </div>
-<p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
+<h3 id="hi-fail-pe-pipeline-rukti-hai"><a href="#hi-fail-pe-pipeline-rukti-hai">Fail pe pipeline rukti hai</a></h3>
+<p>Agar suite fail ho, stage <code>stop</code> kehta hai. Wajah yeh hai ki galat check ke baad aage ka kaam usi galat code pe chalega. Stop us aage ke kaam ko rokta hai. Pass pe stage result <code>pass</code> dikhata hai, aur pipeline agla stage soch sakti hai. Is page pe agla stage likha hi nahi hai, taaki reader yeh na samjhe ki deploy ho gaya. Sirf test stage hai. Fail ko ignore karke aage badhna stage ka kaam nahi hai. Program doosri file mein result <code>fail</code> ko <code>stop</code> banata hai. Yeh Jenkins ka red ball nahi hai. Yeh rule hai, plain Java mein.</p>
+<h3 id="hi-text-green-nahi-hota"><a href="#hi-text-green-nahi-hota">Text green nahi hota</a></h3>
+<p>File mein word test likha hai, itna green nahi hai. Green tab hota hai jab process pass ho. Process yahan chala hi nahi. Isliye aap <code>result pass</code> ko lesson word kehte ho, controller ki SUCCESS line nahi. Jo koi file dikha kar bole build green hai, aap poochte ho log kahan hai. Log nahi hai. Text hai. Yeh farak jhoot se bachata hai. Secret, password, ya host is snippet mein nahi hai. <code>sh</code> ke andar sirf suite ka naam hai. Koi network call nahi hai.</p>
+<h3 id="hi-naam-test-kyun-hai"><a href="#hi-naam-test-kyun-hai">Naam test kyun hai</a></h3>
+<p>Stage ka naam <code>test</code> isliye hai kyunki yeh suite chalata hai, build ka number nahi banata. Build naam se reader sochta hai ki artifact ban gaya. Is page pe koi artifact nahi hai. Ek hi <code>sh</code> line isliye hai kyunki doosri line deploy jaisi dikhegi, aur deploy is chapter ka sawal nahi hai. Braces ka joda isliye zaroori hai kyunki ek khula stage file ko tod deta hai. Aap gin sakte ho: <code>stage</code> ka khula brace, aur uska band brace. Quote ke andar command hai, braces nahi. Jenkins chal raha hota to fail pe controller aage ka stage skip karta. Yahan controller nahi hai, isliye program word <code>stop</code> print karta hai. Word aur log alag hain. Log tab banta hai jab process chale. Process nahi chala.</p>
+<table><thead><tr><th></th><th>Pass</th><th>Fail</th></tr></thead><tbody><tr><td>Kya hai</td><td>Suite sahi hui</td><td>Suite galat hui</td></tr><tr><td>Syntax</td><td><code>result pass</code></td><td><code>stop</code></td></tr><tr><td>Kab use karo</td><td>Aage sochna allowed ho</td><td>Pipeline rukni ho</td></tr><tr><td>Speed ya memory</td><td>Stage khatam hota hai</td><td>Aage ka stage nahi chalta</td></tr><tr><td>Common pitfall</td><td>Text ko green keh dena</td><td>Fail ko chhod kar deploy likhna</td></tr></tbody></table>
+<p>Fail pe stop chuno, kyunki galat suite ke baad pipeline aage nahi badhni chahiye. Pass wala program do lines isliye deta hai taaki naam aur result alag dikhen. Sirf pass likhoge to reader stage ka naam bhool jaayega. Sirf stage test likhoge to result gayab hai. Dono lines lesson hain. Inhe controller ki stamp mat kehna.</p>
+<p>Groovy fence example text hai. Yeh command ka output nahi hai. Jenkins ne use chalaya nahi.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehla program pass wala stage print karta hai. Doosri line kya hogi?</p>
+<figure class="code"><figcaption><span>StagePass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StagePass {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a test stage that finished with pass</span>
+        System.out.println(<span class="tok-s">&quot;stage test&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;result pass&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stage test
+result pass</code></pre></figure>
+<p>Pehli line stage ka naam hai, test. Doosri line result pass hai. Yeh lesson words hain. Jenkins nahi chal raha, isliye yeh controller ki SUCCESS line nahi hai. Stage ne suite ko pass maana, is lesson ke fixed word mein. Dono lines isliye alag hain taaki naam aur result ek stamp mein na mil jayein. Groovy fence ab bhi example text hai, is output ka log nahi.</p>
+<p>Doosra program result fail dekhta hai. Line kya hogi?</p>
+<figure class="code"><figcaption><span>StageStop.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StageStop {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a failed suite stops the pipeline</span>
+        String result = <span class="tok-s">&quot;fail&quot;</span>;
+        <span class="tok-k">if</span> (result.equals(<span class="tok-s">&quot;fail&quot;</span>)) {
+            System.out.println(<span class="tok-s">&quot;stop&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;go&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stop</code></pre></figure>
+<p>Result <code>fail</code> hai, isliye line <code>stop</code> hai. <code>go</code> tab hota jab result fail na ho. Stop ka matlab pipeline aage nahi badhti. Yeh red ball ka screenshot nahi hai. Yeh rule hai. Jenkins chal raha hota to yahi stop agle stage ko rokta. Yahan agla stage likha hi nahi gaya.</p>
+<p>Khud try karo. Result <code>pass</code> ho to doosra program kaun sa word print karega?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>pass</code> fail ke barabar nahi hai, isliye word <code>go</code> hoga. Is page pe pass wala alag program <code>stage test</code> aur <code>result pass</code> print karta hai. <code>go</code> sirf itna kehta hai ki fail wala stop nahi laga. Jenkins phir bhi nahi chal raha.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Stage ke text ko green build keh dena. Jenkins yahan nahi chal raha.</li><li>Fail ke baad bhi agla stage likh dena aur use chala hua maan lena.</li><li><code>java DeskSuite</code> ko is page ka live process keh dena. Yeh example text hai.</li><li>Groovy ki braces ka joda tod dena. Khula stage band hona chahiye.</li><li>Password ya host stage ke text mein chipka dena. Is snippet mein sirf suite ka naam hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. Stage ka shape.</strong> Har brace ka joda hona chahiye. pipeline khulta hai aur ant mein band hota hai. stages, stage, aur steps bhi. Agar ek brace gayab ho to file padhi nahi jaati. Is snippet mein chaar khule aur chaar band hain. LinkedIn ka asli Jenkinsfile lamba hoga. Aap use invent nahi karte. Aap chhota shape rakhte ho taaki fresher naam pehchane: agent, stage, steps, sh. Agent any ka matlab koi bhi available node, aur yahan koi node hai hi nahi.</li><li><strong>2. Kya nahi hai.</strong> Jenkinsfile mein password, token, ya LinkedIn cookie nahi honi chahiye. Is snippet mein nahi hai. Achhi baat hai. agent any ke baad koi credentials() nahi hai. Aap use add mat karo assignment mein bhi. Host bhi nahi. sh ke andar sirf mvn -B test hai. Agar koi curl chipka de, aap hataate ho. Yeh course network is tarah nahi kholta. Example output mein no secret aur not started likho.</li><li><strong>3. Padhna.</strong> Upar se neeche padho. agent any. Phir ek hi stage. Phir ek hi sh. LinkedIn ka multi-stage flow aap nahi jaante. Doosra stage jodna tab jab sawal ho. Is lesson ka sawal sirf test command ka shape hai. Agar aap build aur deploy jod doge, reader sochega woh chale. Woh nahi chalte. Kam lines, saaf jhoot se bachaati hain.</li><li><strong>4. Yaad.</strong> Char checks. Braces balance. Command sirf mvn -B test. Koi secret nahi. State not run. LinkedIn story hai, source file hai. Jenkins controller is classroom mein nahi hai. Itna stage chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>5. Edge.</strong> agent any ka koi node nahi hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Is snippet mein command kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> mvn -B test, stage Test ke andar. Yeh text hai. Maven chala nahi.</p>
-<ol><li>LinkedIn job nahi hai.</li><li>SUCCESS mat likho.</li><li>Load command nahi hai.</li><li>State not run hai.</li></ol>
-<p><strong>Edges:</strong> JMeter is stage mein nahi.</p></div></details>
-<ol start="2"><li>Braces kyun ginte ho?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek gayab brace file ko padhne layak nahi chhodta. Yahan chaar jode hain.</p>
-<ol><li>pipeline, stages, stage, steps.</li><li>Quote ke andar command hai.</li><li>Comment braces nahi badalta.</li><li>Asli Jenkinsfile invent nahi karte.</li></ol>
-<p><strong>Edges:</strong> agent any ka koi node nahi hai.</p></div></details>
-<ol start="3"><li>Deploy stage kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Sawal sirf test command ka shape hai. Deploy jodoge to reader sochega woh chala.</p>
-<ol><li>Kam lines behtar hain.</li><li>Production mat chhedo.</li><li>Secret nahi hai.</li><li>curl hatao.</li></ol>
-<p><strong>Edges:</strong> Cookie file mein nahi honi chahiye.</p></div></details>
-<ol start="4"><li>Green kyun nahi kehte?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Green ka saboot log hai. Log nahi hai. State not run hai.</p>
-<ol><li>Badge server maangta hai.</li><li>Server nahi hai.</li><li>Red bhi nahi.</li><li>File source hai.</li></ol>
-<p><strong>Edges:</strong> LinkedIn badge claim nahi.</p></div></details>
-<ol start="5"><li>Actions se kya same hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Command mvn -B test. File alag hai. Dono not started hain.</p>
-<ol><li>Groovy aur YAML alag hain.</li><li>Ek doosre ka result nahi.</li><li>Assume mat karo kaun sa tool.</li><li>12 tests is file ka output nahi.</li></ol>
-<p><strong>Edges:</strong> Stage Test cousin hai, copy nahi.</p></div></details>
-<ol start="6"><li>Secret kahan nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Is snippet mein token, password, aur host nahi hain. sh mein sirf mvn hai.</p>
-<ol><li>credentials() mat jodo.</li><li>Assignment mein bhi nahi.</li><li>Example output no secret.</li><li>Network is tarah nahi khulta.</li></ol>
-<p><strong>Edges:</strong> Member id mat likhna.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Nayi Groovy: stage Unit, command mvn -B test, comment not started. Purani file mat badalna. LinkedIn member id mat likhna. Deploy mat jodna. Braces balance rakho. Example output: stage Unit, mvn -B test, Jenkins not started.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Yeh Jenkinsfile kya karti hai?</summary><div class="qa__a prose"><p>Woh text hai. stage Test ke andar mvn -B test likha hai. Server start nahi hota.</p>
-<p>LinkedIn ka live job nahi hai. State not run hai. SUCCESS mat likho.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Braces ka kya matlab hai?</summary><div class="qa__a prose"><p>pipeline, stages, stage, aur steps ke jode file ko padhne layak banate hain.</p>
-<p>Quote ke andar command hai. Comment brace count nahi badalta. Asli lamba file invent nahi karte.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Deploy stage kyun nahi jodte?</summary><div class="qa__a prose"><p>Reader sochega woh chala. Sawal sirf test command ka shape hai.</p>
-<p>Production text se nahi chhedte. Secret bhi nahi daalte.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Green kyun nahi bolte?</summary><div class="qa__a prose"><p>Green ka saboot log hai. Yahan log nahi hai. Teesra shabd not run hai.</p>
-<p>Badge ke liye server chahiye. Server nahi hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>mvn -B test load kyun nahi hai?</summary><div class="qa__a prose"><p>Yeh unit command ka text hai. JMeter aur k6 is stage mein nahi hain.</p>
-<p>Performance numbers is file mein nahi. Unhe mat chipkao.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Actions se is file ka kya rishta hai?</summary><div class="qa__a prose"><p>Wahi command doosri file mein hoga. Ek doosre ka result nahi hai.</p>
-<p>Dono not started. Kaun sa tool company use karti hai, assume nahi karte.</p></div></details></div>
+<ul><li><strong>Stage.</strong> Test stage suite chalata hai. Naam test hai, deploy nahi.</li><li><strong>Stop.</strong> Result fail ho to pipeline <code>stop</code> karti hai. Aage ka stage nahi chalta.</li><li><strong>Pass.</strong> Lesson word <code>result pass</code> hai. Yeh controller ki SUCCESS line nahi hai.</li><li><strong>Repo text.</strong> Stage ka text repo mein rehta hai. Review wahi line padhta hai.</li><li><strong>Not running.</strong> Jenkins is page pe nahi chal raha. Groovy fence example text hai.</li></ul>
+<p>Agla chapter Tests in GitHub Actions hai. Wahan wahi suite ek workflow file mein hai, aur koi runner start nahi hota.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Suite fail ho to stage kya karta hai, aur kyun?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Stage <code>stop</code> kehta hai. Galat suite ke baad aage ka kaam usi galat code pe chalega, isliye pipeline rukti hai. Yeh Jenkins ka live red ball nahi hai. Program fixed word <code>fail</code> se <code>stop</code> print karta hai. Jenkins is page pe nahi chal raha.</p></div></details>
+<ol start="2"><li><code>stage('test')</code> ke andar <code>sh 'java DeskSuite'</code> live command kyun nahi hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh Groovy example text hai. Jenkins nahi chal raha, isliye controller ne yeh line chalayi nahi. Braces ka joda hai, aur command suite ka naam hai. Output is page pe Java programs ka hai, controller ka log nahi.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Jenkins test stage kya karta hai?</summary><div class="qa__a prose"><p>Test stage suite chalata hai. Suite fail ho to pipeline ruk jaati hai. Stage ka text repo mein rehta hai, is lesson mein stage test aur command java DeskSuite. Jenkins is page pe nahi chal raha. Groovy fence example text hai, controller ka log nahi. Aap shape bolte ho, green ball nahi.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Fail aur pass mein pipeline ka farak kya hai?</summary><div class="qa__a prose"><p>Pass pe lesson word result pass hai, aur aage ka stage socha ja sakta hai. Fail pe word stop hai, kyunki galat check ke baad aage badhna usi galat code ko aage le jaata hai. Is page pe deploy stage likha hi nahi hai. Dono words lesson hain. Koi controller ne inhe print nahi kiya.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Stage ka text green kyun nahi hai?</summary><div class="qa__a prose"><p>Word test file mein hai, itna process pass nahi hai. Green tab hota hai jab suite chale aur result pass ho. Yahan Jenkins nahi chal raha, isliye log nahi hai. Aap text dikhate ho aur kehte ho this is example text. SUCCESS ki line likhna jhoot hoga.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Is snippet mein secret kyun nahi hai?</summary><div class="qa__a prose"><p>Stage ke text mein password, token, ya host nahi hona chahiye. Is example mein sh ke andar sirf java DeskSuite hai. Koi network call nahi hai. Braces balance hain. Jenkins start nahi hota. Aap file padh sakte ho bina kisi secret ke.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../github-actions-tests/"><span>Agla</span><strong>Tests in GitHub Actions</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Testing in CI/CD</a> · Chapter 1 of 5</p>
-      <p class="lede">A Groovy stage named Test is text for mvn -B test. Jenkins does not start. This is not a live LinkedIn job.</p>
+      <p class="lede">A Jenkins test stage runs the suite and stops the pipeline when the suite fails. The stage text lives in the repo. Jenkins is not running here.</p>
       <ul class="meta">
-        <li>12 min read</li>
-        <li><a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=groovy">groovy</a> <a class="tag" href="../../../search/?tag=stage">stage</a></li>
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=stage">stage</a> <a class="tag" href="../../../search/?tag=suite">suite</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-shape-of-a-stage">1. Shape of a stage</a><ol><li><a href="#en-11-braces">1.1 Braces</a></li><li><a href="#en-12-the-command">1.2 The command</a></li></ol></li><li><a href="#en-2-what-is-absent">2. What is absent</a><ol><li><a href="#en-21-secrets">2.1 Secrets</a></li><li><a href="#en-22-beside-actions">2.2 Beside Actions</a></li></ol></li><li><a href="#en-3-how-you-read-it">3. How you read it</a><ol><li><a href="#en-31-the-order">3.1 The order</a></li><li><a href="#en-32-what-you-say">3.2 What you say</a></li></ol></li><li><a href="#en-4-remember">4. Remember</a><ol><li><a href="#en-41-checklist">4.1 Checklist</a></li><li><a href="#en-42-next">4.2 Next</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>Jenkins is a server that runs stages. On this page the server does not start. You read a small Groovy snippet. Inside pipeline there is agent any, then stages, then stage Test, then steps, then sh 'mvn -B test'. The braces balance. This is not a live LinkedIn job. You have not seen their Jenkins. This is classroom text. The example output says stage Test, command mvn -B test, Jenkins not started. Do not write SUCCESS, because there was no run.</p>
-<p>mvn -B test is the unit-test command in this lesson. -B means batch mode, so nobody is asked a question. Maven does not run here either. The line is text. It is not a load command. JMeter and k6 are not in this stage. A fresher treats the stage as green because the word is Test. Green happens when a process passes. The process did not run. You show the file and say this is the shape of a stage.</p>
-<h2 id="en-1-shape-of-a-stage"><a href="#en-1-shape-of-a-stage">1. Shape of a stage</a></h2>
-<h3 id="en-11-braces"><a href="#en-11-braces">1.1 Braces</a></h3>
-<p>Every brace needs its pair. pipeline opens and closes at the end. stages, stage, and steps do too. If one brace is missing, the file cannot be read. This snippet has four opens and four closes. A real Jenkinsfile at a company like LinkedIn would be long. You do not invent it. You keep a small shape so a fresher can name agent, stage, steps, and sh. agent any means any available node, and there is no node here at all.</p>
-<p>Naming the stage Test does not make it a deploy. A deploy is a different stage and it is not in this file. Do not touch a LinkedIn production system from this text. sh is a shell step. It runs when a controller exists. There is no controller. In the example output write the command. Do not write Finished SUCCESS. That would be a lie.</p>
-<h3 id="en-12-the-command"><a href="#en-12-the-command">1.2 The command</a></h3>
-<p>mvn -B test only says: run tests, in quiet mode, when maven exists. Maven is not here. A LinkedIn repo is not here either. You remember the command because the same line will appear in GitHub Actions. Two files, one command, both text. Putting JMeter in this stage goes against this course, because that tool does not start here. Performance numbers are not in this Jenkinsfile. Do not attach them here.</p>
-<p>If the command fails, the stage fails, when a controller exists. Here there was no fail and no pass. The state is not run. A fresher says both red and green. You learn a third word: not run. Do not join a LinkedIn build badge to this lesson. A badge exists when a server exists. There is no server.</p>
-<h2 id="en-2-what-is-absent"><a href="#en-2-what-is-absent">2. What is absent</a></h2>
-<h3 id="en-21-secrets"><a href="#en-21-secrets">2.1 Secrets</a></h3>
-<p>A Jenkinsfile should not hold a password, a token, or a LinkedIn cookie. This snippet does not. That is good. There is no credentials() after agent any. Do not add one in the assignment either. There is no host either. Inside sh there is only mvn -B test. If someone pastes curl, you remove it. This course does not open the network that way. In the example output write no secret and not started.</p>
-<p>Assignment: name the stage Unit, keep the command mvn -B test, and write a comment that says not started. Do not edit the old file. Do not write a LinkedIn member id. Do not add a deploy stage. Check the braces. Example output: stage Unit, mvn -B test, Jenkins not started. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h3 id="en-22-beside-actions"><a href="#en-22-beside-actions">2.2 Beside Actions</a></h3>
-<p>The next chapter will have GitHub Actions yaml. runs-on ubuntu-latest, a step named unit, run mvn -B test. The same command, a different file. Whether a company like LinkedIn uses Actions or Jenkins, you do not assume. You can read both shapes. You will write not started on both. Do not call one the result of the other. The Groovy stage Test is a cousin of the yaml job verify, not a copy.</p>
-<p>The report chapter after that will show 12 tests and 1 failed as a lesson assumption. That is not the output of this Jenkinsfile. Do not write it here. The pyramid and the quality gate come later. A pyramid means many unit checks, fewer service checks, and very few UI checks. A quality gate is a pipeline rule that stops a release when a chosen check fails. Keep both apart from this stage. For now there is only the text of a stage.</p>
-<h2 id="en-3-how-you-read-it"><a href="#en-3-how-you-read-it">3. How you read it</a></h2>
-<h3 id="en-31-the-order"><a href="#en-31-the-order">3.1 The order</a></h3>
-<p>Read from top to bottom. agent any. Then one stage. Then one sh. You do not know a multi-stage flow at LinkedIn. Add a second stage only when there is a question. The question in this lesson is only the shape of a test command. If you add build and deploy, the reader will think they ran. They do not run. Fewer lines keep you away from a lie.</p>
-<p>The command sits inside quotes. The braces sit outside. Do not mix them when you count balance. If there is a comment, ignore it while counting, but this file has no comment. The assignment will add a comment, and a comment does not change the braces. This small point helps in an interview when someone asks why the file is valid.</p>
-<h3 id="en-32-what-you-say"><a href="#en-32-what-you-say">3.2 What you say</a></h3>
-<p>One minute: inside the Jenkins stage Test there is mvn -B test. This is text. The server did not start. It is not a LinkedIn job. There is no secret. There is no deploy. The state is not run. You do not write SUCCESS. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<p>The next page is yaml, with the same command. You close Groovy here. The braces stay in your head. The command stays in your head. There is no process output, because the process did not run. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h2 id="en-4-remember"><a href="#en-4-remember">4. Remember</a></h2>
-<h3 id="en-41-checklist"><a href="#en-41-checklist">4.1 Checklist</a></h3>
-<p>Four checks. Braces balance. The command is only mvn -B test. There is no secret. The state is not run. LinkedIn is the story. The file is the source. There is no Jenkins controller in this classroom. That is the stage chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<p>If someone asks whether the build is green, say not run. Proof of green is a log. There is no log. There is a file. That difference keeps an SDET away from a lie. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h3 id="en-42-next"><a href="#en-42-next">4.2 Next</a></h3>
-<p>Three ideas ahead are not the result of this file. Actions yaml, report counts, the pyramid, and the gate. Do not join them to a Jenkins SUCCESS. Each has its own page. You say the stage first, then you move on. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<p>The chapter closes. You can show the Groovy snippet, count the braces, and say not run. You do not need a LinkedIn account. You do not need a controller. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
-<p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
-<p>This is the text of a Groovy stage. Jenkins does not start. The command is mvn -B test.</p>
-<figure class="code"><figcaption><span>Jenkinsfile</span><span class="code__lang">Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pipeline {
-  agent any
-  stages {
-    stage('Test') {
-      steps {
-        sh 'mvn -B test'
-      }
-    }
-  }
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-stage-calls-the-suite">The stage calls the suite</a></li><li><a href="#en-a-fail-stops-the-pipeline">A fail stops the pipeline</a></li><li><a href="#en-text-is-not-green">Text is not green</a></li><li><a href="#en-why-the-name-is-test">Why the name is test</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>If you only run the suite on your own machine, someone else's push can move forward with no check. A stage is the place where the pipeline calls the suite and stops on a fail, and without that rule a green button stays a memory, not a result. An interviewer asks why the next stage does not run when the stage fails. Where you'll see this in a real job: the stage text lives in a file in the repo, so a review reads the same line the pipeline would read. Jenkins is not running on this page, you read the stage text, and a SUCCESS line with no process would be a false claim.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A Jenkins test stage runs the suite and stops the pipeline when the suite fails. The stage text lives in the repo. The English name for this part is stage, and the stop is stop. Jenkins is not running on this page. You learn the shape.</p>
+<p>Tiny example: when the result is <code>pass</code>, the lines are <code>stage test</code> and <code>result pass</code>. When the result is <code>fail</code>, the line is <code>stop</code>. These are lesson words. No controller printed them.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-stage-calls-the-suite"><a href="#en-the-stage-calls-the-suite">The stage calls the suite</a></h3>
+<p>The stage name in this lesson is <code>test</code>. The name does not turn it into a deploy. A deploy would be another stage, and that stage is not on this page. The job of the test stage is to run the suite. The suite is the checks that run from one main. The example line in this lesson is <code>java DeskSuite</code>. That line is text. A Java process does not start under that name here, because Jenkins is not running. You read the line because the same shape shows up in a workflow in a later chapter. For now the point is that a stage holds one command, and the command calls the suite.</p>
+<p>The Groovy below is example text. It is not a controller log. Jenkins is not running here. The braces are a pair.</p>
+<figure class="code"><figcaption><span>Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stage('test') {
+    sh 'java DeskSuite'
 }</code></pre></figure>
-<p>Example output, not run in CI:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stage Test
-command mvn -B test
-braces balanced
-no secret
-Jenkins not started
-not a LinkedIn job</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
-<p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
-<p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This Jenkins stage is text. The server does not start." aria-label="Play: This Jenkins stage is text. The server does not start.">🔊</button><span class="speak__say">This Jenkins stage is text. The server does not start.</span><span class="speak__gloss">Text, not a server.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The command is mvn -B test." aria-label="Play: The command is mvn -B test.">🔊</button><span class="speak__say">The command is mvn -B test.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The state is not run. I do not write SUCCESS." aria-label="Play: The state is not run. I do not write SUCCESS.">🔊</button><span class="speak__say">The state is not run. I do not write SUCCESS.</span><span class="speak__gloss">State is not run.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="There is no secret and no deploy stage." aria-label="Play: There is no secret and no deploy stage.">🔊</button><span class="speak__say">There is no secret and no deploy stage.</span><span class="speak__gloss">No secret and no deploy.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The braces balance." aria-label="Play: The braces balance.">🔊</button><span class="speak__say">The braces balance.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is not a live LinkedIn job." aria-label="Play: This is not a live LinkedIn job.">🔊</button><span class="speak__say">This is not a live LinkedIn job.</span><span class="speak__gloss">Not a live job.</span></li></ul>
-  </div>
-<p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
+<h3 id="en-a-fail-stops-the-pipeline"><a href="#en-a-fail-stops-the-pipeline">A fail stops the pipeline</a></h3>
+<p>If the suite fails, the stage says <code>stop</code>. The reason is that later work would run on the same wrong code. Stop keeps that later work from starting. On pass, the stage shows <code>result pass</code>, and the pipeline can think about a next stage. The next stage is not written on this page, so a reader does not think a deploy happened. There is only the test stage. Ignoring a fail and moving on is not the stage's job. The second program turns the result <code>fail</code> into <code>stop</code>. This is not a red ball from Jenkins. It is the rule, in plain Java.</p>
+<h3 id="en-text-is-not-green"><a href="#en-text-is-not-green">Text is not green</a></h3>
+<p>The word test in a file is not green by itself. Green happens when a process passes. The process did not run here. That is why you call <code>result pass</code> a lesson word, not a SUCCESS line from a controller. If someone shows the file and says the build is green, you ask where the log is. There is no log. There is text. That difference keeps you from a false claim. The snippet has no secret, no password, and no host. Inside <code>sh</code> there is only the suite name. There is no network call.</p>
+<h3 id="en-why-the-name-is-test"><a href="#en-why-the-name-is-test">Why the name is test</a></h3>
+<p>The stage name is <code>test</code> because it runs the suite, and it does not mint a build number. A name like build makes a reader think an artifact was produced. There is no artifact on this page. There is one <code>sh</code> line because a second line would look like a deploy, and a deploy is not this chapter's question. The brace pair matters because an opened stage with no close breaks the file. You can count: the open brace of <code>stage</code>, and its close brace. The command sits inside quotes, not inside an extra brace. If Jenkins were running, a fail would make the controller skip the next stage. There is no controller here, so the program prints the word <code>stop</code>. The word and a log are different. A log appears when a process runs. The process did not run.</p>
+<table><thead><tr><th></th><th>Pass</th><th>Fail</th></tr></thead><tbody><tr><td>What it is</td><td>The suite was right</td><td>The suite was wrong</td></tr><tr><td>Syntax</td><td><code>result pass</code></td><td><code>stop</code></td></tr><tr><td>When to use</td><td>Moving on is allowed</td><td>The pipeline must stop</td></tr><tr><td>Speed or memory</td><td>The stage finishes</td><td>The next stage does not run</td></tr><tr><td>Common pitfall</td><td>Calling the text green</td><td>Writing a deploy after a fail</td></tr></tbody></table>
+<p>Pick stop on a fail, because the pipeline should not move on after a wrong suite. The pass program prints two lines so the name and the result stay apart. Write only pass and the reader forgets the stage name. Write only stage test and the result is missing. Both lines are a lesson. Do not call them a stamp from a controller.</p>
+<p>The Groovy fence is example text. It is not the output of a command. Jenkins did not run it.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The first program prints a stage that passed. What will the second line be?</p>
+<figure class="code"><figcaption><span>StagePass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StagePass {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a test stage that finished with pass</span>
+        System.out.println(<span class="tok-s">&quot;stage test&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;result pass&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stage test
+result pass</code></pre></figure>
+<p>The first line is the stage name, test. The second line is result pass. These are lesson words. Jenkins is not running, so this is not a SUCCESS line from a controller. The stage treated the suite as pass, in this lesson's fixed word.</p>
+<p>The second program looks at a fail result. What will the line be?</p>
+<figure class="code"><figcaption><span>StageStop.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StageStop {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a failed suite stops the pipeline</span>
+        String result = <span class="tok-s">&quot;fail&quot;</span>;
+        <span class="tok-k">if</span> (result.equals(<span class="tok-s">&quot;fail&quot;</span>)) {
+            System.out.println(<span class="tok-s">&quot;stop&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;go&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stop</code></pre></figure>
+<p>The result is <code>fail</code>, so the line is <code>stop</code>. <code>go</code> happens when the result is not fail. Stop means the pipeline does not move on. This is not a screenshot of a red ball. It is the rule.</p>
+<p>Try it yourself. If the result is <code>pass</code>, which word does the second program print?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>pass</code> is not equal to fail, so the word is <code>go</code>. On this page the pass program prints <code>stage test</code> and <code>result pass</code> instead. <code>go</code> only says the fail stop did not apply. Jenkins is still not running.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Calling the stage text a green build. Jenkins is not running here.</li><li>Writing a next stage after a fail and treating it as if it ran.</li><li>Calling <code>java DeskSuite</code> a live process on this page. It is example text.</li><li>Breaking the Groovy brace pair. An opened stage has to close.</li><li>Pasting a password or a host into the stage text. This snippet has only the suite name.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. Shape of a stage.</strong> Every brace needs its pair. pipeline opens and closes at the end. stages, stage, and steps do too. If one brace is missing, the file cannot be read. This snippet has four opens and four closes. A real Jenkinsfile at a company like LinkedIn would be long. You do not invent it. You keep a small shape so a fresher can name agent, stage, steps, and sh. agent any means any available node, and there is no node here at all.</li><li><strong>2. What is absent.</strong> A Jenkinsfile should not hold a password, a token, or a LinkedIn cookie. This snippet does not. That is good. There is no credentials() after agent any. Do not add one in the assignment either. There is no host either. Inside sh there is only mvn -B test. If someone pastes curl, you remove it. This course does not open the network that way. In the example output write no secret and not started.</li><li><strong>3. How you read it.</strong> Read from top to bottom. agent any. Then one stage. Then one sh. You do not know a multi-stage flow at LinkedIn. Add a second stage only when there is a question. The question in this lesson is only the shape of a test command. If you add build and deploy, the reader will think they ran. They do not run. Fewer lines keep you away from a lie.</li><li><strong>4. Remember.</strong> Four checks. Braces balance. The command is only mvn -B test. There is no secret. The state is not run. LinkedIn is the story. The file is the source. There is no Jenkins controller in this classroom. That is the stage chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</li><li><strong>5. Edge.</strong> A cookie should not be in the file.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>What is the command in this snippet?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> mvn -B test, inside stage Test. This is text. Maven did not run.</p>
-<ol><li>It is not a LinkedIn job.</li><li>Do not write SUCCESS.</li><li>It is not a load command.</li><li>The state is not run.</li></ol>
-<p><strong>Edges:</strong> JMeter is not in this stage.</p></div></details>
-<ol start="2"><li>Why do you count braces?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One missing brace leaves the file unreadable. Here there are four pairs.</p>
-<ol><li>pipeline, stages, stage, steps.</li><li>The command is inside quotes.</li><li>A comment does not change braces.</li><li>You do not invent a real Jenkinsfile.</li></ol>
-<p><strong>Edges:</strong> agent any has no node here.</p></div></details>
-<ol start="3"><li>Why is there no deploy stage?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The question is only the shape of a test command. If you add deploy, the reader thinks it ran.</p>
-<ol><li>Fewer lines are better.</li><li>Do not touch production.</li><li>There is no secret.</li><li>Remove curl.</li></ol>
-<p><strong>Edges:</strong> A cookie should not be in the file.</p></div></details>
-<ol start="4"><li>Why not say green?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Proof of green is a log. There is no log. The state is not run.</p>
-<ol><li>A badge needs a server.</li><li>There is no server.</li><li>Not red either.</li><li>The file is the source.</li></ol>
-<p><strong>Edges:</strong> There is no LinkedIn badge claim.</p></div></details>
-<ol start="5"><li>What is the same as Actions?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The command mvn -B test. The file differs. Both are not started.</p>
-<ol><li>Groovy and YAML differ.</li><li>One is not the result of the other.</li><li>Do not assume which tool.</li><li>12 tests is not the output of this file.</li></ol>
-<p><strong>Edges:</strong> Stage Test is a cousin, not a copy.</p></div></details>
-<ol start="6"><li>Where is the secret absent?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> This snippet has no token, no password, and no host. sh has only mvn.</p>
-<ol><li>Do not add credentials().</li><li>Not in the assignment either.</li><li>Example output says no secret.</li><li>The network does not open this way.</li></ol>
-<p><strong>Edges:</strong> Do not write a member id.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>New Groovy: stage Unit, command mvn -B test, a comment that says not started. Do not edit the old file. Do not write a LinkedIn member id. Do not add deploy. Keep the braces balanced. Example output: stage Unit, mvn -B test, Jenkins not started.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does this Jenkinsfile do?</summary><div class="qa__a prose"><p>It is text. Inside stage Test it says mvn -B test. The server does not start.</p>
-<p>It is not a live LinkedIn job. The state is not run. Do not write SUCCESS.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What do the braces mean?</summary><div class="qa__a prose"><p>The pairs for pipeline, stages, stage, and steps make the file readable.</p>
-<p>The command is inside quotes. A comment does not change the brace count. You do not invent a long real file.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why not add a deploy stage?</summary><div class="qa__a prose"><p>The reader will think it ran. The question is only the shape of a test command.</p>
-<p>You do not touch production from text. You do not add a secret either.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why not say green?</summary><div class="qa__a prose"><p>Proof of green is a log. There is no log here. The third word is not run.</p>
-<p>A badge needs a server. There is no server.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why is mvn -B test not a load test?</summary><div class="qa__a prose"><p>This is the text of a unit command. JMeter and k6 are not in this stage.</p>
-<p>Performance numbers are not in this file. Do not attach them.</p></div></details>
-<details class="note qa" id="en-q6"><summary>How does this file relate to Actions?</summary><div class="qa__a prose"><p>The same command will be in another file. One is not the result of the other.</p>
-<p>Both are not started. You do not assume which tool a company uses.</p></div></details></div>
+<ul><li><strong>Stage.</strong> The test stage runs the suite. The name is test, not deploy.</li><li><strong>Stop.</strong> When the result is fail, the pipeline says <code>stop</code>. The next stage does not run.</li><li><strong>Pass.</strong> The lesson word is <code>result pass</code>. It is not a SUCCESS line from a controller.</li><li><strong>Repo text.</strong> The stage text lives in the repo. A review reads that line.</li><li><strong>Not running.</strong> Jenkins is not running on this page. The Groovy fence is example text.</li></ul>
+<p>The next chapter is Tests in GitHub Actions. There the same suite sits in a workflow file, and no runner starts.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does the stage do when the suite fails, and why?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The stage says <code>stop</code>. Later work would run on the same wrong code, so the pipeline stops. This is not a live red ball from Jenkins. The program prints <code>stop</code> from the fixed word <code>fail</code>. Jenkins is not running on this page.</p></div></details>
+<ol start="2"><li>Why is <code>sh 'java DeskSuite'</code> inside <code>stage('test')</code> not a live command?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>This Groovy is example text. Jenkins is not running, so a controller did not run the line. The braces are a pair, and the command is the suite name. The output on this page comes from the Java programs, not from a controller log.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does a Jenkins test stage do?</summary><div class="qa__a prose"><p>The test stage runs the suite. If the suite fails, the pipeline stops. The stage text lives in the repo, in this lesson as stage test and the command java DeskSuite. Jenkins is not running on this page. The Groovy fence is example text, not a controller log. You say the shape, not a green ball.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the difference between fail and pass for the pipeline?</summary><div class="qa__a prose"><p>On pass the lesson word is result pass, and a next stage can be considered. On fail the word is stop, because moving on after a wrong check carries the same wrong code forward. A deploy stage is not written on this page. Both words are lesson words. No controller printed them.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is the stage text not green?</summary><div class="qa__a prose"><p>The word test in a file is not a passed process. Green happens when the suite runs and the result is pass. Jenkins is not running here, so there is no log. You show the text and say this is example text. Writing a SUCCESS line would be a false claim.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is there no secret in this snippet?</summary><div class="qa__a prose"><p>Stage text should not hold a password, a token, or a host. In this example, sh contains only java DeskSuite. There is no network call. The braces balance. Jenkins does not start. You can read the file without a secret.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../github-actions-tests/"><span>Next</span><strong>Tests in GitHub Actions</strong></a></nav>
     </div>

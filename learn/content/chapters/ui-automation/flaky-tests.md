@@ -2,46 +2,73 @@
 title: "Flaky Tests"
 slug: flaky-tests
 section: ui-automation
-description: "Flaky test bina product change ke kabhi pass hota hai kabhi fail. Timing, animation, aur shared data teen causes hain."
-tags: [flaky, timing, shared-data]
+description: "Flaky test bina product change ke pass aur fail hota hai. Wajah fixed sleep, animation, ya shared data hai. Pehle fail padho."
+tags: ["flaky", "shared-data", "sleep"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Flaky ka matlab hai test bina product change ke kabhi pass ho aur kabhi fail. Build same hai, code same hai, result alag hai. Teen common causes hain: timing, animation, aur shared data. Timing ka matlab element late aaya aur aapne jaldi click kiya. Animation ka matlab element dikha lekin hil raha tha. Shared data ka matlab do tests ne ek hi coupon ya ek hi row use ki. FlakyCause in teen ka fix print karta hai. SharedCoupon ek coupon ko doosri baar fail karta hai aur fresh code ko pass. Yeh Swiggy ka private order nahi hai. Yeh classroom cart hai.
+Ek hi build kabhi pass ho aur kabhi fail ho to product nahi badla, check hil gayi. Fixed sleep, animation, aur shared data teen aam wajah hain. Interviewer poochta hai ki green rerun product ko theek kyun nahi sabit karta. Asli job mein do checks ek shared counter par jud jaati hain aur doosri check fail ho jaati hai. Is chapter mein koi browser start nahi hota, aur fail pehle padho, rerun baad mein.
 
-Fresher flaky ko product bug bol deta hai ya use ignore kar deta hai. Dono galat hain. Ek baar ka fail abhi ek fail hai. Doosri run same build pe pass ho to hypothesis flaky hai. Hypothesis ko steps mein nahi, alag line mein likho. Fix cause ke hisaab se hota hai. Timing pe wait until visible. Animation pe wait until idle. Shared data pe fresh row per test. Sleep teeno ka fix nahi hai. Swiggy jaisi app pe yeh causes aam hain. Aap unke flake rate claim nahi karte. Aap teen naam seekhte ho.
+## Definition
 
-## 1. Teen causes
+Flaky test woh check hai jo bina product change ke kabhi pass hoti hai aur kabhi fail. English mein isi hilne ko flaky kehte hain. Product wahi rehta hai. Jo cheez check ke bahar hilti hai, wahi result badalti hai.
 
-### 1.1 Naam aur fix
+Chhota example shared counter hai. Do checks usme ek ek jodti hain, total 2 ho jaata hai, aur print `fail` hai kyunki expected 1 tha. Jab har check apna number rakhe to print `pass` phir `pass` hai. Koi browser start nahi hota.
 
-FlakyCause teen causes ko teen fixes se jodta hai. timing wait until visible. animation wait until idle. shared-data fresh row per test. Output teen lines, fixed order. Koi random nahi, isliye yeh model khud flaky nahi hai. Asli suite flaky hoti hai jab cause code mein reh jaye. Swiggy jaisi checkout pe button spinner ke baad aata hai. Aap spinner ka second claim nahi karte. Aap cause ka naam lete ho. Sleep 5 seconds teeno lines mein nahi hai. Agar aap use fix samajh rahe ho to chapter dobara padho.
+## How it works
 
-Teen causes ko ek bug mein mat likho. Timing ka ticket alag hai, shared coupon ka alag. Warna fix aadha hoga aur test phir hillega. Swiggy jaisi app pe ek order flow mein teeno ho sakte hain. Aap unhe teen checks se alag karte ho. Pehle locator stable hai? Phir wait condition hai? Phir data fresh hai? Teen haan ke baad bhi fail ho to product bug ki sambhavna badhti hai. Teen se pehle product ko dosh dena jaldi hai. Yahi order sasta hai.
+### Product nahi badla
 
-Flaky ka matlab test bina product change ke pass aur fail ho. Teen causes: timing, animation, shared-data.
+Flaky ka pehla test yeh hai: build same hai, code same hai, result alag hai. Agar product badla hota to dono runs mein wahi naya bug dikhta, ya fix ke baad hamesha pass. Yahan ek run fail hai aur doosra pass, bina commit ke. Iska matlab check ne kisi aur cheez par bharosa kiya. Woh cheez product nahi thi. Is chapter mein koi browser start nahi hota. Numbers source mein hain. Koi command output nahi hai. Print fixed hai, taaki model khud flaky na ho.
 
-```java FlakyCause.java run
-public class FlakyCause {
-    static String fix(String cause) {
-        if (cause.equals("timing")) {
-            return "wait until visible";
-        }
-        if (cause.equals("animation")) {
-            return "wait until idle";
-        }
-        if (cause.equals("shared-data")) {
-            return "fresh row per test";
-        }
-        return "investigate";
-    }
+Teen aam wajah hain. Fixed sleep kabhi kaafi lamba hota hai aur kabhi nahi. Animation mein element dikhta hai par abhi hil raha hota hai, isliye click purani jagah par padta hai. Shared data mein do checks ek hi number, ek hi row, ya ek hi coupon use karti hain. Pehli check use badal deti hai. Doosri purani value maangti hai aur fail ho jaati hai. Teenon mein product wahi reh sakta hai.
 
+### Shared counter fail kyun hai
+
+Pehla program `shared` ko 0 se shuru karta hai. Pehli check 1 jodti hai. Doosri check phir 1 jodti hai. Total 2 hai. Check yeh maangti thi ki add ke baad number 1 ho, jaise akeli check karti. `shared == 1` jhooth hai, isliye print `fail` hai. Product ne kuch nahi badla. Doosri add ne data badla. Wahi flake hai, clock ke bina, taaki aap use gin sako.
+
+Agar aap turant rerun karo aur is baar counter reset ho jaaye to print pass ho sakta hai. Woh green yeh sabit nahi karta ki product theek hai. Usne yeh dikhaya ki is run mein data saaf tha. Pichhli fail ab bhi sach thi. Usne kaha ki do checks ek number share kar rahi thi. Green rerun us sentence ko mitaata nahi. Isliye bola jaata hai: jo rerun green ho jaaye, woh product ko theek sabit nahi karta.
+
+### Pehle fail padho
+
+Rerun se pehle fail ki line padho. Yahan line `fail` hai aur wajah total 2 hai. Agar aap print mita kar dubara chalao to 2 gayab ho jaata hai. Log ke paas sirf naya pass rehta hai. Ticket band ho jaata hai. Agle din wahi share wapas aata hai. Padhna sasta hai. Rerun mehnga hai jab wajah likhi hi na ho.
+
+Apna number doosra program dikhata hai. `check` ke andar `own` 0 se shuru hota hai, 1 jodta hai, aur 1 se milta hai. Har call naya local hai. Pehli call `pass` hai. Doosri call bhi `pass` hai, kyunki woh pehli wali value nahi dekhti. Dono checks ab share nahi karti. Product phir wahi hai. Farq data ka scope hai. Shared field method ke bahar thi. Own field method ke andar hai.
+
+### Sleep aur animation bhi flake hain
+
+Fixed sleep flake isliye hai kyunki machine ki speed har run par same nahi hoti. Kabhi element sleep ke andar aa jaata hai aur check pass hoti hai. Kabhi baad mein aata hai aur check fail. Product nahi badla. Animation mein button visible hai par abhi slide kar raha hai. Click us box par padta hai jo ab khali hai. Kabhi animation khatam ho chuki hoti hai aur click lag jaata hai. Phir green. Phir se, green product ko theek nahi sabit karta.
+
+In dono ko is lesson ka program clock se nahi dikhata, kyunki clock har run par hil sakti hai. Shared counter wahi baat fixed numbers se dikhata hai. Wajah likho: sleep, animation, ya shared data. Phir us wajah ko hatao. Rerun uske baad ek baar dekho, pehle nahi. Koi browser start nahi hota. Yahan koi sleep call nahi hai.
+
+| | Shared counter | Apna number |
+| --- | --- | --- |
+| Kya hai | Do checks ek int par jodti hain | Har check apna local rakhti hai |
+| Syntax | `shared = shared + 1` do baar | Method ke andar `own = 0` |
+| Kab use karo | Is lesson mein fail dikhane ke liye | Jab har check akeli honi chahiye |
+| Speed ya memory | Ek int, par total 2 aur fail | Ek int per call, dono pass |
+| Common pitfall | Green rerun ko product ka proof maan lena | Field ko method ke bahar chhod dena |
+
+Apna number chuno jab do checks ek doosre ka data na badlein. Shared counter is lesson mein fail hai. Green rerun product ko theek sabit nahi karta.
+
+## Example
+
+Pehla program do baar ek hi counter par jodta hai. Print se pehle guess karo.
+
+```java SharedCount.java run
+public class SharedCount {
     public static void main(String[] args) {
-        // concept-model
-        String[] causes = {"timing", "animation", "shared-data"};
-        for (String cause : causes) {
-            System.out.println(cause + " -> " + fix(cause));
+        // two checks add to one shared counter, so the expected 1 fails
+        int shared = 0;
+        shared = shared + 1;
+        shared = shared + 1;
+        if (shared == 1) {
+            System.out.println("pass");
+        } else {
+            System.out.println("fail");
         }
     }
 }
@@ -50,32 +77,28 @@ public class FlakyCause {
 **Expected output**
 
 ```output
-timing -> wait until visible
-animation -> wait until idle
-shared-data -> fresh row per test
+fail
 ```
 
-### 1.2 Shared coupon
+Do adds ke baad `shared` 2 hai. Expected 1 tha, isliye `fail` hai. Product nahi badla. Data share hua. Koi browser start nahi hua. Yeh command output nahi hai.
 
-SharedCoupon dikhata hai ki same code do tests mein fail hai. fresh false pe fail SAVE10 already used. fresh true pe pass SAVE10-a applied. SAVE10 classroom coupon hai, Swiggy ka live offer nahi. Doosra test pehla test ka leftover pakad leta hai. Isliye kabhi pass kabhi fail, jis order mein suite chale. Order badla, result badla, product nahi badla. Yahi shared data flaky hai. Fix: har test apna code laye. Framework ke data folder mein row unique ho. Test ke andar constant SAVE10 mat chhupao.
+Doosra program har check ko apna number deta hai. Dono lines se pehle guess karo.
 
-Parallel baad mein aayega. Shared coupon parallel mein aur tez tootega kyunki dono tests ek saath chalenge. Abhi sequential mein bhi toot sakta hai agar cleanup na ho. Cleanup ka matlab test ke baad coupon ko wapas available karna ya use delete karna. Better: delete ki jagah unique code. Cleanup bhool jaata hai. Unique code bhoolne pe bhi doosre test se nahi takrata. Swiggy jaisi kitchen queue mein shared id yahi karti hai. Aap real order id nahi banate. Aap SAVE10 aur SAVE10-a se rule seekhte ho.
-
-Ek hi coupon doosri baar fail hota hai. Fresh code pass hota hai. Yeh shared data ka model hai.
-
-```java SharedCoupon.java run
-public class SharedCoupon {
-    static String use(String code, boolean fresh) {
-        if (!fresh) {
-            return "fail " + code + " already used";
+```java OwnCount.java run
+public class OwnCount {
+    static String check() {
+        int own = 0;
+        own = own + 1;
+        if (own == 1) {
+            return "pass";
         }
-        return "pass " + code + " applied";
+        return "fail";
     }
 
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(use("SAVE10", false));
-        System.out.println(use("SAVE10-a", true));
+        // each check keeps its own value, so both pass
+        System.out.println(check());
+        System.out.println(check());
     }
 }
 ```
@@ -83,207 +106,72 @@ public class SharedCoupon {
 **Expected output**
 
 ```output
-fail SAVE10 already used
-pass SAVE10-a applied
+pass
+pass
 ```
 
-## 2. Timing aur animation
+Har call `own` ko 0 se shuru karti hai aur 1 tak le jaati hai. Dono `pass` hain. Pehli call doosri ko nahi chhedti. Koi browser start nahi hota. Yahi shared counter ka fix hai, rerun nahi.
 
-### 2.1 Late button
+Khud try karo. Shared counter par teen checks jod do, expected ab bhi 1 ho. Print kya hoga?
 
-Timing flaky tab hai jab kabhi button 200 ms mein aaye aur kabhi 800 ms mein, aur aapne 500 ms sleep rakha ho. Kabhi pass, kabhi fail. Wait until visible dono speeds pe click karta hai jab tak limit ke andar ho. Swiggy jaisi menu image kabhi slow hoti hogi. Aap 800 ko unka number nahi kehte. Aap condition kehte ho. Program FlakyCause timing line yahi print karta hai. WaitTimeout chapter ke numbers se isse jod sakte ho. Dono ek kahani hain. Sleep us kahani ka villain hai.
-
-Timeout ko flaky mat kaho jab har run mein timeout ho. Woh stable fail hai. Flaky tab hai jab result badle. Stable fail product ya locator hai. Flaky timing hai jab kabhi click ho jaye. Report mein likho kitni runs mein kitni baar. Ek run se flake rate mat banao. Swiggy ka dashboard nahi hai yahan. Aap lesson mein do runs ka signal seekhte ho. Do se zyada ho to note karo, percentage invent mat karo. Percentage bina count ke jhooth hai.
-
-### 2.2 Hilta button
-
-Animation flaky isliye hoti hai kyunki visible true ho jata hai jab button abhi move kar raha hai. Click galat jagah padta hai. Kabhi button pe, kabhi bagal mein. Wait until idle ka matlab motion khatam. Swiggy jaisi app pe cart drawer slide karta hoga. Aap unki animation library claim nahi karte. Aap state sochte ho: visible aur idle. Sirf visible kam hai. Program animation line yahi kehti hai. Aap pixel compare nahi karte is course mein. Aap shabd idle use karte ho. Baad mein tool us shabd ko apni API dega.
-
-Animation ko timeout se mat chhupao. Lamba timeout kabhi kabhi click ko sahi pal pe le aata hai aur kabhi nahi. Woh phir bhi flaky hai, dheela bhi. Idle ek condition hai. Timeout ek ant hai. Dono alag hain. Swiggy jaisa drawer 300 ms slide kare ya 700, idle dono ko pakdega. Fixed 400 ms sleep beech mein atakega. Aap numbers ko classroom rakho. Cause ka naam animation rakho jab screenshot mein motion dikhe. Screenshot reporting chapter mein hai. Yahan naam kaafi hai.
-
-## 3. Shared data aur
-
-### 3.1 Kya share hota hai
-
-Share sirf coupon nahi hota. Demo user jise pehla test address badal de, doosra test purana address expect kare, yeh bhi shared data hai. Cart jisme item reh jaye, wahi. Swiggy jaisi app pe address aur cart dono hote hain. Aap real address nahi likhte. Aap lesson row likhte ho: user demo-a, cart empty at start. Har test start pe empty ya apna item. End pe delete. Unique better than delete, jaisa coupon mein tha. Framework ka data folder yahi rows rakhta hai. Test ke andar hardcoded SAVE10 is rule ko todta hai.
-
-Order of tests pe depend karna flaky ka smell hai. Aap test ko akela chalao. Pass ho aur suite mein fail ho to share dhundo. Swiggy jaisi suite lambi hoti hogi. Aap classroom mein do tests se smell seekhte ho. Pehla SAVE10 use kare, doosra wahi expect kare. Akela doosra pass, saath mein fail. Yahi SharedCoupon ki kahani hai agar aap fresh flag ko suite order samjho. False ka matlab pehle wala reh gaya. True ka matlab apna code. Akela chalana debug ka pehla step hai.
-
-### 3.2 Report
-
-Flaky report mein char lines. Build lesson-42 dono runs pe. Run 1 fail, run 2 pass. Cause shared-data. Fix fresh coupon per test. Char ke bina ticket adhoora hai. Swiggy ka incident number invent mat karo. Lesson-42 kaafi hai. Cause ek rakho. Teen causes ek ticket mein likhoge to koi fix nahi karega. Agar sure nahi to likho cause not proven, aur jo check kiya woh likho: locator stable, wait present, data shared. Honesty flake ko jaldi band karti hai.
-
-Flaky test ko retry se mat chhupao. Retry teen baar chalakar pass dikha deta hai aur cause reh jata hai. Kabhi kabhi retry CI mein hota hai. Use temporary bolo, fix nahi. Swiggy jaisi pipeline retry karti hogi ya nahi, claim nahi karte. Aap classroom mein retry ko report mein likho agar use kiya: retried 2, still not a fix. Program retry nahi karta. Woh seedha fail ya pass print karta hai. Seedha result better hai. Chhupa result suite ko dheere dheere jhootha bana deta hai.
-
-## 4. Aadat
-
-### 4.1 Pehle yeh
-
-Har flaky shak pe yahi teen sawal. Locator absolute ya random to nahi? Wait sleep to nahi? Data shared to nahi? Teen ke baad product. Swiggy jaisi food app pe aap inhe ek minute mein pooch sakte ho. Program ke fixes wahi teen jawab hain. Aap unhe yaad rakho. Interview mein example SAVE10 do. Batao fresh code pass hai. Batao numbers classroom hain. Batao aapne retry se nahi chhupaya. Yeh ek minute aapko senior lagata hai kyunki aap cause aur fix alag bolte ho.
-
-Agar teen sawal haan hain aur phir bhi fail hai to bug likho jaise normal product bug. Flaky ka label hata do. Label tab hai jab result badle. Stable fail ko flaky kehna developer ka trust todta hai. Swiggy jaisi team ko sachcha signal chahiye. Aap classroom mein bhi sachcha signal do. Program stable output deta hai taaki aap dekh sako ki model khud repeatable hai. Test bhi waisa hona chahiye. Repeatable target hai. Flaky us target ka miss hai.
-
-### 4.2 Aage browsers
-
-Agle chapter mein chromium, firefox, aur webkit hain. Flaky ko browser ka bahana mat banao jab tak aapne ek browser pe do runs na dekhe hon. Swiggy jaisi site teeno pe chal sakti hai. Aap teeno ko launch nahi karoge. Aap naam print karoge. Shared coupon har browser pe fail hoga agar code same ho. Fresh code har browser pe pass hoga. Browser change data fix nahi hai. Pehle data, phir browser. Ulta karoge to aap layout dhundhte rahoge jab coupon khatam tha.
-
-Is chapter ka sentence: flaky means pass and fail with no product change, and I name timing, animation, or shared data before I blame the product. Swiggy ka coupon story SAVE10 hai. Fix fresh row hai. Sleep fix nahi hai. Retry fix nahi hai. Yeh chaar lines aapko poora chapter yaad dilati hain. Unhe bol ke aage badho. Cross-browser uske baad hai, launch ke bina.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Flaky means pass and fail with no product change. | Flaky ka matlab bina product change ke pass aur fail hai.
-line: I name timing, animation, or shared data. | Main timing, animation, ya shared data ka naam leta hoon.
-line: A fresh coupon is the fix for shared data. | Shared data ka fix fresh coupon hai.
-line: Sleep fix nahi hai.
-line: A retry is temporary, not a fix. | Retry temporary hai, fix nahi.
-line: I run the test alone before I blame the suite. | Suite ko dosh dene se pehle test akela chalata hoon.
+:::answer
+`fail`. Teen adds total 3 banate hain, aur 3 kabhi 1 nahi hota. Zyada checks share ko aur door le jaati hain. Fix yeh hai ki har check apna number rakhe. Ek green rerun is total ko theek sabit nahi karta.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Fail ko bina padhe turant rerun kar dena.
+- Green rerun ko product theek hone ka proof maan lena.
+- Fixed sleep ko flake ka ilaaj maan lena. Woh khud wajah hai.
+- Do checks ko ek hi counter, row, ya coupon par chhod dena.
+- Animation ke dauran click karna aur hilaav ko product bug bol dena.
 
 ## Summary
 
-- **1. Teen causes.** FlakyCause teen causes ko teen fixes se jodta hai. timing wait until visible. animation wait until idle. shared-data fresh row per test. Output teen lines, fixed order. Koi random nahi, isliye yeh model khud flaky nahi hai. Asli suite flaky hoti hai jab cause code mein reh jaye. Swiggy jaisi checkout pe button spinner ke baad aata hai. Aap spinner ka second claim nahi karte. Aap cause ka naam lete ho. Sleep 5 seconds teeno lines mein nahi hai. Agar aap use fix samajh rahe ho to chapter dobara padho.
-- **2. Timing aur animation.** Timing flaky tab hai jab kabhi button 200 ms mein aaye aur kabhi 800 ms mein, aur aapne 500 ms sleep rakha ho. Kabhi pass, kabhi fail. Wait until visible dono speeds pe click karta hai jab tak limit ke andar ho. Swiggy jaisi menu image kabhi slow hoti hogi. Aap 800 ko unka number nahi kehte. Aap condition kehte ho. Program FlakyCause timing line yahi print karta hai. WaitTimeout chapter ke numbers se isse jod sakte ho. Dono ek kahani hain. Sleep us kahani ka villain hai.
-- **3. Shared data aur.** Share sirf coupon nahi hota. Demo user jise pehla test address badal de, doosra test purana address expect kare, yeh bhi shared data hai. Cart jisme item reh jaye, wahi. Swiggy jaisi app pe address aur cart dono hote hain. Aap real address nahi likhte. Aap lesson row likhte ho: user demo-a, cart empty at start. Har test start pe empty ya apna item. End pe delete. Unique better than delete, jaisa coupon mein tha. Framework ka data folder yahi rows rakhta hai. Test ke andar hardcoded SAVE10 is rule ko todta hai.
-- **4. Aadat.** Har flaky shak pe yahi teen sawal. Locator absolute ya random to nahi? Wait sleep to nahi? Data shared to nahi? Teen ke baad product. Swiggy jaisi food app pe aap inhe ek minute mein pooch sakte ho. Program ke fixes wahi teen jawab hain. Aap unhe yaad rakho. Interview mein example SAVE10 do. Batao fresh code pass hai. Batao numbers classroom hain. Batao aapne retry se nahi chhupaya. Yeh ek minute aapko senior lagata hai kyunki aap cause aur fix alag bolte ho.
-- **5. Edge.** Stable timeout flaky nahi hai.
+- **Flaky.** Check bina product change ke pass aur fail hoti hai.
+- **Teen wajah.** Fixed sleep, animation, aur shared data. Program shared data dikhata hai.
+- **Fail.** Do checks ek counter par jodti hain, total 2 hota hai, print `fail` hai.
+- **Apna number.** Har check apna 1 rakhti hai, isliye print `pass` phir `pass` hai.
+- **Rerun.** Jo rerun green ho jaaye, woh product ko theek sabit nahi karta. Pehle fail padho.
 
-## Practice Questions
+Agla chapter Cross-Browser Checks hai. Wahan ek hi case kai browser names par likha jaata hai.
 
-1. Flaky ki definition kya hai?
+## Practice
 
-:::answer
-**Jawab:** Test bina product change ke kabhi pass ho kabhi fail. Build same ho.
-
-1. Ek fail abhi ek fail hai.
-2. Doosri run pass ho to hypothesis hai.
-3. Hypothesis steps se bahar hai.
-4. Teen causes hain.
-
-**Edges:** Stable timeout flaky nahi hai.
-:::
-
-2. Teen causes aur unke fixes kya hain?
+1. Do checks ek shared counter par ek ek jodti hain aur expected 1 hai. Result kya hai, aur product kyun doshi nahi?
 
 :::answer
-**Jawab:** Timing wait until visible. Animation wait until idle. Shared data fresh row per test.
-
-1. Program teen lines print karta hai.
-2. Sleep teeno ka fix nahi hai.
-3. Ek ticket mein teen causes mat likho.
-4. Random nahi hai is model mein.
-
-**Edges:** Swiggy ka flake rate claim nahi hai.
+Print `fail` hai, kyunki total 2 hai. Product nahi badla. Doosri check ne pehli wali value par aur ek jod diya. Green rerun tab pass dikha sakta hai jab counter reset ho. Woh product ko theek sabit nahi karta.
 :::
 
-3. SAVE10 doosri baar kyun fail hota hai?
+2. Har check apna `own` 0 se shuru kare. Do calls kya print karti hain?
 
 :::answer
-**Jawab:** Woh pehle use ho chuka hai. Fresh code SAVE10-a pass hota hai.
-
-1. Yeh live offer nahi hai.
-2. Suite order result badalta hai.
-3. Unique code cleanup se better hai.
-4. Data folder mein row rakho.
-
-**Edges:** Hardcoded coupon test ke andar rule todta hai.
+`pass` phir `pass`. Har call ka local 1 tak jaata hai aur 1 se milta hai. Doosri call pehli ka number nahi dekhti. Yahi share ka fix hai. Koi browser start nahi hota.
 :::
 
-4. Animation visible se alag kyun hai?
-
-:::answer
-**Jawab:** Button dikhta hai aur hilta hai. Click galat jagah padta hai. Idle motion ka ant hai.
-
-1. Lamba timeout phir bhi flaky hai.
-2. Pixel compare is course mein nahi.
-3. Drawer ka time classroom hai.
-4. Screenshot baad mein aayega.
-
-**Edges:** Sirf visible kam padta hai.
-:::
-
-5. Test akela pass aur suite mein fail, kya dekho ge?
-
-:::answer
-**Jawab:** Shared data. Order pe depend. Coupon, user, ya cart.
-
-1. Akela chalana pehla step hai.
-2. Address change bhi share hai.
-3. Real address mat likho.
-4. Fresh row fix hai.
-
-**Edges:** Browser change data fix nahi hai.
-:::
-
-6. Retry ko fix kyun nahi kehte?
-
-:::answer
-**Jawab:** Retry pass dikhata hai aur cause chhod deta hai. Report mein likho retried, still not a fix.
-
-1. Program retry nahi karta.
-2. Seedha result better hai.
-3. Pipeline ka claim nahi hai.
-4. Temporary bolo.
-
-**Edges:** Chhupa result suite ko jhootha banata hai.
-:::
-
-## Assignment
-
-Teen causes ka table banao: cause, signal, fix. Ek column mein SAVE10 ka shared example likho. Phir nayi Java class likho jo animation aur timing dono ko alag fix print kare, aur ek shared user ko fail already edited. Concept-model, no random, no sleep. FlakyCause.java mat badalna. Swiggy ka real coupon mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Flaky test kya hota hai?
+Flaky test kya hai?
 ---
-Woh test jo same build pe bina product change ke kabhi pass ho kabhi fail. Ek fail abhi flaky nahi, ek fail hai. Doosri run se hypothesis banti hai.
-
-Teen causes timing, animation, aur shared data hain. Sleep aur retry fix nahi hain. Swiggy ka rate claim nahi hai.
+Flaky test woh check hai jo bina product change ke kabhi pass hoti hai aur kabhi fail. Build aur code same rehte hain. Result isliye badalta hai kyunki check ne sleep, animation, ya shared data par bharosa kiya. Product doshi tab hai jab har run wahi fail dikhaye. Ek baar ka hilna abhi flake ki shak hai.
 :::
 
 :::qa
-Timing ka fix sleep kyun nahi hai?
+Shared counter fail kyun karta hai?
 ---
-Button kabhi 200 ms mein aata hai kabhi 800 mein. 500 ms sleep beech mein atakta hai. wait until visible dono ko pakadta hai jab tak limit ke andar hon.
-
-Har run timeout ho to woh stable fail hai, flaky nahi. Percentage bina count ke mat banao.
+Do checks ek hi int par ek ek jodti hain. Pehli ke baad number 1 hai. Doosri use 2 bana deti hai. Check 1 maangti thi, isliye print fail hai. Har check apna local rakhe to dono pass hain. Product dono programs mein same hai. Farq data ke scope ka hai.
 :::
 
 :::qa
-Animation ko visible se kaise alag karte ho?
+Green rerun product ko theek kyun nahi sabit karta?
 ---
-Visible ka matlab dikha. Idle ka matlab ruk gaya. Beech mein click galat jagah padta hai. Fix wait until idle hai.
-
-Lamba timeout dheela flaky hai. Pixel compare yahan nahi. Naam animation rakho jab motion ho.
+Green rerun sirf itna kehta hai ki is run mein check pass hui. Pichhli fail mit-ti nahi. Ho sakta hai counter reset ho gaya ho, animation is baar ruk gayi ho, ya sleep is baar kaafi ho. Pehle fail ki line padho aur wajah likho. Rerun uske baad ek baar dekho. Use proof mat banao.
 :::
 
 :::qa
-Shared coupon parallel se pehle bhi kyun tootta hai?
+Fixed sleep aur animation flake kyun hain?
 ---
-Sequential mein bhi cleanup na ho to doosra test pehle ka leftover pakadta hai. Order badla, result badla.
-
-Unique code cleanup se better hai. SAVE10-a pass hai. Real offer nahi hai. Data folder mein row rakho.
+Machine ki speed har run par same nahi hoti, isliye fixed sleep kabhi element ko pakad leta hai aur kabhi nahi. Animation mein button dikhta hai par hil raha hota hai, aur click purani jagah par padta hai. Kabhi click lag jaata hai. Dono mein product wahi reh sakta hai. Is lesson ka program clock nahi chalata. Shared counter wahi baat fixed numbers se dikhata hai.
 :::
-
-:::qa
-Retry ko report mein kaise likhte ho?
----
-Retried 2, still not a fix. Cause alag line mein. Retry temporary hai.
-
-Program seedha pass ya fail deta hai. Chhupana suite ko jhootha banata hai. Pipeline ka claim nahi karte.
-:::
-
-:::qa
-Product bug kab likhte ho?
----
-Jab locator stable ho, wait condition ho, data fresh ho, aur phir bhi har run fail ho. Tab flaky label hata do.
-
-Result badle tab flaky. Result same ho to stable fail. Signal sachcha rakho.
-:::
-

@@ -2,264 +2,162 @@
 title: "Reading a Result Table"
 slug: reading-results
 section: performance-testing
-code: none
-description: "1000 requests, 10 errors, 1 percent, and a p95 of 450 ms. This is a lesson assumption. Not a PhonePe dashboard. You do not invent throughput."
-tags: [results, error-rate, p95]
+description: "A result row has samples, errors, and a percentile. p95 means 95 percent of the lesson samples were at or under that time. An average can hide the tail."
+tags: ["p95", "average", "errors"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A result table appears when a run happens. No run happened on this page. You still learn the columns, because a fresher panics at a graph. The lesson file says requests 1000, errors 10, error_rate_percent 1, p95_ms 450, and not_a_live_dashboard true. Error rate means fails divided by total requests. Divide 10 by 1000 and you get 0.01, which is 1 percent. p95 means 95 percent of the samples finished at this time or under it. 450 ms is not every payment's wait. This is not a live PhonePe dashboard. It is a lesson assumption.
+An average folds many calls into one number, so five slow calls can hide under ninety-five fast calls and the average still looks fine. Without a percentile you call the tail a pass. An interviewer asks what p95 means, and when an average misleads you. Where you'll see this in a real job: a result table keeps samples, errors, and p95 in separate columns, so one column does not cover another. The rows on this page are lesson rows, and they are not a measured result from a company.
 
-Throughput divides completed requests by seconds. This file has no seconds. So you do not invent requests per second. Write throughput not in file. The 200 users from the scenario chapter are not the source of this table. Different file, different question. Do not call 1000 the real payments at PhonePe. 1000 is samples, an assumption. If someone calls them users, you correct that. A sample and a user differ. One user can send many samples. That link is not here.
+## Definition
 
-## 1. Columns
+A result row has samples, errors, and a percentile. p95 means 95 percent of the lesson samples were at or under that time. The average is the middle math of those samples, and it can hide a slow tail. The English term for this number is percentile, and the percentile in this lesson is p95.
 
-### 1.1 The rate
+Tiny example: samples 100, errors 0, p95 200. That is a lesson row. On the other row the average is 50 and p95 is 800, so the program says `look-at-tail`. 50, 200, and 800 are lesson numbers, not a measurement.
 
-An error rate without a total is useless. 10 errors on 100 requests would be 10 percent. On 1000 they are 1 percent. The file keeps both, requests and errors, so the 1 percent can be checked. You do not know a fraud rate at PhonePe and you do not write one here. 1 percent is lesson math. Whether a timeout counts as an error or as its own column, the file does not say. You do not invent that column. For a missing key you write not in file.
+## How it works
 
-Do not call 1 percent fine or bad until the team has a limit. The limit is not in this file. Do not guess a PhonePe limit. Say the rate is 1 percent in the lesson file, and there is no pass line. A quality gate comes later. Here you only read. not_a_live_dashboard true exists so nobody treats this as a screenshot. The example output should contain both 1 percent and not a live dashboard.
+### Samples and errors come first
 
-### 1.2 The time column
+Samples are the calls the row is counting. Without a sample count, p95 does not say how many calls built that number. p95 on 10 samples is one story. p95 on 100 is another. In this lesson the samples are 100. Errors are the calls that failed. Zero errors means this row has no fail. Zero errors does not turn a slow tail into a pass. Time is a separate column. Errors are a separate column. Do not fold both into the one word fine. The 100 and the 0 on this page are lesson numbers. No tool ran here. You are reading the shape of a row, not a dashboard.
 
-A p95 of 450 ms is a lesson assumption. It does not mean a PhonePe payment takes 450 ms. It means the file says 95 percent of the samples finished within 450 ms, in this imaginary table. There is no average key. Do not turn 450 into an average. There is no p99 either. An earlier chapter had 800 ms, and that was a different file. Do not build a trend from 450 and 800. A trend needs the same test, the same day, and two runs. There is not even one run here.
+### p95 is the tail's number
 
-Read time beside the error rate, not under it as one blob. They are different questions. 1 percent errors with 450 ms can be one sentence, but only with the file's numbers. Do not call PhonePe slow. You say slow when a limit exists and you are above it. There is no limit. You read the numbers and you read the label. That is enough.
+p95 means 95 percent of the lesson samples were at or under that time. In this lesson that time is 200. It does not mean every user waited 200. Five percent of the samples can be over 200. A percentile is useful because it does not let one very slow call become the whole story, and it also does not hide the tail the way an average can. Do not call p95 the typical user. Typical is the average's job, and the average can mislead here. 200 is a lesson number. It is not a company's SLA. You say in this lesson p95 is 200.
 
-## 2. What is absent
+### An average can hide the tail
 
-### 2.1 Throughput
+On the second lesson row the average is 50 and p95 is 800. The average is small because most samples were fast. p95 is large because the tail is very slow. If you read only 50, you miss the tail. That is why the program prints `look-at-tail`. The rule is not that every large p95 is a production incident. The rule is that a small average and a large p95 together mean you look at the tail first. 50 and 800 are lesson numbers, not a measured result. You read them as a class row. On a real run you would compare your own table. That run is not on this page.
 
-If someone says 1000 requests in 10 seconds, that would be 100 per second. The file does not contain 10 seconds. That sentence is not yours. Do not invent a PhonePe rate and say it in an interview. Say throughput is not in the lesson file because seconds are absent. That answer is not weak. It is the SDET answer. What was not measured is not hidden. You call it not in file.
+### Do not hide errors behind time
 
-Assignment: do not add seconds to the old result json. Make a new file with requests 100, errors 0, error_rate_percent 0, p95_ms as the string not measured, seconds absent, label lesson assumption, and not_a_live_dashboard true. Do not write a PhonePe transaction id. Example output: 0 percent, p95 not measured, throughput not in file.
+You still read p95 when errors are not zero, but you do not treat zero errors as a prize for speed. If a row has 4 errors and a small p95, the calls are failing fast. A fast fail is not a healthy tail. That is why the first program prints the errors line after the samples and before p95. The order says: how many calls, then how many were wrong, then the tail. The average is not in that order, because an average replaces the tail. The second file brings the average in only so you can see how far it can sit from p95. 50 and 800 are lesson numbers. You do not call them a company's week on a graph. You say that in this lesson row the average is small and the tail is large, so the word is look-at-tail.
 
-### 2.2 Not users
+| | Average | p95 |
+| --- | --- | --- |
+| What it is | The middle math of the samples | 95 percent of samples at or under this time |
+| Syntax | `average 50` | `p95 200` |
+| When to use | You want a middle estimate | You want to see the slow tail |
+| Speed or memory | It can pull slow calls downward | It keeps the tail on the row |
+| Common pitfall | Treating 50 as the whole story | Calling 200 every user's wait |
 
-The scenario file holds users. This file holds requests. To join them you need a run that wrote both. That run does not exist. There are not 1000 PhonePe customers in this table. There are 1000 rows, imaginary. The source should be result-lesson.json. If a report puts an IRCTC 200 and this 1000 together without two sources, cut it. Every number has its own file name.
+Pick p95 for a question about the tail, because an average can hide slow calls under the fast samples.
 
-Do not write a dashboard name. No Grafana, no vendor, no cluster. You have not seen PhonePe monitoring. not_a_live_dashboard true is saying that. Also write tool not started in the example output, because JMeter and k6 did not build this table. You wrote json. That is the difference. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
+Samples 100, errors 0, p95 200, average 50, and p95 800 are all lesson rows. Do not turn them into a number from a company's report.
 
-## 3. How you say it
+## Example
 
-### 3.1 A safe sentence
+The first program prints one lesson row. What will the third line be?
 
-A safe sentence: in the lesson file, 10 of 1000 requests are errors, which is 1 percent, and p95 is 450 ms. Throughput is not in the file. This is not a PhonePe dashboard. Say that and stop. Do not add slow. Do not add customers. Do not add a trend. Do not add 800 ms. That discipline is result reading. A colored line on a graph comes later, when a run exists.
-
-If an interviewer asks what you would do at a 20 percent rate, say first confirm that the total and the fails are in the same file, then do not raise the count, then look at the team limit. If there is no limit, say not in file. Do not call PhonePe down. 20 percent is not here. The sample is 1 percent. Keep a hypothetical apart from the file.
-
-### 3.2 Bottleneck next
-
-The next chapter will define a bottleneck: the slowest part that limits the whole path. You will look at error rate, a slow database, a pool, and a lock. The story will be Razorpay. PhonePe's 1 percent will not become their incident. The numbers stay on this page. You only carry this: rate and p95 are different columns, and you do not invent a key that is missing.
-
-The chapter closes. You can say 1000, 10, 1 percent, and 450 ms, and you can say throughput not in file. There is no PhonePe dashboard claim. The tool did not start. This is result reading without a graph. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-## 4. Remember
-
-### 4.1 One minute
-
-In one minute, the same safe sentence. 10 of 1000 is 1 percent. p95 is 450 ms in the lesson file. Throughput is not in the file. This is not a PhonePe dashboard. These are samples, not users. 200 users belong to another file. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-If they ask for a trend from 800 to 450, say different files, no run, no trend. You do not call PhonePe slow. The limit is not in the file. The answer stops there. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-### 4.2 Checklist
-
-Four questions on every table. Is the total there? Are the fails there? Which time column is present? What is absent? In this file the total is there, the fails are there, p95 is there, seconds are not, users are not, the average is not, and p99 is not. The name PhonePe is not the answer to those questions. The file is. This checklist will still help on the next bottleneck page.
-
-You keep a result apart from a scenario, apart from a tool, and apart from a company's live graph. Three separations. Then you say the number. That is the end of the chapter. The next page is a way to look for the slow part, still without an incident. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This table is a lesson assumption. Not a PhonePe dashboard. There are no seconds, so you do not invent throughput.
-
-```json result-lesson.json
-{
-  "label": "lesson assumption",
-  "requests": 1000,
-  "errors": 10,
-  "error_rate_percent": 1,
-  "p95_ms": 450,
-  "not_a_live_dashboard": true
+```java LessonRow.java run
+public class LessonRow {
+    public static void main(String[] args) {
+        // one lesson row: samples, errors, and p95
+        System.out.println("samples 100");
+        System.out.println("errors 0");
+        System.out.println("p95 200");
+    }
 }
 ```
 
-Example output, not run in CI:
+**Expected output**
 
 ```output
-label lesson assumption
-requests 1000
-errors 10
-error rate 1 percent
-p95 450 ms
-throughput not in file
-not a live dashboard
-tool not started
+samples 100
+errors 0
+p95 200
 ```
 
-### 5.2 What you type next
+The first line is 100 samples. The second is 0 errors. The third is p95 200. 100, 0, and 200 are lesson numbers, not a measurement. p95 means 95 percent of these lesson samples were at 200 or under. The line does not say every user waited 200.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+The second program looks at an average of 50 and a p95 of 800. What will the word be?
 
-## Speak it
+```java TailCheck.java run
+public class TailCheck {
+    public static void main(String[] args) {
+        // a small average beside a large p95 means look at the tail
+        int average = 50;
+        int p95 = 800;
+        if (average == 50 && p95 == 800) {
+            System.out.println("look-at-tail");
+        } else {
+            System.out.println("average-ok");
+        }
+    }
+}
+```
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: Ten of one thousand is 1 percent in the lesson file. | 10 of 1000 is 1 percent.
-line: p95 of 450 ms is not every payment. | 450 ms is not every payment.
-line: Throughput is not in the file because seconds are absent. | Throughput is not in the file.
-line: I do not call this a live dashboard. | Not a live dashboard.
-line: Samples are not users.
-line: I do not invent a missing key. | Do not invent a missing key.
+```output
+look-at-tail
+```
+
+The average is 50 and p95 is 800, both lesson numbers. The small average is hiding the tail, so the line is `look-at-tail`. `average-ok` happens when this pair is not the row. This is not a slow night at a company. It is the reading rule.
+
+Try it yourself. The average is 50 and p95 is also 50. Which word does the program print, and why do you not call it a tail?
+
+:::answer
+The condition asks for an average of 50 and a p95 of 800 together. p95 is 50, so the word is `average-ok`. The tail is not showing as separate, because p95 is the same as the average. These are still lesson numbers, not a measured result.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating an average of 50 as the whole story when p95 is 800.
+- Calling p95 200 every user's wait. 95 percent were at that time or under.
+- Calling zero errors a pass on speed. Time is a separate column.
+- Reading p95 without the samples. Without a count the number is incomplete.
+- Calling 100, 200, 50, and 800 a measured result from a company.
 
 ## Summary
 
-- **1. Columns.** An error rate without a total is useless. 10 errors on 100 requests would be 10 percent. On 1000 they are 1 percent. The file keeps both, requests and errors, so the 1 percent can be checked. You do not know a fraud rate at PhonePe and you do not write one here. 1 percent is lesson math. Whether a timeout counts as an error or as its own column, the file does not say. You do not invent that column. For a missing key you write not in file.
-- **2. What is absent.** If someone says 1000 requests in 10 seconds, that would be 100 per second. The file does not contain 10 seconds. That sentence is not yours. Do not invent a PhonePe rate and say it in an interview. Say throughput is not in the lesson file because seconds are absent. That answer is not weak. It is the SDET answer. What was not measured is not hidden. You call it not in file.
-- **3. How you say it.** A safe sentence: in the lesson file, 10 of 1000 requests are errors, which is 1 percent, and p95 is 450 ms. Throughput is not in the file. This is not a PhonePe dashboard. Say that and stop. Do not add slow. Do not add customers. Do not add a trend. Do not add 800 ms. That discipline is result reading. A colored line on a graph comes later, when a run exists.
-- **4. Remember.** In one minute, the same safe sentence. 10 of 1000 is 1 percent. p95 is 450 ms in the lesson file. Throughput is not in the file. This is not a PhonePe dashboard. These are samples, not users. 200 users belong to another file. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-- **5. Edge.** You do not invent a timeout column.
+- **The row.** Samples, errors, and a percentile are separate columns. One does not cover another.
+- **p95.** 95 percent of the lesson samples were at that time or under. It is not every user's wait.
+- **Lesson row.** Samples 100, errors 0, and p95 200 are lesson numbers, not a measurement.
+- **The tail.** When the average is 50 and p95 is 800, the program says `look-at-tail`.
+- **Average.** It is the middle math. Slow calls can hide under the fast samples.
 
-## Practice Questions
+The next chapter is Finding the Slow Part. There you will read the signal first, such as p95 up, then name the part, and you will not guess a server.
 
-1. How did 1 percent appear?
+## Practice
 
-:::answer
-**Answer:** Divide 10 errors by 1000 requests. Lesson math. Not a PhonePe fraud rate.
-
-1. A rate without a total is useless.
-2. The limit is not in the file.
-3. There is no pass line.
-4. The dashboard is not live.
-
-**Edges:** You do not invent a timeout column.
-:::
-
-2. What does 450 ms mean?
+1. What does p95 200 mean, and what does it not mean?
 
 :::answer
-**Answer:** The file says 95 percent of samples finished within 450 ms. Not every payment. PhonePe is not slow.
-
-1. There is no average key.
-2. There is no p99 key.
-3. 800 ms is another file.
-4. A trend needs two runs.
-
-**Edges:** Not even one run happened.
+It means 95 percent of the lesson samples were at 200 or under. It does not mean every user waited 200. 200 is a lesson number, not a measured SLA from a company. Five percent of the samples can be over 200.
 :::
 
-3. Why not write throughput?
+2. What does the program print when the average is 50 and p95 is 800, and why?
 
 :::answer
-**Answer:** Seconds are not in the file. Do not invent them. Write not in file.
-
-1. 100 per second is not your sentence.
-2. You do not guess a rate.
-3. This is not a weak answer.
-4. You do not hide what was not measured.
-
-**Edges:** 10 seconds is not in the file.
+The program prints `look-at-tail`. The average is small because most samples were fast. p95 is large because the tail is slow. If you read only 50, you miss the tail. 50 and 800 are lesson numbers, not a measured result.
 :::
 
-4. Why are 1000 not users?
-
-:::answer
-**Answer:** They are samples. The user count is not in the file. One user can send many samples.
-
-1. 200 users belong to another file.
-2. They are not customers.
-3. The source is the result file.
-4. Cut two numbers that lack two sources.
-
-**Edges:** There is no claim of PhonePe customers.
-:::
-
-5. What is the safe sentence?
-
-:::answer
-**Answer:** 10 of 1000 is 1 percent, p95 is 450 ms, throughput is not in the file, and this is not a PhonePe dashboard.
-
-1. Do not add slow.
-2. Do not add a trend.
-3. Then stop.
-4. Keep a hypothetical apart.
-
-**Edges:** 20 percent is not in this file.
-:::
-
-6. What do you do with a missing key?
-
-:::answer
-**Answer:** You write not in file. Average, p99, seconds, and users are absent.
-
-1. The checklist is four questions.
-2. The company name is not the answer.
-3. The tool did not build the table.
-4. You wrote the json.
-
-**Edges:** Do not write a dashboard name.
-:::
-
-## Assignment
-
-New json: requests 100, errors 0, error rate 0, p95 not measured, seconds absent, label lesson assumption, not a live dashboard. Do not add seconds to the old file. Do not write a PhonePe transaction id. Write throughput not in file in the example output.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-How do you read an error rate?
+What does p95 mean?
 ---
-Divide fails by the total. 10 of 1000 is 1 percent. This is lesson math.
-
-Not a PhonePe fraud rate. The limit is not in the file, so do not call it fine or bad.
+p95 means 95 percent of the lesson samples were at that time or under. In this lesson that time is 200. It does not mean every user waited 200. Five percent of the samples can be over that time. 200 is a lesson number, not a measured result from a company.
 :::
 
 :::qa
-What does a p95 of 450 ms say?
+How can an average hide a slow tail?
 ---
-95 percent of the samples in this imaginary table finished within 450 ms. Not every payment.
-
-Average and p99 are not in the file. 800 ms is another file. There is no trend.
+An average folds fast samples and slow samples into one number. When most calls are fast, the average stays small, even if some calls are very slow. In this lesson the average is 50 and p95 is 800, so the program says look-at-tail. If you read only the average, the tail does not show in the report.
 :::
 
 :::qa
-Why is throughput absent?
+Does zero errors mean the speed is fine?
 ---
-Throughput needs seconds. There is no seconds key. Do not invent it.
-
-Write not in file. Do not guess a PhonePe rate.
+No. Errors are one column and time is another. Zero errors means this lesson row has no fail. p95 can still be large. Do not fold both into the one word fine. Samples 100 and errors 0 are lesson numbers, not a table from a live run.
 :::
 
 :::qa
-Why not 1000 customers?
+Why do you write the sample count next to p95?
 ---
-They are samples. The user count is not in this file. The scenario 200 has a different source.
-
-Write a file name for every number. There is no claim of PhonePe customers.
+Without a sample count, p95 does not say how many calls built that number. 10 samples and 100 samples are different stories. In this lesson the samples are 100. That is a lesson number. You read a row when samples, errors, and p95 are all written. One column alone leaves the question incomplete.
 :::
-
-:::qa
-What does the safe sentence stop?
----
-It stops slow, customers, a trend, and 800 ms. Only the file's numbers remain.
-
-20 percent is a hypothetical. Keep it apart from the file. Do not say down.
-:::
-
-:::qa
-Did a tool build this table?
----
-No. You wrote json. JMeter and k6 did not start.
-
-not a live dashboard is true. Do not write a dashboard name.
-:::
-

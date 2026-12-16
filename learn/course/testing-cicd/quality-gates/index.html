@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Quality Gates — Testing in CI/CD" data-title-en="Quality Gates — Testing in CI/CD" data-desc-hi="Quality gate ek pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Unit aur no critical bug classroom checks hain. Paytm ki policy nahi." data-desc-en="A quality gate is a pipeline rule that stops a release when a chosen check fails. Unit and no critical bug are classroom checks. Not a Paytm policy." data-chapter="true">
+<html lang="hi" data-title-hi="Quality Gates — Testing in CI/CD" data-title-en="Quality Gates — Testing in CI/CD" data-desc-hi="Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai." data-desc-en="A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Quality Gates — Testing in CI/CD</title>
-  <meta name="description" content="Quality gate ek pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Unit aur no critical bug classroom checks hain. Paytm ki policy nahi.">
+  <meta name="description" content="Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -71,7 +71,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDET</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">Software Testing Fundamentals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">UI Automation with Selenium &amp; Playwright</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">API Testing with Postman &amp; REST Assured</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><span class="soon"><span class="nav-title">Performance Testing with JMeter &amp; k6</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Testing in CI/CD</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/" data-chapter-link="testing-cicd/suites-in-jenkins"><span class="num">01</span><span class="nav-title"><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/" data-chapter-link="testing-cicd/github-actions-tests"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/reports/" data-chapter-link="testing-cicd/reports"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/" data-chapter-link="testing-cicd/test-pyramid"><span class="num">04</span><span class="nav-title"><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/quality-gates/" aria-current="page" data-chapter-link="testing-cicd/quality-gates"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -88,233 +88,167 @@
       <h1><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Testing in CI/CD</a> · Chapter 5 of 5</p>
-      <p class="lede">Quality gate ek pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Unit aur no critical bug classroom checks hain. Paytm ki policy nahi.</p>
+      <p class="lede">Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai.</p>
       <ul class="meta">
-        <li>12 min read</li>
-        <li><a class="tag" href="../../../search/?tag=quality-gate">quality-gate</a> <a class="tag" href="../../../search/?tag=release">release</a> <a class="tag" href="../../../search/?tag=checks">checks</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=quality-gate">quality-gate</a> <a class="tag" href="../../../search/?tag=merge">merge</a> <a class="tag" href="../../../search/?tag=not-run">not-run</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-rule">1. Rule</a><ol><li><a href="#hi-11-checks">1.1 Checks</a></li><li><a href="#hi-12-not-fired">1.2 Not fired</a></li></ol></li><li><a href="#hi-2-kya-bahar-hai">2. Kya bahar hai</a><ol><li><a href="#hi-21-ui-bahar">2.1 UI bahar</a></li><li><a href="#hi-22-numbers-bahar">2.2 Numbers bahar</a></li></ol></li><li><a href="#hi-3-track-band">3. Track band</a><ol><li><a href="#hi-31-kya-seekha">3.1 Kya seekha</a></li><li><a href="#hi-32-yaad">3.2 Yaad</a></li></ol></li><li><a href="#hi-4-bolna">4. Bolna</a><ol><li><a href="#hi-41-minute">4.1 Minute</a></li><li><a href="#hi-42-band">4.2 Band</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p>Quality gate ek pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Chuna hua ka matlab hai naam likha ho, andaza nahi. Is lesson mein do checks hain: unit, aur no_critical_bug. fail_stops_release true hai. Yeh Paytm ki policy nahi hai. Unka release process aapne nahi dekha. Label classroom rule hai. not_a_live_pipeline true hai. Agar unit fail ho, classroom rule release rok dega, lekin yahan unit chala hi nahi. Jenkins aur Actions text the. State not run hai. Jo run nahi hua, uspe gate fire nahi hota.</p>
-<p>Pyramid shape tha: bahut fast unit, kam service, bahut kam slow UI. Gate shape nahi hai. Gate rukna hai. UI ko is gate mein nahi daala, kyunki UI flaky ho sakta hai. Flaky ka matlab test bina product badle pass aur fail ho. Aisi check release ko bina wajah rok degi. Isliye classroom checks unit aur no_critical_bug hain. Bug list is file mein nahi hai. Aap critical bug ka count invent nahi karte. Likhte ho bug list not in file. Paytm ke open bugs aap nahi jaante. 70, 20, 10 is rule ka input nahi hai.</p>
-<h2 id="hi-1-rule"><a href="#hi-1-rule">1. Rule</a></h2>
-<h3 id="hi-11-checks"><a href="#hi-11-checks">1.1 Checks</a></h3>
-<p>Bina naam ke gate adhoora hai. Sirf quality bolna kaafi nahi. Is yaml mein list hai: unit, no_critical_bug. Paytm ke extra checks, jaise security scan, aap jodte nahi jab tak file mein na hon. Security scan not in file. Aap list padhte ho. fail_stops_release true ka matlab classroom mein fail release ko aage nahi jaane deta. Live pipeline nahi hai, isliye aaj koi release nahi ruki. Example output mein dono naam aur not fired likho.</p>
-<p>no_critical_bug ka matlab file yeh maanti hai ki koi critical bug open nahi hona chahiye. Open list yahan nahi hai. Aap zero bugs claim nahi karte. Aap kehte ho the check is named, the list is absent. Paytm ke bug tracker ka screenshot nahi. Agar koi 3 critical likhe, aap hataate ho. Woh number lesson mein nahi hai.</p>
-<h3 id="hi-12-not-fired"><a href="#hi-12-not-fired">1.2 Not fired</a></h3>
-<p>Gate tab fire hoti hai jab check chale aur fail ho. Yahan check chala nahi. Isliye na pass, na fail, na fired. Teesra shabd not fired hai, not run ke saath. Paytm ka release green hai, yeh sentence mana hai. Aapne release dekhi nahi. Jenkins SUCCESS bhi nahi tha. Actions tick bhi nahi tha. Gate un dono ke text se apne aap nahi chalti.</p>
-<p>Agar kal runner ho aur unit fail ho, tab classroom rule release rokega. Tab bhi Paytm policy nahi kehna jab tak unki file na ho. Aaj ka output not fired hi rahega. Assignment mein bhi fired true mat likhna. Aap rule ka text likhte ho, run ka natija nahi. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h2 id="hi-2-kya-bahar-hai"><a href="#hi-2-kya-bahar-hai">2. Kya bahar hai</a></h2>
-<h3 id="hi-21-ui-bahar"><a href="#hi-21-ui-bahar">2.1 UI bahar</a></h3>
-<p>Flaky UI gate pe ho to release bina product badle ruk jaati hai. Is classroom rule ne UI ko list se bahar rakha. Pyramid ne UI ko chhota rakha. Dono ek hi reason se: timing, animation, shared data. Paytm ka UI suite is list mein nahi aata. Aap use jodte nahi. Information ke taur pe UI chal sakta hai jab project ho. Rukne ka kaam unit aur named bug check ka hai, is lesson mein.</p>
-<p>Assignment: nayi yaml jismein checks sirf unit ho, fail_stops_release true, label classroom rule, not_a_live_pipeline true. no_critical_bug ko is nayi file mein mat daalna, taaki ek check wali gate dikhe. Paytm wallet id mat likhna. UI mat jodna. Example output: one check unit, not fired, not a Paytm policy. Purani do-check file mat badalna. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h3 id="hi-22-numbers-bahar"><a href="#hi-22-numbers-bahar">2.2 Numbers bahar</a></h3>
-<p>Log gate ko percent se bhar dete hain. 80 percent coverage, 99 percent pass. Is file mein percent hai hi nahi. Paytm ka coverage aap invent karke mat bolo. 12 tests aur 1 failed report wali file hai. 70 pyramid picture hai. Teeno ko ek slide pe mat chipkao. Gate ki slide pe sirf do naam, flag, aur not fired. Woh saaf hai. Percent jodte hi jhoot shuru hota hai.</p>
-<p>Performance ke 50 users bhi is gate mein nahi hain. Load command mvn -B test nahi tha. Gate unit text se judta hai, JMeter se nahi. Paytm ka traffic is rule ko prove nahi karta. Aap layers alag rakhte ho. SDET wahi karta hai: shape alag, report alag, rule alag, load alag. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h2 id="hi-3-track-band"><a href="#hi-3-track-band">3. Track band</a></h2>
-<h3 id="hi-31-kya-seekha"><a href="#hi-31-kya-seekha">3.1 Kya seekha</a></h3>
-<p>CI track yahan band hota hai. Aapne Groovy stage dekha, Actions yaml dekhi, report counts padhe, pyramid shape samjha, aur ab gate. Kisi bhi page pe Jenkins, Actions, JMeter, ya k6 start nahi hua. Paytm, Google, LinkedIn, Zomato, Uber stories the. Policies nahi. mvn -B test dono pipeline files mein text tha. Gate us command ka natija nahi hai jab tak run na ho.</p>
-<p>Fresher ab yeh bol sakta hai. Test pyramid many fast unit, fewer service, very few UI. Quality gate stops a release when a chosen check fails. Chosen checks here are unit and no_critical_bug. Nothing fired. Paytm is the story. Yeh poora jawab hai bina account ke. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h3 id="hi-32-yaad"><a href="#hi-32-yaad">3.2 Yaad</a></h3>
-<p>Char lines. Quality gate pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Naam unit aur no_critical_bug hain. not fired, kyunki run nahi hua. UI list mein nahi, kyunki flaky. Paytm policy nahi. Bug count not in file. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>SDET track ke testing modules yahin tak hai. Aap basics, UI, API, frameworks, performance, aur CI padh chuke ho. Har jagah jahan tool nahi tha, aapne text ya plain Java se shape dikhaya. Gate bhi text hai. Fire nahi hui. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h2 id="hi-4-bolna"><a href="#hi-4-bolna">4. Bolna</a></h2>
-<h3 id="hi-41-minute"><a href="#hi-41-minute">4.1 Minute</a></h3>
-<p>Ek minute: quality gate release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain. Run nahi hua, isliye not fired. Paytm ki policy nahi hai. UI is list mein nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>Agar woh bug count maangein, bolo not in file. Agar coverage maangein, bolo not in file. Naam aur flag kaafi hain. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h3 id="hi-42-band"><a href="#hi-42-band">4.2 Band</a></h3>
-<p>Paytm story hai, source gate yaml hai. 70 aur 12 doosri files hain. Aap unhe gate slide pe nahi laate. Track ka ant yahi hai. not fired. classroom rule. not a live pipeline. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>Aap ab stage, workflow, report, pyramid, aur gate alag alag bol sakte ho. Koi bhi unme se live claim nahi hai. Yahi SDET ka pehla imaandaar jawab hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
-<p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
-<p>Yeh classroom gate hai. Release tab rukta hai jab chuna hua check fail ho. Yahan fire nahi hui.</p>
-<figure class="code"><figcaption><span>gate-lesson.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>gate: lesson
-checks:
-  - unit
-  - no_critical_bug
-fail_stops_release: true
-label: classroom rule
-not_a_live_pipeline: true</code></pre></figure>
-<p>Example output, CI mein nahi chalta:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>gate lesson
-checks unit and no_critical_bug
-fail stops the release
-not fired
-label classroom rule
-not a Paytm policy</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
-<p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
-<p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A quality gate stops a release when a chosen check fails." aria-label="Play: A quality gate stops a release when a chosen check fails.">🔊</button><span class="speak__say">A quality gate stops a release when a chosen check fails.</span><span class="speak__gloss">Quality gate release rokta hai jab chuna hua check fail ho.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The checks here are unit and no critical bug." aria-label="Play: The checks here are unit and no critical bug.">🔊</button><span class="speak__say">The checks here are unit and no critical bug.</span><span class="speak__gloss">Yahan checks unit aur no critical bug hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The gate did not fire because nothing ran." aria-label="Play: The gate did not fire because nothing ran.">🔊</button><span class="speak__say">The gate did not fire because nothing ran.</span><span class="speak__gloss">Gate fire nahi hui kyunki kuch chala nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="UI is not on this gate because it can be flaky." aria-label="Play: UI is not on this gate because it can be flaky.">🔊</button><span class="speak__say">UI is not on this gate because it can be flaky.</span><span class="speak__gloss">UI is gate pe nahi hai kyunki woh flaky ho sakta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is a classroom rule, not a Paytm policy." aria-label="Play: This is a classroom rule, not a Paytm policy.">🔊</button><span class="speak__say">This is a classroom rule, not a Paytm policy.</span><span class="speak__gloss">Yeh classroom rule hai, Paytm ki policy nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Bug count and coverage are not in the file." aria-label="Play: Bug count and coverage are not in the file.">🔊</button><span class="speak__say">Bug count and coverage are not in the file.</span><span class="speak__gloss">Bug count aur coverage file mein nahi hain.</span></li></ul>
-  </div>
-<p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-gate-ek-chuna-hua-check-padhta-hai">Gate ek chuna hua check padhta hai</a></li><li><a href="#hi-fail-block-hai">Fail block hai</a></li><li><a href="#hi-not-run-pass-nahi-hai">Not-run pass nahi hai</a></li><li><a href="#hi-ek-fail-kaafi-hai">Ek fail kaafi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Merge ho jaaye jab tests fail hon, to galat code agle insaan ki branch mein chala jaata hai, aur gate woh rule hai jo is merge ko rokta hai. Bina gate ke report ka fail sirf ek line reh jaata hai, rokne wala kaam nahi. Interviewer poochta hai not-run ko pass kyun nahi kehte, aur skip ko bhi pass kyun nahi likhte jab check chala hi nahi. Asli job mein gate chune hue checks padhta hai, aur unme se koi pass na ho to merge rukta hai. Is page pe koi server merge nahi karta, aap rule plain Java mein padhte ho.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Check jo chala hi nahi, woh pass nahi hai. English mein is rule ko quality gate kehte hain. Block ka matlab merge rukna hai. Pass ka matlab chuna hua check sahi nikla.</p>
+<p>Chhota example: tests <code>fail</code> hon to line <code>block</code> hai. Tests <code>not-run</code> hon to bhi <code>block</code> hai. Tests <code>pass</code> hon to hi line <code>pass</code> hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-gate-ek-chuna-hua-check-padhta-hai"><a href="#hi-gate-ek-chuna-hua-check-padhta-hai">Gate ek chuna hua check padhta hai</a></h3>
+<p>Gate har file nahi padhta. Woh woh check padhta hai jo aapne chuna, is lesson mein tests. Tests ka word <code>pass</code>, <code>fail</code>, ya <code>not-run</code> ho sakta hai. Gate in teen ko alag rakhta hai. Agar aap doosra check baad mein jodna chaaho, use alag rule chahiye. Is page pe sirf tests hain, taaki ek rule saaf dikhe. Merge ka matlab hai code ko agle hisse mein jaane dena. Gate us jaane ko rokta hai jab word pass na ho. Koi git server yahan nahi chal raha. Program sirf word print karta hai.</p>
+<h3 id="hi-fail-block-hai"><a href="#hi-fail-block-hai">Fail block hai</a></h3>
+<p>Tests <code>fail</code> hon to program <code>block</code> print karta hai. Wajah wahi hai jo stage mein thi: galat check ke baad aage badhna galat code ko aage le jaata hai. Gate stage se ek kadam aage hai. Stage pipeline rokta hai. Gate merge rokta hai. Dono ka idea same hai, jagah alag hai. Is page pe Jenkins nahi chal raha aur koi merge button nahi hai. Aap fixed string <code>fail</code> se <code>block</code> dekhte ho. Fail ko warning mat banao jo merge hone de. Warning chhup jaati hai. Block rukta hai.</p>
+<h3 id="hi-not-run-pass-nahi-hai"><a href="#hi-not-run-pass-nahi-hai">Not-run pass nahi hai</a></h3>
+<p>Tests <code>not-run</code> hon to bhi <code>block</code> hai. Yeh is chapter ka naya hissa hai. Not-run ka matlab check chala hi nahi. Report wale chapter mein ise skip kaha gaya tha. Gate ke liye skip aur not-run dono ka matlab yahi hai: result bana hi nahi. Result bina pass nahi hota. Isliye gate use pass nahi maanta. Sirf word <code>pass</code> line <code>pass</code> deta hai. Program doosri file pehle not-run pe <code>block</code> print karta hai, phir pass pe <code>pass</code>. Dono lines isliye hain taaki aap dekh sako ki block default hai aur pass ek khaas word hai. Khaali report, gayab job, ya skip, teeno not-run ki tarah padhe jaate hain is lesson mein. Unhe green mat likho.</p>
+<h3 id="hi-ek-fail-kaafi-hai"><a href="#hi-ek-fail-kaafi-hai">Ek fail kaafi hai</a></h3>
+<p>Gate average nahi nikalta. Teen checks mein se do pass hon aur ek fail, to word pass nahi banta. Is lesson mein program ek hi check dikhata hai, tests, taaki rule saaf rahe. Wahi rule kai checks pe lagta hai: koi ek chosen check pass na ho, merge rukta hai. Khali string bhi pass nahi hai. <code>&quot;&quot;</code> word <code>pass</code> ke barabar nahi. Not-run, skip, aur khali, teeno block hain. Report ka green count gate ko dhokha de sakta hai agar us count mein skip chhupa ho. Gate count nahi padhta. Gate word padhta hai. Word pass ke alawa sab block hai. Isliye doosra program do cases print karta hai, ek block aur ek pass, taaki aap dekh sako pass kitna patla rule hai. Koi server is word ko merge button se nahi jodta. Yeh page sirf rule hai.</p>
+<table><thead><tr><th></th><th>Pass</th><th>Fail</th><th>Not-run</th></tr></thead><tbody><tr><td>Kya hai</td><td>Chuna hua check sahi nikla</td><td>Check chala, result galat</td><td>Check chala hi nahi</td></tr><tr><td>Syntax</td><td><code>pass</code></td><td><code>block</code></td><td><code>block</code></td></tr><tr><td>Kab use karo</td><td>Merge jaane de</td><td>Merge roko</td><td>Merge roko</td></tr><tr><td>Speed ya memory</td><td>Ek chala hua sahi check</td><td>Ek chala hua galat check</td><td>Koi run nahi</td></tr><tr><td>Common pitfall</td><td>Har green count ko pass kehna</td><td>Fail ko warning bana dena</td><td>Not-run ko pass likh dena</td></tr></tbody></table>
+<p>Sirf <code>pass</code> pe gate kholo, kyunki fail aur not-run dono ka matlab hai ki chuna hua check pass nahi hua. Agar report pass 2 dikhaye aur skip 1 chhupa de, gate phir bhi word maangta hai. Word pass na mile to block rehta hai. Count ka green hona gate ko nahi kholta. Yahi wajah hai ki program strings compare karta hai, totals nahi.</p>
+<p>Yeh words lesson rules hain. Koi company ki pipeline yahan merge nahi kar rahi. Koi server start nahi hota.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehla program tests fail dekhta hai. Line kya hogi?</p>
+<figure class="code"><figcaption><span>GateFail.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GateFail {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a failed test blocks the merge</span>
+        String tests = <span class="tok-s">&quot;fail&quot;</span>;
+        <span class="tok-k">if</span> (tests.equals(<span class="tok-s">&quot;fail&quot;</span>)) {
+            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>block</code></pre></figure>
+<p>Tests <code>fail</code> hain, isliye line <code>block</code> hai. Merge nahi hota, is lesson ke rule mein. Yeh kisi server ka button nahi hai. Fixed string hai. Gate average nahi nikalta, isliye ek fail kaafi hai. Doosre checks ka pass is line ko pass nahi bana deta.</p>
+<p>Doosra program not-run aur pass dono dekhta hai. Pehli line kya hogi, aur doosri?</p>
+<figure class="code"><figcaption><span>GateCases.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GateCases {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// not-run blocks; only the word pass opens the gate</span>
+        String missed = <span class="tok-s">&quot;not-run&quot;</span>;
+        String clean = <span class="tok-s">&quot;pass&quot;</span>;
+        <span class="tok-k">if</span> (missed.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
+        }
+        <span class="tok-k">if</span> (clean.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>block
+pass</code></pre></figure>
+<p>Pehli line <code>block</code> hai kyunki <code>not-run</code> pass nahi hai. Doosri line <code>pass</code> hai kyunki word exactly <code>pass</code> hai. Sirf yahi word gate kholta hai. Koi network nahi khuli. Khali string bhi is program mein pass nahi banti, kyunki woh <code>pass</code> ke barabar nahi hoti.</p>
+<p>Khud try karo. Tests ka word <code>skip</code> ho to doosre program jaisa check use pass kyun nahi maanta?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>skip</code> word <code>pass</code> nahi hai, isliye line <code>block</code> hogi. Skip aur not-run dono ka matlab check chala nahi. Result bana hi nahi, isliye gate pass nahi deta. Sirf exact word pass merge ko is lesson mein jaane deta hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Tests fail hone pe bhi merge ko jaane dena.</li><li>Not-run ko pass likh dena. Check chala hi nahi.</li><li>Skip ko gate ke liye pass maan lena. Result hai hi nahi.</li><li>Green count ko gate ka pass keh dena jab usme skips hon.</li><li>Is page ke <code>block</code> ko kisi company ki live pipeline keh dena. Yeh lesson rule hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. Rule.</strong> Bina naam ke gate adhoora hai. Sirf quality bolna kaafi nahi. Is yaml mein list hai: unit, no_critical_bug. Paytm ke extra checks, jaise security scan, aap jodte nahi jab tak file mein na hon. Security scan not in file. Aap list padhte ho. fail_stops_release true ka matlab classroom mein fail release ko aage nahi jaane deta. Live pipeline nahi hai, isliye aaj koi release nahi ruki. Example output mein dono naam aur not fired likho.</li><li><strong>2. Kya bahar hai.</strong> Flaky UI gate pe ho to release bina product badle ruk jaati hai. Is classroom rule ne UI ko list se bahar rakha. Pyramid ne UI ko chhota rakha. Dono ek hi reason se: timing, animation, shared data. Paytm ka UI suite is list mein nahi aata. Aap use jodte nahi. Information ke taur pe UI chal sakta hai jab project ho. Rukne ka kaam unit aur named bug check ka hai, is lesson mein.</li><li><strong>3. Track band.</strong> CI track yahan band hota hai. Aapne Groovy stage dekha, Actions yaml dekhi, report counts padhe, pyramid shape samjha, aur ab gate. Kisi bhi page pe Jenkins, Actions, JMeter, ya k6 start nahi hua. Paytm, Google, LinkedIn, Zomato, Uber stories the. Policies nahi. mvn -B test dono pipeline files mein text tha. Gate us command ka natija nahi hai jab tak run na ho.</li><li><strong>4. Bolna.</strong> Ek minute: quality gate release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain. Run nahi hua, isliye not fired. Paytm ki policy nahi hai. UI is list mein nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>5. Edge.</strong> Lesson choice hai, policy nahi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Quality gate kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pipeline rule jo release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug.</p>
-<ol><li>Paytm policy nahi hai.</li><li>fail_stops_release true hai.</li><li>Live pipeline nahi hai.</li><li>not fired hai.</li></ol>
-<p><strong>Edges:</strong> Security scan not in file.</p></div></details>
-<ol start="2"><li>Gate fire kyun nahi hui?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Check chala nahi. mvn -B test text tha. Jo run nahi hua uspe fire nahi hoti.</p>
-<ol><li>not run aur not fired.</li><li>SUCCESS nahi tha.</li><li>Tick nahi tha.</li><li>Green claim mana hai.</li></ol>
-<p><strong>Edges:</strong> Aaj koi release nahi ruki.</p></div></details>
-<ol start="3"><li>UI gate pe kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> UI flaky ho sakta hai. Bina product badle release ruk jaayegi. Flaky ka matlab wahi hai.</p>
-<ol><li>Timing, animation, shared data.</li><li>Pyramid ne UI chhota rakha.</li><li>Information ho sakta hai.</li><li>Paytm UI suite nahi jodte.</li></ol>
-<p><strong>Edges:</strong> Lesson choice hai, policy nahi.</p></div></details>
-<ol start="4"><li>Bug count kyun nahi likhte?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> List file mein nahi hai. 3 critical invent hai. not in file likho.</p>
-<ol><li>Zero bugs claim nahi.</li><li>Screenshot nahi.</li><li>Check ka naam hai, list nahi.</li><li>Paytm tracker nahi dekha.</li></ol>
-<p><strong>Edges:</strong> Naam likha hai, count nahi.</p></div></details>
-<ol start="5"><li>70 aur 12 gate pe kyun nahi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 70 picture hai. 12 report hai. Gate ke do naam hain. Mix jhoot hai.</p>
-<ol><li>Coverage percent nahi hai.</li><li>50 users bhi nahi.</li><li>Load command alag hai.</li><li>Slide pe sirf naam aur not fired.</li></ol>
-<p><strong>Edges:</strong> Percent jodte hi jhoot shuru.</p></div></details>
-<ol start="6"><li>Assignment mein fired true kyun nahi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Aap rule ka text likhte ho, run ka natija nahi. Runner nahi hai.</p>
-<ol><li>Sirf unit check.</li><li>Purani file mat badalna.</li><li>Wallet id nahi.</li><li>UI mat jodna.</li></ol>
-<p><strong>Edges:</strong> not fired likho.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Nayi yaml: checks sirf unit, fail_stops_release true, label classroom rule, not_a_live_pipeline true. no_critical_bug aur UI mat jodo. Paytm wallet id nahi. Purani file mat badalna. Example output: one check unit, not fired, not a Paytm policy.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Quality gate kya hota hai?</summary><div class="qa__a prose"><p>Pipeline rule jo release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain.</p>
-<p>Yeh Paytm policy nahi hai. fail_stops_release true hai. Live pipeline nahi hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>not fired kyun likhte ho?</summary><div class="qa__a prose"><p>Gate tab fire hoti hai jab check chale aur fail ho. Yahan unit chala nahi.</p>
-<p>Jenkins aur Actions text the. Green claim nahi. Aaj release nahi ruki.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>UI is list mein kyun nahi?</summary><div class="qa__a prose"><p>UI flaky ho sakta hai. Bina product badle release ruk jaati hai.</p>
-<p>Pyramid ne use chhota rakha. Gate ne use bahar rakha. Dono lesson choices hain.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Bug count kyun gayab hai?</summary><div class="qa__a prose"><p>Check ka naam hai, open list nahi. 3 critical invent hai.</p>
-<p>not in file likho. Paytm tracker ka screenshot nahi hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Pyramid aur report gate se alag kyun hain?</summary><div class="qa__a prose"><p>70 picture hai. 12 counts hain. Gate ke paas do naam hain.</p>
-<p>Percent file mein nahi. Ek slide pe teenon jhoot ban jaate hain.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>SDET in files se kya kehta hai?</summary><div class="qa__a prose"><p>Stage text hai, workflow text hai, report assumption hai, pyramid shape hai, gate rule hai.</p>
-<p>Koi live claim nahi. not fired. Paytm story hai, source yaml hai.</p></div></details></div>
+<ul><li><strong>Gate.</strong> Chuna hua check pass na ho to merge rukta hai. Is lesson mein check tests hai.</li><li><strong>Fail.</strong> Tests fail hon to line <code>block</code> hai. Warning se kaam nahi chalta.</li><li><strong>Not-run.</strong> Tests not-run hon to bhi <code>block</code> hai. Chala hi nahi, woh pass nahi.</li><li><strong>Only pass.</strong> Word <code>pass</code> hi doosri line <code>pass</code> deta hai. Baaki block hai.</li><li><strong>No server.</strong> Koi merge server yahan nahi chal raha. Words fixed strings hain.</li></ul>
+<p>Agla kaam SDET project Desk suite hai. Wahan ek UI check aur ek API check ek main mein chalenge, phir gate dono words padhega.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Tests <code>fail</code> aur tests <code>not-run</code> dono pe gate kya karta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono pe line <code>block</code> hai. Fail ka matlab check chala aur galat tha. Not-run ka matlab check chala hi nahi. Dono mein chuna hua check pass nahi hua, isliye merge rukta hai. Sirf word pass gate kholta hai. Koi server yahan merge nahi karta.</p></div></details>
+<ol start="2"><li>Skip gate ke liye pass kyun nahi hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Skip ka matlab check chala nahi, report wale chapter ki tarah. Result bana hi nahi. Gate pass sirf tab deta hai jab word pass ho. Skip us word ke barabar nahi hai, isliye block hai. Yeh lesson rule hai, live pipeline nahi.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Quality gate kya karta hai?</summary><div class="qa__a prose"><p>Quality gate merge rokta hai jab chuna hua check pass na ho. Is lesson mein woh check tests hai. Fail pe block hai, not-run pe bhi block hai, aur sirf word pass pe pass hai. Koi merge server is page pe nahi chal raha. Aap fixed strings se rule dikhate ho.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Not-run pass kyun nahi hai?</summary><div class="qa__a prose"><p>Not-run ka matlab check chala hi nahi. Result bana hi nahi, isliye use sahi nahi keh sakte. Report mein ise skip bhi kehte hain. Gate ke liye dono ka matlab same hai: pass nahi. Program pehli line block print karta hai jab word not-run ho. Green count is baat ko chhupa sakta hai, gate nahi chhupata.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Gate aur Jenkins stage mein farak kya hai?</summary><div class="qa__a prose"><p>Stage pipeline rokta hai jab suite fail ho. Gate merge rokta hai jab chuna hua check pass na ho. Idea same hai, jagah alag hai. Is page pe Jenkins nahi chal raha aur koi merge nahi ho raha. Dono rules lesson text hain. Fail ko warning mat banana, kyunki warning aage badhne deti hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Sirf pass hi gate kyun kholta hai?</summary><div class="qa__a prose"><p>Pass ka matlab chuna hua check chala aur sahi nikla. Fail galat result hai. Not-run missing result hai. Teeno mein se sirf pass merge ko jaane de sakta hai, is lesson mein. Program do lines dikhata hai: not-run pe block, pass pe pass. Koi company pipeline yahan merge nahi kar rahi.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../test-pyramid/"><span>Pichla</span><strong>The Test Pyramid</strong></a><span></span></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Testing in CI/CD</a> · Chapter 5 of 5</p>
-      <p class="lede">A quality gate is a pipeline rule that stops a release when a chosen check fails. Unit and no critical bug are classroom checks. Not a Paytm policy.</p>
+      <p class="lede">A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass.</p>
       <ul class="meta">
-        <li>13 min read</li>
-        <li><a class="tag" href="../../../search/?tag=quality-gate">quality-gate</a> <a class="tag" href="../../../search/?tag=release">release</a> <a class="tag" href="../../../search/?tag=checks">checks</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=quality-gate">quality-gate</a> <a class="tag" href="../../../search/?tag=merge">merge</a> <a class="tag" href="../../../search/?tag=not-run">not-run</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-rule">1. The rule</a><ol><li><a href="#en-11-the-checks">1.1 The checks</a></li><li><a href="#en-12-not-fired">1.2 Not fired</a></li></ol></li><li><a href="#en-2-what-stays-out">2. What stays out</a><ol><li><a href="#en-21-ui-stays-out">2.1 UI stays out</a></li><li><a href="#en-22-numbers-stay-out">2.2 Numbers stay out</a></li></ol></li><li><a href="#en-3-track-close">3. Track close</a><ol><li><a href="#en-31-what-you-learned">3.1 What you learned</a></li><li><a href="#en-32-remember">3.2 Remember</a></li></ol></li><li><a href="#en-4-what-you-say">4. What you say</a><ol><li><a href="#en-41-one-minute">4.1 One minute</a></li><li><a href="#en-42-close">4.2 Close</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>A quality gate is a pipeline rule that stops a release when a chosen check fails. Chosen means the name is written down, not guessed. In this lesson there are two checks: unit, and no_critical_bug. fail_stops_release is true. This is not a Paytm policy. You have not seen their release process. The label is classroom rule. not_a_live_pipeline is true. If unit fails, the classroom rule would stop the release, but unit did not run here. Jenkins and Actions were text. The state is not run. A gate does not fire on a run that never happened.</p>
-<p>The pyramid was a shape: many fast unit checks, fewer service checks, and very few slow UI checks. A gate is not a shape. A gate is a stop. UI is not in this gate, because UI can be flaky. Flaky means a test passes and fails with no product change. That kind of check would stop a release for no product reason. So the classroom checks are unit and no_critical_bug. The bug list is not in this file. You do not invent a critical-bug count. You write bug list not in file. You do not know the open bugs at Paytm. 70, 20, and 10 are not inputs to this rule.</p>
-<h2 id="en-1-the-rule"><a href="#en-1-the-rule">1. The rule</a></h2>
-<h3 id="en-11-the-checks"><a href="#en-11-the-checks">1.1 The checks</a></h3>
-<p>A gate without names is thin. Saying only the word quality is not enough. This yaml lists unit and no_critical_bug. You do not add extra checks at a company like Paytm, such as a security scan, until they are in the file. Security scan is not in file. You read the list. fail_stops_release true means, in the classroom, a fail does not let the release go forward. There is no live pipeline, so no release stopped today. In the example output write both names and not fired.</p>
-<p>no_critical_bug means the file expects no critical bug to be open. The open list is not here. You do not claim zero bugs. You say the check is named and the list is absent. There is no screenshot of a Paytm bug tracker. If someone writes 3 critical, you remove it. That number is not in the lesson.</p>
-<h3 id="en-12-not-fired"><a href="#en-12-not-fired">1.2 Not fired</a></h3>
-<p>A gate fires when a check runs and fails. Here the check did not run. So there is no pass, no fail, and no fired. The third word is not fired, next to not run. The sentence that a Paytm release is green is forbidden. You did not see a release. There was no Jenkins SUCCESS either. There was no Actions tick either. A gate does not run itself from those two pieces of text.</p>
-<p>If a runner exists tomorrow and unit fails, the classroom rule will stop the release. Even then, do not call it a Paytm policy until their file exists. Today's output stays not fired. In the assignment, do not write fired true either. You write the text of a rule, not the outcome of a run.</p>
-<h2 id="en-2-what-stays-out"><a href="#en-2-what-stays-out">2. What stays out</a></h2>
-<h3 id="en-21-ui-stays-out"><a href="#en-21-ui-stays-out">2.1 UI stays out</a></h3>
-<p>If flaky UI sits on the gate, the release stops with no product change. This classroom rule kept UI off the list. The pyramid kept UI small. Both share one reason: timing, animation, and shared data. A UI suite at Paytm does not enter this list. You do not add it. UI can run as information when you have a project. In this lesson, stopping belongs to unit and to the named bug check.</p>
-<p>Assignment: a new yaml whose only check is unit, with fail_stops_release true, label classroom rule, and not_a_live_pipeline true. Do not put no_critical_bug in that new file, so a one-check gate is visible. Do not write a Paytm wallet id. Do not add UI. Example output: one check unit, not fired, not a Paytm policy. Do not edit the old two-check file.</p>
-<h3 id="en-22-numbers-stay-out"><a href="#en-22-numbers-stay-out">2.2 Numbers stay out</a></h3>
-<p>People fill a gate with percents. 80 percent coverage, 99 percent pass. This file has no percent at all. Do not invent Paytm coverage and say it. 12 tests and 1 failed belong to the report file. 70 belongs to the pyramid picture. Do not stick the three on one slide. The gate slide has only two names, the flag, and not fired. That is clear. The moment you add a percent, a lie starts.</p>
-<p>The 50 users from performance are not in this gate either. A load command was not mvn -B test. The gate joins to unit text, not to JMeter. Paytm traffic does not prove this rule. You keep the layers apart. That is what an SDET does: shape apart, report apart, rule apart, load apart. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h2 id="en-3-track-close"><a href="#en-3-track-close">3. Track close</a></h2>
-<h3 id="en-31-what-you-learned"><a href="#en-31-what-you-learned">3.1 What you learned</a></h3>
-<p>The CI track closes here. You saw a Groovy stage, an Actions yaml, report counts, the pyramid shape, and now a gate. On no page did Jenkins, Actions, JMeter, or k6 start. Paytm, Google, LinkedIn, Zomato, and Uber were stories. Not policies. mvn -B test was text in both pipeline files. A gate is not the outcome of that command until a run exists.</p>
-<p>A fresher can now say this. A test pyramid is many fast unit checks, fewer service checks, and very few UI checks. A quality gate stops a release when a chosen check fails. The chosen checks here are unit and no_critical_bug. Nothing fired. Paytm is the story. That is a full answer without an account.</p>
-<h3 id="en-32-remember"><a href="#en-32-remember">3.2 Remember</a></h3>
-<p>Four lines. A quality gate is a pipeline rule that stops a release when a chosen check fails. The names are unit and no_critical_bug. not fired, because there was no run. UI is not on the list, because it can be flaky. Not a Paytm policy. Bug count is not in the file. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<p>The testing modules of the SDET track end here. You have read basics, UI, API, frameworks, performance, and CI. Wherever a tool was missing, you showed the shape with text or with plain Java. The gate is text too. It did not fire. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h2 id="en-4-what-you-say"><a href="#en-4-what-you-say">4. What you say</a></h2>
-<h3 id="en-41-one-minute"><a href="#en-41-one-minute">4.1 One minute</a></h3>
-<p>One minute: a quality gate stops a release when a chosen check fails. Here the checks are unit and no_critical_bug. There was no run, so not fired. It is not a Paytm policy. UI is not on the list. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<p>If they ask for a bug count, say not in file. If they ask for coverage, say not in file. The names and the flag are enough. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h3 id="en-42-close"><a href="#en-42-close">4.2 Close</a></h3>
-<p>Paytm is the story. The source is the gate yaml. 70 and 12 live in other files. You do not bring them onto the gate slide. This is the end of the track. not fired. classroom rule. not a live pipeline. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<p>You can now say the stage, the workflow, the report, the pyramid, and the gate apart from each other. None of them is a live claim. That is the first honest answer of an SDET. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
-<p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
-<p>This is a classroom gate. The release stops when a chosen check fails. It did not fire here.</p>
-<figure class="code"><figcaption><span>gate-lesson.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>gate: lesson
-checks:
-  - unit
-  - no_critical_bug
-fail_stops_release: true
-label: classroom rule
-not_a_live_pipeline: true</code></pre></figure>
-<p>Example output, not run in CI:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>gate lesson
-checks unit and no_critical_bug
-fail stops the release
-not fired
-label classroom rule
-not a Paytm policy</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
-<p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
-<p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A quality gate stops a release when a chosen check fails." aria-label="Play: A quality gate stops a release when a chosen check fails.">🔊</button><span class="speak__say">A quality gate stops a release when a chosen check fails.</span><span class="speak__gloss">A chosen check can stop a release.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The checks here are unit and no critical bug." aria-label="Play: The checks here are unit and no critical bug.">🔊</button><span class="speak__say">The checks here are unit and no critical bug.</span><span class="speak__gloss">Two named checks.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The gate did not fire because nothing ran." aria-label="Play: The gate did not fire because nothing ran.">🔊</button><span class="speak__say">The gate did not fire because nothing ran.</span><span class="speak__gloss">not fired.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="UI is not on this gate because it can be flaky." aria-label="Play: UI is not on this gate because it can be flaky.">🔊</button><span class="speak__say">UI is not on this gate because it can be flaky.</span><span class="speak__gloss">UI stays off the gate.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is a classroom rule, not a Paytm policy." aria-label="Play: This is a classroom rule, not a Paytm policy.">🔊</button><span class="speak__say">This is a classroom rule, not a Paytm policy.</span><span class="speak__gloss">Not a Paytm policy.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Bug count and coverage are not in the file." aria-label="Play: Bug count and coverage are not in the file.">🔊</button><span class="speak__say">Bug count and coverage are not in the file.</span><span class="speak__gloss">Not in the file.</span></li></ul>
-  </div>
-<p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-gate-reads-one-chosen-check">The gate reads one chosen check</a></li><li><a href="#en-fail-is-a-block">Fail is a block</a></li><li><a href="#en-not-run-is-not-a-pass">Not-run is not a pass</a></li><li><a href="#en-one-fail-is-enough">One fail is enough</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>If a merge happens while tests are fail, the wrong code moves into the next person's branch, and a gate is the rule that stops that merge. Without a gate, a fail in the report stays a line, not a stop. An interviewer asks why not-run is not a pass, and why a skip is not a pass when the check did not run. Where you'll see this in a real job: a gate reads the checks you chose, and the merge stops when one of them is not pass. No server merges anything on this page, and you read the rule in plain Java.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass. The English name for this rule is quality gate. Block means the merge stops. Pass means the chosen check came out right.</p>
+<p>Tiny example: when tests are <code>fail</code>, the line is <code>block</code>. When tests are <code>not-run</code>, the line is also <code>block</code>. The line is <code>pass</code> only when tests are <code>pass</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-gate-reads-one-chosen-check"><a href="#en-the-gate-reads-one-chosen-check">The gate reads one chosen check</a></h3>
+<p>The gate does not read every file. It reads the check you chose, tests in this lesson. The word for tests can be <code>pass</code>, <code>fail</code>, or <code>not-run</code>. The gate keeps the three apart. If you want to add another check later, it needs its own rule. This page has only tests, so one rule stays clear. A merge means letting the code move into the next part. The gate stops that move when the word is not pass. No git server is running here. The program only prints a word.</p>
+<h3 id="en-fail-is-a-block"><a href="#en-fail-is-a-block">Fail is a block</a></h3>
+<p>When tests are <code>fail</code>, the program prints <code>block</code>. The reason is the same one the stage had: moving on after a wrong check carries the wrong code forward. The gate is one step past the stage. The stage stops a pipeline. The gate stops a merge. The idea is the same, and the place is different. Jenkins is not running on this page, and there is no merge button. You see <code>block</code> from the fixed string <code>fail</code>. Do not turn a fail into a warning that still allows the merge. A warning gets missed. A block stops.</p>
+<h3 id="en-not-run-is-not-a-pass"><a href="#en-not-run-is-not-a-pass">Not-run is not a pass</a></h3>
+<p>When tests are <code>not-run</code>, the line is still <code>block</code>. This is the new part of this chapter. Not-run means the check did not run. The report chapter called that a skip. For the gate, skip and not-run both mean the same thing: no result was produced. Without a result there is no pass. That is why the gate does not treat it as pass. Only the word <code>pass</code> produces the line <code>pass</code>. The second program prints <code>block</code> for not-run first, then <code>pass</code> for pass. Both lines are there so you can see that block is the ordinary answer and pass is one specific word. An empty report, a missing job, or a skip are all read like not-run in this lesson. Do not write them as green.</p>
+<h3 id="en-one-fail-is-enough"><a href="#en-one-fail-is-enough">One fail is enough</a></h3>
+<p>The gate does not take an average. If two of three checks are pass and one is fail, the word pass is not earned. In this lesson the program shows one check, tests, so the rule stays clear. The same rule applies to many checks: if any one chosen check is not pass, the merge stops. An empty string is not pass either. <code>&quot;&quot;</code> is not equal to the word <code>pass</code>. Not-run, skip, and empty are all block. A green count in a report can fool the gate if a skip is hiding inside that count. The gate does not read the count. The gate reads the word. Everything other than the word pass is block. That is why the second program prints two cases, one block and one pass, so you can see how narrow pass is. No server joins this word to a merge button. This page is only the rule.</p>
+<table><thead><tr><th></th><th>Pass</th><th>Fail</th><th>Not-run</th></tr></thead><tbody><tr><td>What it is</td><td>The chosen check came out right</td><td>The check ran, the result was wrong</td><td>The check did not run</td></tr><tr><td>Syntax</td><td><code>pass</code></td><td><code>block</code></td><td><code>block</code></td></tr><tr><td>When to use</td><td>Let the merge move</td><td>Stop the merge</td><td>Stop the merge</td></tr><tr><td>Speed or memory</td><td>One check that ran and was right</td><td>One check that ran and was wrong</td><td>No run</td></tr><tr><td>Common pitfall</td><td>Calling every green count a pass</td><td>Turning a fail into a warning</td><td>Writing not-run as pass</td></tr></tbody></table>
+<p>Open the gate only on <code>pass</code>, because fail and not-run both mean the chosen check did not pass.</p>
+<p>These words are lesson rules. No company's pipeline is merging here. No server starts.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The first program looks at tests that are fail. What will the line be?</p>
+<figure class="code"><figcaption><span>GateFail.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GateFail {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a failed test blocks the merge</span>
+        String tests = <span class="tok-s">&quot;fail&quot;</span>;
+        <span class="tok-k">if</span> (tests.equals(<span class="tok-s">&quot;fail&quot;</span>)) {
+            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>block</code></pre></figure>
+<p>Tests are <code>fail</code>, so the line is <code>block</code>. The merge does not happen, in this lesson's rule. This is not a button on a server. It is a fixed string.</p>
+<p>The second program looks at both not-run and pass. What will the first line be, and the second?</p>
+<figure class="code"><figcaption><span>GateCases.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GateCases {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// not-run blocks; only the word pass opens the gate</span>
+        String missed = <span class="tok-s">&quot;not-run&quot;</span>;
+        String clean = <span class="tok-s">&quot;pass&quot;</span>;
+        <span class="tok-k">if</span> (missed.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
+        }
+        <span class="tok-k">if</span> (clean.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>block
+pass</code></pre></figure>
+<p>The first line is <code>block</code> because <code>not-run</code> is not pass. The second line is <code>pass</code> because the word is exactly <code>pass</code>. That is the only word that opens the gate. No network opened.</p>
+<p>Try it yourself. If the tests word is <code>skip</code>, why does a check like the second program not treat it as pass?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>skip</code> is not the word <code>pass</code>, so the line is <code>block</code>. Skip and not-run both mean the check did not run. No result was produced, so the gate does not give pass. Only the exact word pass lets the merge move in this lesson.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Letting the merge move when tests are fail.</li><li>Writing not-run as pass. The check did not run.</li><li>Treating a skip as pass for the gate. There is no result.</li><li>Calling a green count the gate's pass when that count includes skips.</li><li>Calling this page's <code>block</code> a company's live pipeline. It is a lesson rule.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. The rule.</strong> A gate without names is thin. Saying only the word quality is not enough. This yaml lists unit and no_critical_bug. You do not add extra checks at a company like Paytm, such as a security scan, until they are in the file. Security scan is not in file. You read the list. fail_stops_release true means, in the classroom, a fail does not let the release go forward. There is no live pipeline, so no release stopped today. In the example output write both names and not fired.</li><li><strong>2. What stays out.</strong> If flaky UI sits on the gate, the release stops with no product change. This classroom rule kept UI off the list. The pyramid kept UI small. Both share one reason: timing, animation, and shared data. A UI suite at Paytm does not enter this list. You do not add it. UI can run as information when you have a project. In this lesson, stopping belongs to unit and to the named bug check.</li><li><strong>3. Track close.</strong> The CI track closes here. You saw a Groovy stage, an Actions yaml, report counts, the pyramid shape, and now a gate. On no page did Jenkins, Actions, JMeter, or k6 start. Paytm, Google, LinkedIn, Zomato, and Uber were stories. Not policies. mvn -B test was text in both pipeline files. A gate is not the outcome of that command until a run exists.</li><li><strong>4. What you say.</strong> One minute: a quality gate stops a release when a chosen check fails. Here the checks are unit and no_critical_bug. There was no run, so not fired. It is not a Paytm policy. UI is not on the list. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</li><li><strong>5. Edge.</strong> A security scan is not in the file.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>What is a quality gate?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A pipeline rule that stops a release when a chosen check fails. Here, unit and no_critical_bug.</p>
-<ol><li>It is not a Paytm policy.</li><li>fail_stops_release is true.</li><li>There is no live pipeline.</li><li>It is not fired.</li></ol>
-<p><strong>Edges:</strong> A security scan is not in the file.</p></div></details>
-<ol start="2"><li>Why did the gate not fire?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The check did not run. mvn -B test was text. A gate does not fire on a run that never happened.</p>
-<ol><li>not run and not fired.</li><li>There was no SUCCESS.</li><li>There was no tick.</li><li>A green claim is forbidden.</li></ol>
-<p><strong>Edges:</strong> No release stopped today.</p></div></details>
-<ol start="3"><li>Why is UI not on the gate?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> UI can be flaky. The release would stop with no product change. That is what flaky means.</p>
-<ol><li>Timing, animation, shared data.</li><li>The pyramid kept UI small.</li><li>It can be information.</li><li>You do not add a Paytm UI suite.</li></ol>
-<p><strong>Edges:</strong> It is a lesson choice, not a policy.</p></div></details>
-<ol start="4"><li>Why not write a bug count?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The list is not in the file. 3 critical is an invention. Write not in file.</p>
-<ol><li>There is no claim of zero bugs.</li><li>No screenshot.</li><li>The check has a name, not a list.</li><li>You did not see a Paytm tracker.</li></ol>
-<p><strong>Edges:</strong> The name is written. The count is not.</p></div></details>
-<ol start="5"><li>Why are 70 and 12 not on the gate?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 70 is a picture. 12 is a report. The gate has two names. The mix is a lie.</p>
-<ol><li>There is no coverage percent.</li><li>50 users are not here either.</li><li>A load command is separate.</li><li>The slide has only names and not fired.</li></ol>
-<p><strong>Edges:</strong> A percent is where a lie starts.</p></div></details>
-<ol start="6"><li>Why not write fired true in the assignment?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> You write the text of a rule, not the outcome of a run. There is no runner.</p>
-<ol><li>Only the unit check.</li><li>Do not edit the old file.</li><li>No wallet id.</li><li>Do not add UI.</li></ol>
-<p><strong>Edges:</strong> Write not fired.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>New yaml: checks only unit, fail_stops_release true, label classroom rule, not_a_live_pipeline true. Do not add no_critical_bug or UI. No Paytm wallet id. Do not edit the old file. Example output: one check unit, not fired, not a Paytm policy.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is a quality gate?</summary><div class="qa__a prose"><p>A pipeline rule that stops a release when a chosen check fails. Here the checks are unit and no_critical_bug.</p>
-<p>This is not a Paytm policy. fail_stops_release is true. There is no live pipeline.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why do you write not fired?</summary><div class="qa__a prose"><p>A gate fires when a check runs and fails. Unit did not run here.</p>
-<p>Jenkins and Actions were text. There is no green claim. No release stopped today.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why is UI not on this list?</summary><div class="qa__a prose"><p>UI can be flaky. The release would stop with no product change.</p>
-<p>The pyramid kept it small. The gate kept it out. Both are lesson choices.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is the bug count absent?</summary><div class="qa__a prose"><p>The check has a name, not an open list. 3 critical is an invention.</p>
-<p>Write not in file. There is no screenshot of a Paytm tracker.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why are the pyramid and the report apart from the gate?</summary><div class="qa__a prose"><p>70 is a picture. 12 is counts. The gate has two names.</p>
-<p>There is no percent in the file. All three on one slide become a lie.</p></div></details>
-<details class="note qa" id="en-q6"><summary>What does an SDET say from these files?</summary><div class="qa__a prose"><p>The stage is text, the workflow is text, the report is an assumption, the pyramid is a shape, and the gate is a rule.</p>
-<p>There is no live claim. not fired. Paytm is the story. The source is the yaml.</p></div></details></div>
+<ul><li><strong>Gate.</strong> The merge stops when the chosen check did not pass. In this lesson the check is tests.</li><li><strong>Fail.</strong> When tests are fail, the line is <code>block</code>. A warning does not do this job.</li><li><strong>Not-run.</strong> When tests are not-run, the line is still <code>block</code>. It did not run, so it is not a pass.</li><li><strong>Only pass.</strong> Only the word <code>pass</code> makes the second line <code>pass</code>. Everything else is block.</li><li><strong>No server.</strong> No merge server is running here. The words are fixed strings.</li></ul>
+<p>The next piece of work is the SDET project Desk suite. There one UI check and one API check will run in one main, and then a gate will read both words.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does the gate do for tests <code>fail</code> and for tests <code>not-run</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The line is <code>block</code> for both. Fail means the check ran and was wrong. Not-run means the check did not run. In both cases the chosen check did not pass, so the merge stops. Only the word pass opens the gate. No server merges anything here.</p></div></details>
+<ol start="2"><li>Why is a skip not a pass for the gate?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Skip means the check did not run, as in the report chapter. No result was produced. The gate gives pass only when the word is pass. Skip is not equal to that word, so the line is block. This is a lesson rule, not a live pipeline.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does a quality gate do?</summary><div class="qa__a prose"><p>A quality gate blocks the merge when a chosen check did not pass. In this lesson that check is tests. Fail is block, not-run is also block, and only the word pass is pass. No merge server is running on this page. You show the rule with fixed strings.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is not-run not a pass?</summary><div class="qa__a prose"><p>Not-run means the check did not run. No result was produced, so you cannot call it right. The report also calls that a skip. For the gate both mean the same thing: not a pass. The program prints block on the first line when the word is not-run. A green count can hide this. The gate does not hide it.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is the difference between the gate and a Jenkins stage?</summary><div class="qa__a prose"><p>A stage stops a pipeline when the suite fails. A gate stops a merge when a chosen check did not pass. The idea is the same, and the place is different. Jenkins is not running on this page, and no merge is happening. Both rules are lesson text. Do not turn a fail into a warning, because a warning still lets you move on.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does only pass open the gate?</summary><div class="qa__a prose"><p>Pass means the chosen check ran and came out right. Fail is a wrong result. Not-run is a missing result. Of the three, only pass can let the merge move, in this lesson. The program shows two lines: block for not-run, pass for pass. No company pipeline is merging here.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../test-pyramid/"><span>Previous</span><strong>The Test Pyramid</strong></a><span></span></nav>
     </div>

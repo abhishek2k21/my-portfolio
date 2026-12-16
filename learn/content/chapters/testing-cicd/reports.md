@@ -2,262 +2,162 @@
 title: "Reading a Test Report"
 slug: reports
 section: testing-cicd
-code: none
-description: "12 tests, 1 failed, 0 skipped. Yeh lesson assumption hai. Zomato ka suite nahi. Tool start nahi hua."
-tags: [report, failed, skipped]
+description: "Report pass, fail, aur skip ginta hai. Fail ka matlab check chala aur result galat tha. Skip ka matlab check chala hi nahi. Green count skips chhupa sakta hai."
+tags: ["report", "fail", "skip"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Test report batata hai kitne tests chale, kitne fail hue, kitne skip hue. Is page pe koi runner nahi chala. File kehti hai tests 12, failed 1, skipped 0, tool_started false, label lesson assumption. 12 Zomato ke tests nahi hain. 1 failed unka bug nahi hai. Yeh classroom numbers hain. Aap inhe Jenkins ya Actions ka output mat kaho. Woh files command ka text thi, log nahi. Source yahi json hai. Example output mein 12, 1, 0, aur not a live suite likho.
+Sirf green count dekho ge to do checks chhoot sakte hain aur aap phir bhi pass bol doge. Fail aur skip alag hain: ek chala aur galat nikla, doosra chala hi nahi. Interviewer poochta hai skip ko pass kyun nahi kehte, aur fail wali line ko pehle kyun padhte ho. Asli job mein report teeno counts dikhati hai, aur review pehle fail kholta hai, green total nahi. Is page ke counts lesson counts hain, kisi company ki report nahi, aur green total akela is lesson mein kaafi nahi hota.
 
-Fail aur skip alag hain. Fail chala aur expected se alag nikla. Skip chala hi nahi. Is file mein skipped 0 hai, isliye aap skip ka reason invent nahi karte. 1 failed ko 1 skip mat banao. Zomato ke order flow ko broken mat kaho. Broken tab kehte hain jab run aur log hon. Yahan json hai. Fresher red bar dekh kar site down likh deta hai. Aap count padhte ho aur label padhte ho.
+## Definition
 
-## 1. Teen counts
+Report pass, fail, aur skip ginti hai. Fail ka matlab check chala aur result galat tha. Skip ka matlab check chala hi nahi. English mein in teen ko pass, fail, aur skip kehte hain. Green count ke saath skips hon to kaam chhup sakta hai.
 
-### 1.1 Math
+Chhota example: pass 2, fail 0, skip 0 ek saaf lesson row hai. Pass 2, fail 1, skip 1 pe program `read-the-fail` bhi kehta hai. Yeh lesson counts hain, measurement nahi.
 
-Pass file mein likha nahi hai. Aap 12 minus 1 minus 0 karke 11 nikaal sakte ho, aur use derived kaho, measured nahi. Zomato ke 11 green tests nahi hain. Derived line report mein alag honi chahiye. Agar koi pass 11 ko file ki key maan le, aap theek karte ho: the key is absent, the 11 is math. tool_started false ka matlab runner nahi tha, isliye 11 bhi log nahi hai.
+## How it works
 
-1 failed ko percent mat banao jab tak aap yeh na kaho 1 of 12. Akela 1 darata hai. Akela 8 percent bhi jhoot ho sakta hai agar total badle. Yahan total 12 hai, failed 1 hai, isliye about 8 percent derived hai, lesson math hai, Zomato ka fail rate nahi. Main sentence counts rakho: 12 tests, 1 failed, 0 skipped. Percent optional hai aur derived hona chahiye.
+### Fail chala, aur galat tha
 
-### 1.2 Fail versus skip
+Fail tab likha jaata hai jab check run hua aur actual expected se alag nikla. Check ne kaam kiya. Result galat tha. Isliye fail report ki sab se zaroori line hai. Aap use chhupaoge to bug report mein nahi aayega. Is lesson ki doosri row mein fail 1 hai. Ek check chala aur galat tha. Program us row ke baad `read-the-fail` print karta hai, taaki aap green pass 2 pe na ruk jao. Pass 2 yeh nahi kehta ki sab theek hai. Pass sirf un checks ko ginta hai jo chale aur sahi nikle. Fail alag column hai.
 
-Skip ko pass mat samajhna. Skip ko fail bhi mat samajhna. Woh teesri bucket hai. Is lesson mein bucket khali hai, 0. Reason not in file likho. Zomato ne test disable kiya, yeh sentence mana hai. Aap nahi jaante. 1 failed ka naam bhi file mein nahi hai. Test name not in file. Bina naam ke aap owner ko blame nahi karte. Aap count dete ho aur kehte ho the name is absent.
+### Skip chala hi nahi
 
-Agar agle din skipped 3 ho, woh naya file hoga, trend tab jab same suite do runs de. Yahan ek json hai, ek run nahi. Trend nahi. Zomato ke hafte ka graph nahi. Aap ek row likhte ho: tests 12, failed 1, skipped 0, source result json, label lesson assumption, tool not started. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+Skip tab hota hai jab check run hua hi nahi. Assumption false ho, ya koi line use ignore kar de, to check chup reh jaata hai. Chup ko pass kehna jhoot hai. Pass ka matlab result sahi tha. Skip ka matlab result hai hi nahi, kyunki check chala nahi. Is lesson mein skip 1 us doosri row pe hai. Ek check gayab hai. Green count us gayab ko cover kar sakta hai agar aap sirf pass padho. Isliye teeno numbers ek saath padhe jaate hain. Skip ko fail mat kaho. Fail ne result diya, galat. Skip ne result diya hi nahi. Dono ko ek word red mein milana report ko dhundhla karta hai.
 
-## 2. Source
+### Saaf row bhi teeno kehti hai
 
-### 2.1 Kaun sa file
+Pehli lesson row pass 2, fail 0, skip 0 hai. Yahan chhupa hua kaam nahi hai, is lesson ke numbers mein. Fail zero hai aur skip zero hai. Aap phir bhi skip column padhte ho. Column gayab ho to aap yeh nahi jaante ki zero tha ya report ne use chhoda. Isliye saaf row bhi teeno lines print karti hai. 2, 0, aur 1 lesson counts hain. Koi suite yahan chali nahi. Yeh kisi company ke dashboard ka hafta nahi hai. Aap shape seekh rahe ho: pass, fail, skip, aur fail ho to pehle fail padho.
 
-Teen files hain. Jenkinsfile command. tests.yml command. result json counts. Zomato ka pipeline inme se koi nahi hai. Agar report mein likho Jenkins ne 1 fail diya, yeh jhoot hai. Jenkins chala nahi. Actions chala nahi. Json aapne likhi. Source ka naam result-lesson.json hona chahiye. Company ka naam source nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+### Bolne ka order
 
-Assignment: nayi json tests 4, failed 0, skipped 1, tool_started false, label lesson assumption. Zomato order id mat likho. Purani 12 mat badalna. Example output: 4 tests, 0 failed, 1 skipped, skip is not pass, not a live suite. Test ka naam mat invent karna. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+Mix row ko aise padho jaise program ne print kiya. Pehle `pass 2`. Ruko. Phir `fail 1`. Yahi wajah hai line `read-the-fail` ki. Phir `skip 1`. Pass pe ruk gaye to aap do facts chhod doge: ek check galat nikla, ek check chala hi nahi. Saaf row mein bhi yahi order hai, values zero ke saath. Zero bolna gayab bolne se alag hai. Aap kehte ho fail zero, skip zero. Aap yeh nahi kehte ki report mein fail ka column tha hi nahi. Lesson counts chhote hain taaki aap shape yaad rakho. 2 aur 1 kisi team ke hafte ka total nahi hai. Bada number yahan laane se reader measurement samajh baithega. Isliye program wahi chhote counts print karta hai jo definition mein hain.
 
-### 2.2 Kya mat likho
+| | Fail | Skip |
+| --- | --- | --- |
+| Kya hai | Check chala, result galat | Check chala hi nahi |
+| Syntax | `fail 1` | `skip 1` |
+| Kab use karo | Result expected se alag ho | Check run na hua ho |
+| Speed ya memory | Ek chala hua check | Koi run nahi |
+| Common pitfall | Pass 2 ke neeche chhupa dena | Skip ko pass keh dena |
 
-Screenshot, stack trace, aur owner is json mein nahi hain. Unhe mat jodo. Zomato ke engineer ko tag mat karo. Aapke paas naam nahi hai. 1 failed ek count hai, ek insaan nahi. Flaky bhi abhi claim nahi. Flaky ka matlab test bina product badle pass aur fail dono hota hai. Ek hi json se flaky nahi kehte, kyunki do runs chahiye. Yahan run hai hi nahi.
+Fail wali line pehle padho, kyunki wahan check chala aur result galat tha. Skip alag rehta hai, pass nahi banta. Pass 2 ko headline mat banao. Headline reader ko skip aur fail se pehle rok deti hai. Program headline nahi deta. Woh chaar lines deta hai, jinme aakhri line padhne ka order kehti hai.
 
-Quality gate is 1 failed ko dekh kar release rok sakta hai, jab gate ho aur run ho. Yahan dono nahi hain. Gate agle pages ke baad define detail mein aayega, lekin shabd yahin clear hai: a quality gate is a pipeline rule that stops a release when a chosen check fails. Yeh json rule nahi chalaata. fail_stops_release is file mein nahi hai. Use true mat likh dena bina nayi file ke.
+Pass 2, fail 0, skip 0, fail 1, aur skip 1 lesson counts hain. Inhe kisi company ki report mat kehna.
 
-## 3. Row
+## Example
 
-### 3.1 Safe row
+Pehla program saaf lesson row print karta hai. Teesri line kya hogi?
 
-Safe row: tests 12, failed 1, skipped 0, source the lesson json, label lesson assumption, tool not started, not a Zomato suite. Derived 11 pass alag clause mein. Test name not in file. Itna bolo aur ruko. Down mat jodo. Owner mat jodo. Jenkins mat jodo. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-Agar interviewer pooche kaun sa test fail hua, bolo name not in file. Agar pooche kyun, bolo reason not in file. Yeh kamzor nahi hai. Yeh report reading hai. Zomato ka dashboard baad mein aayega jab project ho. Abhi json hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-### 3.2 Pyramid aage
-
-Agla chapter test pyramid hai. Test pyramid ek shape hai: bahut fast unit checks, kam service checks, aur bahut kam slow UI checks. 70, 20, 10 lesson picture honge, Uber ka suite nahi. Is report ke 12 un 70 ka hissa nahi hain. Alag file, alag sawal. Zomato ke 12 ko pyramid mat kehna. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-Chapter band. Aap 12, 1, 0 bol sakte ho. Skip ko pass nahi kehte. Tool not started kehte ho. Zomato suite claim nahi karte. Yeh report reading hai bina log ke. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-## 4. Yaad
-
-### 4.1 Minute
-
-Ek minute: 12, 1, 0 lesson assumption hain. Skip pass nahi hai. Naam file mein nahi hai. Zomato suite nahi hai. Jenkins ne yeh numbers nahi diye. Tool start nahi hua. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-11 pass derived hai, key nahi. Percent bhi derived hai. Main sentence counts hai. Phir ruko. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-### 4.2 Checklist
-
-Har report pe chaar sawal. Total hai? Fail hai? Skip hai? Naam hai? Is file mein pehle teen hain, naam nahi. Zomato jawab nahi hai. File hai. Yeh checklist pyramid se alag hai. Pyramid shape hai. Report counts hain. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-Aap report ko command files se alag rakhte ho. Phir number bolte ho. Agle page pe shape hai, count nahi. Dono ko milana mat. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh report counts lesson assumption hain. Zomato suite nahi. Runner start nahi hua.
-
-```json result-lesson.json
-{
-  "label": "lesson assumption",
-  "tests": 12,
-  "failed": 1,
-  "skipped": 0,
-  "tool_started": false
+```java CleanReport.java run
+public class CleanReport {
+    public static void main(String[] args) {
+        // a lesson report with nothing skipped and nothing failed
+        System.out.println("pass 2");
+        System.out.println("fail 0");
+        System.out.println("skip 0");
+    }
 }
 ```
 
-Example output, CI mein nahi chalta:
+**Expected output**
 
 ```output
-label lesson assumption
-tests 12
-failed 1
-skipped 0
-derived pass 11
-tool not started
-not a Zomato suite
+pass 2
+fail 0
+skip 0
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pass 2 hai, fail 0 hai, skip 0 hai. Teeno lesson counts hain. Skip zero dikhaya gaya hai taaki column chhupa na rahe. Koi suite is page pe chali nahi. Yeh measured company report nahi hai. Zero bolna zaroori hai, kyunki gayab column reader ko yeh nahi batata ki skip tha hi nahi ya zero tha.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Doosra program mix row print karta hai. Aakhri line kya hogi?
 
-## Speak it
+```java MixedReport.java run
+public class MixedReport {
+    public static void main(String[] args) {
+        // a fail ran and was wrong; a skip did not run
+        System.out.println("pass 2");
+        System.out.println("fail 1");
+        System.out.println("skip 1");
+        System.out.println("read-the-fail");
+    }
+}
+```
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: Twelve tests, one failed, zero skipped. That is a lesson assumption. | 12 tests, 1 failed, 0 skipped. Yeh lesson assumption hai.
-line: Skip is not a pass and not a fail. | Skip pass nahi hai aur fail bhi nahi.
-line: Eleven pass is derived math, not a key. | 11 pass derived math hai, key nahi.
-line: The test name is not in the file. | Test ka naam file mein nahi hai.
-line: Jenkins did not produce these counts. | Jenkins ne yeh counts nahi diye.
-line: This is not a Zomato suite. | Yeh Zomato ka suite nahi hai.
+```output
+pass 2
+fail 1
+skip 1
+read-the-fail
+```
+
+Pass 2 ab bhi hai. Fail 1 ka matlab ek check chala aur galat tha. Skip 1 ka matlab ek check chala hi nahi. Aakhri line `read-the-fail` hai, taaki aap pass 2 pe ruk kar green na maan lo. Yeh lesson row hai, live dashboard nahi. Chaar lines ka order wahi bolne ka order hai: pehle pass, phir fail, phir skip.
+
+Khud try karo. Sirf `pass 2` padho aur fail 1 aur skip 1 chhod do. Aap kya chhupa rahe ho?
+
+:::answer
+Aap ek galat result chhupa rahe ho aur ek check jo chala hi nahi. Pass 2 sirf sahi chale hue checks hain. Fail aur skip alag hain. Line `read-the-fail` isi liye hai. Counts lesson hain, kisi company ki report nahi.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Pass 2 ko poori report maan lena jab fail 1 bhi ho.
+- Skip ko pass keh dena. Skip chala hi nahi.
+- Fail aur skip ko ek hi red bucket mein daal dena. Dono ka matlab alag hai.
+- Saaf row se skip 0 hata dena. Gayab column zero aur chhupa hue mein farak mitata hai.
+- 2, 1, aur 0 ko kisi company ki weekly report keh dena. Yeh lesson counts hain.
 
 ## Summary
 
-- **1. Teen counts.** Pass file mein likha nahi hai. Aap 12 minus 1 minus 0 karke 11 nikaal sakte ho, aur use derived kaho, measured nahi. Zomato ke 11 green tests nahi hain. Derived line report mein alag honi chahiye. Agar koi pass 11 ko file ki key maan le, aap theek karte ho: the key is absent, the 11 is math. tool_started false ka matlab runner nahi tha, isliye 11 bhi log nahi hai.
-- **2. Source.** Teen files hain. Jenkinsfile command. tests.yml command. result json counts. Zomato ka pipeline inme se koi nahi hai. Agar report mein likho Jenkins ne 1 fail diya, yeh jhoot hai. Jenkins chala nahi. Actions chala nahi. Json aapne likhi. Source ka naam result-lesson.json hona chahiye. Company ka naam source nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-- **3. Row.** Safe row: tests 12, failed 1, skipped 0, source the lesson json, label lesson assumption, tool not started, not a Zomato suite. Derived 11 pass alag clause mein. Test name not in file. Itna bolo aur ruko. Down mat jodo. Owner mat jodo. Jenkins mat jodo. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-- **4. Yaad.** Ek minute: 12, 1, 0 lesson assumption hain. Skip pass nahi hai. Naam file mein nahi hai. Zomato suite nahi hai. Jenkins ne yeh numbers nahi diye. Tool start nahi hua. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-- **5. Edge.** Zomato ne test disable kiya, yeh sentence mana hai.
+- **Three counts.** Report pass, fail, aur skip ginti hai. Ek doosre ki jagah nahi leta.
+- **Fail.** Check chala aur result galat tha. Pehle yahi line padho.
+- **Skip.** Check chala hi nahi. Skip pass nahi hai.
+- **Green trap.** Pass 2, fail 1, skip 1 pe program `read-the-fail` kehta hai.
+- **Lesson counts.** 2, 0, aur 1 lesson numbers hain. Koi suite yahan chali nahi.
 
-## Practice Questions
+Agla chapter The Test Pyramid hai. Wahan unit, API, aur UI ka lesson shape 70, 20, 10 hai, aur woh law nahi hai.
 
-1. Teen counts kya hain?
+## Practice
 
-:::answer
-**Jawab:** tests 12, failed 1, skipped 0. Lesson assumption. Zomato suite nahi.
-
-1. Tool start nahi hua.
-2. Jenkins output nahi hai.
-3. Site down nahi likhte.
-4. Source json hai.
-
-**Edges:** Order id nahi likhte.
-:::
-
-2. 11 pass kahan se aaya?
+1. Fail aur skip mein farak kya hai?
 
 :::answer
-**Jawab:** 12 minus 1 minus 0. Derived hai, file ki key nahi.
-
-1. Measured mat kaho.
-2. Zomato ke 11 green nahi.
-3. tool_started false hai.
-4. Alag clause mein likho.
-
-**Edges:** Pass key absent hai.
+Fail ka matlab check chala aur result galat tha. Skip ka matlab check chala hi nahi, isliye result hai hi nahi. Skip ko pass nahi kehte. Dono ko ek word mein mat milao. Is lesson ki mix row mein fail 1 aur skip 1 dono hain, aur line read-the-fail hai.
 :::
 
-3. Skip aur fail mein farq?
+2. Pass 2, fail 0, skip 0 pe bhi skip line kyun print hoti hai?
 
 :::answer
-**Jawab:** Fail chala aur toota. Skip chala nahi. Yahan skip 0 hai.
-
-1. Skip pass nahi hai.
-2. Reason not in file.
-3. Disable claim nahi.
-4. Naam bhi absent hai.
-
-**Edges:** Owner ko blame nahi karte.
+Skip 0 dikhana yeh kehta hai ki column pada hai aur uski value zero hai. Column hataoge to reader yeh nahi jaanta ki zero tha ya report ne skip chhupa diya. Yeh lesson counts hain. Koi suite is page pe chali nahi.
 :::
 
-4. Flaky kyun nahi kehte?
-
-:::answer
-**Jawab:** Flaky bina product badle pass aur fail hai. Uske liye do runs chahiye. Yahan run nahi hai.
-
-1. Ek json kaafi nahi.
-2. Screenshot nahi hai.
-3. 1 failed ek count hai.
-4. Insaan nahi hai.
-
-**Edges:** Tag mat karo.
-:::
-
-5. Jenkins se yeh json kyun nahi judti?
-
-:::answer
-**Jawab:** Jenkins ne command ka text rakha, log nahi. Counts aapne likhe.
-
-1. Actions bhi command thi.
-2. Teen files alag hain.
-3. Company source nahi hai.
-4. Jhoot ho jaayega mix se.
-
-**Edges:** Pipeline claim nahi.
-:::
-
-6. Gate is 1 failed pe kyun nahi chalta?
-
-:::answer
-**Jawab:** Gate tab chalta hai jab run ho. Yahan run nahi. fail_stops_release is file mein nahi.
-
-1. Gate release rokta hai.
-2. Json rule nahi chalati.
-3. Nayi file ke bina true mat likho.
-4. Pyramid alag page hai.
-
-**Edges:** 12 pyramid ka hissa nahi.
-:::
-
-## Assignment
-
-Nayi json: tests 4, failed 0, skipped 1, tool_started false, label lesson assumption. Purani 12 mat badalna. Zomato order id nahi. Test naam invent nahi. Example output: 4 tests, 0 failed, 1 skipped, skip is not pass, not a live suite.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Report ke teen counts kya hain?
+Report ke teen counts kya kehte hain?
 ---
-tests 12, failed 1, skipped 0. Yeh lesson assumption hai, Zomato suite nahi.
-
-Tool start nahi hua. Jenkins ya Actions ka log nahi hai.
+Pass un checks ko ginta hai jo chale aur sahi nikle. Fail un checks ko ginta hai jo chale aur result galat tha. Skip un checks ko ginta hai jo chale hi nahi. Teeno alag hain. Is page pe pass 2, fail 0, skip 0 ek lesson row hai. Yeh kisi company ki report nahi hai.
 :::
 
 :::qa
-11 pass file mein kyun nahi?
+Skip ko pass kyun nahi kehte?
 ---
-Woh 12 minus 1 minus 0 hai. Derived hai. Key absent hai.
-
-Zomato ke green tests nahi. Alag clause mein likho.
+Pass ka matlab result sahi tha. Skip ka matlab check chala hi nahi, isliye result bana hi nahi. Chup ko pass kehna jhoot hai. Green count skips ke saath kaam chhupa sakta hai. Isliye aap skip column padhte ho, chahe value zero ho.
 :::
 
 :::qa
-Skip fail se alag kyun hai?
+read-the-fail kab aata hai?
 ---
-Fail chala aur expected se alag nikla. Skip chala hi nahi. Yahan skipped 0 hai.
-
-Reason invent nahi karte. Pass bhi nahi kehte.
+Jab lesson row pass 2, fail 1, aur skip 1 ho. Pass 2 akela green lagta hai. Fail 1 kehta hai ek check chala aur galat tha. Program aakhri line read-the-fail isliye print karta hai taaki aap pehle fail padho. Yeh live dashboard nahi hai. Counts lesson hain.
 :::
 
 :::qa
-Test ka naam kyun nahi hai?
+Fail aur skip ko ek red kyun nahi banana chahiye?
 ---
-File mein naam key nahi hai. Bina naam ke owner blame nahi hota.
-
-not in file likho. Zomato engineer ko tag nahi karte.
+Fail ne result diya, aur woh galat tha. Skip ne result diya hi nahi. Dono ko ek bucket mein daaloge to aap yeh nahi bata paoge ki check chala ya gayab raha. Report ka kaam yeh farak dikhana hai. Is lesson ki mix row dono numbers alag print karti hai.
 :::
-
-:::qa
-Flaky ek json se kyun nahi?
----
-Flaky ka matlab bina product badle pass aur fail. Do runs chahiye.
-
-Yahan run hai hi nahi. Ek count flaky nahi hota.
-:::
-
-:::qa
-Source kaun hai?
----
-Lesson json. Company ka naam source nahi. Jenkins command alag file hai.
-
-Mix jhoot hai. Safe row counts, source, label, aur tool not started hai.
-:::
-

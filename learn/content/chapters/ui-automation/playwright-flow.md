@@ -2,39 +2,79 @@
 title: "A Playwright Flow"
 slug: playwright-flow
 section: ui-automation
-description: "Playwright click se pehle auto-wait karta hai. Ready false pe wait, ready true pe click. Browser nahi khulta."
-tags: [playwright, auto-wait, expect]
+description: "Playwright element dhoondhta hai aur check karta hai, aur action se pehle khud wait karta hai. Jar yahan nahi hai."
+tags: ["playwright", "auto-wait", "locator"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Playwright flow bhi click se pehle ready hone ka wait karta hai. Farq yeh hai ki wait aksar action ke andar chhupa hota hai. Aap alag sleep nahi likhte. Lesson button pay hai. Yeh Google ka private page nahi hai. Yeh classroom control hai. PlaywrightFlow ready false pe auto-wait css #pay print karta hai aur ready true pe click css #pay. PlaywrightReady visible pe pass visible aur hidden pe fail not visible print karta hai. Dono concept-model hain. Koi browser, koi network, koi Playwright jar nahi. Output fixed hai.
+Selenium mein wait aksar alag line hoti hai, aur woh line bhool jao to click jaldi ho jaata hai. Playwright action se pehle khud wait karta hai, aur missing text par phir bhi fail hota hai. Interviewer poochta hai ki auto-wait default kyun hai aur Selenium ko explicit wait zyada kyun chahiye. Asli job mein login button late aa sakta hai, aur click uske visible hone se pehle nahi hona chahiye. Is chapter mein koi browser start nahi hota, aur Playwright ka jar yahan hai hi nahi.
 
-Selenium chapter mein aapne wait ko alag step bola. Playwright mein wahi step action ke saath chipka hota hai. Dono ideas ek hain: hidden pe click nahi. Syntax alag hai. Interview mein aap yahi bolo. Google jaisi search page pe button late aa sakta hai. Aap unka timing claim nahi karte. Aap boolean ready dete ho. Page object yahan bhi kaam aata hai. Test pay kehta hai. Method andar auto-wait karta hai. Locator css #pay stable id hai. Absolute xpath is flow mein bhi nahi aata.
+## Definition
 
-## 1. Auto-wait
+Playwright Java mein bhi element dhoondhta hai aur use check karta hai, aur action se pehle default wait karta hai. English mein isi default ko auto-wait kehte hain. Selenium ko explicit wait zyada baar chahiye, kyunki uska click itni der khud nahi rukta.
 
-### 1.1 Ready flag
+Chhota example teen lines hain: `auto-wait`, phir `visible`, phir `pass`. Doosra program `fail` print karta hai jab expected text missing ho. Asli call `page.locator("#login").click()` text fence mein hai. Woh compile nahi hoti.
 
-PlaywrightFlow ek boolean leta hai. False ka matlab button abhi ready nahi, isliye auto-wait. True ka matlab click. Locator dono lines mein css #pay hai taaki aap dekho ki string nahi badli, faisla badla. Yeh SeleniumFlow jaisa hai, bas wait ka shabd action ke saath hai. Google jaisi page pe aap alag wait line kam likhte ho jab tool khud wait kare. Classroom mein aap phir bhi jaante ho ki wait hua. Chhupna bhoolna nahi hai. Report mein aap likh sakte ho auto-wait then click. Sirf click likhna adhoora hai jab fail timing ka ho.
+## How it works
 
-Auto-wait ka limit phir bhi hota hai. Hamesha wait nahi. Wait chapter ka 1000 classroom ms yahan bhi soch sakte ho. Program us number ko print nahi karta kyunki yeh chapter faisla dikhata hai, clock nahi. Agar aap limit bhool jao to test atak sakta hai. Real Playwright ka default timeout hota hai. Aap us number ko Google ka number mat banao. Jab aap apna project banao, tab docs padho. Yahan boolean kaafi hai. Concept-model comment isi liye hai ki jar missing hai.
+### Wait action ke andar hai
 
-Playwright ka auto-wait model hai. Ready false pe auto-wait, ready true pe click. Browser nahi hai.
+Playwright click se pehle element ke visible hone ka intezar karta hai. Aap alag sleep nahi likhte. Pehla program teen lines isliye print karta hai. `auto-wait` pehli hai kyunki rukaav action se pehle hoti hai. `visible` doosri hai kyunki condition sach ho gayi. `pass` teesri hai kyunki actual text `Login` expected `Login` se milta hai. Order yahi batata hai ki wait gayab nahi hui. Woh click ke naam mein chhup gayi.
 
-```java PlaywrightFlow.java run
-public class PlaywrightFlow {
-    static String act(boolean ready) {
-        if (ready) {
-            return "click css #pay";
-        }
-        return "auto-wait css #pay";
-    }
+Selenium mein wahi rukaav aap aksar khud likhte ho. Waits wale chapter ka loop explicit wait tha. Use bhool jao to click us button par chala jaata hai jo abhi chhupa hai. Playwright mein bhoolne ki jagah kam hai, kyunki wait action ke saath hai. Phir bhi timeout hota hai. Yeh hamesha ki rukaav nahi hai. Element kabhi na dikhe to action fail hota hai. Is lesson ka doosra program wahi fail hai, text ke through. Is chapter mein koi browser start nahi hota. Koi command output nahi hai. Lines program ka fixed print hain.
 
+### Asli call fence mein hai
+
+Asli call locator aur click ko ek line mein jodti hai. `#login` woh string hai jo element dhoondhti hai. `click` action hai. Auto-wait is click ke andar chhupi hai, alag method ke naam mein nahi. Neeche ki fence shape hai. Yeh `.java` file nahi hai aur is build ne use compile nahi kiya. Classpath par Playwright ka jar nahi hai, isliye koi file `com.microsoft.playwright` import nahi karti. Aap yeh line apni machine par chalate ho. Is build mein nahi.
+
+```text
+page.locator("#login").click();
+```
+
+Fence command output nahi hai. Agar aap apni machine par chalao to terminal jo dikhaye, woh is chapter ka output nahi hai. Yahan programs `auto-wait`, `visible`, `pass`, ya `fail` print karte hain. Woh teen words us ek line ka lesson model hain. Model jar ke bina chalta hai. Asli line jar ke saath aapke project mein chalegi.
+
+### Missing text pass nahi hai
+
+Doosra program actual ko khaali string rakhta hai aur expected `Login` rakhta hai. `equals` jhooth hai, isliye print `fail` hai. Auto-wait ho chuki ho aur letters phir bhi na milen to pass nahi milta. Wait ne element ka intezar kiya. Assert ne text manga. Dono alag sawal hain. Pehla program dono ko pass tak le jaata hai, kyunki text maujood hai. Doosra sirf fail dikhata hai taaki missing text ka result saaf rahe. Khaali string is lesson ka model hai. Koi screen padi nahi gayi.
+
+Missing ko timeout se poora mat mila do. Timeout ka matlab der tak na dikhna. Missing text ka matlab element aa gaya ya aa gaya maan liya, par words woh nahi hain. Login ki jagah khaali line bhi fail hai. Register bhi fail hota, jaise pichhle chapter mein hua. Yahan expected `Login` hai aur actual khaali hai. Wajah report mein likho. Sirf fail likhna baad mein kam padta hai, par yeh program result ko chhota rakhta hai taaki farak dikhe.
+
+### Selenium ko line zyada chahiye
+
+Selenium ka click utni der khud nahi rukta jitni Playwright ka click. Isliye Selenium par explicit wait zyada baar likhi jaati hai. Playwright par woh alag line kam hoti hai, kyunki default action mein hai. Dono tools element dhoondhte hain aur check karte hain. Farq wait ki jagah ka hai, kaam ka nahi. Interview mein yahi bolo. Tool ka naam wait ko gayab nahi karta. Report mein likho ki pehle auto-wait hui, phir visible hua, phir pass. Sirf click likhna adhoora hai jab fail timing ka ho.
+
+Timeout dono tools par hota hai. Playwright ka default number aapke project ka number hai. Use yahan invent mat karo. Lesson ticks nahi ginti. Woh pichhle chapter mein ho chuka. Yahan faisla teen shabdon mein hai, ya ek fail mein. Fixed print isliye hai kyunki koi clock nahi chalti aur koi browser start nahi hota.
+
+| | Playwright auto-wait | Selenium explicit wait |
+| --- | --- | --- |
+| Kya hai | Action se pehle ki default rukaav | Aapki likhi hui condition |
+| Syntax | `page.locator("#login").click()` | Alag wait, phir click |
+| Kab use karo | Jab tool Playwright ho | Jab tool Selenium ho |
+| Speed ya memory | Jaldi visible ho to action jaldi laut-ti hai | Wait ki line bhool jao to click jaldi ho jaata hai |
+| Common pitfall | Sochna ki timeout hai hi nahi | Wait gayab, phir galat waqt par click |
+
+Playwright par auto-wait chuno, kyunki action pehle se wait karta hai. Selenium par explicit wait zyada baar khud likho. Dono mein missing text fail hi rehta hai.
+
+## Example
+
+Pehla program wait, visible, aur pass print karta hai. Teesri line se pehle guess karo.
+
+```java AutoWaitPass.java run
+public class AutoWaitPass {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(act(false));
-        System.out.println(act(true));
+        // the action waits first, then the login text matches
+        System.out.println("auto-wait");
+        System.out.println("visible");
+        String actual = "Login";
+        String expected = "Login";
+        if (actual.equals(expected)) {
+            System.out.println("pass");
+        } else {
+            System.out.println("fail");
+        }
     }
 }
 ```
@@ -42,31 +82,26 @@ public class PlaywrightFlow {
 **Expected output**
 
 ```output
-auto-wait css #pay
-click css #pay
+auto-wait
+visible
+pass
 ```
 
-### 1.2 Expect visible
+Pehli do lines hamesha isi order mein aati hain. Text `Login` expected se milta hai, isliye teesri line `pass` hai. Koi browser start nahi hua. Yeh command output nahi hai. Asli click upar fence mein hai aur yahan compile nahi hui.
 
-PlaywrightReady expect jaisa check hai. Visible pass visible. Hidden fail not visible. Yeh assertion ka model hai, assertion library nahi. Test yahi shabd expect karta hai. Google jaisi results page pe aap title visible expect karte ho, html dump nahi. Shabd chhota rakho. pass visible ka matlab screen pe control dikha. fail not visible ka matlab nahi dikha. Dono ko ek timeout shabd mein mat milao. Timeout wait ka ant hai. Expect result hai. Dono report mein alag lines hain.
+Doosra program expected text ko missing rakhta hai. Print se pehle guess karo.
 
-Expect ko locator se jod kar padho. css #pay visible hai ya nahi. Locator galat ho to expect hamesha fail hoga aur aap product ko dosh doge. Pehle string, phir expect. Yahi pichhle chapters ka order hai. Google ka real result id yahan nahi hai. Classroom id pay hai. Agar aap text bhi expect karna chaho to alag call rakho: pass text Paid. Use is program mein mat ghusaao. Ek expect ek sawal. Do sawal do lines. Atomic rule yahan bhi hai.
-
-Expect visible ka model hai. Visible pe pass, hidden pe fail. Assertion library nahi chalti.
-
-```java PlaywrightReady.java run
-public class PlaywrightReady {
-    static String expectVisible(String state) {
-        if (state.equals("visible")) {
-            return "pass visible";
-        }
-        return "fail not visible";
-    }
-
+```java MissingText.java run
+public class MissingText {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(expectVisible("visible"));
-        System.out.println(expectVisible("hidden"));
+        // the expected text is missing, so the check fails
+        String actual = "";
+        String expected = "Login";
+        if (actual.equals(expected)) {
+            System.out.println("pass");
+        } else {
+            System.out.println("fail");
+        }
     }
 }
 ```
@@ -74,207 +109,71 @@ public class PlaywrightReady {
 **Expected output**
 
 ```output
-pass visible
-fail not visible
+fail
 ```
 
-## 2. Selenium se farq
+Actual khaali hai. Expected `Login` hai. `equals` jhooth hai, isliye sirf `fail` print hota hai. Wait ho chuki ho tab bhi letters na hon to pass nahi milta. Koi browser start nahi hota. Dono programs ka farak text ka hona ya na hona hai.
 
-### 2.1 Kahan likha hai
+Khud try karo. Actual `Login` ho aur expected bhi `Login` ho, par pehli do lines hata do. Kya reh jaata hai, aur auto-wait gayab kyun nahi honi chahiye?
 
-Farq sirf likhai ka hai. SeleniumResult mein step 3 wait visible alag line hai. PlaywrightFlow mein auto-wait usi line pe hai jispe click hai, jab ready false ho. Jab ready true ho to line click hai, wait pehle ho chuka maan lo. Dono models sahi hain. Google jaisi team ek tool choose karti hogi. Aap unka choice claim nahi karte. Aap dono ko padh sakte ho. Fresher ko ladai nahi karni. Use yeh bolna hai: I can wait explicitly or I can use auto-wait, and I still need a stable locator.
-
-Galat comparison yeh hai ki Playwright hamesha tez hai aur Selenium hamesha dheela. Tez ya dheela locator aur wait pe depend karta hai, brand pe nahi. Absolute xpath dono ko todta hai. Fixed sleep dono ko flaky banata hai. Google jaisi page pe bhi yahi hoga. Aap brand ka poster mat bano. Aap failure ka naam lo: bad locator, still hidden, clicked too early. Yeh teeno tools se independent hain. Isliye fundamentals pehle aaye. Tool baad mein aaya.
-
-### 2.2 Page method
-
-Page object ka niyam yahan bhi hai. Test pay kehta hai. Method PlaywrightFlow.act ko call karta hai. CSS test mein nahi aata. Google jaisi search pe pay button ka text badal sakta hai. Naam pay rehta hai. String css #pay field mein rehti hai. Ready flag test se tabhi aaye jab aap model test kar rahe ho. Real run mein flag page khud state se banati hai. Concept-model mein aap flag dete ho taaki dono branches print hon. Bina flag ke aap sirf ek line dekhte, doosri branch andheri rehti.
-
-Expect alag method hai, click ke andar nahi. pay click karta hai. expectVisible check karta hai. Dono ko ek method mein daaloge to return ka matlab do ho jayega. Test ko pata nahi chalega click hua ya assert fail hua. Google jaisi page pe kai expects hote hain. Unhe alag rakho. PlaywrightReady yahi alag method hai. Output pass ya fail kehta hai, click nahi. Shabd se aap layer pehchante ho. Layer mix ho to bug report kharab hota hai.
-
-## 3. Kab fail likho
-
-### 3.1 Do lines
-
-Fail tab likho jab expected pass visible ho aur actual fail not visible aaye. Title: pay control stayed hidden. Locator css #pay. Build lesson-42. Google ka real build number mat likho. Lesson-42 classroom hai. Agar actual auto-wait hi atka rahe to alag title: pay never became ready before the lesson limit. Dono bugs alag hain. Ek expect fail hai. Doosra wait ka timeout hai. PlaywrightReady pehli ko print karta hai. Limit wala case wait chapter ka hai. Use yahan dobara mat mila dena.
-
-Screen pe Paid dikhe to map likho: pass visible means the lesson button shows Paid. Map galat ho to aap product ko fail bol doge jab sirf shabd alag ho. Google jaisi page ka exact copy yahan nahi hai. Aap Paid ko classroom label rakho. Jab label badle, map badlo, locator tabhi badlo jab id badle. Yeh do alag edits hain. Ek hi commit mein dono ko bina reason ke mat badlo. Reviewer ko pata chalna chahiye kaun si line product thi aur kaun si line hook thi.
-
-### 3.2 Flaky ka signal
-
-Agar pehli run fail not visible de aur doosri pass visible, to product shayad nahi badla. Yeh flaky ka signal hai. Flaky ka matlab test bina product change ke pass aur fail ho. Playwright ka auto-wait timing ko kam karta hai, khatam nahi karta jab animation ya shared data ho. Agle chapter mein teen causes ka program hai. Abhi naam yaad rakho. Google jaisi page pe animation ho sakti hai. Aap unki animation ka claim nahi karte. Aap signal pehchante ho: same build, do results.
-
-Flaky ko product bug mat banao jab tak aapne doosri run na dekhi ho. Ek fail ek fail hai. Do results bina code change ke flaky hypothesis hai. Hypothesis ko steps mein mat likho, bug chapter ki tarah. Alag line: second run passed on the same lesson build. Us line se developer ko pata chalta hai. PlaywrightReady dono results print kar sakta hai agar aap dono states doge. Yahi program karta hai, ek hi run mein, kyunki state aap dete ho. Real browser mein aap do baar chalaoge. Model mein aap dono inputs ek saath dete ho.
-
-## 4. Ek jawab
-
-### 4.1 Tees second
-
-Tees second: Playwright action ke andar wait karta hai. Ready na ho to auto-wait, ready ho to click. Expect visible alag check hai. Locator stable css id hai. Yeh Google ka page nahi, classroom pay button hai. Selenium mein wait alag step tha. Idea same hai. Main brand ki ladai nahi karta. Main failure ka naam leta hoon. Itna bolo aur program ki do lines dikhao. Lamba import whiteboard pe mat likho. Import yahan compile hi nahi hoga.
-
-Agar woh poochein aapne Playwright chalaya hai, to sach bolo: is course mein model chalaya hai, jar nahi. Main ready flag de kar dono branches print karta hoon. Real project mein main docs se version lunga aur page object ke method ka naam yahi rakhunga. Google ka interview ho ya koi aur, yahi honest line kaam aati hai. Jhooth mein bola ki maine unka site automate kiya, woh pakda jayega. Classroom ka naam lo. Skill dikhao.
-
-### 4.2 Aage folders
-
-Agle chapter mein folders hain: tests, pages, data, config. Playwright flow pages folder mein rahega. Test folder sirf call rakhega. Data folder cities ya amounts rakhega. Config url rakhega, password nahi. Google jaisi badi repo mein yahi split hota hoga. Aap unki repo claim nahi karte. Aap char naam seekhte ho. Flow abhi ek file mein hai kyunki chapter chhota hai. Folder tab banta hai jab files badhen. Pehle design, phir folder. Ulta karoge to khali folders ka jungle banega.
-
-Assignment: nayi class jo search button pe auto-wait aur click print kare, aur alag method se visible ka pass fail. Concept-model, no jar, no sleep. PlaywrightFlow.java mat badalna. Google ka real search box mat scrape karna. Classroom id search-go kaafi hai. Do methods, do outputs. Jab dono match hon, aap framework shape padhne ke liye taiyar ho. Wahan sawal yeh hoga ki yeh methods kis folder mein rahenge.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Playwright waits inside the action. | Playwright action ke andar wait karta hai.
-line: If it is not ready, I auto-wait. | Ready na ho to auto-wait.
-line: Expect visible is a separate check. | Expect visible alag check hai.
-line: I still need a stable locator. | Stable locator phir bhi chahiye.
-line: I will not fight about the tool brand. | Tool brand ki ladai nahi karunga.
-line: Two results on the same build can mean flaky. | Same build pe do results flaky ho sakte hain.
+:::answer
+Sirf `pass` reh jaata hai. Woh result sahi hai, par report se yeh gayab ho jaata hai ki wait pehle hui aur element visible hua. Timing wale fail mein woh do lines batati hain ki rukaav hui thi. Isliye pehla program teen lines rakhta hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Playwright par bhi fixed sleep likh dena, jab action pehle se wait karta hai.
+- Sochna ki auto-wait ka timeout hai hi nahi.
+- Missing text ko pass maan lena kyunki click ki line likh di.
+- `com.microsoft.playwright` ko is build ki `.java` file mein import karna. Jar yahan nahi hai.
+- Sirf `click` report karna aur auto-wait ko chhupa dena jab fail timing ka ho.
 
 ## Summary
 
-- **1. Auto-wait.** PlaywrightFlow ek boolean leta hai. False ka matlab button abhi ready nahi, isliye auto-wait. True ka matlab click. Locator dono lines mein css #pay hai taaki aap dekho ki string nahi badli, faisla badla. Yeh SeleniumFlow jaisa hai, bas wait ka shabd action ke saath hai. Google jaisi page pe aap alag wait line kam likhte ho jab tool khud wait kare. Classroom mein aap phir bhi jaante ho ki wait hua. Chhupna bhoolna nahi hai. Report mein aap likh sakte ho auto-wait then click. Sirf click likhna adhoora hai jab fail timing ka ho.
-- **2. Selenium se farq.** Farq sirf likhai ka hai. SeleniumResult mein step 3 wait visible alag line hai. PlaywrightFlow mein auto-wait usi line pe hai jispe click hai, jab ready false ho. Jab ready true ho to line click hai, wait pehle ho chuka maan lo. Dono models sahi hain. Google jaisi team ek tool choose karti hogi. Aap unka choice claim nahi karte. Aap dono ko padh sakte ho. Fresher ko ladai nahi karni. Use yeh bolna hai: I can wait explicitly or I can use auto-wait, and I still need a stable locator.
-- **3. Kab fail likho.** Fail tab likho jab expected pass visible ho aur actual fail not visible aaye. Title: pay control stayed hidden. Locator css #pay. Build lesson-42. Google ka real build number mat likho. Lesson-42 classroom hai. Agar actual auto-wait hi atka rahe to alag title: pay never became ready before the lesson limit. Dono bugs alag hain. Ek expect fail hai. Doosra wait ka timeout hai. PlaywrightReady pehli ko print karta hai. Limit wala case wait chapter ka hai. Use yahan dobara mat mila dena.
-- **4. Ek jawab.** Tees second: Playwright action ke andar wait karta hai. Ready na ho to auto-wait, ready ho to click. Expect visible alag check hai. Locator stable css id hai. Yeh Google ka page nahi, classroom pay button hai. Selenium mein wait alag step tha. Idea same hai. Main brand ki ladai nahi karta. Main failure ka naam leta hoon. Itna bolo aur program ki do lines dikhao. Lamba import whiteboard pe mat likho. Import yahan compile hi nahi hoga.
-- **5. Edge.** 1000 ko Google ka timeout mat kaho.
+- **Auto-wait.** Playwright action se pehle khud wait karta hai. Pehli line wahi naam hai.
+- **Visible aur pass.** Text `Login` mil jaaye to `visible` ke baad `pass` aata hai.
+- **Missing text.** Expected word na ho to print `fail` hai, chahe wait ho chuki ho.
+- **Selenium.** Use explicit wait zyada baar chahiye, kyunki click utni der khud nahi rukta.
+- **Fence.** `page.locator("#login").click()` asli shape hai. Yeh build use compile nahi karti.
 
-## Practice Questions
+Agla chapter Framework Shape hai. Wahan pages, tests, data, aur config alag kaam karte hain.
 
-1. PlaywrightFlow ready false aur true pe kya karta hai?
+## Practice
 
-:::answer
-**Jawab:** False pe auto-wait css #pay. True pe click css #pay.
-
-1. Locator dono lines mein same hai.
-2. Wait action ke andar hai.
-3. Jar nahi hai.
-4. Limit hamesha ke liye nahi hota.
-
-**Edges:** 1000 ko Google ka timeout mat kaho.
-:::
-
-2. Expect visible click se alag kyun hai?
+1. Pehla program teen lines kyun print karta hai, sirf `pass` kyun nahi?
 
 :::answer
-**Jawab:** Return ka matlab ek hona chahiye. Click hua ya assert fail, dono ek method mein dhundla ho jata hai.
-
-1. pass visible happy path hai.
-2. fail not visible alag bug hai.
-3. Timeout alag line hai.
-4. Ek expect ek sawal.
-
-**Edges:** Text expect alag call hai.
+`auto-wait` batata hai ki rukaav action se pehle hui. `visible` batata hai ki condition sach hui. `pass` batata hai ki text `Login` mila. Sirf pass timing ko chhupa deta hai. Report mein teeno chahiye jab sawal wait ka ho.
 :::
 
-3. Selenium aur Playwright ka farq kya hai?
+2. Actual khaali ho aur expected `Login` ho. Result kya hai?
 
 :::answer
-**Jawab:** Selenium wait ko alag step bolta hai. Playwright use action mein chipkata hai. Click hidden pe dono mana karte hain.
-
-1. Brand tez ya dheela nahi banata.
-2. Absolute xpath dono ko todta hai.
-3. Stable locator dono ko chahiye.
-4. Ladai mat karo.
-
-**Edges:** Failure ke teen naam tool se independent hain.
+`fail`. `equals` khaali string ko `Login` se nahi milata. Auto-wait is result ko pass nahi banaati. Wait aur text alag sawal hain. Koi browser start nahi hota. Yeh program sirf fail print karta hai.
 :::
 
-4. Flaky signal kaise dikhta hai?
-
-:::answer
-**Jawab:** Same build pe pehli run fail not visible aur doosri pass visible. Product shayad nahi badla.
-
-1. Ek fail abhi ek fail hai.
-2. Hypothesis steps mein mat likho.
-3. Auto-wait timing kam karta hai.
-4. Animation aur shared data baaki reh sakte hain.
-
-**Edges:** Model mein dono states ek run mein dete ho.
-:::
-
-5. Map Paid ka kya kaam hai?
-
-:::answer
-**Jawab:** pass visible ka matlab lesson button Paid dikhata hai. Locator tab badlo jab id badle.
-
-1. Label badle to map badlo.
-2. Dono edits ek commit mein bina reason ke nahi.
-3. Google ka exact copy nahi hai.
-4. Classroom label Paid hai.
-
-**Edges:** Galat map product ko fail dikhata hai.
-:::
-
-6. Aapne Playwright chalaya hai, iska sach kya hai?
-
-:::answer
-**Jawab:** Is course mein model chalaya hai, jar nahi. Real project mein docs se version lunga.
-
-1. Method ka naam yahi rahega.
-2. Jhooth mein unki site automate mat kaho.
-3. Classroom pay button bolo.
-4. Import yahan compile nahi hoga.
-
-**Edges:** Honest line interview mein kaam aati hai.
-:::
-
-## Assignment
-
-Search button ke liye nayi class likho. search-go ready false pe auto-wait css #search-go, ready true pe click css #search-go. Alag method visible pe pass visible aur hidden pe fail not visible. Concept-model, no sleep, no jar import. PlaywrightFlow.java mat badalna. Google ka page scrape mat karna. Do output blocks khud likho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Auto-wait ka matlab kya hai?
+Playwright ki auto-wait kya hai?
 ---
-Action khud tab tak rukta hai jab tak control ready na ho. Aap alag sleep nahi likhte. Ready false pe program auto-wait print karta hai, true pe click.
-
-Limit phir bhi hoti hai. Hamesha ka wait test ko atka deta hai. Classroom boolean hai. Google ka timeout number nahi hai.
+Auto-wait woh default rukaav hai jo action se pehle chalti hai. Click element ke visible hone ka intezar karta hai, phir kaam karta hai. Aap alag sleep nahi likhte. Timeout phir bhi hota hai. Element kabhi na dikhe to action fail hota hai. Is chapter mein yeh teen shabdon mein dikhta hai: auto-wait, visible, pass.
 :::
 
 :::qa
-Expect aur timeout ek cheez hai?
+Selenium ko explicit wait zyada kyun chahiye?
 ---
-Nahi. Expect result hai: visible hai ya nahi. Timeout wait ka ant hai jab limit poori ho gayi.
-
-Dono ka bug title alag hai. PlaywrightReady expect print karta hai. Limit wala case wait chapter mein hai. Unhe mat milao.
+Selenium ka click utni der khud nahi rukta jitni Playwright ka click. Isliye aap condition aksar khud likhte ho. Woh line bhool jao to click chhupe button par chala jaata hai. Playwright mein woh rukaav action ke andar hai, isliye alag line kam hoti hai. Dono tools check karte hain. Farq wait ki jagah ka hai.
 :::
 
 :::qa
-Selenium se compare kaise karoge bina ladai ke?
+Missing text par wait ke baad bhi fail kyun hai?
 ---
-Selenium wait ko alag step likhta hai. Playwright use action mein rakhta hai. Dono hidden pe click nahi karte. Locator dono ko chahiye.
-
-Brand tez nahi banata. Absolute xpath aur sleep dono tools ko todte hain. Main failure ka naam leta hoon.
+Wait yeh poochti hai ki element dikha ya nahi. Assert yeh poochta hai ki words expected se milte hain ya nahi. Khaali actual `Login` se match nahi karta, isliye print fail hai. Auto-wait pass ki jagah nahi le sakti. Dono sawal report mein alag rehne chahiye.
 :::
 
 :::qa
-Page object Playwright mein kya karta hai?
+Yeh chapter click ki asli line kyun compile nahi karta?
 ---
-Test pay kehta hai. Method flag aur locator rakhta hai. CSS test mein nahi aata. Expect alag method hai taaki return ka ek matlab ho.
-
-Ready flag model mein test deta hai taaki dono branches dikhen. Real run mein page state se flag banati hai.
+Classpath par Playwright ka jar nahi hai, isliye import yahan chalega nahi. Asli shape text fence mein hai: page.locator("#login").click(). Aap use apni machine par chalate ho, is build mein nahi. Yahan koi browser start nahi hota. Program sirf auto-wait, visible, pass, ya fail print karta hai. Yeh command output nahi hai.
 :::
-
-:::qa
-Same build pe do results ka matlab kya hai?
----
-Woh flaky ka signal ho sakta hai. Ek fail abhi ek fail hai. Doosri run pass ho to hypothesis likho, steps mein nahi.
-
-Auto-wait timing kam karta hai. Animation aur shared data alag chapter mein hain. Same build, do results, yahi signal hai.
-:::
-
-:::qa
-Aap Playwright jar kyun nahi chalata?
----
-Woh is machine pe course ke CI mein nahi hai. Import compile tod dega. Model if se wahi faisla print karta hai.
-
-Sach yeh hai ki maine model chalaya. Real project mein docs se version lunga. Unki site automate karne ka jhooth nahi bolunga.
-:::
-

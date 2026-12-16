@@ -1,0 +1,19 @@
+{
+  "id": "sdet-project",
+  "track": "sdet",
+  "order": 70,
+  "title": "SDET Project: Desk suite",
+  "blurb": "Ek chhota suite: UI check, API check, aur ek gate. Browser aur server yahan start nahi hote. Wahi main CI stage chalati.",
+  "blurbEn": "A small suite: a UI check, an API check, and a gate. The browser and the server do not start here. A CI stage would call the same main.",
+  "status": "secondary",
+  "chapters": [
+    {
+      "slug": "desk-suite",
+      "title": "Desk suite",
+      "titleEn": "Desk suite",
+      "summary": "UI pass aur API pass ke baad gate pass hai. API fail ho to gate block hai.",
+      "summaryEn": "After UI pass and API pass, the gate is pass. When the API fails, the gate blocks.",
+      "status": "ready"
+    }
+  ]
+}

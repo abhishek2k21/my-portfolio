@@ -2,267 +2,176 @@
 title: "Tests in GitHub Actions"
 slug: github-actions-tests
 section: testing-cicd
-code: none
-description: "The YAML job verify runs the text mvn -B test on a step named unit. Actions does not start. This is not a live Google workflow."
-tags: [github-actions, yaml, mvn]
+description: "A GitHub Actions workflow runs the same suite on a runner when code is pushed. The workflow file is YAML in the repo. No runner starts here."
+tags: ["github-actions", "workflow", "push"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A GitHub Actions workflow lives in YAML. On this page the runner does not start. The file name is tests. It triggers on push to the branch main. Inside jobs there is verify. runs-on is ubuntu-latest. The steps are checkout and unit. The run line of unit is mvn -B test. The YAML uses a two-space indent, no tabs, and no anchors. This is not a live Google workflow. You have not seen their repo. The example output says job verify, command mvn -B test, Actions not started. Do not write SUCCESS.
+If you only run the suite on one machine, code on another machine can get a different result. A workflow is the text that runs the same suite on a push, so every push goes through the same step, and without that file the test stays a local habit. An interviewer asks what the workflow trigger is, and what the job says when a step exits non-zero. Where you'll see this in a real job: the YAML lives in the repo and a review reads that file. No runner starts on this page.
 
-The Jenkins Groovy had the same command, inside stage Test. Here the job is verify and the step is unit. Two files, one command, both text. Whether a company like Google uses Jenkins or Actions, you do not assume. You read the shape. The checkout step would fetch code when a runner exists. There is no runner here, so no code arrived. Maven did not run either. The state is not run again. A fresher expects a green tick. A tick appears when a server exists.
+## Definition
 
-## 1. Shape of the YAML
+A GitHub Actions workflow runs the same suite on a runner when code is pushed. The workflow file is YAML, and it lives in the repo. The English name for this file is workflow, and the machine is a runner. No runner starts on this page. You read the shape of the file.
 
-### 1.1 The job
+Tiny example: the lines are `on push`, `job test`, and `pass`. When a step's exit code is 1, the line is `fail`. These are lesson words. No runner executed them.
 
-on push means it would run on every push, when a server exists. There is no server here, so no push triggers this file. The only branch is main. Adding another branch can be the assignment, not an edit of the old file. You do not know internal branch names at Google. ubuntu-latest is a label that would pick a runner image when a runner exists. You do not download an image. You read the label.
+## How it works
 
-The job name verify exists so a report can see this is a test job, not a deploy. There is no deploy job in this file. Do not touch a Google production system from this yaml. One job is enough. If you add a second job, the reader will think it also ran. It does not run. Fewer jobs, a clearer point.
+### A push is what the file names
 
-### 1.2 The steps
+`on: push` means the workflow can be considered when code is pushed. No push happens on this page. The line is text. The job name is `test`. A job is the group that runs steps. The step `run: java DeskSuite` is the same suite the stage in the previous chapter called. Two files, one suite. Jenkins was not running there, and no runner is running here. The shape is the same because the suite is one main. The tool can be different. The command name should stay the same, or you start comparing two different suites.
 
-The checkout action would fetch code when a runner exists. uses actions/checkout@v4 is version text. Do not invent @v99. Keep what the file already has. The unit step's run tells maven to test. -B is batch, so there is no prompt. A prompt can stall CI, so remember -B, whether maven runs or not. Here it does not run. There is no Google monorepo path here. Adding a path invites a lie.
+The YAML below is example text. It is not a run a runner started. No runner starts here.
 
-The indent is two spaces. A tab can break YAML. There is no anchor, which means no & and no *, in this file. A list item starts with - name. Do not leave an odd indent. In the assignment's new file, keep two spaces too. There is no claim about a Google linter. You give the classroom parser a clean file.
-
-## 2. What you skip
-
-### 2.1 A secret
-
-The workflow has no token. There is no env block. That is on purpose. A Google key does not belong in this lesson. If someone adds env SECRET, you remove it. There is no curl inside run either. The network stays closed. Write no secret in the example output. The Jenkins file was secret-free too. Keep both that way.
-
-Assignment: a new yaml whose job name is search, whose step name is unit, whose run is mvn -B test, and whose only branch is main. Two-space indent. Do not write a Google package name. Do not add a secret. Do not edit the old file. Example output: job search, mvn -B test, Actions not started.
-
-### 2.2 Not a result
-
-The next chapter will have 12 tests, 1 failed, and 0 skipped as a lesson assumption. That is not a run of this workflow. Do not join it to a Google test count. Do not call the Jenkins stage the output of this yaml either. The two shared a command, not a result. A result exists when a runner gives a log. There is no log. You write not run and you keep the file name as the source.
-
-The pyramid comes later. A test pyramid is a shape: many fast unit checks, fewer service checks, and very few slow UI checks. This yaml has only the text of a unit command. There are no service or UI steps. Do not add them yet. A quality gate also comes later: a pipeline rule that stops a release when a chosen check fails. This workflow does not stop a release, because it never ran.
-
-## 3. How you read it
-
-### 3.1 The order
-
-Top to bottom. name, on, jobs, verify, runs-on, steps, checkout, unit. There is no extra matrix from Google here. If you add a matrix, it becomes a claim about many operating systems. One runner label is enough, and even that is text. You can say the job of each key in one line. That is the reading.
-
-If the indent breaks, the parser stops. You can treat this file as readable by the classroom parser when the check passes, but a runner pass is a different thing. A parser pass means the text is fine. A runner pass means the tests ran. The second one did not happen. Keep the two words apart. Do not call a Google green check a parser pass.
-
-### 3.2 One minute
-
-One minute: the Actions job verify has the text mvn -B test on the step unit. The runner did not start. It is not a Google workflow. There is no secret. The state is not run. You do not show a tick. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-The Jenkins stage is a cousin. The command is the same. The result is not shared. The next page will show report numbers, with an assumption. Do not join them to this yaml. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 4. Remember
-
-### 4.1 Checklist
-
-Four checks. Indent is two spaces. The command is mvn -B test. There is no secret. The state is not run. Google is the story. The source is the yaml. There is no runner. That is the Actions chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-If someone asks whether the tests passed, say not run. Even if a parser read the text, the tests did not run. Say that difference. Do not send a tick. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-### 4.2 Next
-
-Ahead are the report, the pyramid, and the gate. None of them is a measured result of this yaml. You will read them on separate pages. Remember the command here. Leave the numbers where they are. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-The chapter closes. You can show the yaml, count the indent, and say not run. You do not need a Google account. You do not need a runner. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This is GitHub Actions YAML. The runner does not start. The command is mvn -B test.
-
-```yaml tests.yml
+```yaml
 name: tests
-on:
-  push:
-    branches:
-      - main
+on: push
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout
-        uses: actions/checkout@v4
-      - name: unit
-        run: mvn -B test
+      - name: suite
+        run: java DeskSuite
 ```
 
-Example output, not run in CI:
+### A non-zero exit is a fail
+
+When a step finishes a process, the process leaves an exit code. Zero means pass in this lesson. Anything other than zero, such as 1, is fail. The reason is that the tool reads the result as a number, not as your line it looked fine. The second program turns code 1 into `fail`. This is not a red cross from GitHub. It is the rule. If you write a non-zero code as pass, the workflow would lie. The suite failed and the badge would look green. That is why fail is its own word.
+
+### There is no runner here
+
+`runs-on: ubuntu-latest` is a label for the kind of machine the job would ask for, when a runner exists. There is no runner on this page. Do not treat the label as a machine. The file is what you review. The run does not happen. That is why `pass` is a lesson word, not a live status of a job. Actions and Jenkins do not start in this build. You can read both shapes. Do not call one file's result the other file's log.
+
+### The name tests, the job test
+
+The workflow name is `tests` so the file can be found. The job name is `test` so the group of steps is visible. Do not fold them into one word. The workflow is the file. The job is a group inside that file. The step is one line in that group, `java DeskSuite`. That same name was in the Jenkins example text. The two files keep one suite name, so you do not think Actions ran some other suite. In both places no process started. `runs-on: ubuntu-latest` is a promise of a machine, not the machine itself. When a runner exists, a controller asks for a machine with that label. There is no runner here, so the label is text. An exit code belongs to that step, not to the file. The file stays as it was. Code 1 would be the answer from the step's process, when a process runs. The program shows that answer as the lesson word `fail`. Every code other than zero is fail, in this lesson, because the tool reads the number.
+
+The YAML is example text. There is no live log under it. What the Java program prints are lesson words, not a runner's output.
+
+| | Workflow file | Started runner |
+| --- | --- | --- |
+| What it is | YAML in the repo | A machine that runs the step |
+| Syntax | `name: tests` | A live job log |
+| When to use | You are reading the shape on this page | When a runner really exists |
+| Speed or memory | Text, no process | The step's time and exit code |
+| Common pitfall | Calling the file a green job | Writing non-zero as pass |
+
+Pick the workflow file on this page, because no runner starts and the YAML is what you review.
+
+`on push`, `job test`, and `pass` are lesson words. They are not the status of a company's pipeline.
+
+## Example
+
+The first program prints push, the job, and pass. What will the third line be?
+
+```java PushJob.java run
+public class PushJob {
+    public static void main(String[] args) {
+        // a push starts the test job in this lesson text
+        System.out.println("on push");
+        System.out.println("job test");
+        System.out.println("pass");
+    }
+}
+```
+
+**Expected output**
 
 ```output
-name tests
-job verify
-step unit
-command mvn -B test
-Actions not started
-not a Google workflow
+on push
+job test
+pass
 ```
 
-### 5.2 What you type next
+The first line is the trigger, push. The second is the job name, test. The third is the lesson word pass. No runner started. `pass` is not a live status. This is a reading of the file's shape.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+The second program looks at exit code 1. What will the word be?
 
-## Speak it
+```java StepExit.java run
+public class StepExit {
+    public static void main(String[] args) {
+        // a non-zero exit code is a fail
+        int code = 1;
+        if (code != 0) {
+            System.out.println("fail");
+        } else {
+            System.out.println("pass");
+        }
+    }
+}
+```
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: This Actions file is text. The runner does not start. | Text, not a runner.
-line: The unit step says mvn -B test. | The command is mvn -B test.
-line: Two-space indent, no tabs, no anchors. | Two spaces, no tabs.
-line: There is no secret in the workflow. | No secret.
-line: A parser pass is not a runner pass. | Parser is not the runner.
-line: This is not a live Google workflow. | Not a live workflow.
+```output
+fail
+```
+
+Code 1 is not zero, so the line is `fail`. Zero would be `pass`. Do not write a non-zero code as pass. This is not a GitHub icon. It is the lesson rule, and no runner ran.
+
+Try it yourself. If the exit code is 0, what does the second program print?
+
+:::answer
+0 is equal to zero, so the condition does not take the fail branch. The word is `pass`. This is still a lesson word. No runner starts, and the YAML stays example text.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Calling the YAML file a green job. No runner started.
+- Writing a non-zero exit as pass. Anything other than zero is fail.
+- Treating `runs-on` as a live machine on this page. It is a label.
+- Calling the Jenkins stage an Actions log. Both are example text, in different files.
+- Dropping the workflow name `tests`. The name is how you find the file.
 
 ## Summary
 
-- **1. Shape of the YAML.** on push means it would run on every push, when a server exists. There is no server here, so no push triggers this file. The only branch is main. Adding another branch can be the assignment, not an edit of the old file. You do not know internal branch names at Google. ubuntu-latest is a label that would pick a runner image when a runner exists. You do not download an image. You read the label.
-- **2. What you skip.** The workflow has no token. There is no env block. That is on purpose. A Google key does not belong in this lesson. If someone adds env SECRET, you remove it. There is no curl inside run either. The network stays closed. Write no secret in the example output. The Jenkins file was secret-free too. Keep both that way.
-- **3. How you read it.** Top to bottom. name, on, jobs, verify, runs-on, steps, checkout, unit. There is no extra matrix from Google here. If you add a matrix, it becomes a claim about many operating systems. One runner label is enough, and even that is text. You can say the job of each key in one line. That is the reading.
-- **4. Remember.** Four checks. Indent is two spaces. The command is mvn -B test. There is no secret. The state is not run. Google is the story. The source is the yaml. There is no runner. That is the Actions chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-- **5. Edge.** A key does not come from Google here.
+- **Workflow.** The text that runs the suite on a push is YAML, in the repo. The name is `tests`.
+- **Job.** The job `test` runs steps. The step `java DeskSuite` is the same suite.
+- **Exit code.** Zero is pass. Non-zero is `fail`. The program prints fail for code 1.
+- **No runner.** No runner starts on this page. `pass` is a lesson word.
+- **Same suite.** The previous stage and this job keep one suite name. The tool is different.
 
-## Practice Questions
+The next chapter is Reading a Test Report. There pass, fail, and skip are separate counts, and a skip will not be called a pass.
 
-1. What are the job and the command?
+## Practice
 
-:::answer
-**Answer:** The job is verify. The unit step has mvn -B test. The runner does not start.
-
-1. It is not a Google workflow.
-2. Do not write SUCCESS.
-3. The branch is main.
-4. The state is not run.
-
-**Edges:** There is no deploy job.
-:::
-
-2. What is the indent rule?
+1. Why is `on: push` not a live trigger on this page?
 
 :::answer
-**Answer:** Two spaces. No tabs. No anchors. A list starts with - name.
-
-1. You do not invent @v99.
-2. Do not leave an odd indent.
-3. A parser pass is not a runner pass.
-4. There is no linter claim.
-
-**Edges:** Do not add a path.
+The YAML is example text. No push happens here, and no runner starts. `on push` is the shape of the file. The program prints the same three lesson lines: on push, job test, and pass. Pass is not a live status.
 :::
 
-3. Why is there no secret?
+2. What does the program print for exit code 1, and how is that different from zero?
 
 :::answer
-**Answer:** A token and an env do not belong in this lesson. No curl either. The network stays closed.
-
-1. The Jenkins file is secret-free too.
-2. If someone adds SECRET, remove it.
-3. The example output says no secret.
-4. Do not write a package name.
-
-**Edges:** A key does not come from Google here.
+The program prints `fail`, because 1 is not zero. Zero is pass in the lesson. If you write non-zero as pass, the job can look green when the suite failed. This is not a GitHub icon. A runner does not start.
 :::
 
-4. Why are 12 tests not in this file?
-
-:::answer
-**Answer:** That is an assumption in the next report. Not a run of this yaml. There is no log.
-
-1. The command was shared, not the result.
-2. It is not Jenkins output.
-3. The source is the file name.
-4. You do not show a tick.
-
-**Edges:** There is no Google test count claim.
-:::
-
-5. What is the difference from Jenkins?
-
-:::answer
-**Answer:** There, a Groovy stage Test. Here, a YAML job verify. The command is the same. Both are not started.
-
-1. It is a cousin, not a copy.
-2. You do not assume the tool.
-3. There is no matrix.
-4. One runner label is text.
-
-**Edges:** The result is not shared.
-:::
-
-6. Parser pass versus runner pass?
-
-:::answer
-**Answer:** A parser says the text is fine. A runner runs the tests. The runner did not happen.
-
-1. A Google green check is not the parser.
-2. Say not run.
-3. Do not send a tick.
-4. -B avoids a prompt.
-
-**Edges:** A prompt can stall CI.
-:::
-
-## Assignment
-
-New yaml: job search, step unit, run mvn -B test, branch main. Two spaces. No secret. No Google package name. Do not edit the old file. Example output: job search, mvn -B test, Actions not started.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does this workflow do?
+When does a GitHub Actions workflow run the suite?
 ---
-It is text. Job verify, step unit, run mvn -B test. The runner does not start.
-
-It is not a live Google workflow. The state is not run. Do not show a tick.
+When code is pushed, the workflow text considers the job test. The job's step is java DeskSuite, the same suite the Jenkins stage called. No runner starts on this page. The YAML lives in the repo and is example text. on push, job test, and pass are lesson words, not a live status.
 :::
 
 :::qa
-What is the YAML indent?
+Why is a non-zero exit from a step a fail?
 ---
-Two spaces. No tabs. No anchors. An odd indent stops the parser.
-
-A parser pass means the text is fine. A runner pass is different and did not happen here.
+A runner, when one exists, reads the process exit code. Zero is pass. A code such as 1 is fail. It looked fine is not enough, because the tool reads the number. The program prints fail for code 1. This is not a screenshot of a red cross. No runner ran here.
 :::
 
 :::qa
-Why not add a secret?
+What is the difference between the workflow file and a started runner?
 ---
-A token and an env do not belong in this lesson. No curl either. The network stays closed.
-
-The Jenkins file is secret-free too. Keep both that way.
+The file is YAML in the repo. You review it without a run. A started runner is a machine that runs the step and returns an exit code. There is no runner on this page, so you pick the file. runs-on is a label, not a live machine. Do not call pass a job status.
 :::
 
 :::qa
-What is the difference from Jenkins?
+Why do you not call the Jenkins stage and the Actions job one log?
 ---
-A Groovy stage Test is there. A YAML job verify is here. The command is the same.
-
-The result is not shared. Both are not started. You do not assume the tool.
+Both are example text, in different files. Both keep the name java DeskSuite, so the suite is the same. Jenkins was not running there, and no runner runs here. Do not turn one file's word pass into the other file's log. Each file shows its own shape, not its own result.
 :::
-
-:::qa
-Why not put 12 tests here?
----
-That is an assumption in the report chapter. This yaml has no log.
-
-There is no Google count claim. The source is the file name.
-:::
-
-:::qa
-Why does a quality gate not stop from this file?
----
-A gate stops a release when a check fails. This workflow never ran.
-
-The pyramid is a separate page too: many unit checks, fewer service checks, very few UI checks.
-:::
-

@@ -2,267 +2,176 @@
 title: "Tests in GitHub Actions"
 slug: github-actions-tests
 section: testing-cicd
-code: none
-description: "YAML job verify step unit pe mvn -B test ka text hai. Actions start nahi hota. Google ka live workflow nahi hai."
-tags: [github-actions, yaml, mvn]
+description: "GitHub Actions workflow push pe wahi suite ek runner pe chalata hai. Workflow YAML repo mein rehti hai. Yahan koi runner start nahi hota."
+tags: ["github-actions", "workflow", "push"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-GitHub Actions workflow YAML mein hota hai. Is page pe runner start nahi hota. File ka naam tests hai. on push branches main. jobs ke andar verify hai. runs-on ubuntu-latest. steps mein checkout aur unit hain. unit ki run line mvn -B test hai. YAML do-space indent pe hai, tabs nahi, anchors nahi. Yeh Google ka live workflow nahi hai. Unka repo aapne nahi dekha. Example output kehta hai job verify, command mvn -B test, Actions not started. SUCCESS mat likho.
+Suite ko sirf ek machine pe chalaoge to doosri machine ka code alag result de sakta hai. Workflow wahi suite push pe chalane ka text hai, taaki har push ek jaise step se guzre, aur bina is file ke test ek local aadat reh jaata hai. Interviewer poochta hai workflow trigger kya hai, aur step non-zero pe exit kare to job kya kehti hai. Asli job mein YAML repo mein rehti hai aur review usi file ko padhta hai. Is page pe koi runner start nahi hota.
 
-Jenkins Groovy mein wahi command tha, stage Test. Yahan job verify aur step unit hai. Do files, ek command, dono text. Google Jenkins use karti hai ya Actions, aap assume nahi karte. Aap shape padhte ho. Checkout step code lata hai jab runner ho. Yahan runner nahi hai, isliye code aaya nahi. mvn bhi nahi chala. State phir se not run hai. Fresher green tick dekhne ki ummeed karta hai. Tick tab banta hai jab server ho.
+## Definition
 
-## 1. YAML ka shape
+GitHub Actions workflow code push hone pe wahi suite ek runner pe chalata hai. Workflow file YAML hai, aur woh repo mein rehti hai. English mein is file ko workflow kehte hain, aur machine ko runner. Is page pe koi runner start nahi hota. Aap file ka shape padhte ho.
 
-### 1.1 Job
+Chhota example: lines `on push`, `job test`, aur `pass` hain. Step ka exit code 1 ho to line `fail` hai. Yeh lesson words hain. Koi runner ne inhe chalaya nahi.
 
-on push ka matlab har push pe chalega, jab server ho. Yahan server nahi hai, isliye koi push is file ko trigger nahi karta. Branch sirf main hai. Doosri branch jodna assignment ka kaam ho sakta hai, purani file mein nahi. Google ke andar ke branch names aap nahi jaante. ubuntu-latest ek label hai jo runner image choose karta hai jab runner ho. Aap image download nahi karte. Aap label padhte ho.
+## How it works
 
-Job ka naam verify isliye hai taaki report mein pata chale yeh test job hai, deploy nahi. Deploy job is file mein nahi hai. Google production ko is yaml se mat chhedo. Ek job kaafi hai. Doosri job jodoge to reader sochega woh bhi chali. Woh nahi chalti. Kam jobs, saaf baat. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+### Push file ko bulata hai
 
-### 1.2 Steps
+`on: push` ka matlab hai jab code push ho, workflow soch sakti hai. Is page pe push hota nahi. Line text hai. Job ka naam `test` hai. Job woh group hai jo steps chalata hai. Step `run: java DeskSuite` wahi suite hai jo pichhle chapter ke stage ne bulayi thi. Do files, ek suite. Jenkins wahan nahi chal raha tha, aur yahan runner nahi chal raha. Shape same isliye hai kyunki suite ek hi main hai. Tool alag ho sakta hai. Command ka naam same rehna chahiye, warna aap do alag suites compare karne lagte ho.
 
-checkout action code layega jab runner ho. uses actions/checkout@v4 version text hai. Aap version invent karke @v99 mat likhna. Jo file mein hai wahi rakho. unit step ka run maven ko test kehta hai. -B batch hai, koi prompt nahi. Prompt CI mein atak jaata hai, isliye -B yaad rakho, chahe maven chale ya na chale. Yahan nahi chalta. Google ka monorepo path yahan nahi hai. Path jodna jhoot ko invite karta hai.
+Neeche ki YAML example text hai. Yeh woh run nahi hai jise kisi runner ne start kiya ho. Koi runner yahan start nahi hota.
 
-Indent do spaces ka hai. Tab YAML ko tod sakta hai. Anchor, yaani & aur *, is file mein nahi hain. List item - name se shuru hota hai. Aap odd indent mat chhodo. Assignment ki nayi file mein bhi do spaces. Google ke linter ka claim nahi. Aap classroom parser ko saaf file dete ho.
-
-## 2. Kya nahi
-
-### 2.1 Secret
-
-Workflow mein token nahi hai. env block nahi hai. Yeh jaan boojh kar hai. Google ka key is lesson mein nahi aata. Agar koi env SECRET jode, aap hataate ho. sh ya run ke andar curl bhi nahi. Network band hai. Example output mein no secret likho. Jenkins wali file bhi secret-free thi. Dono ko waise hi rakho.
-
-Assignment: nayi yaml jismein job ka naam search ho, step ka naam unit ho, run mvn -B test ho, branch sirf main ho. Do-space indent. Google package name mat likhna. Secret mat jodna. Purani file mat badalna. Example output: job search, mvn -B test, Actions not started. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-### 2.2 Result nahi
-
-Agle chapter mein 12 tests, 1 failed, 0 skipped lesson assumption honge. Woh is workflow ka run nahi hai. Google ke test count se mat jodo. Jenkins stage ko bhi is yaml ka output mat kaho. Dono ne command share kiya, result nahi. Result tab hota hai jab runner log de. Log nahi hai. Aap not run likhte ho aur file ka naam source rakhte ho.
-
-Pyramid baad mein aayega. Test pyramid ek shape hai: bahut fast unit checks, kam service checks, aur bahut kam slow UI checks. Is yaml mein sirf unit command ka text hai. Service aur UI steps nahi hain. Unhe jodna abhi nahi. Quality gate bhi baad mein hai: pipeline rule jo release rokta hai jab chuna hua check fail ho. Yeh workflow release nahi rokta, kyunki woh chala hi nahi.
-
-## 3. Padhna
-
-### 3.1 Order
-
-Upar se neeche. name, on, jobs, verify, runs-on, steps, checkout, unit. Google ka extra matrix yahan nahi hai. Matrix jodoge to kai OS ka claim ban jaayega. Ek runner label kaafi hai, aur woh bhi text hai. Aap har key ka kaam ek line mein bol sakte ho. Yahi padhna hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-Agar indent toot jaaye to parser ruk jaata hai. Is file ko classroom parser ne padha, yeh aap assume kar sakte ho jab build pass ho, lekin runner pass alag baat hai. Parser ka pass matlab text theek hai. Runner ka pass matlab tests chale. Doosra hua nahi. Dono shabdon ko alag rakho. Google ke green check ko parser pass mat kaho.
-
-### 3.2 Minute
-
-Ek minute: Actions job verify step unit pe mvn -B test ka text hai. Runner start nahi hua. Google workflow nahi hai. Secret nahi hai. State not run hai. Main tick nahi dikhata. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-Jenkins wala stage cousin hai. Command same hai. Result shared nahi. Agla page report ke numbers dikhayega, assumption ke saath. Unhe is yaml se mat jodna. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-## 4. Yaad
-
-### 4.1 Checklist
-
-Char checks. Indent do spaces. Command mvn -B test. Koi secret nahi. State not run. Google story hai. Source yaml hai. Runner nahi hai. Itna Actions chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-Agar koi pooche tests pass hue, bolo not run. Parser ne text padha ho to bhi tests nahi chale. Yeh farq bolo. Tick mat bhejo. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-### 4.2 Aage
-
-Aage report, pyramid, aur gate hain. Koi bhi is yaml ka measured result nahi hai. Aap unhe alag pages pe padhoge. Command yahin yaad rakho. Numbers wahan ke wahan. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-Chapter band. Aap yaml dikha sakte ho, indent gin sakte ho, aur not run bol sakte ho. Google account nahi chahiye. Runner nahi chahiye. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh GitHub Actions YAML hai. Runner start nahi hota. Command mvn -B test hai.
-
-```yaml tests.yml
+```yaml
 name: tests
-on:
-  push:
-    branches:
-      - main
+on: push
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout
-        uses: actions/checkout@v4
-      - name: unit
-        run: mvn -B test
+      - name: suite
+        run: java DeskSuite
 ```
 
-Example output, CI mein nahi chalta:
+### Non-zero exit fail hai
+
+Step jab process ko khatam karta hai, process ek exit code chhodta hai. Zero ka matlab lesson mein pass hai. Zero ke alawa, jaise 1, fail hai. Wajah yeh hai ki tool result ko number se padhta hai, aapki line "it looked fine" se nahi. Program doosri file mein code 1 ko `fail` banata hai. Yeh GitHub ka red cross nahi hai. Yeh rule hai. Agar aap non-zero ko pass likh do, workflow jhoot bolegi. Suite fail hui aur badge green dikhega. Isliye fail alag word hai.
+
+### Runner yahan nahi hai
+
+`runs-on: ubuntu-latest` ek label hai ki job kis tarah ki machine maangegi, jab runner ho. Runner is page pe hai hi nahi. Label ko machine mat samajhna. File review hoti hai. Run nahi hota. Isliye `pass` lesson word hai, kisi job ka live status nahi. Actions aur Jenkins dono is build mein start nahi hote. Aap dono shapes padh sakte ho. Ek ke result ko doosre ka log mat kehna.
+
+### Naam tests, job test
+
+Workflow ka naam `tests` hai taaki file dhoondhi ja sake. Job ka naam `test` hai taaki step ka group dikhe. Dono ko ek word mat banao. Workflow file hai. Job us file ke andar ka group hai. Step us group ki ek line hai, `java DeskSuite`. Yahi naam Jenkins wale example text mein tha. Do files ek suite ka naam rakhti hain, taaki aap yeh na socho ki Actions ne koi doosri suite chala di. Dono jagah process start nahi hua. `runs-on: ubuntu-latest` machine ka waada hai, machine khud nahi. Jab runner ho, controller is label ki machine maangta hai. Yahan runner nahi hai, isliye label text hai. Exit code usi step ka hota hai, file ka nahi. File hamesha wahi rehti hai. Code 1 step ke process ka jawab hota, jab process chale. Program woh jawab lesson word `fail` se dikhata hai. Zero ko chhod kar har code fail hai, is lesson mein, kyunki tool number padhta hai.
+
+YAML example text hai. Neeche koi live log nahi hai. Jo Java program print karta hai woh lesson words hain, runner ka output nahi.
+
+| | Workflow file | Started runner |
+| --- | --- | --- |
+| Kya hai | Repo mein YAML | Ek machine jo step chalaye |
+| Syntax | `name: tests` | A live job log |
+| Kab use karo | Is page pe shape padhni ho | Jab sach mein runner ho |
+| Speed ya memory | Text, koi process nahi | Step ka time aur exit code |
+| Common pitfall | File ko green job keh dena | Non-zero ko pass likh dena |
+
+Is page pe workflow file chuno, kyunki koi runner start nahi hota aur review ke liye YAML hi hai. File ko badge mat banao. Badge tab banta hai jab runner step khatam kare aur exit code de. Yahan woh khatam hua hi nahi. Isliye `pass` program ki teesri line lesson word hai, green icon nahi.
+
+`on push`, `job test`, aur `pass` lesson words hain. Yeh kisi company ki pipeline ka status nahi hai.
+
+## Example
+
+Pehla program push, job, aur pass print karta hai. Teesri line kya hogi?
+
+```java PushJob.java run
+public class PushJob {
+    public static void main(String[] args) {
+        // a push starts the test job in this lesson text
+        System.out.println("on push");
+        System.out.println("job test");
+        System.out.println("pass");
+    }
+}
+```
+
+**Expected output**
 
 ```output
-name tests
-job verify
-step unit
-command mvn -B test
-Actions not started
-not a Google workflow
+on push
+job test
+pass
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line trigger hai, push. Doosri job ka naam hai, test. Teesri lesson word pass hai. Koi runner start nahi hua. `pass` live status nahi hai. Yeh file ke shape ka padhna hai. YAML ka naam tests hai, aur yeh program us naam ko alag se job test ke saath dikhata hai taaki file aur group ek na ban jayein.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Doosra program exit code 1 dekhta hai. Word kya hoga?
 
-## Speak it
+```java StepExit.java run
+public class StepExit {
+    public static void main(String[] args) {
+        // a non-zero exit code is a fail
+        int code = 1;
+        if (code != 0) {
+            System.out.println("fail");
+        } else {
+            System.out.println("pass");
+        }
+    }
+}
+```
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: This Actions file is text. The runner does not start. | Yeh Actions file text hai. Runner start nahi hota.
-line: The unit step says mvn -B test. | Unit step mvn -B test kehta hai.
-line: Two-space indent, no tabs, no anchors. | Do-space indent, tabs nahi, anchors nahi.
-line: There is no secret in the workflow. | Workflow mein secret nahi hai.
-line: A parser pass is not a runner pass. | Parser pass runner pass nahi hai.
-line: This is not a live Google workflow. | Yeh Google ka live workflow nahi hai.
+```output
+fail
+```
+
+Code 1 zero nahi hai, isliye line `fail` hai. Zero hota to `pass` hota. Non-zero ko pass mat likhna. Yeh GitHub ka icon nahi hai. Yeh lesson ka rule hai, aur koi runner nahi chala.
+
+Khud try karo. Exit code 0 ho to doosra program kya print karega?
+
+:::answer
+0 zero ke barabar hai, isliye condition fail wali branch pe nahi jaati. Word `pass` hoga. Yeh phir bhi lesson word hai. Koi runner start nahi hota, aur YAML example text rehti hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- YAML file ko green job keh dena. Koi runner start nahi hua.
+- Non-zero exit ko pass likh dena. Zero ke alawa fail hai.
+- `runs-on` ko is page ki live machine maan lena. Woh label hai.
+- Jenkins ke stage ko Actions ka log keh dena. Dono example text hain, alag files.
+- Workflow ka naam `tests` hata dena. Naam hi file ko dhoondhne deta hai.
 
 ## Summary
 
-- **1. YAML ka shape.** on push ka matlab har push pe chalega, jab server ho. Yahan server nahi hai, isliye koi push is file ko trigger nahi karta. Branch sirf main hai. Doosri branch jodna assignment ka kaam ho sakta hai, purani file mein nahi. Google ke andar ke branch names aap nahi jaante. ubuntu-latest ek label hai jo runner image choose karta hai jab runner ho. Aap image download nahi karte. Aap label padhte ho.
-- **2. Kya nahi.** Workflow mein token nahi hai. env block nahi hai. Yeh jaan boojh kar hai. Google ka key is lesson mein nahi aata. Agar koi env SECRET jode, aap hataate ho. sh ya run ke andar curl bhi nahi. Network band hai. Example output mein no secret likho. Jenkins wali file bhi secret-free thi. Dono ko waise hi rakho.
-- **3. Padhna.** Upar se neeche. name, on, jobs, verify, runs-on, steps, checkout, unit. Google ka extra matrix yahan nahi hai. Matrix jodoge to kai OS ka claim ban jaayega. Ek runner label kaafi hai, aur woh bhi text hai. Aap har key ka kaam ek line mein bol sakte ho. Yahi padhna hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-- **4. Yaad.** Char checks. Indent do spaces. Command mvn -B test. Koi secret nahi. State not run. Google story hai. Source yaml hai. Runner nahi hai. Itna Actions chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
-- **5. Edge.** checkout action code layega jab runner ho.
+- **Workflow.** Push pe suite chalane ka text YAML hai, repo mein. Naam `tests` hai.
+- **Job.** Job `test` steps chalati hai. Step `java DeskSuite` wahi suite hai.
+- **Exit code.** Zero pass hai. Non-zero `fail` hai. Program code 1 pe fail print karta hai.
+- **No runner.** Is page pe koi runner start nahi hota. `pass` lesson word hai.
+- **Same suite.** Pichhla stage aur yeh job ek hi suite ka naam rakhte hain. Tool alag hai.
 
-## Practice Questions
+Agla chapter Reading a Test Report hai. Wahan pass, fail, aur skip alag counts hain, aur skip ko pass nahi kahenge.
 
-1. Job aur command kya hain?
+## Practice
 
-:::answer
-**Jawab:** Job verify hai. Step unit pe mvn -B test hai. Runner start nahi hota.
-
-1. Google workflow nahi hai.
-2. SUCCESS mat likho.
-3. Branch main hai.
-4. State not run hai.
-
-**Edges:** Deploy job nahi hai.
-:::
-
-2. Indent ka rule kya hai?
+1. `on: push` is page pe live trigger kyun nahi hai?
 
 :::answer
-**Jawab:** Do spaces. Tabs nahi. Anchors nahi. List - name se shuru.
-
-1. @v99 invent nahi karte.
-2. Odd indent mat chhodo.
-3. Parser pass runner pass nahi hai.
-4. Linter claim nahi.
-
-**Edges:** Path mat jodo.
+YAML example text hai. Koi push yahan hota nahi, aur koi runner start nahi hota. `on push` file ka shape hai. Program wahi teen lesson lines print karta hai: on push, job test, aur pass. Pass live status nahi hai.
 :::
 
-3. Secret kyun nahi hai?
+2. Exit code 1 pe program kya print karta hai, aur zero se farak kya hai?
 
 :::answer
-**Jawab:** Token aur env is lesson mein nahi aate. curl bhi nahi. Network band hai.
-
-1. Jenkins file bhi secret-free hai.
-2. SECRET jode to hatao.
-3. Example output no secret.
-4. Package name mat likho.
-
-**Edges:** Key Google se nahi aati.
+Program `fail` print karta hai, kyunki 1 zero nahi hai. Zero lesson mein pass hai. Non-zero ko pass likhoge to suite fail hone pe bhi job green dikhegi. Yeh GitHub ka icon nahi hai. Runner start nahi hota.
 :::
 
-4. 12 tests is file mein kyun nahi?
-
-:::answer
-**Jawab:** Woh agle report ka assumption hai. Is yaml ka run nahi. Log nahi hai.
-
-1. Command share hua, result nahi.
-2. Jenkins output nahi hai.
-3. Source file ka naam hai.
-4. Tick nahi dikhate.
-
-**Edges:** Google test count claim nahi.
-:::
-
-5. Jenkins se kya farq hai?
-
-:::answer
-**Jawab:** Wahan Groovy stage Test. Yahan YAML job verify. Command same. Dono not started.
-
-1. Cousin hai, copy nahi.
-2. Tool assume nahi karte.
-3. Matrix nahi hai.
-4. Ek runner label text hai.
-
-**Edges:** Result shared nahi.
-:::
-
-6. Parser pass aur runner pass?
-
-:::answer
-**Jawab:** Parser text theek kehta hai. Runner tests chalata hai. Runner hua nahi.
-
-1. Google green check parser nahi hai.
-2. not run bolo.
-3. Tick mat bhejo.
-4. -B prompt rokta hai.
-
-**Edges:** Prompt CI ko atka sakta hai.
-:::
-
-## Assignment
-
-Nayi yaml: job search, step unit, run mvn -B test, branch main. Do spaces. Secret nahi. Google package name nahi. Purani file mat badalna. Example output: job search, mvn -B test, Actions not started.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Yeh workflow kya karti hai?
+GitHub Actions workflow suite ko kab chalata hai?
 ---
-Yeh text hai. Job verify, step unit, run mvn -B test. Runner start nahi hota.
-
-Google ka live workflow nahi hai. State not run hai. Tick mat dikhao.
+Jab code push ho, workflow ka text job test ko sochta hai. Job ka step java DeskSuite hai, wahi suite jo Jenkins stage ne bulayi thi. Is page pe koi runner start nahi hota. YAML repo mein rehti hai aur example text hai. on push, job test, aur pass lesson words hain, live status nahi.
 :::
 
 :::qa
-YAML indent kya hai?
+Step ka non-zero exit kyun fail hai?
 ---
-Do spaces. Tabs nahi. Anchors nahi. Odd indent parser ko rokta hai.
-
-Parser pass ka matlab text theek hai. Runner pass alag hai aur yahan hua nahi.
+Runner, jab ho, process ka exit code padhta hai. Zero pass hai. 1 jaise code fail hain. It looked fine kaafi nahi, kyunki tool number padhta hai. Program code 1 pe fail print karta hai. Yeh red cross ka screenshot nahi hai. Koi runner yahan chala nahi.
 :::
 
 :::qa
-Secret kyun nahi daalte?
+Workflow file aur started runner mein farak kya hai?
 ---
-Token aur env is lesson ke nahi hain. curl bhi nahi. Network band rehta hai.
-
-Jenkins file bhi secret-free hai. Dono ko waise hi rakho.
+File repo ki YAML hai. Aap use review karte ho bina run ke. Started runner ek machine hai jo step chalati hai aur exit code deti hai. Is page pe runner hai hi nahi, isliye aap file chunte ho. runs-on ek label hai, live machine nahi. Pass ko job status mat kehna.
 :::
 
 :::qa
-Jenkins se farq kya hai?
+Jenkins stage aur Actions job ko ek log kyun nahi kehte?
 ---
-Groovy stage Test wahan hai. YAML job verify yahan hai. Command same hai.
-
-Result shared nahi. Dono not started. Tool assume nahi karte.
+Dono example text hain, alag files mein. Dono java DeskSuite ka naam rakhte hain, isliye suite same hai. Jenkins wahan nahi chal raha tha, aur yahan runner nahi chalta. Ek ke word pass ko doosre ka log mat banana. Har file apna shape dikhati hai, apna result nahi.
 :::
-
-:::qa
-12 tests yahan kyun nahi?
----
-Woh report chapter ka assumption hai. Is yaml ka log nahi hai.
-
-Google count claim nahi. Source file ka naam hai.
-:::
-
-:::qa
-Quality gate is file se kyun nahi rukta?
----
-Gate release rokta hai jab check fail ho. Yeh workflow chala hi nahi.
-
-Pyramid bhi alag page hai: bahut unit, kam service, bahut kam UI.
-:::
-

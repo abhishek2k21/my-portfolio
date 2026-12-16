@@ -3,57 +3,81 @@
   "track": "sdet",
   "order": 30,
   "title": "API Testing with Postman & REST Assured",
-  "blurb": "HTTP status, Postman collection, REST Assured ka model, headers, negative cases, aur contract. Network call nahi hoti.",
-  "blurbEn": "HTTP status, a Postman collection, a REST Assured model, headers, negative cases, and a contract. No network call is made.",
+  "blurb": "HTTP, Postman, REST Assured ka model, JSON schema, auth, test data, aur contract. Network call nahi hoti.",
+  "blurbEn": "HTTP, Postman, a REST Assured model, JSON schema, auth, test data, and a contract. No network call is made.",
   "chapters": [
     {
       "slug": "http-for-testers",
       "title": "HTTP for Testers",
       "summary": "Status family aur request line, socket ke bina.",
-      "summaryEn": "A status family and a request line, with no socket."
+      "summaryEn": "A status family and a request line, with no socket.",
+      "status": "ready"
     },
     {
       "slug": "postman-collections",
       "title": "Postman Collections",
       "summary": "Collection, folder order, aur teen request names ka concept-model.",
-      "summaryEn": "A concept model of a collection, folder order, and three request names."
+      "summaryEn": "A concept model of a collection, folder order, and three request names.",
+      "status": "ready"
     },
     {
       "slug": "postman-tests",
       "title": "Postman Tests",
       "summary": "Status aur body ke do concept-model checks, collection ke naam pe.",
-      "summaryEn": "Two concept-model checks for status and body, on a collection name."
+      "summaryEn": "Two concept-model checks for status and body, on a collection name.",
+      "status": "ready"
     },
     {
       "slug": "rest-assured",
       "title": "REST Assured as a Model",
       "summary": "REST Assured ka concept-model: status aur field, bina jar ke.",
-      "summaryEn": "A concept model of REST Assured: status and field, with no jar."
+      "summaryEn": "A concept model of REST Assured: status and field, with no jar.",
+      "status": "ready"
     },
     {
       "slug": "status-and-body",
       "title": "Status and Body",
       "summary": "Body se id aur state nikalna, aur expected status se compare.",
-      "summaryEn": "Pull id and state from a body, and compare the status to what was expected."
+      "summaryEn": "Pull id and state from a body, and compare the status to what was expected.",
+      "status": "ready"
+    },
+    {
+      "slug": "json-schema",
+      "title": "JSON schema",
+      "titleEn": "JSON schema",
+      "summary": "Required fields name aur fee hain. Fee gayab ho to missing fee. Status 200 kaafi nahi.",
+      "summaryEn": "The required fields are name and fee. A missing fee is missing fee. Status 200 is not enough.",
+      "status": "ready"
     },
     {
       "slug": "auth-headers",
       "title": "Auth Headers",
       "summary": "Header ka naam, lesson token, aur missing pe 401.",
-      "summaryEn": "The header name, a lesson token, and 401 when it is missing."
+      "summaryEn": "The header name, a lesson token, and 401 when it is missing.",
+      "status": "ready"
     },
     {
       "slug": "negative-cases",
       "title": "Negative API Cases",
       "summary": "Teen negative rows aur missing versus empty amount.",
-      "summaryEn": "Three negative rows and missing versus an empty amount."
+      "summaryEn": "Three negative rows and missing versus an empty amount.",
+      "status": "ready"
+    },
+    {
+      "slug": "test-data",
+      "title": "Test data",
+      "titleEn": "Test data",
+      "summary": "Har case apni row lata hai. Doosra case pehli row padhe to fail.",
+      "summaryEn": "Each case brings its own row. The second case fails when it reads the first row.",
+      "status": "ready"
     },
     {
       "slug": "contracts",
       "title": "API Contracts",
       "summary": "Missing keys ka naam aur allowed states.",
-      "summaryEn": "The names of missing keys and the allowed states."
+      "summaryEn": "The names of missing keys and the allowed states.",
+      "status": "ready"
     }
   ],
-  "status": "soon"
+  "status": "secondary"
 }

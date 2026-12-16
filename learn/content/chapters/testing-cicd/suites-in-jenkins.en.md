@@ -2,264 +2,167 @@
 title: "A Test Stage in Jenkins"
 slug: suites-in-jenkins
 section: testing-cicd
-code: none
-description: "A Groovy stage named Test is text for mvn -B test. Jenkins does not start. This is not a live LinkedIn job."
-tags: [jenkins, groovy, stage]
+description: "A Jenkins test stage runs the suite and stops the pipeline when the suite fails. The stage text lives in the repo. Jenkins is not running here."
+tags: ["jenkins", "stage", "suite"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Jenkins is a server that runs stages. On this page the server does not start. You read a small Groovy snippet. Inside pipeline there is agent any, then stages, then stage Test, then steps, then sh 'mvn -B test'. The braces balance. This is not a live LinkedIn job. You have not seen their Jenkins. This is classroom text. The example output says stage Test, command mvn -B test, Jenkins not started. Do not write SUCCESS, because there was no run.
+If you only run the suite on your own machine, someone else's push can move forward with no check. A stage is the place where the pipeline calls the suite and stops on a fail, and without that rule a green button stays a memory, not a result. An interviewer asks why the next stage does not run when the stage fails. Where you'll see this in a real job: the stage text lives in a file in the repo, so a review reads the same line the pipeline would read. Jenkins is not running on this page, you read the stage text, and a SUCCESS line with no process would be a false claim.
 
-mvn -B test is the unit-test command in this lesson. -B means batch mode, so nobody is asked a question. Maven does not run here either. The line is text. It is not a load command. JMeter and k6 are not in this stage. A fresher treats the stage as green because the word is Test. Green happens when a process passes. The process did not run. You show the file and say this is the shape of a stage.
+## Definition
 
-## 1. Shape of a stage
+A Jenkins test stage runs the suite and stops the pipeline when the suite fails. The stage text lives in the repo. The English name for this part is stage, and the stop is stop. Jenkins is not running on this page. You learn the shape.
 
-### 1.1 Braces
+Tiny example: when the result is `pass`, the lines are `stage test` and `result pass`. When the result is `fail`, the line is `stop`. These are lesson words. No controller printed them.
 
-Every brace needs its pair. pipeline opens and closes at the end. stages, stage, and steps do too. If one brace is missing, the file cannot be read. This snippet has four opens and four closes. A real Jenkinsfile at a company like LinkedIn would be long. You do not invent it. You keep a small shape so a fresher can name agent, stage, steps, and sh. agent any means any available node, and there is no node here at all.
+## How it works
 
-Naming the stage Test does not make it a deploy. A deploy is a different stage and it is not in this file. Do not touch a LinkedIn production system from this text. sh is a shell step. It runs when a controller exists. There is no controller. In the example output write the command. Do not write Finished SUCCESS. That would be a lie.
+### The stage calls the suite
 
-### 1.2 The command
+The stage name in this lesson is `test`. The name does not turn it into a deploy. A deploy would be another stage, and that stage is not on this page. The job of the test stage is to run the suite. The suite is the checks that run from one main. The example line in this lesson is `java DeskSuite`. That line is text. A Java process does not start under that name here, because Jenkins is not running. You read the line because the same shape shows up in a workflow in a later chapter. For now the point is that a stage holds one command, and the command calls the suite.
 
-mvn -B test only says: run tests, in quiet mode, when maven exists. Maven is not here. A LinkedIn repo is not here either. You remember the command because the same line will appear in GitHub Actions. Two files, one command, both text. Putting JMeter in this stage goes against this course, because that tool does not start here. Performance numbers are not in this Jenkinsfile. Do not attach them here.
+The Groovy below is example text. It is not a controller log. Jenkins is not running here. The braces are a pair.
 
-If the command fails, the stage fails, when a controller exists. Here there was no fail and no pass. The state is not run. A fresher says both red and green. You learn a third word: not run. Do not join a LinkedIn build badge to this lesson. A badge exists when a server exists. There is no server.
-
-## 2. What is absent
-
-### 2.1 Secrets
-
-A Jenkinsfile should not hold a password, a token, or a LinkedIn cookie. This snippet does not. That is good. There is no credentials() after agent any. Do not add one in the assignment either. There is no host either. Inside sh there is only mvn -B test. If someone pastes curl, you remove it. This course does not open the network that way. In the example output write no secret and not started.
-
-Assignment: name the stage Unit, keep the command mvn -B test, and write a comment that says not started. Do not edit the old file. Do not write a LinkedIn member id. Do not add a deploy stage. Check the braces. Example output: stage Unit, mvn -B test, Jenkins not started. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-### 2.2 Beside Actions
-
-The next chapter will have GitHub Actions yaml. runs-on ubuntu-latest, a step named unit, run mvn -B test. The same command, a different file. Whether a company like LinkedIn uses Actions or Jenkins, you do not assume. You can read both shapes. You will write not started on both. Do not call one the result of the other. The Groovy stage Test is a cousin of the yaml job verify, not a copy.
-
-The report chapter after that will show 12 tests and 1 failed as a lesson assumption. That is not the output of this Jenkinsfile. Do not write it here. The pyramid and the quality gate come later. A pyramid means many unit checks, fewer service checks, and very few UI checks. A quality gate is a pipeline rule that stops a release when a chosen check fails. Keep both apart from this stage. For now there is only the text of a stage.
-
-## 3. How you read it
-
-### 3.1 The order
-
-Read from top to bottom. agent any. Then one stage. Then one sh. You do not know a multi-stage flow at LinkedIn. Add a second stage only when there is a question. The question in this lesson is only the shape of a test command. If you add build and deploy, the reader will think they ran. They do not run. Fewer lines keep you away from a lie.
-
-The command sits inside quotes. The braces sit outside. Do not mix them when you count balance. If there is a comment, ignore it while counting, but this file has no comment. The assignment will add a comment, and a comment does not change the braces. This small point helps in an interview when someone asks why the file is valid.
-
-### 3.2 What you say
-
-One minute: inside the Jenkins stage Test there is mvn -B test. This is text. The server did not start. It is not a LinkedIn job. There is no secret. There is no deploy. The state is not run. You do not write SUCCESS. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-The next page is yaml, with the same command. You close Groovy here. The braces stay in your head. The command stays in your head. There is no process output, because the process did not run. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 4. Remember
-
-### 4.1 Checklist
-
-Four checks. Braces balance. The command is only mvn -B test. There is no secret. The state is not run. LinkedIn is the story. The file is the source. There is no Jenkins controller in this classroom. That is the stage chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-If someone asks whether the build is green, say not run. Proof of green is a log. There is no log. There is a file. That difference keeps an SDET away from a lie. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-### 4.2 Next
-
-Three ideas ahead are not the result of this file. Actions yaml, report counts, the pyramid, and the gate. Do not join them to a Jenkins SUCCESS. Each has its own page. You say the stage first, then you move on. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-The chapter closes. You can show the Groovy snippet, count the braces, and say not run. You do not need a LinkedIn account. You do not need a controller. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This is the text of a Groovy stage. Jenkins does not start. The command is mvn -B test.
-
-```groovy Jenkinsfile
-pipeline {
-  agent any
-  stages {
-    stage('Test') {
-      steps {
-        sh 'mvn -B test'
-      }
-    }
-  }
+```groovy
+stage('test') {
+    sh 'java DeskSuite'
 }
 ```
 
-Example output, not run in CI:
+### A fail stops the pipeline
 
-```output
-stage Test
-command mvn -B test
-braces balanced
-no secret
-Jenkins not started
-not a LinkedIn job
+If the suite fails, the stage says `stop`. The reason is that later work would run on the same wrong code. Stop keeps that later work from starting. On pass, the stage shows `result pass`, and the pipeline can think about a next stage. The next stage is not written on this page, so a reader does not think a deploy happened. There is only the test stage. Ignoring a fail and moving on is not the stage's job. The second program turns the result `fail` into `stop`. This is not a red ball from Jenkins. It is the rule, in plain Java.
+
+### Text is not green
+
+The word test in a file is not green by itself. Green happens when a process passes. The process did not run here. That is why you call `result pass` a lesson word, not a SUCCESS line from a controller. If someone shows the file and says the build is green, you ask where the log is. There is no log. There is text. That difference keeps you from a false claim. The snippet has no secret, no password, and no host. Inside `sh` there is only the suite name. There is no network call.
+
+### Why the name is test
+
+The stage name is `test` because it runs the suite, and it does not mint a build number. A name like build makes a reader think an artifact was produced. There is no artifact on this page. There is one `sh` line because a second line would look like a deploy, and a deploy is not this chapter's question. The brace pair matters because an opened stage with no close breaks the file. You can count: the open brace of `stage`, and its close brace. The command sits inside quotes, not inside an extra brace. If Jenkins were running, a fail would make the controller skip the next stage. There is no controller here, so the program prints the word `stop`. The word and a log are different. A log appears when a process runs. The process did not run.
+
+| | Pass | Fail |
+| --- | --- | --- |
+| What it is | The suite was right | The suite was wrong |
+| Syntax | `result pass` | `stop` |
+| When to use | Moving on is allowed | The pipeline must stop |
+| Speed or memory | The stage finishes | The next stage does not run |
+| Common pitfall | Calling the text green | Writing a deploy after a fail |
+
+Pick stop on a fail, because the pipeline should not move on after a wrong suite. The pass program prints two lines so the name and the result stay apart. Write only pass and the reader forgets the stage name. Write only stage test and the result is missing. Both lines are a lesson. Do not call them a stamp from a controller.
+
+The Groovy fence is example text. It is not the output of a command. Jenkins did not run it.
+
+## Example
+
+The first program prints a stage that passed. What will the second line be?
+
+```java StagePass.java run
+public class StagePass {
+    public static void main(String[] args) {
+        // a test stage that finished with pass
+        System.out.println("stage test");
+        System.out.println("result pass");
+    }
+}
 ```
 
-### 5.2 What you type next
+**Expected output**
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+```output
+stage test
+result pass
+```
 
-## Speak it
+The first line is the stage name, test. The second line is result pass. These are lesson words. Jenkins is not running, so this is not a SUCCESS line from a controller. The stage treated the suite as pass, in this lesson's fixed word.
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+The second program looks at a fail result. What will the line be?
 
-:::speak
-voice: en-US
-line: This Jenkins stage is text. The server does not start. | Text, not a server.
-line: The command is mvn -B test.
-line: The state is not run. I do not write SUCCESS. | State is not run.
-line: There is no secret and no deploy stage. | No secret and no deploy.
-line: The braces balance.
-line: This is not a live LinkedIn job. | Not a live job.
+```java StageStop.java run
+public class StageStop {
+    public static void main(String[] args) {
+        // a failed suite stops the pipeline
+        String result = "fail";
+        if (result.equals("fail")) {
+            System.out.println("stop");
+        } else {
+            System.out.println("go");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+stop
+```
+
+The result is `fail`, so the line is `stop`. `go` happens when the result is not fail. Stop means the pipeline does not move on. This is not a screenshot of a red ball. It is the rule.
+
+Try it yourself. If the result is `pass`, which word does the second program print?
+
+:::answer
+`pass` is not equal to fail, so the word is `go`. On this page the pass program prints `stage test` and `result pass` instead. `go` only says the fail stop did not apply. Jenkins is still not running.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Calling the stage text a green build. Jenkins is not running here.
+- Writing a next stage after a fail and treating it as if it ran.
+- Calling `java DeskSuite` a live process on this page. It is example text.
+- Breaking the Groovy brace pair. An opened stage has to close.
+- Pasting a password or a host into the stage text. This snippet has only the suite name.
 
 ## Summary
 
-- **1. Shape of a stage.** Every brace needs its pair. pipeline opens and closes at the end. stages, stage, and steps do too. If one brace is missing, the file cannot be read. This snippet has four opens and four closes. A real Jenkinsfile at a company like LinkedIn would be long. You do not invent it. You keep a small shape so a fresher can name agent, stage, steps, and sh. agent any means any available node, and there is no node here at all.
-- **2. What is absent.** A Jenkinsfile should not hold a password, a token, or a LinkedIn cookie. This snippet does not. That is good. There is no credentials() after agent any. Do not add one in the assignment either. There is no host either. Inside sh there is only mvn -B test. If someone pastes curl, you remove it. This course does not open the network that way. In the example output write no secret and not started.
-- **3. How you read it.** Read from top to bottom. agent any. Then one stage. Then one sh. You do not know a multi-stage flow at LinkedIn. Add a second stage only when there is a question. The question in this lesson is only the shape of a test command. If you add build and deploy, the reader will think they ran. They do not run. Fewer lines keep you away from a lie.
-- **4. Remember.** Four checks. Braces balance. The command is only mvn -B test. There is no secret. The state is not run. LinkedIn is the story. The file is the source. There is no Jenkins controller in this classroom. That is the stage chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-- **5. Edge.** A cookie should not be in the file.
+- **Stage.** The test stage runs the suite. The name is test, not deploy.
+- **Stop.** When the result is fail, the pipeline says `stop`. The next stage does not run.
+- **Pass.** The lesson word is `result pass`. It is not a SUCCESS line from a controller.
+- **Repo text.** The stage text lives in the repo. A review reads that line.
+- **Not running.** Jenkins is not running on this page. The Groovy fence is example text.
 
-## Practice Questions
+The next chapter is Tests in GitHub Actions. There the same suite sits in a workflow file, and no runner starts.
 
-1. What is the command in this snippet?
+## Practice
 
-:::answer
-**Answer:** mvn -B test, inside stage Test. This is text. Maven did not run.
-
-1. It is not a LinkedIn job.
-2. Do not write SUCCESS.
-3. It is not a load command.
-4. The state is not run.
-
-**Edges:** JMeter is not in this stage.
-:::
-
-2. Why do you count braces?
+1. What does the stage do when the suite fails, and why?
 
 :::answer
-**Answer:** One missing brace leaves the file unreadable. Here there are four pairs.
-
-1. pipeline, stages, stage, steps.
-2. The command is inside quotes.
-3. A comment does not change braces.
-4. You do not invent a real Jenkinsfile.
-
-**Edges:** agent any has no node here.
+The stage says `stop`. Later work would run on the same wrong code, so the pipeline stops. This is not a live red ball from Jenkins. The program prints `stop` from the fixed word `fail`. Jenkins is not running on this page.
 :::
 
-3. Why is there no deploy stage?
+2. Why is `sh 'java DeskSuite'` inside `stage('test')` not a live command?
 
 :::answer
-**Answer:** The question is only the shape of a test command. If you add deploy, the reader thinks it ran.
-
-1. Fewer lines are better.
-2. Do not touch production.
-3. There is no secret.
-4. Remove curl.
-
-**Edges:** A cookie should not be in the file.
+This Groovy is example text. Jenkins is not running, so a controller did not run the line. The braces are a pair, and the command is the suite name. The output on this page comes from the Java programs, not from a controller log.
 :::
 
-4. Why not say green?
-
-:::answer
-**Answer:** Proof of green is a log. There is no log. The state is not run.
-
-1. A badge needs a server.
-2. There is no server.
-3. Not red either.
-4. The file is the source.
-
-**Edges:** There is no LinkedIn badge claim.
-:::
-
-5. What is the same as Actions?
-
-:::answer
-**Answer:** The command mvn -B test. The file differs. Both are not started.
-
-1. Groovy and YAML differ.
-2. One is not the result of the other.
-3. Do not assume which tool.
-4. 12 tests is not the output of this file.
-
-**Edges:** Stage Test is a cousin, not a copy.
-:::
-
-6. Where is the secret absent?
-
-:::answer
-**Answer:** This snippet has no token, no password, and no host. sh has only mvn.
-
-1. Do not add credentials().
-2. Not in the assignment either.
-3. Example output says no secret.
-4. The network does not open this way.
-
-**Edges:** Do not write a member id.
-:::
-
-## Assignment
-
-New Groovy: stage Unit, command mvn -B test, a comment that says not started. Do not edit the old file. Do not write a LinkedIn member id. Do not add deploy. Keep the braces balanced. Example output: stage Unit, mvn -B test, Jenkins not started.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does this Jenkinsfile do?
+What does a Jenkins test stage do?
 ---
-It is text. Inside stage Test it says mvn -B test. The server does not start.
-
-It is not a live LinkedIn job. The state is not run. Do not write SUCCESS.
+The test stage runs the suite. If the suite fails, the pipeline stops. The stage text lives in the repo, in this lesson as stage test and the command java DeskSuite. Jenkins is not running on this page. The Groovy fence is example text, not a controller log. You say the shape, not a green ball.
 :::
 
 :::qa
-What do the braces mean?
+What is the difference between fail and pass for the pipeline?
 ---
-The pairs for pipeline, stages, stage, and steps make the file readable.
-
-The command is inside quotes. A comment does not change the brace count. You do not invent a long real file.
+On pass the lesson word is result pass, and a next stage can be considered. On fail the word is stop, because moving on after a wrong check carries the same wrong code forward. A deploy stage is not written on this page. Both words are lesson words. No controller printed them.
 :::
 
 :::qa
-Why not add a deploy stage?
+Why is the stage text not green?
 ---
-The reader will think it ran. The question is only the shape of a test command.
-
-You do not touch production from text. You do not add a secret either.
+The word test in a file is not a passed process. Green happens when the suite runs and the result is pass. Jenkins is not running here, so there is no log. You show the text and say this is example text. Writing a SUCCESS line would be a false claim.
 :::
 
 :::qa
-Why not say green?
+Why is there no secret in this snippet?
 ---
-Proof of green is a log. There is no log here. The third word is not run.
-
-A badge needs a server. There is no server.
+Stage text should not hold a password, a token, or a host. In this example, sh contains only java DeskSuite. There is no network call. The braces balance. Jenkins does not start. You can read the file without a secret.
 :::
-
-:::qa
-Why is mvn -B test not a load test?
----
-This is the text of a unit command. JMeter and k6 are not in this stage.
-
-Performance numbers are not in this file. Do not attach them.
-:::
-
-:::qa
-How does this file relate to Actions?
----
-The same command will be in another file. One is not the result of the other.
-
-Both are not started. You do not assume which tool a company uses.
-:::
-

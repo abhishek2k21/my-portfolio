@@ -2,263 +2,169 @@
 title: "JMeter Plan Shape"
 slug: jmeter
 section: performance-testing
-code: none
-description: "Thread group, sampler, aur listener ka shape. 20 users aur 10 second ramp lesson assumption hain. JMeter start nahi hota. Amazon traffic nahi hai."
-tags: [jmeter, thread-group, sampler]
+description: "JMeter plan mein thread group, sampler, aur listener hota hai. GUI yahan open nahi hai. Path ke bina sampler reject hota hai."
+tags: ["jmeter", "sampler", "thread-group"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-JMeter ek tool hai jo bahut se HTTP requests bhej sakta hai. Is page pe woh start nahi hota, aur jar ya GUI yahan nahi hai. Aap teen naam seekhte ho. Thread group batata hai kitne virtual users chalenge aur woh kaise start honge. Sampler ek request ka shape hai, method aur path, jo bheja nahi jaata. Listener woh jagah hai jahan result dikhta, aur woh khulta nahi. Is lesson mein 20 users hain aur ramp 10 seconds hai. Yeh Amazon ka traffic nahi hai. Yeh lesson assumption hai. File mein started false likha hai.
+Plan ka screenshot buttons dikhata hai, aur woh yeh nahi kehta ki users kaun se hain, request kaun si hai, aur result kahan save hua. Bina in teen naam ke aap graph padh nahi sakte, kyunki aap yeh nahi jaante ki graph kis sawal ka hai. Interviewer thread group, sampler, aur listener alag-alag poochta hai, aur yeh bhi poochta hai ki path khali ho to kya karna hai. Asli job mein review plan file ka hota hai jo repo mein rehti hai. GUI ka screenshot us file ki jagah nahi leta, aur is page pe GUI open nahi hai.
 
-Ramp ka matlab hai users pehle second mein ek saath nahi aate. Woh 10 seconds mein dheere aate hain. Agar aap ramp 0 likho to sab ek hi second mein girte hain, aur woh spike ban jaata hai bina aapke iraade ke. Amazon jaisi site pe ramp team choose karti hogi. Aap unka number nahi jaante. Aap 10 seconds ko classroom choice kehte ho. Fresher buttons yaad karta hai aur shape bhool jaata hai. Interview mein shape bolo: users, ramp, request shape, aur label. GUI ka screenshot mat bolo.
+## Definition
 
-## 1. Teen hisse
+JMeter plan ke teen hisse hain: thread group, sampler, aur listener. Thread group users hai. Sampler request hai. Listener result save karta hai. English mein in teen ko thread group, sampler, aur listener kehte hain. GUI is page pe open nahi hai. Aap naam seekhte ho, buttons nahi.
 
-### 1.1 Thread group
+Chhota example: sampler ka path khali string hai. Program `reject` print karta hai. Path ke bina yeh pata nahi chalta ki request checkout thi ya home page. Save hui row baad mein padhi nahi ja sakti.
 
-Thread group ka naam checkout hai is file mein. 20 users lesson assumption hain. Loop count is page pe 1 maan lo, file mein alag field nahi hai, isliye aap loop invent karke report mein mat likhna. Amazon ke real users 20 nahi hain is sentence mein. Virtual user script hai. Woh insaan nahi hai jo cart bharta hai. Aap yeh farq bolte ho taaki koi 20 ko sales na samjhe. Ramp 10 seconds un 20 ko failata hai. Bina ramp ke yeh chhota spike ban jaata hai.
+## How it works
 
-Agar aap users badhao bina yeh jaane ki errors kya hain, to aap stress kar rahe ho aur use load keh rahe ho. Pichhla chapter yeh already kehta hai. JMeter ka screen aapko nahi rokta. Aap khud label likhte ho. Amazon ka account is lesson mein nahi khulta. Aap json padhte ho. started false ka matlab process nahi chala. Example output mein wahi line honi chahiye. Measured graph mat banana.
+### Thread group users hai
 
-### 1.2 Sampler aur listener
+Thread group isliye pehla hissa hai kyunki bina count ke sampler yeh nahi kehta ki sawal kitna bada hai. Ek request ek functional check ho sakti hai. Kai scripts ek saath wahi request bhejein, tab performance ka sawal banta hai. Thread group woh count rakhta hai. Woh khud request nahi bhejta. Woh sirf yeh kehta hai kitni scripts chalengi. Is page pe koi number thread group ke andar measure nahi hua. Agar aap baad mein count likho, use lesson assumption kaho. Yeh kisi company ka traffic nahi hai. GUI band hone ka matlab yeh nahi ki hissa gayab hai. Hissa ka naam file mein rehta hai. Aap wahi naam bolte ho.
 
-Sampler mein aap method aur path likhte ho, jaise GET aur /lesson/checkout. Is course mein request network pe nahi jaati. Amazon ka real URL mat likhna. /lesson/checkout classroom path hai. Assertion JMeter mein sample ko pass ya fail kehta hai. Yahan assertion chalta nahi. Aap sirf yeh jaante ho ki bina check ke sirf time aadha sach hai. Listener table, graph, ya tree ho sakta hai. Aap unke buttons nahi dhoondhte. Aap kehte ho result yahin dikhega jab tool ho. Abhi tool nahi hai.
+### Sampler request hai, aur path zaroori hai
 
-Cookie, header, aur body baad ke API track mein the. JMeter unhe sampler pe chipka sakta hai. Is page pe aap unhe json mein nahi daalte, taaki koi soche na ki login ho gaya. Amazon ka token yahan nahi hai. Demo token bhi mat likho jab tak chapter auth na ho, aur yeh chapter auth nahi hai. Khali sampler shape kaafi hai. Listener band hai. Dono baatein example output mein honi chahiye: request not sent, listener not opened.
+Sampler ek request hai. Request tab adhoori hai jab path khali ho. Path woh hissa hai jo kehta hai kaun sa URL chalna hai. Checkout aur home page alag sawal hain. Dono ko ek khali sampler mein daal doge to result row yeh nahi bata payegi ki kaun sa sawal poocha gaya. Isliye khali path pe program `reject` kehta hai. Reject ka matlab plan save karne layak nahi hai. Aap pehle path likhte ho, phir baaki plan ki baat karte ho. Sampler response bhi nahi padhta yahan. Woh kaam listener ki saved row ka hai. Sampler ka kaam request ka shape likhna hai: method aur path. Method ke bina bhi request adhoori hoti hai, par is page ka program sirf path check karta hai, kyunki path hi woh hissa hai jo do pages ko alag karta hai.
 
-## 2. Kya likhna hai
+### Listener result save karta hai
 
-### 2.1 Plan card
+Listener request nahi bhejta. Woh row save karta hai taaki baad mein samples, errors, aur time padhe ja sakein. Bina listener ke run ho sakta hai aur padhne ke liye kuch na bache. Tab aap yaad se bolte ho ki tez tha. Yaad ek feeling hai. Saved row wahi rehti hai. Isliye teen hisse ek set hain. Thread group count deta hai, sampler request deta hai, listener row rakhta hai. Ek gayab ho to sawal badal jata hai. Listener graph bana sakta hai, par is page pe graph nahi hai. Aap sirf yeh seekhte ho ki result ko save karna plan ka hissa hai, baad ka optional kaam nahi.
 
-Ek card kaafi hai. Naam, users, ramp, label, started. Amazon ke paanch servers ka diagram mat banayo. Aap unhe jaante nahi. Card git mein rehta hai. Koi bhi fresher use padh kar bol sakta hai kya test hota agar tool hota. Hota word yahan Hindi mein hai, English card mein not started likho. 20 ko 200 mat kar dena copy karte waqt. Peak scenario alag chapter hai. Yahan chhota plan hai taaki shape saaf dikhe.
+Neeche ka outline example hai. Yeh woh file nahi hai jise JMeter ne khola ho. GUI yahan open nahi hai, aur koi plan run nahi hua.
 
-Agar team baad mein kahe 200 users, tab aap file badloge aur label hataoge sirf tab jab unka target likha ho. Tab bhi Amazon ka naam traffic ka proof nahi hai. Target unki line hai, aapki guess nahi. Jab tak target na aaye, lesson assumption rehna chahiye. Yeh aadat SDET ko jhoot se bachati hai. Report mein number ke bagal mein source likho: lesson file, not a measured run.
+```text
+thread group: users
+sampler: GET /checkout
+listener: save the row
+```
 
-### 2.2 Galat plan
+### Order file mein kyun hai
 
-Chaar galtiyan common hain. Ramp 0 ko normal kehna. Token ko plan mein daalna. Amazon ka real host likhna. Listener band hone pe bhi graph dikhana. Inme se koi bhi is lesson mein pass nahi hai. Aap json check karte ho: users 20, ramp_seconds 10, started false, label lesson assumption. Host key hai hi nahi. Yeh achhi baat hai. Agar koi host add kare, aap use hataate ho jab tak team ka test environment na ho, aur yahan woh nahi hai.
+Teen naam usi order mein hain jis order mein aap plan padhte ho. Pehle yeh jaano kitni scripts hain, phir yeh jaano request ka path kya hai, phir yeh jaano row kahan save hogi. Ulta padhoge to aap result ko dekh kar count guess karoge. Guess plan ko ulta padhna hai. Order file ka hissa hai. GUI is order ko buttons mein chhupa sakti hai. Text fence use chhupata nahi. Isliye outline upar se neeche padha jaata hai. Koi number is outline mein measure nahi hua. `/checkout` lesson path hai. Use company ke traffic se mat jodo.
 
-Assignment: nayi json jismein thread_group search ho, users 5, ramp_seconds 5, started false, label lesson assumption. Amazon ASIN mat likhna. Request mat bhejna. Example output mein search, 5 users, 5 seconds, not started, not Amazon traffic likho. Purani checkout file mat badalna. Do plans alag sawal hain. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
+| | Thread group | Sampler | Listener |
+| --- | --- | --- | --- |
+| Kya hai | Users ka count | Ek request | Saved result |
+| Syntax | `thread-group` | `sampler` plus a path | `listener` |
+| Kab use karo | Sawal ka size likhna ho | Kaun sa path hai yeh likhna ho | Row baad mein padhni ho |
+| Speed ya memory | Khud request nahi bhejta | Ek path, ek request | Row rakhta hai, request nahi |
+| Common pitfall | Count ko company traffic keh dena | Path khali chhod dena | Run ko yaad se pass keh dena |
 
-## 3. k6 se farq
+Teeno rakho, kyunki count, request, aur saved row alag kaam hain. Ek ke bina plan ka sawal adhoora reh jaata hai.
 
-### 3.1 Do tools
+Is page ka koi number measured result nahi hai. Outline mein `/checkout` ek lesson path hai. JMeter ne use khola nahi. Aap shape pehchante ho. Aap dashboard claim nahi karte.
 
-JMeter zyada tar GUI se samjhaya jaata hai. k6 zyada tar code se. Dono ka sawal ek hai: kitne virtual users, kitni der, kya check. Amazon inme se koi ek use karti ho. Aap assume nahi karte. Aap dono ka shape jaante ho. Is chapter mein sirf JMeter card hai. Agle chapter mein k6 ki lines hongi, phir bhi binary start nahi hogi. Ladai mat karo kaun better hai. Bolo I can read both shapes and I do not start either here.
+## Example
 
-Same shape ka matlab same number nahi hai. JMeter card pe 20 users aur 10 seconds hain. k6 card pe 10 users aur 30 seconds honge. Dono lesson assumptions hain. Unhe ek run mat kehna. Amazon ka ek hi load nahi ban jaata. Alag file, alag sawal. Jab aap report likho, file ka naam likho. Bina naam ke 20 aur 10 mix ho jaate hain.
+Pehla program teen naam print karta hai. Output se pehle guess karo: pehli line kya hai?
 
-### 3.2 Start nahi
-
-CI mein bhi JMeter start nahi hoga is course ke build pe. Aap yeh jhoot mat bolna ki pipeline ne 20 users chala diye. Pipeline ne file copy ki hogi, process nahi. Amazon ka Jenkins aapne dekha nahi. Agar kabhi dekho, tab bhi number ko apni aankhon se padho, yaad se nahi. Yahan aankhein json padhti hain. started false saaf hai. Usse SUCCESS mat likho. Success tab hai jab run hota hai. Yahan run nahi hota.
-
-Fresher ko bolo teen cheezein file se padhe bina GUI ke. Users 20. Ramp 10. Started false. Phir ek line: not Amazon traffic. Itna kaafi hai is chapter ke liye. Agle chapter mein script ka shape aayega. Wahan bhi process off rahega. Aap dono pages ko alag yaad rakhoge kyunki numbers alag hain.
-
-## 4. Bolna
-
-### 4.1 Minute
-
-Ek minute: JMeter ka thread group users aur ramp rakhta hai. Sampler request ka shape hai jo bheja nahi jaata. Listener band hai. Is lesson mein 20 users aur 10 seconds hain, Amazon traffic nahi. File started false kehti hai. Main window nahi kholta. Yeh kaafi hai. Host aur token nahi dikhata.
-
-Agar woh poochein kitne orders hue, to bolo yeh users hain, orders nahi. 20 scripts hain, 20 kharidein nahi. Amazon ki sales is number se nahi nikalti. Yeh galat sawal hai is file ka. Sahi sawal hai: kitne virtual users, kitni ramp, aur kya label. Aap wahi jawab dete ho. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-
-### 4.2 Yaad
-
-Char lines. Thread group, sampler, listener. Request network pe nahi gayi. 20 aur 10 seconds lesson assumption hain. k6 agla chapter hai, alag numbers ke saath. Amazon story hai. Window band hai. Bas itna. Aap json dikha kar chup ho sakte ho. Extra server mat jodo. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-
-Agla page script hai, GUI nahi. Aap wahan VU aur duration bolenge. 10 aur 30 seconds. Unhe is 20 aur 10 se mat milana. Dono assumptions hain aur dono alag files hain. Swiggy us page ki story hogi. Amazon is page ki story hai. Company badalne se traffic sach nahi hota. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh JMeter ka plan card hai. Process start nahi hota. 20 users lesson assumption hain.
-
-```json jmeter-lesson.json
-{
-  "tool": "jmeter",
-  "started": false,
-  "thread_group": "checkout",
-  "users": 20,
-  "ramp_seconds": 10,
-  "label": "lesson assumption"
+```java PlanParts.java run
+public class PlanParts {
+    public static void main(String[] args) {
+        // three parts of a JMeter plan, named without the GUI
+        System.out.println("thread-group");
+        System.out.println("sampler");
+        System.out.println("listener");
+    }
 }
 ```
 
-Example output, CI mein nahi chalta:
+**Expected output**
 
 ```output
-tool jmeter
-started false
-thread group checkout
-users 20
-ramp 10 seconds
-label lesson assumption
-not Amazon traffic
+thread-group
+sampler
+listener
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line users ka hissa hai. Doosri request hai. Teesri saved result hai. Program GUI nahi kholta. Woh sirf teen naam us order mein rakhta hai jis order mein aap plan padhte ho: pehle count, phir request, phir row.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Doosra program khali path dekhta hai. Path `""` hai. Line kya hogi?
 
-## Speak it
+```java SamplerPath.java run
+public class SamplerPath {
+    public static void main(String[] args) {
+        // a sampler with no path is rejected
+        String path = "";
+        if (path.isEmpty()) {
+            System.out.println("reject");
+        } else {
+            System.out.println("keep");
+        }
+    }
+}
+```
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: A thread group holds users and a ramp. | Thread group users aur ramp rakhta hai.
-line: Twenty users and ten seconds are a lesson assumption. | 20 users aur 10 seconds lesson assumption hain.
-line: The request is not sent. The listener stays closed. | Request nahi jaati. Listener band rehta hai.
-line: A ramp of zero is a hidden spike. | Ramp zero chhupa hua spike hai.
-line: I do not open the JMeter window. | Main JMeter window nahi kholta.
-line: These are scripts, not orders. | Yeh scripts hain, orders nahi.
+```output
+reject
+```
+
+`isEmpty` true hai, isliye line `reject` hai. `keep` tab hota jab path mein kuch ho. Khali path isliye reject hai kyunki saved row baad mein yeh nahi bata payegi ki request kaun si thi. Yeh JMeter ka live error dialog nahi hai. Yeh lesson ka rule hai, plain Java mein.
+
+Khud try karo. Path `"/checkout"` ho to program kaun si line print karega, aur kyun?
+
+:::answer
+Path khali nahi hai, isliye line `keep` hogi. Sampler ke paas path hai, to request ka shape likha ja sakta hai. Yeh phir bhi JMeter ka run nahi hai. GUI open nahi hai. `keep` sirf itna kehta hai ki path maujood hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- GUI ke buttons ko plan ka plan maan lena. Plan teen naam hai, screenshot nahi.
+- Sampler ko path ke bina save karna. Khali path `reject` hai.
+- Listener ko optional sochna. Bina saved row ke result yaad reh jaata hai.
+- Thread group ke count ko kisi company ka traffic keh dena. Is page pe measurement nahi hai.
+- Teeno naam ek hi word "plan" mein mila dena. Interview teen alag poochta hai.
 
 ## Summary
 
-- **1. Teen hisse.** Thread group ka naam checkout hai is file mein. 20 users lesson assumption hain. Loop count is page pe 1 maan lo, file mein alag field nahi hai, isliye aap loop invent karke report mein mat likhna. Amazon ke real users 20 nahi hain is sentence mein. Virtual user script hai. Woh insaan nahi hai jo cart bharta hai. Aap yeh farq bolte ho taaki koi 20 ko sales na samjhe. Ramp 10 seconds un 20 ko failata hai. Bina ramp ke yeh chhota spike ban jaata hai.
-- **2. Kya likhna hai.** Ek card kaafi hai. Naam, users, ramp, label, started. Amazon ke paanch servers ka diagram mat banayo. Aap unhe jaante nahi. Card git mein rehta hai. Koi bhi fresher use padh kar bol sakta hai kya test hota agar tool hota. Hota word yahan Hindi mein hai, English card mein not started likho. 20 ko 200 mat kar dena copy karte waqt. Peak scenario alag chapter hai. Yahan chhota plan hai taaki shape saaf dikhe.
-- **3. k6 se farq.** JMeter zyada tar GUI se samjhaya jaata hai. k6 zyada tar code se. Dono ka sawal ek hai: kitne virtual users, kitni der, kya check. Amazon inme se koi ek use karti ho. Aap assume nahi karte. Aap dono ka shape jaante ho. Is chapter mein sirf JMeter card hai. Agle chapter mein k6 ki lines hongi, phir bhi binary start nahi hogi. Ladai mat karo kaun better hai. Bolo I can read both shapes and I do not start either here.
-- **4. Bolna.** Ek minute: JMeter ka thread group users aur ramp rakhta hai. Sampler request ka shape hai jo bheja nahi jaata. Listener band hai. Is lesson mein 20 users aur 10 seconds hain, Amazon traffic nahi. File started false kehti hai. Main window nahi kholta. Yeh kaafi hai. Host aur token nahi dikhata.
-- **5. Edge.** Company badalne se traffic sach nahi hota.
+- **Teen hisse.** Plan mein thread group, sampler, aur listener hota hai. GUI is page pe open nahi hai.
+- **Thread group.** Yeh users hai, matlab kitni scripts chalengi. Yeh khud request nahi bhejta.
+- **Sampler.** Yeh request hai. Path khali ho to plan `reject` hota hai, kyunki row baad mein nahi padhi ja sakti.
+- **Listener.** Yeh result save karta hai. Bina uske run yaad ban kar reh jaata hai.
+- **Example outline.** Text fence ek example hai. Yeh woh file nahi hai jise JMeter ne khola ho.
 
-## Practice Questions
+Agla chapter k6 Script Shape hai. Wahan aap function aur options alag karoge, aur 10 virtual users ko lesson option kahoge.
 
-1. Thread group kya rakhta hai?
+## Practice
 
-:::answer
-**Jawab:** Kitne virtual users chalenge aur woh kitni ramp mein start honge. Yahan 20 aur 10 seconds.
-
-1. Yeh Amazon traffic nahi hai.
-2. Ramp 0 chhupa spike hai.
-3. 20 orders nahi hain.
-4. started false hai.
-
-**Edges:** Loop invent mat karna.
-:::
-
-2. Sampler aur listener kya karte hain is page pe?
+1. Thread group, sampler, aur listener ka kaam ek-ek line mein kya hai?
 
 :::answer
-**Jawab:** Sampler request ka shape hai jo bheja nahi jaata. Listener band hai.
-
-1. Real Amazon URL nahi.
-2. Token nahi likhte.
-3. Graph nahi dikhate.
-4. Path /lesson/checkout classroom hai.
-
-**Edges:** Assertion yahan nahi chalti.
+Thread group users ka count rakhta hai. Sampler ek request hai, aur uske paas path hona chahiye. Listener result ki row save karta hai. Teeno alag hain. GUI is page pe open nahi hai, aur outline example text hai, woh file nahi jise JMeter ne khola ho.
 :::
 
-3. started false ka matlab kya hai?
+2. Sampler ka path khali ho to program kya print karta hai, aur wajah kya hai?
 
 :::answer
-**Jawab:** Process nahi chala. File copy ho sakti hai. SUCCESS mat likho.
-
-1. CI bhi JMeter start nahi karti yahan.
-2. Example output graph nahi hai.
-3. Source lesson file likho.
-4. Window band hai.
-
-**Edges:** Amazon Jenkins claim nahi.
+Program `reject` print karta hai. Khali path yeh nahi kehta ki request checkout thi ya home page. Saved row baad mein galat sawal padh legi. Path likhne ke baad hi sampler rehne layak hai. Yeh JMeter ka live dialog nahi hai.
 :::
 
-4. k6 se number same kyun nahi hain?
-
-:::answer
-**Jawab:** Alag file, alag sawal. 20 aur 10 seconds yahan. 10 users aur 30 seconds wahan.
-
-1. Dono assumptions hain.
-2. Ek Amazon load nahi bante.
-3. Report mein file ka naam likho.
-4. Shape milta hai, number nahi.
-
-**Edges:** Company badalne se traffic sach nahi hota.
-:::
-
-5. Ramp kyun likhte hain?
-
-:::answer
-**Jawab:** Taaki 20 users ek second mein na giren. 10 seconds unhe failata hai.
-
-1. Ramp 0 spike hai.
-2. 10 seconds classroom choice hai.
-3. Team ka ramp aap guess nahi karte.
-4. Label saath likho.
-
-**Edges:** Peak alag chapter hai.
-:::
-
-6. Assignment mein purani file kyun nahi badalte?
-
-:::answer
-**Jawab:** Checkout plan locked hai. Search naya sawal hai, users 5, ramp 5.
-
-1. ASIN mat likhna.
-2. Request mat bhejna.
-3. started false rakho.
-4. not Amazon traffic likho.
-
-**Edges:** Do plans alag hain.
-:::
-
-## Assignment
-
-Nayi json: thread_group search, users 5, ramp_seconds 5, started false, label lesson assumption. Amazon product id mat likhna. Request mat bhejna. Example output: search, 5 users, 5 seconds, not started, not Amazon traffic. Checkout file mat badalna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-JMeter thread group kya hai?
+JMeter plan ke teen hisse kaun se hain?
 ---
-Woh hissa jo virtual users aur ramp rakhta hai. Is lesson mein 20 users aur 10 seconds hain.
-
-Yeh Amazon traffic nahi hai. started false hai. Window nahi khulti.
+Thread group, sampler, aur listener. Thread group users hai, matlab kitni scripts chalengi. Sampler request hai, aur uske paas path hota hai. Listener result save karta hai taaki baad mein row padhi ja sake. GUI is page pe open nahi hai. Aap naam bolte ho, buttons nahi.
 :::
 
 :::qa
-Ramp 0 kyun nahi likhte?
+Sampler ka path khali kyun nahi chhodte?
 ---
-Tab sab users ek second mein aate hain. Woh spike hai, load nahi.
-
-10 seconds classroom choice hai. Team ka asli ramp guess nahi karte.
+Path yeh kehta hai kaun si request chali. Checkout aur home page alag sawal hain. Khali path pe dono ek jaise dikhte hain, isliye lesson `reject` kehta hai. Saved row baad mein yeh nahi bata payegi ki sawal kya tha. Pehle path likho, phir plan ki baaki baat karo.
 :::
 
 :::qa
-Sampler request kyun nahi bhejta yahan?
+Listener request kyun nahi bhejta?
 ---
-Network is course mein is tarah nahi kholte. Path classroom hai, Amazon host nahi.
-
-Listener bhi band hai. Graph dikhana jhoot hoga.
+Listener ka kaam row save karna hai. Request sampler bhejta hai. Agar listener bhi request bhejne lage, to aap yeh nahi bata paoge ki result kahan se aaya. Bina listener ke run ho sakta hai aur padhne ko kuch na bache. Tab tez ek yaad reh jaati hai, saved row nahi.
 :::
 
 :::qa
-20 users orders kyun nahi hain?
+Is page pe JMeter kyun start nahi hota?
 ---
-Woh scripts hain. Kharid ka count nahi. Sales nikalna galat sawal hai.
-
-Sahi sawal users, ramp, aur label hai. Source lesson file likho.
+Is page ka sawal plan ka shape hai, button ka dabana nahi. GUI open nahi hai. Text fence ka outline example hai. Woh file nahi hai jise JMeter ne khola ho. Aap thread group, sampler, aur listener pehchante ho. Live graph is chapter ka result nahi hai.
 :::
-
-:::qa
-k6 ko is card se alag kyun rakhte ho?
----
-Numbers alag hain. 20 aur 10 seconds yahan. 10 users aur 30 seconds wahan. Dono assumptions hain.
-
-Ek hi Amazon load mat banao. Report mein file ka naam likho.
-:::
-
-:::qa
-SUCCESS kyun nahi likhte?
----
-Success tab hota hai jab run ho. Yahan process start nahi hua. started false hai.
-
-CI ne file copy ki ho to bhi run nahi hua. Amazon Jenkins claim nahi karte.
-:::
-

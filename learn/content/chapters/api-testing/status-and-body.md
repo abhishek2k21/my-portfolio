@@ -2,45 +2,76 @@
 title: "Status and Body"
 slug: status-and-body
 section: api-testing
-description: "Status exact match aur body ko key se padhna. Yeh seedha Java hai, library ka natak nahi. Network nahi."
-tags: [status, body, parser]
+description: "Status aur body do alag checks hain. Status 200 ho aur state paid na ho, to case phir bhi fail hai."
+tags: ["status", "body"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Status aur body dono chahiye. StatusMatch actual aur expected number compare karta hai: 201 pe pass 201, 400 jab 201 chahiye ho to fail expected 201 actual 400. BodyCheck string id=10;state=PLACED ko todta hai. id 10, state PLACED, name missing. Yeh concept-model nahi hai. Yeh seedha Java hai. Koi REST Assured ka naam nahi. Koi socket nahi. Flipkart ka order JSON nahi hai. Yeh classroom body hai. Aap key aur value alag dekhte ho. Parser chhota hai aur deterministic hai.
+Status 200 akele green dikhta hai. Body mein state draft ho to card abhi paid nahi hua, aur aap use pass keh dete ho. Do checks hain, aur ek ke bina doosra adhoora rehta hai. Number yeh kehta hai ki server ne request accept ki, aur body yeh kehti hai ki id 1 hai aur state paid hai. Asli job mein 200 ke peeche galat state chhup jaati hai, isliye ticket dono lines likhta hai: number, phir field.
 
-Fresher poori body ko ek string se equal kar deta hai. Ek space fail kar deta hai. Key read behtar hai. Flipkart jaisi response mein fields ka order badal sakta hai. Aapka parser order pe depend nahi karta, key pe karta hai. name missing isliye hai kyunki key hai hi nahi. Missing ko khali value se alag samjho. Khali value amount= ho sakti hai. Missing ka matlab key gayab. Dono bugs alag hain. Program missing print karta hai jab key na mile.
+## Definition
 
-## 1. Key se padho
+Status aur body ek response ke do checks hain. English mein inhe status check aur body check kehte hain. Status number hai. Body fields hain. Dono ka expected alag hota hai. Status 200 ho aur state paid na ho, to case fail hai. Chhota example: body `id=1;state=paid` pe lines 200, 1, aur paid hain. State draft ho aur status 200 ho to line fail hai. Yeh page fields ko key se padhti hai. Build kisi server ko call nahi karti.
 
-### 1.1 Teen keys
+## How it works
 
-BodyCheck body ko semicolon pe todta hai, phir har part ko pehle = pe. Key left hai, value right. id=10 se id aur 10. state=PLACED se state aur PLACED. name ke liye koi part nahi, isliye missing. Flipkart jaisa JSON curly braces use karta hoga. Aap abhi semicolon seekhte ho taaki logic dikhe bina parser library ke. Jab JSON aaye, split ka character badlega, loop same rahega: key dhundo, value lo, na mile to missing. Yahi skill hai. Library us loop ko chhupa deti hai. Aap loop dekh chuke ho.
+### Do sawal, ek response
 
-Pehla equals isliye hai kyunki value mein = ho sakta hai. Aap poori string ko do = pe mat todo. Index of pehla hai. Flipkart jaisi signed value mein = aa sakta hai. Classroom value abhi simple hai. Habit sahi rakho. Empty value aur missing alag hain. amount= ke baad khaali hona empty hai, jo agle negative chapter mein hai. name missing hai kyunki amount= jaisa token hai hi nahi. Report mein likho missing key name, not empty name. Shabd galat ho to developer galat fix karega.
+Ek response pe do sawal hain, ek nahi. Pehla sawal: server ne request accept ki ya nahi. Uska jawab status hai. Doosra sawal: andar ka field wahi hai jo client maanta hai. Uska jawab body hai. 200 pehle sawal ka haan hai. Woh doosre sawal ka haan nahi hai. Paid card pe status 200 hai, id 1 hai, aur state paid hai. Draft card pe status phir bhi 200 ho sakta hai, kyunki server ne request padh li aur mana nahi kiya. State draft hai, expected paid hai. Case fail hai. Agar aap sirf number assert karo, draft pass ban jaata hai. Wahi bug hai jo yeh page dikhati hai.
 
-Body string ko key se padhta hai. Network nahi. id aur state milte hain, name missing hai.
+Id aur state ek string mein hain, semicolon se alag. Key `=` se pehle hai, value baad mein. `id=1` se id aur 1 nikalte hain. `state=paid` se state aur paid. Order body mein badal bhi jaaye to loop key dhoondhta hai, position nahi. Position pe assert isliye kamzor hai kyunki server field ka order badal sakta hai aur facts wahi rehte hain. Key ka naam stable hota hai. Index nahi.
 
-```java BodyCheck.java run
-public class BodyCheck {
-    static String read(String body, String key) {
+### Galat state 200 ko nahi bachati
+
+`PaidBody` teen lines print karta hai: 200, phir id, phir state. 200 method ke argument jaisa fixed nahi hai jo body se aaya ho. Is model mein status alag value hai aur body alag string hai. Dono ko ek string mein mat jodo, warna aap number ko field samajh baithe ho. Report mein pehli line status hai. Agli lines body hain. Reader ko pata chalta hai kaun sa check kis hisse ka hai.
+
+`DraftBody` status 200 aur state draft leta hai. Pass tab hai jab status 200 ho aur state paid ho. Draft paid nahi hai, isliye fail. Dono shartein ek if mein hain. Status true hai aur state false hai, to poora if false hai. Short-circuit yahan state tak jaata hai, kyunki status match kar gaya. Phir bhi result fail hai. Aap yeh nahi keh sakte ki 200 kaafi tha. Message fail hai, draft ka naam output mein nahi, kyunki sawal result ka hai. Prose kehti hai wajah state hai.
+
+Name ka galat hona wahi rule hai. Concept yeh hai ki 200 galat field ko pass nahi banata. Is program ka field state hai. Name Meera ki jagah Asha ho to bhi wahi fail hota, agar expected Meera ho. Agla schema fields ke types ki baat karega. Yahan itna hai ki status aur body do checks hain.
+
+### Key missing aur galat value alag hain
+
+Agar key `state` body mein ho hi nahi, loop khali string lautaata hai. Khali string paid nahi hai, isliye body check fail hota. Yeh missing key hai. Draft galat value hai. Dono fail hain, wajah alag hai. Missing pe aap kehte ho key gayab hai. Draft pe aap kehte ho value list mein nahi, ya expected se alag hai. Ek shabd invalid dono ko chhupa deta hai. Is page ka doosra program draft dikhata hai, missing nahi, taaki 200 plus galat value saaf dikhe. Parser key na mile to `""` deta hai. Woh crash nahi karta. Crash se agli line print nahi hoti. Khali value se aap agla check chala sakte ho.
+
+Build kisi server ko call nahi karti. Body ek string hai jo `main` ke andar likhi hai. Koi JSON library nahi hai. Split kaafi hai, kyunki lesson body chhoti aur fixed hai. Badi body pe yahi loop hai: key dhoondho, value lo, expected se milao. Library us loop ko chhupa deti hai. Aap loop dekh chuke ho.
+
+| | Status check | Body check |
+| --- | --- | --- |
+| Kya hai | Number ka compare | Field ka compare |
+| Syntax | `200` | `id=1` aur `state=paid` |
+| Kab use karo | Jab yeh poochna ho ki request accept hui | Jab yeh poochna ho ki field sahi hai |
+| Speed ya memory | Ek integer compare | Key ka chhota loop |
+| Common pitfall | 200 ko poora pass maan lena | Poori body ko ek string se equal karna |
+
+Dono checks chuno. Sirf status isliye nahi, kyunki 200 ke saath state draft ho to case fail hai. Sirf body isliye nahi, kyunki 500 pe purana naam pass ban sakta hai.
+
+## Example
+
+Pehla program status aur do fields print karta hai. Output se pehle guess karo: teen lines kya hongi.
+
+```java PaidBody.java run
+public class PaidBody {
+    static String field(String body, String key) {
         String[] parts = body.split(";");
         for (String part : parts) {
-            int eq = part.indexOf('=');
-            if (eq > 0 && part.substring(0, eq).equals(key)) {
-                return part.substring(eq + 1);
+            int cut = part.indexOf('=');
+            String left = part.substring(0, cut);
+            if (left.equals(key)) {
+                return part.substring(cut + 1);
             }
         }
-        return "missing";
+        return "";
     }
 
     public static void main(String[] args) {
-        // Lesson body. No HTTP call.
-        String body = "id=10;state=PLACED";
-        System.out.println("id " + read(body, "id"));
-        System.out.println("state " + read(body, "state"));
-        System.out.println("name " + read(body, "name"));
+        // status and body are both read: 200, id 1, state paid
+        String body = "id=1;state=paid";
+        System.out.println(200);
+        System.out.println(field(body, "id"));
+        System.out.println(field(body, "state"));
     }
 }
 ```
@@ -48,32 +79,27 @@ public class BodyCheck {
 **Expected output**
 
 ```output
-id 10
-state PLACED
-name missing
+200
+1
+paid
 ```
 
-### 1.2 Status match
+Pehli line status 200 hai. Doosri id hai, key `id` se. Teesri state paid hai. Loop position pe nahi, key pe chalta hai. Build kisi server ko call nahi karti. Body lesson string hai.
 
-StatusMatch judge method do integers leta hai. Barabar hon to pass aur number. Na hon to fail expected X actual Y. Dono numbers line mein hain. Aap family yaad karke padhte ho: 400 client, 201 success. Flipkart jaisa create 201 de sakta hai. Aap 400 ko payload bug samajhte ho jab tak body na kahe ki server ne 500 diya. Yahan actual 400 hai, isliye client. Program family print nahi karta. Woh exact compare karta hai. Aap family ko report mein khud likhte ho. Do layers: program exact, aap family.
+Doosra program status 200 aur state draft leta hai. Output se pehle guess karo: 200 hone pe pass hoga ya fail.
 
-Expected aap likhte ho, actual response se aata hai. Is lesson mein actual bhi aap dete ho kyunki koi response nahi aaya. Flipkart ke server se 400 nahi aaya. Aapne 400 pass kiya method ko. Yeh test ka unit hai. Integration tab hogi jab sachcha response aaye, aur woh is page pe nahi hai. Unit yahan useful hai kyunki aap message ka format dekhte ho. fail expected 201 actual 400 padh kar koi bhi samajh jata hai. Sirf fail padh kar nahi. Format hi quality hai.
-
-Actual status expected se match ho to pass. 400 jab 201 chahiye ho to fail. Koi call nahi.
-
-```java StatusMatch.java run
-public class StatusMatch {
-    static String judge(int actual, int expected) {
-        if (actual == expected) {
-            return "pass " + actual;
+```java DraftBody.java run
+public class DraftBody {
+    static String check(int status, String state) {
+        if (status == 200 && "paid".equals(state)) {
+            return "pass";
         }
-        return "fail expected " + expected + " actual " + actual;
+        return "fail";
     }
 
     public static void main(String[] args) {
-        // Two lesson checks. No socket.
-        System.out.println(judge(201, 201));
-        System.out.println(judge(400, 201));
+        // 200 with state draft is still a fail
+        System.out.println(check(200, "draft"));
     }
 }
 ```
@@ -81,207 +107,71 @@ public class StatusMatch {
 **Expected output**
 
 ```output
-pass 201
-fail expected 201 actual 400
+fail
 ```
 
-## 2. Dono saath
+Status 200 hai aur state draft hai, paid nahi. If false hai, isliye fail. 200 ne case nahi bachaya. Expected state paid thi. Yeh doosra check hai, pehle check ka substitute nahi.
 
-### 2.1 Order of checks
+Khud try karo. Status 200 ho aur state draft ho. Result kya hai, aur id 1 us result ko kyun nahi badalta?
 
-Order: status, phir key, phir value. Status 400 ho to body ka HTML missing key jaisa dikhega. Aap skip likho. Postman chapter yahi kehta tha. Flipkart jaisi 500 page HTML hoti hogi. Aap use JSON mat samjho. StatusMatch pehle chalao. Pass ho to BodyCheck. Name missing tab meaningful hai jab status 200 ya 201 ho. Warna missing ek jhoothi kahani hai. Report mein likho skipped body because status 400. Skip fail nahi hai.
-
-Value check tab karo jab key mil jaye. state PLACED expected ho aur aaye PAID, to fail value, missing nahi. BodyCheck abhi value return karta hai, compare nahi. Aap compare apne note mein karte ho ya nayi class mein. Flipkart ka state machine aapka nahi hai. Classroom expected PLACED hai. Agar read PLACED de to pass value. Agar PAID de to fail expected PLACED actual PAID. Format status wale jaisa rakho taaki log ek style padhen. Do styles suite ko dheela karte hain.
-
-### 2.2 Brittleness
-
-Agar body state=PLACED;id=10 ho, parser phir bhi id 10 dega kyunki woh har part dekhta hai. Poori string equal is order pe fail ho jata. Flipkart JSON keys kisi bhi order mein aa sakte hain. Aapka loop theek hai. Extra space id=10 ke aage ho to equals match na ho. Classroom body mein space nahi hai. Aap jaante ho ki space ek bug ho sakta hai. Trim tab lagao jab contract space allow kare. Bina contract ke trim chhupa deta hai. Sample mein trim nahi hai. Output exact keys deta hai.
-
-Duplicate key ho to pehla jeet-ta hai, kyunki loop return kar deta hai. Do id hon to pehla. Flipkart response mein duplicate nahi hona chahiye. Agar ho to woh alag bug hai. Aapka parser use chup chap pehle se chala dega. Aap test mein duplicate daal kar dekh sakte ho, nayi class mein. Sample mein duplicate nahi hai. Output teen lines locked hain. Nayi class mein do id rakho aur likho first wins, aur ek assert likho ki duplicate hona khud fail hona chahiye. Do alag checks.
-
-## 3. Report format
-
-### 3.1 Ek style
-
-Style ek rakho. pass 201. fail expected 201 actual 400. skipped body because status 400. Build lesson-42 notebook mein, program mein nahi, taaki output chhota rahe. Flipkart ka build number nahi. Log ek style padh kar tez hote hain. Do styles mein woh translate karte rehte hain. Aap team ko ek format do. Yahan format program ka hai. Aap usi ko apne notes mein copy karo. Naya adjective mat jodo. OK ki jagah pass. BAD ki jagah fail. Do shabd poori track mein kaafi hain.
-
-Body ki line bhi isi style mein ho. pass state PLACED. fail expected PLACED actual PAID. missing key name alag hai kyunki actual hai hi nahi. Use fail missing name likho, expected PLACED mat likho name ke liye. Galat expected galat fix. Flipkart ke field names aapke classroom keys hain: id, state. amount baad mein contract mein aayega. Abhi do keys aur ek missing. Teen lines BodyCheck ki yahi hain. Unhe report ki teen rows samjho.
-
-### 3.2 Kya nahi
-
-Report chhoti rakho. Relevant key aur status. Poori Flipkart response paste karna secret aur noise dono la sakta hai. Classroom body chhoti hai isliye program use poora rakhta hai. Aap real response mein sirf failing key rakho. Card, address, phone hatao. Host mat likho. lesson path likho. Yeh safety hai. Parser aapko poori body dikha sakta hai kyunki woh aapka code hai. Log wali report mein poori body nahi jaati. Do audiences. Code aur log alag hain.
-
-HTML aaye to status pe ruk jao. BodyCheck HTML pe missing hi dega, jo jhooth hai. Aap pehle content type ya pehle character dekho. { ya id= ho to parser. < ho to skip. Flipkart ki error page < se shuru ho sakti hai. Classroom body < se shuru nahi hoti. Assignment mein ek HTML string dekar dikhao ki parser missing kehta hai, aur note likho yeh jhooth hai kyunki status 500 tha. Nayi class. Purane output mein HTML mat daalna.
-
-## 4. Aage header
-
-### 4.1 Kya aayega
-
-Agle chapter mein header hai. Status aur body ke baad header isliye kyunki 401 aksar header se hota hai, body se nahi. Flipkart jaisi API token maangti hogi. Aap demo-token use karoge. Real key nahi. Parser yahan header nahi padhta. Alag program padhega. Aap order yaad rakho: status, body, header jab 401 ho. 401 pe body skip, header check. 201 pe header assume mat karo pass. Header ka apna assert hai.
-
-Assignment: nayi class jo body state=PAID;id=10 se state aur id print kare, aur name missing. Saath mein status 200 expected 200 pass aur 404 expected 200 fail. Concept-model mat likhna, yeh seedha Java hai. URL mat likhna. Flipkart JSON mat paste karna. BodyCheck.java mat badalna. Output aap likho. Jab match ho, aap key read aur status compare dono kar chuke hoge, library ke bina.
-
-### 4.2 Yaad
-
-Yaad rakhne ki char lines. Expected aur actual ek style mein. Key se padho. Status fail pe body mat padho. Socket mat kholo. Flipkart ka server is chaar mein nahi aata. Aapka classroom string aata hai. Char lines bol ke aap is chapter ko band kar sakte ho. Parser chhota hai. Chhota parser samajh aata hai. Bada library tab jab chhota wala aapke muh se nikal sake.
-
-Header agla chhota parser hai, naam aur value ka. Phir negative teen rows. Phir contract ki missing keys. Sab seedha Java, jab tak aap tool ka naam na lo. Flipkart story rahegi, API nahi. Aap story aur code ka farq bolte rahoge. Yahi fresher ko senior se alag karta hai: exact line, no live call, no invented host.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I read the body by key, not as one big string. | Body ko key se padhta hoon, ek badi string ki tarah nahi.
-line: fail expected 201 actual 400 is a clear line. | fail expected 201 actual 400 seedhi line hai.
-line: I skip the body when the status is not success. | Status success na ho to body skip karta hoon.
-line: Missing ka matlab key gayab hai.
-line: This parser is direct Java, not a library act. | Yeh parser seedha Java hai, library ka natak nahi.
-line: I do not paste a live response into the report. | Live response report mein paste nahi karta.
+:::answer
+Result fail hai. Pass tab hai jab status 200 ho aur state paid ho. Draft paid nahi hai. Id 1 doosra field hai. State galat ho to id sahi hone se case pass nahi hota. Dono checks alag hain.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Sirf status 200 ko pass kehna jab state draft ho.
+- Poori body ko ek lambi string se equal karna, taaki field ka order fail kar de.
+- Status aur body ko ek hi line mein jod dena, phir number ko field padh lena.
+- Missing key aur galat value ko ek shabd invalid se chhupa dena.
+- Body string ko live response samajhna. Build kisi server ko call nahi karti.
 
 ## Summary
 
-- **1. Key se padho.** BodyCheck body ko semicolon pe todta hai, phir har part ko pehle = pe. Key left hai, value right. id=10 se id aur 10. state=PLACED se state aur PLACED. name ke liye koi part nahi, isliye missing. Flipkart jaisa JSON curly braces use karta hoga. Aap abhi semicolon seekhte ho taaki logic dikhe bina parser library ke. Jab JSON aaye, split ka character badlega, loop same rahega: key dhundo, value lo, na mile to missing. Yahi skill hai. Library us loop ko chhupa deti hai. Aap loop dekh chuke ho.
-- **2. Dono saath.** Order: status, phir key, phir value. Status 400 ho to body ka HTML missing key jaisa dikhega. Aap skip likho. Postman chapter yahi kehta tha. Flipkart jaisi 500 page HTML hoti hogi. Aap use JSON mat samjho. StatusMatch pehle chalao. Pass ho to BodyCheck. Name missing tab meaningful hai jab status 200 ya 201 ho. Warna missing ek jhoothi kahani hai. Report mein likho skipped body because status 400. Skip fail nahi hai.
-- **3. Report format.** Style ek rakho. pass 201. fail expected 201 actual 400. skipped body because status 400. Build lesson-42 notebook mein, program mein nahi, taaki output chhota rahe. Flipkart ka build number nahi. Log ek style padh kar tez hote hain. Do styles mein woh translate karte rehte hain. Aap team ko ek format do. Yahan format program ka hai. Aap usi ko apne notes mein copy karo. Naya adjective mat jodo. OK ki jagah pass. BAD ki jagah fail. Do shabd poori track mein kaafi hain.
-- **4. Aage header.** Agle chapter mein header hai. Status aur body ke baad header isliye kyunki 401 aksar header se hota hai, body se nahi. Flipkart jaisi API token maangti hogi. Aap demo-token use karoge. Real key nahi. Parser yahan header nahi padhta. Alag program padhega. Aap order yaad rakho: status, body, header jab 401 ho. 401 pe body skip, header check. 201 pe header assume mat karo pass. Header ka apna assert hai.
-- **5. Edge.** missing tab meaningful hai jab status success ho.
+- **Do checks.** Status number hai aur body fields hain. Dono ka expected alag hota hai.
+- **200 kaafi nahi.** Status 200 ho aur state paid na ho, to case fail hai.
+- **Paid.** Pehla program 200, id 1, aur state paid print karta hai.
+- **Draft.** Doosra program fail print karta hai, kyunki state draft hai.
+- **Key.** Loop key dhoondhta hai, position nahi. Build kisi server ko call nahi karti.
 
-## Practice Questions
+Agla chapter JSON Schema hai. Wahan required fields aur unke types aate hain.
 
-1. BodyCheck teen keys pe kya deta hai?
+## Practice
 
-:::answer
-**Jawab:** id 10, state PLACED, name missing.
-
-1. Semicolon pe split hota hai.
-2. Pehla equals use hota hai.
-3. Order badle to bhi id milta hai.
-4. Yeh concept-model nahi hai.
-
-**Edges:** Flipkart JSON nahi hai.
-:::
-
-2. StatusMatch 400 aur 201 pe kya karta hai?
+1. `id=1;state=paid` pe kaun si teen lines aati hain?
 
 :::answer
-**Jawab:** fail expected 201 actual 400. 201 aur 201 pe pass 201.
-
-1. Family aap khud likhte ho.
-2. 400 client hai.
-3. Server se yeh 400 nahi aaya.
-4. Format hi quality hai.
-
-**Edges:** Sirf fail kamzor hai.
+Lines 200, 1, aur paid hain. 200 status hai. 1 key id se aata hai. paid key state se aata hai. Loop semicolon pe todta hai aur pehle `=` pe key alag karta hai.
 :::
 
-3. Status 400 pe body kyun nahi padhte?
+2. Status 200 aur state draft pe result kya hai?
 
 :::answer
-**Jawab:** HTML missing key jaisa dikhega. Skip likho. Skip fail nahi hai.
-
-1. 500 page bhi HTML ho sakti hai.
-2. Pehle status, phir body.
-3. < se shuru ho to skip.
-4. Purane output mein HTML mat daalo.
-
-**Edges:** missing tab meaningful hai jab status success ho.
+Result fail hai. Pass ke liye state paid honi chahiye. Draft expected se alag hai. Status 200 akela pass nahi hai. Yeh body check ka fail hai, status check ka pass hone ke baad bhi.
 :::
 
-4. Poori body equal kyun nahi?
-
-:::answer
-**Jawab:** Order aur space se toot jata hai. Key read order se free hai.
-
-1. state pehle ho to bhi id milta hai.
-2. Trim bina contract ke chhupata hai.
-3. Duplicate pe pehla jeetta hai.
-4. Duplicate khud ek bug ho sakta hai.
-
-**Edges:** Nayi class mein duplicate dikhao.
-:::
-
-5. missing aur empty mein farq kya hai?
-
-:::answer
-**Jawab:** missing ka matlab key gayab. empty ka matlab amount= ke baad khaali.
-
-1. name missing hai is sample mein.
-2. Report mein galat shabd galat fix hai.
-3. Negative chapter empty dikhayega.
-4. Dono bugs alag hain.
-
-**Edges:** fail missing name likho, expected PLACED name pe nahi.
-:::
-
-6. Report mein poori body kyun nahi paste karte?
-
-:::answer
-**Jawab:** Secret aur noise. Sirf failing key. Host nahi. Card nahi.
-
-1. Code aur log alag audiences hain.
-2. Classroom body chhoti hai isliye program use rakhta hai.
-3. lesson path likho.
-4. Flipkart response paste mat karo.
-
-**Edges:** Build notebook mein hai.
-:::
-
-## Assignment
-
-Nayi class likho jo state=PAID;id=10 se state aur id print kare aur name missing. Status 200 expected 200 pe pass aur 404 expected 200 pe fail. Seedha Java, concept-model comment nahi, koi URL nahi. BodyCheck.java mat badalna. Flipkart JSON paste mat karna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Body ko key se kyun padhte ho?
+Status aur body alag checks kyun hain?
 ---
-Poori string equal order aur space se toot ti hai. Loop har part dekhta hai. id 10 aur state PLACED milte hain, name missing.
-
-Yeh seedha Java hai, library ka natak nahi. Flipkart JSON nahi hai. Socket nahi hai.
+Status yeh kehta hai ki server ne request accept ki ya nahi. Body yeh kehti hai ki field expected se milta hai ya nahi. 200 pehle sawal ka haan ho sakta hai aur doosra sawal phir bhi na ho. Draft state ke saath 200 fail hai, kyunki expected state paid hai. Ek assert dono ko nahi chhupa sakta.
 :::
 
 :::qa
-Status line ka format kya hai?
+200 with state draft pass kyun nahi?
 ---
-pass 201 jab barabar ho. fail expected 201 actual 400 jab na ho. Dono numbers line mein hain.
-
-Family aap report mein jodte ho. Program sirf exact compare karta hai. Bare fail kamzor hai.
+Server ne request reject nahi ki, isliye status 200 hai. Client jo state maanta hai woh paid hai, aur body draft kehti hai. Dono shartein ek if mein hain. Status true hai aur state false hai, to result fail hai. Sirf number wala check is bug ko green kar deta.
 :::
 
 :::qa
-Status fail pe body kyun skip hai?
+Body ko key se kyun padhte ho, poori string se kyun nahi?
 ---
-HTML missing key jaisi jhoothi kahani banata hai. skipped body because status 400 likho. Skip fail nahi.
-
-500 page bhi HTML ho sakti hai. Pehle status, phir parser.
+Server fields ka order badal sakta hai aur facts wahi rehte hain. Poori string ka equal order pe fail ho jaata hai. Loop semicolon pe todta hai, pehle `=` se key nikalta hai, aur key se value lautaata hai. Index pe assert kamzor hai. Key ka naam stable hota hai.
 :::
 
 :::qa
-missing aur empty alag kyun hain?
+Missing key aur draft value mein farak kya hai?
 ---
-missing key gayab hai. empty value khaali hai. Galat shabd galat fix karwata hai.
-
-name is sample mein missing hai. amount= empty baad ke chapter ka hai.
+Missing key ka matlab body mein `state` hai hi nahi, aur loop khali string deta hai. Draft ka matlab key hai aur value expected paid se alag hai. Dono fail hain, ticket alag hai. Ek shabd invalid dono wajah chhupa deta hai. Build kisi server ko call nahi karti. Body lesson string hai.
 :::
-
-:::qa
-Duplicate key pe parser kya karta hai?
----
-Pehla return kar deta hai. Duplicate khud bug ho sakta hai. Sample mein duplicate nahi hai.
-
-Nayi class mein do id rakh kar alag assert likho. Purani teen lines mat todna.
-:::
-
-:::qa
-Report mein poori body kyun nahi?
----
-Secret aur noise. Failing key aur status kaafi hain. Card aur host hatao.
-
-Code poori body dekh sakta hai. Log nahi. Do audiences hain.
-:::
-

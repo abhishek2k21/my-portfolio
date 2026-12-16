@@ -2,293 +2,180 @@
 title: "Decision Tables"
 slug: decision-table
 section: testing-basics
-description: "Kai conditions milkar ek action choose karti hain. Table har important combination dikhati hai."
-tags: [decision-table, conditions, rules]
+description: "Decision table conditions aur har combination ka action likhti hai, taaki do haan-naa facts koi case na chhupayen."
+tags: ["decision-table", "conditions", "actions"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Decision table tab use hoti hai jab ek action kai haan-naa conditions pe depend kare. Ek amount ki class equivalence se ban jaati hai. Login mein teen conditions hain: user sahi hai, password sahi hai, account active hai. Action allow, blocked, ya deny hota hai. Table ka har column ek combination hai. Aap combinations ko andha 8 tak nahi le jaate jab kuch columns impossible hon. Lesson rules IRCTC ki asli login policy nahi hain. Yeh classroom table hai. Program LoginRule char columns print karta hai. RefundRule delivered, time, aur quality se action print karta hai.
+Do haan-naa facts ek paragraph mein chhup jaate hain. "Known user aur right password pe allow, warna deny" padhne wala yeh nahi dekhta ki unknown user alag se socha gaya ya nahi. Table har combination ko ek dikhti hui row banati hai. Interviewer chhupe hue case ki row maangta hai. Asli job mein login aur refund jaise rules tab tak adhoore rehte hain jab tak har haan-naa ka action likha na ho.
 
-Fresher conditions ko paragraph mein chhupa deta hai. Paragraph mein 'and' aur 'or' gum ho jaate hain. Table unhe column banati hai. Har condition ki ek row hoti hai. Neeche action ki row hoti hai. Aap column ko test case bana dete ho: preconditions woh conditions hain jo true hain, expected result action hai. Is se missing combination dikhta hai. Agar aapne inactive account ko sirf sahi password ke saath dekha aur galat password ke saath nahi, to table ka khali column sawal ban jaata hai. Khali column ko chupane se better hai use impossible ya deferred likh dena.
+## Definition
 
-## 1. Conditions aur actions
+Decision table woh list hai jo conditions aur har combination ka action saath rakhti hai. English mein ise decision table kehte hain. Do haan-naa facts char combinations bana sakte hain. Table unhe chhupne nahi deti. Jis combination ka action same ho, use ek row mein likh sakte ho, par woh row dikhti rehni chahiye.
 
-### 1.1 Table ka shape
+Chhota example: known user aur right password allow hai. Known user aur wrong password deny hai. Unknown user deny hai. Teen rows, teen actions. Password unknown user pe action nahi badalta, isliye woh alag chhupa hua case nahi rehta.
 
-Shape ko chhota rakho. Upar conditions, neeche actions. Login lesson mein teen condition rows hain aur ek action row. Char columns kaafi hain is page ke program ke liye: sab true pe allow, password true aur inactive pe blocked, password false pe deny, user false pe deny. Aap aur columns jod sakte ho jab combination naya action de. Same action wale kai columns ko kabhi kabhi ek rule mein bana dete hain, jaise user false ho to baaki conditions matter nahi karti, action deny hai. Is collapse ko likh ke rakho. Chup chap columns hataoge to reader sochega aap bhool gaye.
+## How it works
 
-Har column ka naam uske action se rakho, C1 C2 se nahi. 'allow', 'blocked', 'deny-password', 'deny-user' padhne mein seedhe hain. Test case title wahi naam le sakta hai. Data mein user, password, aur active ke flags hote hain. Expected mein action hota hai. IRCTC jaisi booking site kai rules rakhti hogi. Aap yahan sirf teen flags ki lesson table padhte ho. Aap asli account state claim nahi karte. Aap yeh dikhate ho ki aap combination ko paragraph se table mein la sakte ho. Wahi skill refund table pe dobara lagegi.
+### Paragraph case chhupata hai
 
-### 1.2 Impossible column
+Ek sentence mein "and" aur "otherwise" tez padhe jaate hain. Reader allow wala happy path yaad rakhta hai aur baaki ko otherwise maan leta hai. Otherwise ke andar do facts ho sakte hain: password galat hai, ya user known hi nahi. Dono deny ho sakte hain, par reason alag hai. Table condition ko upar rakhti hai aur action ko neeche. Har row ek case hai. Khali row dikhti hai. Paragraph mein khali jagah dikhti nahi. Isliye do haan-naa facts ke rule ko table mein lao, ek lambi line mein nahi.
 
-Teen boolean conditions se aath combinations bante hain. Sab aath test karna hamesha zaroori nahi. Kuch combination system de hi nahi sakta. Maan lo inactive account ka password check hota hi nahi. Tab 'inactive aur galat password' alag action nahi dega, woh pahunchta hi nahi. Aap us column pe impossible likhte ho aur ek line mein reason. Program abhi us column ko print nahi karta. Woh char reachable columns print karta hai. Aap interview mein bolo: I list the full grid, then I mark impossible columns with a reason, then I test the rest. Full grid ke bina aap bhool jaate ho.
+Login ke do facts hain: user known hai ya nahi, password right hai ya nahi. Char combinations bante hain jab dono facts hamesha matter karen. Is lesson mein unknown user pe password action nahi badalta. Right password ho ya wrong, action deny hai. Aap un do password rows ko ek row mein jod sakte ho. Jod tab allowed hai jab action same ho. Jod ko likh ke rakho: "unknown user, password matters not, deny." Chup chap row hataoge to reader sochega aap bhool gaye. Model teen lines print karta hai: allow, deny, deny. Teesri line unknown user hai. Password wahan false hai, aur prose yeh kehti hai ki true hone pe bhi deny rehta.
 
-Deferred aur impossible alag hain. Impossible ho hi nahi sakta. Deferred is sprint mein nahi hai. Dono ko ek shabd se mat likho. Deferred column ka case agle round ki entry mein aa sakta hai. Impossible column ka case likhna waste hai aur kabhi kabhi fake data banata hai jo production mein nahi milta. Lesson mein aap char columns chalate ho aur baaki ko notebook mein mark karte ho. IRCTC ka naam is table ko real booking rule nahi banata. Aap classroom flags use karte ho: true aur false, koi live user id nahi.
+### Action alag ho to row alag
 
-## 2. Login table
+Refund ka rule do facts pe hai: paid hai ya nahi, shipped hai ya nahi. Paid aur not shipped refund hai. Paid aur shipped deny hai, kyunki samaan nikal chuka hai. Yeh do rows model print karta hai. Unpaid order bhi deny hai, kyunki pay hua hi nahi. Woh teesri row paper pe likhi rehti hai taaki chhupe nahi. Model use print nahi karta, kyunki lesson ki do paid rows woh hain jinka action ek doosre se alag hai. Paper pe teesri row gayab ho to aap unpaid ko refund samajh sakte ho. Wahi chhupa hua case hai.
 
-### 2.1 Char reachable columns
+Row ka naam action se rakho, C1 se nahi. `allow`, `deny`, `refund` padhte hi samajh aate hain. Har row ek case ban sakti hai. Conditions preconditions hain. Action expected result hai. Do actions ek row mein mat gholo. Allow aur deny ek saath hon to fail yeh nahi batayega kaun sa fact toota. Same action wali rows tab judti hain jab aap likh do ki kaun sa fact matter nahi karta.
 
-LoginRule method decide teen boolean leta hai. Agar teeno true hon to allow. Agar user aur password true hon lekin active false ho to blocked, kyunki pehli if fail ho jaati hai aur doosri if user aur password dekhti hai. Baaki sab deny hai, chahe password galat ho ya user galat ho. Main char lines fixed order mein print karta hai. Order table ke columns ka order hai. Koi server, koi database, koi sleep nahi. Output har run pe same hai. Aap lines ko table ke neeche action row ki tarah padh sakte ho. Yeh JUnit nahi hai. Yeh plain if hai jo pass fail ki jagah action ka naam print karta hai.
+### Impossible aur same action
 
-Blocked aur deny ko ek mat samjho. Blocked ka matlab credentials sahi hain aur account band hai. Deny ka matlab credentials fail hain. User ko dono ka message alag milna chahiye, lesson ke hisaab se. Agar product dono pe same text dikhaye to aap expected ko product ke text se likho aur table mein phir bhi alag action rakho jab tak requirement unhe merge na kare. Merge tab karo jab business kahe dono ka treatment same hai. Program abhi alag shabd print karta hai taaki aap farq dekho. IRCTC jaisi site pe message copy claim nahi hai. Aap allow, blocked, deny seekh rahe ho.
+Kabhi combination system de hi nahi sakta. Use impossible likho aur ek line mein reason. Use chup chap mat mitao. Impossible aur "is round mein nahi" alag hain. Pehla ho hi nahi sakta. Doosra baad ke round ka hai. Dono ko ek shabd mat do. Login mein unknown user impossible nahi hai. Woh roz ka case hai, isliye deny ki row zaroori hai. Collapse sirf isliye hai kyunki password us row pe action nahi badalta. Agar unknown user aur right password pe alag action hota, jaise naya account banana, to collapse toot jaata. Alag action, alag row.
 
-Decision table ka chhota model hai. User, password, aur active flag se action print hota hai. Koi server call nahi hai.
+Table ko itna bada mat banao ki koi use padhe nahi. Do facts kaafi hain is chapter ke liye. Teesra fact aaye to combinations badhte hain, aur wahi wajah hai ki aap same-action rows ko likh kar jodte ho. Jod bina likhe combinations kam dikhte hain aur case chhup jaata hai. Lesson model network nahi kholta. Woh rows ke actions print karta hai, taaki aap gin sako ki koi row gayab to nahi.
 
-```java LoginRule.java run
-public class LoginRule {
-    static String decide(boolean userOk, boolean passOk, boolean active) {
-        if (userOk && passOk && active) {
+| | Paragraph of facts | Decision table |
+| --- | --- | --- |
+| Kya hai | And aur otherwise wali ek line | Conditions aur har combination ka action |
+| Syntax | "known and right, otherwise deny" | `allow`, `deny`, `deny` alag rows |
+| Kab use karo | Ek hi fact ho | Do haan-naa facts hon |
+| Speed ya memory | Jaldi likhi, case chhup sakta hai | Har row dikhti hai, thodi lambi |
+| Common pitfall | Otherwise ke andar do reasons ghol dena | Same action ki row bina note ke mita dena |
+
+Do haan-naa facts hon to decision table chuno, kyunki har combination ki row dikhti hai. Ek fact ho to paragraph kaafi hai, kyunki chhupane ke liye doosra fact hai hi nahi.
+
+Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh row ka action print karte hain. Koi login yahan khud nahi hota.
+
+## Example
+
+Pehla model login ki teen rows print karta hai. Teen shabd guess karo.
+
+```java LoginTable.java run
+public class LoginTable {
+    static String login(boolean knownUser, boolean rightPassword) {
+        if (knownUser && rightPassword) {
             return "allow";
         }
-        if (userOk && passOk) {
-            return "blocked";
+        if (knownUser && !rightPassword) {
+            return "deny";
         }
         return "deny";
     }
 
     public static void main(String[] args) {
-        // Lesson login table. Each line is one column of the table.
-        System.out.println("user pass active -> " + decide(true, true, true));
-        System.out.println("user pass inactive -> " + decide(true, true, false));
-        System.out.println("user bad-pass active -> " + decide(true, false, true));
-        System.out.println("bad-user pass active -> " + decide(false, true, true));
+        // lesson model: known and right allows, known and wrong denies, unknown denies
+        System.out.println(login(true, true));
+        System.out.println(login(true, false));
+        System.out.println(login(false, false));
     }
 }
 ```
 
-**Expected output**
+Pehli line allow hai ya deny? Guess karke output padho.
 
 ```output
-user pass active -> allow
-user pass inactive -> blocked
-user bad-pass active -> deny
-bad-user pass active -> deny
+allow
+deny
+deny
 ```
 
-### 2.2 Case banana
+Pehli line `allow` hai, kyunki user known hai aur password right hai. Doosri line `deny` hai, kyunki user known hai aur password wrong hai. Teesri line `deny` hai, kyunki user unknown hai. Method unknown pe password dekhe bina deny deta hai. Is run mein password false hai. True hota to bhi teesri line deny rehti, kyunki return us if ke bahar hai. Row chhupi nahi hai.
 
-Har reachable column ek case hai. Preconditions: demo user exists, password matches, account active. Steps: open login, submit. Expected: home is shown, action allow. Doosra case: same user, account inactive, expected blocked message. Teesra: bad password, expected deny. Chautha: unknown user, expected deny. Char cases, char expected. Inhe ek exploratory session mein mix mat karo. Exploratory alag type hai. Yahan aap scripted columns chala rahe ho taaki combination na chhoote. Build id har run pe likho. Lesson accounts fake hain. Aap real passenger id is table mein nahi daalte.
+Doosra model refund ki do paid rows print karta hai. Dono shabd guess karo.
 
-Agar ek condition numeric ho to use equivalence se pehle class mein baanto, phir table mein haan-naa banao. Amount valid hai ya nahi, yeh ek condition hai jiski peeche classes hain. Table mein aap 'amount valid' likhte ho, 37 alag amounts nahi. 37 amounts class ka kaam hai. Table combination ka kaam hai. Dono tools ek form pe milte hain. Pehle classes, phir conditions, phir columns. Is order se aap 8 guna 6 ka darr nahi palte. Aap chhote tables palte ho. IRCTC jaisa form kai fields rakh sakta hai. Aap lesson mein teen flags pe rukte ho.
-
-## 3. Refund table
-
-### 3.1 Lesson policy
-
-RefundRule teen inputs leta hai: delivered, within two hours, quality. Agar delivered false hai ya window false hai to deny. Dono true hon aur quality true ho to refund. Dono true hon aur quality false ho to replace, yaani packaging jaisa lesson reason. Main char lines print karta hai: late deny, quality refund, pack replace, open deny. Open ka matlab order abhi deliver nahi hua, chahe time flag true ho. Program short-circuit karta hai: pehli condition fail hote hi deny. Yeh IRCTC ya kisi food app ki asli refund policy nahi hai. Do hours classroom number hai. Aap use change karoge to expected lines bhi change hongi.
-
-Is table ko login table se compare karo. Login mein inactive ka apna action tha, blocked. Refund mein late aur open dono deny hain, lekin reason alag hai, isliye lines alag hain: late deny aur open deny. Same action, alag cause, alag case. Aap report mein sirf deny count karke reason mat ganvao. Bug tab useful hai jab cause likha ho. Quality refund aur pack replace yeh dikhate hain ki ek hi time window mein bhi action badal sakta hai. Condition quality ko bhoolna common miss hai. Table use dikha deti hai kyunki uski apni row hai.
-
-Refund table teen inputs se action choose karti hai. Delivered, time window, aur quality. Yeh kisi company ki asli policy nahi hai.
-
-```java RefundRule.java run
-public class RefundRule {
-    static String action(boolean delivered, boolean withinTwoHours, boolean quality) {
-        if (!delivered || !withinTwoHours) {
-            return "deny";
-        }
-        if (quality) {
+```java RefundTable.java run
+public class RefundTable {
+    static String refund(boolean paid, boolean shipped) {
+        if (paid && !shipped) {
             return "refund";
         }
-        return "replace";
+        if (paid && shipped) {
+            return "deny";
+        }
+        return "deny";
     }
 
     public static void main(String[] args) {
-        // Fixed rows so the printed order matches the lesson table.
-        System.out.println("late " + action(true, false, true));
-        System.out.println("quality " + action(true, true, true));
-        System.out.println("pack " + action(true, true, false));
-        System.out.println("open " + action(false, true, true));
+        // lesson model: paid and not shipped refunds, paid and shipped denies
+        System.out.println(refund(true, false));
+        System.out.println(refund(true, true));
     }
 }
 ```
 
-**Expected output**
+Not shipped pe refund hai ya deny? Guess karke output padho.
 
 ```output
-late deny
-quality refund
-pack replace
-open deny
+refund
+deny
 ```
 
-### 3.2 Collapse likh ke
+Pehli line `refund` hai, kyunki paid hai aur shipped nahi. Doosri line `deny` hai, kyunki paid hai aur shipped hai. Unpaid wala `return "deny"` is run mein print nahi hota. Paper pe woh row rehti hai, taaki unpaid ko refund na samajh lo. Model sirf woh do rows dikhata hai jinka action alag hai aur paid true hai.
 
-Collapse ka sentence aisa hota hai: if the order is not delivered or the window has passed, deny, regardless of quality. Is sentence ke bina koi sochega aapne quality ko late order pe test karna bhool diya. Aapne jaan boojh kar use cover kiya, kyunki guard pehle deny kar deta hai. Sentence woh decision record hai. Use test plan ke risks mein bhi rakh sakte ho. Agle chapter bug lifecycle hai, usse pehle aap table ko case se jodna seekh rahe ho. Ek column, ek case, ek action, ek cause. Chaar cheezein ek line mein. Fresher ko yahi sentence interview mein chahiye.
+Khud try karo. Unknown user ke saath right password ho. Action allow hoga ya deny, aur row alag kyun nahi?
 
-Program ko table ka proof ki tarah use karo, product ka proof nahi. Woh batata hai lesson rule kya print karega. Product alag message dikha sakta hai. Aap map likho: refund means the lesson screen shows Refund started. Agar screen alag text dikhaye to case fail hai ya map galat hai. Dono ko check karo. Map ko update tab karo jab requirement badle, fail ko chhupane ke liye nahi. Yahi regression wali habit hai. Decision table expected result ko stable rakhti hai kyunki action ka naam pehle se likha hai. Naam ke bina expected 'works' reh jaata hai.
-
-## 4. Kab table banani hai
-
-### 4.1 Signal
-
-Table banane ka signal paragraph mein 'and', 'or', aur 'unless' hai. Login tab allow jab user sahi ho and password sahi ho and account active ho. Refund deny unless delivered and within two hours. In shabdon ko dekhte hi aap grid kholo. Agar sentence mein sirf ek condition hai to equivalence kaafi hai, table zaroori nahi. Over-table bhi ek waste hai. Teen alag single-field rules ko ek badi table mat banao jab woh ek doosre ko affect nahi karte. Unhe alag classes mein rakho. Table tab hai jab combination action badalta hai.
-
-Tool ki zaroorat nahi. Paper, ya yeh Java program, kaafi hai. Aap columns ko comments mein bhi likh sakte ho, lekin running program better hai kyunki output check hota hai. Is chapter ke dono programs concept-model nahi hain. Woh rule ko seedha chalate hain. Baad ke tracks mein JUnit annotation ka natak hoga, wahan comment lagega. Yahan if hi kaafi hai. IRCTC jaisi site ka tester bhi pehle table banata hoga, lekin aap unka internal sheet claim nahi karte. Aap apni char lines aur char refund lines ko whiteboard pe dubara bana sakte ho.
-
-### 4.2 Review
-
-Review ke char sawal: kya grid poori hai? Kya impossible ka reason likha hai? Kya program ki lines un columns se match karti hain? Kya action ka screen text map hai? Char mein se ek na ho to table adhoori hai. Aap use test plan mein scope ki tarah jod sakte ho: is sprint mein char login columns aur char refund columns. Baaki deferred. Yeh exit criteria ka hissa ban sakta hai. Agle chapter mein bug ka raasta hai, New se lekar Reopened tak. Table fail hone pe aap wahi bug khologe. Action expected tha, screen kuch aur dikha, build id yeh hai.
-
-Assignment mein aap ek chhoti table khud banaoge, teen conditions se, aur batoge kaun sa column impossible hai aur kyun. Phir ek Java method un reachable columns ko fixed order mein print karega. Scanner nahi, network nahi. Expected output aap khud likhoge aur run se match karoge. Is page ke LoginRule aur RefundRule ko edit karke apna rule mat chhupana. Nayi class, naya file name. Public class ka naam file se match hona chahiye. Yahi habit baaki Java chapters mein chalegi.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A decision table shows one combination in each column. | Har column ek combination hai.
-line: Allow needs a valid user, a valid password, and an active account. | Allow ke liye user, password, aur active teeno chahiye.
-line: Blocked and deny are different causes. | Blocked aur deny alag cause hain.
-line: I mark an impossible column with a reason. | Impossible column pe reason likhta hoon.
-line: Deferred means later, not impossible. | Deferred baad mein hai, impossible nahi.
-line: I write a sentence when I collapse columns. | Columns collapse karun to ek sentence likhta hoon.
+:::answer
+Action deny rahega. Unknown user pe password action nahi badalta, isliye alag row nahi banti. Collapse tab likho jab action same ho. Agar right password pe naya account banana ho, to action badla aur row alag hogi.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Otherwise ke andar galat password aur unknown user ko ek reason maan lena.
+- Same action wali row ko bina likhe hata dena.
+- Alag action hone pe bhi rows jod dena.
+- Unpaid refund ko paper se hata dena, kyunki model ne use print nahi kiya.
+- Do actions ko ek row mein ghol dena.
 
 ## Summary
 
-- **1. Conditions aur actions.** Shape ko chhota rakho. Upar conditions, neeche actions. Login lesson mein teen condition rows hain aur ek action row. Char columns kaafi hain is page ke program ke liye: sab true pe allow, password true aur inactive pe blocked, password false pe deny, user false pe deny. Aap aur columns jod sakte ho jab combination naya action de. Same action wale kai columns ko kabhi kabhi ek rule mein bana dete hain, jaise user false ho to baaki conditions matter nahi karti, action deny hai. Is collapse ko likh ke rakho. Chup chap columns hataoge to reader sochega aap bhool gaye.
-- **2. Login table.** LoginRule method decide teen boolean leta hai. Agar teeno true hon to allow. Agar user aur password true hon lekin active false ho to blocked, kyunki pehli if fail ho jaati hai aur doosri if user aur password dekhti hai. Baaki sab deny hai, chahe password galat ho ya user galat ho. Main char lines fixed order mein print karta hai. Order table ke columns ka order hai. Koi server, koi database, koi sleep nahi. Output har run pe same hai. Aap lines ko table ke neeche action row ki tarah padh sakte ho. Yeh JUnit nahi hai. Yeh plain if hai jo pass fail ki jagah action ka naam print karta hai.
-- **3. Refund table.** RefundRule teen inputs leta hai: delivered, within two hours, quality. Agar delivered false hai ya window false hai to deny. Dono true hon aur quality true ho to refund. Dono true hon aur quality false ho to replace, yaani packaging jaisa lesson reason. Main char lines print karta hai: late deny, quality refund, pack replace, open deny. Open ka matlab order abhi deliver nahi hua, chahe time flag true ho. Program short-circuit karta hai: pehli condition fail hote hi deny. Yeh IRCTC ya kisi food app ki asli refund policy nahi hai. Do hours classroom number hai. Aap use change karoge to expected lines bhi change hongi.
-- **4. Kab table banani hai.** Table banane ka signal paragraph mein 'and', 'or', aur 'unless' hai. Login tab allow jab user sahi ho and password sahi ho and account active ho. Refund deny unless delivered and within two hours. In shabdon ko dekhte hi aap grid kholo. Agar sentence mein sirf ek condition hai to equivalence kaafi hai, table zaroori nahi. Over-table bhi ek waste hai. Teen alag single-field rules ko ek badi table mat banao jab woh ek doosre ko affect nahi karte. Unhe alag classes mein rakho. Table tab hai jab combination action badalta hai.
-- **5. Edge.** Blocked aur deny ka message lesson mein alag hai.
+- **Table.** Decision table conditions aur har combination ka action likhti hai.
+- **Login.** Known aur right allow hai. Known aur wrong deny hai. Unknown deny hai.
+- **Collapse.** Unknown pe password action nahi badalta, isliye woh ek row hai, chhupa hua zero nahi.
+- **Refund.** Paid aur not shipped refund hai. Paid aur shipped deny hai.
+- **Model.** Yeh programs actions print karte hain. Yeh test tool nahi hain.
 
-## Practice Questions
+Agla chapter Bug Life Cycle hai. Wahan bug named states se guzrega, aur fixed tab tak closed nahi hoga jab tak koi check na kare.
 
-1. Decision table kab banate ho?
+## Practice
 
-:::answer
-**Jawab:** Jab kai conditions milkar action choose karen. And, or, aur unless paragraph mein signal hain.
-
-1. Ek hi condition ho to equivalence kaafi ho sakti hai.
-2. Combination action badle tab table banti hai.
-3. Alag fields ko bina interaction ke mat jodo.
-4. Paper pe grid pehle banao.
-
-**Edges:** Over-table bhi waste hai.
-:::
-
-2. Login lesson mein allow kab hota hai?
+1. Login ki teesri line deny kyun hai jab password false hai? Password true hota to kya badalta?
 
 :::answer
-**Jawab:** Jab user sahi ho, password sahi ho, aur account active ho. Teeno true.
-
-1. Inactive pe blocked hota hai agar password sahi ho.
-2. Galat password pe deny hota hai.
-3. Galat user pe deny hota hai.
-4. Program char lines fixed order mein print karta hai.
-
-**Edges:** Blocked aur deny ka message lesson mein alag hai.
+Teesri line unknown user hai. Method password dekhe bina deny deta hai, isliye true hone pe bhi deny rehta. Alag row tab banti jab action badle. Same action ko ek likhi hui row mein rakho, chup chap mat mitao.
 :::
 
-3. Impossible aur deferred mein farq kya hai?
+2. Paid aur shipped deny hai. Unpaid ko table se hata doge to kaun sa case chhupta hai?
 
 :::answer
-**Jawab:** Impossible ho hi nahi sakta. Deferred is sprint mein nahi hai, baad mein ho sakta hai.
-
-1. Impossible pe reason ki ek line likho.
-2. Deferred ko agle round ki entry mein rakho.
-3. Dono ko ek shabd mat do.
-4. Program sirf reachable columns print karta hai.
-
-**Edges:** Full grid ke bina column bhool jaate hain.
+Unpaid order chhup jaata hai. Koi use refund samajh sakta hai, kyunki woh row gayab hai. Paper pe unpaid deny likho. Model use is run mein print nahi karta, par row ka hona zaroori hai.
 :::
 
-4. Refund lesson mein late aur open dono deny hain phir bhi alag kyun?
-
-:::answer
-**Jawab:** Action same hai, cause alag hai. Late window khatam hone se hai. Open deliver na hone se hai.
-
-1. Lines alag print hoti hain.
-2. Report mein sirf deny count karke reason mat ganvao.
-3. Quality same window mein refund ya replace choose karti hai.
-4. Do hours classroom number hai.
-
-**Edges:** Yeh kisi company ki asli refund policy nahi hai.
-:::
-
-5. Numeric field ko table mein kaise laate ho?
-
-:::answer
-**Jawab:** Pehle equivalence se classes, phir table pe ek haan-naa condition: amount valid.
-
-1. 37 amounts table ke columns nahi hain.
-2. Classes pehle, columns baad mein.
-3. Interaction na ho to fields alag rakho.
-4. Chhoti table better hai.
-
-**Edges:** Combination hi table ka kaam hai.
-:::
-
-6. Collapse sentence kyun likhte ho?
-
-:::answer
-**Jawab:** Taaki reader jaane aapne column jaan boojh kar cover kiya, bhoola nahi. Guard pehle deny karta hai.
-
-1. Sentence decision record hai.
-2. Use risk ya scope mein rakh sakte ho.
-3. Chup chap column mat hatao.
-4. Case us sentence se juda rahe.
-
-**Edges:** Bina sentence ke log sochte hain aap bhool gaye.
-:::
-
-## Assignment
-
-Teen conditions wali ek lesson table banao, login ya refund copy nahi. Poori grid ka sketch likho, phir impossible ya deferred mark karo aur reason likho. Reachable columns ke liye ek Java class likho jo actions fixed order mein print kare. Public class ka naam file se match kare. Expected output khud likho. Scanner aur network mat use karna. Is page ke LoginRule ko edit mat karna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Decision table equivalence se kaise alag hai?
+Decision table kyun banate hain?
 ---
-Equivalence ek field ke inputs ko same treatment ke groups mein baantti hai. Decision table kai conditions ke combination se ek action choose karti hai.
-
-Amount valid hai ya nahi, yeh class ka kaam hai. User, password, aur active milkar allow karte hain ya nahi, yeh table ka kaam hai. Dono ek form pe mil sakte hain. Pehle classes, phir columns.
+Do haan-naa facts ek paragraph mein chhup jaate hain. Otherwise ke andar do reasons ho sakte hain. Table har combination ko row banati hai, aur khali row dikhti hai. Ek fact ho to paragraph kaafi hai. Do facts hon to table chuno.
 :::
 
 :::qa
-Aath combinations mein se aap kitne chalate ho?
+Unknown user ki alag password rows kyun nahi hain?
 ---
-Reachable wale. Impossible ko reason ke saath mark karke chhodte ho. Deferred ko agle round mein rakhte ho. Program char login lines print karta hai kyunki wahi lesson ke reachable columns hain.
-
-Full grid phir bhi sketch hoti hai. Bina sketch ke column bhool jaata hai. Count company ka nahi, is table ka hai.
+Unknown user pe right password aur wrong password dono deny hain. Action same hai, isliye ek row kaafi hai. Us row pe likho ki password matter nahi karta. Chup chap hataoge to reader sochega aap bhool gaye. Action badle to row alag karni padegi.
 :::
 
 :::qa
-Blocked aur deny ko alag kyun rakhte ho?
+Refund ki kaun si do rows model print karta hai?
 ---
-Cause alag hai. Blocked mein credentials sahi hain aur account band hai. Deny mein credentials fail hain. User ko lesson mein alag message milna chahiye.
-
-Product same text dikhaye to expected product ke text se likho, lekin actions tab tak alag rakho jab tak requirement merge na kahe. Program alag shabd print karta hai taaki farq dikhe.
+Paid aur not shipped refund print karta hai. Paid aur shipped deny print karta hai. Unpaid bhi deny hai, par woh teesri row paper pe rehti hai aur is run mein print nahi hoti. Use hataoge to unpaid refund lag sakta hai.
 :::
 
 :::qa
-Refund mein quality late order pe test kyun nahi hoti?
+Impossible combination ko kaise likhte ho?
 ---
-Kyunki guard pehle deny kar deta hai jab window khatam ho. Quality tak pahunchta hi nahi. Yeh bhool nahi hai. Collapse sentence is decision ko likhti hai.
-
-Bina sentence ke reviewer sochega column missing hai. Sentence ke saath woh jaanta hai aapne rule padha. Do hours classroom number hai, asli policy nahi.
+Impossible likho aur ek line mein reason likho. Use mitao mat. Jo combination is round mein nahi hai, use impossible mat kaho. Woh baad ka kaam hai. Login ka unknown user impossible nahi hai. Woh deny ki row hai.
 :::
-
-:::qa
-Program product ka proof kyun nahi hai?
----
-Program lesson rule print karta hai. Product alag screen text dikha sakta hai. Aap map likhte ho: refund ka matlab screen pe Refund started.
-
-Screen alag ho to ya case fail hai ya map galat hai. Map ko requirement badalne pe update karo, green chhupane ke liye nahi. Table action ka naam stable rakhti hai.
-:::
-
-:::qa
-Column se test case kaise banta hai?
----
-Preconditions mein true flags, steps mein submit, expected mein action. Column ka naam case ka title ban sakta hai. Char columns char cases hain.
-
-Unhe ek exploratory session mein mat milao. Build id likho. Real passenger id mat daalo. Lesson accounts fake hain. Same action ho to bhi alag cause alag case rehta hai.
-:::
-

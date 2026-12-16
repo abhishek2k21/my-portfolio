@@ -2,228 +2,167 @@
 title: "Test Levels"
 slug: test-levels
 section: testing-basics
-code: none
-description: "Unit, integration, system, and acceptance ask different questions. A fresher should be able to choose a level on purpose."
-tags: [unit, integration, system, acceptance]
+description: "A test level is how wide the check is. Unit is one method, integration is two parts, system is the whole product, and acceptance is the user job."
+tags: ["unit", "integration", "system", "acceptance"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A test level says how large a piece you are checking. A unit is one function or class, with neighbours left out. Integration watches two parts together, such as a service and a database. A system test walks a full user path, from search to order. Acceptance asks whether the business rule is met, often with a product owner in the room. Mixing the four makes the suite slow and hides the failing layer. This chapter uses a restaurant menu as a lesson story. It claims no private design from Zomato.
+A wrong fee can show up in more than one place, and each place needs its own check. A method rule, a contract between two parts, a whole screen, and the job the user was promised are not one question. The wrong width hides the home of the fail. An interviewer asks for the four levels and their size. Where you'll see this in a real job: you run the level that can see the rule first, and the whole screen later.
 
-A fresher often hunts every bug on the screen. The screen is system level, and many bugs can be caught earlier. If a price function returns the wrong number for quantity zero, a unit test is the cheap check. If the menu service reads a stale row, integration is the right level. If search never shows the restaurant, a system test walks that path. Acceptance is the moment a partner agrees the listed price matches the agreed menu. You choose a level because cost and signal both change with the size of the piece.
+## Definition
 
-## 1. Four levels
+A test level says how wide the check is. The English term is test level. Unit is one method. Integration looks at two parts together. System is the whole product. Acceptance is the user job, the job the user was promised.
 
-### 1.1 Small to large
+Tiny example: the rule inside the fee method is unit width. When that method calls the tax method, the width becomes integration. The checkout screen is system width. The user paying the fee and seeing the promised total is acceptance. Four names are four widths, not four tools.
 
-Remember the four levels as four questions. Unit asks whether this function returns this number for this input. Integration asks whether this service reads the row you wrote. System asks whether a user can search, open a restaurant, and see a price. Acceptance asks whether that price is the one a partner agreed to. Each question wants different data. A unit wants neighbours left out or replaced. A system test wants a running build. Acceptance wants a written rule. If you stuff the questions into one case, the expected result becomes fuzzy and the fail points at too many layers.
+## How it works
 
-Putting the level in the case title helps, as in 'unit: qty 4 returns 100' or 'system: search shows the lesson restaurant'. The name tells you which suite owns the case. The unit suite should stay fast and run many times a day. The system suite keeps fewer cases because each one is slower. Acceptance is smaller still, often once before a release. These counts are a lesson, not a company dashboard. A fresher should learn the ratio so every rule is not written only on the screen. The cheap check comes first, and the slow check covers the path the cheap check cannot see.
+### What width means
 
-### 1.2 Where a bug shows up
+Width matters because it tells you where a fail lives. A unit fail means one method returned the wrong number. An integration fail means the contract between two parts broke, even if each method looks fine alone. A system fail means the user saw the wrong thing on the screen. An acceptance fail means the promised job did not show up. If you pack four questions into one case, the expected result goes soft. The fail will not say whether the method broke, the contract broke, the screen broke, or the promise broke.
 
-One symptom can appear at several levels. A user says the price is wrong. At unit level you see the function return 90 for 25 times 4. At integration you see a correct function reading a stale price row. At system level you see a correct API with a screen that still shows a cached value. At acceptance you see the screen, the API, and the function all disagree with the agreed sheet. Run the cheap level first. If the unit passes, move outward. That order saves debug time and lets the bug report name the layer that actually broke.
+The small level does not win every time. The check starts where the rule lives. If the fee multiply lives in one method, unit width can see it. If you start on the checkout screen, a slow run ends with the news that the multiply was wrong. The reverse order spends time and writes the wrong layer on the bug. The claim stops where the evidence stops. If you only saw the screen, do not call the method wrong until the method has run.
 
-Learn to write the level in the bug report. 'Price wrong on the restaurant page' is thin. 'Unit price times qty returns 90, expected 100' is strong. If you only looked at the screen, do not claim the function is wrong. Write what you observed, and write which level you have not run yet. That honesty helps the developer. A menu price in an app like Zomato can change often, and this page uses the lesson numbers 25 and 4 so the math stays small. In an interview you can tell this example in two minutes without inventing a private incident.
+### Unit and integration
 
-## 2. Unit and integration
+Unit keeps one method alone so the outside world cannot move the result. Give the fee method an amount and take the total. It does not need a network, today's date, or the checkout screen. That is why this check is fast. The size of a class is not the level. A class that reads a database is no longer unit width. The question is how many parts can share the fail. One calculation is unit. Two methods that call each other are integration.
 
-### 2.1 A unit alone
+The hero of integration is the contract. In this lesson the fee method calls the tax method. On amount `100` the tax is `10` and the total is `110`. A unit check can test fee alone and hold a fixed `10` in place of tax. That unit check can still pass when the real tax method returns something else. Integration catches that miss, because the call really happens. The second model prints `integration` only when `fee(100)` totals `110`. The browser does not belong here. A third part, such as the payment screen, does not belong in this check. Add that third part and the home of the fail hides again.
 
-A unit test keeps one rule small enough that the fail reason fits on one line. A price function does not need a restaurant name, a network, or today's date. Give it a price and a quantity, and take the result. The happy path is 100 for 25 and 4. A separate case expects 0 for quantity zero when that is the rule. For a negative quantity you expect an error, not a large number pretending to be a total. Later framework chapters turn these rows into a loop. For now, write them in a table. A unit stays fast because the outside world stays still.
+### System and acceptance
 
-While you write a unit, keep neighbours outside. If the function reads a database, it is no longer a unit. It has become an integration check. Keep that edge sharp. In this lesson, call a pure function a unit and call code that does IO an integration. A fresher sometimes calls a whole controller a unit because it is one class. Class size is not the level. The question is how many systems join the fail. One calculation is a unit. Two processes talking is integration. Keep those words precise in an interview so the listener hears the layer you mean.
+System is the whole product, seen as the user sees it. In this lesson that is the checkout screen. You are not proving that the tax method returned `10`. You are seeing that the joined screen shows that total. That is why system width is slow. If every new rule lands here, the suite grows and one fail casts doubt on many parts. Keep one goal on one screen. The fee total and the login door are separate checks.
 
-### 2.2 Two parts together
+Acceptance is the user job. The rule is that the user sees the total they were promised. A screen that shows `110` can be a system question. The acceptance question is whether `110` is the number that was promised. Acceptance can still be open after the system check passes, because the screen can match itself and miss the promise. The output of acceptance is a yes or a no, not the method's code. Do not guess the layer from that no until a narrower level has run.
 
-The hero of an integration test is the contract. A menu service expects a field named price_paise from a table. If someone renames the column and the service reads null, unit tests can still pass because they never saw the table. Integration catches that miss. You insert a known row, call the service, and expect the same price back. After the test you remove the row so the next test does not collide on that id. Shared data can make a test flaky. Flaky means the test passes and fails with no product change. That topic returns later. For now the rule is simple: each integration test brings its own row and takes that row away.
+| | Unit | Integration | System | Acceptance |
+| --- | --- | --- | --- | --- |
+| What it is | The width of one method | Two parts together | The whole product | The user's promised job |
+| Syntax | `unit:fee-method` | `integration` when fee calls tax | `system:checkout-screen` | Yes or no on the user job |
+| When to use | The rule lives in one method | Two parts share a contract | The whole screen must show it | The promise must show on screen |
+| Performance or memory | One method, a fast run | Two parts, a middle cost | The whole product, slow | One decision, rarely |
+| Common pitfall | Calling a whole class a unit | Adding a browser | Hunting a method bug here | Treating a system pass as the user's yes |
 
-Do not turn an integration test into a system test. You do not need a browser, a login, and a search here. You need two parts that share one contract. In the lesson the parts are the menu service and the menu table. A third part, such as payment, stays out of this case. Adding the third part makes the fail harder to place. Keep the scope small. The expected result is one field, not a whole screen. When this level passes, the system path runs in its own suite. The split keeps your day fast and keeps the layer name in the report honest.
+Pick unit when the rule lives in one method, because the fail stays in one place. Pick integration when two parts share a contract. Pick system for the whole screen. Pick acceptance when you need a yes on the user's promise.
 
-## 3. System and acceptance
+The programs below are lesson models. They are not a test tool. They print a width label. No screen runs by itself here.
 
-### 3.1 The full path
+## Example
 
-A system test walks with the user's eyes. The lesson path is: type Lesson Kitchen in the search box, open the card, and see price 100. You are not proving the API by itself on this path. You are checking that the parts together show the user that result. That is why system tests stay few. Each one joins waits, data, and the screen. Keep one goal on one path. Leave search and payment in separate cases. When a case fails, you should know whether search broke or the price was wrong. A short path produces a clear bug.
+The first model gives one method and one screen two different widths. Guess both lines.
 
-System test data should stay stable. Lesson Kitchen is a name you created in a test environment, not a production restaurant. The price 100 is a classroom assumption. If two testers edit the same restaurant, the result starts to move. Give the system test its own data, or use a read-only fixture that no test deletes. This idea joins timing and shared data in the flaky chapter later. For now, remember that system level is slow and costly, so give it only the paths that unit and integration cannot see. The screen is the point of this level.
+```java FeeWidth.java run
+public class FeeWidth {
+    public static void main(String[] args) {
+        // lesson model: unit is one fee method, system is the whole checkout screen
+        System.out.println("unit:fee-method");
+        System.out.println("system:checkout-screen");
+    }
+}
+```
 
-### 3.2 A yes on the rule
+Is the fee method unit or system? Guess, then read the output.
 
-Acceptance testing uses business language. The rule is: the listed price equals the partner sheet for that item. You give a demo, and you do not read unit-test code aloud. A product owner, or a classmate playing that role in the lesson, says yes or no. Yes means the rule showed up on this build. No means a gap, which you turn into a bug or an open question. Do not treat acceptance as a rename of automation. Automation can live at system level. Acceptance is the decision that the rule, as the business stated it, is alive on this build.
+```output
+unit:fee-method
+system:checkout-screen
+```
 
-When acceptance fails, skip guessing the technical layer until you have evidence. Write that the sheet says 100, the screen says 90, and name the build id. Then run unit and integration to locate the layer. Acceptance is not the layer debugger. Its job is to keep the agreement visible. A fresher can say in an interview: I use acceptance to confirm the rule, and I use lower levels to locate the defect. That line shows you know the four levels and you apply them in order on one bug. The order is the skill.
+The first line is `unit:fee-method`, because the check is as wide as one method. The second line is `system:checkout-screen`, because the checkout screen shows the whole product. They are not one case. If the method total is wrong, the first width runs first. If the screen total is wrong and the method is fine, the second width is the one that can see it.
 
-## 4. Choose a level
+The second model prints integration when the fee method calls the tax method. Guess the total, then the label.
 
-### 4.1 Cheap first
+```java FeeCallsTax.java run
+public class FeeCallsTax {
+    static int tax(int amount) {
+        return amount / 10;
+    }
 
-The rule for choosing a level is: the cheapest check that can catch this bug. Price math is a unit. A column name is integration. A screen cache is system. A partner sheet is acceptance. Start at unit when the rule lives in a function. If the unit passes and the user still sees the wrong price, move outward. The reverse order is expensive: run the whole screen first, then learn the multiply was wrong. A fresher should describe this discipline in an interview. Cheap first, and the costly level only when the cheap level cannot see the bug.
+    static int fee(int amount) {
+        return amount + tax(amount);
+    }
 
-Sometimes you cannot write a unit because the code is not in your hands. Then you start at system level and you write in the report that you did not run a lower level. That is still honest. The miss is calling a system fail a unit fail without looking. Your claim ends where your evidence ends. In a listing app like Zomato you can treat a partner sheet as acceptance evidence, and you do not invent a private sheet during an interview. The lesson sheet says 100. That is enough to practice the level choice.
+    public static void main(String[] args) {
+        // lesson model: integration is the fee method calling the tax method
+        int total = fee(100);
+        if (total == 110) {
+            System.out.println("integration");
+        }
+    }
+}
+```
 
-### 4.2 The shape of the suite
+`fee(100)` calls tax. Which word prints?
 
-The shape of the suite returns later under the name test pyramid. A test pyramid means many fast unit checks, fewer service checks, and very few slow screen checks. The plain idea now is many fast unit checks, some integration checks, few system paths, and very few acceptance demos. The fuller story waits in the CI track. Here you only join each level to its cost. If you hold 200 screen cases and 5 unit cases, the shape is upside down. Fails arrive slowly and the reason stays hidden. The lesson has no official ratio. The target is that a new rule asks for a unit home first, and a screen case only when the path needs a user.
+```output
+integration
+```
 
-Today's practice is to write one price bug as four titles, one per level. Then mark which title you would run first and why. If you can write only the system title, write which information is missing for a unit. That gap is still an answer. This chapter is complete when you can pin a bug to one level and leave another level out on purpose. Leaving it out is a choice when the report says so. The next chapter covers test types, which is a different question: what kind of check you are running, once the level is already chosen.
+`tax(100)` returns `10`. `fee` adds that to `100`, so the total is `110`. Only then does the model print `integration`. That is a contract between two parts. If the tax method did not return `10`, this line would not print. The unit model never makes this call, so that miss walks past it.
 
-## Speak it
+Try it yourself. The checkout screen shows `110`, but the user was promised `100`. Which level catches that promise, and why does unit miss it?
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: I will name the test level before I write the case. | Name the level, then write the case.
-line: A unit checks one calculation with the outside world held still. | A unit holds the outside world still.
-line: Integration checks the contract between two parts. | Integration is the contract.
-line: A system test walks one user path. | A system test is one user path.
-line: Acceptance asks whether the business rule is visible on this build. | Acceptance asks if the rule is visible.
-line: I start with the cheapest check that can catch the bug. | Start with the cheapest check that can catch it.
+:::answer
+Acceptance catches it, because the promised job was `100` and the screen shows `110`. Unit looks at the fee method alone. It does not hold the promise. System can see that the screen shows `110`. Matching the promise is the acceptance question.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Calling every class a unit, even when it calls another part.
+- Adding a browser and a login to an integration check.
+- Treating a system pass as the acceptance yes.
+- Running the whole checkout screen first when the fee rule lives in the method.
+- Mixing a unit expected result and a system expected result in one case.
 
 ## Summary
 
-- **1. Four levels.** Remember the four levels as four questions. Unit asks whether this function returns this number for this input. Integration asks whether this service reads the row you wrote. System asks whether a user can search, open a restaurant, and see a price. Acceptance asks whether that price is the one a partner agreed to. Each question wants different data. A unit wants neighbours left out or replaced. A system test wants a running build. Acceptance wants a written rule. If you stuff the questions into one case, the expected result becomes fuzzy and the fail points at too many layers.
-- **2. Unit and integration.** A unit test keeps one rule small enough that the fail reason fits on one line. A price function does not need a restaurant name, a network, or today's date. Give it a price and a quantity, and take the result. The happy path is 100 for 25 and 4. A separate case expects 0 for quantity zero when that is the rule. For a negative quantity you expect an error, not a large number pretending to be a total. Later framework chapters turn these rows into a loop. For now, write them in a table. A unit stays fast because the outside world stays still.
-- **3. System and acceptance.** A system test walks with the user's eyes. The lesson path is: type Lesson Kitchen in the search box, open the card, and see price 100. You are not proving the API by itself on this path. You are checking that the parts together show the user that result. That is why system tests stay few. Each one joins waits, data, and the screen. Keep one goal on one path. Leave search and payment in separate cases. When a case fails, you should know whether search broke or the price was wrong. A short path produces a clear bug.
-- **4. Choose a level.** The rule for choosing a level is: the cheapest check that can catch this bug. Price math is a unit. A column name is integration. A screen cache is system. A partner sheet is acceptance. Start at unit when the rule lives in a function. If the unit passes and the user still sees the wrong price, move outward. The reverse order is expensive: run the whole screen first, then learn the multiply was wrong. A fresher should describe this discipline in an interview. Cheap first, and the costly level only when the cheap level cannot see the bug.
-- **5. Edge.** Class size is not the level. When IO joins the check, it is no longer a unit.
+- **Width.** A test level says how wide the check is.
+- **Unit.** One method, such as the fee method, with the outside world held still.
+- **Integration.** Two parts together, such as the fee method calling the tax method.
+- **System and acceptance.** System is the whole product. Acceptance is the user's promised job.
+- **Model.** These programs print labels. They are not a test tool.
 
-## Practice Questions
+The next chapter is Test Types. The question there is what you are asking, not how wide the check is.
 
-1. What are the names of the four test levels?
+## Practice
 
-:::answer
-**Answer:** Unit, integration, system, and acceptance. Each one checks a different size of piece.
-
-1. A unit is one function or calculation.
-2. Integration is the contract between two parts.
-3. System is the full user path.
-4. Acceptance is a yes on the business rule.
-
-**Edges:** Class size is not the level. When IO joins the check, it is no longer a unit.
-:::
-
-2. If the price is wrong, which level do you run first?
+1. The fee multiply lives in one method and the total is wrong. Which level do you run first, and why?
 
 :::answer
-**Answer:** If the rule is a multiply, run the unit first. If the unit passes, move to integration and then system.
-
-1. Write 25 times 4 with an expected 100.
-2. If the unit passes, think about a stale row.
-3. Keep a screen cache at system level.
-4. Keep the partner sheet at acceptance.
-
-**Edges:** End the claim where the evidence ends.
+Run unit first, because the rule lives in one method. The fail stays in that method. Run the checkout screen when unit passes and the user still sees the wrong total. Starting on the screen only delays the news that the multiply was wrong.
 :::
 
-3. What is the difference between integration and system?
+2. The fee method is fine alone, but the total breaks only when it calls the tax method. Which width is that?
 
 :::answer
-**Answer:** Integration is a contract between two parts. System is a full path through the user's eyes.
-
-1. A browser is not required for integration.
-2. A system case has one user goal.
-3. An integration expected result can be one field.
-4. Keep the system path short.
-
-**Edges:** Adding a third part makes an integration fail harder to place.
+That is integration. The contract between two parts broke. Unit never makes the tax call, so the miss walks past it. System is the whole screen, and this bug does not need a third screen. The call is the width.
 :::
 
-4. Why is acceptance not another name for automation?
-
-:::answer
-**Answer:** Acceptance is a decision that the business rule showed up on this build. Automation is a way to rerun a case.
-
-1. Acceptance uses business language.
-2. The demo shows the path, and slides stay out.
-3. Someone writes yes or writes the gap.
-4. Lower levels locate the defect.
-
-**Edges:** Acceptance stays a separate question even after the system suite passes.
-:::
-
-5. What goes wrong with a shared row in an integration test?
-
-:::answer
-**Answer:** Two tests writing the same id make the result move. Each test should bring its own row and remove it.
-
-1. Insert a known row.
-2. Expect that same price from the service.
-3. Delete the row after the test.
-4. Keep the next test on a different id.
-
-**Edges:** Without cleanup, the next test can fail on stale data.
-:::
-
-6. How should you think about how many cases sit at each level?
-
-:::answer
-**Answer:** Most cases are unit, integration sits in the middle, system stays small, and acceptance stays rare. This is a lesson shape, not an official ratio.
-
-1. A new rule asks for a unit first.
-2. Use the screen when the path needs a user's eyes.
-3. 200 screen cases and 5 unit cases is an upside down shape.
-4. The pyramid name arrives later.
-
-**Edges:** This page claims no company dashboard.
-:::
-
-## Assignment
-
-Write a lesson price bug: the sheet says 100 and the screen shows 90. Write four titles, one for each test level. Beside each title, write what you expect at that level. Mark which level runs first and why. For any level you cannot run, write the missing evidence. Use no private company numbers.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the difference between a unit test and an integration test?
+What is a test level?
 ---
-A unit test checks one calculation alone. Input and output are enough. A database, a network, and today's date stay out. The fail reason fits on one line.
-
-An integration test checks a contract between two parts. In the lesson the menu service and the table come together. A unit can still pass after a column rename. Integration catches that miss because it crosses the real boundary between the two parts.
+A test level is how wide the check is. Unit is one method. Integration looks at two parts together. System is the whole product. Acceptance is the user job that was promised. The four names are not four tools. Keep one width in one case so the fail has a home.
 :::
 
 :::qa
-Why do teams keep system tests few?
+What is the difference between unit and integration?
 ---
-A system test walks a user path, so waits, data, and the screen join together. That is slow and costly. Writing every new rule there makes the suite hard to maintain.
-
-Keep one goal on one path. Search and payment are separate cases. Keep data stable, and avoid shared edits. Write the cheap checks at unit and integration first. Give system level only the path that lower levels cannot see.
+Unit checks one method alone. Give the fee method an amount and take the total. Integration is when the fee method calls the tax method. A unit check can still pass when a fixed number stands in for tax. Integration catches the broken contract on the real call.
 :::
 
 :::qa
-What is the output of acceptance testing?
+Why are system and acceptance different?
 ---
-The output is a decision: the rule showed up on this build, or there is a gap. The gap can become a bug or an open question. It is not the green color of a unit suite.
-
-You write the sheet number, the screen number, and the build id, plus the owner's yes or no. You name a layer only when a lower level has evidence. Without that evidence, write the observation alone.
+System looks at the whole checkout screen. Acceptance asks whether the user saw the total they were promised. The screen can match itself and miss the promise. A system pass can therefore leave the acceptance yes as a separate question.
 :::
 
 :::qa
-How do you choose a level when you do not have the code?
+What happens when you pick the wrong width?
 ---
-You start at system level because that is what you can run. In the report you write that you did not run unit or integration. The claim stops at the evidence.
-
-You compare the screen with the agreed sheet. Then you ask which build holds the multiply and the row. You do not rename a system fail into a unit fail. Honesty is part of choosing a level.
+The home of the fail hides. Hunting a method bug on the whole screen makes the run slow and writes the wrong layer. Calling a two-part bug a unit means the call never happened. The claim stops where the evidence stops.
 :::
-
-:::qa
-Why are quantity zero and a negative quantity separate unit cases?
----
-Each one has a different expected result. Zero can total 0 when that is the rule. A negative quantity should raise an error, not a large total.
-
-Putting both in one case hides which rule broke. Separate rows keep the expected result clear. Later these rows can become a data-driven loop.
-:::
-
-:::qa
-Are a test level and a test type the same thing?
----
-They are different labels. Level says the size of the piece. Type says the kind of check, such as functional, smoke, sanity, or regression. A case can carry both labels.
-
-An example is a system-level smoke, or a unit-level regression. The next chapter opens types. In an interview, keep the two words apart so scope and purpose stay clear.
-:::
-

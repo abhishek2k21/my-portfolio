@@ -2,39 +2,67 @@
 title: "Test Reporting"
 slug: reporting
 section: ui-automation
-description: "A pass prints the name. A fail adds a lesson screenshot file. No report library runs. The name does not create a file on disk."
-tags: [report, screenshot, fail]
+description: "A report names the check, pass or fail, and where to look. A screenshot name is a clue. It is proof when a person opens it."
+tags: ["report", "screenshot", "fail"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A report is the line someone can read later without you. On a pass, the test name and the word pass. On a fail, the name, the word fail, and a screenshot file name. ReportLine prints cart pass and pay fail shot lesson-cart.png. ShotName builds cart-pass.png and pay-fail.png. This is not a private dashboard from LinkedIn. It is a classroom run. No HTML report is built and no png bytes are written. It is a concept model because a library such as Allure or Extent is not here. The name is the skeleton of the report.
+A green bar alone does not say which check it was or what the screen showed on a fail. An interviewer asks why the line has a name and why a screenshot is not proof. Where you'll see this in a real job, a login fail line carries a shot name, and a person opens it and looks. No browser starts in this chapter, no file is written to disk, and there is no command output.
 
-A fresher shows only a green bar. A green bar does not say which case it was or what the fail showed. The line needs a name. A fail needs a file name so a person can look later. On a feed like LinkedIn a screenshot is useful because the UI changes. You claim no feed. You keep lesson-cart.png. Whether the file exists is not this chapter's question. The question is that the name is predictable. cart-pass.png tells you the test and the result.
+## Definition
 
-## 1. One line
+A report is the line that names the check, pass or fail, and where to look. That line is what English calls a report. A screenshot name is a clue. It becomes proof when a person opens it.
 
-### 1.1 Two results
+A small example on a pass is `login pass`. On a fail it is `login fail`, and the next line is `shot login-fail.png`. The program prints that name. It does not create the png file. No browser starts.
 
-ReportLine takes a boolean. true prints the name and pass. false prints the name, fail, and lesson-cart.png. Both tests share one png name in this sample so you see that the fail attachment is a fixed string. In a real run the name should be built from the test, which is what ShotName does. On a page like LinkedIn each fail should have its own shot or you will look at the wrong screen. In the classroom, learn a fixed name first, then a dynamic name. There is no green bar here. There is text. Text can be copied. A bar cannot.
+## How it works
 
-A screenshot on a pass is optional. A png on every pass makes the suite heavy and people do not look. On a fail the name is required. A review like LinkedIn reads the fail line. You claim no meeting. You write the line. If you also want a shot on pass, keep a separate flag, not the default. The program does not attach a shot on pass by default. That choice saves disk when you later create a real file. Nothing is created on disk now. Learn the choice first.
+### Name, result, and place
 
-A pass prints the name. A fail adds a lesson screenshot file name. No report library runs.
+The first word of the line is the check's name. Here the name is `login`. The second word is `pass` or `fail`. Without the name, green does not say which case went red or green. Someone else will read the log tomorrow. They will not call you. The line has to speak on its own. No browser starts in this chapter. No file is written. The print is fixed. This is not command output.
 
-```java ReportLine.java run
-public class ReportLine {
-    static String line(String name, boolean pass) {
-        if (pass) {
-            return name + " pass";
-        }
-        return name + " fail shot lesson-cart.png";
-    }
+On a pass this is enough: `login pass`. On a fail you also need a place to look. In this lesson the place is the shot name, `login-fail.png`. The name is predictable. The check's name, then fail, then png. There is no random suffix, so the output stays the same on every run. A real run can include a time. There is no time here.
 
+### A screenshot is a clue, not proof
+
+`shot login-fail.png` says the place to look is that name. It does not say you have seen the picture. The picture is proof when a person opens it and the same fail is on the screen. A closed file proves nothing. The shot can be old, from the wrong check, or empty. That is why the name in the report is a clue. A person opening it is the proof.
+
+The program does not write a file. `println` only returns a string. `login-fail.png` is not created on disk. Do not look for it in a directory. When you run a real check on your machine, a shot can be created, and you still have to open it. This build does not create that file. No browser starts, so there are no pixels to open.
+
+### A shot is not the default on a pass
+
+A png on every pass makes the suite heavy, and people do not open it. On a fail the name is required, because that is the moment the screen was wrong. The first program prints only `login pass`. There is no shot line. The second program is a fail, so there are two lines. This choice saves disk later. Right now there is nothing on disk. Learn the choice first.
+
+If you also want a shot on a pass, that is a separate flag. Not the default. In this lesson the default on a pass is the name and the result. On a fail it is the result and the shot name. Do not merge both into one format, or the pass line will demand a png too. The person reading the report should see the fail quickly.
+
+### Where to look
+
+Where to look is the third part of a fail. The name says which check. The result says what happened. The shot name says which file to open. Without all three you stop in front of a green bar. If login failed and the shot name is `cart-fail.png`, you will open the wrong screen. That is why the name is built from the check: `login-fail.png`. A cart shot would be different. This program has only login.
+
+No report library runs here. There is no Allure file and no html file. You learn the shape of the line. A library can make that shape prettier later. A pretty panel with no name is still incomplete. Get the text right first. No browser starts.
+
+| | Report line | Green bar only |
+| --- | --- | --- |
+| What it is | Name, pass or fail, and where to look | A colour, with no case |
+| Syntax | `login pass` or `login fail` plus a shot | One green |
+| When to use | When people read the log later | Not enough in this lesson |
+| Speed or memory | One short line, and no png is created here | The bar is light and says nothing |
+| Common pitfall | Treating the shot as proof without opening it | Which login failed is missing |
+
+Pick the report line. The shot name is a clue. It is proof when a person opens the file. This program does not write a file.
+
+## Example
+
+The first program writes a pass. Guess the line before you read it.
+
+```java PassLine.java run
+public class PassLine {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(line("cart", true));
-        System.out.println(line("pay", false));
+        // the check passed, so the report names it
+        System.out.println("login pass");
     }
 }
 ```
@@ -42,28 +70,19 @@ public class ReportLine {
 **Expected output**
 
 ```output
-cart pass
-pay fail shot lesson-cart.png
+login pass
 ```
 
-### 1.2 The name formula
+The name is `login` and the result is `pass`. There is no shot line, because a shot is not the default on a pass. No file was created. No browser started. This is not command output.
 
-ShotName joins the test and the status into a file name. cart and pass become cart-pass.png. pay and fail become pay-fail.png. A dash sits in the middle so the name splits cleanly. No space, because a space breaks a later command. Names with spaces are painful in a report like LinkedIn. In the classroom you keep the dash. The program does not open a file. It returns a string. You can match that string to ReportLine's shot when you want to join them yourself. In the sample, ReportLine uses the fixed lesson-cart.png. The two programs ask different questions: when to attach a shot, and what the name should look like.
+The second program writes the fail and the shot name. Guess both lines before you read them.
 
-Do not put a secret in the name. No user id, no token, and no real profile url in the file name. A real LinkedIn profile slug will not appear here. cart and pay are enough. If you want to add the engine, use webkit-pay-fail.png, as in the previous chapter. Do not push that into ShotName. New class. The old output stays locked. Keep status as pass or fail only. Flaky can be a third status later, not now. Two words keep the report simple. A third word waits until you have written the evidence of two runs.
-
-A screenshot name is built from the test and the status. No file is written to disk.
-
-```java ShotName.java run
-public class ShotName {
-    static String file(String test, String status) {
-        return test + "-" + status + ".png";
-    }
-
+```java FailShot.java run
+public class FailShot {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(file("cart", "pass"));
-        System.out.println(file("pay", "fail"));
+        // the check failed; the shot name is a clue, and no file is written
+        System.out.println("login fail");
+        System.out.println("shot login-fail.png");
     }
 }
 ```
@@ -71,207 +90,72 @@ public class ShotName {
 **Expected output**
 
 ```output
-cart-pass.png
-pay-fail.png
+login fail
+shot login-fail.png
 ```
 
-## 2. What the line means
+The first line is the check and the result. The second line is where to look. `login-fail.png` was not created on disk. The name is a clue. Nobody can open it here, because the file does not exist. No browser starts.
 
-### 2.1 The reader
+Try it yourself. The fail is the cart. What should the shot line be, and will a file be created?
 
-The report is for the future. Today you know why pay failed. Tomorrow you will not. The line needs the name, the result, and the shot name. A developer should start without a call. A team like LinkedIn may work async. You claim no chat. You keep the line complete. The exit count from the first track comes from these lines: how many pass, how many fail. The program gives two lines, one pass and one fail. You can count them. One pass, one fail. That is the seed of closure.
-
-The build id should sit with the line when you write a real report. The sample hides the build so the output stays short. Add lesson-42 in your notebook. Not a real LinkedIn build number. Without the build, the shot will not match tomorrow's page. The UI will have changed. You will file a bug from the wrong screen. The build id stops that mistake. You do not need to change the program. You extend the line in your note: pay fail shot pay-fail.png build lesson-42.
-
-### 2.2 What to leave out
-
-Do not write a novel in the report. Four words are enough: name, result, shot, and build. A post like LinkedIn can be long. Your test report is not a post. It is an index. A person opens a file from the index. The index is not the file. That is why the program gives a string, not bytes. If you put a base64 image in the program, the output check will break and a secret might slip in. Do not do that. Keep the name. Later a tool will create the file from the name. Learn the name now.
-
-A token, a cookie, or a session id does not belong in the report. The fail line gets shared. Pasting a session id from a company like LinkedIn would be dangerous. The classroom has no such id. If you see one while debugging, do not write it in the line. Not in the shot name either. This is the secret rule from the framework chapter, applied to the report. The program inputs are cart and pay. They are safe. Do not replace them with a password, even in the assignment.
-
-## 3. The count
-
-### 3.1 Two numbers
-
-The sample count is 1 pass and 1 fail. Skip is zero because the program does not know skip. Skip is when the case never ran, like blocked. Do not turn it into a fail. In a suite like LinkedIn, skip disappears if you only show pass and fail. Keep a third number in the notebook. Exit report: pass 1, fail 1, skip 0, build lesson-42. That is a classroom count, not a company dashboard. You can count the program's two lines by eye. Automation will count later. Learn to count by eye now.
-
-Do not write a pass percent of 100 by ignoring the fail. If there is one fail, 100 is a lie. A green badge like LinkedIn that hides a fail is a broken report. Write a percent only when pass, fail, and skip are all present. In the sample, 1 and 1 would be 50 percent if skip is 0. Do not make that the headline. The headline is the count. The percent comes later. People forget the scope when they see a percent. 50 from two cases and 50 from two thousand are different. Count first.
-
-### 3.2 The next step after a fail
-
-The fail line becomes the bug title: pay failed, shot pay-fail.png. The steps live in the case, apart from this. The report is not a copy of the steps. It is a pointer. On an app like LinkedIn, pay is a lesson action, not real billing. You do not attach an amount. You attach a pointer. The bug life cycle returns here. After Fixed, retest. The report will grow a new line, pass or fail again. Do not delete the old line. History should stay visible. The program gives new lines each run. You keep the old lines in a notebook.
-
-If the shot has a name and the file does not exist, the report is thin when you run a real tool. In this chapter there is no file, so the name is enough and you write in the note: file not created, concept model. Do not claim the png is attached. A reviewer like LinkedIn needs the truth. The classroom does too. When a tool later creates the file, remove the note. Until then keep both the name and the note. That honesty is part of reporting.
-
-## 4. With data rows
-
-### 4.1 Three cases
-
-The next chapter has three cities. Each city needs its own report line: case 1 pass, case 2 fail, case 3 pass. One line hides three rows. On a list like LinkedIn you want to see one failure apart from the others. In the classroom too. ShotName can build a name per row if you put the case number in the test name. Do not change it yet. The next program, CityRows, will print three passes. RowFail will fail in the middle. The report will count those lines. That is the join.
-
-If you keep one shot for three rows, you will look at the wrong city. The name should include the city or the case number. lesson-cart.png is fine for the sample because there is one fail. It breaks when there are three fails. Like a LinkedIn feed, the wrong item is the wrong context. You can build a name such as pune-fail.png in a new class. Do not touch the old class. The output stays locked. That discipline has stayed through the whole UI track.
-
-### 4.2 Close of the track
-
-The UI track closes here: you chose a locator, decided a wait, hid it in a page object, modeled Selenium and Playwright, named folders, named three flaky causes, kept three browser names, and wrote the report line. Nobody launched a browser. A LinkedIn dashboard did not open. You have strings that a driver can receive later. That is enough for a fresher interview if you tell the truth: a model, not the jar. The next tracks are API and frameworks. Jars will be missing there too wherever a library is required.
-
-Last practice: write one fail line with the name, the result, the shot, and the build. Let the shot come from the ShotName formula. No secret. Then write the count. Do not make a real LinkedIn post. Classroom cart and pay are enough. When another person can read the line, reporting is done. The data-driven chapter will put the same line on three rows. That is your next ten minutes.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The report line has a name and a result. | Name and result on the line.
-line: A fail includes a shot name.
-line: I do not write image bytes in the program. | No image bytes in the program.
-line: Skip is not a fail.
-line: I keep the old line when I retest. | The old line stays on retest.
-line: The file was not created. The name still matters. | No file yet. The name still matters.
+:::answer
+The line should be `shot cart-fail.png`, built from the check's name. `login-fail.png` would show the wrong screen. This chapter's program does not write a file. The name is printed. Proof comes when someone opens a real png.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Showing only a green bar and leaving out the check's name.
+- Treating `login-fail.png` as a file this program created. No file is written here.
+- Treating the shot as proof without opening it.
+- Adding a png name on every pass.
+- Writing `cart-fail.png` for a login fail.
 
 ## Summary
 
-- **1. One line.** ReportLine takes a boolean. true prints the name and pass. false prints the name, fail, and lesson-cart.png. Both tests share one png name in this sample so you see that the fail attachment is a fixed string. In a real run the name should be built from the test, which is what ShotName does. On a page like LinkedIn each fail should have its own shot or you will look at the wrong screen. In the classroom, learn a fixed name first, then a dynamic name. There is no green bar here. There is text. Text can be copied. A bar cannot.
-- **2. What the line means.** The report is for the future. Today you know why pay failed. Tomorrow you will not. The line needs the name, the result, and the shot name. A developer should start without a call. A team like LinkedIn may work async. You claim no chat. You keep the line complete. The exit count from the first track comes from these lines: how many pass, how many fail. The program gives two lines, one pass and one fail. You can count them. One pass, one fail. That is the seed of closure.
-- **3. The count.** The sample count is 1 pass and 1 fail. Skip is zero because the program does not know skip. Skip is when the case never ran, like blocked. Do not turn it into a fail. In a suite like LinkedIn, skip disappears if you only show pass and fail. Keep a third number in the notebook. Exit report: pass 1, fail 1, skip 0, build lesson-42. That is a classroom count, not a company dashboard. You can count the program's two lines by eye. Automation will count later. Learn to count by eye now.
-- **4. With data rows.** The next chapter has three cities. Each city needs its own report line: case 1 pass, case 2 fail, case 3 pass. One line hides three rows. On a list like LinkedIn you want to see one failure apart from the others. In the classroom too. ShotName can build a name per row if you put the case number in the test name. Do not change it yet. The next program, CityRows, will print three passes. RowFail will fail in the middle. The report will count those lines. That is the join.
-- **5. Edge.** The fixed png name is for the sample.
+- **Line.** A report names the check, pass or fail, and where to look.
+- **Pass.** `login pass` is enough. A shot line is not the default.
+- **Fail.** `login fail` comes with `shot login-fail.png`.
+- **Clue.** A screenshot name says where to look. It is proof when a person opens it.
+- **No file.** The program only prints. No png is created on disk and no browser starts.
 
-## Practice Questions
+The next chapter is Data-Driven UI. There one flow runs on many rows, and a blank name is a fail.
 
-1. What does ReportLine print for pass and fail?
+## Practice
 
-:::answer
-**Answer:** cart pass. pay fail shot lesson-cart.png.
-
-1. A shot is not the default on pass.
-2. There is no green bar here.
-3. No file is created on disk.
-4. There is no claim of a LinkedIn dashboard.
-
-**Edges:** The fixed png name is for the sample.
-:::
-
-2. How does ShotName build the name?
+1. The login check passed. What is the report line, and why is there no shot?
 
 :::answer
-**Answer:** test-status.png. cart-pass.png and pay-fail.png. No space.
-
-1. A dash is safe for a later command.
-2. No secret in the name.
-3. Status is pass or fail.
-4. The engine name belongs in a new class.
-
-**Edges:** Flaky is not a third status yet.
+`login pass`. A shot is not the default on a pass, because people do not open a png for every pass and the suite gets heavy. The name and the result are on the line. No file is created on disk.
 :::
 
-3. Why is skip a separate count?
+2. Login failed. What are the two lines, and why is `login-fail.png` not proof?
 
 :::answer
-**Answer:** Skip never ran. Do not turn it into a fail. Skip is 0 in the sample.
-
-1. The sample is 1 pass and 1 fail.
-2. 100 percent by hiding a fail is a lie.
-3. The percent is not the headline.
-4. Add build lesson-42 in the notebook.
-
-**Edges:** 50 from two cases is not 50 from two thousand.
+`login fail` and `shot login-fail.png`. The name is a clue. The program does not write a file, so there is nothing to open. Proof comes when a person opens a real picture and sees that same fail. A closed name is not a screen.
 :::
 
-4. How does a fail line become a bug?
-
-:::answer
-**Answer:** The title comes from the line. The steps stay in the case. The report is a pointer.
-
-1. Do not delete the old line.
-2. Retest grows a new line.
-3. This is not real billing.
-4. Do not attach an amount.
-
-**Edges:** History should stay visible.
-:::
-
-5. What do you write in the note when the file does not exist?
-
-:::answer
-**Answer:** file not created, concept model. Do not claim it is attached.
-
-1. Keep the name anyway.
-2. A tool will create the file later.
-3. The reviewer needs the truth.
-4. Do not put a base64 image in.
-
-**Edges:** A secret does not enter the line.
-:::
-
-6. Why not one shot for three rows?
-
-:::answer
-**Answer:** You will see the wrong city. The name should include the case or the city.
-
-1. lesson-cart.png is fine for one fail.
-2. pune-fail.png belongs in a new class.
-3. The old output stays locked.
-4. CityRows is in the next chapter.
-
-**Edges:** One line hides three rows.
-:::
-
-## Assignment
-
-Write one fail line: name, result, a file from the ShotName formula, and build lesson-42. Do not add a secret. Write the pass, fail, and skip counts. Then write a new Java class that prints pune-fail.png and pune-pass.png. Concept model, no bytes on disk. Do not edit ShotName.java. Do not make a LinkedIn post.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the minimum content of a test report?
+What goes on a report line?
 ---
-The name and the result. On a fail, the shot name. The build in the notebook. A green bar alone is not enough.
-
-This is not a LinkedIn dashboard. The program gives two lines. No file is created. It is a concept model.
+The line keeps the check's name, pass or fail, and on a fail a place to look. In this lesson a pass is login pass. A fail is login fail and shot login-fail.png. Without the name, green does not say which case it was. No browser starts.
 :::
 
 :::qa
-Why is a screenshot not the default on a pass?
+Why is a screenshot not proof?
 ---
-The suite gets heavy and people do not look. On a fail the name is required because that is where debug starts.
-
-You can keep a separate flag. The program does not attach a shot on pass by default. Disk is saved later.
+The name is only a clue about which file to open. It is proof when a person opens the picture and the same fail is on the screen. A closed file can be old, from the wrong check, or empty. This program did not even write the file. Do not treat the print as pixels.
 :::
 
 :::qa
-Why no space in the file name?
+Why is a shot not the default on a pass?
 ---
-A space breaks a later command. A dash splits cleanly. cart-pass.png tells you the result when you read it.
-
-No secret, token, or profile slug in the name. cart and pay are safe.
+A png on every pass makes the suite heavy, and people do not open it. A fail is the moment the screen was wrong, so the name is required there. The first program in this lesson prints only login pass. The second adds the shot name on a fail. Do not make the pass the default place for a shot.
 :::
 
 :::qa
-When is a pass percent of 100 a lie?
+Why does this chapter not write a file?
 ---
-When a fail was ignored. The sample is 1 pass and 1 fail. The headline is the count, not the percent.
-
-Do not turn skip into fail. Skip never ran. Do not write a percent without all three numbers.
+You learn the shape of the line first. Creating login-fail.png on disk is not this page's job. The print gives the name and the result. A real run on your machine can create a shot, and you still have to open it. No browser starts. This is not command output.
 :::
-
-:::qa
-Why is the report not a copy of the steps?
----
-It is a pointer. The steps stay in the case. The line can become the bug title. History is not deleted.
-
-Retest grows a new line. The old line stays. An amount is not attached here.
-:::
-
-:::qa
-Why do you not write that the png is attached in the concept model?
----
-Because the file was never created. The note says file not created. The name is still useful. A lie shows the reviewer the wrong screen.
-
-When a tool creates the file, remove the note. Until then keep both.
-:::
-

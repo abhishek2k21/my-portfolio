@@ -2,50 +2,68 @@
 title: "API Contracts"
 slug: contracts
 section: api-testing
-description: "Contract woh keys aur states hain jinpe consumer bharosa karta hai. id, state, amount. PLACED aur PAID allow hain."
-tags: [contract, consumer, schema]
+description: "Contract woh fields aur allowed values hain jinpe client tikta hai. Name gayab ho to missing name hai. State mystery ho to reject hai."
+tags: ["contract", "fields"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Contract woh agreement hai jo producer aur consumer ke beech mein hai: kaun si keys hongi, kaun se values allowed hain. ContractCheck body mein id, state, aur amount dhundhta hai. Teeno hon to pass contract. amount gayab ho to fail missing amount. id aur amount dono gayab hon to fail missing id,amount. ConsumerExpect PLACED aur PAID ko pass kehta hai aur UNKNOWN ko fail. Yeh Zerodha ka live order API nahi hai. Yeh classroom order hai. Koi schema server nahi. Koi socket nahi. List aapke code mein hai.
+Client name padhta hai aur state paid samajh kar agla step chalata hai. Name gayab ho to client toot jaata hai. State mystery ho to client use paid maan kar galat kaam karta hai. Contract pehle list likhta hai: name required hai, state paid allowed hai. Asli job mein response badalne ke baad user tootta hai aur test tab chalta hai, isliye missing key aur unknown state dono reject hain.
 
-Fresher response ko dekh kar assert likhta hai, list pehle nahi. Kal producer key hata de aur aapka test tab toot-e jab user toot chuka ho. Contract pehle likha jata hai. Zerodha jaisi trading API mein state ka matlab paisa hota hai. Aap unka state machine claim nahi karte. Aap do allowed states rakhte ho. UNKNOWN fail hai. Missing key ka naam fail line mein hai taaki aap jaano kya gaya. Sirf fail contract bolna kamzor hai.
+## Definition
 
-## 1. Keys
+Contract woh list hai jisme fields aur allowed values hain jinpe client tik sakta hai. English mein ise contract kehte hain. Required key gayab ho to client tootta hai. Unknown state bhi client ko todta hai, kyunki woh value list mein nahi hai. Is page pe state paid allowed hai, isliye line ok hai. Name absent ho to line `missing name` hai. State mystery ho to line reject hai. Chhota example: teen results, ok, phir missing name, phir reject. Build kisi server ko call nahi karti.
 
-### 1.1 List
+## How it works
 
-ContractCheck array need mein id, state, amount rakhta hai. Jo key body mein key= ke roop mein na ho, uska naam judta hai. Khaali list pass contract. Ek naam fail missing amount. Do naam fail missing id,amount. Order array ka order hai, body ka nahi. Zerodha jaisi response keys kisi order mein aa sakti hain. Aapka fail order stable hai. Stable order se output match hota hai aur log padhte hain. Body mein state=PLACED hai teesre sample mein, isliye state naam mein nahi aata. id aur amount aate hain. Aap dekh sakte ho ki maujood key chhupti nahi, gayab dikhti hai.
+### Client list pe tikta hai, sample pe nahi
 
-Value sahi hai ya nahi, yeh is program ka kaam nahi. amount=0 bhi pass contract hai kyunki key hai. Value ka negative pehle chapter mein tha. Contract presence hai. Zerodha amount 0 alag bug hai. Use is line mein mat ghusaao. Do asserts: keys present, then value in range. Ek assert dono chhupa dega. Sample teesra body state=PLACED hai, amount missing, id missing. Line fail missing id,amount hai. state present hai isliye list mein nahi. Yahi exactness chahiye.
+Contract ek sample response nahi hai. Sample aaj paid dikha sakta hai aur kal mystery. Client us sample ko yaad karke code likhta hai, phir producer key hata deta hai. Test jo sample se bana ho tab tootta hai jab user pehle toot chuka ho. Contract pehle likha jaata hai. Is page pe do cheezein hain jinpe client tikta hai. Name hona chahiye. State paid hona chahiye. Paid program 1 mein ok hai. Name ke bina program 2 `missing name` kehta hai. Mystery `stateCheck` mein paid nahi hai, isliye reject.
 
-id, state, aur amount teeno hon to pass. Jo key gayab ho uska naam fail mein aata hai.
+Allowed values plural isliye hain kyunki list mein field ki value hoti hai, sirf key ka naam nahi. Name ki presence ek value hai jise client padhta hai. State paid doosri value hai. Mystery teesri value nahi hai. Woh list ke bahar hai. Bahar ki value ko ok kehna contract todna hai. Andar ki value paid ko reject kehna bhi contract todna hai. Program 1 paid ko ok kehta hai taaki allowed side dikhe.
 
-```java ContractCheck.java run
-public class ContractCheck {
-    static String missing(String body) {
-        String[] need = {"id", "state", "amount"};
-        String out = "";
-        for (String key : need) {
-            if (!body.contains(key + "=")) {
-                if (!out.isEmpty()) {
-                    out = out + ",";
-                }
-                out = out + key;
-            }
+### Missing key aur unknown state alag todte hain
+
+Missing name ka matlab key hai hi nahi. Client `name` padhega aur null payega. Woh crash hai, galat state nahi. Isliye line `missing name` hai, sirf reject nahi. Reject state ke liye hai, jab key hai aur value list mein nahi. Mystery key state ke andar hai. Use missing mat kaho. Developer ko pata chalna chahiye ki field jodna hai ya value hataani hai. Do alag methods hain: `nameCheck` aur `stateCheck`. Ek method mein dono jod doge to pehla fail doosre ko chhupa dega.
+
+State check sirf paid ko ok kehta hai. Doosri allowed value is page pe print nahi hoti, kyunki sample paid hai. Mystery clearly bahar hai. Draft is course mein pehle galat expected tha jab paid maanga gaya tha. Yahan sawal alag hai: mystery contract ki list mein hai hi nahi. Client uspe switch nahi likh sakta. Unknown state ko default paid maan lena wahi bug hai jo reject rokta hai.
+
+### List stable rehti hai, body ka order nahi
+
+Contract key ka naam stable rakhta hai. Body mein name pehle aaye ya state pehle, client key se padhta hai. Is page ke programs poori body string nahi todte. Woh seedha fact lete hain: name present hai ya nahi, state kaun sa hai. Wajah yeh hai ki contract fields ki list hai, byte ka order nahi. Order badalne se contract nahi tootta. Key hatne se tootta hai. Value list se bahar jaane se bhi tootta hai.
+
+Build kisi server ko call nahi karti. Koi schema file yahan nahi khulti. Pehle chapter ka chhota checker fields ke types dekhta tha. Yahan sawal client ki list ka hai: kaun si key required hai, kaun si value allowed hai. Dono ideas paas hain. Code alag hai, taaki missing name aur reject alag lines rahein.
+
+Client list ke bina agla step guess karta hai. Name null ho to woh khali screen dikha sakta hai, ya crash kar sakta hai. State mystery ho to woh paid wala step chala sakta hai, kyunki default yahi sochta hai. Dono bugs user tak pahunchte hain agar test sirf 200 dekhe. Contract test unhe list se pehle pakadta hai. Paid ok isliye zaroori hai taaki aap sirf reject na dekho. Allowed value bhi prove honi chahiye. Sirf missing cases chalaoge to yeh pata nahi chalega ki paid ab bhi list mein hai. Program 1 woh side dikhata hai. Program 2 tooti hui side dikhata hai. Dono mil kar contract poora hota hai.
+
+| | Required key | Allowed value |
+| --- | --- | --- |
+| Kya hai | Client is key ke bina nahi chal sakta | Client sirf in values ko jaanta hai |
+| Syntax | name absent pe `missing name` | state `paid` pe ok, `mystery` pe reject |
+| Kab use karo | Jab field padhna hi ho | Jab state pe agla step ho |
+| Speed ya memory | Ek null check | Ek `equals` |
+| Common pitfall | Missing ko sirf reject kehna | Unknown state ko paid maan lena |
+
+Required key tab chuno jab field gayab ho, kyunki client null padhega. Allowed value tab chuno jab state list se bahar ho, kyunki mystery paid nahi hai.
+
+## Example
+
+Pehla program state paid dekhta hai. Output se pehle guess karo: ok aayega ya reject.
+
+```java PaidContract.java run
+public class PaidContract {
+    static String check(String state) {
+        if (state.equals("paid")) {
+            return "ok";
         }
-        if (out.isEmpty()) {
-            return "pass contract";
-        }
-        return "fail missing " + out;
+        return "reject";
     }
 
     public static void main(String[] args) {
-        // Lesson contract. No schema server is called.
-        System.out.println(missing("id=10;state=PLACED;amount=100"));
-        System.out.println(missing("id=10;state=PLACED"));
-        System.out.println(missing("state=PLACED"));
+        // paid is a value the client may rely on
+        System.out.println(check("paid"));
     }
 }
 ```
@@ -53,33 +71,33 @@ public class ContractCheck {
 **Expected output**
 
 ```output
-pass contract
-fail missing amount
-fail missing id,amount
+ok
 ```
 
-### 1.2 Allowed states
+State paid list mein hai, isliye ok. Client is value pe tik sakta hai. Build kisi server ko call nahi karti.
 
-ConsumerExpect do states allow karta hai. PLACED aur PAID pass. UNKNOWN fail. Naya state aaye to fail, jab tak aap use list mein na daalo. Zerodha jaisa order CANCELLED ho sakta hai. Aap use allow nahi karte jab tak lesson na kahe. Chup chap pass karna consumer ko todega. Fail better hai. Aap list chhoti rakhte ho. Sample teen lines hain. CANCELLED nayi class mein fail hona chahiye. Purani file mein use pass mat bana dena.
+Doosra program name hataata hai aur state mystery bhejta hai. Output se pehle guess karo: pehli line kya hogi, aur doosri kya hogi.
 
-State key maujood ho aur value UNKNOWN ho to contract presence pass aur value fail. Do lines. Zerodha consumer dono chahta hai. Aap ek program mein dono mat ghusaao is sample mein. ContractCheck presence. ConsumerExpect value. Milakar poora contract. Interview mein bolo: presence first, allowed values second. UNKNOWN ko missing mat kaho. Key hai. Value galat hai. Shabd alag rakho.
-
-Consumer PLACED aur PAID accept karta hai. UNKNOWN fail hai. Yeh classroom states hain.
-
-```java ConsumerExpect.java run
-public class ConsumerExpect {
-    static String expect(String state) {
-        if (state.equals("PLACED") || state.equals("PAID")) {
-            return "pass state " + state;
+```java BrokenContract.java run
+public class BrokenContract {
+    static String nameCheck(String name) {
+        if (name == null) {
+            return "missing name";
         }
-        return "fail state " + state;
+        return "ok";
+    }
+
+    static String stateCheck(String state) {
+        if (state.equals("paid")) {
+            return "ok";
+        }
+        return "reject";
     }
 
     public static void main(String[] args) {
-        // Allowed states for the lesson consumer. No network.
-        System.out.println(expect("PLACED"));
-        System.out.println(expect("PAID"));
-        System.out.println(expect("UNKNOWN"));
+        // a missing name and an unknown state both break the client
+        System.out.println(nameCheck(null));
+        System.out.println(stateCheck("mystery"));
     }
 }
 ```
@@ -87,208 +105,72 @@ public class ConsumerExpect {
 **Expected output**
 
 ```output
-pass state PLACED
-pass state PAID
-fail state UNKNOWN
+missing name
+reject
 ```
 
-## 2. Consumer
+Pehli line missing name hai, kyunki key null hai. Doosri line reject hai, kyunki mystery paid nahi hai. Dono client ko todte hain, alag tarike se. Ek shabd fail dono ko chhupa deta.
 
-### 2.1 Kaun todta hai
+Khud try karo. Name null ho to kya print hota hai? State mystery ho to kya? State paid ho to pehla program kya kehta hai?
 
-Consumer woh code hai jo id se order kholta hai aur state se agla kaam karta hai. Producer woh hai jo JSON bhejta hai. Contract beech mein hai. Test consumer ki list ko code mein rakhta hai. Zerodha jaisa app producer aur consumer alag teams ho sakte hain. Aap unki teams claim nahi karte. Aap classroom mein ek list rakhte ho jo dono padh sakein. List change ho to dono ke tests ek saath badlen. Sirf consumer ka test badlega to producer ko pata nahi chalega. Version likho. lesson-contract-1. Agle change pe lesson-contract-2.
-
-Breaking change woh hai jo purani key hata de ya state ka matlab badal de. Nayi optional key breaking nahi, jab tak consumer use required na maan le. amount ko required banana breaking hai agar pehle optional tha. Zerodha jaisa change release note maangta hai. Aap classroom mein note likho: amount is now required. Bina note ke ContractCheck achanak fail hoga aur log samjhenge test kharab hai. Test sahi hai. Contract badla. Note woh farq dikhata hai.
-
-### 2.2 Schema ka naam
-
-Schema ek formal file ho sakti hai. Yahan array hai. Zerodha ka OpenAPI file claim nahi karte. Aap teen strings se shuru karte ho. Jab file aaye, test usi file ko padhe, copy na kare. Do copies judna bhool jaati hain. Abhi ek array, ek sach. Server jo schema serve kare, yahan nahi hai. Call mana hai. Aap local list chalate ho. Local list samajh aaye to remote schema baad mein aasan hai. Ulta mushkil hai.
-
-Consumer test producer ke unit test ki jagah nahi hai. Producer apni list apne tests mein rakhe. Consumer apni. Dono same file share karte hain to better. Zerodha jaisi monorepo mein yeh hota hoga. Aap claim nahi karte. Aap classroom mein ek class ContractCheck rakhte ho jo dono padh sakein. Duplicate list mat likho ConsumerExpect ke andar keys ki. State list alag hai. Key list alag hai. Do lists, do sawal. Milao mat.
-
-## 3. Fail ka naam
-
-### 3.1 Line
-
-Line itni honi chahiye ki producer jaane kaun si key gayi. fail missing id,amount theek hai. fail contract kharab hai. State ka fail alag line hai. Zerodha producer ko dono chahiye. Aap ek paragraph mein mat likho. Do lines. Version lesson-contract-1 note mein. Program version print nahi karta taaki output keys pe rahe. Aap note jodte ho. Jab list badle, version badlo aur purana output nayi class mein rakho. Purani class purana contract hai. History hai.
-
-Extra key contract ko nahi todti jab tak list use required na kahe. Body mein note=hi ho aur id state amount hon to pass. Sample mein extra nahi hai. Aap jaante ho loop sirf need array dekhta hai. Extra ignore hai. Zerodha extra field bhej sakta hai. Aap use fail mat karo bina list ke. Ignore safe hai jab consumer use na padhe. Padhe to list mein daalo. Chup chap padhna, list mein na hona, woh bug hai. Test tab fail nahi karega. Isliye consumer code aur list saath review karo.
-
-### 3.2 Track close
-
-API track ka close. Aapne status family seekhi, collection model kiya, Postman test model kiya, REST Assured ka naam if se dikhaya, body key se padhi, header demo-token se check kiya, negative teen reasons alag kiye, aur ab contract ki missing keys. Zerodha ka server nahi chhua. Kisi ka nahi. Agla track JUnit aur TestNG ka model hai. Wahan annotation ka naam aayega aur jar nahi aayega. Checks wahi rahenge. Naam badlega.
-
-Aakhri sentence: a contract names the keys and the allowed values before the user breaks. I print the missing names. I fail unknown states. I do not call the network. Zerodha is the story. Yeh sentence interview ke liye kaafi hai. Programs ki lines iske peeche hain. Aap unhe chala chuke ho jab emit ne Java check kiya hoga, ya aap khud chalaoge. Output exact hai. List chhoti hai. Chhoti list sach bolti hai.
-
-## 4. Version
-
-### 4.1 Do files
-
-Contract badle to purana test mat todo. Nayi class banao. Zerodha jaisa client purana app abhi bhi purana response padhta hai. Aap lesson-contract-1 ko ContractCheck rehne do. lesson-contract-2 nayi class mein amount optional hata kar required rakhe, ya naya state allow kare. Note likho. Bina note ke doosra insaan soochega aapne bug fix kiya. Aapne agreement badla. Agreement ka change alag commit hai. Bug fix alag.
-
-Dono versions ek saath chal sakte hain jab tak purana client hai. Test bhi dono chalaye. Zerodha ka versioning scheme claim nahi karte. Aap -1 aur -2 se kaam chalate ho. Jab purana client khatam ho, tab purana test hatao, note ke saath. Chup chap hataana history khoti hai. Sample ka ContractCheck tab tak rehta hai jab tak yeh page hai. Aap use homework se mat overwrite karo.
-
-### 4.2 Assignment
-
-Assignment: nayi class jisme need array id, state, amount, note ho. Body bina note ke fail missing note. Consumer side CANCELLED fail state CANCELLED. Concept-model nahi, seedha Java. Zerodha URL nahi. ContractCheck.java mat badalna. Note mein likho lesson-contract-2 adds note and still rejects CANCELLED. Output do ya teen lines. Real order id nahi.
-
-API track yahin khatam. Aapke paas status, collection, asserts, body parser, header, negatives, aur contract hai. Zerodha se lekar Razorpay tak stories thi, calls nahi. Agle track mein JUnit ka structure model hoga. Aap inhi pass fail lines ko test method ka naam doge. Jar phir missing hoga. If rahega. Aap taiyar ho.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A contract names the keys before the user breaks. | Contract keys ka naam user ke tootne se pehle leta hai.
-line: I print the missing key names. | Main missing key ke naam print karta hoon.
-line: Unknown states fail. | Unknown states fail hote hain.
-line: Presence and allowed values are two checks. | Presence aur allowed values do checks hain.
-line: I do not call a schema server. | Main schema server ko call nahi karta.
-line: An old contract stays until the old client is gone. | Purana contract tab tak rehta hai jab tak purana client hai.
+:::answer
+Name null pe `missing name` hai. State mystery pe reject hai. State paid pe ok hai, kyunki woh allowed value hai. Missing key aur unknown state alag lines hain. Client dono pe tootta hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Sample response ko contract maan lena, phir kal ki nayi key pe client toot jaana.
+- Missing name ko sirf reject kehna, taaki key gayab hai yeh chhup jaaye.
+- State mystery ko paid maan lena, kyunki koi default chahiye.
+- Name check aur state check ko ek if mein jodna, taaki pehla fail doosre ko chhupa de.
+- Contract ko live server se padhna. Build kisi server ko call nahi karti.
 
 ## Summary
 
-- **1. Keys.** ContractCheck array need mein id, state, amount rakhta hai. Jo key body mein key= ke roop mein na ho, uska naam judta hai. Khaali list pass contract. Ek naam fail missing amount. Do naam fail missing id,amount. Order array ka order hai, body ka nahi. Zerodha jaisi response keys kisi order mein aa sakti hain. Aapka fail order stable hai. Stable order se output match hota hai aur log padhte hain. Body mein state=PLACED hai teesre sample mein, isliye state naam mein nahi aata. id aur amount aate hain. Aap dekh sakte ho ki maujood key chhupti nahi, gayab dikhti hai.
-- **2. Consumer.** Consumer woh code hai jo id se order kholta hai aur state se agla kaam karta hai. Producer woh hai jo JSON bhejta hai. Contract beech mein hai. Test consumer ki list ko code mein rakhta hai. Zerodha jaisa app producer aur consumer alag teams ho sakte hain. Aap unki teams claim nahi karte. Aap classroom mein ek list rakhte ho jo dono padh sakein. List change ho to dono ke tests ek saath badlen. Sirf consumer ka test badlega to producer ko pata nahi chalega. Version likho. lesson-contract-1. Agle change pe lesson-contract-2.
-- **3. Fail ka naam.** Line itni honi chahiye ki producer jaane kaun si key gayi. fail missing id,amount theek hai. fail contract kharab hai. State ka fail alag line hai. Zerodha producer ko dono chahiye. Aap ek paragraph mein mat likho. Do lines. Version lesson-contract-1 note mein. Program version print nahi karta taaki output keys pe rahe. Aap note jodte ho. Jab list badle, version badlo aur purana output nayi class mein rakho. Purani class purana contract hai. History hai.
-- **4. Version.** Contract badle to purana test mat todo. Nayi class banao. Zerodha jaisa client purana app abhi bhi purana response padhta hai. Aap lesson-contract-1 ko ContractCheck rehne do. lesson-contract-2 nayi class mein amount optional hata kar required rakhe, ya naya state allow kare. Note likho. Bina note ke doosra insaan soochega aapne bug fix kiya. Aapne agreement badla. Agreement ka change alag commit hai. Bug fix alag.
-- **5. Edge.** Zerodha OpenAPI claim nahi hai.
+- **Contract.** Fields aur allowed values ki list hai jinpe client tikta hai.
+- **Paid.** State paid allowed hai, isliye pehla program ok print karta hai.
+- **Missing.** Name absent ho to line `missing name` hai, sirf reject nahi.
+- **Unknown.** State mystery list mein nahi hai, isliye line reject hai.
+- **Alag.** Dono tod alag hain. Build kisi server ko call nahi karti.
 
-## Practice Questions
+Agla course Test Frameworks hai, jo pehle se open hai.
 
-1. ContractCheck teeno bodies pe kya karta hai?
+## Practice
 
-:::answer
-**Jawab:** pass contract, fail missing amount, fail missing id,amount.
-
-1. Order array ka hai.
-2. state teesre mein maujood hai.
-3. Value check nahi hota.
-4. Schema server nahi hai.
-
-**Edges:** Zerodha OpenAPI claim nahi hai.
-:::
-
-2. UNKNOWN state kyun fail hai?
+1. State paid pe result kya hai, aur client uspe kyun tik sakta hai?
 
 :::answer
-**Jawab:** Allow list mein nahi hai. PLACED aur PAID hain.
-
-1. Nayi state tab tak fail.
-2. CANCELLED nayi class mein fail.
-3. UNKNOWN missing nahi hai.
-4. Do lines, presence aur value.
-
-**Edges:** Chup chap pass mat karo.
+Result ok hai. Paid is page ki allowed value hai. Client agla step isi value pe likh sakta hai. Mystery us list mein nahi hai, isliye paid aur mystery ek result nahi hain.
 :::
 
-3. amount=0 contract pe pass kyun ho sakta hai?
+2. Name absent ho aur state mystery ho, to kaun si do lines aati hain?
 
 :::answer
-**Jawab:** Key maujood hai. Value ka range alag assert hai.
-
-1. Do asserts mat milao.
-2. 0 alag bug hai.
-3. Presence pehle.
-4. Sample teesri line id aur amount gayab hai.
-
-**Edges:** Ek assert dono chhupa dega.
+Pehli line `missing name` hai, kyunki key null hai. Doosri line reject hai, kyunki mystery paid nahi hai. Dono client ko todte hain. Missing key aur unknown state ka fix alag hai.
 :::
 
-4. Breaking change kya hai?
-
-:::answer
-**Jawab:** Purani key hatana ya state ka matlab badalna. Nayi optional key breaking nahi.
-
-1. amount required banana breaking ho sakta hai.
-2. Note likho.
-3. Bina note ke test kharab lagega.
-4. Version badlo.
-
-**Edges:** Agreement ka change bug fix nahi hai.
-:::
-
-5. Extra key fail kyun nahi?
-
-:::answer
-**Jawab:** Loop sirf need array dekhta hai. Consumer na padhe to ignore safe hai.
-
-1. Padhe to list mein daalo.
-2. Chup chap padhna bug hai.
-3. Test tab fail nahi karega.
-4. Code aur list saath review karo.
-
-**Edges:** Zerodha extra field bhej sakta hai, claim nahi.
-:::
-
-6. Purana contract overwrite kyun nahi karte?
-
-:::answer
-**Jawab:** Purana client purana response padhta hai. Nayi class nayi list. Note ke bina history khoti hai.
-
-1. lesson-contract-1 rehne do.
-2. -2 nayi class hai.
-3. Homework se sample mat badlo.
-4. Do commits alag hain.
-
-**Edges:** Chup chap hatana kharab hai.
-:::
-
-## Assignment
-
-Nayi class jisme keys id, state, amount, note hon. Bina note ke fail missing note. CANCELLED pe fail state CANCELLED. Seedha Java, koi URL nahi. ContractCheck.java mat badalna. Note likho: lesson-contract-2 adds note and still rejects CANCELLED. Zerodha order id mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 API contract kya hai?
 ---
-Keys aur allowed values ki list jo consumer pe bharosa karta hai. id, state, amount. PLACED aur PAID. UNKNOWN fail.
-
-Yeh Zerodha ka live API nahi. Schema server nahi. List code mein hai. Missing ka naam line mein hai.
+Contract woh list hai jisme fields aur allowed values hain jinpe client tik sakta hai. Is page pe name required hai aur state paid allowed hai. Sample response contract nahi hai, kyunki kal producer key hata sakta hai. List pehle likhi jaati hai. Build kisi server ko call nahi karti.
 :::
 
 :::qa
-fail contract kamzor kyun hai?
+Missing name aur state mystery alag kyun hain?
 ---
-Producer ko pata nahi kaun si key gayi. fail missing id,amount bolta hai. State ka fail alag line hai.
-
-Version note mein hai. Program version print nahi karta taaki output keys pe rahe.
+Missing name ka matlab key hai hi nahi, isliye client null padhega aur line `missing name` hai. Mystery ka matlab key state hai aur value list mein nahi, isliye line reject hai. Dono client ko todte hain, fix alag hai. Ek shabd fail yeh nahi kehta ki field jodni hai ya value hatani hai.
 :::
 
 :::qa
-amount=0 contract pass kyun hai?
+State paid ok kyun hai?
 ---
-Key hai. Value ka range alag assert hai. Ek assert dono chhupa dega.
-
-Presence pehle, allowed value baad. UNKNOWN missing nahi hai.
+Paid allowed value hai. Client ispe agla step likh sakta hai. `check("paid")` ok lautaata hai. Mystery us list mein nahi hai, isliye `stateCheck` reject lautaata hai. Unknown state ko default paid maan lena contract todta hai, kyunki client ne woh value kabhi promise nahi ki.
 :::
 
 :::qa
-Breaking change aur bug fix alag kyun hain?
+Contract body ke order pe kyun nahi tikta?
 ---
-Agreement badla, bug nahi. Note aur version chahiye. Purana test mat todo jab purana client ho.
-
-Nayi optional key breaking nahi. Required banana breaking ho sakta hai.
+Client key ke naam se padhta hai, byte ke order se nahi. Name pehle aaye ya state pehle, contract tab tak theek hai jab required key maujood ho aur value allowed ho. Order badalne se client nahi tootta. Key hatne se tootta hai. Is page ke programs seedha fact lete hain, poori string ka order nahi.
 :::
-
-:::qa
-Extra key ko ignore kyun karte ho?
----
-Loop sirf need array dekhta hai. Consumer na padhe to safe hai. Padhe to list mein daalo.
-
-Chup chap padhna bug hai jo test nahi pakdega. Code aur list saath review karo.
-:::
-
-:::qa
-Do lists kyun hain?
----
-Keys alag sawal hai, allowed states alag. ConsumerExpect ke andar key list duplicate mat likho.
-
-Producer aur consumer same file share kar sakte hain. Do copies judna bhool jaati hain.
-:::
-

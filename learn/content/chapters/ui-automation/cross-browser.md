@@ -2,33 +2,69 @@
 title: "Cross-Browser Checks"
 slug: cross-browser
 section: ui-automation
-description: "Chromium, firefox, aur webkit ke naam. Launch nahi hota. Layout gap sirf tab fail hai jab flag true ho."
-tags: [browser, chromium, webkit]
+description: "Cross-browser check wahi case ek se zyada browser par chalata hai aur naam likhta hai. Layout gap woh farak hai jo dikhe."
+tags: ["browser", "webkit", "layout"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Cross-browser ka matlab hai wahi lesson flow teen engines pe sochna: chromium, firefox, aur webkit. Is machine pe koi browser launch nahi hota. BrowserMatrix teen names ko pass lesson print karta hai, fixed order mein. BrowserGap tab fail layout karta hai jab browser webkit ho aur cssGap true ho. Baaki pass layout. Yeh WhatsApp ka private client nahi hai. Yeh classroom chat screen hai jisme ek send button hai. Aap real message history claim nahi karte. Aap naam aur ek layout flag seekhte ho. Concept-model comment hai kyunki engine start nahi hua.
+Ek browser par pass ho jaaye to baaki engines ka result andaza reh jaata hai, aur andaza layout nahi hai. Interviewer poochta hai ki naam kyun likha jaata hai aur webkit fail ko aankh se kaise pehchane. Asli job mein wahi login case chrome, firefox, aur webkit par alag line maangta hai. Is chapter mein koi browser start nahi hota. Yeh lesson rows hain, lab run nahi, aur koi command output nahi hai.
 
-Fresher har browser pe poora suite chalaane ka waada kar deta hai. Woh mehnga hai aur aksar flaky ko browser ka naam de deta hai. Pehle ek browser pe flow stable karo. Phir doosre pe wahi cases. Layout gap alag bug hai, timing alag. WhatsApp jaisi app kai platforms pe hoti hai. Aap unke support matrix claim nahi karte. Aap classroom mein teen names rakhte ho. Order hamesha chromium, firefox, webkit hai taaki output hil na jaye. Random order flaky jaisa dikhega jabki model khud stable hai.
+## Definition
 
-## 1. Teen naam
+Cross-browser check woh case hai jo ek se zyada browser par chalta hai aur har browser ka naam likh kar rakhta hai. English mein isi check ko cross-browser check kehte hain. Layout gap woh farak hai jo aap dekh sakte ho. Yeh andaza nahi hai.
 
-### 1.1 Fixed order
+Chhota example teen lesson rows hain: `chrome pass`, `firefox pass`, `webkit pass`. Doosri matrix mein webkit `webkit fail` hai, kyunki button ka text kata hua hai. Koi browser start nahi hota.
 
-BrowserMatrix ek array chalata hai aur har naam ke saath pass lesson print karta hai. Pass ka matlab yahan engine ne flow complete maan liya, asal click nahi. Aap is print ko report ka skeleton samjho. WhatsApp jaisi chat pe send button teen engines pe same id rakh sakta hai ya nahi, aap claim nahi karte. Aap classroom id send rakhte ho aur matrix mein sirf engine ka naam hota hai. Locator alag chapter hai. Yahan engine ka naam hai. Dono ko ek string mein mat jodo. css #send alag column hai. chromium alag column hai.
+## How it works
 
-Order kyun fixed hai? Kyunki CI ko same lines chahiye. Agar aap engines ko parallel launch karte to print ka order hil sakta tha. Is course mein launch mana hai aur race mana hai. Array ka order hi report ka order hai. WhatsApp ke real devices ka order aap nahi jaante. Aap classroom order jaante ho. Interview mein bolo: I would run the same cases, and I would print results in a fixed order so the report does not look flaky. Fixed order ek chhota discipline hai jo bade suite mein kaam aata hai.
+### Naam record hota hai
 
-Teen browser names fixed order mein pass print karte hain. Koi browser launch nahi hota.
+Ek hi case teen naam par chalana isliye hai taaki fail ka pata engine se jude. Sirf `pass` likh doge to baad mein yeh nahi pata chalega ki firefox tha ya webkit. Pehla program fixed order mein teen lines deta hai. `chrome pass`, phir `firefox pass`, phir `webkit pass`. Order source ke array ka order hai. Random order report ko flaky jaisa dikha dega, jabki case wahi hai. Is chapter mein koi browser start nahi hota. Yeh lesson rows hain, lab run nahi. Koi engine launch nahi hua. Koi command output nahi hai. Print program ka fixed result hai.
 
-```java BrowserMatrix.java run
-public class BrowserMatrix {
+Naam isliye zaroori hai kyunki bug ki jagah naam ke bina guess ban jaati hai. Chrome par button poora dikhe aur webkit par aakhri letters kate hon to aap webkit likhte ho. Bina naam ke aap sirf yeh keh sakte ho ki kabhi kata hai. Woh baat reproduce nahi hoti. Row mein naam aur result dono hain.
+
+### Layout gap dikhta hai
+
+Layout gap woh farak hai jo aankh se dikhe. Is lesson mein webkit par button ka text clipped hai. Aakhri letters kat gaye hain. Doosra program isliye `webkit fail` print karta hai. Chrome aur firefox `pass` rehte hain, kyunki un rows par text poora hai. Yeh andaza nahi hai ki webkit hamesha alag hota hai. Yeh ek lesson row hai jisme kata hua text likha hai. Agar aapne text nahi dekha to fail mat likho. Guess ko gap mat kaho.
+
+Clipped ka matlab box chhota hai aur words bahar kat rahe hain. Product ka click phir bhi ho sakta hai. Check yahan text ke dikhne ki hai, click ki nahi. User poora word `Login` na padh sake to layout fail hai, chahe id sahi ho. Locator theek ho aur phir bhi gap ho sakta hai. Dono alag bugs hain. Is matrix mein locator nahi badla. Sirf webkit ki row badli.
+
+### Yeh lab run nahi hai
+
+Teen naam dekh kar yeh mat samajhna ki is machine par chrome, firefox, aur webkit khule. Koi process start nahi hui. Rows source mein likhi hain taaki output har run par same rahe. Asli lab mein har naam ka session alag hota. Setup wala chapter session batata hai. Yahan session nahi banta. Aap seekhte ho ki result ke saath naam likhna hai, aur gap tabhi fail hai jab woh dikhe.
+
+Ek browser par pehle case stable karo. Phir wahi case doosre naam par likho. Teen engines ek saath tab chalao jab ek par flow hilna band ho chuka ho. Warna flake ko browser ka naam mil jaata hai. Pichhla chapter flake tha. Yahan naam layout ke liye hai, timing ke liye nahi. Fixed matrix isliye hai taaki print na hile.
+
+### Andaza aur dekha hua farak
+
+Andaza yeh hai: webkit alag hai, isliye shayad fail hoga. Dekha hua farak yeh hai: button ke aakhri letters kate hain, isliye yeh row fail hai. Pehla program andaza nahi karta. Woh teen pass likhta hai kyunki lesson ki pehli matrix mein koi kata text nahi hai. Doosra program sirf us row ko fail karta hai jahan clip likha hai. Baaki do pass rehte hain. Ek gap poori matrix ko fail nahi banata.
+
+Report mein naam, result, aur gap ka chhota shabd likho. `webkit fail` naam aur result hai. Prose mein clip hai. Program clip ka pixel nahi naapta, kyunki koi browser start nahi hota. Lesson row itna kehti hai ki text kata hai. Pixel baad ka kaam hai, jab aap sachchi screen dekho.
+
+| | Naam ke saath row | Ek browser aur andaza |
+| --- | --- | --- |
+| Kya hai | Har engine ka naam aur pass ya fail | Ek result, baaki ke liye guess |
+| Syntax | `chrome pass` jaisi line | Sirf `pass` |
+| Kab use karo | Jab wahi case kai browsers par ho | Jab abhi ek hi engine stable ho |
+| Speed ya memory | Teen lesson rows, koi process nahi | Ek row sasti hai aur baaki ko prove nahi karti |
+| Common pitfall | Naam ke bina fail ko engine se jodna | Webkit ko bina dekhe fail bol dena |
+
+Naam wali row chuno. Layout gap tab fail hai jab text kata dikhe. Andaza row nahi hai.
+
+## Example
+
+Pehla program teen lesson rows pass karta hai. Order se pehle guess karo.
+
+```java MatrixPass.java run
+public class MatrixPass {
     public static void main(String[] args) {
-        // concept-model
-        String[] browsers = {"chromium", "firefox", "webkit"};
-        for (String browser : browsers) {
-            System.out.println(browser + " pass lesson");
+        // lesson rows: the same case passes on three browsers
+        String[] names = {"chrome", "firefox", "webkit"};
+        for (String name : names) {
+            System.out.println(name + " pass");
         }
     }
 }
@@ -37,33 +73,27 @@ public class BrowserMatrix {
 **Expected output**
 
 ```output
-chromium pass lesson
-firefox pass lesson
-webkit pass lesson
+chrome pass
+firefox pass
+webkit pass
 ```
 
-### 1.2 Layout gap
+Array ka order hi print ka order hai. Teenon `pass` hain kyunki is matrix mein koi clip nahi hai. Koi browser start nahi hua. Yeh lab run nahi hai. Yeh command output nahi hai.
 
-BrowserGap teen calls karta hai. chromium aur cssGap true: pass layout, kyunki lesson gap webkit pe hai. webkit aur true: fail layout. webkit aur false: pass layout. Teen lines fixed hain. Aap dekhte ho ki browser ka naam akela fail nahi karta. Flag chahiye. WhatsApp jaisi composer pe koi CSS farq ho sakta hai. Aap us farq ko measure nahi karte. Aap flag dete ho. Real screenshot yahan nahi hai. Fail layout ka matlab report mein ek alag title: send button overlaps the text on webkit only. Timing wala title mat use karo.
+Doosra program webkit par kata hua text rakhta hai. Webkit ki line se pehle guess karo.
 
-Agar chromium bhi fail ho to gap sirf webkit ka nahi raha. Tab aap product bug ya locator bug socho. Program abhi chromium ko pass hi karta hai jab flag true ho, kyunki lesson aisa hai. Aap assignment mein dono fail karne wala case nayi class mein likh sakte ho. WhatsApp ka bug database yahan nahi hai. Aap rule seekhte ho: ek engine pe fail, doosre pe pass, layout candidate hai. Har engine pe fail, layout candidate nahi. Yeh split debug time bachata hai.
-
-Layout gap sirf webkit pe fail hota hai jab flag true ho. Chromium pass rehta hai. Launch nahi hota.
-
-```java BrowserGap.java run
-public class BrowserGap {
-    static String check(String browser, boolean cssGap) {
-        if (browser.equals("webkit") && cssGap) {
-            return "fail layout";
-        }
-        return "pass layout";
-    }
-
+```java WebkitClip.java run
+public class WebkitClip {
     public static void main(String[] args) {
-        // concept-model
-        System.out.println("chromium " + check("chromium", true));
-        System.out.println("webkit " + check("webkit", true));
-        System.out.println("webkit " + check("webkit", false));
+        // webkit clips the button text, so that lesson row fails
+        String[] names = {"chrome", "firefox", "webkit"};
+        for (String name : names) {
+            if (name.equals("webkit")) {
+                System.out.println("webkit fail");
+            } else {
+                System.out.println(name + " pass");
+            }
+        }
     }
 }
 ```
@@ -71,208 +101,73 @@ public class BrowserGap {
 **Expected output**
 
 ```output
-chromium pass layout
-webkit fail layout
-webkit pass layout
+chrome pass
+firefox pass
+webkit fail
 ```
 
-## 2. Kitna chalana hai
+Chrome aur firefox pass rehte hain. Webkit `webkit fail` hai kyunki button ka text clipped hai. Yeh dekha hua lesson gap hai, andaza nahi. Koi browser start nahi hota. Yeh lab run nahi hai.
 
-### 2.1 Smoke pe teen
+Khud try karo. Clip firefox par ho aur webkit par text poora ho. Doosri aur teesri line kya hongi?
 
-Poora regression teen browsers pe roz chalana aksar budget ke bahar hota hai. Lesson plan: smoke teen names pe, gehra suite sirf chromium pe, layout wale cases webkit pe extra. Yeh WhatsApp ki official policy nahi hai. Yeh classroom split hai. Time teen guna ho jata hai agar aap sab kuch teeno pe daal do. Flaky bhi teen guna dikhai dega agar sleep abhi bhi code mein hai. Pehle ek engine pe flaky hatao. Phir matrix. Ulta karoge to aap teen red bars dekhoge aur cause ek hoga.
-
-Smoke yahan wahi chhota set hai jo pehle track mein tha: login jaisa send, ek message lesson-hi, composer khula. Teen engines pe yahi. Expected same. Data fresh, kyunki shared coupon browser change se theek nahi hota. WhatsApp jaisi chat pe message id unique honi chahiye. Classroom mein lesson-msg-1, lesson-msg-2. BrowserMatrix un ids ko print nahi karta. Woh engine print karta hai. Aap notebook mein id alag column mein likho. Ek column ek sawal.
-
-### 2.2 Kya same hona chahiye
-
-Agar aap chromium pe expected Sent likho aur webkit pe OK, to aap do products test kar rahe ho. Lesson mein expected ek hai. Engine ka naam extra column hai. Fail tab hai jab text alag aaye. Layout fail tab hai jab text sahi ho aur position galat ho. BrowserGap position ka model hai, text ka nahi. WhatsApp ka bubble text alag assertion hai. Use mat milao. Dono fails alag bugs hain. Ek copy bug. Ek CSS bug. Developer alag hoga. Aapka report unhe alag rakhe.
-
-Same data ka matlab same leftover nahi. Fresh row har engine pe, aur engines ke beech bhi fresh. Warna firefox fail isliye hoga kyunki chromium ne coupon kha liya. Aap use webkit gap bol doge. Galat. SharedCoupon wala rule yahan bhi hai. WhatsApp jaisi media file bhi share ho sakti hai. Classroom mein file ka naam lesson.png rakho aur har run naya naam, lesson.png ko delete ki jagah unique suffix. Browser change suffix nahi banata. Aap banate ho.
-
-## 3. Report matrix
-
-### 3.1 Table
-
-Table teen rows ki hai. chromium: flow pass, layout pass. firefox: flow pass, layout pass, kyunki program firefox ko gap nahi deta is sample mein. webkit: flow pass, layout fail jab flag true. Aap firefox ko BrowserGap mein call nahi karte. Notebook mein use pass likho jab tak koi flag na ho. WhatsApp ke teen clients ka real table nahi hai. Aapka table classroom hai. Khali cell mat chhodo. Khali cell log pass samajh lete hain. Likho pass ya not run. not run jhootha pass nahi hai.
-
-not run tab likho jab aapne engine plan mein rakha aur chala nahi. Exit report mein yeh gap dikhe. Pehle track ka known gap yahi hai. WhatsApp jaisi release pe yeh line kaam aati hai. Aap release ka claim nahi karte. Aap line likhte ho: webkit layout not run on this lesson build. Usse behtar hai fail layout jab aapne flag chala liya ho. Dono alag. Program fail tabhi print karta hai jab aap true bhejte ho. Aap false bhej kar pass bhi dikha sakte ho. Dono outputs sample mein hain.
-
-### 3.2 Device nahi
-
-Yeh chapter device lab nahi hai. Koi phone, koi emulator, koi cloud grid nahi. Aap naam aur flag se sochte ho. WhatsApp Web ya mobile ka farq aap tab seekhoge jab project ho. Abhi jhooth mat bolo ki aapne teen browsers chalaye. Bolo: I modeled three names and one layout gap. Interviewer sach ko respect karta hai. Model ka output dikhao. Launch ka video mat banao. Course ka rule yahi hai. Concept-model comment isi sach ke liye hai.
-
-Jab project aaye, tab bhi yahi table kaam aayega. Engine column, flow column, layout column, reason. Tool badlega, table nahi. WhatsApp ka stack aap choose nahi kar rahe. Aap report choose kar rahe ho. Report ke bina teen browsers sirf teen mehenge buttons hain. Table ke saath woh evidence hain. BrowserMatrix aur BrowserGap aapke table ke pehle do columns ka model hain. Teesra column aap notebook mein likhte ho. Milakar ek page banega jo agle reporting chapter se jud sakta hai.
-
-## 4. Seedha jawab
-
-### 4.1 Tees second
-
-Tees second: main teen engine names ek fixed order mein rakhta hoon taaki report hil na jaye. Smoke teeno pe, gehra suite ek pe. Layout gap alag bug hai. Is lesson mein webkit fail karta hai jab flag true ho, chromium nahi. Maine launch nahi kiya. Yeh WhatsApp ka matrix nahi hai. Phir teen lines dikhao. Itna kaafi hai. Device farm ka naam mat lo jab tak aapne use chhua na ho. Chhua nahi hai. Model chhua hai.
-
-Agar woh flaky aur browser ko milayein to bolo pehle ek engine pe do runs. Phir doosra engine. Shared data har engine pe fail hoga. Fresh data har engine pe pass hoga. Browser tab dosh do jab ek pe layout fail ho aur doosre pe pass, aur text same ho. WhatsApp bubble ka text alag case hai. Aap split bol sakte ho. Yeh split hi aapka skill hai, teen logos ka poster nahi.
-
-### 4.2 Aage report
-
-Reporting chapter fail pe screenshot ka naam lagayega. Cross-browser us naam mein engine jod sakta hai: webkit-send-fail.png. Abhi BrowserGap sirf fail layout kehta hai. Aap assignment mein naam jod sakte ho, nayi class mein. WhatsApp ka real screenshot mat banao. Lesson file kaafi hai. Disk pe png mat likho. String print karo. Course ka rule: no browser, no image bytes, exact text. Concept-model yahi text hai.
-
-Is chapter ke baad aapke paas table hai aur sach hai ki launch nahi hua. Dono rakho. Table bina sach ke jhooth hai. Sach bina table ke adhoora hai. WhatsApp ka naam story hai. Aapka kaam fixed order aur alag layout bug hai. Agle chapter mein pass aur fail ki ek line seekhoge, screenshot ke naam ke saath. Wahan bhi file nahi banegi. Naam banega. Naam kaafi hai jab tak aap use report se jodte ho.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I keep chromium, firefox, and webkit in a fixed order. | Chromium, firefox, aur webkit fixed order mein hain.
-line: I did not launch a browser. | Maine browser launch nahi kiya.
-line: A layout fail is not a timing fail. | Layout fail timing fail nahi hai.
-line: Smoke can run on three engines. The deep suite stays on one. | Smoke teen pe chal sakta hai. Gehra suite ek pe rehta hai.
-line: Khali cell pass nahi hai.
-line: Fresh data is required on every engine. | Har engine pe fresh data chahiye.
+:::answer
+Doosri line `firefox fail` hogi aur teesri `webkit pass`. Fail us naam par hai jahan text kata dikhe. Webkit isliye fail nahi hota ki uska naam webkit hai. Gap dekha hua farak hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Sirf `pass` likhna aur browser ka naam chhod dena.
+- Webkit ko bina dekhe fail bol dena, kyunki suna hai ki woh alag hota hai.
+- In lesson rows ko lab run samajh lena. Koi browser start nahi hota.
+- Layout gap aur flake ko ek bug bana dena. Clip dikhta hai. Flake timing hai.
+- Ek webkit fail se chrome aur firefox ki rows ko bhi fail kar dena.
 
 ## Summary
 
-- **1. Teen naam.** BrowserMatrix ek array chalata hai aur har naam ke saath pass lesson print karta hai. Pass ka matlab yahan engine ne flow complete maan liya, asal click nahi. Aap is print ko report ka skeleton samjho. WhatsApp jaisi chat pe send button teen engines pe same id rakh sakta hai ya nahi, aap claim nahi karte. Aap classroom id send rakhte ho aur matrix mein sirf engine ka naam hota hai. Locator alag chapter hai. Yahan engine ka naam hai. Dono ko ek string mein mat jodo. css #send alag column hai. chromium alag column hai.
-- **2. Kitna chalana hai.** Poora regression teen browsers pe roz chalana aksar budget ke bahar hota hai. Lesson plan: smoke teen names pe, gehra suite sirf chromium pe, layout wale cases webkit pe extra. Yeh WhatsApp ki official policy nahi hai. Yeh classroom split hai. Time teen guna ho jata hai agar aap sab kuch teeno pe daal do. Flaky bhi teen guna dikhai dega agar sleep abhi bhi code mein hai. Pehle ek engine pe flaky hatao. Phir matrix. Ulta karoge to aap teen red bars dekhoge aur cause ek hoga.
-- **3. Report matrix.** Table teen rows ki hai. chromium: flow pass, layout pass. firefox: flow pass, layout pass, kyunki program firefox ko gap nahi deta is sample mein. webkit: flow pass, layout fail jab flag true. Aap firefox ko BrowserGap mein call nahi karte. Notebook mein use pass likho jab tak koi flag na ho. WhatsApp ke teen clients ka real table nahi hai. Aapka table classroom hai. Khali cell mat chhodo. Khali cell log pass samajh lete hain. Likho pass ya not run. not run jhootha pass nahi hai.
-- **4. Seedha jawab.** Tees second: main teen engine names ek fixed order mein rakhta hoon taaki report hil na jaye. Smoke teeno pe, gehra suite ek pe. Layout gap alag bug hai. Is lesson mein webkit fail karta hai jab flag true ho, chromium nahi. Maine launch nahi kiya. Yeh WhatsApp ka matrix nahi hai. Phir teen lines dikhao. Itna kaafi hai. Device farm ka naam mat lo jab tak aapne use chhua na ho. Chhua nahi hai. Model chhua hai.
-- **5. Edge.** Yeh WhatsApp ka support matrix nahi hai.
+- **Naam.** Cross-browser check wahi case ek se zyada browser par chalata hai aur naam likhta hai.
+- **Teen pass.** Pehli matrix `chrome pass`, `firefox pass`, `webkit pass` hai.
+- **Clip.** Button ka text webkit par kata ho to line `webkit fail` hai.
+- **Andaza nahi.** Layout gap woh farak hai jo dikhe. Suni hui baat gap nahi hai.
+- **Lesson rows.** Yeh lab run nahi hai. Koi browser start nahi hota aur koi engine launch nahi hota.
 
-## Practice Questions
+Agla chapter Test Reporting hai. Wahan line check ka naam, pass ya fail, aur dekhne ki jagah likhti hai.
 
-1. BrowserMatrix kya print karta hai?
+## Practice
 
-:::answer
-**Jawab:** chromium pass lesson, firefox pass lesson, webkit pass lesson. Fixed order.
-
-1. Launch nahi hota.
-2. Pass ka matlab model complete hai.
-3. Locator alag column hai.
-4. Random order mana hai.
-
-**Edges:** Yeh WhatsApp ka support matrix nahi hai.
-:::
-
-2. BrowserGap kab fail karta hai?
+1. Teen browsers par case pass hai. Print ki teen lines kya hain, aur yeh lab kyun nahi hai?
 
 :::answer
-**Jawab:** Jab browser webkit ho aur cssGap true ho. Chromium true pe bhi pass hai.
-
-1. Naam akela fail nahi karta.
-2. Layout timing nahi hai.
-3. Text assertion alag hai.
-4. Dono engines fail hon to layout candidate nahi.
-
-**Edges:** Title: send button overlaps the text on webkit only.
+`chrome pass`, `firefox pass`, aur `webkit pass`. Order fixed hai. Koi browser start nahi hota. Rows source mein likhi hain, isliye yeh lesson matrix hai, lab run nahi. Naam isliye hai taaki result engine se juda rahe.
 :::
 
-3. Poora suite teen browsers pe kyun nahi?
+2. Webkit par button ka text kata hai. Chrome aur firefox par poora hai. Kaun si line fail hai?
 
 :::answer
-**Jawab:** Time aur flake teen guna. Smoke teeno pe, deep ek pe, layout extra webkit pe.
-
-1. Yeh official policy nahi hai.
-2. Pehle ek engine pe flaky hatao.
-3. Fresh message id rakho.
-4. Coupon browser se theek nahi hota.
-
-**Edges:** Classroom ids lesson-msg-1 jaise hain.
+`webkit fail`. Baaki do `pass` rehti hain. Clip dikhta hai, isliye yeh layout gap hai. Webkit ka naam akela fail ki wajah nahi. Ek gap poori matrix ko fail nahi banata.
 :::
 
-4. Empty cell kya kehti hai?
-
-:::answer
-**Jawab:** Log use pass padh lete hain. Likho pass ya not run.
-
-1. not run jhootha pass nahi hai.
-2. Known gap exit mein aata hai.
-3. firefox is sample mein gap nahi hai.
-4. Flag true pe webkit fail hai.
-
-**Edges:** Dono outputs sample mein hain.
-:::
-
-5. Aapne teen browsers chalaye, sach kya hai?
-
-:::answer
-**Jawab:** Nahi chalaye. Teen names aur ek layout flag model kiya.
-
-1. Device farm ka naam mat lo.
-2. Screenshot bytes nahi hain.
-3. Concept-model comment hai.
-4. Interview sach respect karta hai.
-
-**Edges:** Model ka output dikhao.
-:::
-
-6. Shared coupon firefox pe fail ho to kya sochoge?
-
-:::answer
-**Jawab:** Pehle data. Browser change fix nahi hai. Fresh code har engine pe pass hona chahiye.
-
-1. Layout tab jab text same ho aur position alag.
-2. Ek engine pe do runs pehle.
-3. Unique suffix aap banate ho.
-4. WhatsApp file ka naam lesson.png rakho.
-
-**Edges:** Galat title webkit gap hoga.
-:::
-
-## Assignment
-
-Notebook table banao: chromium, firefox, webkit. Flow column aur layout column. Khali cell mat chhodo. Phir nayi Java class likho jo webkit-send-fail.png tab print kare jab gap true ho, aur pass layout jab false ho. Chromium hamesha pass layout. Concept-model, no launch, no png bytes. BrowserGap.java mat badalna. WhatsApp ka screenshot mat banao.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Cross-browser testing is course mein kya hai?
+Cross-browser check kya hai?
 ---
-Teen names ka fixed order aur ek layout flag. Launch nahi hota. Chromium, firefox, webkit pass lesson print hote hain.
-
-Webkit gap true pe fail layout hai. Yeh WhatsApp ka matrix nahi hai. Concept-model hai. Report ka order hilta nahi.
+Cross-browser check wahi case ek se zyada browser par chalata hai aur har result ke saath browser ka naam likhta hai. Is lesson mein naam chrome, firefox, aur webkit hain. Sirf pass likhoge to baad mein engine ka pata nahi chalega. Yeh chapter lesson rows print karta hai. Koi browser start nahi hota.
 :::
 
 :::qa
-Poori suite teeno pe kyun nahi chalate?
+Layout gap kya hai?
 ---
-Time aur flake badh jaate hain. Lesson: smoke teeno pe, deep ek pe, layout extra ek pe. Policy official nahi hai.
-
-Pehle ek engine pe stable karo. Shared data ko browser mat kehna. Fresh row har engine pe chahiye.
+Layout gap woh farak hai jo aap dekh sakte ho, andaza nahi. Is lesson mein webkit par button ka text clipped hai, aakhri letters kate hain, isliye line webkit fail hai. Chrome aur firefox pass rehte hain. Locator theek ho aur phir bhi text kat sakta hai. Dono alag bugs hain.
 :::
 
 :::qa
-Layout bug aur text bug alag kaise hain?
+Yeh rows lab run kyun nahi hain?
 ---
-Text alag ho to copy bug. Text same ho aur position galat ho to layout. BrowserGap position ka model hai.
-
-Title alag rakho. Developer alag ho sakta hai. Bubble text ko overlap title mein mat milao.
+Koi chrome, firefox, ya webkit process start nahi hoti. Naam aur result source mein likhe hain taaki print har run par same rahe. Asli lab mein har naam ka alag session hota. Yahan aap yeh seekhte ho ki result ke saath naam likhna hai. Yeh command output nahi hai.
 :::
 
 :::qa
-Empty cell kyun kharab hai?
+Webkit ko bina dekhe fail kyun nahi bolte?
 ---
-Reader use pass samajhta hai. Likho pass ya not run. not run known gap hai, jhootha pass nahi.
-
-Exit report mein yeh line aati hai. Program fail tab print karta hai jab flag true ho.
+Naam akela gap nahi hai. Fail tab hai jab button ka text kata dikhe, ya koi aur farak aankh se dikhe. Pehli matrix mein webkit pass hai kyunki wahan clip nahi hai. Andaza report ko galat engine par bhej deta hai. Dekho, phir naam ke saath likho.
 :::
-
-:::qa
-Aapne device lab use kiya hai?
----
-Is course mein nahi. Maine teen names aur ek flag model kiya. Launch nahi hua. Interview mein yahi sach bolunga.
-
-Project aane pe wahi table kaam aayega. Tool badlega, columns nahi.
-:::
-
-:::qa
-Fixed order flaky se kaise bachaata hai?
----
-Parallel launch print ko hila sakta hai. Array ka order same rehta hai. CI ko wahi lines milti hain.
-
-Random order model ko flaky dikhata hai jab woh stable ho. Race is course mein nahi hai.
-:::
-

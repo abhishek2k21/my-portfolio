@@ -2,228 +2,167 @@
 title: "Test Levels"
 slug: test-levels
 section: testing-basics
-code: none
-description: "Unit, integration, system, aur acceptance alag sawal poochte hain. Fresher ko level choose karna aana chahiye."
-tags: [unit, integration, system, acceptance]
+description: "Test level check ki chaudai hai. Unit ek method hai, integration do parts hain, system poora product hai, acceptance user ka kaam hai."
+tags: ["unit", "integration", "system", "acceptance"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Test level yeh batata hai ki aap kitna bada hissa check kar rahe ho. Unit ek function ya class hota hai, neighbours ke bina. Integration do hisse ko saath mein dekhta hai, jaise service aur database. System poora user path hota hai, search se lekar order tak. Acceptance woh check hai jisme business rule sahi hai ya nahi, aksar product owner ke saath. In char ko mix karoge to suite dheela ho jayega aur fail ka pata nahi chalega. Is chapter mein restaurant menu ki lesson story hai. Yeh Zomato ka private design nahi hai.
+Ek galat fee kai jagah dikh sakti hai, aur har jagah ka check alag hota hai. Method ka rule, do parts ka contract, poori screen, aur user ka promised kaam ek hi sawal nahi hain. Width galat ho to fail ka ghar chhup jaata hai. Interviewer char levels ka naam aur unka size poochta hai. Asli job mein aap pehle woh level chalate ho jo rule ko dekh sake, poori screen baad mein.
 
-Fresher aksar har bug ko UI pe dhundhta hai. UI system level hai, aur kai bugs usse pehle pakde ja sakte hain. Agar price function qty zero pe galat number de, to unit test sasta hai. Agar menu service purani row padhe, to integration sahi level hai. Agar user ko search ke baad restaurant hi na dikhe, to system test us path ko chalata hai. Acceptance tab hai jab partner yeh maane ki listed price agreed menu se match karti hai. Aap level isliye choose karte ho kyunki cost aur signal dono badalte hain.
+## Definition
 
-## 1. Char levels
+Test level yeh batata hai ki check kitna chauda hai. English mein ise test level kehte hain. Unit ek method hai. Integration do parts ko saath dekhta hai. System poora product hai. Acceptance user ka kaam hai, woh job jispe user ne haan maangi thi.
 
-### 1.1 Chhota se bada
+Chhota example: fee method ka rule unit hai. Wahi method jab tax method ko call kare, to width integration ho jaati hai. Checkout screen system hai. User jo fee pay karke promised total dekhe, woh acceptance hai. Char naam char chaudai hain, char tools nahi.
 
-Char levels ko ek sentence mein yaad rakho. Unit poochta hai: yeh function is input pe yeh number deta hai? Integration poochta hai: yeh service us table se wahi row padhta hai jo humne likhi? System poochta hai: kya user search karke restaurant khol kar price dekh sakta hai? Acceptance poochta hai: kya yeh price woh hai jisme partner ne haan ki thi? Har sawal ka data alag hota hai. Unit ko fake neighbours chahiye. System ko ek chalti hui build chahiye. Acceptance ko ek likha hua rule chahiye. Aap in sawalon ko ek hi case mein thons doge to expected result dhundla ho jayega.
+## How it works
 
-Level ka naam case title mein rakhna useful hai, jaise 'unit: qty 4 returns 100' ya 'system: search shows the lesson restaurant'. Naam se pata chalta hai suite kaun sa hai. Unit suite tez honi chahiye aur roz kai baar chalni chahiye. System suite kam cases rakhti hai kyunki woh dheeli hoti hai. Acceptance aur bhi kam hoti hai, aksar release se pehle ek baar. Yeh ginti lesson ke liye hai, kisi company ka dashboard nahi. Fresher ko yeh ratio samajhna chahiye taaki woh har rule ko sirf UI pe na likhe. Sasta check pehle aata hai.
+### Chaudai ka matlab
 
-### 1.2 Kaun sa bug kahan dikhta hai
+Width isliye matter karti hai kyunki fail ka ghar usi se pata chalta hai. Unit pe fail ka matlab ek method ne galat number diya. Integration pe fail ka matlab do parts ka contract toota, chahe har method akela theek dikhe. System pe fail ka matlab user ko screen pe galat cheez dikhi. Acceptance pe fail ka matlab woh kaam nahi dikha jispe baat hui thi. Ek hi case mein char sawal thons doge to expected result dhundla ho jayega. Fail yeh nahi batayega ki method toota, contract toota, screen tooti, ya promise toota.
 
-Ek hi symptom kai levels pe alag dikhta hai. User bolta hai price galat hai. Unit pe aap dekhte ho function 25 guna 4 ko 100 ke bajay 90 de raha hai. Integration pe aap dekhte ho function sahi hai lekin service purani price row padh rahi hai. System pe aap dekhte ho API sahi hai lekin screen purana cache dikha rahi hai. Acceptance pe aap dekhte ho screen, API, aur function teeno agreed sheet se alag hain. Pehle sasta level chalao. Agar unit pass hai to agla level dekho. Is order se aap debug time bachate ho aur bug report mein sahi layer likhte ho.
+Sasti baat yeh nahi hai ki hamesha sabse chhota level jeetega. Baat yeh hai ki rule jahan rehta hai, check wahan shuru hota hai. Fee ka multiply ek method mein hai to unit usse dekh sakta hai. Aap pehle checkout screen chalaoge to dheeme run ke baad pata chalega ki multiply hi galat tha. Ulta order time khaata hai aur bug report mein galat layer likh deta hai. Evidence jahan khatam ho, claim wahi khatam hota hai. Screen dekhi hai to method ko galat mat kaho jab tak method chala na ho.
 
-Bug report mein level likhna seekho. 'Price wrong on restaurant page' kamzor hai. 'Unit price times qty returns 90, expected 100' strong hai. Agar aapne sirf UI dekha hai to itna mat likho ki function galat hai. Likho jo aapne observe kiya, aur likho kaun sa level abhi nahi chala. Yeh honesty developer ko madad karti hai. Zomato jaisi app mein menu price roz badal sakti hai, lekin yahan koi live number nahi hai. Aapka lesson number 25 aur 4 hai, taaki math chhoti rahe. Interview mein aap yahi example do minute mein suna sakte ho.
+### Unit aur integration
 
-## 2. Unit aur integration
+Unit ek method ko akela rakhta hai taaki bahar ki duniya result na hilaye. Fee method ko amount do, total lo. Use network, aaj ki date, ya checkout screen nahi chahiye. Isliye yeh check tez hota hai. Class ka size level nahi hai. Ek class jo database padhe, woh unit nahi rahi. Sawal yeh hai ki fail mein kitne parts shamil hain. Ek calculation hai to unit. Do methods ek doosre ko call karte hain to integration.
 
-### 2.1 Unit akela
+Integration ka hero contract hai. Lesson mein fee method tax method ko call karti hai. Amount `100` pe tax `10` hai, total `110`. Unit fee ko akela check kar sakta hai aur tax ki jagah ek fixed `10` rakh sakta hai. Woh unit pass reh sakta hai jab asli tax method `10` ki jagah kuch aur de. Integration woh miss pakadta hai, kyunki call sach mein hoti hai. Isliye doosra model tab `integration` print karta hai jab `fee(100)` ka total `110` ho. Browser yahan nahi aata. Teesra part, jaise payment screen, is check mein nahi aata. Teesra part jodoge to fail ka ghar phir chhup jayega.
 
-Unit test ka maksad ek rule ko itna chhota rakhna hai ki fail ka reason ek line mein aa jaye. Price function ko restaurant ka naam, network, ya aaj ki date nahi chahiye. Use price aur qty do, result lo. Happy path 25 aur 4 pe 100 hai. Alag case qty zero pe 0 hai, agar rule yahi hai. Negative qty pe aap expect karte ho ki function error de, result ke roop mein koi bada number nahi. Yeh cases baad ke framework chapter mein loop banenge. Abhi aap unhe table mein likho. Unit isliye tez hota hai kyunki bahar ki duniya change nahi karti.
+### System aur acceptance
 
-Unit likhte waqt neighbours ko andar mat ghusne do. Agar function database padhta hai to woh unit nahi raha, integration ban gaya. Aap us boundary ko saaf rakho. Lesson mein aap pure function ko unit bolte ho aur IO wale code ko integration. Fresher galati se poora controller ko unit keh deta hai kyunki woh ek class hai. Class ka size level nahi hai. Sawal yeh hai ki fail hone pe kitne systems shamil hain. Ek calculation hai to unit. Do processes baat karte hain to integration. Yeh shabd interview mein precise rakho.
+System poora product hai, user ki aankh se. Lesson mein woh checkout screen hai. Aap yeh nahi prove kar rahe ki tax method ne `10` diya. Aap yeh dekh rahe ho ki judi hui screen wahi total dikhati hai. Isliye system dheema hota hai. Har naya rule yahan likhoge to suite lambi ho jayegi aur ek fail kai parts pe shaq daalega. Ek screen pe ek goal rakho. Fee ka total aur login ka door alag checks hain.
 
-### 2.2 Do parts saath
+Acceptance user ka kaam hai. Rule yeh hai ki user woh total dekhe jispe usse baat hui thi. Screen pe `110` dikhna system ka sawal ho sakta hai. Acceptance ka sawal yeh hai ki `110` wahi number hai jo promise hua tha. System pass hone ke baad bhi acceptance alag reh sakti hai, kyunki screen apne aap se match kar sakti hai aur promise se nahi. Acceptance ka output haan ya naa hai, method ka code nahi. Naa ko layer ka guess mat banao jab tak neeche ka level chala na ho.
 
-Integration test ka hero contract hai. Menu service ko table se price_paise naam ka field chahiye. Agar koi column ka naam badal de aur service null padhe, to unit tests pass reh sakte hain kyunki unhone table dekhi hi nahi. Integration woh miss pakadta hai. Aap known row insert karte ho, service call karte ho, aur wahi price wapas expect karte ho. Test ke baad row ko saaf karna hota hai taaki agla test usi id pe na atke. Shared data test ko flaky bana sakta hai. Flaky ka matlab hai test bina product change ke kabhi pass ho aur kabhi fail. Woh topic baad mein khulega. Abhi rule yeh hai: har integration test apna row laye aur apna row le jaye.
+| | Unit | Integration | System | Acceptance |
+| --- | --- | --- | --- | --- |
+| Kya hai | Ek method ki chaudai | Do parts saath | Poora product | User ka promised kaam |
+| Syntax | `unit:fee-method` | `integration` jab fee tax ko call kare | `system:checkout-screen` | User job pe haan ya naa |
+| Kab use karo | Rule ek method mein ho | Do parts ka contract ho | Poori screen dikhe | Promise screen pe dikhe |
+| Speed ya memory | Ek method, tez run | Do parts, beech ka time | Poora product, dheema | Ek faisla, bahut kam baar |
+| Common pitfall | Poori class ko unit bol dena | Browser jod dena | Method ka bug yahin dhundhna | System pass ko user ki haan samajhna |
 
-Integration ko system test mat banao. Aapko browser, login, aur search yahan nahi chahiye. Aapko do parts chahiye jo ek contract share karte hain. Lesson mein parts hain menu service aur menu table. Teesra part, jaise payment, is case mein nahi aata. Agar aap teesra part jodte ho to fail ka pata mushkil ho jaata hai. Scope chhota rakho. Expected result ek field hai, poori screen nahi. Jab yeh level pass ho, tab system path alag suite mein chalta hai. Is split se aapka din tez rehta hai aur report mein layer ka naam sach hota hai.
+Rule ek method mein ho to unit chuno, kyunki fail ek jagah rukta hai. Contract do parts ka ho to integration chuno. Poori screen ho to system. User ke promise pe haan chahiye to acceptance.
 
-## 3. System aur acceptance
+Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh width ka label print karte hain. Koi screen yahan khud nahi chalti.
 
-### 3.1 Poora path
+## Example
 
-System test user ki aankh se chalta hai. Lesson path: search box mein 'Lesson Kitchen' likho, card kholo, price 100 dekho. Aap API ko alag se is path mein prove nahi kar rahe. Aap yeh dekh rahe ho ki saare parts jud kar user ko wahi dikhate hain. Isliye system test kam hote hain. Har ek mein wait, data, aur UI judte hain. Ek path mein ek goal rakho. Search aur payment ko ek case mein mat jodo. Fail hone pe aapko pata hona chahiye ki search toota ya price galat thi. Chhota path clear bug deta hai.
+Pehla model ek method aur ek screen ko alag width deta hai. Dono lines guess karo.
 
-System test ka data stable hona chahiye. 'Lesson Kitchen' naam aapne test environment mein banaya hai, production ka restaurant nahi. Price 100 ek classroom assumption hai. Agar do testers ek hi restaurant edit karen to result hilne lagega. Isliye system data ko bhi apna rakho, ya read-only fixture use karo jise koi test delete nahi karta. Yeh idea baad mein flaky chapter mein timing aur shared data ke saath judta hai. Abhi yaad rakho: system level dheela aur mehnga hai, isliye usse sirf woh path do jo unit aur integration nahi dekh sakte.
+```java FeeWidth.java run
+public class FeeWidth {
+    public static void main(String[] args) {
+        // lesson model: unit is one fee method, system is the whole checkout screen
+        System.out.println("unit:fee-method");
+        System.out.println("system:checkout-screen");
+    }
+}
+```
 
-### 3.2 Rule pe haan
+Fee method unit hai ya system? Guess karke output padho.
 
-Acceptance testing business language mein hoti hai. Rule: listed price equals the partner sheet for that item. Aap demo dete ho, unit test ka code nahi padhte. Product owner, ya lesson mein aapka classmate jo owner ban raha hai, haan ya naa kehta hai. Haan ka matlab rule is build pe dikha. Naa ka matlab gap hai, jise aap bug ya open question bana dete ho. Acceptance ko automation se replace mat samjho. Automation system level ho sakti hai. Acceptance ek faisla hai ki rule, jaisa business ne kaha, is build mein zinda hai.
+```output
+unit:fee-method
+system:checkout-screen
+```
 
-Acceptance fail hone pe aap technical layer guess mat karo jab tak evidence na ho. Likho: sheet says 100, screen says 90, build id yeh hai. Phir alag se unit aur integration chala kar layer dhoondo. Acceptance ka kaam layer debug karna nahi hai. Uska kaam agreement ko visible rakhna hai. Fresher interview mein yeh line bol sakta hai: I use acceptance to confirm the rule, and I use lower levels to locate the defect. Us line se aap senior ko dikhate ho ki aap char levels ko jaante ho aur unhe ek bug pe order se use karte ho.
+Pehli line `unit:fee-method` hai, kyunki check ek method jitna chauda hai. Doosri line `system:checkout-screen` hai, kyunki checkout screen poora product dikhati hai. Dono ek hi case nahi hain. Method ka total galat ho to pehli width pehle chalti hai. Screen ka total galat ho, aur method theek ho, to doosri width ka kaam hai.
 
-## 4. Level choose karo
+Doosra model tab integration print karta hai jab fee method tax method ko call kare. Total guess karo, phir label.
 
-### 4.1 Pehle sasta
+```java FeeCallsTax.java run
+public class FeeCallsTax {
+    static int tax(int amount) {
+        return amount / 10;
+    }
 
-Level choose karne ka rule: sabse sasta check jo is bug ko pakad sake. Price math unit hai. Column name integration hai. Screen cache system hai. Partner sheet acceptance hai. Aap hamesha unit se shuru karte ho jab rule function mein hai. Agar unit pass hai aur user phir bhi galat price dekhe, to aap bahar badhte ho. Ulta order mehnga hai: pehle poora UI chalana, phir pata chalna ki multiply hi galat tha. Fresher ko yeh discipline interview mein batani chahiye. Sasta pehle, mehnga tab jab sasta andha ho.
+    static int fee(int amount) {
+        return amount + tax(amount);
+    }
 
-Kabhi kabhi unit likhna possible nahi hota kyunki code aapke haath mein nahi hai. Tab aap system se shuru karte ho aur report mein likhte ho ki lower level aapne nahi chala. Yeh bhi sahi hai. Galat yeh hai ki aap system fail ko unit fail bol do bina dekhe. Aapka evidence jahan khatam ho wahi aapka claim khatam hota hai. Zomato jaisi listing app mein aap partner sheet ko acceptance evidence maan sakte ho, lekin sheet ko aap khud invent nahi karte interview ke dauran. Lesson sheet 100 kehti hai. Bas itna kaafi hai.
+    public static void main(String[] args) {
+        // lesson model: integration is the fee method calling the tax method
+        int total = fee(100);
+        if (total == 110) {
+            System.out.println("integration");
+        }
+    }
+}
+```
 
-### 4.2 Suite ka shape
+`fee(100)` tax ko call karti hai. Kaun sa shabd print hoga?
 
-Suite ka shape baad mein test pyramid ke naam se aayega. Pyramid ka matlab hai kai tez unit checks, unse kam service checks, aur bahut kam dheeme UI checks. Abhi seedha idea yahi hai: kai tez unit checks, kuch integration checks, kuch hi system paths, aur bahut kam acceptance demos. Poori baat CI wale track mein hai. Yahan aap sirf levels ko unki cost se jod rahe ho. Agar aapke paas 200 UI cases hain aur 5 unit cases, to aapka shape ulta hai. Fail dheere aayega aur reason chhupa rahega. Lesson target koi official ratio nahi hai. Target yeh hai ki naya rule pehle unit mein jagah maange, UI mein nahi.
+```output
+integration
+```
 
-Aaj ka practice yeh hai ki ek price bug ko char titles mein likho, har level ka ek. Phir mark karo kaun sa title aap pehle chalaoge aur kyun. Agar aap sirf system title likh paate ho, to likho kaun si information missing hai jo unit ke liye chahiye. Yeh gap bhi jawab hai. Levels ka chapter tab complete hai jab aap ek bug ko ek level pe pin kar sako aur doosre level ko deliberately chhod sako. Chhodna skip nahi hai jab aap use report mein likh do. Agle chapter mein types aayenge, jo level se alag sawal hai: aap kis tarah ka check kar rahe ho.
+`tax(100)` `10` deta hai. `fee` usse `100` mein jodti hai, total `110` hai. Tabhi model `integration` print karta hai. Yeh do parts ka contract hai. Agar tax method `10` na de, yeh line print nahi hogi. Unit wala model yeh call karta hi nahi, isliye woh miss uske paas se nikal jaati hai.
 
-## Speak it
+Khud try karo. Checkout screen `110` dikhati hai, par user se `100` ki baat hui thi. Kaun sa level yeh promise pakadta hai, aur unit kyun nahi?
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I will name the test level before I write the case. | Pehle level ka naam, phir case.
-line: A unit checks one calculation with the outside world held still. | Unit ek calculation hai, bahar ki duniya rukti hai.
-line: Integration checks the contract between two parts. | Integration do parts ka contract hai.
-line: A system test walks one user path. | System test ek user path chalta hai.
-line: Acceptance asks whether the business rule is visible on this build. | Acceptance poochti hai rule is build pe dikha ya nahi.
-line: I start with the cheapest check that can catch the bug. | Sabse sasta check pehle jo bug pakad sake.
+:::answer
+Acceptance yeh pakadti hai, kyunki user ka promised kaam `100` tha aur screen `110` dikha rahi hai. Unit fee method ko akela dekhti hai. Woh promise ka record nahi rakhti. System yeh dekh sakti hai ki screen `110` dikhati hai. Promise se match acceptance ka sawal hai.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Har class ko unit keh dena, chahe woh doosre part ko call karti ho.
+- Integration check mein browser aur login jod dena.
+- System pass ko acceptance ki haan samajh lena.
+- Fee ka rule method mein ho aur pehle poori checkout screen chalana.
+- Ek case mein unit aur system dono ke expected result ghol dena.
 
 ## Summary
 
-- **1. Char levels.** Char levels ko ek sentence mein yaad rakho. Unit poochta hai: yeh function is input pe yeh number deta hai? Integration poochta hai: yeh service us table se wahi row padhta hai jo humne likhi? System poochta hai: kya user search karke restaurant khol kar price dekh sakta hai? Acceptance poochta hai: kya yeh price woh hai jisme partner ne haan ki thi? Har sawal ka data alag hota hai. Unit ko fake neighbours chahiye. System ko ek chalti hui build chahiye. Acceptance ko ek likha hua rule chahiye. Aap in sawalon ko ek hi case mein thons doge to expected result dhundla ho jayega.
-- **2. Unit aur integration.** Unit test ka maksad ek rule ko itna chhota rakhna hai ki fail ka reason ek line mein aa jaye. Price function ko restaurant ka naam, network, ya aaj ki date nahi chahiye. Use price aur qty do, result lo. Happy path 25 aur 4 pe 100 hai. Alag case qty zero pe 0 hai, agar rule yahi hai. Negative qty pe aap expect karte ho ki function error de, result ke roop mein koi bada number nahi. Yeh cases baad ke framework chapter mein loop banenge. Abhi aap unhe table mein likho. Unit isliye tez hota hai kyunki bahar ki duniya change nahi karti.
-- **3. System aur acceptance.** System test user ki aankh se chalta hai. Lesson path: search box mein 'Lesson Kitchen' likho, card kholo, price 100 dekho. Aap API ko alag se is path mein prove nahi kar rahe. Aap yeh dekh rahe ho ki saare parts jud kar user ko wahi dikhate hain. Isliye system test kam hote hain. Har ek mein wait, data, aur UI judte hain. Ek path mein ek goal rakho. Search aur payment ko ek case mein mat jodo. Fail hone pe aapko pata hona chahiye ki search toota ya price galat thi. Chhota path clear bug deta hai.
-- **4. Level choose karo.** Level choose karne ka rule: sabse sasta check jo is bug ko pakad sake. Price math unit hai. Column name integration hai. Screen cache system hai. Partner sheet acceptance hai. Aap hamesha unit se shuru karte ho jab rule function mein hai. Agar unit pass hai aur user phir bhi galat price dekhe, to aap bahar badhte ho. Ulta order mehnga hai: pehle poora UI chalana, phir pata chalna ki multiply hi galat tha. Fresher ko yeh discipline interview mein batani chahiye. Sasta pehle, mehnga tab jab sasta andha ho.
-- **5. Edge.** Class ka size level nahi hota. IO shamil ho to unit nahi raha.
+- **Width.** Test level batata hai ki check kitna chauda hai.
+- **Unit.** Ek method, jaise fee method, bahar ki duniya ke bina.
+- **Integration.** Do parts saath, jaise fee method tax method ko call kare.
+- **System aur acceptance.** System poora product hai. Acceptance user ka promised kaam hai.
+- **Model.** Yeh programs labels print karte hain. Yeh test tool nahi hain.
 
-## Practice Questions
+Agla chapter Test Types hai. Wahan sawal yeh hoga ki aap kya pooch rahe ho, chaudai nahi.
 
-1. Char test levels ke naam kya hain?
+## Practice
 
-:::answer
-**Jawab:** Unit, integration, system, aur acceptance. Har ek alag size ka hissa check karta hai.
-
-1. Unit ek function ya calculation hai.
-2. Integration do parts ka contract hai.
-3. System user ka poora path hai.
-4. Acceptance business rule pe haan hai.
-
-**Edges:** Class ka size level nahi hota. IO shamil ho to unit nahi raha.
-:::
-
-2. Price galat ho to aap pehle kaun sa level chalaoge?
+1. Fee ka multiply ek method mein hai aur total galat hai. Pehle kaun sa level chalaoge, aur kyun?
 
 :::answer
-**Jawab:** Agar rule multiply hai to pehle unit. Unit pass ho to integration, phir system.
-
-1. 25 times 4 expected 100 likho.
-2. Unit pass ho to stale row socho.
-3. Screen cache ko system level pe rakho.
-4. Partner sheet ko acceptance pe rakho.
-
-**Edges:** Evidence jahan khatam ho wahi claim khatam karo.
+Pehle unit, kyunki rule ek method mein rehta hai. Fail ka ghar usi method tak rehta hai. Checkout screen tab chalegi jab unit pass ho aur user phir bhi galat total dekhe. Pehle screen chalane se pata late chalta hai ki multiply hi galat tha.
 :::
 
-3. Integration aur system mein farq kya hai?
+2. Fee method akela theek hai, par tax method ko call karte hi total bigadta hai. Yeh kaun si width hai?
 
 :::answer
-**Jawab:** Integration do parts ka contract hai. System user ki aankh se poora path hai.
-
-1. Integration mein browser zaroori nahi.
-2. System mein ek user goal hota hai.
-3. Integration ka expected result ek field ho sakta hai.
-4. System path ko chhota rakho.
-
-**Edges:** Teesra part jodne se integration ka fail dhundla hota hai.
+Yeh integration hai. Do parts ka contract toota hai. Unit tax ko call karta hi nahi, isliye woh miss uske paas se nikal jaati hai. System poori screen hai, aur yahan teesri screen ki zaroorat nahi. Call hi woh width hai.
 :::
 
-4. Acceptance automation ka dusra naam kyun nahi hai?
-
-:::answer
-**Jawab:** Acceptance ek faisla hai ki business rule is build pe dikha. Automation ek tarika hai case ko dobara chalane ka.
-
-1. Acceptance business language mein hoti hai.
-2. Demo path dikhata hai, slides nahi.
-3. Haan ya gap likha jata hai.
-4. Lower levels defect ko locate karte hain.
-
-**Edges:** System suite pass hone ke baad bhi acceptance alag sawal hai.
-:::
-
-5. Shared row integration test mein kya bigadti hai?
-
-:::answer
-**Jawab:** Do tests ek hi id pe likhen to result hilta hai. Har test apna row laye aur le jaye.
-
-1. Known row insert karo.
-2. Service se wahi price expect karo.
-3. Test ke baad row delete karo.
-4. Doosre test ki id alag rakho.
-
-**Edges:** Agar cleanup na ho to agla test stale data pe fail ho sakta hai.
-:::
-
-6. Suite mein cases ki lambai kaise sochoge?
-
-:::answer
-**Jawab:** Unit sabse zyada, integration beech mein, system kam, acceptance bahut kam. Yeh lesson shape hai, official ratio nahi.
-
-1. Naya rule pehle unit maangta hai.
-2. UI tab jab path user ki aankh maange.
-3. 200 UI aur 5 unit ulta shape hai.
-4. Pyramid ka naam baad mein aayega.
-
-**Edges:** Koi company dashboard yahan claim nahi hai.
-:::
-
-## Assignment
-
-Ek lesson price bug likho: sheet 100 kehti hai, screen 90 dikhati hai. Char titles likho, har test level ka ek. Har title ke saath ek line likho ki aap us level pe kya expect karte ho. Mark karo kaun sa level pehle chalega aur kyun. Jis level ko aap nahi chala sakte, uska missing evidence likho. Private company numbers mat use karna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Unit test aur integration test ka farq kya hai?
+Test level kya hota hai?
 ---
-Unit ek calculation ko akela check karta hai. Input aur output kaafi hain. Database, network, aur aaj ki date usme nahi aate. Fail ka reason ek line mein aata hai.
-
-Integration do parts ke contract ko check karta hai. Lesson mein menu service aur table saath aate hain. Unit pass reh sakta hai jab column ka naam badal jaye. Integration woh miss pakadta hai kyunki woh real boundary cross karta hai.
+Test level check ki chaudai hai. Unit ek method hai. Integration do parts ko saath dekhta hai. System poora product hai. Acceptance user ka woh kaam hai jispe promise hua tha. Char naam char tools nahi hain. Ek case mein ek width rakho, taaki fail ka ghar dikhe.
 :::
 
 :::qa
-System test ko chhota kyun rakhte hain?
+Unit aur integration mein farq kya hai?
 ---
-System test user path chalta hai, isliye wait, data, aur screen judte hain. Yeh dheela aur mehnga hota hai. Har naya rule yahan likhoge to suite maintain karna mushkil ho jayega.
-
-Ek path mein ek goal rakho. Search aur payment alag cases hain. Data stable rakho, shared edit mat karo. Saste checks unit aur integration pe pehle likho. System ko wohi path do jo neeche nahi dikhta.
+Unit ek method ko akela check karta hai. Fee method ko amount do aur total lo. Integration tab hai jab fee method tax method ko call kare. Unit pass reh sakta hai jab tax ki jagah fixed number rakha ho. Integration asli call pe contract tod ko pakadta hai.
 :::
 
 :::qa
-Acceptance testing ka output kya hota hai?
+System aur acceptance alag kyun hain?
 ---
-Output ek faisla hai: rule is build pe dikha, ya ek gap hai. Gap bug ya open question ban sakta hai. Yeh unit suite ka green color nahi hai.
-
-Aap sheet aur screen ka number likhte ho, build id likhte ho, aur owner ki haan ya naa likhte ho. Layer ka guess tab likhte ho jab lower level ka evidence ho. Bina evidence ke sirf observation likho.
+System poori checkout screen dekhta hai. Acceptance poochta hai ki user ko woh total dikha jispe baat hui thi. Screen apne aap se match kar sakti hai aur promise se nahi. Isliye system pass hone ke baad bhi acceptance ka haan alag sawal hai.
 :::
 
 :::qa
-Agar code aapke paas nahi hai to level kaise choose karoge?
+Width galat chunne se kya hota hai?
 ---
-Aap system se shuru karte ho kyunki wahi aap chala sakte ho. Report mein likhte ho ki unit aur integration aapne nahi chalaye. Claim evidence pe rukta hai.
-
-Aap screen aur agreed sheet ko compare karte ho. Phir developer se poochte ho ki multiply aur row kaun si build pe hai. Aap system fail ko unit fail nahi kehte. Honesty level ka hissa hai.
+Fail ka ghar chhup jaata hai. Method ka bug poori screen pe dhundhoge to run dheema hoga aur report galat layer likhegi. Do parts ke bug ko unit bol doge to call hui hi nahi. Evidence jahan rukta hai, claim wahi rukta hai.
 :::
-
-:::qa
-Qty zero aur negative qty unit mein kyun alag hain?
----
-Dono ka expected result alag hai. Zero pe total 0 ho sakta hai agar rule yahi hai. Negative pe error aana chahiye, koi bada total nahi.
-
-Ek case mein dono rakhoge to fail yeh nahi batayega kaun sa rule toda. Alag rows se expected result saaf rehta hai. Baad mein yahi rows data-driven loop ban sakti hain.
-:::
-
-:::qa
-Test level aur test type ek hi cheez hai?
----
-Nahi. Level size batata hai: kitna bada hissa. Type tarah batata hai: functional, smoke, sanity, regression, jaise. Dono labels ek case pe lag sakte hain.
-
-Example: system level ka smoke, ya unit level ka regression. Agle chapter types kholtega. Interview mein dono shabdon ko alag rakho taaki scope aur purpose mix na hon.
-:::
-

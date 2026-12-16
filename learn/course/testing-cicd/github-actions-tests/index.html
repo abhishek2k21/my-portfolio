@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Tests in GitHub Actions — Testing in CI/CD" data-title-en="Tests in GitHub Actions — Testing in CI/CD" data-desc-hi="YAML job verify step unit pe mvn -B test ka text hai. Actions start nahi hota. Google ka live workflow nahi hai." data-desc-en="The YAML job verify runs the text mvn -B test on a step named unit. Actions does not start. This is not a live Google workflow." data-chapter="true">
+<html lang="hi" data-title-hi="Tests in GitHub Actions — Testing in CI/CD" data-title-en="Tests in GitHub Actions — Testing in CI/CD" data-desc-hi="GitHub Actions workflow push pe wahi suite ek runner pe chalata hai. Workflow YAML repo mein rehti hai. Yahan koi runner start nahi hota." data-desc-en="A GitHub Actions workflow runs the same suite on a runner when code is pushed. The workflow file is YAML in the repo. No runner starts here." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Tests in GitHub Actions — Testing in CI/CD</title>
-  <meta name="description" content="YAML job verify step unit pe mvn -B test ka text hai. Actions start nahi hota. Google ka live workflow nahi hai.">
+  <meta name="description" content="GitHub Actions workflow push pe wahi suite ek runner pe chalata hai. Workflow YAML repo mein rehti hai. Yahan koi runner start nahi hota.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -71,7 +71,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDET</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">Software Testing Fundamentals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">UI Automation with Selenium &amp; Playwright</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">API Testing with Postman &amp; REST Assured</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><span class="soon"><span class="nav-title">Performance Testing with JMeter &amp; k6</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Testing in CI/CD</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/" data-chapter-link="testing-cicd/suites-in-jenkins"><span class="num">01</span><span class="nav-title"><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/" aria-current="page" data-chapter-link="testing-cicd/github-actions-tests"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/reports/" data-chapter-link="testing-cicd/reports"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/" data-chapter-link="testing-cicd/test-pyramid"><span class="num">04</span><span class="nav-title"><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/quality-gates/" data-chapter-link="testing-cicd/quality-gates"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -88,245 +88,171 @@
       <h1><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Testing in CI/CD</a> · Chapter 2 of 5</p>
-      <p class="lede">YAML job verify step unit pe mvn -B test ka text hai. Actions start nahi hota. Google ka live workflow nahi hai.</p>
+      <p class="lede">GitHub Actions workflow push pe wahi suite ek runner pe chalata hai. Workflow YAML repo mein rehti hai. Yahan koi runner start nahi hota.</p>
       <ul class="meta">
-        <li>12 min read</li>
-        <li><a class="tag" href="../../../search/?tag=github-actions">github-actions</a> <a class="tag" href="../../../search/?tag=yaml">yaml</a> <a class="tag" href="../../../search/?tag=mvn">mvn</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=github-actions">github-actions</a> <a class="tag" href="../../../search/?tag=workflow">workflow</a> <a class="tag" href="../../../search/?tag=push">push</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-yaml-ka-shape">1. YAML ka shape</a><ol><li><a href="#hi-11-job">1.1 Job</a></li><li><a href="#hi-12-steps">1.2 Steps</a></li></ol></li><li><a href="#hi-2-kya-nahi">2. Kya nahi</a><ol><li><a href="#hi-21-secret">2.1 Secret</a></li><li><a href="#hi-22-result-nahi">2.2 Result nahi</a></li></ol></li><li><a href="#hi-3-padhna">3. Padhna</a><ol><li><a href="#hi-31-order">3.1 Order</a></li><li><a href="#hi-32-minute">3.2 Minute</a></li></ol></li><li><a href="#hi-4-yaad">4. Yaad</a><ol><li><a href="#hi-41-checklist">4.1 Checklist</a></li><li><a href="#hi-42-aage">4.2 Aage</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p>GitHub Actions workflow YAML mein hota hai. Is page pe runner start nahi hota. File ka naam tests hai. on push branches main. jobs ke andar verify hai. runs-on ubuntu-latest. steps mein checkout aur unit hain. unit ki run line mvn -B test hai. YAML do-space indent pe hai, tabs nahi, anchors nahi. Yeh Google ka live workflow nahi hai. Unka repo aapne nahi dekha. Example output kehta hai job verify, command mvn -B test, Actions not started. SUCCESS mat likho.</p>
-<p>Jenkins Groovy mein wahi command tha, stage Test. Yahan job verify aur step unit hai. Do files, ek command, dono text. Google Jenkins use karti hai ya Actions, aap assume nahi karte. Aap shape padhte ho. Checkout step code lata hai jab runner ho. Yahan runner nahi hai, isliye code aaya nahi. mvn bhi nahi chala. State phir se not run hai. Fresher green tick dekhne ki ummeed karta hai. Tick tab banta hai jab server ho.</p>
-<h2 id="hi-1-yaml-ka-shape"><a href="#hi-1-yaml-ka-shape">1. YAML ka shape</a></h2>
-<h3 id="hi-11-job"><a href="#hi-11-job">1.1 Job</a></h3>
-<p>on push ka matlab har push pe chalega, jab server ho. Yahan server nahi hai, isliye koi push is file ko trigger nahi karta. Branch sirf main hai. Doosri branch jodna assignment ka kaam ho sakta hai, purani file mein nahi. Google ke andar ke branch names aap nahi jaante. ubuntu-latest ek label hai jo runner image choose karta hai jab runner ho. Aap image download nahi karte. Aap label padhte ho.</p>
-<p>Job ka naam verify isliye hai taaki report mein pata chale yeh test job hai, deploy nahi. Deploy job is file mein nahi hai. Google production ko is yaml se mat chhedo. Ek job kaafi hai. Doosri job jodoge to reader sochega woh bhi chali. Woh nahi chalti. Kam jobs, saaf baat. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h3 id="hi-12-steps"><a href="#hi-12-steps">1.2 Steps</a></h3>
-<p>checkout action code layega jab runner ho. uses actions/checkout@v4 version text hai. Aap version invent karke @v99 mat likhna. Jo file mein hai wahi rakho. unit step ka run maven ko test kehta hai. -B batch hai, koi prompt nahi. Prompt CI mein atak jaata hai, isliye -B yaad rakho, chahe maven chale ya na chale. Yahan nahi chalta. Google ka monorepo path yahan nahi hai. Path jodna jhoot ko invite karta hai.</p>
-<p>Indent do spaces ka hai. Tab YAML ko tod sakta hai. Anchor, yaani &amp; aur *, is file mein nahi hain. List item - name se shuru hota hai. Aap odd indent mat chhodo. Assignment ki nayi file mein bhi do spaces. Google ke linter ka claim nahi. Aap classroom parser ko saaf file dete ho.</p>
-<h2 id="hi-2-kya-nahi"><a href="#hi-2-kya-nahi">2. Kya nahi</a></h2>
-<h3 id="hi-21-secret"><a href="#hi-21-secret">2.1 Secret</a></h3>
-<p>Workflow mein token nahi hai. env block nahi hai. Yeh jaan boojh kar hai. Google ka key is lesson mein nahi aata. Agar koi env SECRET jode, aap hataate ho. sh ya run ke andar curl bhi nahi. Network band hai. Example output mein no secret likho. Jenkins wali file bhi secret-free thi. Dono ko waise hi rakho.</p>
-<p>Assignment: nayi yaml jismein job ka naam search ho, step ka naam unit ho, run mvn -B test ho, branch sirf main ho. Do-space indent. Google package name mat likhna. Secret mat jodna. Purani file mat badalna. Example output: job search, mvn -B test, Actions not started. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h3 id="hi-22-result-nahi"><a href="#hi-22-result-nahi">2.2 Result nahi</a></h3>
-<p>Agle chapter mein 12 tests, 1 failed, 0 skipped lesson assumption honge. Woh is workflow ka run nahi hai. Google ke test count se mat jodo. Jenkins stage ko bhi is yaml ka output mat kaho. Dono ne command share kiya, result nahi. Result tab hota hai jab runner log de. Log nahi hai. Aap not run likhte ho aur file ka naam source rakhte ho.</p>
-<p>Pyramid baad mein aayega. Test pyramid ek shape hai: bahut fast unit checks, kam service checks, aur bahut kam slow UI checks. Is yaml mein sirf unit command ka text hai. Service aur UI steps nahi hain. Unhe jodna abhi nahi. Quality gate bhi baad mein hai: pipeline rule jo release rokta hai jab chuna hua check fail ho. Yeh workflow release nahi rokta, kyunki woh chala hi nahi.</p>
-<h2 id="hi-3-padhna"><a href="#hi-3-padhna">3. Padhna</a></h2>
-<h3 id="hi-31-order"><a href="#hi-31-order">3.1 Order</a></h3>
-<p>Upar se neeche. name, on, jobs, verify, runs-on, steps, checkout, unit. Google ka extra matrix yahan nahi hai. Matrix jodoge to kai OS ka claim ban jaayega. Ek runner label kaafi hai, aur woh bhi text hai. Aap har key ka kaam ek line mein bol sakte ho. Yahi padhna hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>Agar indent toot jaaye to parser ruk jaata hai. Is file ko classroom parser ne padha, yeh aap assume kar sakte ho jab build pass ho, lekin runner pass alag baat hai. Parser ka pass matlab text theek hai. Runner ka pass matlab tests chale. Doosra hua nahi. Dono shabdon ko alag rakho. Google ke green check ko parser pass mat kaho.</p>
-<h3 id="hi-32-minute"><a href="#hi-32-minute">3.2 Minute</a></h3>
-<p>Ek minute: Actions job verify step unit pe mvn -B test ka text hai. Runner start nahi hua. Google workflow nahi hai. Secret nahi hai. State not run hai. Main tick nahi dikhata. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>Jenkins wala stage cousin hai. Command same hai. Result shared nahi. Agla page report ke numbers dikhayega, assumption ke saath. Unhe is yaml se mat jodna. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h2 id="hi-4-yaad"><a href="#hi-4-yaad">4. Yaad</a></h2>
-<h3 id="hi-41-checklist"><a href="#hi-41-checklist">4.1 Checklist</a></h3>
-<p>Char checks. Indent do spaces. Command mvn -B test. Koi secret nahi. State not run. Google story hai. Source yaml hai. Runner nahi hai. Itna Actions chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>Agar koi pooche tests pass hue, bolo not run. Parser ne text padha ho to bhi tests nahi chale. Yeh farq bolo. Tick mat bhejo. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h3 id="hi-42-aage"><a href="#hi-42-aage">4.2 Aage</a></h3>
-<p>Aage report, pyramid, aur gate hain. Koi bhi is yaml ka measured result nahi hai. Aap unhe alag pages pe padhoge. Command yahin yaad rakho. Numbers wahan ke wahan. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<p>Chapter band. Aap yaml dikha sakte ho, indent gin sakte ho, aur not run bol sakte ho. Google account nahi chahiye. Runner nahi chahiye. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
-<p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
-<p>Yeh GitHub Actions YAML hai. Runner start nahi hota. Command mvn -B test hai.</p>
-<figure class="code"><figcaption><span>tests.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: tests
-on:
-  push:
-    branches:
-      - main
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-push-file-ko-bulata-hai">Push file ko bulata hai</a></li><li><a href="#hi-non-zero-exit-fail-hai">Non-zero exit fail hai</a></li><li><a href="#hi-runner-yahan-nahi-hai">Runner yahan nahi hai</a></li><li><a href="#hi-naam-tests-job-test">Naam tests, job test</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Suite ko sirf ek machine pe chalaoge to doosri machine ka code alag result de sakta hai. Workflow wahi suite push pe chalane ka text hai, taaki har push ek jaise step se guzre, aur bina is file ke test ek local aadat reh jaata hai. Interviewer poochta hai workflow trigger kya hai, aur step non-zero pe exit kare to job kya kehti hai. Asli job mein YAML repo mein rehti hai aur review usi file ko padhta hai. Is page pe koi runner start nahi hota.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>GitHub Actions workflow code push hone pe wahi suite ek runner pe chalata hai. Workflow file YAML hai, aur woh repo mein rehti hai. English mein is file ko workflow kehte hain, aur machine ko runner. Is page pe koi runner start nahi hota. Aap file ka shape padhte ho.</p>
+<p>Chhota example: lines <code>on push</code>, <code>job test</code>, aur <code>pass</code> hain. Step ka exit code 1 ho to line <code>fail</code> hai. Yeh lesson words hain. Koi runner ne inhe chalaya nahi.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-push-file-ko-bulata-hai"><a href="#hi-push-file-ko-bulata-hai">Push file ko bulata hai</a></h3>
+<p><code>on: push</code> ka matlab hai jab code push ho, workflow soch sakti hai. Is page pe push hota nahi. Line text hai. Job ka naam <code>test</code> hai. Job woh group hai jo steps chalata hai. Step <code>run: java DeskSuite</code> wahi suite hai jo pichhle chapter ke stage ne bulayi thi. Do files, ek suite. Jenkins wahan nahi chal raha tha, aur yahan runner nahi chal raha. Shape same isliye hai kyunki suite ek hi main hai. Tool alag ho sakta hai. Command ka naam same rehna chahiye, warna aap do alag suites compare karne lagte ho.</p>
+<p>Neeche ki YAML example text hai. Yeh woh run nahi hai jise kisi runner ne start kiya ho. Koi runner yahan start nahi hota.</p>
+<figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: tests
+on: push
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout
-        uses: actions/checkout@v4
-      - name: unit
-        run: mvn -B test</code></pre></figure>
-<p>Example output, CI mein nahi chalta:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name tests
-job verify
-step unit
-command mvn -B test
-Actions not started
-not a Google workflow</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
-<p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
-<p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This Actions file is text. The runner does not start." aria-label="Play: This Actions file is text. The runner does not start.">🔊</button><span class="speak__say">This Actions file is text. The runner does not start.</span><span class="speak__gloss">Yeh Actions file text hai. Runner start nahi hota.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The unit step says mvn -B test." aria-label="Play: The unit step says mvn -B test.">🔊</button><span class="speak__say">The unit step says mvn -B test.</span><span class="speak__gloss">Unit step mvn -B test kehta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Two-space indent, no tabs, no anchors." aria-label="Play: Two-space indent, no tabs, no anchors.">🔊</button><span class="speak__say">Two-space indent, no tabs, no anchors.</span><span class="speak__gloss">Do-space indent, tabs nahi, anchors nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="There is no secret in the workflow." aria-label="Play: There is no secret in the workflow.">🔊</button><span class="speak__say">There is no secret in the workflow.</span><span class="speak__gloss">Workflow mein secret nahi hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A parser pass is not a runner pass." aria-label="Play: A parser pass is not a runner pass.">🔊</button><span class="speak__say">A parser pass is not a runner pass.</span><span class="speak__gloss">Parser pass runner pass nahi hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is not a live Google workflow." aria-label="Play: This is not a live Google workflow.">🔊</button><span class="speak__say">This is not a live Google workflow.</span><span class="speak__gloss">Yeh Google ka live workflow nahi hai.</span></li></ul>
-  </div>
-<p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
+      - name: suite
+        run: java DeskSuite</code></pre></figure>
+<h3 id="hi-non-zero-exit-fail-hai"><a href="#hi-non-zero-exit-fail-hai">Non-zero exit fail hai</a></h3>
+<p>Step jab process ko khatam karta hai, process ek exit code chhodta hai. Zero ka matlab lesson mein pass hai. Zero ke alawa, jaise 1, fail hai. Wajah yeh hai ki tool result ko number se padhta hai, aapki line &quot;it looked fine&quot; se nahi. Program doosri file mein code 1 ko <code>fail</code> banata hai. Yeh GitHub ka red cross nahi hai. Yeh rule hai. Agar aap non-zero ko pass likh do, workflow jhoot bolegi. Suite fail hui aur badge green dikhega. Isliye fail alag word hai.</p>
+<h3 id="hi-runner-yahan-nahi-hai"><a href="#hi-runner-yahan-nahi-hai">Runner yahan nahi hai</a></h3>
+<p><code>runs-on: ubuntu-latest</code> ek label hai ki job kis tarah ki machine maangegi, jab runner ho. Runner is page pe hai hi nahi. Label ko machine mat samajhna. File review hoti hai. Run nahi hota. Isliye <code>pass</code> lesson word hai, kisi job ka live status nahi. Actions aur Jenkins dono is build mein start nahi hote. Aap dono shapes padh sakte ho. Ek ke result ko doosre ka log mat kehna.</p>
+<h3 id="hi-naam-tests-job-test"><a href="#hi-naam-tests-job-test">Naam tests, job test</a></h3>
+<p>Workflow ka naam <code>tests</code> hai taaki file dhoondhi ja sake. Job ka naam <code>test</code> hai taaki step ka group dikhe. Dono ko ek word mat banao. Workflow file hai. Job us file ke andar ka group hai. Step us group ki ek line hai, <code>java DeskSuite</code>. Yahi naam Jenkins wale example text mein tha. Do files ek suite ka naam rakhti hain, taaki aap yeh na socho ki Actions ne koi doosri suite chala di. Dono jagah process start nahi hua. <code>runs-on: ubuntu-latest</code> machine ka waada hai, machine khud nahi. Jab runner ho, controller is label ki machine maangta hai. Yahan runner nahi hai, isliye label text hai. Exit code usi step ka hota hai, file ka nahi. File hamesha wahi rehti hai. Code 1 step ke process ka jawab hota, jab process chale. Program woh jawab lesson word <code>fail</code> se dikhata hai. Zero ko chhod kar har code fail hai, is lesson mein, kyunki tool number padhta hai.</p>
+<p>YAML example text hai. Neeche koi live log nahi hai. Jo Java program print karta hai woh lesson words hain, runner ka output nahi.</p>
+<table><thead><tr><th></th><th>Workflow file</th><th>Started runner</th></tr></thead><tbody><tr><td>Kya hai</td><td>Repo mein YAML</td><td>Ek machine jo step chalaye</td></tr><tr><td>Syntax</td><td><code>name: tests</code></td><td>A live job log</td></tr><tr><td>Kab use karo</td><td>Is page pe shape padhni ho</td><td>Jab sach mein runner ho</td></tr><tr><td>Speed ya memory</td><td>Text, koi process nahi</td><td>Step ka time aur exit code</td></tr><tr><td>Common pitfall</td><td>File ko green job keh dena</td><td>Non-zero ko pass likh dena</td></tr></tbody></table>
+<p>Is page pe workflow file chuno, kyunki koi runner start nahi hota aur review ke liye YAML hi hai. File ko badge mat banao. Badge tab banta hai jab runner step khatam kare aur exit code de. Yahan woh khatam hua hi nahi. Isliye <code>pass</code> program ki teesri line lesson word hai, green icon nahi.</p>
+<p><code>on push</code>, <code>job test</code>, aur <code>pass</code> lesson words hain. Yeh kisi company ki pipeline ka status nahi hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehla program push, job, aur pass print karta hai. Teesri line kya hogi?</p>
+<figure class="code"><figcaption><span>PushJob.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PushJob {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a push starts the test job in this lesson text</span>
+        System.out.println(<span class="tok-s">&quot;on push&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;job test&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>on push
+job test
+pass</code></pre></figure>
+<p>Pehli line trigger hai, push. Doosri job ka naam hai, test. Teesri lesson word pass hai. Koi runner start nahi hua. <code>pass</code> live status nahi hai. Yeh file ke shape ka padhna hai. YAML ka naam tests hai, aur yeh program us naam ko alag se job test ke saath dikhata hai taaki file aur group ek na ban jayein.</p>
+<p>Doosra program exit code 1 dekhta hai. Word kya hoga?</p>
+<figure class="code"><figcaption><span>StepExit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StepExit {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a non-zero exit code is a fail</span>
+        <span class="tok-k">int</span> code = <span class="tok-n">1</span>;
+        <span class="tok-k">if</span> (code != <span class="tok-n">0</span>) {
+            System.out.println(<span class="tok-s">&quot;fail&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
+<p>Code 1 zero nahi hai, isliye line <code>fail</code> hai. Zero hota to <code>pass</code> hota. Non-zero ko pass mat likhna. Yeh GitHub ka icon nahi hai. Yeh lesson ka rule hai, aur koi runner nahi chala.</p>
+<p>Khud try karo. Exit code 0 ho to doosra program kya print karega?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>0 zero ke barabar hai, isliye condition fail wali branch pe nahi jaati. Word <code>pass</code> hoga. Yeh phir bhi lesson word hai. Koi runner start nahi hota, aur YAML example text rehti hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>YAML file ko green job keh dena. Koi runner start nahi hua.</li><li>Non-zero exit ko pass likh dena. Zero ke alawa fail hai.</li><li><code>runs-on</code> ko is page ki live machine maan lena. Woh label hai.</li><li>Jenkins ke stage ko Actions ka log keh dena. Dono example text hain, alag files.</li><li>Workflow ka naam <code>tests</code> hata dena. Naam hi file ko dhoondhne deta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. YAML ka shape.</strong> on push ka matlab har push pe chalega, jab server ho. Yahan server nahi hai, isliye koi push is file ko trigger nahi karta. Branch sirf main hai. Doosri branch jodna assignment ka kaam ho sakta hai, purani file mein nahi. Google ke andar ke branch names aap nahi jaante. ubuntu-latest ek label hai jo runner image choose karta hai jab runner ho. Aap image download nahi karte. Aap label padhte ho.</li><li><strong>2. Kya nahi.</strong> Workflow mein token nahi hai. env block nahi hai. Yeh jaan boojh kar hai. Google ka key is lesson mein nahi aata. Agar koi env SECRET jode, aap hataate ho. sh ya run ke andar curl bhi nahi. Network band hai. Example output mein no secret likho. Jenkins wali file bhi secret-free thi. Dono ko waise hi rakho.</li><li><strong>3. Padhna.</strong> Upar se neeche. name, on, jobs, verify, runs-on, steps, checkout, unit. Google ka extra matrix yahan nahi hai. Matrix jodoge to kai OS ka claim ban jaayega. Ek runner label kaafi hai, aur woh bhi text hai. Aap har key ka kaam ek line mein bol sakte ho. Yahi padhna hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>4. Yaad.</strong> Char checks. Indent do spaces. Command mvn -B test. Koi secret nahi. State not run. Google story hai. Source yaml hai. Runner nahi hai. Itna Actions chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>5. Edge.</strong> checkout action code layega jab runner ho.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Job aur command kya hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Job verify hai. Step unit pe mvn -B test hai. Runner start nahi hota.</p>
-<ol><li>Google workflow nahi hai.</li><li>SUCCESS mat likho.</li><li>Branch main hai.</li><li>State not run hai.</li></ol>
-<p><strong>Edges:</strong> Deploy job nahi hai.</p></div></details>
-<ol start="2"><li>Indent ka rule kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do spaces. Tabs nahi. Anchors nahi. List - name se shuru.</p>
-<ol><li>@v99 invent nahi karte.</li><li>Odd indent mat chhodo.</li><li>Parser pass runner pass nahi hai.</li><li>Linter claim nahi.</li></ol>
-<p><strong>Edges:</strong> Path mat jodo.</p></div></details>
-<ol start="3"><li>Secret kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Token aur env is lesson mein nahi aate. curl bhi nahi. Network band hai.</p>
-<ol><li>Jenkins file bhi secret-free hai.</li><li>SECRET jode to hatao.</li><li>Example output no secret.</li><li>Package name mat likho.</li></ol>
-<p><strong>Edges:</strong> Key Google se nahi aati.</p></div></details>
-<ol start="4"><li>12 tests is file mein kyun nahi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh agle report ka assumption hai. Is yaml ka run nahi. Log nahi hai.</p>
-<ol><li>Command share hua, result nahi.</li><li>Jenkins output nahi hai.</li><li>Source file ka naam hai.</li><li>Tick nahi dikhate.</li></ol>
-<p><strong>Edges:</strong> Google test count claim nahi.</p></div></details>
-<ol start="5"><li>Jenkins se kya farq hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Wahan Groovy stage Test. Yahan YAML job verify. Command same. Dono not started.</p>
-<ol><li>Cousin hai, copy nahi.</li><li>Tool assume nahi karte.</li><li>Matrix nahi hai.</li><li>Ek runner label text hai.</li></ol>
-<p><strong>Edges:</strong> Result shared nahi.</p></div></details>
-<ol start="6"><li>Parser pass aur runner pass?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Parser text theek kehta hai. Runner tests chalata hai. Runner hua nahi.</p>
-<ol><li>Google green check parser nahi hai.</li><li>not run bolo.</li><li>Tick mat bhejo.</li><li>-B prompt rokta hai.</li></ol>
-<p><strong>Edges:</strong> Prompt CI ko atka sakta hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Nayi yaml: job search, step unit, run mvn -B test, branch main. Do spaces. Secret nahi. Google package name nahi. Purani file mat badalna. Example output: job search, mvn -B test, Actions not started.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Yeh workflow kya karti hai?</summary><div class="qa__a prose"><p>Yeh text hai. Job verify, step unit, run mvn -B test. Runner start nahi hota.</p>
-<p>Google ka live workflow nahi hai. State not run hai. Tick mat dikhao.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>YAML indent kya hai?</summary><div class="qa__a prose"><p>Do spaces. Tabs nahi. Anchors nahi. Odd indent parser ko rokta hai.</p>
-<p>Parser pass ka matlab text theek hai. Runner pass alag hai aur yahan hua nahi.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Secret kyun nahi daalte?</summary><div class="qa__a prose"><p>Token aur env is lesson ke nahi hain. curl bhi nahi. Network band rehta hai.</p>
-<p>Jenkins file bhi secret-free hai. Dono ko waise hi rakho.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Jenkins se farq kya hai?</summary><div class="qa__a prose"><p>Groovy stage Test wahan hai. YAML job verify yahan hai. Command same hai.</p>
-<p>Result shared nahi. Dono not started. Tool assume nahi karte.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>12 tests yahan kyun nahi?</summary><div class="qa__a prose"><p>Woh report chapter ka assumption hai. Is yaml ka log nahi hai.</p>
-<p>Google count claim nahi. Source file ka naam hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Quality gate is file se kyun nahi rukta?</summary><div class="qa__a prose"><p>Gate release rokta hai jab check fail ho. Yeh workflow chala hi nahi.</p>
-<p>Pyramid bhi alag page hai: bahut unit, kam service, bahut kam UI.</p></div></details></div>
+<ul><li><strong>Workflow.</strong> Push pe suite chalane ka text YAML hai, repo mein. Naam <code>tests</code> hai.</li><li><strong>Job.</strong> Job <code>test</code> steps chalati hai. Step <code>java DeskSuite</code> wahi suite hai.</li><li><strong>Exit code.</strong> Zero pass hai. Non-zero <code>fail</code> hai. Program code 1 pe fail print karta hai.</li><li><strong>No runner.</strong> Is page pe koi runner start nahi hota. <code>pass</code> lesson word hai.</li><li><strong>Same suite.</strong> Pichhla stage aur yeh job ek hi suite ka naam rakhte hain. Tool alag hai.</li></ul>
+<p>Agla chapter Reading a Test Report hai. Wahan pass, fail, aur skip alag counts hain, aur skip ko pass nahi kahenge.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>on: push</code> is page pe live trigger kyun nahi hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>YAML example text hai. Koi push yahan hota nahi, aur koi runner start nahi hota. <code>on push</code> file ka shape hai. Program wahi teen lesson lines print karta hai: on push, job test, aur pass. Pass live status nahi hai.</p></div></details>
+<ol start="2"><li>Exit code 1 pe program kya print karta hai, aur zero se farak kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Program <code>fail</code> print karta hai, kyunki 1 zero nahi hai. Zero lesson mein pass hai. Non-zero ko pass likhoge to suite fail hone pe bhi job green dikhegi. Yeh GitHub ka icon nahi hai. Runner start nahi hota.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>GitHub Actions workflow suite ko kab chalata hai?</summary><div class="qa__a prose"><p>Jab code push ho, workflow ka text job test ko sochta hai. Job ka step java DeskSuite hai, wahi suite jo Jenkins stage ne bulayi thi. Is page pe koi runner start nahi hota. YAML repo mein rehti hai aur example text hai. on push, job test, aur pass lesson words hain, live status nahi.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Step ka non-zero exit kyun fail hai?</summary><div class="qa__a prose"><p>Runner, jab ho, process ka exit code padhta hai. Zero pass hai. 1 jaise code fail hain. It looked fine kaafi nahi, kyunki tool number padhta hai. Program code 1 pe fail print karta hai. Yeh red cross ka screenshot nahi hai. Koi runner yahan chala nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Workflow file aur started runner mein farak kya hai?</summary><div class="qa__a prose"><p>File repo ki YAML hai. Aap use review karte ho bina run ke. Started runner ek machine hai jo step chalati hai aur exit code deti hai. Is page pe runner hai hi nahi, isliye aap file chunte ho. runs-on ek label hai, live machine nahi. Pass ko job status mat kehna.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Jenkins stage aur Actions job ko ek log kyun nahi kehte?</summary><div class="qa__a prose"><p>Dono example text hain, alag files mein. Dono java DeskSuite ka naam rakhte hain, isliye suite same hai. Jenkins wahan nahi chal raha tha, aur yahan runner nahi chalta. Ek ke word pass ko doosre ka log mat banana. Har file apna shape dikhati hai, apna result nahi.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../suites-in-jenkins/"><span>Pichla</span><strong>A Test Stage in Jenkins</strong></a><a class="pager__next" href="../reports/"><span>Agla</span><strong>Reading a Test Report</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Testing in CI/CD</a> · Chapter 2 of 5</p>
-      <p class="lede">The YAML job verify runs the text mvn -B test on a step named unit. Actions does not start. This is not a live Google workflow.</p>
+      <p class="lede">A GitHub Actions workflow runs the same suite on a runner when code is pushed. The workflow file is YAML in the repo. No runner starts here.</p>
       <ul class="meta">
-        <li>12 min read</li>
-        <li><a class="tag" href="../../../search/?tag=github-actions">github-actions</a> <a class="tag" href="../../../search/?tag=yaml">yaml</a> <a class="tag" href="../../../search/?tag=mvn">mvn</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=github-actions">github-actions</a> <a class="tag" href="../../../search/?tag=workflow">workflow</a> <a class="tag" href="../../../search/?tag=push">push</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-shape-of-the-yaml">1. Shape of the YAML</a><ol><li><a href="#en-11-the-job">1.1 The job</a></li><li><a href="#en-12-the-steps">1.2 The steps</a></li></ol></li><li><a href="#en-2-what-you-skip">2. What you skip</a><ol><li><a href="#en-21-a-secret">2.1 A secret</a></li><li><a href="#en-22-not-a-result">2.2 Not a result</a></li></ol></li><li><a href="#en-3-how-you-read-it">3. How you read it</a><ol><li><a href="#en-31-the-order">3.1 The order</a></li><li><a href="#en-32-one-minute">3.2 One minute</a></li></ol></li><li><a href="#en-4-remember">4. Remember</a><ol><li><a href="#en-41-checklist">4.1 Checklist</a></li><li><a href="#en-42-next">4.2 Next</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>A GitHub Actions workflow lives in YAML. On this page the runner does not start. The file name is tests. It triggers on push to the branch main. Inside jobs there is verify. runs-on is ubuntu-latest. The steps are checkout and unit. The run line of unit is mvn -B test. The YAML uses a two-space indent, no tabs, and no anchors. This is not a live Google workflow. You have not seen their repo. The example output says job verify, command mvn -B test, Actions not started. Do not write SUCCESS.</p>
-<p>The Jenkins Groovy had the same command, inside stage Test. Here the job is verify and the step is unit. Two files, one command, both text. Whether a company like Google uses Jenkins or Actions, you do not assume. You read the shape. The checkout step would fetch code when a runner exists. There is no runner here, so no code arrived. Maven did not run either. The state is not run again. A fresher expects a green tick. A tick appears when a server exists.</p>
-<h2 id="en-1-shape-of-the-yaml"><a href="#en-1-shape-of-the-yaml">1. Shape of the YAML</a></h2>
-<h3 id="en-11-the-job"><a href="#en-11-the-job">1.1 The job</a></h3>
-<p>on push means it would run on every push, when a server exists. There is no server here, so no push triggers this file. The only branch is main. Adding another branch can be the assignment, not an edit of the old file. You do not know internal branch names at Google. ubuntu-latest is a label that would pick a runner image when a runner exists. You do not download an image. You read the label.</p>
-<p>The job name verify exists so a report can see this is a test job, not a deploy. There is no deploy job in this file. Do not touch a Google production system from this yaml. One job is enough. If you add a second job, the reader will think it also ran. It does not run. Fewer jobs, a clearer point.</p>
-<h3 id="en-12-the-steps"><a href="#en-12-the-steps">1.2 The steps</a></h3>
-<p>The checkout action would fetch code when a runner exists. uses actions/checkout@v4 is version text. Do not invent @v99. Keep what the file already has. The unit step's run tells maven to test. -B is batch, so there is no prompt. A prompt can stall CI, so remember -B, whether maven runs or not. Here it does not run. There is no Google monorepo path here. Adding a path invites a lie.</p>
-<p>The indent is two spaces. A tab can break YAML. There is no anchor, which means no &amp; and no *, in this file. A list item starts with - name. Do not leave an odd indent. In the assignment's new file, keep two spaces too. There is no claim about a Google linter. You give the classroom parser a clean file.</p>
-<h2 id="en-2-what-you-skip"><a href="#en-2-what-you-skip">2. What you skip</a></h2>
-<h3 id="en-21-a-secret"><a href="#en-21-a-secret">2.1 A secret</a></h3>
-<p>The workflow has no token. There is no env block. That is on purpose. A Google key does not belong in this lesson. If someone adds env SECRET, you remove it. There is no curl inside run either. The network stays closed. Write no secret in the example output. The Jenkins file was secret-free too. Keep both that way.</p>
-<p>Assignment: a new yaml whose job name is search, whose step name is unit, whose run is mvn -B test, and whose only branch is main. Two-space indent. Do not write a Google package name. Do not add a secret. Do not edit the old file. Example output: job search, mvn -B test, Actions not started.</p>
-<h3 id="en-22-not-a-result"><a href="#en-22-not-a-result">2.2 Not a result</a></h3>
-<p>The next chapter will have 12 tests, 1 failed, and 0 skipped as a lesson assumption. That is not a run of this workflow. Do not join it to a Google test count. Do not call the Jenkins stage the output of this yaml either. The two shared a command, not a result. A result exists when a runner gives a log. There is no log. You write not run and you keep the file name as the source.</p>
-<p>The pyramid comes later. A test pyramid is a shape: many fast unit checks, fewer service checks, and very few slow UI checks. This yaml has only the text of a unit command. There are no service or UI steps. Do not add them yet. A quality gate also comes later: a pipeline rule that stops a release when a chosen check fails. This workflow does not stop a release, because it never ran.</p>
-<h2 id="en-3-how-you-read-it"><a href="#en-3-how-you-read-it">3. How you read it</a></h2>
-<h3 id="en-31-the-order"><a href="#en-31-the-order">3.1 The order</a></h3>
-<p>Top to bottom. name, on, jobs, verify, runs-on, steps, checkout, unit. There is no extra matrix from Google here. If you add a matrix, it becomes a claim about many operating systems. One runner label is enough, and even that is text. You can say the job of each key in one line. That is the reading.</p>
-<p>If the indent breaks, the parser stops. You can treat this file as readable by the classroom parser when the check passes, but a runner pass is a different thing. A parser pass means the text is fine. A runner pass means the tests ran. The second one did not happen. Keep the two words apart. Do not call a Google green check a parser pass.</p>
-<h3 id="en-32-one-minute"><a href="#en-32-one-minute">3.2 One minute</a></h3>
-<p>One minute: the Actions job verify has the text mvn -B test on the step unit. The runner did not start. It is not a Google workflow. There is no secret. The state is not run. You do not show a tick. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<p>The Jenkins stage is a cousin. The command is the same. The result is not shared. The next page will show report numbers, with an assumption. Do not join them to this yaml. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h2 id="en-4-remember"><a href="#en-4-remember">4. Remember</a></h2>
-<h3 id="en-41-checklist"><a href="#en-41-checklist">4.1 Checklist</a></h3>
-<p>Four checks. Indent is two spaces. The command is mvn -B test. There is no secret. The state is not run. Google is the story. The source is the yaml. There is no runner. That is the Actions chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<p>If someone asks whether the tests passed, say not run. Even if a parser read the text, the tests did not run. Say that difference. Do not send a tick. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h3 id="en-42-next"><a href="#en-42-next">4.2 Next</a></h3>
-<p>Ahead are the report, the pyramid, and the gate. None of them is a measured result of this yaml. You will read them on separate pages. Remember the command here. Leave the numbers where they are. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<p>The chapter closes. You can show the yaml, count the indent, and say not run. You do not need a Google account. You do not need a runner. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
-<p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
-<p>This is GitHub Actions YAML. The runner does not start. The command is mvn -B test.</p>
-<figure class="code"><figcaption><span>tests.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: tests
-on:
-  push:
-    branches:
-      - main
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-a-push-is-what-the-file-names">A push is what the file names</a></li><li><a href="#en-a-non-zero-exit-is-a-fail">A non-zero exit is a fail</a></li><li><a href="#en-there-is-no-runner-here">There is no runner here</a></li><li><a href="#en-the-name-tests-the-job-test">The name tests, the job test</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>If you only run the suite on one machine, code on another machine can get a different result. A workflow is the text that runs the same suite on a push, so every push goes through the same step, and without that file the test stays a local habit. An interviewer asks what the workflow trigger is, and what the job says when a step exits non-zero. Where you'll see this in a real job: the YAML lives in the repo and a review reads that file. No runner starts on this page.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A GitHub Actions workflow runs the same suite on a runner when code is pushed. The workflow file is YAML, and it lives in the repo. The English name for this file is workflow, and the machine is a runner. No runner starts on this page. You read the shape of the file.</p>
+<p>Tiny example: the lines are <code>on push</code>, <code>job test</code>, and <code>pass</code>. When a step's exit code is 1, the line is <code>fail</code>. These are lesson words. No runner executed them.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-a-push-is-what-the-file-names"><a href="#en-a-push-is-what-the-file-names">A push is what the file names</a></h3>
+<p><code>on: push</code> means the workflow can be considered when code is pushed. No push happens on this page. The line is text. The job name is <code>test</code>. A job is the group that runs steps. The step <code>run: java DeskSuite</code> is the same suite the stage in the previous chapter called. Two files, one suite. Jenkins was not running there, and no runner is running here. The shape is the same because the suite is one main. The tool can be different. The command name should stay the same, or you start comparing two different suites.</p>
+<p>The YAML below is example text. It is not a run a runner started. No runner starts here.</p>
+<figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: tests
+on: push
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout
-        uses: actions/checkout@v4
-      - name: unit
-        run: mvn -B test</code></pre></figure>
-<p>Example output, not run in CI:</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name tests
-job verify
-step unit
-command mvn -B test
-Actions not started
-not a Google workflow</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
-<p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
-<p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="note speak" data-speak-box>
-    <div class="speak__bar">
-      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
-      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
-      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
-      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
-    </div>
-    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This Actions file is text. The runner does not start." aria-label="Play: This Actions file is text. The runner does not start.">🔊</button><span class="speak__say">This Actions file is text. The runner does not start.</span><span class="speak__gloss">Text, not a runner.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The unit step says mvn -B test." aria-label="Play: The unit step says mvn -B test.">🔊</button><span class="speak__say">The unit step says mvn -B test.</span><span class="speak__gloss">The command is mvn -B test.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Two-space indent, no tabs, no anchors." aria-label="Play: Two-space indent, no tabs, no anchors.">🔊</button><span class="speak__say">Two-space indent, no tabs, no anchors.</span><span class="speak__gloss">Two spaces, no tabs.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="There is no secret in the workflow." aria-label="Play: There is no secret in the workflow.">🔊</button><span class="speak__say">There is no secret in the workflow.</span><span class="speak__gloss">No secret.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A parser pass is not a runner pass." aria-label="Play: A parser pass is not a runner pass.">🔊</button><span class="speak__say">A parser pass is not a runner pass.</span><span class="speak__gloss">Parser is not the runner.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is not a live Google workflow." aria-label="Play: This is not a live Google workflow.">🔊</button><span class="speak__say">This is not a live Google workflow.</span><span class="speak__gloss">Not a live workflow.</span></li></ul>
-  </div>
-<p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
+      - name: suite
+        run: java DeskSuite</code></pre></figure>
+<h3 id="en-a-non-zero-exit-is-a-fail"><a href="#en-a-non-zero-exit-is-a-fail">A non-zero exit is a fail</a></h3>
+<p>When a step finishes a process, the process leaves an exit code. Zero means pass in this lesson. Anything other than zero, such as 1, is fail. The reason is that the tool reads the result as a number, not as your line it looked fine. The second program turns code 1 into <code>fail</code>. This is not a red cross from GitHub. It is the rule. If you write a non-zero code as pass, the workflow would lie. The suite failed and the badge would look green. That is why fail is its own word.</p>
+<h3 id="en-there-is-no-runner-here"><a href="#en-there-is-no-runner-here">There is no runner here</a></h3>
+<p><code>runs-on: ubuntu-latest</code> is a label for the kind of machine the job would ask for, when a runner exists. There is no runner on this page. Do not treat the label as a machine. The file is what you review. The run does not happen. That is why <code>pass</code> is a lesson word, not a live status of a job. Actions and Jenkins do not start in this build. You can read both shapes. Do not call one file's result the other file's log.</p>
+<h3 id="en-the-name-tests-the-job-test"><a href="#en-the-name-tests-the-job-test">The name tests, the job test</a></h3>
+<p>The workflow name is <code>tests</code> so the file can be found. The job name is <code>test</code> so the group of steps is visible. Do not fold them into one word. The workflow is the file. The job is a group inside that file. The step is one line in that group, <code>java DeskSuite</code>. That same name was in the Jenkins example text. The two files keep one suite name, so you do not think Actions ran some other suite. In both places no process started. <code>runs-on: ubuntu-latest</code> is a promise of a machine, not the machine itself. When a runner exists, a controller asks for a machine with that label. There is no runner here, so the label is text. An exit code belongs to that step, not to the file. The file stays as it was. Code 1 would be the answer from the step's process, when a process runs. The program shows that answer as the lesson word <code>fail</code>. Every code other than zero is fail, in this lesson, because the tool reads the number.</p>
+<p>The YAML is example text. There is no live log under it. What the Java program prints are lesson words, not a runner's output.</p>
+<table><thead><tr><th></th><th>Workflow file</th><th>Started runner</th></tr></thead><tbody><tr><td>What it is</td><td>YAML in the repo</td><td>A machine that runs the step</td></tr><tr><td>Syntax</td><td><code>name: tests</code></td><td>A live job log</td></tr><tr><td>When to use</td><td>You are reading the shape on this page</td><td>When a runner really exists</td></tr><tr><td>Speed or memory</td><td>Text, no process</td><td>The step's time and exit code</td></tr><tr><td>Common pitfall</td><td>Calling the file a green job</td><td>Writing non-zero as pass</td></tr></tbody></table>
+<p>Pick the workflow file on this page, because no runner starts and the YAML is what you review.</p>
+<p><code>on push</code>, <code>job test</code>, and <code>pass</code> are lesson words. They are not the status of a company's pipeline.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The first program prints push, the job, and pass. What will the third line be?</p>
+<figure class="code"><figcaption><span>PushJob.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PushJob {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a push starts the test job in this lesson text</span>
+        System.out.println(<span class="tok-s">&quot;on push&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;job test&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>on push
+job test
+pass</code></pre></figure>
+<p>The first line is the trigger, push. The second is the job name, test. The third is the lesson word pass. No runner started. <code>pass</code> is not a live status. This is a reading of the file's shape.</p>
+<p>The second program looks at exit code 1. What will the word be?</p>
+<figure class="code"><figcaption><span>StepExit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StepExit {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a non-zero exit code is a fail</span>
+        <span class="tok-k">int</span> code = <span class="tok-n">1</span>;
+        <span class="tok-k">if</span> (code != <span class="tok-n">0</span>) {
+            System.out.println(<span class="tok-s">&quot;fail&quot;</span>);
+        } <span class="tok-k">else</span> {
+            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
+<p>Code 1 is not zero, so the line is <code>fail</code>. Zero would be <code>pass</code>. Do not write a non-zero code as pass. This is not a GitHub icon. It is the lesson rule, and no runner ran.</p>
+<p>Try it yourself. If the exit code is 0, what does the second program print?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>0 is equal to zero, so the condition does not take the fail branch. The word is <code>pass</code>. This is still a lesson word. No runner starts, and the YAML stays example text.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Calling the YAML file a green job. No runner started.</li><li>Writing a non-zero exit as pass. Anything other than zero is fail.</li><li>Treating <code>runs-on</code> as a live machine on this page. It is a label.</li><li>Calling the Jenkins stage an Actions log. Both are example text, in different files.</li><li>Dropping the workflow name <code>tests</code>. The name is how you find the file.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. Shape of the YAML.</strong> on push means it would run on every push, when a server exists. There is no server here, so no push triggers this file. The only branch is main. Adding another branch can be the assignment, not an edit of the old file. You do not know internal branch names at Google. ubuntu-latest is a label that would pick a runner image when a runner exists. You do not download an image. You read the label.</li><li><strong>2. What you skip.</strong> The workflow has no token. There is no env block. That is on purpose. A Google key does not belong in this lesson. If someone adds env SECRET, you remove it. There is no curl inside run either. The network stays closed. Write no secret in the example output. The Jenkins file was secret-free too. Keep both that way.</li><li><strong>3. How you read it.</strong> Top to bottom. name, on, jobs, verify, runs-on, steps, checkout, unit. There is no extra matrix from Google here. If you add a matrix, it becomes a claim about many operating systems. One runner label is enough, and even that is text. You can say the job of each key in one line. That is the reading.</li><li><strong>4. Remember.</strong> Four checks. Indent is two spaces. The command is mvn -B test. There is no secret. The state is not run. Google is the story. The source is the yaml. There is no runner. That is the Actions chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</li><li><strong>5. Edge.</strong> A key does not come from Google here.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>What are the job and the command?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The job is verify. The unit step has mvn -B test. The runner does not start.</p>
-<ol><li>It is not a Google workflow.</li><li>Do not write SUCCESS.</li><li>The branch is main.</li><li>The state is not run.</li></ol>
-<p><strong>Edges:</strong> There is no deploy job.</p></div></details>
-<ol start="2"><li>What is the indent rule?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Two spaces. No tabs. No anchors. A list starts with - name.</p>
-<ol><li>You do not invent @v99.</li><li>Do not leave an odd indent.</li><li>A parser pass is not a runner pass.</li><li>There is no linter claim.</li></ol>
-<p><strong>Edges:</strong> Do not add a path.</p></div></details>
-<ol start="3"><li>Why is there no secret?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A token and an env do not belong in this lesson. No curl either. The network stays closed.</p>
-<ol><li>The Jenkins file is secret-free too.</li><li>If someone adds SECRET, remove it.</li><li>The example output says no secret.</li><li>Do not write a package name.</li></ol>
-<p><strong>Edges:</strong> A key does not come from Google here.</p></div></details>
-<ol start="4"><li>Why are 12 tests not in this file?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> That is an assumption in the next report. Not a run of this yaml. There is no log.</p>
-<ol><li>The command was shared, not the result.</li><li>It is not Jenkins output.</li><li>The source is the file name.</li><li>You do not show a tick.</li></ol>
-<p><strong>Edges:</strong> There is no Google test count claim.</p></div></details>
-<ol start="5"><li>What is the difference from Jenkins?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> There, a Groovy stage Test. Here, a YAML job verify. The command is the same. Both are not started.</p>
-<ol><li>It is a cousin, not a copy.</li><li>You do not assume the tool.</li><li>There is no matrix.</li><li>One runner label is text.</li></ol>
-<p><strong>Edges:</strong> The result is not shared.</p></div></details>
-<ol start="6"><li>Parser pass versus runner pass?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A parser says the text is fine. A runner runs the tests. The runner did not happen.</p>
-<ol><li>A Google green check is not the parser.</li><li>Say not run.</li><li>Do not send a tick.</li><li>-B avoids a prompt.</li></ol>
-<p><strong>Edges:</strong> A prompt can stall CI.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>New yaml: job search, step unit, run mvn -B test, branch main. Two spaces. No secret. No Google package name. Do not edit the old file. Example output: job search, mvn -B test, Actions not started.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does this workflow do?</summary><div class="qa__a prose"><p>It is text. Job verify, step unit, run mvn -B test. The runner does not start.</p>
-<p>It is not a live Google workflow. The state is not run. Do not show a tick.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What is the YAML indent?</summary><div class="qa__a prose"><p>Two spaces. No tabs. No anchors. An odd indent stops the parser.</p>
-<p>A parser pass means the text is fine. A runner pass is different and did not happen here.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why not add a secret?</summary><div class="qa__a prose"><p>A token and an env do not belong in this lesson. No curl either. The network stays closed.</p>
-<p>The Jenkins file is secret-free too. Keep both that way.</p></div></details>
-<details class="note qa" id="en-q4"><summary>What is the difference from Jenkins?</summary><div class="qa__a prose"><p>A Groovy stage Test is there. A YAML job verify is here. The command is the same.</p>
-<p>The result is not shared. Both are not started. You do not assume the tool.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why not put 12 tests here?</summary><div class="qa__a prose"><p>That is an assumption in the report chapter. This yaml has no log.</p>
-<p>There is no Google count claim. The source is the file name.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why does a quality gate not stop from this file?</summary><div class="qa__a prose"><p>A gate stops a release when a check fails. This workflow never ran.</p>
-<p>The pyramid is a separate page too: many unit checks, fewer service checks, very few UI checks.</p></div></details></div>
+<ul><li><strong>Workflow.</strong> The text that runs the suite on a push is YAML, in the repo. The name is <code>tests</code>.</li><li><strong>Job.</strong> The job <code>test</code> runs steps. The step <code>java DeskSuite</code> is the same suite.</li><li><strong>Exit code.</strong> Zero is pass. Non-zero is <code>fail</code>. The program prints fail for code 1.</li><li><strong>No runner.</strong> No runner starts on this page. <code>pass</code> is a lesson word.</li><li><strong>Same suite.</strong> The previous stage and this job keep one suite name. The tool is different.</li></ul>
+<p>The next chapter is Reading a Test Report. There pass, fail, and skip are separate counts, and a skip will not be called a pass.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>Why is <code>on: push</code> not a live trigger on this page?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The YAML is example text. No push happens here, and no runner starts. <code>on push</code> is the shape of the file. The program prints the same three lesson lines: on push, job test, and pass. Pass is not a live status.</p></div></details>
+<ol start="2"><li>What does the program print for exit code 1, and how is that different from zero?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The program prints <code>fail</code>, because 1 is not zero. Zero is pass in the lesson. If you write non-zero as pass, the job can look green when the suite failed. This is not a GitHub icon. A runner does not start.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>When does a GitHub Actions workflow run the suite?</summary><div class="qa__a prose"><p>When code is pushed, the workflow text considers the job test. The job's step is java DeskSuite, the same suite the Jenkins stage called. No runner starts on this page. The YAML lives in the repo and is example text. on push, job test, and pass are lesson words, not a live status.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is a non-zero exit from a step a fail?</summary><div class="qa__a prose"><p>A runner, when one exists, reads the process exit code. Zero is pass. A code such as 1 is fail. It looked fine is not enough, because the tool reads the number. The program prints fail for code 1. This is not a screenshot of a red cross. No runner ran here.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is the difference between the workflow file and a started runner?</summary><div class="qa__a prose"><p>The file is YAML in the repo. You review it without a run. A started runner is a machine that runs the step and returns an exit code. There is no runner on this page, so you pick the file. runs-on is a label, not a live machine. Do not call pass a job status.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why do you not call the Jenkins stage and the Actions job one log?</summary><div class="qa__a prose"><p>Both are example text, in different files. Both keep the name java DeskSuite, so the suite is the same. Jenkins was not running there, and no runner runs here. Do not turn one file's word pass into the other file's log. Each file shows its own shape, not its own result.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../suites-in-jenkins/"><span>Previous</span><strong>A Test Stage in Jenkins</strong></a><a class="pager__next" href="../reports/"><span>Next</span><strong>Reading a Test Report</strong></a></nav>
     </div>

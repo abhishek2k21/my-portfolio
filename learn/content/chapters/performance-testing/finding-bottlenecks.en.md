@@ -2,263 +2,156 @@
 title: "Finding the Slow Part"
 slug: finding-bottlenecks
 section: performance-testing
-code: none
-description: "A bottleneck is the slowest part that limits the whole path. Error, database, pool, and lock. Not a Razorpay incident. The numbers are assumptions."
-tags: [bottleneck, database, pool]
+description: "A bottleneck is the part that makes the rest wait. Read the signal first, then name the part. Do not guess a server. You would confirm on a real run later."
+tags: ["bottleneck", "signal", "pool"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A bottleneck is the slowest part that limits the whole path. If the database is slow, checkout looks slow too, even when the app code is fast. In this chapter you look in four places: error rate, a slow database, a connection pool, and a lock. This is not a Razorpay incident. There is no outage date. There is no loss number. The path in the classroom is checkout. The earlier table's 1 percent and 450 ms are not proof on this page. That was a different file, a PhonePe story, and still an assumption. Here you learn a method, not a result. The tool does not start.
+If you say the name first, you blame a server while the signal is still sitting in the table. p95 up and errors up are two different signals, and they do not get the same part. An interviewer asks what you read first, the signal or the name of a machine. Where you'll see this in a real job: you write the signal from the result row, then you place a part name next to that signal, and you keep calling that name a guess until a real run confirms it. This page does not do that confirm, and it only teaches the reading order.
 
-A fresher blames the network first. The network might be the cause, but first look at the signals that are in the file. look_first lists error_rate, slow_db, pool, and lock. incident is false. Engineers at a company like Razorpay would keep their own order. You do not claim their order. You write a classroom order and you keep the label lesson assumption. When a signal is missing, say not in file. Do not call a guess a root cause.
+## Definition
 
-## 1. Four places
+A bottleneck is the part that makes the rest of the system wait. You read the signal first, then you name the part. You do not guess a server. The English term for this part is bottleneck. The signal is the change the result row shows, such as p95 up or errors up.
 
-### 1.1 Error and database
+Tiny example: the signal `p95-up` goes with the part `db`. The signal `errors-up` goes with the part `pool`. These are lesson pairs. You would confirm them on a real run later. This page only teaches the order.
 
-If errors are rising, do not add users. That rule is from the first chapter, and it still holds. Even in a classroom you do not give a Razorpay checkout more load while errors are running. A slow database means a query or an index, which you did not measure in this file. You keep slow_db on the list so you remember where to look. You do not write that their query is bad. You write: look at the database next, if the error rate is calm and time is high. This file has no time number. Do not fill in 450.
+## How it works
 
-A high error rate and a high time can be different stories. On errors, first the reason for the errors. On time, first the slow part. If you merge both on one slide, it looks like Razorpay is down. The file says incident false. Do not write down. You write an order: error rate, then database. The order is a rule, not a measurement. Without a measurement there is no root cause.
+### Why the signal comes first
 
-### 1.2 Pool and lock
+The signal is the column that changed. p95 up means, in this lesson, that the tail got slower. Errors up means the fails grew. Do not give both the one name slow. Slow can be time, or it can be a fail. The order starts with the signal because a name without a signal is a guess. A guess spends time on the wrong part. You open the table, you write the signal, then you write the part. The reverse order says you chose a machine first and fitted the table later. An interview asks for that difference.
 
-A connection pool is the limit on how many database connections can be open at once. If the pool is empty, new requests wait. A lock means one transaction holds a row and another waits. Either can be a bottleneck. This file has no pool size and no lock name. Do not guess a Razorpay pool size. Write pool size not in file and lock name not in file. Still keep them in look_first, because you need to remember the place.
+### p95-up and db, in this lesson
 
-A soak can eat a pool slowly. A spike can show a lock suddenly. Both scenarios live in another file, 30 and 5 to 200. Do not turn them into a result here. The sentence that Razorpay ran a soak is forbidden. You only say: if a long run and a jump exist, look at pool and lock. They do not exist as runs here. The tool is off. incident is false.
+The first pair in this lesson is the signal `p95-up` and the part `db`. A database is a place where a query can wait, and the tail can show that wait. That reason belongs to the lesson pair, not to a diagnosis of a live server. You do not say every slow tail is a database. You say that on this page the signal came first, then the part name. On a real run you would look at query time, a lock, or an index separately. That confirm is not on this page. You would do it later. For now the program prints only two lines so the order stays: signal, then part.
 
-## 2. What you do not say
+### errors-up and the pool
 
-### 2.1 A guess
+The second pair is the signal `errors-up` and the part `pool`. A pool is the seats kept for connections. When the seats are gone, a new request can get an error while the CPU still looks fine. That is why errors up points at the pool in this lesson. This is still a lesson pair. You do not know that a company's pool is small. You are only practicing the reading order. Do not swap errors up onto a database guess, and do not swap p95 up onto a pool guess, inside this page's pairs. The signal decides which name comes next. The confirm happens on a real run. This page does not run that.
 
-A guess is useful when you call it a guess. A root cause exists when you measured a signal. There is no measurement on this page. Writing a Razorpay root cause is a lie. A safe line: the lesson list says look at error rate, database, pool, and lock, and incident is false. The network is not on the list, so do not put it first. If a team adds the network later, the list will change. Not now.
+### Two lines, not one word
 
-Assignment: a new yaml whose path is search, with look_first containing only error_rate and slow_db, without pool and lock, incident false, and label lesson assumption. Do not write a Razorpay payment id. Do not add 450 ms. Example output: search, two places, incident false, not a root cause. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
+One word, slow, erases the signal. p95 up is time. Errors up is a fail. That is why the program prints two lines. The first line is the name of the signal. The second line is the name of the part. If you glue them into one string, the order disappears, and a reader reads the part first. On a later real run you apply the same order again. You open the row and see which column moved. If p95 is still up, the lesson pair stays db until query time confirms that pair. If errors are up, the pair is the pool. On this page that row does not open from a tool. You only see the order in two lines. Do not turn the part into a host name. `db` and `pool` are parts, not a machine address. An address with no signal is the same guess this page refuses. The confirm comes later. For now the name comes after the signal.
 
-### 2.2 What you hand over
+| | Signal first | Server guess |
+| --- | --- | --- |
+| What it is | The change in the row, first | The name of a machine, first |
+| Syntax | `signal p95-up` then `part db` | A server name with no signal |
+| When to use | After a result table | Not on this page |
+| Speed or memory | Read one column | Time spent on the wrong part |
+| Common pitfall | Writing the part before the signal | Blaming a server with no signal |
 
-Give a developer one paragraph, not a graph. Path checkout. Look first at error rate, then the database, then the pool, then the lock. Pool size not in file. Lock name not in file. incident false. label lesson assumption. Razorpay is the story, not the source. The source is bottleneck-lesson.yml. That packet is enough. Do not add a CPU percent, because that key is absent. CPU can be the slow part, but it is not on this list, so write not on this list.
+Pick signal first, because the part name comes from the signal. A server name with no signal is a guess.
 
-If a developer asks for a CPU percent, say not in file. If they ask which query, say not in file. If they ask when the outage happened, say incident false, no date. Those three answers protect a fresher. Do not send a screenshot of a Razorpay status page. You did not see one. Send the file.
+You would confirm this pair on a real run later. This page only teaches the reading order. It is not an incident at a company.
 
-## 3. Track close
+## Example
 
-### 3.1 What you learned
+The first program prints the p95 signal and its lesson part. What will the second line be?
 
-The performance track closes here. You saw four kinds, the shape of two tools without starting them, five scenario counts, one result table, and now a method for a bottleneck. Every number carried a lesson assumption. Flipkart, Amazon, Swiggy, IRCTC, PhonePe, and Razorpay were stories, not traffic. JMeter and k6 did not start. The next track is CI. There you will see Jenkins and GitHub Actions as text, not as a process.
-
-A quality gate will be defined on that track: a pipeline rule that stops a release when a chosen check fails. Do not merge it with this bottleneck list. The list is where to look for the slow part. A gate is a release stopping. A Razorpay release does not stop from this file. incident false is the reminder. You will keep the two words apart.
-
-### 3.2 Remember
-
-Four lines. A bottleneck is the slowest part that limits the whole path. Four places: error rate, database, pool, lock. incident is false. No root cause, because there is no measurement. Razorpay is the story. 450 ms is not in this file. Pool size is not in the file. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-You can explain performance without starting a tool. That was the aim of this track. On the next track the process stays off too, but pipeline text will show. The test command will be mvn -B test, not a load command. Do not merge them. Load ends here. CI is next. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-## 4. What you say
-
-### 4.1 One minute
-
-One minute: a bottleneck is the slow part that limits the whole checkout path. You look at error rate, the database, the pool, and the lock. This is not a Razorpay incident. The pool size is not in the file. You do not write a root cause. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-If they ask about the network, say it is not on this list, so the four places in the file come first. Call a guess a guess. There is no cause without a measurement. Send the file, not a screenshot. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-### 4.2 Close
-
-Razorpay is the story, not the source. The source is the bottleneck lesson yaml. The next track will have pipeline text. A quality gate will be defined there, not here. A load command and a test command will stay apart. You know the difference. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-The performance track is done. The numbers were assumptions. The tools were off. A bottleneck is a method, not an outage. That is enough for an interview until a real run exists. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-This list names places to look. Not a Razorpay incident. There is no measurement.
-
-```yaml bottleneck-lesson.yml
-label: lesson assumption
-path: checkout
-look_first:
-  - error_rate
-  - slow_db
-  - pool
-  - lock
-incident: false
+```java SlowSignal.java run
+public class SlowSignal {
+    public static void main(String[] args) {
+        // read the signal first, then name the part
+        System.out.println("signal p95-up");
+        System.out.println("part db");
+    }
+}
 ```
 
-Example output, not run in CI:
+**Expected output**
 
 ```output
-label lesson assumption
-path checkout
-look first error_rate slow_db pool lock
-incident false
-pool size not in file
-not a root cause
-tool not started
+signal p95-up
+part db
 ```
 
-### 5.2 What you type next
+The first line is the signal, p95 up. The second line is the part, db. The order is signal, then part. This is a lesson pair, not a live diagnosis. You would confirm it on a real run later. No database starts on this page.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+The second program prints the errors signal. Which part is it?
 
-## Speak it
+```java ErrorSignal.java run
+public class ErrorSignal {
+    public static void main(String[] args) {
+        // rising errors name the pool in this lesson
+        System.out.println("signal errors-up");
+        System.out.println("part pool");
+    }
+}
+```
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: A bottleneck is the slowest part that limits the whole path. | The slow part limits the path.
-line: I look at error rate, the database, the pool, and the lock. | Four places, in that order.
-line: This is not a Razorpay incident. | Not an incident.
-line: Pool size is not in the file.
-line: I do not call a guess a root cause. | A guess is not a root cause.
-line: A quality gate is a different word and comes later. | A gate comes later.
+```output
+signal errors-up
+part pool
+```
+
+The signal is `errors-up` and the part is `pool`. Rising errors are paired with the pool in this lesson, not with the database. This is a lesson pair too. The confirm comes later. The program does not print a server guess.
+
+Try it yourself. If you write `part db` first and you do not write a signal, is that line a signal or a guess?
+
+:::answer
+It is a guess. The part name did not come from the table, because the signal is missing. The order on this page is `signal p95-up`, then `part db`. Drop the signal and the name becomes a server guess. The confirm does not happen on this page.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Saying a server name before the signal.
+- Calling every slow tail a database. On this page that is one lesson pair.
+- Giving errors up the same name as p95 up. The two signals are different.
+- Calling a lesson pair an incident at a company. You would confirm on a real run later.
+- Skipping the pool because the CPU looks fine. Errors up points at the pool in this lesson.
 
 ## Summary
 
-- **1. Four places.** If errors are rising, do not add users. That rule is from the first chapter, and it still holds. Even in a classroom you do not give a Razorpay checkout more load while errors are running. A slow database means a query or an index, which you did not measure in this file. You keep slow_db on the list so you remember where to look. You do not write that their query is bad. You write: look at the database next, if the error rate is calm and time is high. This file has no time number. Do not fill in 450.
-- **2. What you do not say.** A guess is useful when you call it a guess. A root cause exists when you measured a signal. There is no measurement on this page. Writing a Razorpay root cause is a lie. A safe line: the lesson list says look at error rate, database, pool, and lock, and incident is false. The network is not on the list, so do not put it first. If a team adds the network later, the list will change. Not now.
-- **3. Track close.** The performance track closes here. You saw four kinds, the shape of two tools without starting them, five scenario counts, one result table, and now a method for a bottleneck. Every number carried a lesson assumption. Flipkart, Amazon, Swiggy, IRCTC, PhonePe, and Razorpay were stories, not traffic. JMeter and k6 did not start. The next track is CI. There you will see Jenkins and GitHub Actions as text, not as a process.
-- **4. What you say.** One minute: a bottleneck is the slow part that limits the whole checkout path. You look at error rate, the database, the pool, and the lock. This is not a Razorpay incident. The pool size is not in the file. You do not write a root cause. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
-- **5. Edge.** Blaming the network first is a fresher mistake.
+- **Bottleneck.** The part that makes the rest wait. The name comes after the signal.
+- **Order.** Signal first, then the part. A server guess is not the first step on this page.
+- **p95-up.** In this lesson the part is `db`. That is a reading pair, not a diagnosis.
+- **errors-up.** In this lesson the part is `pool`. Fails and a slow tail are different signals.
+- **Confirm later.** You would confirm the pair on a real run. This page only teaches the order.
 
-## Practice Questions
+The next course is Testing in CI/CD. There you will learn to run a suite in a stage, and Jenkins will not start in this build.
 
-1. What is a bottleneck?
+## Practice
 
-:::answer
-**Answer:** The slowest part that limits the whole path. Checkout looks slow if the database is slow.
-
-1. This is not a Razorpay incident.
-2. There is no date.
-3. There is no loss number.
-4. 450 ms is not in this file.
-
-**Edges:** A guess is not a root cause.
-:::
-
-2. What is in look_first?
+1. Why does p95-up have a different lesson part from errors-up?
 
 :::answer
-**Answer:** error_rate, slow_db, pool, and lock. Not the network first. incident is false.
-
-1. No more load on errors.
-2. The order is a rule, not a measurement.
-3. Do not write down.
-4. The label is an assumption.
-
-**Edges:** You do not claim their order.
+p95-up is the tail's signal, so the lesson part is db. errors-up is the fails' signal, so the lesson part is pool. Do not give both the name slow. These pairs are a reading exercise. You would confirm them on a real run later. This page only teaches the order.
 :::
 
-3. What sizes do pool and lock have in the file?
+2. Why is `part db` a guess when there is no signal?
 
 :::answer
-**Answer:** No size and no name. Write not in file. The place is on the list.
-
-1. A pool is a limit on connections.
-2. A lock can add wait.
-3. Do not guess a Razorpay size.
-4. A soak result is not here.
-
-**Edges:** The tool is off.
+The part name is earned when the signal is written first. With no signal, db is a machine name you chose. The order on this page is `signal p95-up` then `part db`. The reverse order fits the table afterward. The confirm does not happen on this page.
 :::
 
-4. What do you hand a developer?
-
-:::answer
-**Answer:** One paragraph: path, four places, missing keys, incident false, and the source file.
-
-1. Not a graph.
-2. No CPU percent.
-3. No screenshot.
-4. Razorpay is not the source.
-
-**Edges:** Do not send a status page.
-:::
-
-5. Why is a quality gate apart from this list?
-
-:::answer
-**Answer:** A gate stops a release. The list is where to look for the slow part. A gate will be defined on the next track.
-
-1. A Razorpay release does not stop from this file.
-2. incident false is the reminder.
-3. A load command is separate.
-4. mvn -B test is not a load command.
-
-**Edges:** Keep the two words apart.
-:::
-
-6. Why not put the network first?
-
-:::answer
-**Answer:** It is not in look_first. The four places in the file come first. The list can change later.
-
-1. Call a guess a guess.
-2. A root cause is a measurement.
-3. There is no measurement now.
-4. The safe line is the list and the flag.
-
-**Edges:** Blaming the network first is a fresher mistake.
-:::
-
-## Assignment
-
-New yaml: path search, look_first with only error_rate and slow_db, incident false, label lesson assumption. Do not add pool and lock. Do not write a Razorpay payment id. Do not add 450 ms. Example output: search, two places, incident false, not a root cause.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is a bottleneck?
+What is a bottleneck, and how do you name it?
 ---
-The slowest part that limits the whole path. If the database is slow, checkout looks slow.
-
-This is not a Razorpay incident. There is no date and no loss number. The tool does not start.
+A bottleneck is the part that makes the rest of the system wait. You read the signal first, such as p95-up or errors-up, then you name the part. In this lesson the part for p95-up is db and the part for errors-up is pool. These are reading pairs. You would confirm them on a real run later. This page only teaches the order.
 :::
 
 :::qa
-Where do you look first?
+Why do you not say a server name first?
 ---
-Error rate, then the database, then the pool, then the lock. The network is not on the list.
-
-incident is false. The order is a rule, not their internal order. Do not fill in 450 ms.
+A name without a signal is a guess. A guess spends time on the wrong part. The order is to write the signal from the table, then the part. The reverse order says the machine was chosen first and the row was fitted later. No server starts on this page, and there is no incident file.
 :::
 
 :::qa
-Why not write a pool size?
+Why do you not pair p95-up with the pool in this lesson?
 ---
-The size is not in the file. You do not guess a Razorpay size. You write not in file.
-
-The place stays on the list. Do not turn a soak into a result.
+On this page p95-up pairs with db, because the tail shows a wait and the lesson joins that wait to the database. errors-up pairs with the pool, because fails can arrive when the seats are gone. Do not swap the signals. This is not a diagnosis. The confirm happens on a real run.
 :::
 
 :::qa
-When do you write a root cause?
+Why do you not confirm on this page?
 ---
-When a signal was measured. There is no measurement on this page. Call a guess a guess.
-
-The safe line is the list and incident false. Do not write down.
+A confirm needs a real run, where query time or the pool's free seats can show. That run is not here. The program only prints the signal and the part. You learn the order: signal first, name second. A real run comes later, and then you check this lesson pair.
 :::
-
-:::qa
-What do you send a developer?
----
-The path, four places, missing keys, the label, and the source file. Not a graph.
-
-No CPU percent. No status page. Razorpay is not the source.
-:::
-
-:::qa
-Why is there no quality gate here?
----
-A gate stops a release. This list is where to look for the slow part. The definition comes on the next track.
-
-A Razorpay release does not stop from this yaml. A load command and mvn -B test stay apart.
-:::
-

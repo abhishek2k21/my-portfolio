@@ -2,228 +2,159 @@
 title: "Manual Testing"
 slug: manual-testing
 section: testing-basics
-code: none
-description: "Scripted cases and an exploratory session are both manual. The session has a time box and written notes."
-tags: [manual, exploratory, session]
+description: "Manual testing is a person running the check. Scripted means the steps are written. Exploratory follows a charter and writes notes."
+tags: ["manual", "scripted", "exploratory"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Manual testing means you run the steps yourself and you write the actual result from what you see. There are two ways. A scripted case is written ahead of time: steps, data, and an expected result. An exploratory session is a time box where you take a mission, learn the product, and write notes. Both are manual. Exploratory does not mean random clicking. There is a mission, such as 'find how a failed lesson payment looks'. This is not a copy of a live payment flow from Razorpay. It is a classroom checkout with amount 100 and a demo card name, not a real card number.
+The expected result is seen with a person's eyes the first time, before any tool. When the login steps are written, the next person walks the same path. When there is a charter, you look in one place and write a note. Without the note the session did not happen. An interviewer asks you to define scripted and exploratory apart. Where you'll see this in a real job: the check you repeat later is the one that was worth seeing once for real.
 
-Automation comes later. First you need to know what you expect. A manual run is where you see whether the expected result is real. If you automate before the expected result is written, you will rerun a wrong script every day. In this chapter you will write one scripted case and one 25 minute session. Twenty-five minutes is a classroom assumption, not a company SLA. A tester on a payment product like Razorpay makes this choice often: which risk is scripted and which risk wants a session. You claim no internal split of theirs.
+## Definition
 
-## 1. Two ways
+Manual testing is a check a person runs. The English term is manual testing. Scripted means the steps are already written. You read them and walk them. Exploratory means you follow a charter and write notes. A charter is the short line that says where to look.
 
-### 1.1 A scripted case
+Tiny example: a written login case is scripted. On the classroom cart, "size S landed as M" is an exploratory note. Repeat a check later when it will run on every build. A one-time look stays with the person.
 
-Scripted manual testing is the straight path for regression and sanity. The case already exists. You read it and run it. The lesson case is amount 100, demo card name lesson-visa, expected status paid, and an order id that is not empty. You do not add a quiet step and then mark a pass. If a new step is required, update the case and run it again. Write the screen text as the actual result, not only a green dot. A checkout like Razorpay can hold many states. In the classroom keep paid and failed. A real card, a CVV, or an OTP will not appear on this page.
+## How it works
 
-A scripted case is weak when the expected result says payment works. Works means something different to every reader. A paid status and an order id are concrete. A fail is when the status is failed or the id is empty. Blocked is when the demo card is not configured. The three results stay apart. You do not mix them in one column. Being manual does not erase the difference. Automation will ask for the same three results. Today you learn to write them by hand so tomorrow the assertion text can be the same words.
+### A person looks first
 
-### 1.2 An exploratory mission
+Manual comes first because the expected result is not solid until someone has seen it. You can repeat a wrong expected result every day if no eye judged it the first time. A scripted case is the written login: open the page, type the demo user, submit, and see home. You do not add a new step in the middle and call the same case a pass. If the new step is required, update the case and run it again. The actual result is the text on the screen, not only a green dot. "Login works" cannot be judged. Home showed up, and that can be judged.
 
-Write the charter of an exploratory session: the mission, the time box, and where you will not go. The lesson charter is: in 25 minutes, learn how a failed payment looks when the lesson amount is 100 and the demo card is named lesson-fail. Do not open live cards. Do not change merchant settings. The time box exists so you do not wander the whole product. After 25 minutes you stop, even if curiosity remains. The remaining curiosity is the next charter, not extra time on this one. A product like Razorpay may run such sessions. Your 25 minutes are a classroom assumption.
+Scripted is straight because the next person can walk the same steps. It is weak when the steps say "etc" or the expected result is empty. Etc means the writer does not know either. An empty expected result means pass is different for each reader. Keep the login case small. The password rule and the home screen are two cases. Mix both and a fail will not say which one broke.
 
-During the session, do not write clicked around. Write: tried amount 100 with lesson-fail, saw status failed, saw no order id, saw the message declined on the lesson screen. Then one question: does the cart stay filled after decline? That question can become the next charter or a new scripted case. The output of exploratory work is a list of bugs and new case ideas. The output is not that you got tired. If you wrote nothing, the session did not happen, even if the mouse moved. The notes are the evidence.
+### Charter and note
 
-## 2. Notes
+Exploratory is not random clicking. Write the charter first: in this session look at the classroom cart size, and do not open payments. Keep a time box so you do not wander the whole product. When the time ends, stop. Leftover curiosity is the next charter, not extra time on this session. During the session do not write "clicked around". Write what you tried and what showed. The lesson note is one line: `size S landed as M`. That note can become the seed of a bug report. Without a note you moved the mouse, and the session did not happen.
 
-### 2.1 What to write
+A charter and a scripted case are not enemies. Scripted is where the steps are already solid, such as login. Exploratory is where you are still learning where the size breaks. A new question comes out of exploratory. That question can become the next scripted case when you want to run it again. Both are manual. In both, a person writes the actual result.
 
-Keep the note to four lines so you can read it later. Setup: build lesson-42, card lesson-fail. Try: amount 100, submit once. Saw: status failed, message declined, order id absent. Next: BUG-8 drafted, plus a question about the cart. You can write four lines in five minutes. Do not reconstruct a long story from memory after the session. Write in the middle. A dashboard like Razorpay may offer a screenshot. Write the text first and the screenshot name after. A screenshot alone does not replace the word declined if you never typed the message.
+### Repeat it when it is worth repeating
 
-Open a bug when you already had an expected result, or when something contradicts the charter. The charter asked to see a failed payment. That can be expected behaviour, not a bug. A bug is when an order id still appears after decline, or when the amount looks charged twice. In the lesson you do not run the second case. You note that a double charge is a risk that wants a scripted case. Exploratory work showed the risk. The scripted case will catch it. The jobs differ. Do not turn the session into bug hunting only. Learning is an output too.
+Do not hand every manual check to a repeat run immediately. A one-time look can still have a soft expected result. The check that will run on every build, such as the written login, is worth repeating. The charter that brought one size note stays with the person until that same note is asked for again. Before a repeat, the steps should be short and the expected result should be something a second person can judge. Repeat an expected result of "works" and the wrong check runs every day. The next chapter is the quality of a case. The point here is that a person looks first, and then the check that is worth running again is the one you repeat.
 
-### 2.2 The time box
+Scripted and exploratory take different time. Scripted time is as long as the steps. Exploratory time is the time box you wrote first. Do not call both a one-hour block of "testing". The name tells you whether you are walking a written login or writing a note. The first model prints `scripted:login` when the steps are written. The second prints `exploratory` and that one note. No browser opens here.
 
-Extending the time box is easy and it breaks the plan. Keep 25 minutes because the lesson is small. A real team might keep 60 or 90. That is their decision, not your claim. When the clock ends, you do not take one more click. You debrief: did the mission get an answer, which bug opened, which question remains. The debrief is five minutes. Without it the next step of the session disappears and tomorrow you wander the same place. On a complex screen like Razorpay this discipline matters. The classroom checkout is small, and you still keep the box so the habit forms.
+| | Scripted | Exploratory |
+| --- | --- | --- |
+| What it is | A person walks steps that are already written | Notes behind a charter |
+| Syntax | `scripted:login` | `exploratory` and `size S landed as M` |
+| When to use | The steps are already solid | You are still learning what breaks |
+| Performance or memory | As long as the steps, straight | A time box, and you must write the note |
+| Common pitfall | Adding a step in the middle and calling it a pass | Calling clicking a session when there is no note |
 
-If the session is blocked, for example the demo card is missing, do not fill the time box with fake bugs. Write blocked, the owner, and stop. Start a second mission with the remaining minutes only when the plan allows it. Otherwise you will drift into out of scope, such as merchant settings. The do-not lines of the charter earn their place here. Manual testing still has entry criteria. If the build is missing, the session does not start. Do not look busy with the mouse. Write blocked. That is the same honesty as in the smoke test.
+Pick scripted when the steps are solid, because the next person walks the same path. Pick exploratory when you are learning, and write a one-line note. Repeat the check that will run again on every build.
 
-## 3. When manual is the right tool
+The programs below are lesson models. They are not a test tool. They print a scripted or exploratory label. No browser runs here.
 
-### 3.1 The first time
+## Example
 
-The first time you see checkout, you do not yet have the right expected result. The session finds that expected result. You note the exact text of the decline message. The next time, that text is the expected result of a scripted case. The time after that, automation asserts the same text. Reverse the order and you will check yesterday's wrong text every day. Manual comes first because learning is still in progress. When the rule is stable and repeats daily, automation becomes the cheaper run. A product like Razorpay can change often. In the classroom you run one flow in this order: session, script, later tool.
+The first model looks at written login steps. Guess the label.
 
-Some checks stay manual. New copy, a new layout, a one-time migration. Automating them is expensive because the expected result will change next week. Write in the plan: this risk stays manual. Then nobody thinks you forgot. The exploratory charter is the home of that risk. Build a scripted case when the message stays the same for two sprints. That choice is strategy, and the plan records it for one round. In an interview say: you automate stable checks and you keep a session for the part that is still moving.
+```java ScriptedCase.java run
+public class ScriptedCase {
+    public static void main(String[] args) {
+        // lesson model: scripted means the login steps are already written
+        String steps = "open login, type the demo user, submit";
+        if (!steps.isEmpty()) {
+            System.out.println("scripted:login");
+        }
+    }
+}
+```
 
-### 3.2 Mistakes by hand
+The steps are written. Which kind prints?
 
-A common manual mistake is to skip a step and still write pass because it would have worked anyway. That pass is false. A second mistake is writing notes after the session, when you have forgotten the exact message text. A third mistake is putting two missions in one box: failed payment and refund together. When time ends, both are half done. One mission, one box. On a screen like Razorpay, refund is a separate charter. Keep it for the next 25 minutes. Today is only the decline.
+```output
+scripted:login
+```
 
-A test by hand still wants a build id. Without it, your note will not match the screen on another day. Write lesson-42 on every note. Write lesson-fail as the data, not a real card and not a real tax id. If you happen to see a real secret, do not copy it into the note. Stop the session and tell the owner that a secret landed in the test data. That is the security type, which was only a name in an earlier chapter. Here you do one thing: you do not copy the secret. This page is not a deep security test.
+The line is `scripted:login` because the steps were already written. Empty steps would not print this line. A person walks that same login case. The model does not open a browser. It only prints the name so scripted and exploratory stay apart.
 
-## 4. Before automation
+The second model prints the note from a charter. Guess both lines.
 
-### 4.1 The ready signal
+```java ExploreNote.java run
+public class ExploreNote {
+    public static void main(String[] args) {
+        // lesson model: exploratory follows a charter and keeps a one-line note
+        System.out.println("exploratory");
+        System.out.println("size S landed as M");
+    }
+}
+```
 
-The ready signal for automation is four yes answers. The message is stable. The check is needed every day. The data name is fixed, not random. The expected text is exact. If one yes is missing, keep it manual. You will not open Selenium in this chapter. The next track brings locators and waits, and those programs will be concept models because no browser daemon runs here. Today you only decide which manual case is a candidate for that track. The lesson candidate is: paid status for amount 100 with lesson-visa. Whatever is still moving, such as new decline copy, stays in a session.
+What is the first line, and what does the note say? Guess, then read the output.
 
-Give the candidate case a label: automation-later. Write the label on the risk card in the plan. Then you do not forget, and you also do not rush. The cost of early automation is that you write a locator before the text. The text changes, the suite breaks, and you tested the locator rather than the product. Manual notes capture that text. Without those notes the next track is weak. On a checkout like Razorpay, the text is the user's signal. You will make the classroom message declined a candidate only after it has looked the same twice.
+```output
+exploratory
+size S landed as M
+```
 
-### 4.2 A handoff note
+The first line is `exploratory`, because you are following a charter. The second line is the note: size S showed up as size M. This is the classroom cart. Without the note there is no record of the session. The same line can later become the actual result of a bug report. For now it is only the note.
 
-When a case is automation-later, write a short handoff. Case id PAY-1. Data: amount 100, card lesson-visa. Expected: status paid, order id not empty. Build lesson-42. Out: do not use a real card, do not hit production. That is enough for the reader of the next chapter. You are not writing code yet. You are writing the contract the code will follow later. Without the contract, automation invents its own expected result. The handoff is the paper for that contract. A private Razorpay test account will not appear in this handoff.
+Try it yourself. The login steps are written, but you add a new click in the middle and call it a pass. Does this stay scripted, or does it break?
 
-The next part of this track is UI automation. There you will print a locator string and a wait decision, without a browser. Today, remember that the string will look for the expected text in this handoff. If you wrote the wrong text, the test is wrong even when the locator is right. Manual testing ends here: you saw, you wrote, and you gave the next person the same words. The session note and the scripted case are both sources of those words. Keep both. Do not treat one as the enemy of the other.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Exploratory testing has a mission and a time box. | A mission and a time box.
-line: I write notes during the session, not after. | Write notes during the session.
-line: A decline can be expected.
-line: I stop when the time box ends. | Stop when the time box ends.
-line: I will not put a real card number in the note. | A real card number stays out of the note.
-line: Automation waits until the expected text is stable. | Automation waits for stable expected text.
+:::answer
+It breaks the scripted case. The pass belongs to the steps that were written. If the new click is required, update the case and run it again. The actual result is the text of the home screen, not a green dot.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating exploratory as random clicking and writing no note.
+- Adding a new step in the middle of a scripted case and calling it a pass.
+- Treating "clicked around" as the result of a session.
+- Repeating every first look immediately.
+- Calling both scripted and exploratory one hour of "testing".
 
 ## Summary
 
-- **1. Two ways.** Scripted manual testing is the straight path for regression and sanity. The case already exists. You read it and run it. The lesson case is amount 100, demo card name lesson-visa, expected status paid, and an order id that is not empty. You do not add a quiet step and then mark a pass. If a new step is required, update the case and run it again. Write the screen text as the actual result, not only a green dot. A checkout like Razorpay can hold many states. In the classroom keep paid and failed. A real card, a CVV, or an OTP will not appear on this page.
-- **2. Notes.** Keep the note to four lines so you can read it later. Setup: build lesson-42, card lesson-fail. Try: amount 100, submit once. Saw: status failed, message declined, order id absent. Next: BUG-8 drafted, plus a question about the cart. You can write four lines in five minutes. Do not reconstruct a long story from memory after the session. Write in the middle. A dashboard like Razorpay may offer a screenshot. Write the text first and the screenshot name after. A screenshot alone does not replace the word declined if you never typed the message.
-- **3. When manual is the right tool.** The first time you see checkout, you do not yet have the right expected result. The session finds that expected result. You note the exact text of the decline message. The next time, that text is the expected result of a scripted case. The time after that, automation asserts the same text. Reverse the order and you will check yesterday's wrong text every day. Manual comes first because learning is still in progress. When the rule is stable and repeats daily, automation becomes the cheaper run. A product like Razorpay can change often. In the classroom you run one flow in this order: session, script, later tool.
-- **4. Before automation.** The ready signal for automation is four yes answers. The message is stable. The check is needed every day. The data name is fixed, not random. The expected text is exact. If one yes is missing, keep it manual. You will not open Selenium in this chapter. The next track brings locators and waits, and those programs will be concept models because no browser daemon runs here. Today you only decide which manual case is a candidate for that track. The lesson candidate is: paid status for amount 100 with lesson-visa. Whatever is still moving, such as new decline copy, stays in a session.
-- **5. Edge.** Twenty-five minutes is a classroom assumption, not a company SLA.
+- **A person.** Manual testing is a check a person runs.
+- **Scripted.** The steps are written, such as a login case.
+- **Exploratory.** You follow a charter and write a note: size S landed as M.
+- **Repeat.** Repeat the check that will run again on every build.
+- **Model.** These programs show labels and one note. They are not a test tool.
 
-## Practice Questions
+The next chapter is Test Case Quality. There the title, the short steps, and the expected result have to be something a second person can judge.
 
-1. Why is exploratory testing not random clicking?
+## Practice
 
-:::answer
-**Answer:** Because there is a mission, a time box, and notes. Without notes the session did not happen.
-
-1. Write where you will not go in the charter.
-2. Stop at 25 minutes.
-3. Saw and next are separate lines.
-4. Remaining curiosity is the next charter.
-
-**Edges:** Twenty-five minutes is a classroom assumption, not a company SLA.
-:::
-
-2. What should the expected result of a scripted case look like?
+1. The login steps are already written. Is that scripted or exploratory, and when does the pass break?
 
 :::answer
-**Answer:** Concrete, such as status paid and an order id that is not empty. Payment works is too weak.
-
-1. Write the screen text as the actual result.
-2. If a new step is required, update the case and run it again.
-3. Pass, fail, and blocked stay apart.
-4. A real card does not appear on this page.
-
-**Edges:** A green dot does not replace the expected result.
+It is scripted. The pass belongs to the steps that were written. Add a new step in the middle and call it a pass, and the case breaks. Update the case first, then run it again. The actual result should be the text on the screen.
 :::
 
-3. Why is a decline not always a bug?
+2. The cart showed M where the size was S. What is the exploratory note, and what is left without it?
 
 :::answer
-**Answer:** If the charter asked to see a failed payment, decline can be expected. A bug is when an order id still appears after decline.
-
-1. Expected behaviour and a bug are different.
-2. Turn a double charge into a scripted risk.
-3. Do not make the session only bug hunting.
-4. Write the message text in the note.
-
-**Edges:** Learning is also an output of the session.
+The note is `size S landed as M`. Without the note there is no record of the session, even if you moved the mouse. That line can later become the actual result of a report. The charter does not wander into payments.
 :::
 
-4. Why do you avoid two missions in one time box?
-
-:::answer
-**Answer:** Both stay half done. Failed payment today, refund in the next 25 minutes.
-
-1. One mission, one box.
-2. Choose the next item in the debrief.
-3. If blocked, do not fill the box with fake bugs.
-4. Do not slide into out of scope.
-
-**Edges:** Merchant settings are outside this charter.
-:::
-
-5. What is the ready signal for automation?
-
-:::answer
-**Answer:** The message is stable, the check is needed daily, the data name is fixed, and the expected text is exact.
-
-1. If one yes is missing, keep it manual.
-2. Apply the label automation-later.
-3. Write the text before the locator.
-4. Selenium does not open in this chapter.
-
-**Edges:** New decline copy stays in a session.
-:::
-
-6. What stays out of a handoff note?
-
-:::answer
-**Answer:** A real card, a secret, and a production URL. The case id, the demo data, and the exact expected result stay in.
-
-1. A lesson id such as PAY-1 is fine.
-2. Amount 100 is a classroom value.
-3. Write build lesson-42.
-4. Leave out a private test account.
-
-**Edges:** The handoff is the contract later code will follow.
-:::
-
-## Assignment
-
-Write one scripted lesson case: amount 100, card lesson-visa, expected status paid, order id not empty. Then write a 25 minute exploratory charter whose mission is a failed payment, card lesson-fail. Write an example four-line note: setup, try, saw, next. End with a handoff that carries the label automation-later and no real card. Do not copy a private Razorpay flow.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the difference between scripted and exploratory testing?
+What is manual testing?
 ---
-A scripted case is written ahead of time and you run it as written. In exploratory work there is a mission and a time box, the steps are learned on the way, and the notes are the evidence.
-
-Both are manual. Exploratory work is not random. The outputs differ: pass, fail, and blocked for the script, and bugs plus new case ideas for the session. Do not treat one as the enemy of the other.
+Manual testing is a check a person runs. Scripted means the steps are already written. Exploratory means you follow a charter and write notes. In both, a person writes the actual result from what they saw. A tool comes after that, not before.
 :::
 
 :::qa
-Why do you avoid extending the time box?
+What is the difference between scripted and exploratory?
 ---
-Extending it breaks the plan and you drift out of scope. Twenty-five minutes is the classroom box. When the clock ends, debrief, and skip the extra click.
-
-The debrief holds the mission's answer, the bug, and the remaining question. Without it you wander the same place tomorrow. A real team might keep 60 minutes. That is their decision, not your claim.
+Scripted is written steps, such as login. You walk them and you do not add a step in the middle and call it a pass. Exploratory is a charter and a note. Random clicking is not exploratory. Without a note the session did not happen.
 :::
 
 :::qa
-Why does manual testing come before automation?
+When do you repeat a check?
 ---
-Because the expected text is seen first, written second, and asserted third. The reverse order reruns the wrong text every day.
-
-Stable, daily, fixed data, and exact words are the four yes answers. If one is missing, keep it manual. The locator does not come before the text.
+When the check is worth running again on every build, such as a written login. A one-time look stays with the person until that same note is asked for again. Before a repeat, the expected result has to be something a second person can judge. Do not repeat "works" every day.
 :::
 
 :::qa
-What do you write when a session is blocked?
+What does an exploratory note look like?
 ---
-Blocked, the owner, and stop. You do not fill the time box with fake bugs. A missing demo card is that case.
-
-Start a new mission with the remaining minutes only when the plan allows it. Otherwise you slide into out of scope, such as merchant settings. Entry criteria apply to manual testing too.
+One line that says what you tried and what showed. In this lesson it is `size S landed as M`. "Clicked around" is not a note. That line can later seed a bug report. The charter also says where not to go, such as payments.
 :::
-
-:::qa
-Why does a real card stay out of the note?
----
-It is a secret. The lesson card name is lesson-visa or lesson-fail. You do not copy a real number, a CVV, or an OTP.
-
-If a secret lands in the test data, stop the session and tell the owner. A deep security test is not the job of this page. The rule here is: do not copy it.
-:::
-
-:::qa
-What is a handoff note for?
----
-It is the contract later automation will follow. Case id, demo data, the exact expected result, the build, and what not to do. Without it the script invents an expected result.
-
-The label automation-later sits on the risk card in the plan. A private account does not enter the handoff. The locator in the next track will look for this text.
-:::
-

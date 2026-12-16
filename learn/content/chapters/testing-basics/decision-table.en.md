@@ -2,293 +2,180 @@
 title: "Decision Tables"
 slug: decision-table
 section: testing-basics
-description: "Several conditions together choose one action. A table shows each important combination."
-tags: [decision-table, conditions, rules]
+description: "A decision table lists the conditions and the action for each combination, so two yes-or-no facts do not hide a case."
+tags: ["decision-table", "conditions", "actions"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A decision table helps when one action depends on several yes or no conditions. A single amount class can come from equivalence. Login has three conditions: the user is valid, the password is valid, and the account is active. The action is allow, blocked, or deny. Each column of the table is one combination. You do not blindly expand to eight columns when some columns are impossible. These lesson rules are not a live IRCTC login policy. They are a classroom table. The program LoginRule prints four columns. RefundRule prints an action from delivered, time, and quality.
+Two yes-or-no facts hide inside a paragraph. "Allow a known user with the right password, otherwise deny" does not show whether an unknown user was considered. A table turns each combination into a row. An interviewer asks for the row that would have stayed hidden. Where you'll see this in a real job: a login rule or a refund rule stays unfinished until every yes-or-no has an action written down.
 
-A fresher hides conditions inside a paragraph. The words and and or get lost there. A table turns them into columns. Each condition is a row. The action is a row underneath. You turn a column into a test case: the true conditions are the setup, and the action is the expected result. A missing combination becomes visible. If you only tried an inactive account with a correct password, the empty column for a bad password is a question. Writing impossible or deferred on that column is clearer than hiding it.
+## Definition
 
-## 1. Conditions and actions
+A decision table is a list of conditions and the action for each combination. The English term is decision table. Two yes-or-no facts can make four combinations. The table does not let them hide. When a combination has the same action, you may keep it as one row, but that row has to stay visible.
 
-### 1.1 The shape of the table
+Tiny example: a known user and the right password allow. A known user and the wrong password deny. An unknown user denies. Three rows, three actions. The password does not change the action for an unknown user, so that case does not stay hidden.
 
-Keep the shape small. Conditions on top, actions underneath. The login lesson has three condition rows and one action row. Four columns are enough for the program on this page: allow when all are true, blocked when the password is true and the account is inactive, deny when the password is false, and deny when the user is false. Add a column when the combination yields a new action. Several columns with the same action can collapse into one rule, such as deny whenever the user is false, with the other conditions ignored. Write that collapse down. If you delete columns quietly, a reader thinks you forgot them.
+## How it works
 
-Name each column by its action, not by C1 and C2. Allow, blocked, deny-password, and deny-user are easy to read. The test case title can use the same name. The data holds the user, password, and active flags. The expected result is the action. A booking site like IRCTC can hold many rules. Here you study a lesson table of three flags. You claim no live account state. You show that you can move a combination out of a paragraph and into a table. The same skill returns on the refund table.
+### A paragraph hides a case
 
-### 1.2 An impossible column
+In one sentence, "and" and "otherwise" are read too fast. The reader remembers the allow path and treats the rest as otherwise. Otherwise can hold two facts: the password is wrong, or the user is not known. Both can deny, and the reason still differs. A table puts the condition above and the action below. Each row is a case. An empty row is visible. An empty spot in a paragraph is not. Bring a rule with two yes-or-no facts into a table, not into one long line.
 
-Three boolean conditions make eight combinations. Testing all eight is not always required. Some combinations cannot happen in the system. Suppose an inactive account never reaches a password check. Then inactive plus a bad password never produces its own action, because the path never arrives there. You write impossible on that column and add a one-line reason. The program does not print that column. It prints four reachable columns. In an interview say: you list the full grid, you mark impossible columns with a reason, and you test the rest. Without the full grid you forget a column.
+Login has two facts: the user is known or not, and the password is right or not. Four combinations exist when both facts always matter. In this lesson the password does not change the action for an unknown user. Right or wrong, the action is deny. You may join those two password rows into one row. A join is allowed when the action is the same. Write the join down: "unknown user, password does not matter, deny." Delete the row in silence and the reader thinks you forgot. The model prints three lines: allow, deny, deny. The third line is the unknown user. The password there is false, and the prose says true would still deny.
 
-Deferred and impossible are different. Impossible cannot happen. Deferred is out of this sprint. Do not use one word for both. A deferred column can become a case in the next round's entry list. Writing a case for an impossible column wastes time and sometimes invents data that never appears. In the lesson you run four columns and mark the rest in the notebook. The IRCTC name does not turn this table into a live booking rule. You use classroom flags, true and false, with no live user id.
+### A different action keeps its own row
 
-## 2. The login table
+The refund rule has two facts: paid or not, and shipped or not. Paid and not shipped is a refund. Paid and shipped is deny, because the goods have left. The model prints those two rows. An unpaid order is also deny, because nothing was paid. That third row stays on the paper so it does not hide. The model does not print it, because the lesson's two paid rows are the ones whose actions differ. Drop the third row from the paper and you can treat an unpaid order as a refund. That is the hidden case.
 
-### 2.1 Four reachable columns
+Name the row by the action, not by C1. `allow`, `deny`, and `refund` read straight. Each row can become a case. The conditions are the preconditions. The action is the expected result. Do not mix two actions in one row. Allow and deny together leave a fail that cannot say which fact broke. Rows with the same action join only when you write down which fact does not matter.
 
-The decide method in LoginRule takes three booleans. If all three are true, the action is allow. If the user and the password are true and active is false, the action is blocked, because the first if fails and the second if looks at user and password. Everything else is deny, whether the password is bad or the user is bad. Main prints four lines in a fixed order. That order is the order of the columns. There is no server, no database, and no sleep. The output is the same on every run. You can read the lines as the action row under the table. This is not JUnit. It is a plain if that prints the action name.
+### Impossible and the same action
 
-Do not treat blocked and deny as one word. Blocked means the credentials are valid and the account is shut. Deny means the credentials failed. The user should see different messages in the lesson. If the product shows the same text for both, write the expected result in the product's text and still keep the actions apart until the requirement merges them. Merge when the business says the treatment is the same. The program prints different words so you can see the split. This page claims no message copy from a site like IRCTC. You are learning allow, blocked, and deny.
+Sometimes the system cannot produce a combination. Mark it impossible and write the reason in one line. Do not erase it in silence. Impossible and "not in this round" are different. The first cannot happen. The second belongs to a later round. Do not use one word for both. An unknown user is not impossible in login. It is an everyday case, so the deny row is required. The collapse exists only because the password does not change that row's action. If an unknown user with the right password had a different action, such as creating an account, the collapse would break. A different action means a different row.
 
-This is a small decision-table model. It prints an action from the user flag, the password flag, and the active flag. No server is called.
+Do not grow the table until nobody will read it. Two facts are enough for this chapter. A third fact multiplies the combinations, which is why you join same-action rows in writing. Join without writing and the combinations look fewer than they are, and a case hides. The lesson model opens no network. It prints the action of each row, so you can count whether a row is missing.
 
-```java LoginRule.java run
-public class LoginRule {
-    static String decide(boolean userOk, boolean passOk, boolean active) {
-        if (userOk && passOk && active) {
+| | Paragraph of facts | Decision table |
+| --- | --- | --- |
+| What it is | One line that ends in otherwise | Conditions and the action for each combination |
+| Syntax | "known and right, otherwise deny" | separate rows `allow`, `deny`, `deny` |
+| When to use | There is only one fact | There are two yes-or-no facts |
+| Performance or memory | Fast to write, a case can hide | Every row is visible, a little longer |
+| Common pitfall | Stirring two reasons into otherwise | Deleting a same-action row with no note |
+
+Pick a decision table when there are two yes-or-no facts, because each combination has a visible row. A paragraph is enough for one fact, because there is no second fact to hide.
+
+The programs below are lesson models. They are not a test tool. They print the action of a row. No login happens by itself here.
+
+## Example
+
+The first model prints the three login rows. Guess the three words.
+
+```java LoginTable.java run
+public class LoginTable {
+    static String login(boolean knownUser, boolean rightPassword) {
+        if (knownUser && rightPassword) {
             return "allow";
         }
-        if (userOk && passOk) {
-            return "blocked";
+        if (knownUser && !rightPassword) {
+            return "deny";
         }
         return "deny";
     }
 
     public static void main(String[] args) {
-        // Lesson login table. Each line is one column of the table.
-        System.out.println("user pass active -> " + decide(true, true, true));
-        System.out.println("user pass inactive -> " + decide(true, true, false));
-        System.out.println("user bad-pass active -> " + decide(true, false, true));
-        System.out.println("bad-user pass active -> " + decide(false, true, true));
+        // lesson model: known and right allows, known and wrong denies, unknown denies
+        System.out.println(login(true, true));
+        System.out.println(login(true, false));
+        System.out.println(login(false, false));
     }
 }
 ```
 
-**Expected output**
+Is the first line allow or deny? Guess, then read the output.
 
 ```output
-user pass active -> allow
-user pass inactive -> blocked
-user bad-pass active -> deny
-bad-user pass active -> deny
+allow
+deny
+deny
 ```
 
-### 2.2 Turning a column into a case
+The first line is `allow`, because the user is known and the password is right. The second line is `deny`, because the user is known and the password is wrong. The third line is `deny`, because the user is unknown. The method denies an unknown user without reading the password. In this run the password is false. If it were true, the third line would still be deny, because the return sits outside those ifs. The row is not hidden.
 
-Each reachable column is a case. Preconditions: the demo user exists, the password matches, and the account is active. Steps: open login, submit. Expected: home is shown, action allow. The second case uses the same user with an inactive account and expects a blocked message. The third uses a bad password and expects deny. The fourth uses an unknown user and expects deny. Four cases, four expected results. Do not mix them into one exploratory session. Exploratory is a different type. Here you run scripted columns so a combination is not skipped. Write the build id on every run. The lesson accounts are fake. You do not put a real passenger id in this table.
+The second model prints the two paid refund rows. Guess both words.
 
-If one condition is numeric, split it into classes with equivalence first, then turn it into yes or no on the table. Whether the amount is valid is one condition with classes behind it. On the table you write amount valid, not 37 separate amounts. The 37 amounts belong to the class. The table belongs to the combination. The two tools meet on one form. Classes first, then conditions, then columns. That order keeps you away from a fear of 8 times 6. You grow small tables. A form like IRCTC can hold many fields. In the lesson you stop at three flags.
-
-## 3. The refund table
-
-### 3.1 A lesson policy
-
-RefundRule takes three inputs: delivered, within two hours, and quality. If delivered is false or the window is false, the action is deny. If both are true and quality is true, the action is refund. If both are true and quality is false, the action is replace, a lesson reason such as packaging. Main prints four lines: late deny, quality refund, pack replace, and open deny. Open means the order was not delivered, even if the time flag is true. The program returns deny as soon as the first guard fails. This is not a live refund policy from IRCTC or from a food app. Two hours is a classroom number. If you change it, the expected lines change too.
-
-Compare this table with the login table. In login, inactive had its own action, blocked. In the refund lesson, late and open are both deny, and the reasons differ, so the lines stay apart: late deny and open deny. Same action, different cause, different case. Do not lose the reason by counting only the word deny in the report. A bug is useful when the cause is written. Quality refund and pack replace show that the action can change inside the same time window. Forgetting the quality condition is a common miss. The table shows it because quality has its own row.
-
-The refund table chooses an action from three inputs: delivered, time window, and quality. This is a lesson policy for practice.
-
-```java RefundRule.java run
-public class RefundRule {
-    static String action(boolean delivered, boolean withinTwoHours, boolean quality) {
-        if (!delivered || !withinTwoHours) {
-            return "deny";
-        }
-        if (quality) {
+```java RefundTable.java run
+public class RefundTable {
+    static String refund(boolean paid, boolean shipped) {
+        if (paid && !shipped) {
             return "refund";
         }
-        return "replace";
+        if (paid && shipped) {
+            return "deny";
+        }
+        return "deny";
     }
 
     public static void main(String[] args) {
-        // Fixed rows so the printed order matches the lesson table.
-        System.out.println("late " + action(true, false, true));
-        System.out.println("quality " + action(true, true, true));
-        System.out.println("pack " + action(true, true, false));
-        System.out.println("open " + action(false, true, true));
+        // lesson model: paid and not shipped refunds, paid and shipped denies
+        System.out.println(refund(true, false));
+        System.out.println(refund(true, true));
     }
 }
 ```
 
-**Expected output**
+On not shipped, is it refund or deny? Guess, then read the output.
 
 ```output
-late deny
-quality refund
-pack replace
-open deny
+refund
+deny
 ```
 
-### 3.2 Write the collapse
+The first line is `refund`, because the order is paid and not shipped. The second line is `deny`, because the order is paid and shipped. The unpaid `return "deny"` does not print in this run. That row stays on the paper, so you do not treat unpaid as a refund. The model shows only the two rows whose actions differ while paid is true.
 
-A collapse sentence sounds like this: if the order is not delivered or the window has passed, deny, regardless of quality. Without that sentence someone thinks you forgot to test quality on a late order. You covered it on purpose, because the guard denies first. The sentence is the decision record. You can also keep it in the test plan risks. The next chapter is the bug life cycle. Before that, you are learning to join a table to a case. One column, one case, one action, one cause. Four things in one line. That sentence is what a fresher wants in an interview.
+Try it yourself. The user is unknown and the password is right. Is the action allow or deny, and why is there no separate row?
 
-Use the program as proof of the lesson rule, not as proof of the product. It shows what the lesson rule prints. The product can show a different message. Write a map: refund means the lesson screen shows Refund started. If the screen shows different text, either the case failed or the map is wrong. Check both. Update the map when the requirement changes, not to hide a fail. That is the regression habit again. A decision table keeps the expected result stable because the action name is already written. Without the name, the expected result collapses into the word works.
-
-## 4. When to build a table
-
-### 4.1 The signal
-
-The signal to build a table is the words and, or, and unless in a paragraph. Login allows only when the user is valid and the password is valid and the account is active. Refund denies unless the order is delivered and inside two hours. When you see those words, open a grid. If the sentence has only one condition, equivalence is enough and a table is optional. An over-built table is waste too. Do not merge three single-field rules into one giant table when they do not affect each other. Keep them as separate classes. A table earns its place when the combination changes the action.
-
-You do not need a tool. Paper, or this Java program, is enough. You can write columns in comments, and a running program is better because the output is checked. Neither program in this chapter is a concept model. Each one runs the rule directly. Later tracks will act out a JUnit annotation, and those files will carry the concept-model comment. Here a plain if is enough. A tester on a site like IRCTC might start with a table too, and you claim no internal sheet of theirs. You can rebuild your four login lines and four refund lines on a whiteboard.
-
-### 4.2 A short review
-
-Four review questions: Is the grid complete? Is the impossible reason written? Do the program lines match those columns? Is the action mapped to screen text? If one answer is missing, the table is thin. You can join it to the test plan as scope: this sprint holds four login columns and four refund columns. The rest are deferred. That line can become part of the exit criteria. The next chapter walks a bug from New through Reopened. When the table fails, you open that bug. The action was expected, the screen showed something else, and the build id is named.
-
-In the assignment you will build a small table of your own, with three conditions, and you will say which column is impossible and why. Then a Java method will print the reachable columns in a fixed order. No Scanner and no network. You will write the expected output yourself and match it to the run. Do not hide your rule by editing LoginRule or RefundRule on this page. New class, new file name. The public class name must match the file. That habit continues through the rest of the Java chapters.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A decision table shows one combination in each column. | Each column is one combination.
-line: Allow needs a valid user, a valid password, and an active account. | Allow needs all three.
-line: Blocked and deny are different causes. | Blocked and deny have different causes.
-line: I mark an impossible column with a reason. | An impossible column gets a reason.
-line: Deferred means later, not impossible. | Deferred means later.
-line: I write a sentence when I collapse columns. | A collapse gets a sentence.
+:::answer
+The action stays deny. For an unknown user the password does not change the action, so there is no separate row. Write a collapse when the action is the same. If a right password should create an account, the action changed and the row splits.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating a wrong password and an unknown user as one reason inside otherwise.
+- Deleting a same-action row without writing the collapse down.
+- Joining rows even when the actions differ.
+- Dropping the unpaid refund from the paper because the model did not print it.
+- Mixing two actions in one row.
 
 ## Summary
 
-- **1. Conditions and actions.** Keep the shape small. Conditions on top, actions underneath. The login lesson has three condition rows and one action row. Four columns are enough for the program on this page: allow when all are true, blocked when the password is true and the account is inactive, deny when the password is false, and deny when the user is false. Add a column when the combination yields a new action. Several columns with the same action can collapse into one rule, such as deny whenever the user is false, with the other conditions ignored. Write that collapse down. If you delete columns quietly, a reader thinks you forgot them.
-- **2. The login table.** The decide method in LoginRule takes three booleans. If all three are true, the action is allow. If the user and the password are true and active is false, the action is blocked, because the first if fails and the second if looks at user and password. Everything else is deny, whether the password is bad or the user is bad. Main prints four lines in a fixed order. That order is the order of the columns. There is no server, no database, and no sleep. The output is the same on every run. You can read the lines as the action row under the table. This is not JUnit. It is a plain if that prints the action name.
-- **3. The refund table.** RefundRule takes three inputs: delivered, within two hours, and quality. If delivered is false or the window is false, the action is deny. If both are true and quality is true, the action is refund. If both are true and quality is false, the action is replace, a lesson reason such as packaging. Main prints four lines: late deny, quality refund, pack replace, and open deny. Open means the order was not delivered, even if the time flag is true. The program returns deny as soon as the first guard fails. This is not a live refund policy from IRCTC or from a food app. Two hours is a classroom number. If you change it, the expected lines change too.
-- **4. When to build a table.** The signal to build a table is the words and, or, and unless in a paragraph. Login allows only when the user is valid and the password is valid and the account is active. Refund denies unless the order is delivered and inside two hours. When you see those words, open a grid. If the sentence has only one condition, equivalence is enough and a table is optional. An over-built table is waste too. Do not merge three single-field rules into one giant table when they do not affect each other. Keep them as separate classes. A table earns its place when the combination changes the action.
-- **5. Edge.** In the lesson, blocked and deny use different messages.
+- **Table.** A decision table lists the conditions and the action for each combination.
+- **Login.** Known and right allows. Known and wrong denies. Unknown denies.
+- **Collapse.** For an unknown user the password does not change the action, so that is one row, not a hidden gap.
+- **Refund.** Paid and not shipped refunds. Paid and shipped denies.
+- **Model.** These programs print actions. They are not a test tool.
 
-## Practice Questions
+The next chapter is Bug Life Cycle. There a bug moves through named states, and fixed is not closed until someone checks it.
 
-1. When do you build a decision table?
+## Practice
 
-:::answer
-**Answer:** When several conditions together choose an action. And, or, and unless in a paragraph are the signal.
-
-1. Equivalence can be enough when there is only one condition.
-2. The table earns its place when the combination changes the action.
-3. Do not merge fields that do not interact.
-4. Draw the grid on paper first.
-
-**Edges:** An over-built table is waste too.
-:::
-
-2. When does the login lesson allow?
+1. Why is the third login line deny when the password is false? What would change if the password were true?
 
 :::answer
-**Answer:** When the user is valid, the password is valid, and the account is active. All three are true.
-
-1. Inactive leads to blocked when the password is valid.
-2. A bad password leads to deny.
-3. A bad user leads to deny.
-4. The program prints four lines in a fixed order.
-
-**Edges:** In the lesson, blocked and deny use different messages.
+The third line is an unknown user. The method denies without reading the password, so true would still deny. A separate row appears only when the action changes. Keep the same action as one written row. Do not delete it in silence.
 :::
 
-3. What is the difference between impossible and deferred?
+2. Paid and shipped denies. Which case hides if you drop unpaid from the table?
 
 :::answer
-**Answer:** Impossible cannot happen. Deferred is out of this sprint and can return later.
-
-1. Write a one-line reason on impossible.
-2. Keep deferred on the next round's entry list.
-3. Do not give both the same word.
-4. The program prints only reachable columns.
-
-**Edges:** Without the full grid, a column gets forgotten.
+The unpaid order hides. Someone can treat it as a refund, because the row is gone. Write unpaid as deny on the paper. The model does not print that row in this run, but the row still has to exist.
 :::
 
-4. In the refund lesson, why are late and open separate even though both deny?
-
-:::answer
-**Answer:** The action is the same and the cause differs. Late means the window passed. Open means the order was not delivered.
-
-1. The lines print separately.
-2. Do not lose the reason by counting only deny.
-3. Quality chooses refund or replace inside the same window.
-4. Two hours is a classroom number.
-
-**Edges:** This is not a live refund policy from a company.
-:::
-
-5. How do you bring a numeric field onto the table?
-
-:::answer
-**Answer:** First build classes with equivalence, then put one yes or no on the table: amount valid.
-
-1. 37 amounts are not columns of the table.
-2. Classes first, columns after.
-3. Keep fields apart when they do not interact.
-4. A small table is the better table.
-
-**Edges:** The combination is the job of the table.
-:::
-
-6. Why do you write a collapse sentence?
-
-:::answer
-**Answer:** So a reader knows you covered the column on purpose and did not forget it. The guard denies first.
-
-1. The sentence is the decision record.
-2. You can keep it in risks or in scope.
-3. Do not delete a column quietly.
-4. Keep the case tied to that sentence.
-
-**Edges:** Without the sentence, people think you forgot.
-:::
-
-## Assignment
-
-Build a lesson table with three conditions of your own, not a copy of login or refund. Sketch the full grid, then mark impossible or deferred and write the reason. For the reachable columns, write a Java class that prints the actions in a fixed order. The public class name must match the file. Write the expected output yourself. Do not use Scanner or a network call. Do not edit LoginRule on this page.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-How is a decision table different from equivalence?
+Why build a decision table?
 ---
-Equivalence splits one field's inputs into groups with the same treatment. A decision table chooses one action from a combination of conditions.
-
-Whether an amount is valid is the job of a class. Whether user, password, and active together allow is the job of a table. They can meet on one form. Classes first, then columns.
+Two yes-or-no facts hide in a paragraph. Otherwise can hold two reasons. A table turns each combination into a row, and an empty row is visible. One fact can stay in a paragraph. Two facts belong in a table.
 :::
 
 :::qa
-How many of the eight combinations do you run?
+Why are there not separate password rows for an unknown user?
 ---
-The reachable ones. You mark impossible with a reason and leave it. You keep deferred for the next round. The program prints four login lines because those are the reachable columns in the lesson.
-
-The full grid is still sketched. Without the sketch a column is forgotten. The count belongs to this table, not to a company standard.
+For an unknown user, a right password and a wrong password both deny. The action is the same, so one row is enough. Write on that row that the password does not matter. Delete it in silence and the reader thinks you forgot. If the action changes, the row has to split.
 :::
 
 :::qa
-Why do you keep blocked and deny apart?
+Which two refund rows does the model print?
 ---
-The cause differs. Blocked means the credentials are valid and the account is shut. Deny means the credentials failed. In the lesson the user should see different messages.
-
-If the product shows the same text, write the expected result in that text, and keep the actions apart until the requirement merges them. The program prints different words so the split stays visible.
+It prints refund for paid and not shipped. It prints deny for paid and shipped. Unpaid is also deny, but that third row stays on the paper and does not print in this run. Drop it and an unpaid order can look like a refund.
 :::
 
 :::qa
-Why is quality not tested on a late order in the refund lesson?
+How do you write an impossible combination?
 ---
-Because the guard denies first when the window has passed. Quality is never reached. That is a decision, not a miss. The collapse sentence writes it down.
-
-Without the sentence a reviewer thinks the column is missing. With the sentence they know you read the rule. Two hours is a classroom number, not a live policy.
+Mark it impossible and write the reason in one line. Do not erase it. A combination that is only out of this round is not impossible. It belongs later. An unknown login user is not impossible. That user is a deny row.
 :::
-
-:::qa
-Why is the program not proof of the product?
----
-The program prints the lesson rule. The product can show different screen text. You write a map: refund means the screen shows Refund started.
-
-If the screen differs, either the case failed or the map is wrong. Update the map when the requirement changes, not to hide a fail. The table keeps the action name stable.
-:::
-
-:::qa
-How does a column become a test case?
----
-True flags go in the preconditions, submit goes in the steps, and the action is the expected result. The column name can become the title. Four columns are four cases.
-
-Do not mix them into one exploratory session. Write the build id. Leave out a real passenger id. The lesson accounts are fake. Even when the action matches, a different cause stays a different case.
-:::
-

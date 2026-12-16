@@ -2,228 +2,159 @@
 title: "Manual Testing"
 slug: manual-testing
 section: testing-basics
-code: none
-description: "Scripted cases aur exploratory session dono manual hain. Session ka time box aur notes likhe jaate hain."
-tags: [manual, exploratory, session]
+description: "Manual testing mein ek insaan check chalata hai. Scripted ke steps likhe hote hain. Exploratory ek charter aur notes ke saath chalti hai."
+tags: ["manual", "scripted", "exploratory"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Manual testing ka matlab hai aap khud steps chalate ho aur actual result apni aankh se likhte ho. Do tarike hain. Scripted case pehle se likha hota hai: steps, data, expected. Exploratory session ek time box hota hai jisme aap ek mission le kar product seekhte ho aur notes likhte ho. Dono manual hain. Exploratory ka matlab random clicking nahi hai. Mission hota hai, jaise 'find how a failed lesson payment looks'. Yeh Razorpay ki asli payment flow ki copy nahi hai. Yeh classroom checkout hai jisme amount 100 aur demo card ka naam likha hai, real card number nahi.
+Expected result pehli baar aankh se dikhta hai, tool se pehle. Login ke steps likhe hon to doosra insaan wahi raasta chalta hai. Charter ho to aap ek jagah dhoondte ho aur note likhte ho, kyunki bina note ke session hua hi nahi. Interviewer scripted aur exploratory ko alag define karwata hai. Asli job mein wahi check baad mein repeat hota hai jo ek baar sach mein dekhne layak tha.
 
-Automation baad mein aayegi. Pehle aapko pata hona chahiye ki aap kya expect karte ho. Manual run woh jagah hai jahan expected result sach mein dikhta hai ya nahi. Agar aap expected likhe bina automate karoge to aap galat script ko roz chalaoge. Is chapter mein aap ek scripted case aur ek 25 minute session likhoge. 25 minute classroom assumption hai, kisi company ka SLA nahi. Razorpay jaisi payment product pe tester yahi faisla roz karta hoga: kaun sa risk scripted hai aur kaun sa session maangta hai. Aap unka internal split claim nahi karte.
+## Definition
 
-## 1. Do tarike
+Manual testing woh check hai jo ek insaan khud chalata hai. English mein ise manual testing kehte hain. Scripted ka matlab hai steps pehle se likhe hain. Aap unhe padh kar chalte ho. Exploratory ka matlab hai aap ek charter follow karte ho aur notes likhte ho. Charter woh chhoti line hai jo batati hai kahan dekhna hai.
 
-### 1.1 Scripted case
+Chhota example: likha hua login case scripted hai. Classroom cart pe "size S landed as M" exploratory ki note hai. Jo check har build pe dubara chalega, use baad mein repeat karo. Ek baar ki nazar insaan ke paas rehti hai.
 
-Scripted manual testing regression aur sanity ke liye seedha hai. Case pehle se hai. Aap usse padh kar chalate ho. Lesson case: amount 100, demo card name 'lesson-visa', expected status 'paid', order id not empty. Aap beech mein naya step jod kar pass nahi karte. Agar naya step zaroori lage to case update karo aur dubara chalao. Actual result mein screen ka text likho, sirf green dot nahi. Razorpay jaisa checkout kai states rakhta hoga. Aap classroom mein paid aur failed rakho. Real card, CVV, ya OTP is page pe nahi aayega.
+## How it works
 
-Scripted case tab weak hota hai jab expected 'payment works' ho. Works ka matlab har reader ke liye alag hai. Paid status aur order id concrete hain. Fail tab hai jab status failed ho ya id khali ho. Blocked tab hai jab demo card configure hi na ho. Teen results alag hain. Aap unhe ek column mein mix nahi karte. Manual hone se yeh farq nahi mit-ta. Automation bhi yahi teen results maangegi. Aaj aap unhe haath se likhna seekhte ho taaki kal script ke assertion ka text yahi ho.
+### Insaan pehle dekhta hai
 
-### 1.2 Exploratory mission
+Manual isliye pehle aata hai kyunki expected result tab tak pakka nahi hota jab tak kisi ne use dekha na ho. Aap galat expected ko roz repeat kar sakte ho agar pehli baar aankh ne use judge na kiya ho. Scripted case woh likha hua login hai: page kholo, demo user likho, submit karo, home dikhe. Aap beech mein naya step jod kar usi case ko pass nahi karte. Naya step zaroori lage to case update karo aur dubara chalao. Actual result screen ka text hai, sirf ek green dot nahi. "Login works" judge nahi hota. Home screen dikhi, yeh judge hota hai.
 
-Exploratory session ka charter likho: mission, time box, aur kahan nahi jana. Lesson charter: in 25 minutes, learn how a failed payment looks when the lesson amount is 100 and the demo card is named lesson-fail. Do not open live cards. Do not change the merchant settings. Time box isliye hai taaki aap poora product ghoomte na raho. 25 minute ke baad aap rukte ho, chahe curiosity bachi ho. Bachi hui curiosity agla charter hai, isi session ka extra time nahi. Razorpay jaisi product pe yeh sessions hote honge. Aapka 25 minute classroom assumption hai.
+Scripted isliye seedha hai kyunki doosra insaan wahi steps chala sakta hai. Weak tab hota hai jab steps mein "etc" ho ya expected khali ho. Etc ka matlab writer ko bhi nahi pata. Khali expected ka matlab pass har reader ke liye alag hai. Login ka case chhota rakho. Password rule aur home screen do cases hain. Ek mein dono ghol doge to fail yeh nahi batayega kaun sa toota.
 
-Session ke dauran aap notes ko 'clicked around' mat likho. Likho: tried amount 100 with lesson-fail, saw status failed, saw no order id, saw message 'declined' on the lesson screen. Phir ek sawal: does the cart stay filled after decline? Yeh sawal naya charter ya naya scripted case ban sakta hai. Exploratory ka output bugs ki list aur naye case ideas hain. Output yeh nahi hai ki aap thak gaye. Agar aapne kuch nahi likha to session hua hi nahi, chahe aapne mouse chalaya ho. Notes hi evidence hain.
+### Charter aur note
 
-## 2. Notes
+Exploratory random clicking nahi hai. Charter pehle likho: is session mein classroom cart ka size dekho, payments mat kholo. Time box rakho taaki aap poora product ghoomte na raho. Time khatam ho to ruk jao. Bachi hui curiosity agla charter hai, isi session ka extra time nahi. Session ke dauran "clicked around" mat likho. Likho kya try kiya aur kya dikha. Lesson ki note ek line hai: `size S landed as M`. Yeh note bug report ka beej ban sakti hai. Bina note ke aapne mouse chalaya, session nahi hua.
 
-### 2.1 Kya likhna hai
+Charter aur scripted case ek doosre ke dushman nahi hain. Scripted wahan hai jahan steps pehle se pakke hain, jaise login. Exploratory wahan hai jahan aap abhi seekh rahe ho ki size kahan bigadta hai. Exploratory se naya sawal nikalta hai. Woh sawal agla scripted case ban sakta hai jab aap use dobara chalana chahte ho. Dono manual hain. Dono mein insaan actual result likhta hai.
 
-Note ka format char lines ka rakho taaki baad mein padh sako. Setup: build lesson-42, card lesson-fail. Try: amount 100, submit once. Saw: status failed, message declined, order id absent. Next: BUG-8 drafted, question about the cart. Char lines paanch minute mein likh sakte ho. Lambi kahani session ke baad yaad se mat likho. Beech mein likho. Razorpay jaisa dashboard screenshot de sakta hai. Aap text pehle likho, screenshot ka naam baad mein. Screenshot akela 'declined' shabd ko replace nahi karta agar aapne message type nahi kiya.
+### Repeat tab, jab layak ho
 
-Bug tab kholo jab aapka expected pehle se ho ya charter ke against kuch dikhe. Charter ne kaha failed payment dikhe. Woh expected behaviour ho sakta hai, bug nahi. Bug tab hai jab decline ke baad bhi order id ban jaye, ya amount do baar katne lage. Lesson mein aap doosra case nahi chalate, sirf note karte ho ki double charge ek risk hai jo scripted case maangta hai. Exploratory ne risk dikhaya. Scripted case use pakdega. Dono ka kaam alag hai. Aap session ko 'bug hunting only' mat banao. Seekhna bhi output hai.
+Har manual check ko turant repeat machine ko mat do. Ek baar ki nazar ka expected abhi hil sakta hai. Jo check har build pe chalega, jaise likha hua login, woh repeat ke layak hai. Jo charter ek baar size ka note laaya, woh tab tak insaan ke paas rehta hai jab tak wahi note dobara maanga na jaye. Repeat se pehle steps chhote aur expected judge hone layak hone chahiye. "Works" wala expected repeat karoge to galat check roz chalega. Agle chapter mein case ki quality hai. Yahan itna hai ki pehle insaan dekhe, phir wahi check repeat ho jo dobara chalane layak hai.
 
-### 2.2 Time box
+Scripted aur exploratory ka time alag hai. Scripted ka time steps jitna hai. Exploratory ka time box pehle se likha hai. Dono ko ek ghante ka "testing" mat kaho. Naam se pata chalta hai aap likhe hue login chala rahe ho ya note bana rahe ho. Model pehle `scripted:login` print karta hai jab steps likhe hon. Doosra `exploratory` aur wohi ek note print karta hai. Koi browser yahan nahi khulta.
 
-Time box ko extend karna aasaan hai aur plan ko todta hai. Aap 25 minute rakho kyunki lesson chhota hai. Asli team 60 ya 90 rakh sakti hai. Woh unka faisla hai, aapka claim nahi. Jab ghadi baje, aap naya click nahi karte. Aap debrief karte ho: kya mission ka jawab mila, kaun sa bug khula, kaun sa sawal bacha. Debrief paanch minute ka hai. Uske bina session ka next gayab ho jata hai aur aap kal wahi jagah se ghoomte ho. Razorpay jaisi complex screen pe yeh discipline zaroori hai. Classroom checkout chhota hai, phir bhi box rakho taaki aadat bane.
+| | Scripted | Exploratory |
+| --- | --- | --- |
+| Kya hai | Likhe hue steps ko insaan chalata hai | Charter ke peeche notes |
+| Syntax | `scripted:login` | `exploratory` aur `size S landed as M` |
+| Kab use karo | Steps pehle se pakke hon | Abhi seekhna ho ki kya bigadta hai |
+| Speed ya memory | Steps jitna time, seedha | Time box, note likhna padta hai |
+| Common pitfall | Beech mein step jod kar pass kar dena | Bina note ke clicking ko session bolna |
 
-Agar session blocked ho, jaise demo card missing, to aap time box ko fake bugs se mat bharo. Likho blocked, owner, aur ruk jao. Bache minute se doosra mission tab shuru karo jab plan allow kare. Warna aap out of scope mein chale jaoge, jaise merchant settings. Charter ki 'do not' lines yahin kaam aati hain. Manual testing mein bhi entry criteria hain. Build na ho to session start nahi hota. Aap mouse ko busy mat dikhao. Aap blocked likho. Yeh wahi honesty hai jo smoke test mein thi.
+Steps pakke hon to scripted chuno, kyunki doosra insaan wahi raasta chalta hai. Seekhna ho to exploratory chuno, aur ek line ka note likho. Repeat us check ko do jo har build pe dubara chalega.
 
-## 3. Kab manual sahi hai
+Neeche ke programs lesson model hain. Yeh test tool nahi hain. Yeh scripted ya exploratory ka label print karte hain. Koi browser yahan nahi chalta.
 
-### 3.1 Pehli baar
+## Example
 
-Pehli baar jab aap checkout dekhte ho, aapke paas sahi expected nahi hota. Session us expected ko dhundhta hai. Aap decline message ka exact text note karte ho. Agli baar wahi text scripted case ka expected hai. Teesri baar automation us text ko assert karegi. Order ulta karoge to aap kal ka galat text roz check karoge. Manual isliye pehle hai kyunki seekhna baaki hai. Jab rule stable ho jaye aur roz repeat ho, tab automation sasti padti hai. Razorpay jaisa product roz change kar sakta hai. Aap classroom mein ek hi flow ko is order se chalate ho: session, script, later tool.
+Pehla model likhe hue login steps dekhta hai. Label guess karo.
 
-Kuch checks manual hi rehte hain. Nayi copy, naya layout, ek baar ka migration. Unhe automate karna mehnga hai kyunki expected agle hafte badal jayega. Plan mein likho: this risk stays manual. Us se koi yeh nahi sochega ki aap bhool gaye. Exploratory charter us risk ka ghar hai. Scripted case tab banao jab message do sprint tak same rahe. Yeh faisla strategy hai, plan usse ek round ke liye record karta hai. Interview mein bolo: I automate stable checks and I keep a session for the part that is still moving.
+```java ScriptedCase.java run
+public class ScriptedCase {
+    public static void main(String[] args) {
+        // lesson model: scripted means the login steps are already written
+        String steps = "open login, type the demo user, submit";
+        if (!steps.isEmpty()) {
+            System.out.println("scripted:login");
+        }
+    }
+}
+```
 
-### 3.2 Haath se galati
+Steps likhe hain. Kaun sa type print hoga?
 
-Manual testing ki common galati yeh hai ki aap step skip karke phir bhi pass likh dete ho kyunki 'waise bhi chal jata'. Woh pass jhootha hai. Doosri galati session ke baad notes likhna hai, jab aap message ka exact text bhool chuke ho. Teesri galati do missions ko ek box mein daalna hai: failed payment aur refund dono. Time khatam hote hi dono adhoore hote hain. Ek mission, ek box. Razorpay jaisi screen pe refund alag charter hai. Use agle 25 minute mein rakho. Aaj sirf decline.
+```output
+scripted:login
+```
 
-Haath ka test bhi build id maangta hai. Bina build ke aapka note kisi aur din ke screen se match nahi karega. Lesson-42 likho har note pe. Data lesson-fail likho, real PAN ya real card nahi. Agar aap real secret dekh lo to use note mein mat utaro. Session ko rukao aur owner ko bolo secret test data mein aa gaya. Yeh security type ka naam hai jo pehle chapter mein sirf naam tha. Yahan aap sirf itna karte ho: secret ko copy nahi karte. Gehra security testing is course ka yeh page nahi hai.
+`scripted:login` isliye hai kyunki steps pehle se likhe hain. Khali steps pe yeh line nahi aati. Yeh insaan wahi login case chalata hai. Model browser nahi kholta. Woh sirf naam print karta hai taaki scripted aur exploratory alag dikhen.
 
-## 4. Automation se pehle
+Doosra model charter ka note print karta hai. Do lines guess karo.
 
-### 4.1 Ready signal
+```java ExploreNote.java run
+public class ExploreNote {
+    public static void main(String[] args) {
+        // lesson model: exploratory follows a charter and keeps a one-line note
+        System.out.println("exploratory");
+        System.out.println("size S landed as M");
+    }
+}
+```
 
-Automation ka ready signal char haan hai. Message stable hai. Check roz chahiye. Data ka naam fixed hai, random nahi. Expected text exact hai. Char mein se ek na ho to manual rakho. Aap Selenium ko is chapter mein nahi khologe. Agle track mein locator aur wait aayenge, aur woh bhi concept-model honge kyunki browser daemon yahan nahi hai. Aaj aap sirf yeh decide karte ho ki kaun sa manual case us track ka candidate hai. Lesson candidate: paid status for amount 100 with lesson-visa. Jo abhi badal raha hai, jaise naya decline copy, woh session mein rehta hai.
+Pehli line kya hai, aur note kya kehti hai? Guess karke output padho.
 
-Candidate case ko ek label do: automation-later. Label plan ke risk card pe likho. Isse aap bhoolte nahi aur aap jaldi bhi nahi karte. Jaldi automation ka cost yeh hai ki aap locator ko text se pehle likh dete ho. Text badla, suite tuta, aur aapne product test kiya hi nahi, locator test kiya. Manual notes us text ko pakadte hain. Un notes ke bina agla track kamzor hai. Razorpay jaisi checkout pe text hi user ka signal hai. Aap classroom message declined ko candidate tab banaoge jab woh do baar same dikhe.
+```output
+exploratory
+size S landed as M
+```
 
-### 4.2 Handoff note
+Pehli line `exploratory` hai, kyunki aap charter follow kar rahe ho. Doosri line note hai: size S size M ban kar dikhi. Yeh classroom cart hai. Note ke bina session ka koi record nahi. Yahi line baad mein bug report ka actual ban sakti hai. Abhi yeh sirf note hai.
 
-Jab case automation-later ho, ek chhota handoff likho. Case id PAY-1. Data: amount 100, card lesson-visa. Expected: status paid, order id not empty. Build lesson-42. Out: do not use a real card, do not hit production. Itna kaafi hai agle chapter ke reader ke liye. Aap code nahi likh rahe abhi. Aap contract likh rahe ho jo code baad mein follow karega. Bina contract ke automation apna expected ghadh leti hai. Handoff us contract ka paper hai. Razorpay ka private test account is handoff mein nahi aayega.
+Khud try karo. Login ke steps likhe hain, par aap beech mein ek naya click jod kar pass kar dete ho. Yeh scripted rehta hai ya toot jaata hai?
 
-Is track ka agla hissa UI automation hai. Wahan aap locator string aur wait decision print karoge, browser ke bina. Aaj aap yeh yaad rakho ki woh string is handoff ke expected text ko dhundhegi. Agar aapne text galat likha to locator sahi hone pe bhi test galat hai. Manual testing ka ant yahin hai: aapne dekha, likha, aur agle bande ko wahi shabd de diya. Session ka note aur scripted case dono us shabd ka source hain. Dono ko rakhna hai. Ek ko doosre ka dushman mat samjho.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Exploratory testing has a mission and a time box. | Exploratory mein mission aur time box hota hai.
-line: I write notes during the session, not after. | Notes session ke dauran likhta hoon, baad mein nahi.
-line: Decline expected result ho sakta hai.
-line: I stop when the time box ends. | Time box khatam ho to main rukta hoon.
-line: I will not put a real card number in the note. | Real card number note mein nahi aayega.
-line: Automation waits until the expected text is stable. | Automation tab tak rukti hai jab tak expected text stable na ho.
+:::answer
+Yeh scripted toot jaata hai. Pass unhi steps ka hai jo likhe the. Naya click zaroori ho to case update karo aur dubara chalao. Actual result home screen ka text hai, ek green dot nahi.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Exploratory ko random clicking samajhna aur note na likhna.
+- Scripted case mein beech ka naya step jod kar pass kar dena.
+- "Clicked around" ko session ka result maan lena.
+- Har pehli nazar ko turant repeat kar dena.
+- Scripted aur exploratory dono ko ek hi "testing" ghanta bol dena.
 
 ## Summary
 
-- **1. Do tarike.** Scripted manual testing regression aur sanity ke liye seedha hai. Case pehle se hai. Aap usse padh kar chalate ho. Lesson case: amount 100, demo card name 'lesson-visa', expected status 'paid', order id not empty. Aap beech mein naya step jod kar pass nahi karte. Agar naya step zaroori lage to case update karo aur dubara chalao. Actual result mein screen ka text likho, sirf green dot nahi. Razorpay jaisa checkout kai states rakhta hoga. Aap classroom mein paid aur failed rakho. Real card, CVV, ya OTP is page pe nahi aayega.
-- **2. Notes.** Note ka format char lines ka rakho taaki baad mein padh sako. Setup: build lesson-42, card lesson-fail. Try: amount 100, submit once. Saw: status failed, message declined, order id absent. Next: BUG-8 drafted, question about the cart. Char lines paanch minute mein likh sakte ho. Lambi kahani session ke baad yaad se mat likho. Beech mein likho. Razorpay jaisa dashboard screenshot de sakta hai. Aap text pehle likho, screenshot ka naam baad mein. Screenshot akela 'declined' shabd ko replace nahi karta agar aapne message type nahi kiya.
-- **3. Kab manual sahi hai.** Pehli baar jab aap checkout dekhte ho, aapke paas sahi expected nahi hota. Session us expected ko dhundhta hai. Aap decline message ka exact text note karte ho. Agli baar wahi text scripted case ka expected hai. Teesri baar automation us text ko assert karegi. Order ulta karoge to aap kal ka galat text roz check karoge. Manual isliye pehle hai kyunki seekhna baaki hai. Jab rule stable ho jaye aur roz repeat ho, tab automation sasti padti hai. Razorpay jaisa product roz change kar sakta hai. Aap classroom mein ek hi flow ko is order se chalate ho: session, script, later tool.
-- **4. Automation se pehle.** Automation ka ready signal char haan hai. Message stable hai. Check roz chahiye. Data ka naam fixed hai, random nahi. Expected text exact hai. Char mein se ek na ho to manual rakho. Aap Selenium ko is chapter mein nahi khologe. Agle track mein locator aur wait aayenge, aur woh bhi concept-model honge kyunki browser daemon yahan nahi hai. Aaj aap sirf yeh decide karte ho ki kaun sa manual case us track ka candidate hai. Lesson candidate: paid status for amount 100 with lesson-visa. Jo abhi badal raha hai, jaise naya decline copy, woh session mein rehta hai.
-- **5. Edge.** 25 minute classroom assumption hai, company SLA nahi.
+- **Insaan.** Manual testing mein ek insaan check khud chalata hai.
+- **Scripted.** Steps likhe hote hain, jaise login ka case.
+- **Exploratory.** Charter follow hota hai aur note likhi jaati hai: size S landed as M.
+- **Repeat.** Woh check repeat karo jo har build pe dubara chalega.
+- **Model.** Yeh programs labels aur ek note dikhate hain. Yeh test tool nahi hain.
 
-## Practice Questions
+Agla chapter Test Case Quality hai. Wahan title, chhote steps, aur expected result doosre insaan ke judge ke layak hone chahiye.
 
-1. Exploratory testing random clicking kyun nahi hai?
+## Practice
 
-:::answer
-**Jawab:** Kyunki mission, time box, aur notes hote hain. Bina notes ke session hua hi nahi.
-
-1. Charter mein kahan nahi jana woh likho.
-2. 25 minute pe ruk jao.
-3. Saw aur next alag lines hain.
-4. Curiosity agla charter hai.
-
-**Edges:** 25 minute classroom assumption hai, company SLA nahi.
-:::
-
-2. Scripted case ka expected kaisa hona chahiye?
+1. Login ke steps pehle se likhe hain. Yeh scripted hai ya exploratory, aur pass kab toot-ta hai?
 
 :::answer
-**Jawab:** Concrete, jaise status paid aur order id not empty. Payment works bahut kamzor hai.
-
-1. Actual mein screen ka text likho.
-2. Naya step ho to case update karke dubara chalao.
-3. Pass, fail, blocked alag hain.
-4. Real card is page pe nahi aata.
-
-**Edges:** Green dot expected ki jagah nahi hai.
+Yeh scripted hai. Pass unhi steps ka hai jo likhe the. Beech mein naya step jod kar pass karoge to case toot jaata hai. Pehle case update karo, phir dubara chalao. Actual result screen ka text hona chahiye.
 :::
 
-3. Decline hamesha bug kyun nahi hota?
+2. Cart pe size S ki jagah M dikha. Exploratory ki note kya hogi, aur bina note ke kya bacha?
 
 :::answer
-**Jawab:** Charter ne failed payment dekhne ko kaha ho to decline expected ho sakta hai. Bug tab hai jab decline ke baad order id ban jaye.
-
-1. Expected behaviour aur bug alag hain.
-2. Double charge ko scripted risk banao.
-3. Session ko sirf bug hunting mat banao.
-4. Note mein message ka text likho.
-
-**Edges:** Seekhna bhi session ka output hai.
+Note `size S landed as M` hai. Bina note ke session ka record nahi bacha, chahe aapne mouse chalaya ho. Yahi line baad mein report ka actual ban sakti hai. Charter payments ki taraf nahi jaata.
 :::
 
-4. Do missions ek time box mein kyun nahi rakhte?
+## Interview Q&A
 
-:::answer
-**Jawab:** Dono adhoore reh jaate hain. Failed payment aaj, refund agle 25 minute.
-
-1. Ek mission ek box.
-2. Debrief mein next chuno.
-3. Blocked ho to fake bugs mat bharo.
-4. Out of scope mein mat khisako.
-
-**Edges:** Merchant settings is charter se bahar hain.
+:::qa
+Manual testing kya hai?
+---
+Manual testing woh check hai jo ek insaan khud chalata hai. Scripted mein steps pehle se likhe hote hain. Exploratory mein aap charter follow karte ho aur notes likhte ho. Dono mein actual result aankh se likha jaata hai. Tool uske baad aata hai, pehle nahi.
 :::
-
-5. Automation ka ready signal kya hai?
-
-:::answer
-**Jawab:** Message stable ho, check roz chahiye, data ka naam fixed ho, expected text exact ho.
-
-1. Ek haan missing ho to manual rakho.
-2. Label automation-later lagao.
-3. Locator se pehle text likho.
-4. Selenium is chapter mein nahi khulta.
-
-**Edges:** Naya decline copy session mein rehta hai.
-:::
-
-6. Handoff note mein kya nahi hota?
-
-:::answer
-**Jawab:** Real card, secret, aur production URL. Case id, demo data, aur exact expected hote hain.
-
-1. PAY-1 jaisa lesson id theek hai.
-2. Amount 100 classroom hai.
-3. Build lesson-42 likho.
-4. Private test account mat daalo.
-
-**Edges:** Handoff contract hai jo baad ka code follow karega.
-:::
-
-## Assignment
-
-Ek scripted lesson case likho: amount 100, card lesson-visa, expected status paid, order id not empty. Phir ek exploratory charter likho 25 minute ka jiska mission failed payment ho, card lesson-fail. Char line ka note example likho: setup, try, saw, next. Last mein ek handoff likho jisme automation-later label ho aur real card na ho. Razorpay ka koi private flow copy mat karna.
-
-## Q&A
 
 :::qa
 Scripted aur exploratory mein farq kya hai?
 ---
-Scripted case pehle se likha hota hai aur aap use waisa chalate ho. Exploratory mein mission aur time box hota hai, steps raaste mein seekhe jaate hain, notes evidence hote hain.
-
-Dono manual hain. Exploratory random nahi hai. Dono ka output alag hai: scripted ka pass fail blocked, session ka bugs aur naye case ideas. Ek ko doosre ka dushman mat samjho.
+Scripted likhe hue steps hain, jaise login. Aap unhe padh kar chalte ho aur beech mein naya step jod kar pass nahi karte. Exploratory ek charter hai aur ek note. Random clicking exploratory nahi hai. Bina note ke session hua hi nahi.
 :::
 
 :::qa
-Time box kyun extend nahi karte?
+Check ko repeat kab karte ho?
 ---
-Extend karna plan ko todta hai aur aap out of scope mein chale jaate ho. 25 minute classroom hai. Ghadi baje to debrief karo, ek aur click nahi.
-
-Debrief mein mission ka jawab, bug, aur bacha sawal hota hai. Bina debrief ke kal wahi ghumoge. Asli team 60 minute rakh sakti hai. Woh unka faisla hai, aapka claim nahi.
+Jab woh check har build pe dubara chalane layak ho, jaise likha hua login. Ek baar ki nazar insaan ke paas rehti hai jab tak wahi note dobara na manga jaye. Repeat se pehle expected doosre insaan ke judge ke layak hona chahiye. "Works" roz repeat mat karo.
 :::
 
 :::qa
-Automation se pehle manual kyun hai?
+Exploratory ki note kaisi hoti hai?
 ---
-Kyunki expected text pehle dikhta hai, phir likha jata hai, phir assert hota hai. Ulta order galat text ko roz chalata hai.
-
-Stable, daily, fixed data, exact words: yeh char haan ready signal hain. Ek missing ho to manual rakho. Locator text se pehle nahi aata.
+Ek line jo kehti hai kya try hua aur kya dikha. Is lesson mein `size S landed as M`. "Clicked around" note nahi hai. Yahi line baad mein bug report ka beej ban sakti hai. Charter yeh bhi kehta hai kahan nahi jana, jaise payments.
 :::
-
-:::qa
-Session blocked ho to kya likhte ho?
----
-Blocked, owner, aur stop. Time box ko fake bugs se nahi bharte. Demo card missing ho to yahi case hai.
-
-Bache minute se naya mission tab shuru karo jab plan allow kare. Warna merchant settings jaise out of scope mein khisak jaoge. Entry criteria manual pe bhi lagti hai.
-:::
-
-:::qa
-Real card note mein kyun nahi aata?
----
-Woh secret hai. Lesson card ka naam lesson-visa ya lesson-fail hai. Real number, CVV, ya OTP copy nahi karte.
-
-Agar secret test data mein aa jaye to session roko aur owner ko bolo. Security ka gehra test is page ka kaam nahi. Copy na karna hi yahan ka rule hai.
-:::
-
-:::qa
-Handoff note kis kaam aata hai?
----
-Woh contract hai jo baad ka automation follow karega. Case id, demo data, exact expected, build, aur kya nahi karna. Bina iske script apna expected ghadh leti hai.
-
-Label automation-later plan ke risk card pe hota hai. Private account handoff mein nahi aata. Agle track ka locator isi text ko dhundhega.
-:::
-

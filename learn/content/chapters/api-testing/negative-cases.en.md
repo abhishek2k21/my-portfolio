@@ -2,46 +2,71 @@
 title: "Negative API Cases"
 slug: negative-cases
 section: api-testing
-description: "An empty amount, type abc, and qty -1 all fail. Missing and empty differ. No request is sent."
-tags: [negative, validation, api]
+description: "A negative case sends a bad request on purpose and expects a 4xx, not a 200. A missing amount and an empty amount are different rows."
+tags: ["negative", "validation"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A negative case is where a bad input has a bad result as the expected result, a clear error, not a crash. NegativeCase prints three rows: fail amount required, fail amount type, and fail qty range. EmptyField prints fail missing amount when the key is absent, fail empty amount when amount= is blank, and pass amount present on amount=100. This is not a live fare API from Ola. It is a classroom ride request. No socket. Three bad inputs are three different words. One word, invalid, hides them.
+The happy path shows 200 for an amount of 40. If a bad amount also returns 200, you can call it a pass, because the number looks green. A negative case expects the opposite: a missing amount is 400, an empty amount is also 400 with a different row, and a 200 on a negative amount is a fail. Where you'll see this in a real job: a 200 on bad input moves money, so the expected result is a 4xx, not a success.
 
-A fresher treats every negative as one 400. 400 is the family. The reason inside differs. Required, type, and range are all client, and each fix differs. On an app like Ola an empty amount, an amount that is text, and a negative qty can all happen. You do not put them in one ticket. The header 401 is not this chapter's topic. Here the body is the topic. Clean the header first, then these rows. One wrong thing per row.
+## Definition
 
-## 1. Three rows
+A negative case is a request sent bad on purpose. The English term is negative case. The expected result is a 4xx, not a 200. The server should reject it. A missing field and an empty field are different rows. Both can have status 400, and the reasons differ. Tiny example: if the amount key is absent, the line is 400. If the amount is `""`, the line is 400 again. If the amount is negative and the server returns 200, the line is fail. The build does not call a server.
 
-### 1.1 Different words
+## How it works
 
-NegativeCase takes a field and a value. amount and an empty string is required. amount and abc is type. qty and -1 is range. Anything else is pass, and the sample does not take it. A fare request like Ola has both amount and qty. Do not put all three mistakes in one field. Three calls, three lines. The expected status can be 400 on all of them, and the message should differ. If you only assert 400, a type bug looks like a required bug. Write the message or the reason inside the code. The program prints the reason, not only 400.
+### Bad on purpose, and the expected result is bad too
 
-Range and type differ. abc is not a number. -1 is a number outside the range. The boundary chapter joins here. An Ola qty from 1 to 4 can be a classroom range, not their rule. -1 is excluded. 0 might be excluded too, and it is not in the sample. You can run 0 in a new class. Do not change the old three lines. Do not call abc a range. Range is when the value can be parsed. If it cannot, it is type. Order: type first, then range. The reverse order will call abc a range.
+A happy case sends good input and asks for 200. A negative case sends bad input and asks for a 4xx. A 200 on bad input is not a success. It is a bug. The server accepted something it should have rejected. That is why the second program says fail for 200 and a negative amount. Pass would mean the status is from 400 through 499. The program does not print that pass line. It prints the fail line, because the question is that 200 cannot save a negative amount.
 
-Three negative rows: empty amount, type abc, and qty -1. Each fail uses a different word.
+The 4xx family comes from an earlier idea on this course. Here the exact code is 400, because the validation is on the client's body. 404 is a missing id. 401 is a header. 400 is a field. Do not turn a negative case into a 500. The server did not break. The client sent a bad amount, and the server should answer with a clean reject. A crash is not the expected result. A clean 400 is.
 
-```java NegativeCase.java run
-public class NegativeCase {
-    static String run(String field, String value) {
-        if (field.equals("amount") && value.isEmpty()) {
-            return "fail amount required";
+### Missing and empty are different rows
+
+Missing means the key amount is not in the body at all. Empty means the key is present and the value is `""`. Both methods return 400. The number is the same. The code is not. The `missing` method models a key that is absent. The `empty` method looks at the length of the string. If you join them in one if, the ticket cannot say whether the client left the field out or sent an empty string. The fix differs. A left-out field is added on the form. An empty string is rejected after the key is already there.
+
+The program prints two lines, both 400. A reader can think there is no difference. The difference is in the methods, not in the output number. That is why the prose keeps the row name: the first line is missing, the second is empty. Write the name in the report too, not only 400. If you assert only 400, an empty bug looks like a missing bug. The developer looks in the wrong place.
+
+### A negative amount does not ask for 200
+
+The amount `-1` is less than zero. A fee or an amount should not be negative. If the server returns 400, the negative case passes. If the server returns 200, the case fails, because the expected result was a 4xx and the actual result was a 2xx. `check` looks at that first: the amount is negative and the status is 200, so the result is fail. The second branch is pass on a 4xx. `main` runs only the first branch. You see that a green status does not turn the negative row into a pass.
+
+The build does not call a server. The amounts are arguments to the methods. No host accepts or rejects these rows. The model writes a decision you can read. A real server can return a different message. The lesson status stays fixed, so the output does not change.
+
+| | Missing amount | Empty amount |
+| --- | --- | --- |
+| What it is | The key amount is not there | The key is there and the value is empty |
+| Syntax | `missing()` returns `400` | `empty("")` returns `400` |
+| When to use | When the client leaves the field out | When the client sends an empty string |
+| Speed or memory | One return, no call | One `isEmpty` |
+| Common pitfall | Calling both one row | Treating 200 as a pass on a negative amount |
+
+Keep the rows apart, because the number 400 is the same and the fix is not. If a negative amount returns 200, pick fail, because the expected result was a 4xx.
+
+## Example
+
+The first program runs a missing amount and an empty amount. Before the output, guess which number both lines are.
+
+```java AmountRows.java run
+public class AmountRows {
+    static int missing() {
+        return 400;
+    }
+
+    static int empty(String amount) {
+        if (amount.isEmpty()) {
+            return 400;
         }
-        if (field.equals("amount") && value.equals("abc")) {
-            return "fail amount type";
-        }
-        if (field.equals("qty") && value.equals("-1")) {
-            return "fail qty range";
-        }
-        return "pass";
+        return 200;
     }
 
     public static void main(String[] args) {
-        // Lesson negatives. No request is sent.
-        System.out.println(run("amount", ""));
-        System.out.println(run("amount", "abc"));
-        System.out.println(run("qty", "-1"));
+        // a missing amount and an empty amount are different rows, both 400
+        System.out.println(missing());
+        System.out.println(empty(""));
     }
 }
 ```
@@ -49,36 +74,29 @@ public class NegativeCase {
 **Expected output**
 
 ```output
-fail amount required
-fail amount type
-fail qty range
+400
+400
 ```
 
-### 1.2 Missing and empty
+The first line is a missing key, so it is 400. The second line is an empty string, so it is 400. The methods differ. The number is the same. The build does not call a server.
 
-EmptyField looks for amount= first. If it is absent, fail missing amount. If it is present and the body has amount=; or ends with amount=, fail empty amount. Otherwise pass amount present. id=1 is missing. amount=;id=1 is empty. amount=100;id=1 is pass. Both bugs appear in a request like Ola. The client forgot the key, or sent the key and not the value. The server fix differs. Your assert differs. The missing name from BodyCheck is the same idea. Here the detail is on amount. The two programs are one story.
+The second program looks at 200 on a negative amount. Before the output, guess whether the line is pass or fail.
 
-amount=0 is not empty. It is the value 0, a range question. The sample does not call it empty because a digit follows, not nothing. A fare of 0 like Ola can be a separate bug. Do not call it required. You can make amount=0 a range fail in a new class. Here a presence-only check would say pass amount present. That is why there are two programs. EmptyField is presence. NegativeCase is meaning. Without presence, meaning can be a lie. Key first, then what the value means.
-
-A missing amount key is missing. An empty amount= is empty. amount=100 is pass.
-
-```java EmptyField.java run
-public class EmptyField {
-    static String check(String body) {
-        if (!body.contains("amount=")) {
-            return "fail missing amount";
+```java NegativeAmount.java run
+public class NegativeAmount {
+    static String check(int status, int amount) {
+        if (amount < 0 && status == 200) {
+            return "fail";
         }
-        if (body.contains("amount=;") || body.endsWith("amount=")) {
-            return "fail empty amount";
+        if (amount < 0 && status >= 400 && status <= 499) {
+            return "pass";
         }
-        return "pass amount present";
+        return "fail";
     }
 
     public static void main(String[] args) {
-        // Three lesson bodies. Nothing is posted.
-        System.out.println(check("id=1"));
-        System.out.println(check("amount=;id=1"));
-        System.out.println(check("amount=100;id=1"));
+        // a negative amount must not come back as 200
+        System.out.println(check(200, -1));
     }
 }
 ```
@@ -86,208 +104,71 @@ public class EmptyField {
 **Expected output**
 
 ```output
-fail missing amount
-fail empty amount
-pass amount present
+fail
 ```
 
-## 2. One wrong thing
+The amount is `-1` and the status is 200. The expected result was a 4xx, so the line is fail. 200 did not turn bad input into a pass. A 400 would make the same method say pass. That call is not here.
 
-### 2.1 Do not combine
+Try it yourself. What number arrives when the amount is missing? What number arrives when the amount is empty? If the server returns 200 for a negative amount, what is the result?
 
-If amount is abc and qty is -1 in one body, you do not know which error arrived first. The server might return one message. The second bug will escape. Validation like Ola might stop at the first error. You send three separate bodies, three separate calls in the model. Each call is one bug. After a fix, only that row passes, not the others. If a mixed body passes, you will think everything is fine. That is a lie. Split rows show the truth.
-
-Do not turn the happy path into a negative row. amount=100 is separate. NegativeCase has a pass branch the sample does not take. You keep it apart on purpose. An Ola fare of 100 is a classroom value. If you put the happy path in the negative folder, people will treat it as smoke. You remember the folders: negative is last. Smoke is separate. This chapter's program models the negative folder. The happy path was in the status chapter. Do not merge them again.
-
-### 2.2 The expected error
-
-A negative pass means the error is the one you wrote. A 500 is a fail, because you expected a client error. Do not call an Ola server crash a negative pass. That is a different bug. Your assert should ask for two things: status 400 and reason amount required. If one is present and the other is not, fail. The program prints the reason for now, not the status number, because the number lived in the previous chapter. Add 400 in your note. Together they are the full expected result. Only the reason, or only 400, is thin.
-
-A crash means a stack trace. Do not make it the expected result. If an Ola app crashes, that is a bug, not the pass of a negative case. Do not paste the whole stack into the report. The first line and the request name. No token. The classroom has no stack. The program returns fail amount required, not an exception. If you add a throw, the output changes and the test looks like a crash. Do not add it. Return a string. The string is the assert.
-
-## 3. Before the contract
-
-### 3.1 The keys
-
-The next chapter's contract will ask for three keys. In this chapter the value is wrong. In the contract the key is absent. They sit next to each other and they differ. An Ola ride response should have id and state. You also ask for amount in the classroom. The program will print the missing names. Clean the negative values first. Then the list of keys. Without the list you keep writing a new assert every time you look at a response. The list is written once.
-
-A wrong value and a missing key together are two rows. amount=abc is one row. A missing amount key is the second. An Ola client can make both mistakes. Do not hide both in one body. EmptyField shows missing and empty. NegativeCase shows type and range. Together, four bugs. Four tickets or four rows. Not one invalid ticket. That is the quality of negative testing.
-
-### 3.2 The assignment
-
-Assignment: print a range fail for amount=0, type for abc, and required for empty. Direct Java. No Ola URL. Do not edit NegativeCase.java. Three lines. Do not call 0 required. Think type first, then range. Write the order in a comment. Fixed output. Do not write a real fare. 0 is a classroom value.
-
-This chapter closes on three reasons, missing apart from empty, one row one bug, and 500 is not a negative pass. Ola is the story. There is no call. The next chapter is the contract list. There you will see the key names that must exist, before the value is right. First the key is present, then the value is right. That is the order EmptyField and NegativeCase show together.
-
-## 4. What you say
-
-### 4.1 One minute
-
-One minute: negative tests expect a clear client error, not a crash. You split required, type, and range. You also split a missing key from an empty value. You do not send the request. Ola is the story. Then the three NegativeCase lines and the three EmptyField lines. That is enough. Saying only 400 is thin. Say the reason.
-
-If they ask how many negatives are enough, say as many as there are different reasons. Not infinite strings. abc is one type representative. -1 is one range representative. Empty is one required representative. Equivalence applies here too. Every bad Ola input is not your homework. Three representatives and missing versus empty. That is the set.
-
-### 4.2 The list next
-
-The contract chapter is the last in this track. It will say which keys must exist and which states are allowed. An Ola ride can be PLACED or PAID in the classroom. UNKNOWN fails. You will read that list after the negative values. A list without negatives is thin, and negatives without a list are thin too. You want both. Then the API track ends. JUnit in the next track will give these same checks the name of an annotation, without the jar.
-
-Remember the three rows and the three empty lines today. Do not stuff them into the one word invalid. Required, type, and range are different fixes. A missing key and an empty value are different too. Ola is the story, not a live fare. The numbers are a classroom. No call was made. That is what you say in an interview. The contract program will then name the missing keys, before the value is judged right. Presence first, then meaning. You are ready because the three representatives are already in your hands.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A negative case expects a clear client error. | A clear client error, not a crash.
-line: Required, type, and range are three different fails. | Three different fails.
-line: A missing key is not an empty value. | Missing is not empty.
-line: One row holds one mistake. | One row, one mistake.
-line: 500 is not a pass for a negative test. | 500 is not a negative pass.
-line: I did not send the ride request. | The ride request was not sent.
+:::answer
+Missing is 400 and empty is 400. The rows differ and the number is the same. The result for 200 on a negative amount is fail, because the expected result was a 4xx. A green status does not save this row.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Expecting 200 from a negative case, because the other tests ask for 200.
+- Joining a missing amount and an empty amount into one row.
+- Asserting only 400 and dropping the row name.
+- Calling a 200 on a negative amount a pass.
+- Calling 400 a 500. Validation is not a server crash.
 
 ## Summary
 
-- **1. Three rows.** NegativeCase takes a field and a value. amount and an empty string is required. amount and abc is type. qty and -1 is range. Anything else is pass, and the sample does not take it. A fare request like Ola has both amount and qty. Do not put all three mistakes in one field. Three calls, three lines. The expected status can be 400 on all of them, and the message should differ. If you only assert 400, a type bug looks like a required bug. Write the message or the reason inside the code. The program prints the reason, not only 400.
-- **2. One wrong thing.** If amount is abc and qty is -1 in one body, you do not know which error arrived first. The server might return one message. The second bug will escape. Validation like Ola might stop at the first error. You send three separate bodies, three separate calls in the model. Each call is one bug. After a fix, only that row passes, not the others. If a mixed body passes, you will think everything is fine. That is a lie. Split rows show the truth.
-- **3. Before the contract.** The next chapter's contract will ask for three keys. In this chapter the value is wrong. In the contract the key is absent. They sit next to each other and they differ. An Ola ride response should have id and state. You also ask for amount in the classroom. The program will print the missing names. Clean the negative values first. Then the list of keys. Without the list you keep writing a new assert every time you look at a response. The list is written once.
-- **4. What you say.** One minute: negative tests expect a clear client error, not a crash. You split required, type, and range. You also split a missing key from an empty value. You do not send the request. Ola is the story. Then the three NegativeCase lines and the three EmptyField lines. That is enough. Saying only 400 is thin. Say the reason.
-- **5. Edge.** A crash is not the expected result.
+- **Negative.** A request that is bad on purpose expects a 4xx, not a 200.
+- **Missing.** If the amount key is absent, the status is 400.
+- **Empty.** If the amount is an empty string, the status is 400, and the row is different.
+- **Fail.** If the server returns 200 for a negative amount, the result is fail.
+- **Model.** Both programs decide in methods. The build does not call a server.
 
-## Practice Questions
+The next chapter is Test Data. Each case brings its own row there, not a shared name.
 
-1. What are the three negative reasons?
+## Practice
 
-:::answer
-**Answer:** amount required, amount type, and qty range.
-
-1. 400 alone is not enough.
-2. abc is not a range.
-3. -1 is a number.
-4. Three calls are three bodies.
-
-**Edges:** This is not a live Ola fare.
-:::
-
-2. What is the difference between missing amount and empty amount?
+1. Which statuses arrive for a missing amount and an empty amount, and why are the rows different?
 
 :::answer
-**Answer:** missing has no key. empty has amount= and no value.
-
-1. id=1 is missing.
-2. amount=; is empty.
-3. amount=100 is pass.
-4. amount=0 is not empty.
-
-**Edges:** 0 is a range question.
+Both are 400. Missing means the key is not there. Empty means the key is there and the value is an empty string. The fix differs, so the row differs. Only the number is the same.
 :::
 
-3. Why not two mistakes in one body?
+2. What is the result when a negative amount comes back as status 200?
 
 :::answer
-**Answer:** The server might return one message. The second bug will escape.
-
-1. Separate calls are separate bugs.
-2. A pass on a mixed body can be a lie.
-3. The happy path is not in the negative folder.
-4. Stopping at the first error is possible.
-
-**Edges:** Three rows show the truth.
+The result is fail. A negative case asks for a 4xx. 200 means the server accepted a bad amount. That is not a pass. The method returns fail on the first branch.
 :::
 
-4. Why is 500 not a pass for a negative case?
-
-:::answer
-**Answer:** You expected a client error. A crash is a different bug.
-
-1. Do not paste the whole stack.
-2. The program returns a string.
-3. Do not add a throw.
-4. Write both the reason and 400.
-
-**Edges:** A crash is not the expected result.
-:::
-
-5. How many negatives are enough?
-
-:::answer
-**Answer:** As many as there are different reasons. abc is one type, -1 one range, empty one required.
-
-1. Not infinite strings.
-2. Equivalence applies here.
-3. Every Ola input is not the homework.
-4. It is a set of representatives.
-
-**Edges:** Missing versus empty is an extra split.
-:::
-
-6. What is the order of type and range?
-
-:::answer
-**Answer:** Type first, then range. If it cannot be parsed, do not call it range.
-
-1. abc is type.
-2.  -1 is range.
-3. 0 belongs in a new class.
-4. Write the order in a comment.
-
-**Edges:** The reverse order will call abc a range.
-:::
-
-## Assignment
-
-New class: required on an empty amount, type on abc, and range on 0. Direct Java, no URL, and no throw. Do not edit NegativeCase.java. Do not write an Ola fare. Three lines. Write the order in a comment: type then range.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does a negative API case expect?
+What does a negative case expect?
 ---
-A clear client error, not a crash. required, type, and range are different words. 400 alone is thin.
-
-This is not a live Ola fare. No call is made. One row is one bug.
+A negative case sends a bad request on purpose and expects a 4xx, not a 200. A 200 on bad input is a bug, because the server accepted something it should have rejected. The happy path asks for 200. The negative path asks for a reject. Do not give both one expected result.
 :::
 
 :::qa
-Why are a missing amount and an empty amount different?
+Why are a missing amount and an empty amount different when both are 400?
 ---
-A missing key is a different bug from a blank value. The server fix differs. The assert differs.
-
-id=1 is missing. amount=; is empty. amount=100 is pass. 0 is not empty.
+Missing means the key amount is not in the body. Empty means the key is present and the value is an empty string. The number is the same and the fix is not. A left-out field gets added. An empty string is rejected after the key is already there. If you write only 400, the developer looks in the wrong place.
 :::
 
 :::qa
-Why not two mistakes in one body?
+Why is 200 on a negative amount a fail?
 ---
-The first error can hide the second. A pass on a mixed body can be a lie.
-
-Separate calls. The happy path is not in the negative folder. Smoke is separate.
+The amount is less than zero, so the server should return a 4xx. If 200 arrives, the actual result differs from the expected result and the line is fail. A green status does not turn this row into a pass. The method says pass only when the status is from 400 through 499. That call is not printed in this program.
 :::
 
 :::qa
-Why do you not call 500 a negative pass?
+Why does this page not send the request?
 ---
-You expected 400 and a reason. A crash is a different bug. You do not paste the whole stack.
-
-The program returns a string. A throw would make the output look like a crash.
+The build does not call a server. The amounts are arguments to the methods. The model writes a decision that stays the same on every machine. A real host can return a different message and the output would change. The lesson 400 and the fail stay fixed, so the row name stays clear.
 :::
-
-:::qa
-How many negative cases are enough?
----
-As many as there are different reasons. One representative per class. abc, -1, and empty. Not every string.
-
-Equivalence applies. You do not promise to cover every Ola input.
-:::
-
-:::qa
-Why does type come before range?
----
-If it cannot be parsed, range has no meaning. Calling abc a range is the wrong fix.
-
--1 parses and is outside. 0 can be its own class. Show it in a new file.
-:::
-

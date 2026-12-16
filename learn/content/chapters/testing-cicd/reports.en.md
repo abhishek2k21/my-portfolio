@@ -2,262 +2,162 @@
 title: "Reading a Test Report"
 slug: reports
 section: testing-cicd
-code: none
-description: "12 tests, 1 failed, 0 skipped. This is a lesson assumption. Not a Zomato suite. The tool did not start."
-tags: [report, failed, skipped]
+description: "A report counts pass, fail, and skip. Fail means the check ran and the result was wrong. Skip means the check did not run. A green count with skips can hide work."
+tags: ["report", "fail", "skip"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A test report says how many tests ran, how many failed, and how many were skipped. No runner ran on this page. The file says tests 12, failed 1, skipped 0, tool_started false, and label lesson assumption. 12 is not Zomato's tests. 1 failed is not their bug. These are classroom numbers. Do not call them the output of Jenkins or Actions. Those files were the text of a command, not a log. The source is this json. In the example output write 12, 1, 0, and not a live suite.
+If you only look at a green count, two checks can be missing and you still say pass. Fail and skip are different: one ran and was wrong, and the other did not run. An interviewer asks why a skip is not a pass, and why you read the fail line first. Where you'll see this in a real job: a report shows all three counts, and a review opens the fail first, not the green total. The counts on this page are lesson counts, not a company's report, and a green total alone is not enough.
 
-Fail and skip differ. A fail ran and came out different from what was expected. A skip did not run. skipped is 0 in this file, so you do not invent a skip reason. Do not turn 1 failed into 1 skip. Do not call a Zomato order flow broken. You say broken when a run and a log exist. Here there is json. A fresher sees a red bar and writes the site is down. You read the count and you read the label.
+## Definition
 
-## 1. Three counts
+A report counts pass, fail, and skip. Fail means the check ran and the result was wrong. Skip means the check did not run. The English names are pass, fail, and skip. A green count with skips can hide work.
 
-### 1.1 The math
+Tiny example: pass 2, fail 0, skip 0 is a clean lesson row. On pass 2, fail 1, skip 1 the program also says `read-the-fail`. These are lesson counts, not a measurement.
 
-Pass is not written in the file. You can take 12 minus 1 minus 0 and get 11, and you call that derived, not measured. Those are not 11 green tests at Zomato. A derived line should sit apart in the report. If someone treats pass 11 as a key in the file, you correct it: the key is absent, the 11 is math. tool_started false means there was no runner, so 11 is not a log either.
+## How it works
 
-Do not turn 1 failed into a percent unless you say 1 of 12. A bare 1 scares people. A bare 8 percent can also lie if the total changes. Here the total is 12 and failed is 1, so about 8 percent is derived, lesson math, not a Zomato fail rate. Keep the main sentence in counts: 12 tests, 1 failed, 0 skipped. A percent is optional and must be marked derived.
+### Fail ran, and it was wrong
 
-### 1.2 Fail versus skip
+Fail is written when the check ran and the actual result was different from the expected one. The check did its work. The result was wrong. That is why fail is the most important line in the report. Hide it and the bug never reaches the report. In this lesson the second row has fail 1. One check ran and was wrong. The program prints `read-the-fail` after that row, so you do not stop on the green pass 2. Pass 2 does not say everything is fine. Pass only counts the checks that ran and were right. Fail is a separate column.
 
-Do not treat skip as pass. Do not treat skip as fail either. It is a third bucket. In this lesson the bucket is empty, 0. Write reason not in file. The sentence that Zomato disabled a test is forbidden. You do not know that. The name of the 1 failed test is not in the file either. Test name not in file. Without a name you do not blame an owner. You give the count and you say the name is absent.
+### Skip did not run
 
-If skipped becomes 3 another day, that will be a new file, and a trend waits until the same suite gives two runs. Here there is one json and not one run. There is no trend. There is no weekly graph for Zomato. You write one row: tests 12, failed 1, skipped 0, source the result json, label lesson assumption, tool not started.
+Skip happens when the check did not run at all. An assumption was false, or a line ignored the check, and the check stayed quiet. Calling quiet a pass is a false claim. Pass means the result was right. Skip means there is no result, because the check did not run. In this lesson skip 1 sits on that second row. One check is missing. A green count can cover that gap if you only read pass. That is why the three numbers are read together. Do not call a skip a fail. Fail returned a result, and it was wrong. Skip returned no result. Folding both into the one word red makes the report muddy.
 
-## 2. The source
+### A clean row still says all three
 
-### 2.1 Which file
+The first lesson row is pass 2, fail 0, skip 0. In these lesson numbers, no work is hidden. Fail is zero and skip is zero. You still read the skip column. If the column is missing, you do not know whether it was zero or the report left it out. That is why a clean row still prints three lines. 2, 0, and 1 are lesson counts. No suite ran here. This is not a week on a company's dashboard. You are learning the shape: pass, fail, skip, and when there is a fail you read the fail first.
 
-There are three files. The Jenkinsfile is a command. tests.yml is a command. The result json is counts. None of them is a Zomato pipeline. If a report says Jenkins produced 1 fail, that is a lie. Jenkins did not run. Actions did not run. You wrote the json. The source name should be the result json. The company name is not the source.
+### The order you say it in
 
-Assignment: a new json with tests 4, failed 0, skipped 1, tool_started false, and label lesson assumption. Do not write a Zomato order id. Do not change the old 12. Example output: 4 tests, 0 failed, 1 skipped, skip is not pass, not a live suite. Do not invent a test name. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
+Read the mixed row in the order the program prints it. First `pass 2`. Stop. Then `fail 1`. That is why the line is `read-the-fail`. Then `skip 1`. If you stop on pass, you drop two facts: one check came out wrong, and one check did not run. The clean row uses the same order, with zeros. Saying zero is different from saying the column was missing. You say fail zero, skip zero. You do not say the report never had a fail column. The lesson counts are small so you remember the shape. 2 and 1 are not a team's total for a week. A large number here would make a reader think of a measurement. That is why the program prints the same small counts the definition uses.
 
-### 2.2 What you do not write
+| | Fail | Skip |
+| --- | --- | --- |
+| What it is | The check ran, the result was wrong | The check did not run |
+| Syntax | `fail 1` | `skip 1` |
+| When to use | The result differed from expected | The check did not run |
+| Speed or memory | One check that ran | No run |
+| Common pitfall | Hiding it under pass 2 | Calling a skip a pass |
 
-A screenshot, a stack trace, and an owner are not in this json. Do not add them. Do not tag an engineer at Zomato. You do not have a name. 1 failed is a count, not a person. Do not claim flaky yet. Flaky means a test passes and fails with no product change. You do not call one json flaky, because that needs two runs. There is not even one run here.
+Read the fail line first, because that is where a check ran and the result was wrong. Skip stays separate, and it does not become a pass. Do not make pass 2 the headline. A headline stops the reader before skip and fail. The program does not print a headline. It prints the lines, and the last line says which one to read.
 
-A quality gate could stop a release because of this 1 failed, when a gate exists and a run exists. Neither exists here. The gate will be defined in detail on a later page, but the words are already clear: a quality gate is a pipeline rule that stops a release when a chosen check fails. This json does not run that rule. fail_stops_release is not in this file. Do not write it true without a new file.
+Pass 2, fail 0, skip 0, fail 1, and skip 1 are lesson counts. Do not call them a company's report.
 
-## 3. The row
+## Example
 
-### 3.1 A safe row
+The first program prints a clean lesson row. What will the third line be?
 
-A safe row: tests 12, failed 1, skipped 0, source the lesson json, label lesson assumption, tool not started, not a Zomato suite. Put derived 11 pass in a separate clause. Test name not in file. Say that and stop. Do not add down. Do not add an owner. Do not add Jenkins. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-If an interviewer asks which test failed, say name not in file. If they ask why, say reason not in file. That is not weak. That is report reading. A Zomato dashboard can come later when you have a project. For now there is json. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-### 3.2 Pyramid next
-
-The next chapter is the test pyramid. A test pyramid is a shape: many fast unit checks, fewer service checks, and very few slow UI checks. 70, 20, and 10 will be a lesson picture, not a suite at Uber. The 12 in this report are not part of that 70. Different file, different question. Do not call Zomato's 12 a pyramid.
-
-The chapter closes. You can say 12, 1, and 0. You do not call skip a pass. You say tool not started. You claim no Zomato suite. This is report reading without a log. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 4. Remember
-
-### 4.1 One minute
-
-One minute: 12, 1, and 0 are a lesson assumption. Skip is not pass. The name is not in the file. It is not a Zomato suite. Jenkins did not give these numbers. The tool did not start. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-11 pass is derived, not a key. A percent is derived too. The main sentence is the counts. Then stop. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-### 4.2 Checklist
-
-Four questions on every report. Is the total there? Is the fail there? Is the skip there? Is the name there? In this file the first three are there, and the name is not. Zomato is not the answer. The file is. This checklist is apart from the pyramid. A pyramid is a shape. A report is counts.
-
-You keep the report apart from the command files. Then you say the number. The next page is a shape, not a count from this json. Do not merge them. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-
-## 5. Commands and config
-
-These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
-
-### 5.1 The file
-
-These report counts are a lesson assumption. Not a Zomato suite. The runner did not start.
-
-```json result-lesson.json
-{
-  "label": "lesson assumption",
-  "tests": 12,
-  "failed": 1,
-  "skipped": 0,
-  "tool_started": false
+```java CleanReport.java run
+public class CleanReport {
+    public static void main(String[] args) {
+        // a lesson report with nothing skipped and nothing failed
+        System.out.println("pass 2");
+        System.out.println("fail 0");
+        System.out.println("skip 0");
+    }
 }
 ```
 
-Example output, not run in CI:
+**Expected output**
 
 ```output
-label lesson assumption
-tests 12
-failed 1
-skipped 0
-derived pass 11
-tool not started
-not a Zomato suite
+pass 2
+fail 0
+skip 0
 ```
 
-### 5.2 What you type next
+Pass is 2, fail is 0, skip is 0. All three are lesson counts. Skip zero is shown so the column does not stay hidden. No suite ran on this page. This is not a measured company report.
 
-When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
+The second program prints a mixed row. What will the last line be?
 
-## Speak it
+```java MixedReport.java run
+public class MixedReport {
+    public static void main(String[] args) {
+        // a fail ran and was wrong; a skip did not run
+        System.out.println("pass 2");
+        System.out.println("fail 1");
+        System.out.println("skip 1");
+        System.out.println("read-the-fail");
+    }
+}
+```
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: Twelve tests, one failed, zero skipped. That is a lesson assumption. | 12, 1, and 0 are an assumption.
-line: Skip is not a pass and not a fail. | Skip is its own bucket.
-line: Eleven pass is derived math, not a key. | 11 is derived.
-line: The test name is not in the file. | Name is not in the file.
-line: Jenkins did not produce these counts. | Not a Jenkins log.
-line: This is not a Zomato suite. | Not a live suite.
+```output
+pass 2
+fail 1
+skip 1
+read-the-fail
+```
+
+Pass 2 is still there. Fail 1 means one check ran and was wrong. Skip 1 means one check did not run. The last line is `read-the-fail`, so you do not stop on pass 2 and call it green. This is a lesson row, not a live dashboard.
+
+Try it yourself. You read only `pass 2` and you drop fail 1 and skip 1. What are you hiding?
+
+:::answer
+You are hiding one wrong result and one check that did not run. Pass 2 is only the checks that ran and were right. Fail and skip are separate. The line `read-the-fail` is there for that reason. The counts are a lesson, not a company's report.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating pass 2 as the whole report when fail 1 is also there.
+- Calling a skip a pass. A skip did not run.
+- Putting fail and skip in one red bucket. They mean different things.
+- Dropping skip 0 from a clean row. A missing column erases the difference between zero and hidden.
+- Calling 2, 1, and 0 a company's weekly report. They are lesson counts.
 
 ## Summary
 
-- **1. Three counts.** Pass is not written in the file. You can take 12 minus 1 minus 0 and get 11, and you call that derived, not measured. Those are not 11 green tests at Zomato. A derived line should sit apart in the report. If someone treats pass 11 as a key in the file, you correct it: the key is absent, the 11 is math. tool_started false means there was no runner, so 11 is not a log either.
-- **2. The source.** There are three files. The Jenkinsfile is a command. tests.yml is a command. The result json is counts. None of them is a Zomato pipeline. If a report says Jenkins produced 1 fail, that is a lie. Jenkins did not run. Actions did not run. You wrote the json. The source name should be the result json. The company name is not the source.
-- **3. The row.** A safe row: tests 12, failed 1, skipped 0, source the lesson json, label lesson assumption, tool not started, not a Zomato suite. Put derived 11 pass in a separate clause. Test name not in file. Say that and stop. Do not add down. Do not add an owner. Do not add Jenkins. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-- **4. Remember.** One minute: 12, 1, and 0 are a lesson assumption. Skip is not pass. The name is not in the file. It is not a Zomato suite. Jenkins did not give these numbers. The tool did not start. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
-- **5. Edge.** 12 is not part of the pyramid picture.
+- **Three counts.** A report counts pass, fail, and skip. One does not stand in for another.
+- **Fail.** The check ran and the result was wrong. Read this line first.
+- **Skip.** The check did not run. A skip is not a pass.
+- **Green trap.** On pass 2, fail 1, skip 1 the program says `read-the-fail`.
+- **Lesson counts.** 2, 0, and 1 are lesson numbers. No suite ran here.
 
-## Practice Questions
+The next chapter is The Test Pyramid. There the lesson shape for unit, API, and UI is 70, 20, 10, and that shape is not a law.
 
-1. What are the three counts?
+## Practice
 
-:::answer
-**Answer:** tests 12, failed 1, skipped 0. A lesson assumption. Not a Zomato suite.
-
-1. The tool did not start.
-2. It is not Jenkins output.
-3. You do not write the site is down.
-4. The source is the json.
-
-**Edges:** You do not write an order id.
-:::
-
-2. Where does 11 pass come from?
+1. What is the difference between fail and skip?
 
 :::answer
-**Answer:** 12 minus 1 minus 0. It is derived, not a key in the file.
-
-1. Do not call it measured.
-2. Not 11 green tests at Zomato.
-3. tool_started is false.
-4. Write it in a separate clause.
-
-**Edges:** The pass key is absent.
+Fail means the check ran and the result was wrong. Skip means the check did not run, so there is no result. You do not call a skip a pass. Do not fold the two into one word. In this lesson's mixed row, fail 1 and skip 1 are both present, and the line is read-the-fail.
 :::
 
-3. What is the difference between skip and fail?
+2. Why does the skip line still print on pass 2, fail 0, skip 0?
 
 :::answer
-**Answer:** A fail ran and broke. A skip did not run. Skip is 0 here.
-
-1. Skip is not pass.
-2. Reason is not in the file.
-3. There is no disable claim.
-4. The name is absent too.
-
-**Edges:** You do not blame an owner.
+Showing skip 0 says the column is present and its value is zero. Drop the column and the reader does not know whether it was zero or the report hid the skip. These are lesson counts. No suite ran on this page.
 :::
 
-4. Why not call it flaky?
-
-:::answer
-**Answer:** Flaky means pass and fail with no product change. That needs two runs. There is no run here.
-
-1. One json is not enough.
-2. There is no screenshot.
-3. 1 failed is a count.
-4. It is not a person.
-
-**Edges:** Do not tag anyone.
-:::
-
-5. Why does this json not join to Jenkins?
-
-:::answer
-**Answer:** Jenkins held the text of a command, not a log. You wrote the counts.
-
-1. Actions was a command too.
-2. The three files are apart.
-3. The company is not the source.
-4. The mix becomes a lie.
-
-**Edges:** There is no pipeline claim.
-:::
-
-6. Why does a gate not run on this 1 failed?
-
-:::answer
-**Answer:** A gate runs when a run exists. There is no run here. fail_stops_release is not in this file.
-
-1. A gate stops a release.
-2. The json does not run a rule.
-3. Do not write true without a new file.
-4. The pyramid is a separate page.
-
-**Edges:** 12 is not part of the pyramid picture.
-:::
-
-## Assignment
-
-New json: tests 4, failed 0, skipped 1, tool_started false, label lesson assumption. Do not change the old 12. No Zomato order id. Do not invent a test name. Example output: 4 tests, 0 failed, 1 skipped, skip is not pass, not a live suite.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are the three report counts?
+What do the three counts in a report say?
 ---
-tests 12, failed 1, skipped 0. This is a lesson assumption, not a Zomato suite.
-
-The tool did not start. There is no Jenkins or Actions log.
+Pass counts the checks that ran and were right. Fail counts the checks that ran and whose result was wrong. Skip counts the checks that did not run. The three are separate. On this page pass 2, fail 0, skip 0 is one lesson row. This is not a company's report.
 :::
 
 :::qa
-Why is 11 pass not in the file?
+Why do you not call a skip a pass?
 ---
-It is 12 minus 1 minus 0. It is derived. The key is absent.
-
-Not green tests at Zomato. Write it in a separate clause.
+Pass means the result was right. Skip means the check did not run, so no result was produced. Calling quiet a pass is a false claim. A green count with skips can hide work. That is why you read the skip column, even when the value is zero.
 :::
 
 :::qa
-Why is skip different from fail?
+When does read-the-fail show up?
 ---
-A fail ran and differed from what was expected. A skip did not run. skipped is 0 here.
-
-You do not invent a reason. You do not call it pass either.
+When the lesson row is pass 2, fail 1, and skip 1. Pass 2 alone looks green. Fail 1 says one check ran and was wrong. The program prints the last line read-the-fail so you read the fail first. This is not a live dashboard. The counts are a lesson.
 :::
 
 :::qa
-Why is the test name absent?
+Why should fail and skip not become one red bucket?
 ---
-There is no name key in the file. Without a name there is no owner to blame.
-
-Write not in file. You do not tag an engineer at Zomato.
+Fail returned a result, and it was wrong. Skip returned no result. If you put both in one bucket, you cannot say whether the check ran or stayed missing. The report's job is to show that difference. This lesson's mixed row prints the two numbers apart.
 :::
-
-:::qa
-Why not call one json flaky?
----
-Flaky means pass and fail with no product change. That needs two runs.
-
-There is not even one run here. One count is not flaky.
-:::
-
-:::qa
-What is the source?
----
-The lesson json. The company name is not the source. The Jenkins command is a different file.
-
-The mix is a lie. A safe row is counts, source, label, and tool not started.
-:::
-

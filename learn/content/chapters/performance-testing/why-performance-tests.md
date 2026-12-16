@@ -2,259 +2,158 @@
 title: "Why Performance Tests Exist"
 slug: why-performance-tests
 section: performance-testing
-code: none
-description: "Ek user ka sahi jawab kaafi nahi hota. Load, stress, soak, aur spike alag sawal hain. 50 users aur p95 800 ms lesson assumption hain, Flipkart traffic nahi."
-tags: [performance, load, stress]
+description: "Performance test yeh poochta hai ki system chune hue load pe kaisa behave karta hai. 100 users aur 1 percent lesson numbers hain, measurement nahi."
+tags: ["performance", "load", "stress"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Functional test yeh poochta hai ki ek user ka checkout sahi page deta hai ya nahi. Performance test yeh poochta hai ki bahut se scripted users ek saath aayein to system kya karta hai. Virtual user ek script hai, koi insaan nahi. Load test users ko steady rakhta hai. Stress test us count ke paar jaata hai jab tak kuch toote. Soak lamba chalta hai taaki leak dikhe. Spike achanak jump hai. Is page pe 50 users aur p95 800 ms lesson assumption hain. Yeh Flipkart ka live traffic nahi hai. JMeter aur k6 yahan start nahi hote.
+Ek sahi click sirf itna kehta hai ki ek user ka page khula. Woh yeh nahi kehta ki sau scripts ek saath request bhejein to error kitni hai. Performance test woh sawal hai, aur bina is sawal ke aap ek akele page ko speed ka naam de dete ho. Interviewer load, stress, soak, aur spike alag-alag poochta hai, aur number ke saath yeh bhi poochta hai ki woh number lesson hai ya measured result. Asli job mein checkout ka plan pehle expected count likhta hai, phir us count pe error rate ka limit, aur us limit ko tab tak lesson assumption kehta hai jab tak team ka real target na aaye.
 
-p95 ka matlab hai 95 percent samples is time ya usse kam pe khatam hue. Agar p95 800 ms hai to aap yeh nahi kehte ki har user ko 800 ms laga. Aap yeh kehte ho ki lesson table mein 95 percent samples 800 ms ke andar hain. Fresher ek sahi click ko speed maan leta hai. Ek click speed nahi hai. Speed tab dikhti hai jab count badhta hai. Flipkart jaisi site pe yeh sawal roz aata hoga. Aap unka number claim nahi karte. Aap classroom number padhte ho aur use label karte ho.
+## Definition
 
-## 1. Chaar prakar
+Performance test woh test hai jo yeh poochta hai ki system ek chune hue load pe kaisa behave karta hai. Load expected count hai. Stress us count ke paar jaata hai. Soak usi count ko lambi der tak pakde rakhta hai. Spike count ko achanak uchhalta hai. English mein is test ko performance test kehte hain.
 
-### 1.1 Load aur stress
+Chhota example: load ka lesson sawal yeh line hai, `100 users, error rate under 1 percent`. Yahan 100 aur 1 percent lesson numbers hain. Yeh kisi company ka measured result nahi hai. Aap in numbers ko class ke assumption ki tarah padhte ho. Dashboard ki tarah nahi.
 
-Load test ka maksad hai dekhna ki chosen count pe system apna kaam karta hai ya nahi. Is lesson mein woh count 50 hai. Yeh Flipkart ka peak nahi hai. Aap 50 ko steady rakhte ho, achanak 500 nahi karte. Stress alag hai. Stress jaan boojh kar limit ke paar jaata hai taaki aap dekh sako pehla kya toota: error, timeout, ya bahut slow reply. Dono ko ek naam mat do. Interview mein bolo load holds a count and stress walks past it. Number hamesha assumption likho.
+## How it works
 
-Fresher stress ko roz ka test bana deta hai. Roz ka test load hona chahiye, chhota aur repeatable. Stress kabhi kabhi hota hai, jab aap limit dhundh rahe ho. Flipkart sale ka din stress jaisa lag sakta hai. Aap yeh nahi jaante ki unka din kaisa hota hai, isliye aap story bolte ho, fact nahi. Classroom mein 50 load hai aur usse upar stress hai. Tool start nahi hota. Aap plan file padhte ho. Output example hai, measured result nahi.
+### Sawal pehle, tool baad mein
 
-### 1.2 Soak aur spike
+Performance test tab shuru hota hai jab aap sawal likh chuke ho. Sawal do hisson ka hota hai: kitne users, aur kaun sa limit. Users yahan log nahi hain. Users script hain jo request bhejte hain. Tool inhe virtual user kehta hai. Isliye 100 users ka matlab 100 scripts hai. Is page pe koi tool start nahi hota. Aap sirf sawal ka shape seekhte ho. Graph tab useful hai jab aap pehle se jaante ho ki pass kya hai. Limit ke bina "tez" ek feeling ban jata hai, aur feeling har reader ke liye alag hoti hai.
 
-Soak test lamba chalta hai taaki aap woh bug pakdo jo pehle minute mein nahi dikhta. Memory dheere badh sakti hai. Connection pool dheere khatam ho sakta hai. Is lesson mein aap sirf idea padhte ho, ghante ka run nahi chalate. Spike ka sawal alag hai. Users achanak 5 se 200 ho jayein to kya hota hai. Yeh IRCTC jaisi kahani baad ke chapter mein hai, yahan sirf naam hai. Flipkart ka flash sale aap claim nahi karte. Dono tests ko average response se mat chhupao. Average spike ko gayab kar deta hai.
+### Load expected count hai
 
-Char prakar yaad rakho. Load steady hai. Stress limit ke paar hai. Soak lamba hai. Spike achanak hai. Flipkart inme se kai chala sakti hai. Aap unka schedule nahi jaante. Aap classroom schedule likhte ho: 50 users, p95 800 ms, tool started false. Yeh file git mein reh sakti hai. Yeh server start nahi karti. Jab project ho, tab team apna count chunegi. Tab tak assumption label hataana mat.
+Load ka matlab expected count ko steady rakhna hai. Expected count woh number hai jo aapne sawal mein chuna. Is lesson mein woh 100 hai. Aap 100 ko beech run mein 500 nahi banaate, kyunki phir sawal badal gaya. Error rate ka limit is lesson mein 1 percent se neeche hai. 100 aur 1 percent lesson numbers hain, measurement nahi. Yeh kisi company ke traffic se nahi aaye. Aap inhe class ke assumption ki tarah bolte ho. Jab team apna real target de, tab aap number badalte ho. Tab tak label lesson rehta hai. Load roz ka test isliye hai kyunki roz aap yahi dekhna chahte ho: expected count pe error rate limit ke andar hai ya nahi. Ek fast page jo errors de, load ka pass nahi hai. Time theek dikhe aur requests fail hon, to sawal adhoora tha. Isliye count aur error rate ek hi line mein likhe jaate hain.
 
-## 2. Kya naapna hai
+### Stress limit ke paar jaata hai
 
-### 2.1 Time
+Stress expected count ke paar jaata hai. Wajah yeh hai ki aap pehla tootna dekhna chahte ho. Tootna error ho sakta hai, timeout ho sakta hai, ya bahut slow response. Stress roz ka test nahi hai. Roz ka sawal load hai, chhota aur repeatable. Stress tab chalte ho jab limit dhundhni ho. Errors badhne ke baad aur users jodna us sawal ko dhundhla karta hai. Pehle rukte ho aur dekhte ho kaun sa signal bigda. Is page pe woh run nahi hota. Aap sirf naam alag rakhte ho taaki report galat sawal ka jawab na de.
 
-Sirf average mat padho. Average kuch slow users ko chhupa deta hai. p95 un slow users ko dikhata hai bina ek akele outlier ko poori kahani banaaye. Is lesson mein p95 800 ms hai. p99 aur bhi door ho sakta hai, yahan number nahi diya. Flipkart ka SLA aap invent nahi karte. Aap kehte ho: in this lesson, p95 is 800 ms, and that is an assumption. Agar baad mein table mein p95 badhe, to aap pehle error rate dekho, phir time. Dono alag columns hain.
+### Soak time hai, spike jump hai
 
-Time tab meaningful hai jab aap yeh bhi likho kitne requests the. 10 requests pe p95 ek kahani hai. 1000 pe doosri. Is chapter ka plan 50 users kehta hai, request count nahi. Use mat milao. Flipkart ke crore users ko is 50 se mat jodo. Virtual users requests bhejte hain. Kitni requests, kitni der, yeh scenario chapter mein aayega. Abhi sirf yeh yaad rakho ki time bina count ke adhoori line hai.
+Soak usi path ko lambi der pakde rakhta hai. Count badalne ki zaroorat nahi. Time badalta hai. Wajah yeh hai ki kuch bugs pehle minute mein nahi dikhte. Connection jo wapas pool mein nahi jaata, dheere seats khatam karta hai. Memory dheere badh sakti hai. Is page pe ghante ka run nahi hai. Aap sirf sawal ka naam rakhte ho, taaki pehla minute poori kahani na ban jaye. Spike alag hai. Spike count ko achanak uchhalta hai. Stress dheere paar jaata hai. Spike jump hai. System jo dheere climb se bach jaye, jump pe fail ho sakta hai, kyunki pool us pal khali ho. Shaant samples average ko neeche kheenchte hain, isliye average jump ko chhupa sakta hai. Spike ka naam load ya stress se mat badlo. Chaar naam isliye alag hain kyunki chaar sawal alag hain. Ek hi report chaaron ka jawab nahi de sakti.
 
-### 2.2 Errors
+| | Load | Stress | Soak | Spike |
+| --- | --- | --- | --- | --- |
+| Kya hai | Expected count pe sawal | Count ke paar ka sawal | Lambi der ka sawal | Achanak jump ka sawal |
+| Syntax | `100 users` | `past the count` | `hold the count` | `jump the count` |
+| Kab use karo | Roz ka plan | Limit dhundhni ho | Dheema bug dhundhna ho | Achanak bheed ka sawal |
+| Speed ya memory | Count steady rehta hai | Kaam badhta jaata hai | Time lamba hota hai | Count ek pal mein badalta hai |
+| Common pitfall | Stress ko roz ka test bana dena | Errors ke baad aur users jodna | Pehle minute ko poori kahani maan lena | Average se jump chhupa dena |
 
-Ek bhi error ko chhupaana galat hai, aur har error ko site down bolna bhi galat hai. Error rate fails ko total requests se baantta hai. Is page pe rate ka number nahi hai. Aage wale chapter mein 1000 requests aur 10 errors lesson assumption honge, yani 1 percent. Yahan sirf idea hai. Flipkart ka error budget aap nahi jaante. Timeout ko pass mat likho. Slow-but-200 alag column hai. 500 alag column hai. Dono ko ek fail bucket mein daalna report ko dhundhla karta hai.
+Roz ke plan ke liye load chuno, kyunki wahi expected count hai aur error rate ka limit usi ke saath likha jaata hai.
 
-Jab error rate badhe, count mat badhao. Pehle rukko aur dekho kya fail ho raha hai. Yeh quality gate nahi hai. Quality gate ek pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Woh idea CI chapter mein detail se aayega. Yahan sirf performance ka rukna hai. Flipkart checkout ko aur load dena jab errors chal rahe hon, classroom mein bhi galat hai. Aap plan file mein tool_started false dekhte ho. Iska matlab server chala hi nahi. Example output padho. Use measured graph mat kaho.
+Is page ka har number lesson assumption hai. 100 users aur 1 percent se neeche error rate kisi company ka measured result nahi hai. Bina label lesson ke reader 100 ko live traffic samajh leta hai.
 
-## 3. Kya claim nahi
+## Example
 
-### 3.1 Label
+Pehla program chaar naam print karta hai, ek line pe ek sawal. Output se pehle guess karo: pehli line kaun sa naam hai?
 
-Har number ke saath label likho: lesson assumption. Bina label ke 50 users Flipkart ka traffic ban jaata hai reader ke dimaag mein. Aapko woh traffic pata nahi. Aapko unka server count bhi nahi pata. Isliye aap nahi likhte. Interview mein agar koi pooche kitne users chahiye, to bolo I start from a lesson count and I replace it when the team gives a real target. Target unka hota hai. Aapka kaam label hai. File mein users 50 aur label lesson assumption saath hain.
-
-Tool na chalna bhi label hai. JMeter GUI is machine pe nahi khulega. k6 binary nahi hai. Aap phir bhi plan padh sakte ho. Yeh SDET ke liye kaafi hai is chapter mein. Flipkart ke engineers apna lab chalate honge. Aap unka lab describe nahi karte. Aap kehte ho the shape of a plan is a count, a limit, and a label. Phir aap file dikhate ho. Server ka screenshot nahi hai, aur chahiye bhi nahi.
-
-### 3.2 Galat compare
-
-50 users ko Flipkart, PhonePe, aur IRCTC pe ek saath mat chipkao. Teenon ka kaam alag hai. Ek lesson number ek sawal ke liye hai. Jab aap scenario chapter mein 200 peak likhoge, woh bhi assumption hoga, IRCTC ki ticket line nahi. Yahan 50 checkout plan ka hissa hai. Use doosri company ke dashboard se mat compare karo. Compare tab hota hai jab dono numbers ek hi system pe, ek hi din, ek hi test se aayein. Woh din is page pe nahi hai.
-
-Assignment: ek nayi yaml likho jismein load_users 20, stress_users 40, label lesson assumption, aur tool_started false ho. Flipkart ka koi SKU mat likhna. p95 mat invent karna jab tak aapne use measure na kiya ho, aur yahan measure hoga nahi. File git mein rakho. Server mat chalao. Expected example output mein 20 aur 40 dono dikho, aur ek line likho not live traffic.
-
-## 4. Aage kya
-
-### 4.1 JMeter aur k6
-
-Agle chapter mein JMeter ka thread group hai, 20 users, ramp 10 seconds, lesson assumption. Uske baad k6 ka script idea hai, 10 virtual users, 30 seconds. Dono tools is course mein start nahi honge. Aap unka shape pehchanoge. Flipkart inme se koi ek use karti ho sakti hai. Aap puchte ho, assume nahi karte. Shape yeh hai: kitne users, kitni der, kya label. Bina in teen ke plan adhoora hai. GUI ke buttons yaad rakhne se pehle yeh teen likho.
-
-Results wale chapter mein aap 1000 requests, 10 errors, p95 450 ms padhoge. Woh bhi assumption hai. Bottleneck chapter mein aap sochoge error, database, pool, ya lock. Koi incident file nahi hai. Flipkart ka outage aap likhte nahi. Aap ek path likhte ho: checkout. Phir aap dekhte ho kaun sa signal pehle bigda. Yahi poora track hai. Shuruat yeh hai ki aap performance ko functional se alag kar sako.
-
-### 4.2 Yaad
-
-Char lines interview ke liye. Load steady hai, stress limit ke paar, soak lamba, spike achanak. p95 tail hai, average nahi. Har number pe lesson assumption likha hai. JMeter aur k6 is page pe start nahi hote. Flipkart sirf story hai. 50 users unka traffic nahi hai. Aap plan yaml dikha sakte ho. Isi se chapter poora hai.
-
-Agla page JMeter ka shape hai, abhi bhi bina GUI ke. Aap thread group ka naam bol sakte ho. Aap ramp bol sakte ho. Aap yeh bhi bol sakte ho ki process start nahi hua. Yeh teen sentences fresher ko tool ke peeche le jaate hain bina jhoot ke. Flipkart ka account nahi chahiye. File kaafi hai.
-
-## 5. Commands aur config
-
-Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
-
-### 5.1 File
-
-Yeh plan file hai. 50 users aur 800 ms lesson assumption hain. JMeter start nahi hota.
-
-```yaml lesson-plan.yml
-plan: checkout
-label: lesson assumption
-users: 50
-p95_ms: 800
-tool_started: false
+```java LoadKinds.java run
+public class LoadKinds {
+    public static void main(String[] args) {
+        // four names, one performance question each
+        System.out.println("load");
+        System.out.println("stress");
+        System.out.println("soak");
+        System.out.println("spike");
+    }
+}
 ```
 
-Example output, CI mein nahi chalta:
+**Expected output**
 
 ```output
-plan checkout
-label lesson assumption
-users 50
-p95 800 ms
-tool not started
-not Flipkart traffic
+load
+stress
+soak
+spike
 ```
 
-### 5.2 Aap agla kya type karte ho
+Pehli line `load` hai, expected count wala sawal. Doosri `stress` hai, us count ke paar. Teesri `soak` hai, lamba time. Chauthi `spike` hai, achanak jump. Program koi tool start nahi karta. Woh sirf chaar naam alag rakhta hai taaki aap unhe ek hi word mein na mila do.
 
-Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
+Doosra program load ka lesson sawal print karta hai. 100 aur 1 percent lesson numbers hain, measurement nahi. Poori line kya hogi?
 
-## Speak it
+```java LoadQuestion.java run
+public class LoadQuestion {
+    public static void main(String[] args) {
+        // lesson question for load, not a measured result
+        System.out.println("100 users, error rate under 1 percent");
+    }
+}
+```
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+**Expected output**
 
-:::speak
-voice: en-US
-line: A load test holds a steady count. A stress test walks past it. | Load test count ko steady rakhta hai. Stress uske paar jaata hai.
-line: p95 means 95 percent of samples finished within this time. | p95 ka matlab 95 percent samples is time ke andar khatam hue.
-line: Fifty users here is a lesson assumption, not live traffic. | Yahan 50 users lesson assumption hai, live traffic nahi.
-line: A soak is long. A spike is sudden. | Soak lamba hai. Spike achanak hai.
-line: I do not start JMeter or k6 on this page. | Is page pe main JMeter ya k6 start nahi karta.
-line: When errors rise, I stop adding users. | Jab errors badhte hain, main users nahi badhata.
+```output
+100 users, error rate under 1 percent
+```
+
+Line mein count bhi hai aur error rate ka limit bhi. Dono lesson numbers hain. Yeh kisi run ki table nahi hai aur kisi company ka traffic nahi hai. Agar aap sirf `100 users` likho, limit gayab ho jaata hai aur "tez" phir se feeling ban jata hai.
+
+Khud try karo. Load ka count 40 ho aur error rate ka limit 1 percent hi rahe. Line kya hogi, aur 40 kis tarah ka number hai?
+
+:::answer
+Line `40 users, error rate under 1 percent` hogi. 40 aur 1 percent dono lesson numbers hain. Yeh kisi run ka measured result nahi hai. Sawal wahi rehta hai: expected count pe error rate limit ke andar hai ya nahi.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Ek sahi click ko performance maan lena. Ek click sirf functional sawal hai.
+- Stress ko roz ka test bana dena. Roz ka sawal load hai.
+- Soak ko pehle minute se judge karna. Soak ka sawal lamba time hai.
+- Spike ko average mein chhupa dena. Jump shaant samples ke neeche gir jaata hai.
+- 100 users ko kisi company ka traffic bata dena. Woh lesson number hai, measurement nahi.
 
 ## Summary
 
-- **1. Chaar prakar.** Load test ka maksad hai dekhna ki chosen count pe system apna kaam karta hai ya nahi. Is lesson mein woh count 50 hai. Yeh Flipkart ka peak nahi hai. Aap 50 ko steady rakhte ho, achanak 500 nahi karte. Stress alag hai. Stress jaan boojh kar limit ke paar jaata hai taaki aap dekh sako pehla kya toota: error, timeout, ya bahut slow reply. Dono ko ek naam mat do. Interview mein bolo load holds a count and stress walks past it. Number hamesha assumption likho.
-- **2. Kya naapna hai.** Sirf average mat padho. Average kuch slow users ko chhupa deta hai. p95 un slow users ko dikhata hai bina ek akele outlier ko poori kahani banaaye. Is lesson mein p95 800 ms hai. p99 aur bhi door ho sakta hai, yahan number nahi diya. Flipkart ka SLA aap invent nahi karte. Aap kehte ho: in this lesson, p95 is 800 ms, and that is an assumption. Agar baad mein table mein p95 badhe, to aap pehle error rate dekho, phir time. Dono alag columns hain.
-- **3. Kya claim nahi.** Har number ke saath label likho: lesson assumption. Bina label ke 50 users Flipkart ka traffic ban jaata hai reader ke dimaag mein. Aapko woh traffic pata nahi. Aapko unka server count bhi nahi pata. Isliye aap nahi likhte. Interview mein agar koi pooche kitne users chahiye, to bolo I start from a lesson count and I replace it when the team gives a real target. Target unka hota hai. Aapka kaam label hai. File mein users 50 aur label lesson assumption saath hain.
-- **4. Aage kya.** Agle chapter mein JMeter ka thread group hai, 20 users, ramp 10 seconds, lesson assumption. Uske baad k6 ka script idea hai, 10 virtual users, 30 seconds. Dono tools is course mein start nahi honge. Aap unka shape pehchanoge. Flipkart inme se koi ek use karti ho sakti hai. Aap puchte ho, assume nahi karte. Shape yeh hai: kitne users, kitni der, kya label. Bina in teen ke plan adhoora hai. GUI ke buttons yaad rakhne se pehle yeh teen likho.
-- **5. Edge.** Roz ka test stress nahi hona chahiye.
+- **Performance sawal.** Yeh test poochta hai ki system chune hue load pe kaisa behave karta hai, ek click sahi hai ya nahi yeh nahi.
+- **Load.** Expected count steady rehta hai, aur error rate ka limit usi line mein likha jaata hai.
+- **Stress.** Count limit ke paar jaata hai taaki pehla tootna dikhe, aur yeh roz ka test nahi hai.
+- **Soak aur spike.** Soak lamba time hai. Spike achanak jump hai. Dono ka naam load se alag rehta hai.
+- **Lesson numbers.** 100 users aur 1 percent lesson assumptions hain. Yeh kisi company ka measured result nahi hai.
 
-## Practice Questions
+Agla chapter JMeter Plan Shape hai. Wahan aap thread group, sampler, aur listener ka naam alag karoge, bina GUI khole.
 
-1. Load aur stress mein farq kya hai?
+## Practice
 
-:::answer
-**Jawab:** Load ek chosen count ko steady rakhta hai. Stress us count ke paar jaata hai.
-
-1. Is lesson mein load 50 hai.
-2. 50 Flipkart traffic nahi hai.
-3. Stress yeh dekhta hai kya toota.
-4. Dono ko ek naam mat do.
-
-**Edges:** Roz ka test stress nahi hona chahiye.
-:::
-
-2. p95 kya kehta hai?
+1. Load aur stress mein farak kya hai, aur 100 users kis tarah ka number hai?
 
 :::answer
-**Jawab:** 95 percent samples is time ya usse kam pe khatam hue. Har user nahi.
-
-1. Is lesson mein 800 ms hai.
-2. Average tail ko chhupata hai.
-3. Yeh assumption hai.
-4. Count ke bina time adhoora hai.
-
-**Edges:** p99 yahan diya nahi gaya.
+Load expected count ko steady rakhta hai. Stress us count ke paar jaata hai taaki pehla tootna dikhe. 100 users is page ka lesson number hai. Yeh kisi company ka measured traffic nahi hai. Error rate ka lesson limit 1 percent se neeche hai, aur woh bhi measurement nahi hai.
 :::
 
-3. Soak kis bug ko pakadta hai?
+2. Soak aur spike ko load kyun nahi kehna chahiye?
 
 :::answer
-**Jawab:** Woh bug jo pehle minute mein nahi dikhta, jaise dheere badhti memory.
-
-1. Spike achanak jump hai.
-2. Aap ghante ka run nahi chalate.
-3. Average spike ko gayab karta hai.
-4. Label hataana mat.
-
-**Edges:** Flash sale claim nahi hai.
+Soak ka sawal time ka hai. Count wahi reh sakta hai, der lambi hoti hai, taaki dheema bug dikhe. Spike ka sawal achanak jump ka hai. Stress dheere paar jaata hai, spike uchhalta hai. Agar teenon ko load kaho, report galat sawal ka jawab deti hai.
 :::
 
-4. Error rate badhe to kya karte ho?
-
-:::answer
-**Jawab:** Count nahi badhate. Rukte ho aur dekhte ho kya fail ho raha hai.
-
-1. Timeout pass nahi hai.
-2. Slow 200 alag column hai.
-3. Yeh quality gate nahi hai.
-4. tool_started false hai.
-
-**Edges:** Example output graph nahi hai.
-:::
-
-5. 50 users ko teen companies pe kyun nahi chipkate?
-
-:::answer
-**Jawab:** Unka kaam alag hai. Ek lesson number ek sawal ka hai.
-
-1. Aapko traffic pata nahi.
-2. Compare tab jab same test ho.
-3. Label likho.
-4. Private number mat banayo.
-
-**Edges:** Flipkart ka server count nahi likhte.
-:::
-
-6. Is page pe tool kyun nahi chalta?
-
-:::answer
-**Jawab:** JMeter aur k6 yahan installed nahi hain. Aap plan ka shape padhte ho.
-
-1. File git mein reh sakti hai.
-2. Output example hai.
-3. Screenshot nahi chahiye.
-4. Teen cheezein: users, time, label.
-
-**Edges:** Account ki zaroorat nahi.
-:::
-
-## Assignment
-
-Nayi yaml: load_users 20, stress_users 40, label lesson assumption, tool_started false. Flipkart SKU mat likhna. p95 invent mat karna. Server mat chalao. Example output mein 20, 40, aur not live traffic likho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Performance test functional test se alag kyun hai?
+Performance test functional test se kaise alag hai?
 ---
-Functional ek user ka sahi jawab dekhta hai. Performance yeh dekhta hai ki bahut scripted users pe system kya karta hai.
-
-Virtual user insaan nahi hai. 50 users is page pe Flipkart traffic nahi, lesson assumption hai.
+Functional test poochta hai ki ek user ka jawab sahi hai ya nahi. Performance test poochta hai ki chune hue load pe system kaisa behave karta hai. Load expected count hai. Is lesson mein woh count 100 users hai aur error rate ka limit 1 percent se neeche hai. Dono lesson numbers hain, kisi company ka measured result nahi.
 :::
 
 :::qa
-Load, stress, soak, spike ek line mein kya hain?
+Load, stress, soak, aur spike ko ek-ek line mein kaise bolo?
 ---
-Load steady count hai. Stress limit ke paar hai. Soak lamba run hai. Spike achanak jump hai.
-
-Inhe ek average mein mat milao. Tool start nahi hota. Number assumption rehta hai.
+Load expected count ko steady rakhta hai. Stress us count ke paar jaata hai. Soak usi count ko lambi der pakadta hai. Spike count ko achanak uchhalta hai. Chaar naam chaar sawal hain. Ek ko doosre ka report mat kaho, kyunki sawal badal gaya to jawab bhi badal gaya.
 :::
 
 :::qa
-p95 average se better kyun hai?
+100 users aur 1 percent ko result kyun nahi keh sakte?
 ---
-Average slow users ko chhupa deta hai. p95 kehta hai 95 percent samples is time ke andar khatam hue.
-
-800 ms har user ka wait nahi hai. Yeh lesson number hai. Flipkart SLA invent nahi karte.
+Dono is page ke lesson numbers hain. Koi tool yahan chala nahi, aur koi company ka traffic measure nahi hua. Aap kehte ho in this lesson the load question is 100 users and an error rate under 1 percent. Jab team real target de, tab number badalta hai. Tab tak label lesson rehta hai.
 :::
 
 :::qa
-Error rate badhne pe count kyun nahi badhte?
+Error rate load ke sawal mein kyun likha jaata hai?
 ---
-Pehle yeh dekho kya fail ho raha hai. Aur load us sawal ko dhundhla karti hai.
-
-Timeout pass nahi hai. Yeh rukna quality gate nahi hai. Woh idea CI mein aayega.
+Sirf count yeh nahi kehta ki pass kya hai. Page tez fail ho sakta hai aur time chhota dikhega. Error rate fails ko requests se compare karta hai. Is lesson mein limit 1 percent se neeche hai, aur woh lesson number hai. Bina limit ke tez ek feeling reh jaata hai, aur feeling har reader pe badalti hai.
 :::
-
-:::qa
-Lesson number ko company traffic kyun nahi kehte?
----
-Aapko unka traffic pata nahi. Bina label ke reader use sach maan leta hai.
-
-50 users ek checkout plan hai. Use teen companies pe chipkaana compare nahi hai.
-:::
-
-:::qa
-Tool start kiye bina aap kya dikha sakte ho?
----
-Plan ka shape: users, limit, aur label. File mein tool_started false hai.
-
-JMeter aur k6 yahan nahi chalte. Example output measured graph nahi hai.
-:::
-

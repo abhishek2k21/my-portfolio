@@ -2,39 +2,70 @@
 title: "Postman Tests"
 slug: postman-tests
 section: api-testing
-description: "pm.test ka model: status 200 pass, 500 fail, body mein id=10 pass. Postman script nahi chalti."
-tags: [postman, assert, status]
+description: "Postman test request pe ka script hai jo status aur ek field check karta hai. Collection ka naam woh check nahi hai."
+tags: ["postman", "test"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-Postman test woh chhota assert hai jo response aane ke baad chalta hai. Lesson mein do checks hain. PostmanCheck status 200 ko pass status 200 kehta hai aur 500 ko fail status 500. PostmanBody body id=10;state=PLACED ko pass id 10 kehta hai aur bina id ke fail missing id. Dono concept-model hain. Postman ka script editor nahi khula. PhonePe ka live collect API nahi hai. Yeh classroom payment hai jiska amount 100 aur id 10 hai. Aap request bhejte nahi. Aap status aur body ki string dete ho. Assert wahi string pe hota hai.
+Collection ka naam desk-cards ho sakta hai aur body mein naam Asha ho sakta hai. Naam dekh kar aap pass likh dete ho, kyunki list ka title Meera jaisa lagta hai. Script request pe chalti hai, title pe nahi. Status 200 aur field Meera dono ek saath chahiye. Asli job mein galat field wala 200 green collection ke peeche chhup jaata hai, isliye test apna expected naam khud likhta hai.
 
-Collection ke bina yeh assert ka ghar nahi hota. Ghar request create hai, folder orders. Aap test ka naam bhi behaviour se rakhte ho: status is 200, body has id 10. test1 kharab hai. PhonePe jaisi app pe kai asserts ek request pe ho sakte hain. Aap do alag programs rakhte ho taaki status aur body mix na hon. Ek fail yeh bataye kaun sa toota. UI ke atomic case jaisa. Yahan bhi ek check ek sawal.
+## Definition
 
-## 1. Status check
+Postman test woh script hai jo request ke response pe chalti hai. English mein ise test script kehte hain. Yeh status code aur ek field check karti hai. Collection ka naam woh check nahi hai. Is page pe status 200 aur name Meera ho to result pass hai. Name Asha ho aur expected name Meera ho to result fail hai, chahe status 200 ho. Chhota example: `test(200, "Meera")` pass kehta hai. `test(200, "Asha", "Meera")` fail kehta hai. Neeche ki Postman line example hai. Woh yahan execute nahi hoti.
 
-### 1.1 Do numbers
+## How it works
 
-PostmanCheck sirf status dekhta hai. 200 expected hai is happy path mein. 500 aaye to fail, aur line mein actual number hai taaki aap family yaad kar sako: 500 server hai. PhonePe jaisa collect 200 de sakta hai. Aap unka code claim nahi karte. Aap 200 ko lesson expected rakhte ho. Agar create 201 expect kare to yeh program galat expected hai. Sample 200 locked hai. Nayi class mein 201 likhna. Purani file mat badalna. Dono lines fixed hain. Koi HTTP call nahi.
+### Script request pe hai, collection pe nahi
 
-Status check body ko ignore karta hai. Isliye doosra program hai. Sirf 200 pass karke error body chhoot sakta hai. Aap dono checks chalao. PhonePe jaisi response mein status theek aur body mein error ho sakta hai. Classroom mein aap dono lines rakhte ho. Report mein likho kaun sa check fail hua. Sirf tests failed 1 likhna kamzor hai. Naam status is 200 fail hua, yeh useful hai. Collection ka request naam bhi likho: create. Bina request ke aap nahi jaante kahan dekho.
+Collection ka naam list ko bulata hai. Woh response nahi padhta. Aap folder ko desk-cards keh sakte ho aur body mein Asha aa sakti hai. Dono facts alag hain. Test script us request pe lagti hai jiska response aaya. Script do sawal poochti hai. Status kya hai. Name field kya hai. Dono sahi hon to pass. Ek bhi alag ho to fail. Sirf status 200 pass nahi hai, kyunki 200 ke saath galat naam aa sakta hai. Sirf naam Meera bhi pass nahi hai, kyunki status 500 ho to server fail hua aur naam purani copy ho sakti hai. Isliye method dono ko ek if mein rakhta hai. Pehla tootne pe doosra bhi pass nahi kehlata.
 
-pm.test jaisa check model hai. 200 pass hai. 500 fail hai. Postman script nahi chalti.
+Collection title ko expected value mat banao. Title badal sakta hai jab aap folder ka naam saaf karo. Body ka naam tab bhi Meera hona chahiye. Expected naam script ke andar likha hai, title se copy nahi hota. Isliye doosra program expected ko alag argument mein leta hai. Asha actual hai. Meera expected hai. Barabar nahi, isliye fail.
 
-```java PostmanCheck.java run
-public class PostmanCheck {
-    static String test(int status) {
-        if (status == 200) {
-            return "pass status 200";
+### Line example hai, chalti nahi
+
+Asli Postman line status ko 200 se compare karti hai. Yeh text fence mein hai, Java file mein nahi, kyunki Postman yahan nahi chalti. `pm` Postman ka object hai. `pm.response.code` status number hai. `eql(200)` barabar maangta hai. Yeh page us line ko execute nahi karti. Java method wahi faisla karta hai: status 200 aur name Meera. Build kisi server ko call nahi karti. Numbers aur naam method ke arguments hain. Host down ho to bhi output nahi badalta, kyunki koi host hai hi nahi.
+
+```text
+pm.expect(pm.response.code).to.eql(200);
+```
+
+Yeh line sirf status dekhti hai. Is page ka method status ke saath name bhi dekhta hai, kyunki sirf 200 galat naam ko chhod deta hai. Asli script mein doosri line name field pe hoti. Woh agla detail yahin hai, alag library nahi. Aap `name` ko `"Meera"` se compare karte ho. Collection ka naam us compare mein aata hi nahi.
+
+Dono shartein ek if mein isliye hain taaki pehla green doosre bug ko chhupa na sake. Status 200 true ho aur name Asha ho, to poora if false hai aur method fail lautaata hai. Agar do alag if hon aur pehla pass print kar de, reader doosri line se pehle ruk jaata hai. Ek result ek faisla hai. Pass ka matlab dono mile. Fail ka matlab kam se kam ek alag hai. Is page pe fail ka reason prose mein hai: actual Asha hai, expected Meera hai. Output ek shabd rakhta hai taaki aap result ko pehle dekho, phir wajah ko text mein. Script ka naam bhi behaviour se rakho, collection ke title se nahi. `status and name` ek test hai. Desk-cards ek list hai. Dono ko ek green row mat banao.
+
+### Fail ka shabd kaam ka hai
+
+Pass ka matlab dono facts mile. Fail ka matlab kam se kam ek fact alag hai. Is page pe fail ek shabd hai, kyunki doosra program naam ka farak dikhata hai aur status 200 hi rehta hai. Aap dekh sakte ho ki 200 ne case ko nahi bachaya. Agar method sirf status dekhe, Asha wala call bhi pass ho jaata. Woh bug hai. Isliye name compare if ke andar hai, status ke baad. `equals` letters dekhta hai. Meera aur Asha alag letters hain. Case bhi matter karta hai. `"meera"` aur `"Meera"` is page pe same nahi maane jaate, kyunki expected exact hai. Program chhoti Meera nahi bhejta. Rule yeh hai ki expected wahi ho jo contract kehta hai, folder ka title nahi.
+
+| | Test script | Collection name |
+| --- | --- | --- |
+| Kya hai | Response pe status aur field ka check | Requests ki list ka title |
+| Syntax | status `200` aur name `Meera` | desk-cards |
+| Kab use karo | Jab jawab sahi hai ya nahi yeh poochna ho | Jab list ko dhoondhna ho |
+| Speed ya memory | Do compare, koi call nahi | Ek string, check nahi |
+| Common pitfall | Sirf status 200 ko pass kehna | Title ko expected name maan lena |
+
+Check ke liye script chuno, kyunki woh status aur field dono dekhti hai. Collection ka naam sirf list ko bulata hai.
+
+## Example
+
+Pehla program status 200 aur name Meera dekhta hai. Output se pehle guess karo: pass aayega ya fail.
+
+```java MeeraPass.java run
+public class MeeraPass {
+    static String test(int status, String name) {
+        if (status == 200 && "Meera".equals(name)) {
+            return "pass";
         }
-        return "fail status " + status;
+        return "fail";
     }
 
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(test(200));
-        System.out.println(test(500));
+        // the script checks status and the name, not the collection title
+        System.out.println(test(200, "Meera"));
     }
 }
 ```
@@ -42,31 +73,25 @@ public class PostmanCheck {
 **Expected output**
 
 ```output
-pass status 200
-fail status 500
+pass
 ```
 
-### 1.2 Body check
+Status 200 hai aur name Meera hai, isliye dono shartein true hain aur line pass hai. Collection ka title is call mein hai hi nahi. Build kisi server ko call nahi karti. Text fence ki `pm.expect` line yahan nahi chali.
 
-PostmanBody contains id=10 dhundhta hai. Pehli string mein id hai, pass. Doosri mein sirf state=PLACED hai, fail missing id. State maujood hone se id ki jagah nahi banti. PhonePe jaisa payment id alag field hai. Aap state ko is check mein pass ki shart mat banao. Alag test: body has state PLACED. Do tests, do fails. Ek string contains do keys ho to bhi do asserts better hain. Ek assert do sawal chhupata hai. UI wala atomic rule yahan bhi hai.
+Doosra program actual naam Asha rakhta hai aur expected naam Meera. Output se pehle guess karo: 200 hone pe bhi pass hoga ya fail.
 
-contains loose ho sakta hai. id=10 id=100 mein bhi mil sakta hai agar aap sirf id=1 dhundo. Lesson id=10 theek hai kyunki sample chhota hai. Asli parser baad mein BodyCheck hai, jo key=value todta hai. Postman tests abhi contains se model hain. Aap limit jaan lo. PhonePe ki lambi JSON yahan nahi hai. Aap semicolon body use karte ho taaki bina library ke padh sako. JSON library is chapter ka jar nahi hai. String kaafi hai. Jab key boundary pe ho, parser use karo, contains nahi.
-
-Body mein id=10 ho to pass. Id na ho to fail. Yeh Postman test ka model hai.
-
-```java PostmanBody.java run
-public class PostmanBody {
-    static String test(String body) {
-        if (body.contains("id=10")) {
-            return "pass id 10";
+```java AshaFail.java run
+public class AshaFail {
+    static String test(int status, String name, String expected) {
+        if (status == 200 && expected.equals(name)) {
+            return "pass";
         }
-        return "fail missing id";
+        return "fail";
     }
 
     public static void main(String[] args) {
-        // concept-model
-        System.out.println(test("id=10;state=PLACED"));
-        System.out.println(test("state=PLACED"));
+        // the name is Asha and the expected name is Meera
+        System.out.println(test(200, "Asha", "Meera"));
     }
 }
 ```
@@ -74,207 +99,71 @@ public class PostmanBody {
 **Expected output**
 
 ```output
-pass id 10
-fail missing id
+fail
 ```
 
-## 2. Test ka naam
+Status 200 hai, phir bhi name Asha expected Meera se nahi milta. Method fail lautaata hai. Sirf status dekhte to yeh pass ban jaata. Script field ko chhodti nahi. Postman yahan execute nahi hui.
 
-### 2.1 Achha naam
+Khud try karo. Status 200 ho, actual name Asha ho, aur expected name Meera ho. Result kya hai, aur collection ka title usme kyun nahi aata?
 
-Naam fail hone pe kaam aata hai. status is 200 padhte hi aap jaante ho kya toota. test1 padh kar kuch nahi. PhonePe jaisi suite mein sau tests ho sakte hain. Naam hi pehli madad hai. Collection ka request naam doosri madad hai. Dono likho. Folder negative ho to naam bhi negative bole: empty amount is 400. Happy path ke naam se negative mat chhupao. Program line pass status 200 already naam jaisa hai. Aap usi style ko apne test ka title banao.
-
-Naam mein secret nahi. Token ka value naam mein nahi. id 10 classroom hai, isliye naam mein chalega. Real customer id nahi. PhonePe ka user id yahan nahi aayega. Agar id dynamic ho to naam mein number mat jodo, key ka naam jodo: body has id. Value alag assert hai. Sample mein value locked hai kyunki output match karna hai. Dynamic id wale project mein contains id=10 kharab ho jayega. Tab variable use karo. Yahan variable ki zaroorat nahi, label hai.
-
-### 2.2 Ek request kai tests
-
-Ek request pe do tests theek hain. Status pehle chalao. Agar status 500 hai to body ka assert bhool sakta hai, lekin aap use chalaoge tab bhi taaki report mein dono dikhein? Lesson rule: status fail ho to body check skip karo aur likho skipped because status. Skip ko fail mat banao. PhonePe jaisi response 500 pe HTML ho sakti hai, JSON nahi. Body assert phir missing id bolega jo galat story hai. Pehle status. Phir body. Program alag hain isliye aap dono ko alag dekh sakte ho. Runner baad mein skip karega. Abhi aap faisla likho.
-
-Teesra test tab jodna jab teesra sawal ho, jaise time under 800 ms. Use is status test mein mat ghusaana. Performance alag type hai, pehle track se. PhonePe ka latency number yahan nahi. Aap 800 ko lesson mat banao is page pe. Do asserts kaafi hain. Zyada asserts ek request ko UI ke 12 steps jaisa bana dete hain. Split karo. Status ek. Body ek. Time baad mein, alag chapter, alag tool.
-
-## 3. Script nahi
-
-### 3.1 Kyun Java
-
-pm.test ek function hota hai jisme aap expect likhte ho. Yahan function ka naam test hai aur expect println hai. PhonePe ke workspace ka script copy nahi karna. Aap if likhte ho. Concept-model comment batata hai ki yeh Postman nahi hai. Output exact hai. Agar aap pm. expect ka JavaScript yahan chhipkaoge to node ise nahi chalayega is file ke andar, kyunki file Java hai. Galat language mat milao. Java if kaafi hai. Jab Postman install ho, tab wahi if unke syntax mein likh lena.
-
-Tests tab pass hain jab aapne unhe chalaya ho. Collection ke saath save kar lene ko run nahi kehte. PhonePe jaisa saved test tab tak green nahi jab tak response na aaye. Yahan response aapne string diya. Woh run hai, save nahi. Interview mein farq bolo. Saved hai mera test. Run hua model. Live nahi chala. Teen alag sentences. Ek mein milane se jhooth ban jata hai.
-
-### 3.2 Data
-
-Data aapke haath mein hai. Isliye test deterministic hai. Live response kal badal sakta hai. Lesson response nahi badalta. PhonePe ka sandbox bhi yahan target nahi. Aap sandbox tab use karoge jab key ho aur course yeh na ho. Is page pe array aur string hain. HeaderCheck baad mein demo-token lega. Abhi status aur body. Dono programs mein koi URL nahi. Grep karke dekh sakte ho. URL nahi hai. Yahi review ka sawal hai assignment mein bhi.
-
-Agar body bahut badi ho to sirf woh hissa assert karo jo rule hai. Poori body equal karna brittle hai. Ek extra space fail kar dega. PhonePe jaisi JSON mein fields ka order badal sakta hai. contains ya key read better hai. Lesson body chhoti hai isliye poori string dekh sakte ho. Habit phir bhi key ki rakho. id ek key hai. state doosri. Alag asserts. Yahi agle REST Assured model mein bhi dikhega, given when then ke naam se, bina library ke.
-
-## 4. Aage library
-
-### 4.1 Naam
-
-REST Assured given when then bolta hai. Given headers aur body. When POST. Then status aur field. Is course mein when call nahi hai. Then wahi if hai jo aapne PostmanCheck mein likha. PhonePe ka client library nahi hai yahan. Amazon wala agla chapter us naam ko model karega. Aap pehle samajh lo ki then ka matlab assert hai. Naam sundar hai. Kaam wahi status aur body hai. Tool badlega. Kaam nahi.
-
-Assignment: nayi class jo 201 pe pass status 201 kare aur 404 pe fail status 404. Doosri method body state=PLACED pe pass aur khali body pe fail. Concept-model. PostmanCheck.java mat badalna. PhonePe URL mat likhna. Output char lines ya do methods ke do-do. Jab match ho, aap REST Assured ke naam ke liye taiyar ho, library ke liye nahi. Library missing rahegi. If rahegi.
-
-### 4.2 Bolna
-
-Ek minute: I put asserts on a named request. Status 200 passes and 500 fails. Body id 10 passes and a missing id fails. I did not open Postman. PhonePe is the story. The codes are a lesson. Phir char lines dikhao, do programs ki. Itna kaafi hai. pm.test ka syntax ratta mat maaro jab tak editor na kholo. Idea bolo. Idea yahi hai: ek check, ek sawal, exact output.
-
-Jab editor khule, yahi if unke function mein daal dena. Status pehle. Body baad mein, sirf jab status pass ho. Skip ko fail mat kehna. PhonePe ka sandbox tab, jab key ho. Is page pe key nahi hai. Aap key ke bina bhi tester ho, kyunki aap expected likh sakte ho. Expected likhna tool se pehle aata hai. Yeh poore course ka nit hai.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Status 200 passes. Status 500 fails. | Status 200 pass hai. 500 fail hai.
-line: A missing id is its own fail. | Missing id apni fail hai.
-line: I name the test after the check. | Test ka naam check se rakhta hoon.
-line: I skip the body check when the status fails. | Status fail ho to body check skip karta hoon.
-line: I did not open the Postman editor. | Maine Postman editor nahi khola.
-line: One check asks one question. | Ek check ek sawal poochta hai.
+:::answer
+Result fail hai. Asha aur Meera alag letters hain, chahe status 200 ho. Collection ka title list ka naam hai. Woh expected field nahi hai. Script request ke response pe chalti hai, folder ke title pe nahi.
 :::
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Common mistakes
+
+- Collection ke naam ko pass maan lena, jab body ka name alag ho.
+- Sirf status 200 check karna aur name field chhod dena.
+- Expected naam title se copy karna, script mein likhne ki jagah.
+- `pm.expect` line ko is page ka run samajhna. Woh example hai, execute nahi hoti.
+- Meera aur meera ko same maan lena, jab expected exact letters maangta hai.
 
 ## Summary
 
-- **1. Status check.** PostmanCheck sirf status dekhta hai. 200 expected hai is happy path mein. 500 aaye to fail, aur line mein actual number hai taaki aap family yaad kar sako: 500 server hai. PhonePe jaisa collect 200 de sakta hai. Aap unka code claim nahi karte. Aap 200 ko lesson expected rakhte ho. Agar create 201 expect kare to yeh program galat expected hai. Sample 200 locked hai. Nayi class mein 201 likhna. Purani file mat badalna. Dono lines fixed hain. Koi HTTP call nahi.
-- **2. Test ka naam.** Naam fail hone pe kaam aata hai. status is 200 padhte hi aap jaante ho kya toota. test1 padh kar kuch nahi. PhonePe jaisi suite mein sau tests ho sakte hain. Naam hi pehli madad hai. Collection ka request naam doosri madad hai. Dono likho. Folder negative ho to naam bhi negative bole: empty amount is 400. Happy path ke naam se negative mat chhupao. Program line pass status 200 already naam jaisa hai. Aap usi style ko apne test ka title banao.
-- **3. Script nahi.** pm.test ek function hota hai jisme aap expect likhte ho. Yahan function ka naam test hai aur expect println hai. PhonePe ke workspace ka script copy nahi karna. Aap if likhte ho. Concept-model comment batata hai ki yeh Postman nahi hai. Output exact hai. Agar aap pm. expect ka JavaScript yahan chhipkaoge to node ise nahi chalayega is file ke andar, kyunki file Java hai. Galat language mat milao. Java if kaafi hai. Jab Postman install ho, tab wahi if unke syntax mein likh lena.
-- **4. Aage library.** REST Assured given when then bolta hai. Given headers aur body. When POST. Then status aur field. Is course mein when call nahi hai. Then wahi if hai jo aapne PostmanCheck mein likha. PhonePe ka client library nahi hai yahan. Amazon wala agla chapter us naam ko model karega. Aap pehle samajh lo ki then ka matlab assert hai. Naam sundar hai. Kaam wahi status aur body hai. Tool badlega. Kaam nahi.
-- **5. Edge.** PhonePe ka code claim nahi hai.
+- **Script.** Postman test request pe chalti hai aur status ke saath ek field dekhti hai.
+- **Naam nahi.** Collection ka title check nahi hai. Expected naam script ke andar hota hai.
+- **Pass.** Status 200 aur name Meera dono milen to result pass hai.
+- **Fail.** Name Asha ho aur expected Meera ho to 200 bhi fail hai.
+- **Example line.** `pm.expect` text mein hai. Build kisi server ko call nahi karti.
 
-## Practice Questions
+Agla chapter REST Assured hai. Wahan given, when, aur then plain methods se model hote hain.
 
-1. PostmanCheck 200 aur 500 pe kya karta hai?
+## Practice
 
-:::answer
-**Jawab:** pass status 200 aur fail status 500. Body ignore hai.
-
-1. Expected sample mein 200 locked hai.
-2. 201 nayi class mein likho.
-3. 500 server family hai.
-4. Call nahi hoti.
-
-**Edges:** PhonePe ka code claim nahi hai.
-:::
-
-2. PostmanBody id na ho to kya karta hai?
+1. Status 200 aur name Meera pe result kya hai, aur title usme kahan hai?
 
 :::answer
-**Jawab:** fail missing id. state=PLACED akela pass nahi hai.
-
-1. id aur state alag asserts hain.
-2. contains loose ho sakta hai.
-3. Parser baad mein aayega.
-4. Semicolon body library nahi maangti.
-
-**Edges:** Ek assert do sawal chhupata hai.
+Result pass hai, kyunki status 200 hai aur name Meera hai. Collection ka title is call mein aata hi nahi. Script response ke do facts dekhti hai. List ka naam un facts mein se ek nahi hai.
 :::
 
-3. Status fail pe body check kyun skip karte ho?
+2. Status 200 aur name Asha, expected Meera, pe result kya hai?
 
 :::answer
-**Jawab:** 500 pe body HTML ho sakti hai. missing id galat story ban jayegi. Skip alag shabd hai.
-
-1. Skip ko fail mat banao.
-2. Status pehle chalao.
-3. Request ka naam likho.
-4. tests failed 1 kamzor hai.
-
-**Edges:** Naam status is 200 useful hai.
+Result fail hai. Asha expected Meera se nahi milta. Status 200 case ko nahi bachata. Sirf status wala check yahan galat hota, kyunki galat naam pass ban jaata. Script dono shartein maangti hai.
 :::
 
-4. Saved test aur run mein farq kya hai?
-
-:::answer
-**Jawab:** Save naam hai. Run tab hai jab response check hua. Yahan response string aapne di.
-
-1. Live call nahi hui.
-2. Teen sentences alag rakho.
-3. Editor nahi khula.
-4. Java if kaafi hai.
-
-**Edges:** JavaScript is Java file mein mat chipkao.
-:::
-
-5. Poori body equal kyun brittle hai?
-
-:::answer
-**Jawab:** Ek space ya field order badalne se fail ho jata hai. Key assert better hai.
-
-1. id ek key hai, state doosri.
-2. Lesson body chhoti hai.
-3. JSON library jar nahi hai.
-4. REST Assured agla naam hai.
-
-**Edges:** Time assert is page ka topic nahi.
-:::
-
-6. Test ka naam test1 kyun kharab hai?
-
-:::answer
-**Jawab:** Fail pe kuch nahi batata. status is 200 batata hai. Request ka naam bhi likho.
-
-1. Negative ka naam negative bole.
-2. Secret naam mein nahi.
-3. Dynamic id ho to number mat jodo.
-4. Sample mein 10 locked hai.
-
-**Edges:** Folder orders aur request create likho.
-:::
-
-## Assignment
-
-Nayi class likho: 201 pe pass status 201, 404 pe fail status 404. Doosri method state=PLACED pe pass aur empty body pe fail. Concept-model, no URL, no Postman import. PostmanCheck.java mat badalna. PhonePe ka endpoint mat likhna. Output match karo.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Postman test yahan kya hai?
+Postman test kya check karta hai?
 ---
-Ek if jo status ya body string pe pass fail print kare. 200 pass, 500 fail. id=10 pass, missing id fail.
-
-Editor nahi khula. PhonePe API nahi chali. Concept-model hai. Request ka naam create hai.
+Postman test woh script hai jo request ke response pe status aur ek field check karti hai. Is page pe status 200 aur name Meera pass hain. Collection ka naam us check mein nahi aata. Title list ko bulata hai. Expected value script ke andar likhi hoti hai.
 :::
 
 :::qa
-Status aur body ek assert kyun nahi?
+Status 200 aur name Asha fail kyun hai?
 ---
-Fail yeh nahi batata kaun sa toota. Do programs hain. Status pehle. Status fail ho to body skip, fail nahi.
-
-500 ki body HTML ho sakti hai. missing id us par galat story hai.
+Expected name Meera hai aur actual name Asha hai. Letters nahi milte, isliye method fail lautaata hai. Status 200 akela pass nahi hai, kyunki galat field uske saath aa sakti hai. Dono shartein ek if mein hain, taaki pehla green doosre bug ko na chhupa de.
 :::
 
 :::qa
-contains ki limit kya hai?
+`pm.expect` line is page pe kyun nahi chalti?
 ---
-Chhoti key badi key ke andar mil sakti hai. id=10 theek hai is sample mein. Boundary pe parser use karo.
-
-BodyCheck baad mein key=value todta hai. JSON jar abhi nahi chahiye.
+Woh asli Postman syntax ka example hai. `pm.response.code` status hai aur `eql(200)` barabar maangta hai. Postman yahan execute nahi hoti, isliye line text fence mein hai, Java import mein nahi. Java method wahi faisla plain arguments se karta hai. Build kisi server ko call nahi karti.
 :::
 
 :::qa
-Saved aur run ka farq kya hai?
+Collection ka naam expected name kyun nahi ban sakta?
 ---
-Saved naam hai. Run tab hai jab string check hui. Live call teesri baat hai, yahan nahi hui.
-
-Teen sentences alag rakho. Ek mein milana jhooth hai.
+Collection ka naam badal sakta hai jab aap folder ko saaf karte ho. Body ka name tab bhi Meera hona chahiye. Title ko expected banaoge to rename test ko tod dega, chahe response sahi ho. Expected script mein likho. List ka naam alag kaam karta hai.
 :::
-
-:::qa
-Test ka naam kaisa hona chahiye?
----
-status is 200 ya body has id 10. test1 nahi. Request create aur folder orders ke saath.
-
-Secret naam mein nahi. Dynamic id ho to number hata kar key ka naam rakho.
-:::
-
-:::qa
-pm.test ka syntax kyun nahi ratte?
----
-Editor khula nahi. Idea if hai. Jab tool install ho, wahi if unke function mein daal dena.
-
-JavaScript is Java file mein nahi chalti. Language mat milao.
-:::
-

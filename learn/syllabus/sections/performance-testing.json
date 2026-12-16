@@ -10,38 +10,44 @@
       "slug": "why-performance-tests",
       "title": "Why Performance Tests Exist",
       "summary": "Performance test ka sawal, chaar prakar, aur lesson numbers.",
-      "summaryEn": "The performance question, four kinds of test, and lesson numbers."
+      "summaryEn": "The performance question, four kinds of test, and lesson numbers.",
+      "status": "ready"
     },
     {
       "slug": "jmeter",
       "title": "JMeter Plan Shape",
       "summary": "JMeter ke teen hisse bina GUI ke.",
-      "summaryEn": "Three JMeter parts, without the window."
+      "summaryEn": "Three JMeter parts, without the window.",
+      "status": "ready"
     },
     {
       "slug": "k6",
       "title": "k6 Script Shape",
       "summary": "k6 script ka shape, binary ke bina.",
-      "summaryEn": "The shape of a k6 script, without the binary."
+      "summaryEn": "The shape of a k6 script, without the binary.",
+      "status": "ready"
     },
     {
       "slug": "scenarios",
       "title": "Load Scenarios",
       "summary": "Ek path, kai counts, har count pe label.",
-      "summaryEn": "One path, several counts, a label on every count."
+      "summaryEn": "One path, several counts, a label on every count.",
+      "status": "ready"
     },
     {
       "slug": "reading-results",
       "title": "Reading a Result Table",
       "summary": "Table ke columns, error rate, aur p95.",
-      "summaryEn": "The columns of a table, error rate, and p95."
+      "summaryEn": "The columns of a table, error rate, and p95.",
+      "status": "ready"
     },
     {
       "slug": "finding-bottlenecks",
       "title": "Finding the Slow Part",
       "summary": "Signal dekho, phir dheema hissa, bina incident ke.",
-      "summaryEn": "Read the signal, then the slow part, without an incident."
+      "summaryEn": "Read the signal, then the slow part, without an incident.",
+      "status": "ready"
     }
   ],
-  "status": "soon"
+  "status": "secondary"
 }

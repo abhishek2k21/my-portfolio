@@ -2,228 +2,158 @@
 title: "Test Plan"
 slug: test-plan
 section: testing-basics
-code: none
-description: "A test plan keeps scope, risks, environment, schedule, and entry and exit on one page."
-tags: [test-plan, scope, risk]
+description: "A test plan is one page. It says what you will check, what you will not, the risk, the environment, and when you stop."
+tags: ["test-plan", "scope", "exit"]
+code: java
+template: concept
 ---
 
-## Introduction
+## Why it matters
 
-A test plan is the page that says what this round will test, what it will leave out, which risks matter, which build will run, and when you will stop. It is not a novel. A fresher often writes ten pages and still cannot say the scope in one line. The lesson story is an order screen with buy, quantity, and a price check. This is not a private trading plan from Zerodha. It is a classroom broker flow. You will not invent a real balance, a real order id, or a live market number. The job of the plan is that the team gives the same answer to the same question.
+A long list of cases does not say whether payments are in this round. People assume that anything missing from the list was still checked. One page writes what is in, what is out, the risk, the environment, and the line where you stop. An interviewer asks for the scope and the exit in one breath. Where you'll see this in a real job: login is in this round and payments are out, and that is true only when both lines are written.
 
-The plan is the output of the planning phase in STLC. Analysis produces testable points. The plan chooses which of those points belong to this sprint. The rest are known gaps, not hidden zeros. Entry and exit are written here so nobody invents a new rule on execution day. The bugs you met in the life cycle also need an owner in the plan. Without an owner, a risk stays a feeling. In this chapter you will write one page. Tools come later. Today's plan should still be right on paper.
+## Definition
 
-## 1. Scope
+A test plan is one page that says what you will check, what you will not, the risk, the environment, and when you stop. The English term is test plan. It is not a pile of cases. The cases are a separate list. The plan is the decision about them.
 
-### 1.1 What is in
+Tiny example: `scope:login` is in. `out:payments` is out. The risk is that the password rule is wrong. The environment is the lesson build and a demo user. The exit is `no-open-blocker`. Five lines, five decisions.
 
-Write in-scope as verbs, not as a vague feature name. The lesson in-scope is: place a buy for quantity 1 to 10, see the lesson price before confirm, and read an order id after confirm. Three sentences. Anyone can turn them into cases. The quantity boundary comes from here: 0 excluded and 1 included, 10 included and 11 excluded, a classroom range. The expected price comes from the sheet, not from a live tick. The expected order id is that it is not empty and does not repeat inside this lesson session. You leave market depth and options out of this round.
+## How it works
 
-Saying the scope in one line is an interview question. 'I will test buy quantity, the price check, and the order id on the lesson build.' A longer first answer is weaker. A brokerage app like Zerodha can hold many products. You claim no list of them. You stop at one classroom order. If someone asks where the rest went, you read the out-of-scope line. Scope is clear only when both the inside and the outside are written. If you write only the inside, people assume the rest is covered too.
+### In and out
 
-### 1.2 What is out
+Write the scope with verbs, not with a vague name. This round checks login: the page opens, the demo user gets in, and a wrong password stays out. That can be said in one line. Payments are not in this round. Writing the outside is not something to hide. The outside line can be the most useful part of the plan. Write only the inside and people will treat payments as covered too. The same outside line comes back in the closure. If the plan says payments are out and the report shows payments as covered, the plan has become a lie.
 
-Do not hide out of scope out of embarrassment. It can be the most useful part of the plan. The lesson out-of-scope is market depth, options, the mobile app, and live prices. You write why: the sprint is short, and live prices are not deterministic. Deterministic means the expected result is the same tomorrow. A live tick changes every second, so it cannot be the expected result of a classroom case. You use a sheet price. This is not a Zerodha strategy. It is your lesson boundary so a pass or a fail stays stable.
+The reason for the outside is one line too. In this lesson payments are out because their result can change on every run and the time on this page belongs to login. "Later" without a reason is an empty word. If someone owns the next round, write who will pick up payments. If nobody owns it, write that the owner is missing. Hiding it makes trouble later, because the team thinks you already touched it.
 
-Join out of scope to the known gaps. The same lines appear in the closure report. If the plan says options are out and the report shows options as covered, the plan has gone false. Match the two documents. A fresher writes phase 2 with no owner. Phase 2 means something when a name and a next round exist. Otherwise write deferred, owner missing. The deferred columns from the decision table sit here. The plan remembers the columns you did not run in this sprint.
+### Risk and environment
 
-## 2. Risk and environment
+A risk is one concrete line, not "login is risky". The lesson risk: a wrong password lets the right user in. That line can become a case. "Risky" cannot become a case, because no expected result falls out of it. The risk should sit inside the scope. A payments risk does not belong on this page, because payments are out. Do not turn an outside risk into inside work.
 
-### 2.1 A named risk
+The environment is the place the run will use. The lesson build, a demo user, and the password note that lives in a shared secret, not in chat. A live payment is not in this environment, because payments are outside the scope. Without the environment two people can run two builds and treat a different result as a product bug. When the build id is on the plan, the later report matches it. Without the id you depend on memory, and memory is not a release record. Write the demo user's name, not the password. The password stays in a shared secret. The plan only says whether access is there or missing.
 
-Do not write trading is risky. Write: a duplicate click can place two lesson orders. Harm: the user sees the quantity twice. Check: a double submit on confirm expects one order id. Owner: the person who owns the confirm action. Those four lines are one risk card. A second risk: quantity 0 is accepted. Check: boundary 0 is excluded. A third: the price on the screen disagrees with the sheet. Check: a system-level compare. Three risks are enough for this page. Do not attach them to a real Zerodha incident. You are writing classroom harm so the case has a reason.
+Keep the plan apart from the cases because a case says how one behaviour should look, and the plan says which behaviour will not appear in this round at all. Do not put a single payments case on this page. Keep payments on the outside line. The login cases can sit in a separate list under the plan. The list can grow long and the plan stays one page. If the page's decision changes, the scope changed. The list does not change by itself. That split makes the first answer five lines, not ten pages. The login cases join that list after those five lines are written.
 
-Think of at least one risk for every in-scope sentence. If no risk appears, either the sentence is very safe or you have not understood it. A safe sentence still wants one line: low risk, still one happy path. Do not delete low risk from the plan. Give it fewer cases. Give high risk the boundary and the negative cases. Priority comes from this. You do not test everything at the same depth. The plan is the document that decides depth before execution, not during the panic of the day. Your day then runs from the page.
+### When you stop
 
-### 2.2 Where it will run
+Exit is the line where the round stops. The model prints `exit:no-open-blocker`. This is the same stop the first chapter used at the end of a check. The plan writes it again so the day of execution does not invent a new rule. If a blocker is open, stopping is not allowed. If the cases are finished and a blocker is still open, exit is still not met. The plan does not promise zero bugs. It says no blocker in this scope is still open.
 
-The environment section says three things: which build, which data, and which account. Lesson build id lesson-42. Data: sheet price 100, quantity 1 to 10. Account: demo-buyer, with the password in the team note and not in the plan. Stub: the price screen reads the sheet, not a live socket. You may write a URL if it is a public lesson host. Do not make a production URL the default in the test plan. Placing a live order by mistake is not the goal of this course. A real Zerodha terminal is not the target here. Your target is an environment clear enough that another person opens the same place.
+The plan stays on one page because the five decisions should show in one look. On ten pages the scope is not one line. The file of cases can stay separate. The plan is not that pile. The pile does not say what is out, which risk comes first, which build it is, and when to stop. In an interview the first answer is those five lines. A longer story comes after them, not instead of them.
 
-If the environment is not ready, entry fails. Write in the plan who will build the stub and by when. Without an owner, the words env TBD are a risk you are hiding. Make it a risk card: lesson sheet missing, harm: the price check is blocked, owner: the person who owns test data. Then it is allowed to keep execution blocked. This is the entry criteria from the first chapter in one place. The plan writes it once so you do not send a new email every morning. A fresher should be able to show this page in standup.
+| | Test plan | Pile of cases |
+| --- | --- | --- |
+| What it is | One page, five decisions | A long list of cases |
+| Syntax | `scope:login`, `out:payments`, `exit:no-open-blocker` | title, steps, expected, again and again |
+| When to use | Before the round starts | When each behaviour needs a case |
+| Performance or memory | One look, short | A long file, and the outside hides |
+| Common pitfall | Writing only what is in | Treating the list as the plan |
 
-## 3. Schedule and exit
+Pick a test plan when you need the round's decision, because the outside, the risk, the environment, and the exit sit on one page. Pick the list of cases when you are writing behaviour, not in place of the plan.
 
-### 3.1 Time
+The programs below are lesson models. They are not a test tool. They print the scope lines and the exit. No login runs by itself here.
 
-Do not turn the schedule into a fantasy of hours. The lesson schedule is: day one analysis questions, day two cases for quantity and price, day three a run on lesson-42, day four retest and closure. This is not a Zerodha team calendar. It is your practice calendar. Write the order of work in the plan: boundary before the middle, smoke before deep cases, retest before Closed. If a day slips, you cut scope. You do not skip cases quietly. The cut piece moves to the out-of-scope line, with an owner. The point of a schedule is that a slip is visible.
+## Example
 
-Join the exit to the schedule. The lesson exit is: the planned cases for the three in-scope sentences have run, the quantity 0 bug is not left open, and the out-of-scope lines are in the report. An open high bug misses the exit. The plan does not make the release decision. The people the plan already named make it. Write who can accept the exit. If the name is missing, the exit is thin. A company like Zerodha will have such a role. In the classroom you can name a classmate as the owner. You practice the role without borrowing a real person's private title.
+The first model prints what is in and what is out. Guess both lines.
 
-### 3.2 One page
+```java ScopeLine.java run
+public class ScopeLine {
+    public static void main(String[] args) {
+        // lesson model: the plan names login as in scope and payments as out
+        System.out.println("scope:login");
+        System.out.println("out:payments");
+    }
+}
+```
 
-Remember a one-page layout. At the top: title, build, environment, author. Then in scope and out of scope. Then three risk cards. Then yes or no entry lines. Then three exit lines. Then four schedule days. Write more only when a risk needs an explanation. Keep the default short. A long plan goes unread and unupdated. An old plan lies on a new build. Change the build id on every build, and change the rest when the scope changes. Write a version, plan-1, plan-2. Do not copy an internal template from Zerodha. This layout is yours.
+Is login in, or are payments? Guess, then read the output.
 
-Do not merge the plan with the case document. The plan is scope. Cases are steps. The link is the check on the risk card. You can write 'see case QTY-0' in the plan. Do not paste the whole case into the plan, or the page splits. If an interviewer asks the difference between a plan and a strategy, one line is enough: the plan is for this round, and the strategy is the way you choose cases, such as boundary and equivalence. Strategy lasts across rounds. The plan stays on one build. Do not mix the two words.
+```output
+scope:login
+out:payments
+```
 
-## 4. The fresher's page
+The first line is `scope:login`. This round checks login. The second line is `out:payments`. Payments are not in this round. The two lines sit together so the inside line cannot pretend to be the whole plan. Hide payments and people will treat them as covered.
 
-### 4.1 The line you say
+The second model prints the line where you stop. Guess the words.
 
-The standup line comes from the plan, not from memory. 'Today I run quantity boundaries on lesson-42. The top risk is a double submit. Entry is open because the sheet is ready. Tomorrow I retest.' Four sentences. If the sheet is missing, say entry is blocked and name the owner. You do not say that testing is happening. You say which verb, which build, and which risk. A team like Zerodha may listen to a longer update. Your practice stays short so you can put the plan in your mouth. Without the page, the line does not hold.
+```java ExitLine.java run
+public class ExitLine {
+    public static void main(String[] args) {
+        // lesson model: the plan stops when no blocker is open
+        System.out.println("exit:no-open-blocker");
+    }
+}
+```
 
-If scope changes in the middle of the round, write plan-2. Do not erase the old plan. The diff should show: options are now in scope, so the exit changed too. Adding cases quietly breaks the plan. You change the version and you say that in standup. The audit helps later when someone asks why options were left out. Plan-1 is the answer. A fresher does not need git for this exercise. Two files, plan-1 and plan-2, are enough. Later those same files can live in a repo.
+When does the round stop? Guess, then read the output.
 
-### 4.2 Review questions
+```output
+exit:no-open-blocker
+```
 
-Review your plan with four questions. Are there verbs or a pile of nouns? Is the outside written or only the inside? Does every risk have an owner? Is the meaning of a missed exit written? Do not start execution without four yes answers. This can become part of entry: plan-1 reviewed. Without the review you will run deep cases in the wrong place. Here, ask a classmate to read the page. If they cannot say one risk, the name is weak. If they can, the plan is doing its job.
+`exit:no-open-blocker` means no blocker is still open. The count of cases is not in this line. If a blocker is open, this exit is not met, even when the login cases have already run. It is not a promise of zero bugs. It is the stop for this scope.
 
-The next chapter is manual testing, where you split the plan's verbs into scripted cases and an exploratory session. The plan first makes sure the session's time box is spent on a risk. Without a plan, exploratory wanders. Without exploratory, the plan can stay paper. You want both. Today you write the page. Tomorrow you start a session from that page. Leave the live market alone. Sheet price 100 and quantity 1 to 10 are the whole world of this lesson.
+Try it yourself. The plan has only `scope:login` and no `out:payments`. What will a reader assume about payments?
 
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The plan says what is in this round and what is out. | The plan says what is in and what is out.
-line: I will name the risk in one concrete line. | Name the risk in one straight line.
-line: Live prices stay out of this lesson because they change. | Live prices stay out because they change.
-line: The password stays in the team note, not in the plan. | The password stays out of the plan.
-line: If the day slips, I cut scope and I write plan-2. | If the day slips, cut scope and write plan-2.
-line: Exit names the person who can accept this round. | Exit names who can accept the round.
+:::answer
+The reader will assume payments are covered too, because the outside line is missing. Write `out:payments` and a one-line reason. An inside line alone leaves the plan unfinished.
 :::
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Common mistakes
+
+- Treating a list of cases as the plan.
+- Writing only what is in, and hiding payments.
+- Writing the risk as "login is risky", with no concrete line.
+- Leaving the environment and the build id blank.
+- Turning the exit into a promise of zero bugs.
 
 ## Summary
 
-- **1. Scope.** Write in-scope as verbs, not as a vague feature name. The lesson in-scope is: place a buy for quantity 1 to 10, see the lesson price before confirm, and read an order id after confirm. Three sentences. Anyone can turn them into cases. The quantity boundary comes from here: 0 excluded and 1 included, 10 included and 11 excluded, a classroom range. The expected price comes from the sheet, not from a live tick. The expected order id is that it is not empty and does not repeat inside this lesson session. You leave market depth and options out of this round.
-- **2. Risk and environment.** Do not write trading is risky. Write: a duplicate click can place two lesson orders. Harm: the user sees the quantity twice. Check: a double submit on confirm expects one order id. Owner: the person who owns the confirm action. Those four lines are one risk card. A second risk: quantity 0 is accepted. Check: boundary 0 is excluded. A third: the price on the screen disagrees with the sheet. Check: a system-level compare. Three risks are enough for this page. Do not attach them to a real Zerodha incident. You are writing classroom harm so the case has a reason.
-- **3. Schedule and exit.** Do not turn the schedule into a fantasy of hours. The lesson schedule is: day one analysis questions, day two cases for quantity and price, day three a run on lesson-42, day four retest and closure. This is not a Zerodha team calendar. It is your practice calendar. Write the order of work in the plan: boundary before the middle, smoke before deep cases, retest before Closed. If a day slips, you cut scope. You do not skip cases quietly. The cut piece moves to the out-of-scope line, with an owner. The point of a schedule is that a slip is visible.
-- **4. The fresher's page.** The standup line comes from the plan, not from memory. 'Today I run quantity boundaries on lesson-42. The top risk is a double submit. Entry is open because the sheet is ready. Tomorrow I retest.' Four sentences. If the sheet is missing, say entry is blocked and name the owner. You do not say that testing is happening. You say which verb, which build, and which risk. A team like Zerodha may listen to a longer update. Your practice stays short so you can put the plan in your mouth. Without the page, the line does not hold.
-- **5. Edge.** A ten-page plan is useful only when the first page already holds this.
+- **One page.** A test plan is five decisions, not a pile of cases.
+- **Scope.** Login is in. Payments are out.
+- **Risk.** A wrong password lets the right user in. That is a concrete line.
+- **Environment.** The lesson build and a demo user. A live payment is out.
+- **Exit.** The round stops when no blocker is still open.
 
-## Practice Questions
+The next chapter is Manual Testing. There a person runs the check, from written steps or from a charter.
 
-1. Which parts belong in a test plan?
+## Practice
 
-:::answer
-**Answer:** In scope, out of scope, risks with owners, environment, entry, exit, and a short schedule.
-
-1. Write in scope as verbs.
-2. Do not hide out of scope.
-3. Leave the password out of the plan.
-4. Keep the exit in three lines.
-
-**Edges:** A ten-page plan is useful only when the first page already holds this.
-:::
-
-2. How do you write a risk in one line?
+1. Login is in this round and payments are not. Which two lines do you write on the plan?
 
 :::answer
-**Answer:** A concrete harm, such as a duplicate click placing two lesson orders. Then the check and the owner.
-
-1. Trading is risky is too vague.
-2. Each risk has one case.
-3. Do not delete low risk. Give it fewer cases.
-4. Without an owner it stays a feeling.
-
-**Edges:** Write classroom harm, and claim no real incident.
+`scope:login` and `out:payments`. Write a reason with the outside line. Write only the inside and payments will be treated as covered. Both lines stay on one page.
 :::
 
-3. Why is a live price not the expected result of a lesson case?
+2. Every login case has run and one blocker is open. Is exit met?
 
 :::answer
-**Answer:** A live tick keeps changing, so the expected result does not hold tomorrow. A sheet price is deterministic.
-
-1. Deterministic means the same result tomorrow.
-2. Sheet 100 is a classroom number.
-3. Do not make a production URL the default.
-4. Write live prices in out of scope.
-
-**Edges:** This is not a claim about a brokerage strategy.
+Exit is not met. `no-open-blocker` means no blocker is open. Finished cases are a separate fact. Exit is not a promise of zero bugs. Name the open blocker in the report.
 :::
 
-4. What is the difference between a plan and a strategy?
-
-:::answer
-**Answer:** The plan is for this round and this build. The strategy is the way you choose cases, such as boundary and equivalence, and it lasts across rounds.
-
-1. The plan has a build id.
-2. The strategy has the name of the technique.
-3. Do not mix the two words.
-4. Do not paste full cases into the plan.
-
-**Edges:** A link such as see case QTY-0 is enough.
-:::
-
-5. What do you do when scope changes in the middle of the round?
-
-:::answer
-**Answer:** Write plan-2 and do not erase plan-1. The diff should show the new in-scope line and the new exit.
-
-1. Do not add cases quietly.
-2. Say the version in standup.
-3. Two files are enough.
-4. The old plan answers why something was out.
-
-**Edges:** Git is not required for this exercise.
-:::
-
-6. When is the exit missed?
-
-:::answer
-**Answer:** When the planned cases have not run, or a high bug stays open, such as quantity 0 being accepted.
-
-1. Out of scope should appear in the report.
-2. Named people make the release decision.
-3. If the name is missing, the exit is thin.
-4. The plan is not the release button.
-
-**Edges:** The classroom owner can be a classmate.
-:::
-
-## Assignment
-
-Write a one-page lesson plan for buy quantity, the price check, and the order id. Three in-scope verbs, at least three out-of-scope lines, and three risk cards with harm, check, and owner. In the environment put build lesson-42, sheet price 100, and the demo user name, with no password. Write three yes or no entry lines and three exit lines. Under plan-1, add one line on why live prices are outside this round. Do not add a private company number.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Which part of a test plan is the most useful?
+How is a test plan different from a list of cases?
 ---
-Often the out-of-scope section, because it stops an assumption. People read the inside list and treat the rest as covered. The outside lines break that assumption.
-
-In scope should be verbs. Risks should have owners. Exit should have a name. Keep the page short so it gets updated. A long plan lies about an old build.
+The plan is one page. It says what will be checked, what will not, the risk, the environment, and when to stop. A list of cases writes each behaviour. It does not say that payments are out. Do not call the list a plan.
 :::
 
 :::qa
-Why do you leave the password out of the environment section?
+Why write what is out of scope?
 ---
-Many people read the plan and it may live in a repo. The password stays in the team's secret note. The plan holds only the demo user name.
-
-A production URL should not be the default. The lesson sheet stands in for a live socket. Placing a live order by mistake is not the goal of this course.
+Write only the inside and people treat the rest as covered. `out:payments` says in one line that payments are not in this round. Write the reason too. That line comes back in the report. If the plan and the report disagree, the plan is a lie.
 :::
 
 :::qa
-Which four lines sit on a risk card?
+What does a risk line look like?
 ---
-A concrete risk name, the harm, the name of the check, and the owner. A duplicate click places two orders, one order id is expected, and the owner is the confirm action. That is enough.
-
-A vague line such as trading is risky is not a card. Do not delete low risk. Give it fewer cases. Give high risk the boundary.
+It is concrete, such as a wrong password letting the right user in. "Login is risky" does not produce an expected result. The risk sits inside the scope. Payments are out, so a payments risk is not this page's work. One line that can become a case is enough.
 :::
 
 :::qa
-What do you cut when the schedule slips?
+What does exit do on the plan?
 ---
-You cut scope, not cases in secret. The cut piece moves to out of scope, with an owner, in plan-2. Plan-1 stays so the diff is visible.
-
-Keep boundary before the happy path. Keep smoke before deep cases. Keep retest before Closed. Hiding a slip is not the job of the plan.
+Exit is the line where the round stops. In this lesson it is `no-open-blocker`. If the cases have run and a blocker is still open, exit is not met. It is not a promise of zero bugs. The plan writes it so the middle of the day does not invent a new stop.
 :::
-
-:::qa
-Why are the plan and the test cases not one document?
----
-The plan is scope and exit. Cases are steps. Stapling them together splits the page and stops updates. A link is enough: see case QTY-0.
-
-Strategy is a third word. It is the technique, such as equivalence, and it lasts across builds. The plan stays on one build.
-:::
-
-:::qa
-How does entry connect to the plan?
----
-The plan holds yes or no lines: build id, sheet ready, demo user known. One no means execution is blocked. Turn env TBD into a risk card. Do not hide it.
-
-That is STLC entry written in one place. You do not need a new email every morning. Read those lines in standup.
-:::
-
