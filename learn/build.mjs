@@ -1021,13 +1021,12 @@ const DIAGRAM_CHAPTERS = new Set([
   "dsa/arrays", "dsa/two-pointers", "dsa/sliding-window", "dsa/binary-search", "dsa/hashing",
   "dsa/linked-list", "dsa/stack", "dsa/queue-deque", "dsa/trees", "dsa/bst",
   "dsa/heap-priority-queue", "dsa/graphs-bfs-dfs", "dsa/shortest-path", "dsa/tries",
-  "java-core/jdk-jre-jvm", "java-core/variables", "java-core/arrays", "java-core/collections-map",
+  "java-core/jdk-jre-jvm", "java-core/variables", "java-core/arrays",
   "sql/indexes", "sql/transactions-acid", "sql/redis",
   "nosql-kafka/redis-types", "nosql-kafka/redis-patterns",
   "nosql-kafka/kafka-topics", "nosql-kafka/kafka-partitions",
   "nosql-kafka/kafka-consumer-groups", "nosql-kafka/kafka-delivery",
-  "spring/rest-apis", "spring/transactions", "spring/microservices",
-  "spring/service-calls", "spring/spring-security-jwt",
+  "spring/transactions", "spring/microservices",
   "system-design/scalability", "system-design/latency-throughput", "system-design/load-balancers",
   "system-design/caching", "system-design/cdn", "system-design/databases-replication",
   "system-design/sharding", "system-design/cap", "system-design/consistency",
@@ -2557,6 +2556,36 @@ function writePage(relPath, html) {
   fs.writeFileSync(full, html.endsWith("\n") ? html : `${html}\n`);
 }
 
+function sitemapPaths(sections, posts) {
+  const paths = ["", "course/", "blog/"];
+  for (const post of posts) paths.push(`blog/${post.slug}/`);
+  for (const section of sections) {
+    if (courseStatus(section) === "soon") continue;
+    paths.push(`course/${section.id}/`);
+    for (const chapter of section.chapters) {
+      if (!chapterIsReady(chapter)) continue;
+      paths.push(`course/${section.id}/${chapter.slug}/`);
+    }
+  }
+  return [...new Set(paths)].sort((a, b) => a.localeCompare(b));
+}
+
+function renderSitemap(paths) {
+  const urls = paths
+    .map((item) => `  <url><loc>${SITE_URL}${item}</loc></url>`)
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+function missingSitemapFiles(paths) {
+  const missing = [];
+  for (const item of paths) {
+    const file = path.join(ROOT, item, "index.html");
+    if (!fs.existsSync(file)) missing.push(item || "/");
+  }
+  return missing;
+}
+
 const TRACK_SHORT = {
   sde: "SDE",
   sdet: "SDET",
@@ -3447,6 +3476,15 @@ async function main() {
     process.exit(1);
   }
 
+  const sitemap = sitemapPaths(sections, posts);
+  const sitemapMissing = missingSitemapFiles(sitemap);
+  if (sitemapMissing.length) {
+    console.error(`Learn site build failed (${sitemapMissing.length} sitemap URLs without a page):\n`);
+    for (const item of sitemapMissing) console.error(`- ${item}\n`);
+    process.exit(1);
+  }
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), renderSitemap(sitemap));
+
   const ready = sections.reduce((sum, section) => sum + section.chapters.filter((chapter) => chapter.written).length, 0);
   const runnableChapters = sections.reduce((sum, section) => sum + section.chapters.filter((chapter) => chapter.runnable).length, 0);
   const total = sections.reduce((sum, section) => sum + section.chapters.length, 0);
@@ -3458,7 +3496,7 @@ async function main() {
   const jsVerified = scriptJobs.filter((job) => job.run && !concept(job.code));
   const yamlCount = syntaxJobs.filter((job) => job.kind === "yaml").length;
   const jsonCount = syntaxJobs.filter((job) => job.kind === "json").length;
-  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${runnableChapters} with runnable code, ${jobs.length} Java files (${ran} ran), ${verifiedJobs.length} verified, ${conceptJobs.length} concept-model, ${sqlJobs.length} SQL scripts, ${scriptJobs.length} JS files (${jsVerified.length} verified, ${jsConcept.length} concept-model), ${yamlCount} YAML, ${jsonCount} JSON.`);
+  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${runnableChapters} with runnable code, ${jobs.length} Java files (${ran} ran), ${verifiedJobs.length} verified, ${conceptJobs.length} concept-model, ${sqlJobs.length} SQL scripts, ${scriptJobs.length} JS files (${jsVerified.length} verified, ${jsConcept.length} concept-model), ${yamlCount} YAML, ${jsonCount} JSON, ${sitemap.length} sitemap URLs.`);
 }
 
 const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
