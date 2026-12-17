@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Accessibility in design — Frontend System Design" data-title-en="Accessibility in design — Frontend System Design" data-desc-hi="Accessibility tree woh simplified tree hai jo browser DOM se assistive technology ke liye banata hai, role name aur state ke saath. Button ka naam hota hai. Div button nahi hota. Tab hidden ko chhodta hai. Error text colour se alag hota hai. Focus ring rehti hai." data-desc-en="The accessibility tree is a simplified tree the browser builds from the DOM for assistive technology, with a role, a name, and a state. A button has a name. A div is not a button. Tab skips what is hidden. Error text is separate from colour. The focus ring stays." data-chapter="true">
+<html lang="hi" data-title-hi="Accessibility in design — Frontend System Design" data-title-en="Accessibility in design — Frontend System Design" data-desc-hi="Accessibility tree woh simplified tree hai jo browser DOM se assistive technology ke liye banata hai, role name aur state ke saath. Button ka naam hota hai. Div button nahi hota. Tab hidden ko chhodta hai. Error text colour se alag hota hai. Focus ring rehti hai." data-desc-en="The accessibility tree is a simplified tree the browser builds from the DOM for assistive technology, with a role, a name, and a state. A button has a name. A div is not a button. Tab skips what is hidden. Error text is separate from colour. The focus ring stays." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Accessibility in design — Frontend System Design</title>
   <meta name="description" content="Accessibility tree woh simplified tree hai jo browser DOM se assistive technology ke liye banata hai, role name aur state ke saath. Button ka naam hota hai. Div button nahi hota. Tab hidden ko chhodta hai. Error text colour se alag hota hai. Focus ring rehti hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/accessibility-in-design/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Accessibility in design — Frontend System Design">
+  <meta property="og:description" content="Accessibility tree woh simplified tree hai jo browser DOM se assistive technology ke liye banata hai, role name aur state ke saath. Button ka naam hota hai. Div button nahi hota. Tab hidden ko chhodta hai. Error text colour se alag hota hai. Focus ring rehti hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/accessibility-in-design/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Accessibility in design — Frontend System Design">
+  <meta name="twitter:description" content="Accessibility tree woh simplified tree hai jo browser DOM se assistive technology ke liye banata hai, role name aur state ke saath. Button ka naam hota hai. Div button nahi hota. Tab hidden ko chhodta hai. Error text colour se alag hota hai. Focus ring rehti hai.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

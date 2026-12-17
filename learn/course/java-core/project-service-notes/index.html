@@ -25,6 +25,15 @@
   </script>
   <title>Project: Service notes — Java Core</title>
   <meta name="description" content="Record file mein likha jata hai aur wapas padha jata hai. Do threads ek locked counter mein jodti hain. Print tab hota hai jab dono khatam ho jaayein.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/project-service-notes/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Project: Service notes — Java Core">
+  <meta property="og:description" content="Record file mein likha jata hai aur wapas padha jata hai. Do threads ek locked counter mein jodti hain. Print tab hota hai jab dono khatam ho jaayein.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/project-service-notes/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Project: Service notes — Java Core">
+  <meta name="twitter:description" content="Record file mein likha jata hai aur wapas padha jata hai. Do threads ek locked counter mein jodti hain. Print tab hota hai jab dono khatam ho jaayein.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

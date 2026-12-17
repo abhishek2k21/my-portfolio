@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Past Continuous — English: Zero to Expert" data-title-en="Past Continuous — English: Zero to Expert" data-desc-hi="Main review kar raha tha, tab call shuru hui. Lambi action beech mein kati. Past mein jo chal raha tha, aur beech mein kuch hua. When the call started, I was reviewing. Dono ko simple past mat bana dena agar ek lambi hai aur ek chhoti." data-desc-en="I was reviewing the pull request when the call started The review was in progress, and the call cut into it. Use it for a longer action in the past that was in progress when a shorter one happened. When the call started, I was reviewing. Do not make both simple past if one was long and one was a point." data-chapter="true">
+<html lang="hi" data-title-hi="Past Continuous — English: Zero to Expert" data-title-en="Past Continuous — English: Zero to Expert" data-desc-hi="Main review kar raha tha, tab call shuru hui. Lambi action beech mein kati. Past mein jo chal raha tha, aur beech mein kuch hua. When the call started, I was reviewing. Dono ko simple past mat bana dena agar ek lambi hai aur ek chhoti." data-desc-en="I was reviewing the pull request when the call started The review was in progress, and the call cut into it. Use it for a longer action in the past that was in progress when a shorter one happened. When the call started, I was reviewing. Do not make both simple past if one was long and one was a point." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Past Continuous — English: Zero to Expert</title>
   <meta name="description" content="Main review kar raha tha, tab call shuru hui. Lambi action beech mein kati. Past mein jo chal raha tha, aur beech mein kuch hua. When the call started, I was reviewing. Dono ko simple past mat bana dena agar ek lambi hai aur ek chhoti.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/tense-past-continuous/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Past Continuous — English: Zero to Expert">
+  <meta property="og:description" content="Main review kar raha tha, tab call shuru hui. Lambi action beech mein kati. Past mein jo chal raha tha, aur beech mein kuch hua. When the call started, I was reviewing. Dono ko simple past mat bana dena agar ek lambi hai aur ek chhoti.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/tense-past-continuous/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Past Continuous — English: Zero to Expert">
+  <meta name="twitter:description" content="Main review kar raha tha, tab call shuru hui. Lambi action beech mein kati. Past mein jo chal raha tha, aur beech mein kuch hua. When the call started, I was reviewing. Dono ko simple past mat bana dena agar ek lambi hai aur ek chhoti.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Accessibility in CSS — HTML &amp; CSS from Zero" data-title-en="Accessibility in CSS — HTML &amp; CSS from Zero" data-desc-hi="Contrast, focus, reduced motion, target size, aur visually hidden." data-desc-en="Contrast, focus, reduced motion, target size, and visually hidden." data-chapter="true">
+<html lang="hi" data-title-hi="Accessibility in CSS — HTML &amp; CSS from Zero" data-title-en="Accessibility in CSS — HTML &amp; CSS from Zero" data-desc-hi="Contrast, focus, reduced motion, target size, aur visually hidden." data-desc-en="Contrast, focus, reduced motion, target size, and visually hidden." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Accessibility in CSS — HTML &amp; CSS from Zero</title>
   <meta name="description" content="Contrast, focus, reduced motion, target size, aur visually hidden.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/html-css/accessibility-in-css/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Accessibility in CSS — HTML &amp; CSS from Zero">
+  <meta property="og:description" content="Contrast, focus, reduced motion, target size, aur visually hidden.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/html-css/accessibility-in-css/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Accessibility in CSS — HTML &amp; CSS from Zero">
+  <meta name="twitter:description" content="Contrast, focus, reduced motion, target size, aur visually hidden.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

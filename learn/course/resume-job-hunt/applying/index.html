@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Applying — Resume, LinkedIn &amp; Job Hunt" data-title-en="Applying — Resume, LinkedIn &amp; Job Hunt" data-desc-hi="Das dhyan se bhari applications, pachaas clicks se behtar. Role padho. Resume ki ek line us role se milao. Sheet mein company, date, status." data-desc-en="Ten careful applications beat fifty clicks Ten careful applications beat fifty clicks. Read the role. Match one resume line to that role. Keep a sheet: company, date, status." data-chapter="true">
+<html lang="hi" data-title-hi="Applying — Resume, LinkedIn &amp; Job Hunt" data-title-en="Applying — Resume, LinkedIn &amp; Job Hunt" data-desc-hi="Das dhyan se bhari applications, pachaas clicks se behtar. Role padho. Resume ki ek line us role se milao. Sheet mein company, date, status." data-desc-en="Ten careful applications beat fifty clicks Ten careful applications beat fifty clicks. Read the role. Match one resume line to that role. Keep a sheet: company, date, status." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Applying — Resume, LinkedIn &amp; Job Hunt</title>
   <meta name="description" content="Das dhyan se bhari applications, pachaas clicks se behtar. Role padho. Resume ki ek line us role se milao. Sheet mein company, date, status.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/resume-job-hunt/applying/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Applying — Resume, LinkedIn &amp; Job Hunt">
+  <meta property="og:description" content="Das dhyan se bhari applications, pachaas clicks se behtar. Role padho. Resume ki ek line us role se milao. Sheet mein company, date, status.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/resume-job-hunt/applying/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Applying — Resume, LinkedIn &amp; Job Hunt">
+  <meta name="twitter:description" content="Das dhyan se bhari applications, pachaas clicks se behtar. Role padho. Resume ki ek line us role se milao. Sheet mein company, date, status.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

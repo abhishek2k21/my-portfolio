@@ -1,169 +1,180 @@
 ---
-title: "Four kinds of NoSQL"
+title: "Four shapes of NoSQL"
 slug: nosql-kinds
 section: nosql-kafka
-description: "Document, key-value, column, and graph each answer a different question. Choose the shape from the question, not from a product name."
+description: "Document, key-value, wide-column, and graph answer different questions. Pick the shape from the question."
 tags: ["nosql", "document", "key-value", "graph"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Not every piece of data sits in one shape of tables and joins. A session comes from one key. A menu comes as one record. A relationship walks edges. On the wrong shape a range query reads every value, and on the right shape that same question is direct. An interviewer asks for the four names and one bad question. Where you'll see this in a real job, a new screen chooses a shape first, and the product name comes after that.
+Not every fact fits in tables and joins. A session comes back from one key. A menu lives in one record. A friendship walks edges. The wrong shape makes you read the whole list. The right shape makes the same question direct. An interviewer asks for the four names and for one bad question. Where you'll see this in a real job, a new screen picks the shape first, and the product name comes after that.
 
 ## Definition
 
-NoSQL means that not every question wants a table join. There are four common shapes, and the English names are document, key-value, column, and graph. A document is a record like JSON, such as a menu name and a price together. Key-value is one key to one value, such as a session id to a user id. A column store keeps separate columns under a row key. A graph is nodes and edges.
+NoSQL means a question does not have to be a table join. There are four common shapes. In English they are document, key-value, wide-column, and graph. A document is a JSON record, such as a menu name and a price together. Key-value is one key to one value, such as a session id to a user id. Wide-column keeps rows under a partition key. A graph is nodes and edges.
 
-A small example: menu `name=thali price=180` is a document. `session:s1` to `user42` is key-value. Those two are not one shape.
+A small example: the menu `{ "name": "thali", "price": 180 }` is a document. `session:s1` to `user42` is key-value. They are not the same shape.
 
 ## How it works
 
-### A document keeps its own fields
+### A document is one record
 
-In a document store a collection is a list of documents. Each document keeps its own fields. One menu can have spice and the next one can omit it. A table writes the column list in advance. A collection does not. This is called a flexible schema. A new field can arrive without a migration of old rows. The cost is that you cannot assume price is on every document. Code has to handle a missing field. SQL `NOT NULL` is not automatic here.
+A document database keeps collections. A collection is a list of documents. One document can hold fields and arrays. Annapurna's menu, idli and dosa, can sit in that one document, because the menu belongs to that restaurant and it is small. `findOne` brings the whole record in one read. You do not need a join when the screen wants that one record.
 
-Flexible does not mean there is no rule. Price should be a number and it should be above 0. That check stays in the application. The database does not run that check on every document. One document will store price as a string and another as a number, and the sum breaks. Schema-less means the schema lives in the application. Do not quietly turn a missing price into zero. Missing is different from zero.
+A document hurts when many documents change one shared fact. If you copy the city name into a hundred restaurants, a rename writes a hundred places. Keep that shared fact in another collection and point at it with an id. That question is the next chapter. Here, take a document when one screen reads one record.
 
-An id should still exist, or you cannot find the document again. Do not make the id the price. Price changes. An id does not. A document is a good fit when one screen arrives in one read. A document is a poor fit when many documents share one balance. A shared balance is the bad question for this shape. That work is direct in a table and a transaction.
+### Key-value is one slot
 
-### A key is closed, and a column store is sparse
+A key-value store joins one key to one value. Sessions, caches, and counters live in this shape. `GET session:s1` returns `user42` directly. You do not ask for fields in the middle. The value can be a string, and you can put structure inside that string. The store does not understand the structure. It keeps bytes.
 
-A key-value store has one question: what is the value of this key? A session, a cache, and a cart id fit here. You cannot ask for a price range, because the value is closed inside. If you ask for a range, you will read every value. Make the key the whole question, such as `session:s1`. Keep the value small. A large value is copied on every get. A secondary index is often missing. The key does not come from the value unless you read every key. Finding a session from a user id is hard when the key is the session id. If you need the reverse lookup, keep a second key, `user42:sessions`. You must update both keys. One question becomes cheap. The other becomes expensive.
+Key-value is the wrong tool when you want every key where `city = Pune`. The store goes from key to value. A search inside the value is not its job. A range, a join, and a report want another shape.
 
-A column store keeps data as columns under a row key. You can read one column without lifting a whole wide row. If many columns are empty, they do not have to be stored. That is sparse. Time series and a large number of events sit well here. Joins are weak. Joining many tables is the bad question for this shape. A document brings the whole piece at once. A column brings one named part. If you want the whole JSON of a screen, take a document. If you want only the city, and there are many rows, take a column store. Cassandra is a product of this column shape. The partition key comes in a later chapter. The print here is only this: on `user42`, name is Asha and city is Pune.
+### Wide-column and graph
 
-### A graph is a walk, not a total
+A wide-column store uses the partition key to choose a node, and clustering columns order the rows in that partition. Time series and a large number of events sit well here. Joins are weak. If the question joins many tables, this shape is hard from the start. Cassandra is a product in this family. Its CQL comes in a later chapter. Remember the shape here.
 
-A graph store keeps nodes and edges. An edge has a direction. It goes from Asha toward thali, and the name is `ordered`. A second edge goes from Kabir to idli. A lookup that starts at Asha finds thali. This fits when the question is about a relationship: who ate what, and how far the path is between two people. In a table that is many joins. In a graph it is a walk. For one hop a foreign key is enough. At two or three hops, a graph or careful SQL is the tool. Do not call one hop a graph only because an arrow is visible. A sum of prices is the bad question for a graph. An edge walk is not built for a sum. That total is direct on a table or a document.
+A graph keeps nodes and edges. The question is who is connected to whom. `MATCH (a)-[:ORDERED]->(b)` is that question in the graph language. The same question becomes several joins in a table. Take a graph when the relationships are the data. Do not open a graph for a menu price.
 
-| | Document | Key-value | Column | Graph |
+| | Document | Key-value | Wide-column | Graph |
 | --- | --- | --- | --- | --- |
-| What it is | A record with its own fields | One key, one closed value | Columns under a row key | Nodes and directed edges |
-| Syntax | A collection and a document | get `session:s1` | One column name | `Asha -[ordered]-> thali` |
-| When to use | One screen, one read | Session, cache, cart id | Time series, one part | A relationship of two or three hops |
-| Speed or memory | The whole document is lifted | A large value is copied on every get | An empty column is not stored | The walk grows with the hops |
-| Common pitfall | A shared balance updated again and again | A range inside the value reads every value | A large number of joins | A simple total |
+| What it is | A JSON record | One key, one value | Ordered rows in a partition | Nodes and edges |
+| Syntax | `findOne` | `GET key` | `SELECT` by partition key | `MATCH` an edge |
+| When to use | One screen, one record | Session, cache, counter | Many events, one key | A question about links |
+| Speed or memory | The whole document in one read | One key, direct | One partition, direct | Neighbours, direct |
+| Common pitfall | Copying a shared fact | Searching inside the value | Asking for a join | Turning a menu into a graph |
 
-Which one should you pick? If one screen should arrive in one read, pick a document. If you need the latest value of one key, pick key-value. If you need one named part and many rows, pick a column store. If you must walk two or three relationships, pick a graph.
-
-One system can keep all four shapes for different data. Do not open four databases on a new project. Take the one shape that makes the biggest question direct. Add the rest when that question starts to hurt. Match the shape to the question, not the product to a resume. Say the shape first, then the name. Both programs are Java arrays. No port opens. The comment says `concept-model`. No database process is running here.
+Which one should you pick? Take the shape of the question you ask every day. The product name comes after that shape.
 
 ## Example
 
-Four lines arrive in one list. Is the first line a document or a key? Guess before you look.
+These are real commands for the four shapes. Guess which question each command answers before you read the sample.
 
-```java StoreKindsDemo.java run
-public class StoreKindsDemo {
-    public static void main(String[] args) {
-        // concept-model: four store shapes in memory. No database server is running.
-        System.out.println("document menu name=thali price=180");
-        System.out.println("key-value session:s1 -> user42");
-        System.out.println("column user42 name=Asha city=Pune");
-        System.out.println("graph Asha -[ordered]-> thali");
-    }
+A document. In `mongosh`, one restaurant and its menu.
+
+```javascript
+db.restaurants.insertOne({
+  _id: "r1",
+  name: "Annapurna",
+  menu: [
+    { name: "idli", price: 40 },
+    { name: "dosa", price: 70 }
+  ]
+})
+db.restaurants.findOne({ _id: "r1" }, { name: 1, menu: 1 })
+```
+
+Sample result:
+
+```output
+{
+  _id: "r1",
+  name: "Annapurna",
+  menu: [
+    { name: "idli", price: 40 },
+    { name: "dosa", price: 70 }
+  ]
 }
 ```
 
-Is the first line the menu document or the session key? Guess.
-**Expected output**
+Key-value. `redis-cli` keeps a session as one string.
+
+```sh
+SET session:s1 user42
+GET session:s1
+```
 
 ```output
-document menu name=thali price=180
-key-value session:s1 -> user42
-column user42 name=Asha city=Pune
-graph Asha -[ordered]-> thali
+OK
+user42
 ```
 
-The first line is the whole menu, name and price together. The second line is one key to one user id. There is no field query inside the value. The third line is two columns on one row key. The fourth line is one directed edge. No server sits behind these lines.
+Wide-column. The partition key is `user_id`. Clustering on `event_time` orders the rows.
 
-Two edges print. Does the lookup from Asha return thali or idli? Guess.
-
-```java GraphLookupDemo.java run
-public class GraphLookupDemo {
-    public static void main(String[] args) {
-        // concept-model: a tiny graph of who ordered what. Not a graph database.
-        String[][] edges = {{"Asha", "ordered", "thali"}, {"Kabir", "ordered", "idli"}};
-        for (String[] edge : edges) {
-            System.out.println(edge[0] + " -[" + edge[1] + "]-> " + edge[2]);
-        }
-        System.out.println("lookup Asha -> thali");
-    }
-}
+```cql
+CREATE TABLE lesson.events (
+  user_id text,
+  event_time timestamp,
+  action text,
+  PRIMARY KEY ((user_id), event_time)
+);
 ```
 
-Does Asha's edge end at thali or at idli? Guess.
-**Expected output**
+A graph. Which customer placed which order.
+
+```cypher
+MATCH (c:Customer {id: "u1"})-[:PLACED]->(o:Order)
+RETURN o.id
+```
 
 ```output
-Asha -[ordered]-> thali
-Kabir -[ordered]-> idli
-lookup Asha -> thali
+o1
 ```
 
-The first edge goes from Asha to thali. The second goes from Kabir to idli. The lookup starts at Asha, so thali is the result. Idli is not on that walk. These are arrays, not a graph server.
+`findOne` brings the whole menu in one read. `GET` returns only the session value. The CQL table is for the events of one partition. `MATCH` follows a relationship. The four commands ask different questions.
 
-Try it yourself. The value of `session:s1` is `user42`. Why does a menu priced from 100 to 200 not come straight from this key?
+Try it yourself. Why keep a login session out of a document collection, when the menu stays in one?
 
 :::answer
-The value is closed inside. A range means reading every value. That is the bad question for key-value. A price filter on a menu is direct on a document or a table. Make the key the whole question, such as a session id, and do not ask for a field inside.
+A session asks for one user id from one key. `GET session:s1` is direct. A menu asks for a name and prices on one screen, so a document fits. A document for the session opens a query language for a single key.
 :::
 
 ## Common mistakes
 
-- Hearing flexible and deleting the price check, so a mix of string and number breaks the sum.
-- Quietly treating a missing price as zero. Missing is different from zero.
-- Asking key-value for a price range, then calling a full scan an index.
-- Calling a one-hop foreign key a graph, only because an arrow is visible.
-- Opening four databases on a new project, when one shape already makes the biggest question direct.
+- Saying the product name first and thinking about the shape later.
+- Copying a shared city name into every document.
+- Searching `city = Pune` in a key-value store.
+- Turning a long event list into a graph.
+- Opening four databases on day one of a new project.
 
 ## Summary
 
-- **Document.** Each document keeps its own fields, and price can be missing, so the check stays in the application.
-- **Key-value.** One key returns one closed value, and a range inside it reads every value.
-- **Column.** Empty columns are not stored, and a large number of joins makes this shape weak.
-- **Graph.** Two or three hops are a walk, and a simple total is the bad question for this shape.
-- **One first.** The biggest question picks one shape. A second store arrives when that question starts to hurt.
+- **Four shapes.** Document, key-value, wide-column, and graph answer different questions.
+- **Document.** One screen reads one JSON record, such as Annapurna's menu.
+- **Key-value.** `GET session:s1` returns `user42`. It does not search inside the value.
+- **Wide-column.** The partition key chooses the node. Clustering orders the rows in that partition.
+- **Graph.** `MATCH` follows edges. A question about links is direct here.
 
-The next chapter is Documents and embed, where a small menu stays inside the document and a shared city is joined by id.
+The next chapter is Document and embed, where a small menu stays inside the document and a shared city is an id.
 
 ## Practice
 
-1. What is one bad question for each of the four shapes?
+1. You have a login session and a restaurant menu. Which shape do you use for each, and what is the command?
 
 :::answer
-The bad question for a document is a shared balance. The bad question for key-value is a range inside the value. The bad question for a column store is a large number of joins. The bad question for a graph is a simple total. The good questions differ: one screen, one key, one column, or two or three hops.
+The session is key-value. `SET session:s1 user42` and `GET session:s1`. The menu is a document. `insertOne` with the menu array, and `findOne` by that `_id`. Do not put the session in the menu collection.
 :::
 
-2. When do you need the second key `user42:sessions`, and what does it cost?
+2. Why should you not pull every key where `city = Pune` from a key-value store?
 
 :::answer
-When the key is `session:s1` and you want to find the session from the user. The key does not come from the value directly. The second key keeps the reverse lookup. Both keys must be written on every update. One question becomes cheap, and the other becomes expensive.
+A key-value store goes from key to value. Searching inside the value is not its job. You would read every key. If you look up by city, use a document or a table, where city is a field and can have an index.
 :::
 
 ## Interview Q&A
 
 :::qa
-Does NoSQL mean SQL is finished?
+What does NoSQL mean?
 ---
-No. It means not every question wants a table join. A session comes from one key, a menu comes from a document, and a relationship comes from a graph. A balance still stays direct in a table. The wrong shape makes a question expensive, such as a range on key-value that reads every value.
+A question does not have to be a table join. There are four common shapes: document, key-value, wide-column, and graph. You name the daily question first, then the shape, then the product. One database is not right for every question.
 :::
 
 :::qa
 What is the difference between a document and key-value?
 ---
-A document has fields inside, such as price, and you can filter them. A key-value value is closed. You give the key and you get the value. A field inside is not a query. A session is key-value. A menu is a document. Stuffing both into one shape makes either the query expensive or the update expensive.
+A document is a JSON record. `findOne` returns the name and the menu together. Key-value is one key to one value. `GET session:s1` returns a user id. Key-value does not search inside the value. A document can filter on a field.
 :::
 
 :::qa
-Why not just call a column store a table?
+When do you pick wide-column?
 ---
-A table thinks of a whole row at once and joins are strong. A column store can read one column apart and skip empty columns. Wide events sit here. Joins are weak. If the main question is joining many tables, think about a table from the start. The print is a small row, not an engine.
+When many events sit under one key and you want them in order. The partition key chooses the node. Clustering orders the rows. Joins are weak, so a question that joins many tables is hard here.
 :::
 
 :::qa
-When should you choose a graph?
+When do you pick a graph, and when do you not?
 ---
-When you want an answer by walking two or three relationships, such as friends' orders. One hop is done with a foreign key. A graph is useless for only one menu id. A sum of prices is not a good graph question. Keep that on a table or a document. A visible arrow is not enough.
+When the question is about a relationship, such as which customer placed which order. MATCH follows an edge. Do not open a graph for a menu price. That is a document or a table. A graph is expensive when you only want one record.
 :::

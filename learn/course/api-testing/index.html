@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="API Testing with Postman &amp; REST Assured — Course" data-title-en="API Testing with Postman &amp; REST Assured — Course" data-desc-hi="HTTP, Postman, REST Assured ka model, JSON schema, auth, test data, aur contract. Network call nahi hoti." data-desc-en="HTTP, Postman, REST Assured ka model, JSON schema, auth, test data, aur contract. Network call nahi hoti.">
+<html lang="hi" data-title-hi="API Testing with Postman &amp; REST Assured — Course" data-title-en="API Testing with Postman &amp; REST Assured — Course" data-desc-hi="HTTP, Postman, REST Assured ka model, JSON schema, auth, test data, aur contract. Network call nahi hoti." data-desc-en="HTTP, Postman, a REST Assured model, JSON schema, auth, test data, and a contract. No network call is made.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,15 @@
   </script>
   <title>API Testing with Postman &amp; REST Assured — Course</title>
   <meta name="description" content="HTTP, Postman, REST Assured ka model, JSON schema, auth, test data, aur contract. Network call nahi hoti.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/api-testing/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="API Testing with Postman &amp; REST Assured — Course">
+  <meta property="og:description" content="HTTP, Postman, REST Assured ka model, JSON schema, auth, test data, aur contract. Network call nahi hoti.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/api-testing/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="API Testing with Postman &amp; REST Assured — Course">
+  <meta name="twitter:description" content="HTTP, Postman, REST Assured ka model, JSON schema, auth, test data, aur contract. Network call nahi hoti.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">

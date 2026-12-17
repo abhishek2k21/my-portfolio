@@ -2,178 +2,159 @@
 title: "Filter aur projection"
 slug: mongodb-queries
 section: nosql-kafka
-description: "Filter Asha ki rows choosta hai aur sum 250 banata hai. Projection sirf name aur price rakhti hai. Koi Mongo process nahi chal raha."
-tags: ["mongodb", "filter", "projection", "query"]
-code: java
+description: "Filter kaun se documents laata hai. Projection kaun se fields laata hai. Index us filter ko seedha karta hai."
+tags: ["mongodb", "filter", "projection", "index"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Teen orders mein Kabir ka 40 bhi jud jaaye to sum 290 ban jaata hai, aur woh Asha ka total nahi hai. Chef ka naam client tak chala jaaye to screen ko extra data milta hai. Dono bugs alag hain. Pehla galat rows hai. Doosra extra fields hai. Interviewer filter, projection, aur index ko alag naam se maangta hai. Asli job mein order screen pehle yeh poochti hai kaun si rows aayengi, phir yeh kaun se fields response mein rahenge.
+Collection mein sau orders hain. Screen ko sirf Pune ke orders chahiye, aur unmein se sirf naam aur price. Poora document laoge to chef ka naam aur spice bhi client tak chale jaate hain. Galat filter galat total banata hai. Index ke bina wahi filter har document padhta hai. Interviewer filter, projection, aur explain maangta hai. Asli job mein list screen isi `find` se banti hai.
 
 ## Definition
 
-Query ke do hisse hain. Filter batata hai kaun se documents aayenge. Projection batati hai un documents mein se kaun se fields aayenge. English mein inhe filter aur projection kehte hain. Filter SQL ke `WHERE` jaisa hai, table ke bina. Projection column list jaisi hai.
+Filter woh object hai jo batata hai kaun se documents chahiye. Projection woh object hai jo batata hai kaun se fields chahiye. English mein pehle ko filter aur doosre ko projection kehte hain. `{ city: "Pune" }` filter hai. `{ name: 1, price: 1, _id: 0 }` projection hai. Index us field par ek seedhi list hai, taaki filter har document na padhe.
 
-Chhota example: `o1` Asha 180 aur `o3` Asha 70 match hain. `o2` Kabir 40 bahar hai. Count 2 hai aur sum 250 hai. Idli ki project line sirf `name` aur `price` rakhti hai.
+Chhota example: Pune ke orders mein se naam aur price aate hain. Chef nahi aata. `_id` bhi nahi aata, kyunki projection ne use 0 kiya.
 
 ## How it works
 
-### Filter rows choosta hai
+### Filter pehle kaam karta hai
 
-Filter ek condition hai jo har document par lagti hai. Yahan condition user equals Asha hai. `o1` pass hota hai, `o2` fail hota hai, `o3` pass hota hai. Fail wali row sum mein nahi jaati. Match lines `o1` amount 180 aur `o3` amount 70 hain. Kabir ki line print nahi hoti. Condition bhool jao to teenon ka sum 290 hai. Woh galat sawal ka jawab hai. Sahi sawal Asha ka total hai.
+`find` ka pehla argument filter hai. `{ city: "Pune" }` sirf woh documents laata hai jinka `city` bilkul `"Pune"` hai. Kabir ka order nahi aata. Asha ke do orders aate hain. Filter object hai. Aap user ki string ko query ke text mein mat jodo. Driver object ko alag bhejta hai, isliye `Pune` ek value rehti hai, command nahi banti.
 
-Equality tabhi sach hai jab type aur case match karein. `Asha` aur `asha` alag ho sakte hain. Is data mein spelling same hai. Number 180 string `"180"` nahi hai. Hamare amounts file mein strings hain aur `parseInt` se number bante hain. Yeh jaan bujh kar hai. Document se aaya hua text number nahi hota jab tak aap use badlo nahi.
+`find` ka doosra argument projection hai. `1` field ko rakhta hai. `0` field ko hataata hai. `_id` default mein aata hai, isliye use `0` se band karte hain jab client ko id nahi chahiye. `name` aur `price` rehte hain. `chef` aur `spice` nahi jaate. Projection network aur screen dono ko chhota rakhti hai.
 
-Count aur sum dono chahiye. Sirf sum 250 aur count 1 ho to shayad ek order 250 ka aa gaya, jo is data mein nahi hai. Count 2 aur sum 0 ho to amounts number nahi bane. Dono checks rakho. Kai documents se ek number ko aggregation kehte hain. Mongo mein yeh aggregate pipeline hoti. Yahan loop hai. Group by user isi loop ka agla kadam hai, aur is program mein nahi hai. Ek user ki screen ko filter kaafi hai. Sab users ki report ko group chahiye. Asha 250 hogi aur Kabir 40.
+### Index aur explain
 
-### Projection fields kaat-ti hai
+`createIndex({ city: 1 })` city par index banata hai. `1` ascending hai. Bina index ke `find` collection scan karta hai, matlab har document padhta hai. Index ke saath plan city se seedha un documents tak jaata hai. `explain("executionStats")` woh plan dikhata hai. `totalDocsExamined` batata hai kitne documents padhe gaye. Index ke baad yeh number Pune ke orders ke kareeb hota hai, poori collection ke kareeb nahi.
 
-Projection woh field list hai jo response mein rehti hai. Full line `name=idli price=40 chef=hidden spice=mild` hai. Project line `name=idli price=40` hai. `hidden` isliye hai kyunki client ko chef nahi chahiye. Yeh koi secret password nahi hai. Spice screen par nahi hai. Bhejoge to extra bytes jaayenge. Kabhi chef ka naam private hota hai. Projection use response se hata sakti hai. Yeh security ka poora tarika nahi, kyunki koi aur query chef maang sakti hai. Phir bhi default response chhota rakho.
+Explain ko production traffic mat samjho. Yeh us query ka plan hai jo aap abhi chala rahe ho. Stage ka naam `IXSCAN` index use karta hai. `COLLSCAN` poori collection padhta hai. Interview mein yahi do naam kaafi hain.
 
-Projection filter nahi hai. Woh rows nahi hataati. Woh fields hatati hai. Agar total ke liye price chahiye aur aap price hata do, sum toot jaata hai. Is example mein sum nahi hai. Filter wale program mein projection nahi hai, kyunki amount sum ke liye chahiye. Dono programs jaan bujh kar alag hain.
+### Aggregate tab jab total chahiye
 
-Bade document par projection isliye hai kyunki embed poora menu uthati hai. Aap dosa ka naam aur price chahte ho, chef nahi. Projection uthi hui cheez ko response se kaatati hai. Har engine par yeh sach nahi ki disk se kam padha jaata hai. Kuch engines poora document padhte hain aur baad mein fields hataate hain. Interview mein mat kehna ki projection hamesha disk kam padhti hai. Kehna: response chhota hota hai. Disk wala hissa engine par depend karta hai.
-
-Include aur exclude do styles hain. Include sirf name aur price bhejta hai. Exclude sab bhejta hai par chef hataata hai. Include safer hai jab document mein naye fields aate rahen. Naya secret field exclude list mein nahi hoga aur leak ho jaayega. Default include rakho. Hamara print include hai. Exclude ka code nahi hai.
-
-### Index speed hai, correctness nahi
-
-Hamara loop teen documents padhta hai. Yeh theek hai. Wahi loop das lakh documents par har query mein das lakh padhega. Index ek alag structure hai jo user Asha se seedha `o1` aur `o3` tak pahunchata hai. Hum index nahi bana rahe, kyunki teen rows par fayda dikhega nahi aur koi server nahi hai. Correctness filter se aati hai. Speed index se aa sakti hai. Index galat filter ko sahi nahi banata. Woh galat rows tez laata hai. Index usi field par hona chahiye jis par filter hai. Name par index user ki query ko nahi bachata. Projection index ko replace nahi karti. Teen shabd alag rakho: filter rows hai, projection fields hai, index speed hai.
-
-Sort is program mein nahi hai. Idea yeh hai. Asha ki rows 180 aur 70 hain. Descending sort 180 pehle dikhata hai. Limit 1 sirf 180 rakhti hai. Limit filter se pehle lagaoge to Kabir ki row aa sakti hai. Order yeh hai: filter, phir sort, phir limit. SQL bhi yahi sochti hai, chahe likhne ka order alag dikhe. Mongo pipeline mein jo order aap likhte ho wahi chalta hai. Galat order galat top hai.
-
-Skip aur limit paging ke liye hain. Page size 2 ho to page 2 ke liye skip 2 aur limit 2. Badi skip mehngi hoti hai kyunki engine chhode hue documents ginta hai. Is chapter mein paging ka code nahi hai. Pehle sahi rows, phir unka page.
+`aggregate` pipeline hai. Pehla stage `$match` filter hai. Doosra `$group` total banata hai. Pune ke prices ka `$sum` 250 ho sakta hai jab Asha ke orders 180 aur 70 hon. `$group` ka `_id` group ki key hai, yahan `"$city"`. Find projection fields kaat-ti hai. Aggregate hisaab karti hai. List screen find use karti hai. Total aggregate use karti hai.
 
 | | Filter | Projection | Index |
 | --- | --- | --- | --- |
-| Kya hai | Kaun si rows aayengi | Kaun se fields rahenge | Kis field se seedha pahunch |
-| Syntax | user equals Asha | include name aur price | user field par index |
-| Kab use karo | Asha ka sum 250 | Chef client tak na jaaye | Bahut rows, sahi field |
-| Speed ya memory | Bina index har document | Response chhota, disk engine par | Galat field par scan poori rehti hai |
-| Common pitfall | Bhoolne par sum 290 | Price hataoge to sum tootega | Galat rows tez aa jaati hain |
+| Kya hai | Kaun se documents | Kaun se fields | Filter ki seedhi list |
+| Syntax | `{ city: "Pune" }` | `{ name: 1, price: 1, _id: 0 }` | `createIndex({ city: 1 })` |
+| Kab use karo | List ko kaatna ho | Client ko kam fields chahiye | Wahi filter roz chale |
+| Speed ya memory | Kam documents | Kam bytes | Kam padhai |
+| Common pitfall | String jodna | `_id` bhool kar chhod dena | Bin index COLLSCAN |
 
-Kaun sa chunoon? Rows ka sawal filter hai. Fields ka sawal projection hai, include style se. Speed ka sawal index hai, usi field par jo filter use kare.
+Kaun sa chunoon? Filter se documents kaato, projection se fields kaato, aur roz wale filter par index lagao.
 
-User ki string ko query mein join mat karo. Is loop mein text sirf `equals` se compare hota hai. Asli driver mein filter ko object rakho. Yeh poora injection chapter nahi hai. Find wala program Mongo driver nahi hai. Arrays hain. Comment `concept-model` hai. Koi port nahi khula.
+Roz ki list screen yahi teen cheezein karti hai. Pehle `city` filter, taaki Delhi na aaye. Phir projection, taaki chef ka naam JSON mein na ho. Phir index, taaki sau documents ki collection mein se sirf Pune ki do rows padhi jaayen. `explain` ko har release se pehle ek baar chalao. `COLLSCAN` dikhe to index missing hai ya filter us field par nahi hai. `$match` aggregate mein bhi wahi filter hai, isliye index us pipeline ko bhi milta hai jab `$match` pehla stage ho. `$group` ko beech mein rakhoge to index uske baad kaam nahi karta. Isliye filter pehle likho. Client ko extra field debug ke liye mat bhejo. Woh field baad mein secret ban sakti hai. Projection ko test mein lock karo, taaki koi naya field chupke se response mein na aa jaye. Test expected keys ki list rakhe, sirf status code nahi.
 
 ## Example
 
-Teen orders mein Asha ki do rows hain. Sum 250 hai ya 290, guess karo.
+Pehle socho: chef client tak jaayega ya nahi.
 
-```java FindOrderDemo.java run
-public class FindOrderDemo {
-    public static void main(String[] args) {
-        // concept-model: filter orders in memory the way a document query filters.
-        String[][] rows = {{"o1", "Asha", "180"}, {"o2", "Kabir", "40"}, {"o3", "Asha", "70"}};
-        int sum = 0;
-        int count = 0;
-        for (String[] row : rows) {
-            if ("Asha".equals(row[1])) {
-                System.out.println("match " + row[0] + " amount=" + row[2]);
-                sum += Integer.parseInt(row[2]);
-                count += 1;
-            }
-        }
-        System.out.println("count=" + count + " sum=" + sum);
-    }
-}
+```javascript
+db.orders.insertMany([
+  { name: "idli", price: 40, city: "Pune", chef: "Asha" },
+  { name: "dosa", price: 70, city: "Pune", chef: "Asha" },
+  { name: "meals", price: 120, city: "Delhi", chef: "Kabir" }
+])
+db.orders.find(
+  { city: "Pune" },
+  { name: 1, price: 1, _id: 0 }
+)
 ```
 
-Count 2 hoga ya 3, aur sum 250 hoga ya 290? Guess karo.
-**Expected output**
+Sample:
 
 ```output
-match o1 amount=180
-match o3 amount=70
-count=2 sum=250
+[
+  { name: "idli", price: 40 },
+  { name: "dosa", price: 70 }
+]
 ```
 
-`o1` pass hota hai, 180 judta hai. `o2` fail hota hai, 40 bahar rehta hai. `o3` pass hota hai, 70 judta hai. 180 plus 70 = 250 hai. Count 2 isliye hai ki do rows judin. Text `parseInt` se number bana. String jodne par `"180" + "70"` galat hota.
+Index aur plan.
 
-Full line mein chef hai. Project line use rakhegi ya hata degi, guess karo.
-
-```java ProjectFieldsDemo.java run
-public class ProjectFieldsDemo {
-    public static void main(String[] args) {
-        // concept-model: projection keeps name and price and drops the rest.
-        System.out.println("full name=idli price=40 chef=hidden spice=mild");
-        System.out.println("project name=idli price=40");
-    }
-}
+```javascript
+db.orders.createIndex({ city: 1 })
+db.orders.find({ city: "Pune" }).explain("executionStats")
 ```
 
-Doosri line mein chef bachega ya nahi? Guess karo.
-**Expected output**
+Total alag pipeline se aata hai.
+
+```javascript
+db.orders.aggregate([
+  { $match: { city: "Pune" } },
+  { $group: { _id: "$city", total: { $sum: "$price" } } }
+])
+```
 
 ```output
-full name=idli price=40 chef=hidden spice=mild
-project name=idli price=40
+[ { _id: "Pune", total: 110 } ]
 ```
 
-Full line chaar fields hai. Project line do fields hai. Chef aur spice response se gaye. Rows nahi hati. Yeh include hai. Naya field apne aap nahi jaayega jab tak aap use list mein na likho.
+Find sirf Pune laata hai. Delhi ka meals nahi aata. Projection chef ko hata deti hai. Aggregate 40 aur 70 ka sum 110 dikhata hai. Pehle wale chapter ka 250 ek doosri list thi. Yahan inserted rows 40 aur 70 hain, isliye total 110 hai.
 
-Khud try karo. Limit 1 filter se pehle lagao, aur pehli row Kabir ki ho. Top par kaun aayega?
+Khud try karo. `{ city: "Pune" }` hata do aur projection wahi rakho. Client ko kya milta hai?
 
 :::answer
-Kabir aa sakta hai, kyunki limit ne pehli row rakh li, filter se pehle. Sahi order filter, phir sort, phir limit hai. Asha ki rows 180 aur 70 hain. Descending mein top 180 hai. Limit 1 uske baad sirf 180 rakhti hai.
+Teeno documents, sirf name aur price ke saath. Delhi ka meals bhi aa jaata hai, kyunki filter nahi raha. Projection chef ko phir bhi hataati hai. Filter aur projection alag kaam hain.
 :::
 
 ## Common mistakes
 
-- Filter bhool kar teenon ka sum 290 nikalna, aur use Asha ka total keh dena.
-- Sirf sum assert karna. Count 1 aur sum 250 is data ka nahi hai.
-- Projection ko filter samajhna. Woh rows nahi hataati, fields hatati hai.
-- Exclude list purani rakhna, taaki naya secret field leak ho jaaye.
-- Limit ko filter se pehle lagana, phir Kabir ko top samajh lena.
+- User ki string ko query ke text mein jod dena.
+- Filter hata kar sirf projection par bharosa karna.
+- `_id` ko projection mein chhod dena jab client ko id nahi chahiye.
+- Roz ke `city` filter par index na banana, phir COLLSCAN dekh kar heran hona.
+- List screen ke liye aggregate likhna jab find kaafi hai.
 
 ## Summary
 
-- **Filter.** Asha ki do rows aati hain, Kabir bahar rehta hai, aur sum 250 hota hai.
-- **Count.** Count 2 aur sum 250 dono chahiye, kyunki akela 250 ek galat order se bhi aa sakta hai.
-- **Projection.** Idli se name aur price rehte hain. Chef aur spice client tak nahi jaate.
-- **Index.** Index tez karta hai. Galat condition ko sahi nahi banata.
-- **Order.** Pehle filter, phir sort, phir limit. Limit pehle galat top de sakti hai.
+- **Filter.** `{ city: "Pune" }` sirf Pune ke documents laata hai.
+- **Projection.** `name` aur `price` rehte hain. `chef` aur `_id` nahi jaate.
+- **Index.** `createIndex({ city: 1 })` us filter ko seedha karta hai.
+- **Explain.** `IXSCAN` index hai. `COLLSCAN` poori collection hai.
+- **Aggregate.** `$match` phir `$group` prices ka sum deta hai.
 
 Agla chapter Redis ke types hai, jahan string, list, hash, set, aur sorted set alag sawal ke liye hain.
 
 ## Practice
 
-1. Asha ke orders ka count aur sum kya hai, aur bina filter ke sum kya hota?
+1. Pune ke orders mein se client ko kaun se fields milte hain?
 
 :::answer
-Count 2 hai aur sum 250 hai. `o1` 180 aur `o3` 70 hain. Kabir ka 40 bahar hai. Bina filter ke teenon ka sum 290 hai, jo galat sawal hai. Amount string se int banta hai, string jod nahi.
+name aur price. idli 40 aur dosa 70. chef nahi aata, kyunki projection mein woh field nahi hai. _id bhi nahi aata, kyunki use 0 kiya gaya hai. Delhi ka meals nahi aata, kyunki filter city Pune hai.
 :::
 
-2. Is idli document par projection kya chhodti hai?
+2. `explain` mein `COLLSCAN` ka matlab kya hai?
 
 :::answer
-Name aur price rehte hain. Chef aur spice hat jaate hain. Full line mein chaar fields hain aur project line mein do. Yeh rows nahi hataati. Include style safer hai, kyunki naya field tabhi jaata hai jab aap use likho.
+Plan ne index use nahi kiya. MongoDB ne collection ka har document padha. city par createIndex ke baad wahi find IXSCAN dikha sakta hai, aur totalDocsExamined Pune ke orders ke kareeb hota hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Filter aur projection alag kaise hain?
+Filter aur projection ka farak kya hai?
 ---
-Filter rows chunta hai. Asha ki do rows aati hain aur Kabir ki nahi. Projection fields chunti hai. Idli se name aur price rehte hain, chef aur spice nahi. Galat filter sum 290 bana deta hai. Galat projection extra naam bhej deti hai ya amount hata kar sum tod deti hai. Dono bugs alag hain.
+Filter kaun se documents laata hai. { city: "Pune" } Delhi ko bahar rakhta hai. Projection kaun se fields laata hai. { name: 1, price: 1, _id: 0 } chef ko hata deta hai. Dono ek saath lagte hain. Ek ko hataoge to doosra kaam nahi karega.
 :::
 
 :::qa
-250 ke saath count kyun chahiye?
+User ki string ko query mein kyun nahi jodte?
 ---
-Sirf 250 ek order se bhi aa sakta hai. Count 2 batata hai ki `o1` aur `o3` dono jude. Count 2 aur sum 0 ka matlab amounts number nahi bane. Test mein dono assert karo. Aggregation kai documents se ek number hai. Yahan woh loop hai, Mongo pipeline nahi.
+Filter ek object hai. Driver value ko alag bhejta hai. String jodoge to user ki value command ban sakti hai. { city: city } mein city ek value rehti hai. Yahi object style injection ko query text se alag rakhta hai.
 :::
 
 :::qa
-Index kya karta hai aur kya nahi?
+createIndex kya karta hai?
 ---
-Index user Asha se seedha uski rows tak jaa sakta hai, baaki scan chhode bina. Woh galat condition ko sahi nahi banata. Galat rows tez aa jaati hain. Index usi field par hona chahiye jis par filter hai. Name ka index user ki query nahi bachata. Teen rows par hum index nahi bana rahe, kyunki fayda dikhega nahi.
+Woh field par ek ordered list banata hai. createIndex({ city: 1 }) city ko ascending rakhta hai. find us list se Pune ke documents tak seedha jaata hai. Bina index ke plan COLLSCAN hota hai aur har document padhta hai.
 :::
 
 :::qa
-Limit ko filter se pehle kyun nahi lagate?
+Find aur aggregate kab alag hain?
 ---
-Limit pehli kai rows rakh leti hai, jo Kabir ki ho sakti hain. Pehle Asha ki rows chuno, phir sort karo, phir top rakho. Descending mein 180 phir 70 hai. Mongo pipeline mein jo order aap likhte ho wahi chalta hai. Galat order galat top hai. Badi skip paging ko mehnga karti hai, kyunki engine chhode hue documents ginta hai.
+Find documents lautata hai, projection ke baad. Aggregate pipeline hisaab karti hai. $match filter hai. $group $sum se total banata hai. List screen find use karti hai. Total aggregate use karti hai.
 :::

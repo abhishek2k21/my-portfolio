@@ -2,185 +2,166 @@
 title: "Redis types"
 slug: redis-types
 section: nosql-kafka
-description: "String, list, hash, set, and sorted set each answer a different question. These are Java collections. No Redis process is running."
-tags: ["redis", "string", "list", "hash", "set"]
-code: java
+description: "String, hash, list, and sorted set ask for different commands. INCR runs on a string. HSET runs on a hash."
+tags: ["redis", "string", "hash", "sorted-set"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-The value of a key is not always one blob. Visits is a number, a queue is a line, a user's fields are a small map, and tags do not keep duplicates. The wrong type makes you migrate all the data later. An interviewer asks for the five types and one wrong example. Where you'll see this in a real job, a session, a cart, and a leaderboard sit on different keys with different types, and the command matches the type.
+Redis is a key-value store, but the shape of the value changes the command. A counter asks for `INCR`. A user's name and city ask for `HSET`. A queue asks for `LPUSH`. A score asks for `ZADD`. The wrong command errors, such as `GET` on a list. An interviewer asks for the five types and one command each. Where you'll see this in a real job, a session is a string, a profile is a hash, and a leaderboard is a sorted set.
 
 ## Definition
 
-Redis is a key-value store whose value has a type. The five common English names are string, list, hash, set, and sorted set. A sorted set is also called a zset. A string is text or a number. A list works at both ends. A hash is flat fields under one key. A set is unique membership. A zset keeps a unique member with a score.
+A Redis type is the shape of the value under one key. In English they are string, hash, list, set, and sorted set. A string is one value, such as the count in `visits`. A hash is a small map of fields, such as the name and city of `user:7`. A list pushes and pops at the ends. A sorted set orders members by score.
 
-A small example: `visits` 3 is a string. Adding `veg` twice leaves the set size at 1. `idli` at score 10 is one zset member.
+A small example: `INCR visits` moves 1 to 2. `HGETALL user:7` returns both name and city. They are not the same type.
 
 ## How it works
 
-### A string is the whole value, and a list lives at the ends
+### A string counter and expiry
 
-A string works with `GET` and `SET`. `INCR` works when the value is an integer. On visits 3, `INCR` would make 4. In the first print, visits is set straight to 3. In the second program it grows from 0 twice and becomes 2. The two numbers are different examples. Do not mix them. A string is right when you want the whole value at once. A field inside is not a query. A whole session value can live in a string. For ten separate fields of a user, a hash is the direct fit.
+`SET visits 1` creates the key. `INCR visits` makes it 2. `INCR` is atomic, which means two clients can call it together and the count still grows by one each time. One update is not lost. `GET visits` returns that number as a string. Redis stores numbers as strings too, and `INCR` reads them as numbers.
 
-A TTL, time to live, can sit on a string. The key disappears after some seconds. That is useful for a session. This program has no TTL, because a clock moves the test. When you write a TTL, pass the expiry as an argument. Do not read the system clock inside. Here the value stays while the process runs. The process ends, the map ends. Redis can also keep data on disk. Not here.
+`EXPIRE visits 60` gives the key a life of 60 seconds. `TTL visits` shows the time left. When the time ends, the key is gone. A session dies this way. Without `EXPIRE` the key stays until you `DEL` it, or until a memory policy removes it.
 
-A list pushes and pops at both ends. `LPUSH` adds on the left. `LPOP` removes from the left. `RPUSH` and `RPOP` are for the right. Our deque pushes left with `addFirst`. First `a`, then `b`. `b` is on the left. `LPOP` returns `b`. Peek shows `a`. Use both ends the same way and it is a stack. Push one end and pop the other and it is a queue. Say the name. An index in the middle can be expensive on a long list. A Redis list is built for the head and the tail, not for random access. If you search the middle every day, a list is the wrong type. A job queue is a list, because you only want the next item.
+### Hash, list, and sorted set
 
-### A hash changes one field, and a set drops the duplicate
+`HSET user:7 name Asha city Pune` writes two fields. `HGET user:7 name` returns only Asha. `HGETALL` returns both fields. Take a hash when one key holds a few fields and you want to change one field. Writing the whole string again with `SET` is expensive for that one field.
 
-A hash keeps many fields under one key. `HGET` of name brings only Asha, without touching city. `HSET` of city changes it and the name stays. In a string you replace the whole JSON. In a hash you change one field. This is direct when fields update separately. Hash fields are flat. A nested menu is not a hash's job. That is a document or a JSON string. Finding every city Pune will read every key. There is no secondary index in this simple model. If that city query is daily, a Redis hash is the wrong primary store. A hash is for when you already know the user id.
+`LPUSH queue:orders fee` pushes on the left of the list. `LPOP` takes from the left. A queue pop deletes the item. Two clients do not both read the same item, because pop already removed it. This is not a log. A log comes after the next chapter, in Kafka, where reading does not delete the message.
 
-A set does not keep duplicates. Add `veg` twice and the size is 1. Tags, unique visitors, and processed ids sit here. A list keeps duplicates. A set does not. A simple set does not promise order. Our `LinkedHashSet` can keep print order. A Redis set does not give order. In an interview, do not promise order. The question is membership: is `veg` present. `SADD`, `SISMEMBER`, and `SREM` are command names. An intersection of two sets is not in this program. When you need order, take a zset. When you need a history of duplicates, take a list.
+`ZADD scores 86 Meera` gives member Meera the score 86. `ZRANGE scores 0 -1 WITHSCORES` returns every member in score order. `0` is the first and `-1` is the last. A leaderboard is this command. A set without scores only keeps unique members. Take a sorted set when the order comes from a score.
 
-### The score gives the order
+| | String | Hash | List | Sorted set |
+| --- | --- | --- | --- | --- |
+| What it is | One value | A map of fields | An ordered queue | Members ordered by score |
+| Syntax | `INCR`, `GET` | `HSET`, `HGETALL` | `LPUSH`, `LPOP` | `ZADD`, `ZRANGE` |
+| When to use | Counter, session | Profile fields | A queue that deletes | A leaderboard |
+| Speed or memory | One key | Update one field | Cheap at the ends | Order by score |
+| Common pitfall | `GET` on a list | SET of the whole string | Treating pop as a log | Forgetting the score |
 
-A zset keeps a member with one score. `ZADD` idli 10. The same member again updates the score. It does not become a second copy. A leaderboard, a delay by time, and top items sit here. With two members the smaller score or the larger comes first, depending on how you ask `ZRANGE`. We did not run a range. A set is unique without order. A zset is unique with score order. You can treat the score as time. A smaller score fires first. There is no clock here. The score 10 is fixed. Do not use a random score. When two members share a score, Redis can give lexicographic order. We have one member, so there is no tie.
+Which one should you pick? A string for a counter, a hash for a profile, a list for a queue, and a sorted set for a leaderboard.
 
-Streams and bitmaps also exist. They are not in this chapter. Take them when the question is an ordered log of events or bits. A key prefix can say the type, such as `user:7` for a hash and `queue:orders` for a list. This is a convention. Redis does not force it. A wrong command, such as `GET` on a list, will error. The comment says `concept-model`. No Redis process is running. Persistence, a cluster, and a password are not in this file. When memory runs out, Redis can evict keys, by a maxmemory policy. That can be like LRU. No capacity is set here. There is no eviction print.
-
-| | List | Set | Zset |
-| --- | --- | --- | --- |
-| What it is | An ordered line at both ends | Unique membership, no order | A unique member plus a score |
-| Syntax | `LPUSH` then `LPOP` | `SADD`, the second veg is ignored | `ZADD` idli 10 |
-| When to use | A queue or a stack, only the next item | Tags and processed ids | A leaderboard or time order |
-| Speed or memory | A middle index is expensive on a long list | Membership is one check | Rank comes from the score |
-| Common pitfall | A daily search of the middle | Promising an order | A random score moves the test |
-
-Which one should you pick? If you only need the next item, pick a list. If you only need to know whether the item is present, pick a set. If you need rank or time, pick a zset. If the whole value moves together, pick a string, and if the fields update apart, pick a hash.
+A key name can hint at the type, such as `visits` for a string, `user:7` for a hash, `queue:orders` for a list, and `scores` for a sorted set. That is your convention. Redis does not force the type from the name. The wrong command still errors. If you `SET` a key and later `LPUSH` on it, the type cannot change until you `DEL` it. So choose the name on purpose. Streams and bitmaps also exist. Take them when the question is an ordered log of events or bits. The four types in this chapter are enough for a daily screen. The memory policy, `maxmemory`, evicts keys when RAM is full. `EXPIRE` is different. Expiry dies by time. The policy dies under pressure.
 
 ## Example
 
-`INCR` runs twice and the list is built from the left. Will `LPOP` return `a` or `b`? Guess.
+Guess first: what is visits after the second `INCR` in this script? The script below has one `INCR`.
 
-```java RedisListDemo.java run
-public class RedisListDemo {
-    public static void main(String[] args) {
-        // concept-model: INCR and LPUSH/LPOP with plain Java. No Redis server.
-        int visits = 0;
-        visits += 1;
-        visits += 1;
-        java.util.ArrayDeque<String> queue = new java.util.ArrayDeque<>();
-        queue.addFirst("a");
-        queue.addFirst("b");
-        String popped = queue.removeFirst();
-        System.out.println("incr visits=" + visits);
-        System.out.println("lpop=" + popped);
-        System.out.println("left=" + queue.peekFirst());
-    }
-}
+```sh
+SET visits 1
+INCR visits
+GET visits
+EXPIRE visits 60
+TTL visits
 ```
 
-Who comes off the left first, `a` or `b`? Guess.
-**Expected output**
+Sample:
 
 ```output
-incr visits=2
-lpop=b
-left=a
+OK
+(integer) 2
+"2"
+(integer) 1
+(integer) 60
 ```
 
-Visits grew from 0 twice, so it is 2. This is not the example that sets visits to 3. `a` arrived on the left first, then `b` above it. `LPOP` removes `b`. `a` remains. Both ends are the same, so this is like a stack.
+`TTL` in the sample is 60 when expire was just set. A moment later the number is smaller.
 
-There are five lines. After adding `veg` twice, is the size 2 or 1? Guess.
+Hash, list, and sorted set.
 
-```java RedisTypesDemo.java run
-public class RedisTypesDemo {
-    public static void main(String[] args) {
-        // concept-model: Redis types shown with Java collections. Redis is not running.
-        java.util.Map<String, String> strings = new java.util.LinkedHashMap<>();
-        strings.put("visits", "3");
-        java.util.List<String> list = new java.util.ArrayList<>();
-        list.add("order-9");
-        java.util.Map<String, String> hash = new java.util.LinkedHashMap<>();
-        hash.put("name", "Asha");
-        hash.put("city", "Pune");
-        java.util.Set<String> tags = new java.util.LinkedHashSet<>();
-        tags.add("veg");
-        tags.add("veg");
-        System.out.println("string visits=" + strings.get("visits"));
-        System.out.println("list queue=" + list.get(0));
-        System.out.println("hash name=" + hash.get("name") + " city=" + hash.get("city"));
-        System.out.println("set size=" + tags.size());
-        System.out.println("zset idli score=10");
-    }
-}
+```sh
+HSET user:7 name Asha city Pune
+HGETALL user:7
+LPUSH queue:orders fee
+LPUSH queue:orders tax
+LPOP queue:orders
+ZADD scores 86 Meera
+ZADD scores 91 Asha
+ZRANGE scores 0 -1 WITHSCORES
 ```
 
-Is the set line 1 or 2? Guess.
-**Expected output**
+Sample:
 
 ```output
-string visits=3
-list queue=order-9
-hash name=Asha city=Pune
-set size=1
-zset idli score=10
+(integer) 2
+name
+Asha
+city
+Pune
+(integer) 1
+(integer) 2
+tax
+1) "Meera"
+2) "86"
+3) "Asha"
+4) "91"
 ```
 
-The string visits is set straight to 3, not by `INCR`. The first list item is `order-9`. Hash name and city are separate fields. The set size is 1 because the second `veg` was ignored. The zset line shows the score. No Redis port opened.
+`LPUSH` pushes on the left, so the later item `tax` is popped first. `ZRANGE` shows Meera then Asha in score order. `HGETALL` returns the fields in pairs.
 
-Try it yourself. Set city to `Delhi` on the hash and do not touch the name. What does the name stay?
+Try it yourself. Why is `GET queue:orders` wrong?
 
 :::answer
-The name stays `Asha`. `HSET` changes one field and does not replace the whole value. A string would make you write the whole JSON again. A city across users does not come from this hash. Use a hash when you already know the id.
+queue:orders is a list. GET asks for a string. Redis returns a wrong-type error. Read a list with LPOP or LRANGE. GET is right on visits, because visits is a string.
 :::
 
 ## Common mistakes
 
-- Mixing the set of visits 3 with the `INCR` that reaches 2. They are different examples.
-- Searching the middle of a long list every day. A list is for the head and the tail.
-- Promising print order on a Redis set. A `LinkedHashSet` is not that promise.
-- Putting a nested menu on a hash. A hash is flat fields.
-- Reading a TTL from the clock in this program. The expiry should be an argument, not the system clock.
+- Running `GET` on a list key.
+- Treating `LPOP` as a log. Pop deletes the item.
+- Using `SET` on a whole string when you only wanted to change one profile field.
+- Forgetting the score on `ZADD` and using a set when you needed order.
+- Skipping `EXPIRE` and leaving a session alive forever.
 
 ## Summary
 
-- **String.** The whole value arrives at once. `INCR` grows an integer, and a field inside is not a query.
-- **List.** After `LPUSH` of `a` then `b`, `LPOP` returns `b`, and a search of the middle is expensive.
-- **Hash.** Updating one field does not erase the name. Use it when you know the id.
-- **Set.** The second `veg` is ignored. The size stays 1, and there is no order promise.
-- **Zset.** Idli stays at score 10. The same member is a new score, not a new copy.
+- **String.** `INCR visits` turns 1 into 2. `EXPIRE` and `TTL` show the life.
+- **Hash.** `HSET user:7` keeps name and city. `HGETALL` returns both.
+- **List.** `LPUSH` pushes on the left. `LPOP` returns the item and deletes it.
+- **Sorted set.** `ZADD` keeps a score. `ZRANGE` returns members in order.
+- **Wrong type.** `GET` on a list is an error. The command has to match the shape.
 
 The next chapter is Cache, lock, and rate, where the first read is a miss and the second request hears busy.
 
 ## Practice
 
-1. What is the set size after adding `veg` twice?
+1. After `SET visits 1`, two `INCR` calls run. What does `GET` return?
 
 :::answer
-The size is 1. A set does not keep a duplicate. A list does. The question is membership, not order. A Redis set does not promise print order. If you need order, take a zset.
+"3". SET stores 1. The first INCR makes 2. The second INCR makes 3. GET returns that string. If two clients call INCR together, each call still adds one.
 :::
 
-2. After `LPUSH` of `a` then `b`, what does `LPOP` return?
+2. After two `LPUSH` calls and one `LPOP`, which item comes back?
 
 :::answer
-It returns `b`, because `b` is on the left. `a` remains. `addFirst` is a left push. If both ends are the same, it is a stack. For a queue, push and pop use different ends.
+The item pushed later comes back first, because LPUSH pushes on the left and LPOP pops from the left. Push fee, then tax, and pop returns tax. fee stays in the list.
 :::
 
 ## Interview Q&A
 
 :::qa
-When do you choose each of the five Redis types?
+What are the five Redis types?
 ---
-A string is for the whole value. A list is for the head and the tail, a queue or a stack. A hash is for fields when you know the id. A set is for unique membership. A zset is for unique plus score order. Do not put a search of the middle on a list. Do not put a nested menu on a hash. The wrong type is a migration later.
+String, hash, list, set, and sorted set. A string is one value, and INCR runs on it. A hash holds fields, with HSET and HGETALL. A list becomes a queue with LPUSH and LPOP. A set keeps unique members. A sorted set keeps a score with ZADD and returns order with ZRANGE.
 :::
 
 :::qa
-What is the difference between a hash and a document?
+Why do people call INCR atomic?
 ---
-A hash is flat fields. Updating one field does not erase the whole value. A document can keep a nested array, such as a menu. A menu is not a hash's job. A hash does not find a city across users. Use it when you know the id. If a city query is daily, take a store with an index.
+Two clients can call INCR together and each call still adds one. One client does not read an old number and erase the other update. GET later shows that total. Do not read and write in two separate commands, because that is a race.
 :::
 
 :::qa
-If both a set and a zset are unique, what is the difference?
+When is a hash a better choice than a string?
 ---
-A set only gives membership, not order. A zset keeps a score and ranks from that. The same member is a new score, not a second copy. A leaderboard is a zset. Tags are a set. A Redis set does not promise print order, even if a Java `LinkedHashSet` does. Do not change that guarantee.
+When one key holds a few fields and you want to change one field. HSET user:7 city Pune changes only the city. Writing the whole profile again with SET touches the other fields too. When there is only one value, a string is enough.
 :::
 
 :::qa
-Why are INCR and TTL not in one example?
+What is the difference between a list and a log?
 ---
-`INCR` increases a number, without a clock. TTL asks for the system clock and moves the test. So TTL stays in words. When you write a TTL, pass the expiry as an argument. Do not read the clock inside. The program that reaches visits 2 is free of a clock. Setting visits straight to 3 is a different example.
+LPOP deletes the item. The second client does not read that same item. A log, such as a Kafka topic, does not delete the message when you read it. You can read again from an offset. Use a list for a queue. Use a log when you need to read again.
 :::

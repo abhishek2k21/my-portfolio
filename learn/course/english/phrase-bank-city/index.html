@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Phrase Bank: City — English: Zero to Expert" data-title-en="Phrase Bank: City — English: Zero to Expert" data-desc-hi="Gate pe utaaro, main road pe nahi. Jagah ka naam badal dena. Cab, bus, dukaan, khana, address. Landmark apna lagao. Blue board ko apne gate ke rang se badal do." data-desc-en="Please drop me at the gate, not on the main road The drop is the gate, not the main road. Change the place name for your own city. Cab, bus, shop, food, address. Put in your own landmark. Change the blue board to the colour of your own gate." data-chapter="true">
+<html lang="hi" data-title-hi="Phrase Bank: City — English: Zero to Expert" data-title-en="Phrase Bank: City — English: Zero to Expert" data-desc-hi="Gate pe utaaro, main road pe nahi. Jagah ka naam badal dena. Cab, bus, dukaan, khana, address. Landmark apna lagao. Blue board ko apne gate ke rang se badal do." data-desc-en="Please drop me at the gate, not on the main road The drop is the gate, not the main road. Change the place name for your own city. Cab, bus, shop, food, address. Put in your own landmark. Change the blue board to the colour of your own gate." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Phrase Bank: City — English: Zero to Expert</title>
   <meta name="description" content="Gate pe utaaro, main road pe nahi. Jagah ka naam badal dena. Cab, bus, dukaan, khana, address. Landmark apna lagao. Blue board ko apne gate ke rang se badal do.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/phrase-bank-city/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Phrase Bank: City — English: Zero to Expert">
+  <meta property="og:description" content="Gate pe utaaro, main road pe nahi. Jagah ka naam badal dena. Cab, bus, dukaan, khana, address. Landmark apna lagao. Blue board ko apne gate ke rang se badal do.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/phrase-bank-city/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Phrase Bank: City — English: Zero to Expert">
+  <meta name="twitter:description" content="Gate pe utaaro, main road pe nahi. Jagah ka naam badal dena. Cab, bus, dukaan, khana, address. Landmark apna lagao. Blue board ko apne gate ke rang se badal do.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

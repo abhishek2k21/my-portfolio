@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Technical Writing — English: Zero to Expert" data-title-en="Technical Writing — English: Zero to Expert" data-desc-hi="Token reset: Settings, Security, Reset. Reader kya kare, woh likho. Steps order mein. Known words. Reader ke action se shuru. This can be done by the user if required mat likho." data-desc-en="To reset the token, open Settings, choose Security, and select Reset To reset the token: Settings, Security, Reset. Write what the reader does. Steps in order. Known words. Start with the reader's action. Do not write this can be done by the user if required." data-chapter="true">
+<html lang="hi" data-title-hi="Technical Writing — English: Zero to Expert" data-title-en="Technical Writing — English: Zero to Expert" data-desc-hi="Token reset: Settings, Security, Reset. Reader kya kare, woh likho. Steps order mein. Known words. Reader ke action se shuru. This can be done by the user if required mat likho." data-desc-en="To reset the token, open Settings, choose Security, and select Reset To reset the token: Settings, Security, Reset. Write what the reader does. Steps in order. Known words. Start with the reader's action. Do not write this can be done by the user if required." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Technical Writing — English: Zero to Expert</title>
   <meta name="description" content="Token reset: Settings, Security, Reset. Reader kya kare, woh likho. Steps order mein. Known words. Reader ke action se shuru. This can be done by the user if required mat likho.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/technical-writing/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Technical Writing — English: Zero to Expert">
+  <meta property="og:description" content="Token reset: Settings, Security, Reset. Reader kya kare, woh likho. Steps order mein. Known words. Reader ke action se shuru. This can be done by the user if required mat likho.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/technical-writing/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Technical Writing — English: Zero to Expert">
+  <meta name="twitter:description" content="Token reset: Settings, Security, Reset. Reader kya kare, woh likho. Steps order mein. Known words. Reader ke action se shuru. This can be done by the user if required mat likho.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

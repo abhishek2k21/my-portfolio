@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Behavioral Questions — Interview Preparation" data-title-en="Behavioral Questions — Interview Preparation" data-desc-hi="Ship date pe asahmati. Red test dikhaya. Monday ko ship hua. Conflict, failure, deadline, manager se asahmati. Har jawab mein aapne kya kiya, team ko zero mat karo." data-desc-en="We disagreed on the ship date. I showed the red refund test. We shipped on Monday A disagreement on the ship date, the red test as evidence, Monday as the result. Conflict, failure, a deadline, a disagreement with a manager. In every answer, what you did. Do not set the team to zero." data-chapter="true">
+<html lang="hi" data-title-hi="Behavioral Questions — Interview Preparation" data-title-en="Behavioral Questions — Interview Preparation" data-desc-hi="Ship date pe asahmati. Red test dikhaya. Monday ko ship hua. Conflict, failure, deadline, manager se asahmati. Har jawab mein aapne kya kiya, team ko zero mat karo." data-desc-en="We disagreed on the ship date. I showed the red refund test. We shipped on Monday A disagreement on the ship date, the red test as evidence, Monday as the result. Conflict, failure, a deadline, a disagreement with a manager. In every answer, what you did. Do not set the team to zero." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Behavioral Questions — Interview Preparation</title>
   <meta name="description" content="Ship date pe asahmati. Red test dikhaya. Monday ko ship hua. Conflict, failure, deadline, manager se asahmati. Har jawab mein aapne kya kiya, team ko zero mat karo.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/interview-prep/behavioral-questions/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Behavioral Questions — Interview Preparation">
+  <meta property="og:description" content="Ship date pe asahmati. Red test dikhaya. Monday ko ship hua. Conflict, failure, deadline, manager se asahmati. Har jawab mein aapne kya kiya, team ko zero mat karo.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/interview-prep/behavioral-questions/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Behavioral Questions — Interview Preparation">
+  <meta name="twitter:description" content="Ship date pe asahmati. Red test dikhaya. Monday ko ship hua. Conflict, failure, deadline, manager se asahmati. Har jawab mein aapne kya kiya, team ko zero mat karo.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

@@ -2,174 +2,150 @@
 title: "A topic is a log"
 slug: kafka-topics
 section: nosql-kafka
-description: "A topic is an append-only list. An offset is the position of a message, starting at 0. This is a list in memory. No broker process is running."
+description: "A topic is an append-only log. A consumer does not delete a message by reading it. You can read again from offset 0."
 tags: ["kafka", "topic", "offset", "log"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-A Redis list removes the message on pop. A new reader cannot see the old history. Many people want to read order events again, and hiding an update in the middle breaks their math. An interviewer asks for offset 0, replay, and retention, without a clock. Without this idea a new reader sees an empty log. Where you'll see this in a real job, order-created and order-paid join at the end of a log, and each reader remembers its own offset.
+A Redis list deletes the item on `LPOP`. An order event is needed by two consumers, billing and analytics. One pop leaves the other hungry. A Kafka topic keeps the message. Reading does not delete it. An interviewer asks for append, offset, and replay. Where you'll see this in a real job, `created` then `paid` live in this log, and a new consumer can start from the beginning.
 
 ## Definition
 
-A Kafka topic is a named log. A log means messages only join at the end. They are not updated in the middle. An offset is the position of that message, and the English name is offset. It starts at 0. The first message is offset 0. The second is offset 1. A partition is one ordered slice of a topic. This chapter has one slice, so the offset is easy to see.
+A topic is a named log. A log means messages are only added at the end. A line in the middle is not updated. An offset is the position of a message, starting at 0. In English this structure is an append-only log. The first message is offset 0. The second is offset 1. The consumer remembers the offset and moves forward.
 
-A small example: `order-created` is at offset 0 and `order-paid` is at offset 1. A new reader reads both from 0. The next offset is 2.
+A small example: the producer sends `created` then `paid`. A new consumer with `--from-beginning` reads both, created first, then paid.
 
 ## How it works
 
-### Join at the end, and do not change the middle
+### Creating a topic and writing
 
-In this model a topic is like an `ArrayList`. First `order-created`, then `order-paid`. The loop calls the index an offset. There is no `set` in the middle. You cannot change offset 0 without breaking the log. This is a small form of immutability. If a wrong event arrives, send a new event, such as `order-cancelled`. Do not erase the old one. A reader who already read it should still have the old event. If you hide an update, their math breaks.
+`kafka-topics.sh --create` creates the topic. `--topic orders` is the name. `--partitions 1` is one slice in this chapter, so the offset is easy to see. `--replication-factor 1` is one copy. The full question of copies is not here. `--bootstrap-server localhost:9092` is the broker address.
 
-An offset is an integer and it moves forward. There is no gap in this small model. A real broker can sometimes show a gap. Do not say that every cluster always has 0, 1, 2 with no holes. Say the position moves forward, not backward. Our print is consecutive because it is one list. If two producers write together, the order can differ. Here there is one thread.
+The producer appends. Each line in `kafka-console-producer.sh` becomes one message. The line `created` takes offset 0. The line `paid` takes offset 1. You do not edit a line in the middle. You fix a wrong message with a new message, not by changing the old line.
 
-The topic name is the subject. `orders` holds order events. `payments` holds payment events. If you put both in one topic, every reader filters both. A separate topic can also have a separate retention. In our print the name sits inside the string, not in a separate variable. One list is one subject. There is no key yet. A key will choose a partition in a later chapter. Here the offset is the address. A reader says: give me offset 1. That is `order-paid`.
+### Reading, and reading again
 
-### A read does not delete the message
+`kafka-console-consumer.sh --from-beginning` reads from offset 0. The output is `created` then `paid`. The consumer does not delete the message. A second consumer can read the same topic with `--from-beginning` again. A list `LPOP` cannot do that, because pop already deleted the item.
 
-A new reader prints `replay from 0`, then `read 0 order-created`, `read 1 order-paid`, then `live tail next offset=2`. Live tail means the next message will arrive here. The old messages did not leave. Redis `LPOP` removes a message. A Kafka consumer leaves the message even after reading. A queue gives a message to one reader and removes it. A log gives the same message to many readers. That is one interview line.
+The Java client does the same work. `KafkaProducer.send` sends a `ProducerRecord`. After `assign` or `subscribe`, `KafkaConsumer.poll` returns records. `seek` moves to offset 0 when you want to read from the start. `poll` reads from the broker. It is not `get` on a local list.
 
-Each reader remembers its own offset. A reader that has reached 1 will continue from 2. Another reader can start at 0. The topic does not delete their offsets. In this program there is only the second reader. Keeping your own offset together with a group is the next chapter. Here the log is complete.
+Durability is the broker's job. With `acks=all` the producer waits until the broker has written the message. The sample here shows one partition and one copy. Disk and replication come with partitions and delivery in the later chapters.
 
-A retention policy says how long a message stays. Seven days or one size. After that an offset can disappear. This is not a pop. It is expiry. We have no expiry, so replay always starts at 0. The log is complete only while retention keeps it. Do not say forever. Disk is not free. A compact topic is different. It keeps the latest message for a key, and older versions can go. Our topic is not compact. Both events stay. Take compact when you want the latest state, not the history. If you want history, do not remove anything.
-
-### The log and the reader are separate
-
-The topic does not know who is reading. It only gives a message from an offset. The reader itself remembers how far it reached. This is the opposite of a Redis list, where pop joins the reader and the store. The benefit of keeping them apart is that a new reader can read old history. The cost is that a reader who does not move its offset falls behind. Lag is a later metric. There is no metric here. The log and the reader are two things.
-
-A producer is who appends. A consumer is who reads. A consumer group, which splits partitions across many consumers, comes in later chapters. This chapter has one reader. Do not call it a group. One reader can read the whole list. A group is needed when the work must be split and one message should be processed once.
-
-Inside one list the order is fixed. `order-created` is at offset 0 and `order-paid` is at offset 1. A reader who starts at the beginning will not see 1 before 0. There is no order promise between two partitions. That is the next chapter. Do not say that across many slices 0 will always appear before 1. On one list, yes.
-
-| | Redis list | Kafka topic |
+| | Kafka topic | Redis list |
 | --- | --- | --- |
-| What it is | The message leaves on pop | An append-only log that stays on a read |
-| Syntax | `LPOP` removes from the left | offset 0, then offset 1 |
-| When to use | One reader, the next item | Many readers, old history |
-| Speed or memory | The message goes once | It stays on disk until retention |
-| Common pitfall | A second reader never sees it | Calling it forever, or an update in the middle |
+| What it is | An append-only log | A queue that deletes on pop |
+| Syntax | producer / consumer | `LPUSH` / `LPOP` |
+| When to use | Two readers, read again | One worker, the item once |
+| Speed or memory | The log only grows | The item is gone when it leaves |
+| Common pitfall | Treating the log as a queue | Expecting to read again |
 
-Which one should you pick? If one reader should take the next item, pick a Redis list. If many readers should get the same event, and later start again at 0, pick a topic.
+Which one should you pick? When two services read the same events, take a topic. When one worker takes an item and deletes it, take a list.
 
-Both files are a list in memory. There is no socket. The comment says `concept-model`. No broker process is running. Add returns immediately. There is no disk flush. The process ends, the list ends. Durability is the broker's job. Replication is not in this chapter. There is one copy. This program does not keep messages after a crash.
+The offset is remembered with the consumer's group. A new process with no group and `--from-beginning` reads from 0. With a group it moves forward from the committed offset. The detail of a group is the later chapter. Here, the log itself does not delete a message when you read it. Retention is a separate setting. `retention.ms` can drop old messages by time. That setting is not in the sample, so `created` stays until you delete the topic. A producer empties its buffer on `flush` or close. The console producer sends each line. A Java producer can send a batch, but order inside one partition stays the same. The key chooses a partition in the next chapter. This chapter's single list does not need a key, because there is one slice. Still, keep the value meaningful. `created` and `paid` are plain strings so the sample is easy to read. In production the value is JSON, such as an order id and an amount. JSON lives in the log because the consumer can be another language. A Java producer and a Python consumer both read those bytes. A schema is a later decision. A string is enough in this chapter, because the question is the offset, not the fields. The broker treats the message as bytes. It does not validate JSON. Bad JSON shows up when the consumer parses it. Test the producer. Do not hope the broker will catch it.
 
 ## Example
 
-Two events join at the end. Is offset 0 paid or created? Guess.
+Guess first: does the second consumer still see `created`?
 
-```java TopicLogDemo.java run
-public class TopicLogDemo {
-    public static void main(String[] args) {
-        // concept-model: a topic is an append-only log. Kafka is not running.
-        java.util.List<String> topic = new java.util.ArrayList<>();
-        topic.add("order-created");
-        topic.add("order-paid");
-        for (int i = 0; i < topic.size(); i++) {
-            System.out.println("offset " + i + " " + topic.get(i));
-        }
-    }
+```sh
+kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders --partitions 1 --replication-factor 1
+kafka-console-producer.sh --bootstrap-server localhost:9092 --topic orders
+```
+
+The producer lines:
+
+```output
+created
+paid
+```
+
+The consumer reads from the start.
+
+```sh
+kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --from-beginning
+```
+
+Sample:
+
+```output
+created
+paid
+```
+
+The Java producer sends those two values.
+
+```java
+try (Producer<String, String> producer = new KafkaProducer<>(props)) {
+    producer.send(new ProducerRecord<>("orders", "created"));
+    producer.send(new ProducerRecord<>("orders", "paid"));
 }
 ```
 
-Which event is on the first line at offset 0? Guess.
-**Expected output**
+`created` is offset 0. `paid` is offset 1. The consumer with `--from-beginning` returns both. The same command starts at `created` again the next time, because the log did not delete the message.
 
-```output
-offset 0 order-created
-offset 1 order-paid
-```
-
-The first append is offset 0. The second is offset 1. Nothing was updated in the middle. If a wrong event arrives, do not erase it. Send a new event. Inside one list the order is firm.
-
-A new reader starts at the beginning. Will the next offset be 1, or 2? Guess.
-
-```java TopicRetainDemo.java run
-public class TopicRetainDemo {
-    public static void main(String[] args) {
-        // concept-model: a new reader replays the log from offset 0. No broker.
-        String[] log = {"order-created", "order-paid"};
-        System.out.println("replay from 0");
-        for (int i = 0; i < log.length; i++) System.out.println("read " + i + " " + log[i]);
-        System.out.println("live tail next offset=" + log.length);
-    }
-}
-```
-
-Is the live tail 2, or did the log become empty? Guess.
-**Expected output**
-
-```output
-replay from 0
-read 0 order-created
-read 1 order-paid
-live tail next offset=2
-```
-
-The reader reads both messages from 0. The log does not become empty. The next offset is 2 because there are two messages. The next message will arrive there. A Redis pop would have removed the message on the first read. This read does not.
-
-Try it yourself. Write `order-cancelled` at offset 0 and erase the old `order-created`. What does an old reader lose?
+Try it yourself. Analytics has already read the messages. Billing starts now. Does it get `created`?
 
 :::answer
-It loses the first event. The log only moves forward. For a wrong report, send a new event, at offset 2. A reader who already read offset 0 should still have created in its math. An update in the middle breaks that math.
+Yes, if it reads with --from-beginning or seeks to offset 0. The topic did not delete the messages. With Redis LPOP the first consumer would have taken the item and billing would get nothing.
 :::
 
 ## Common mistakes
 
-- Erasing a wrong event. Send a new event and leave the old one.
-- Treating a read as a pop. A topic leaves the message. A Redis list removes it.
-- Calling retention forever. After time or size an offset can disappear.
-- Turning this small model's consecutive 0, 1, 2 into a rule for every broker. The position moves forward.
-- Calling one reader a consumer group. A group comes later, when the work must be split.
+- Treating a topic like a Redis list and expecting a read to delete.
+- Editing a wrong message in the middle. Send a new message.
+- Forgetting `--from-beginning` and thinking the old events are gone.
+- Calling one partition a cluster. Replication-factor 1 is one copy.
+- Treating `poll` as `get` on a local list.
 
 ## Summary
 
-- **Append.** `order-created` is offset 0 and `order-paid` is offset 1. There is no update in the middle.
-- **Replay.** A new reader reads both from 0. The next offset is 2. The message is not deleted.
-- **Retention.** Expiry is time or size, not a pop. This demo has no clock.
-- **Reader.** Each reader keeps its own offset. The topic does not know who is reading.
-- **Memory.** This list does not survive a crash. Durability is the broker's job. Here we have the shape.
+- **Log.** A topic only appends messages. A line in the middle is not updated.
+- **Offset.** `created` is 0. `paid` is 1.
+- **Create.** `kafka-topics.sh --create --topic orders --partitions 1`.
+- **Replay.** `--from-beginning` shows `created` again.
+- **Two readers.** Analytics and billing can both read the same log.
 
 The next chapter is Partition and offset, where each slice starts its offset at 0 and the same key stays on the same slice.
 
 ## Practice
 
-1. What are the offsets of the two events, and what will the next offset be?
+1. The producer sends `created` then `paid`. What does a new consumer with `--from-beginning` show?
 
 :::answer
-`order-created` is offset 0. `order-paid` is offset 1. The next write is offset 2. Append happens only at the end. Do not erase a wrong event. Send a new event.
+created, then paid. created is offset 0 and paid is offset 1. The consumer does not delete the message, so another new consumer sees the same two lines.
 :::
 
-2. Why does a new reader not delete the message?
+2. Why does Redis `LPOP` not work here?
 
 :::answer
-A topic keeps the message on a read. Redis `LPOP` removes it. A new reader sees both events from 0. The live tail is the next offset 2. Each reader keeps its own offset. A queue gives the message to one reader and deletes it.
+LPOP deletes the item. Billing and analytics both need the same event. Pop lets the first reader take it and leaves the second hungry. A topic keeps the message when you read it.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between a topic and a Redis list?
+Why is a topic called a log?
 ---
-A Redis list removes the message on pop. A topic keeps the message on a read. Many readers can read the same offset 0 and 1. A queue gives the message to one reader and deletes it. An offset is a position, starting at 0. The log only moves forward. Do not erase a wrong event. Send a new event, such as cancelled.
+Messages are only added at the end. A line in the middle is not edited. Offset 0 is the first message and 1 is the second. The consumer remembers the offset. A wrong fact is fixed by a new message, not by changing the old line.
 :::
 
 :::qa
-What is an offset?
+What does --from-beginning do?
 ---
-The position of one message in that ordered slice, starting at 0. The first event is 0, the second is 1, and the next write is 2. The position does not move backward. This small model has no gap. A real broker can show a gap. Do not say every cluster always has consecutive numbers. Say they move forward.
+The consumer reads from offset 0. created then paid come back, even if another consumer already read them. Without this flag a new consumer sees only new messages. The log did not delete the old ones.
 :::
 
 :::qa
-Why does replay start at 0?
+What does KafkaProducer send?
 ---
-This demo has no retention expiry. The message is not deleted. A new reader can see the whole list. The next offset is 2 because there are two messages. Real retention can delete after time or size. Do not say forever. A compact topic is different. It keeps the latest key. Ours is not compact.
+A ProducerRecord takes the topic name and the value. send delivers it to the broker. The first value, created, takes offset 0. The second, paid, takes offset 1. That is the same work as two lines in the console producer.
 :::
 
 :::qa
-Why is this not a Kafka broker?
+What is the difference between a list and a topic?
 ---
-The `ArrayList` is in memory. No port opened. After a crash the list does not survive. Durability and replication belong to a broker. The comment says `concept-model`. The shape is true: append, offset, replay. Do not call one list a cluster. The producer appends and the consumer reads.
+LPOP deletes the item, so only one worker takes it. A topic keeps the message when you read it, so billing and analytics can both read. Use a list for a queue. Use a topic for two readers.
 :::

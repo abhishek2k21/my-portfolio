@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="LinkedIn Profile — Resume, LinkedIn &amp; Job Hunt" data-title-en="LinkedIn Profile — Resume, LinkedIn &amp; Job Hunt" data-desc-hi="Headline: SDET, checkout aur API tests, Pune. Seeking opportunities khali hai. Headline role aur scope. About mein chaar lines, wahi jo resume pe defend kar sako. Photo simple, office jaisa." data-desc-en="Headline: SDET, checkout and API tests, Pune Headline: SDET, checkout and API tests, Pune. Seeking opportunities is empty. Headline is role and scope. About is four lines you can defend from the resume. A simple photo, the way you look at work." data-chapter="true">
+<html lang="hi" data-title-hi="LinkedIn Profile — Resume, LinkedIn &amp; Job Hunt" data-title-en="LinkedIn Profile — Resume, LinkedIn &amp; Job Hunt" data-desc-hi="Headline: SDET, checkout aur API tests, Pune. Seeking opportunities khali hai. Headline role aur scope. About mein chaar lines, wahi jo resume pe defend kar sako. Photo simple, office jaisa." data-desc-en="Headline: SDET, checkout and API tests, Pune Headline: SDET, checkout and API tests, Pune. Seeking opportunities is empty. Headline is role and scope. About is four lines you can defend from the resume. A simple photo, the way you look at work." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>LinkedIn Profile — Resume, LinkedIn &amp; Job Hunt</title>
   <meta name="description" content="Headline: SDET, checkout aur API tests, Pune. Seeking opportunities khali hai. Headline role aur scope. About mein chaar lines, wahi jo resume pe defend kar sako. Photo simple, office jaisa.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/resume-job-hunt/linkedin-profile/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="LinkedIn Profile — Resume, LinkedIn &amp; Job Hunt">
+  <meta property="og:description" content="Headline: SDET, checkout aur API tests, Pune. Seeking opportunities khali hai. Headline role aur scope. About mein chaar lines, wahi jo resume pe defend kar sako. Photo simple, office jaisa.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/resume-job-hunt/linkedin-profile/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LinkedIn Profile — Resume, LinkedIn &amp; Job Hunt">
+  <meta name="twitter:description" content="Headline: SDET, checkout aur API tests, Pune. Seeking opportunities khali hai. Headline role aur scope. About mein chaar lines, wahi jo resume pe defend kar sako. Photo simple, office jaisa.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Pronouns — English: Zero to Expert" data-title-en="Pronouns — English: Zero to Expert" data-desc-hi="Mujhe bhejo. To I nahi, to me. Object pe me aata hai. Subject: I, he, she, we, they. Object: me, him, her, us, them. My manager and I reviewed it. Between my manager and me. Subject wali jagah me mat lagao." data-desc-en="Please send it to me Send it to me. To I is the wrong shape. The object form is me. Subject forms: I, he, she, we, they. Object forms: me, him, her, us, them. My manager and I reviewed it. Between my manager and me. Do not put me in the subject slot." data-chapter="true">
+<html lang="hi" data-title-hi="Pronouns — English: Zero to Expert" data-title-en="Pronouns — English: Zero to Expert" data-desc-hi="Mujhe bhejo. To I nahi, to me. Object pe me aata hai. Subject: I, he, she, we, they. Object: me, him, her, us, them. My manager and I reviewed it. Between my manager and me. Subject wali jagah me mat lagao." data-desc-en="Please send it to me Send it to me. To I is the wrong shape. The object form is me. Subject forms: I, he, she, we, they. Object forms: me, him, her, us, them. My manager and I reviewed it. Between my manager and me. Do not put me in the subject slot." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Pronouns — English: Zero to Expert</title>
   <meta name="description" content="Mujhe bhejo. To I nahi, to me. Object pe me aata hai. Subject: I, he, she, we, they. Object: me, him, her, us, them. My manager and I reviewed it. Between my manager and me. Subject wali jagah me mat lagao.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/pronouns/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Pronouns — English: Zero to Expert">
+  <meta property="og:description" content="Mujhe bhejo. To I nahi, to me. Object pe me aata hai. Subject: I, he, she, we, they. Object: me, him, her, us, them. My manager and I reviewed it. Between my manager and me. Subject wali jagah me mat lagao.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/pronouns/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Pronouns — English: Zero to Expert">
+  <meta name="twitter:description" content="Mujhe bhejo. To I nahi, to me. Object pe me aata hai. Subject: I, he, she, we, they. Object: me, him, her, us, them. My manager and I reviewed it. Between my manager and me. Subject wali jagah me mat lagao.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

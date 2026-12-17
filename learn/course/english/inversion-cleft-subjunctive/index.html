@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Inversion, Cleft, and Subjunctive — English: Zero to Expert" data-title-en="Inversion, Cleft, and Subjunctive — English: Zero to Expert" data-desc-hi="Jo chahiye woh rollback hai. Cleft emphasis ke liye, har line ke liye nahi. Inversion: Had I seen the alert, I would have called. Not only did the build fail, the logs were empty. Subjunctive: I suggest that he join the call. Join base rehta hai, joins nahi." data-desc-en="What we need is a rollback A cleft puts the emphasis on the rollback. It is not the shape of every sentence. Inversion: Had I seen the alert, I would have called. Not only did the build fail, the logs were empty. Subjunctive: I suggest that he join the call. Join stays in the base form, not joins." data-chapter="true">
+<html lang="hi" data-title-hi="Inversion, Cleft, and Subjunctive — English: Zero to Expert" data-title-en="Inversion, Cleft, and Subjunctive — English: Zero to Expert" data-desc-hi="Jo chahiye woh rollback hai. Cleft emphasis ke liye, har line ke liye nahi. Inversion: Had I seen the alert, I would have called. Not only did the build fail, the logs were empty. Subjunctive: I suggest that he join the call. Join base rehta hai, joins nahi." data-desc-en="What we need is a rollback A cleft puts the emphasis on the rollback. It is not the shape of every sentence. Inversion: Had I seen the alert, I would have called. Not only did the build fail, the logs were empty. Subjunctive: I suggest that he join the call. Join stays in the base form, not joins." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Inversion, Cleft, and Subjunctive — English: Zero to Expert</title>
   <meta name="description" content="Jo chahiye woh rollback hai. Cleft emphasis ke liye, har line ke liye nahi. Inversion: Had I seen the alert, I would have called. Not only did the build fail, the logs were empty. Subjunctive: I suggest that he join the call. Join base rehta hai, joins nahi.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/inversion-cleft-subjunctive/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Inversion, Cleft, and Subjunctive — English: Zero to Expert">
+  <meta property="og:description" content="Jo chahiye woh rollback hai. Cleft emphasis ke liye, har line ke liye nahi. Inversion: Had I seen the alert, I would have called. Not only did the build fail, the logs were empty. Subjunctive: I suggest that he join the call. Join base rehta hai, joins nahi.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/inversion-cleft-subjunctive/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Inversion, Cleft, and Subjunctive — English: Zero to Expert">
+  <meta name="twitter:description" content="Jo chahiye woh rollback hai. Cleft emphasis ke liye, har line ke liye nahi. Inversion: Had I seen the alert, I would have called. Not only did the build fail, the logs were empty. Subjunctive: I suggest that he join the call. Join base rehta hai, joins nahi.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

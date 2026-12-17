@@ -25,6 +25,15 @@
   </script>
   <title>The Desk Suite — SDET Project: Desk suite</title>
   <meta name="description" content="Desk suite ek copy karne layak project hai: LoginPage, headless LoginTest, CardApiTest, aur workflow jo push pe mvn -B test chalati hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/sdet-project/desk-suite/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Desk Suite — SDET Project: Desk suite">
+  <meta property="og:description" content="Desk suite ek copy karne layak project hai: LoginPage, headless LoginTest, CardApiTest, aur workflow jo push pe mvn -B test chalati hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/sdet-project/desk-suite/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="The Desk Suite — SDET Project: Desk suite">
+  <meta name="twitter:description" content="Desk suite ek copy karne layak project hai: LoginPage, headless LoginTest, CardApiTest, aur workflow jo push pe mvn -B test chalati hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

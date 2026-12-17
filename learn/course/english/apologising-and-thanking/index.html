@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Apologising and Thanking — English: Zero to Expert" data-title-en="Apologising and Thanking — English: Zero to Expert" data-desc-hi="Sorry late hoon. Note teen baje tak bhej dunga. Sorry plus next step. Maafi specific ho. Thank you bhi specific. Thanks for reviewing the pull request. General sorry sorry mat bolo." data-desc-en="Sorry I am late. I will send the note by three Sorry you are late. The note goes by three. Sorry plus the next step. Make the apology specific. Make the thanks specific. Thanks for reviewing the pull request. Do not stack sorry sorry." data-chapter="true">
+<html lang="hi" data-title-hi="Apologising and Thanking — English: Zero to Expert" data-title-en="Apologising and Thanking — English: Zero to Expert" data-desc-hi="Sorry late hoon. Note teen baje tak bhej dunga. Sorry plus next step. Maafi specific ho. Thank you bhi specific. Thanks for reviewing the pull request. General sorry sorry mat bolo." data-desc-en="Sorry I am late. I will send the note by three Sorry you are late. The note goes by three. Sorry plus the next step. Make the apology specific. Make the thanks specific. Thanks for reviewing the pull request. Do not stack sorry sorry." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Apologising and Thanking — English: Zero to Expert</title>
   <meta name="description" content="Sorry late hoon. Note teen baje tak bhej dunga. Sorry plus next step. Maafi specific ho. Thank you bhi specific. Thanks for reviewing the pull request. General sorry sorry mat bolo.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/apologising-and-thanking/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Apologising and Thanking — English: Zero to Expert">
+  <meta property="og:description" content="Sorry late hoon. Note teen baje tak bhej dunga. Sorry plus next step. Maafi specific ho. Thank you bhi specific. Thanks for reviewing the pull request. General sorry sorry mat bolo.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/apologising-and-thanking/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Apologising and Thanking — English: Zero to Expert">
+  <meta name="twitter:description" content="Sorry late hoon. Note teen baje tak bhej dunga. Sorry plus next step. Maafi specific ho. Thank you bhi specific. Thanks for reviewing the pull request. General sorry sorry mat bolo.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

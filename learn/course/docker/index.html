@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Docker — Course" data-title-en="Docker — Course" data-desc-hi="Image aur container se lekar Dockerfile, layers, volumes, networks, Compose, multi-stage, aur debug." data-desc-en="Image aur container se lekar Dockerfile, layers, volumes, networks, Compose, multi-stage, aur debug.">
+<html lang="hi" data-title-hi="Docker — Course" data-title-en="Docker — Course" data-desc-hi="Image aur container se lekar Dockerfile, layers, volumes, networks, Compose, multi-stage, aur debug." data-desc-en="From image and container through Dockerfile, layers, volumes, networks, Compose, multi-stage builds, and debug.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,15 @@
   </script>
   <title>Docker — Course</title>
   <meta name="description" content="Image aur container se lekar Dockerfile, layers, volumes, networks, Compose, multi-stage, aur debug.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/docker/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Docker — Course">
+  <meta property="og:description" content="Image aur container se lekar Dockerfile, layers, volumes, networks, Compose, multi-stage, aur debug.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/docker/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Docker — Course">
+  <meta name="twitter:description" content="Image aur container se lekar Dockerfile, layers, volumes, networks, Compose, multi-stage, aur debug.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">

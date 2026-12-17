@@ -25,6 +25,15 @@
   </script>
   <title>Queues — System Design</title>
   <meta name="description" content="Sabse gehra lesson queue 3 rakhta hai. 25 ek second pe 300 ka backlog 12 seconds mein khatam hota hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design/queues/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Queues — System Design">
+  <meta property="og:description" content="Sabse gehra lesson queue 3 rakhta hai. 25 ek second pe 300 ka backlog 12 seconds mein khatam hota hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design/queues/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Queues — System Design">
+  <meta name="twitter:description" content="Sabse gehra lesson queue 3 rakhta hai. 25 ek second pe 300 ka backlog 12 seconds mein khatam hota hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="News feed — System Design Case Studies" data-title-en="News feed — System Design Case Studies" data-desc-hi="Normal post ko fan out karo. Cutoff se zyada followers wale celebrity ko pull karo." data-desc-en="Fan out a normal post. Pull a celebrity who has more followers than the cutoff." data-chapter="true">
+<html lang="hi" data-title-hi="News feed — System Design Case Studies" data-title-en="News feed — System Design Case Studies" data-desc-hi="Normal post ko fan out karo. Cutoff se zyada followers wale celebrity ko pull karo." data-desc-en="Fan out a normal post. Pull a celebrity who has more followers than the cutoff." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>News feed — System Design Case Studies</title>
   <meta name="description" content="Normal post ko fan out karo. Cutoff se zyada followers wale celebrity ko pull karo.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design-cases/news-feed/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="News feed — System Design Case Studies">
+  <meta property="og:description" content="Normal post ko fan out karo. Cutoff se zyada followers wale celebrity ko pull karo.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design-cases/news-feed/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="News feed — System Design Case Studies">
+  <meta name="twitter:description" content="Normal post ko fan out karo. Cutoff se zyada followers wale celebrity ko pull karo.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

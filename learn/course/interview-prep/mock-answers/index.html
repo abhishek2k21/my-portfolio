@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Mock Answers — Interview Preparation" data-title-en="Mock Answers — Interview Preparation" data-desc-hi="Apne baare mein: Kabir, Pune, tester, checkout regression meri. Chaar sawaal ke model answers yahan hain. Unhe copy mat karo agar fact aapka nahi. Shape rakho, fact badlo." data-desc-en="Tell me about yourself. I am Kabir, a tester in Pune. I own checkout regression About you: Kabir, Pune, a tester, you own checkout regression. Four model answers sit here. Do not copy them if the fact is not yours. Keep the shape. Change the fact." data-chapter="true">
+<html lang="hi" data-title-hi="Mock Answers — Interview Preparation" data-title-en="Mock Answers — Interview Preparation" data-desc-hi="Apne baare mein: Kabir, Pune, tester, checkout regression meri. Chaar sawaal ke model answers yahan hain. Unhe copy mat karo agar fact aapka nahi. Shape rakho, fact badlo." data-desc-en="Tell me about yourself. I am Kabir, a tester in Pune. I own checkout regression About you: Kabir, Pune, a tester, you own checkout regression. Four model answers sit here. Do not copy them if the fact is not yours. Keep the shape. Change the fact." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Mock Answers — Interview Preparation</title>
   <meta name="description" content="Apne baare mein: Kabir, Pune, tester, checkout regression meri. Chaar sawaal ke model answers yahan hain. Unhe copy mat karo agar fact aapka nahi. Shape rakho, fact badlo.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/interview-prep/mock-answers/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Mock Answers — Interview Preparation">
+  <meta property="og:description" content="Apne baare mein: Kabir, Pune, tester, checkout regression meri. Chaar sawaal ke model answers yahan hain. Unhe copy mat karo agar fact aapka nahi. Shape rakho, fact badlo.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/interview-prep/mock-answers/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mock Answers — Interview Preparation">
+  <meta name="twitter:description" content="Apne baare mein: Kabir, Pune, tester, checkout regression meri. Chaar sawaal ke model answers yahan hain. Unhe copy mat karo agar fact aapka nahi. Shape rakho, fact badlo.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

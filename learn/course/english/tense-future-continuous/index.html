@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Future Continuous — English: Zero to Expert" data-title-en="Future Continuous — English: Zero to Expert" data-desc-hi="6 baje main drive kar raha hounga. Us waqt call mat karna. Future ke kisi clock time pe kaam chal raha hoga. This time tomorrow I will be in a review. Kisi ko batao ki us minute aap busy ho." data-desc-en="I will be driving at 6, so call me after 8 At 6 you will be in the middle of driving. The call should wait. Use it for an action that will be in progress at a future clock time. This time tomorrow I will be in a review. Tell people you will be busy at that minute." data-chapter="true">
+<html lang="hi" data-title-hi="Future Continuous — English: Zero to Expert" data-title-en="Future Continuous — English: Zero to Expert" data-desc-hi="6 baje main drive kar raha hounga. Us waqt call mat karna. Future ke kisi clock time pe kaam chal raha hoga. This time tomorrow I will be in a review. Kisi ko batao ki us minute aap busy ho." data-desc-en="I will be driving at 6, so call me after 8 At 6 you will be in the middle of driving. The call should wait. Use it for an action that will be in progress at a future clock time. This time tomorrow I will be in a review. Tell people you will be busy at that minute." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Future Continuous — English: Zero to Expert</title>
   <meta name="description" content="6 baje main drive kar raha hounga. Us waqt call mat karna. Future ke kisi clock time pe kaam chal raha hoga. This time tomorrow I will be in a review. Kisi ko batao ki us minute aap busy ho.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/tense-future-continuous/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Future Continuous — English: Zero to Expert">
+  <meta property="og:description" content="6 baje main drive kar raha hounga. Us waqt call mat karna. Future ke kisi clock time pe kaam chal raha hoga. This time tomorrow I will be in a review. Kisi ko batao ki us minute aap busy ho.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/tense-future-continuous/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Future Continuous — English: Zero to Expert">
+  <meta name="twitter:description" content="6 baje main drive kar raha hounga. Us waqt call mat karna. Future ke kisi clock time pe kaam chal raha hoga. This time tomorrow I will be in a review. Kisi ko batao ki us minute aap busy ho.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

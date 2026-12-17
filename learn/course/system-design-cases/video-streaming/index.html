@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Video streaming — System Design Case Studies" data-title-en="Video streaming — System Design Case Studies" data-desc-hi="4 Mbps ki das hazaar plays 40 Gbps hain, transcoding ke baad CDN se." data-desc-en="Ten thousand plays at 4 Mbps are 40 Gbps, served from a CDN after transcoding." data-chapter="true">
+<html lang="hi" data-title-hi="Video streaming — System Design Case Studies" data-title-en="Video streaming — System Design Case Studies" data-desc-hi="4 Mbps ki das hazaar plays 40 Gbps hain, transcoding ke baad CDN se." data-desc-en="Ten thousand plays at 4 Mbps are 40 Gbps, served from a CDN after transcoding." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Video streaming — System Design Case Studies</title>
   <meta name="description" content="4 Mbps ki das hazaar plays 40 Gbps hain, transcoding ke baad CDN se.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design-cases/video-streaming/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Video streaming — System Design Case Studies">
+  <meta property="og:description" content="4 Mbps ki das hazaar plays 40 Gbps hain, transcoding ke baad CDN se.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design-cases/video-streaming/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Video streaming — System Design Case Studies">
+  <meta name="twitter:description" content="4 Mbps ki das hazaar plays 40 Gbps hain, transcoding ke baad CDN se.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

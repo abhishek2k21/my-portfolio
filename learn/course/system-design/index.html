@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="System Design — Course" data-title-en="System Design — Course" data-desc-hi="Bada system kaise socho: load, rough numbers, request ka rasta, yaad rakha jawab, database, traffic, copies ka milna, kaam ki line, aur jab kuch toote. Har number lesson ki maan-li value hai." data-desc-en="Bada system kaise socho: load, rough numbers, request ka rasta, yaad rakha jawab, database, traffic, copies ka milna, kaam ki line, aur jab kuch toote. Har number lesson ki maan-li value hai.">
+<html lang="hi" data-title-hi="System Design — Course" data-title-en="System Design — Course" data-desc-hi="Bada system kaise socho: load, rough numbers, request ka rasta, yaad rakha jawab, database, traffic, copies ka milna, kaam ki line, aur jab kuch toote. Har number lesson ki maan-li value hai." data-desc-en="How to think about a large system: load, rough numbers, a request path, a remembered answer, a database, traffic, copies that agree, a line of work, and what breaks. Every number is assumed for the lesson.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,15 @@
   </script>
   <title>System Design — Course</title>
   <meta name="description" content="Bada system kaise socho: load, rough numbers, request ka rasta, yaad rakha jawab, database, traffic, copies ka milna, kaam ki line, aur jab kuch toote. Har number lesson ki maan-li value hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="System Design — Course">
+  <meta property="og:description" content="Bada system kaise socho: load, rough numbers, request ka rasta, yaad rakha jawab, database, traffic, copies ka milna, kaam ki line, aur jab kuch toote. Har number lesson ki maan-li value hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="System Design — Course">
+  <meta name="twitter:description" content="Bada system kaise socho: load, rough numbers, request ka rasta, yaad rakha jawab, database, traffic, copies ka milna, kaam ki line, aur jab kuch toote. Har number lesson ki maan-li value hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">

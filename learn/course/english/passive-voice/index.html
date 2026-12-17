@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Passive Voice — English: Zero to Expert" data-title-en="Passive Voice — English: Zero to Expert" data-desc-hi="Build noon pe deploy hui. Kaun kiya, is line mein zaroori nahi. Passive tab jab result zaroori ho aur doer unknown ho ya kam important ho. Active tab jab kaun kiya woh baat ho: Priya fixed the bug." data-desc-en="The build was deployed at noon The build went out at noon. The doer is not the point of this line. Use the passive when the result matters and the doer is unknown or less important. Use the active when who did it is the point: Priya fixed the bug." data-chapter="true">
+<html lang="hi" data-title-hi="Passive Voice — English: Zero to Expert" data-title-en="Passive Voice — English: Zero to Expert" data-desc-hi="Build noon pe deploy hui. Kaun kiya, is line mein zaroori nahi. Passive tab jab result zaroori ho aur doer unknown ho ya kam important ho. Active tab jab kaun kiya woh baat ho: Priya fixed the bug." data-desc-en="The build was deployed at noon The build went out at noon. The doer is not the point of this line. Use the passive when the result matters and the doer is unknown or less important. Use the active when who did it is the point: Priya fixed the bug." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Passive Voice — English: Zero to Expert</title>
   <meta name="description" content="Build noon pe deploy hui. Kaun kiya, is line mein zaroori nahi. Passive tab jab result zaroori ho aur doer unknown ho ya kam important ho. Active tab jab kaun kiya woh baat ho: Priya fixed the bug.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/passive-voice/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Passive Voice — English: Zero to Expert">
+  <meta property="og:description" content="Build noon pe deploy hui. Kaun kiya, is line mein zaroori nahi. Passive tab jab result zaroori ho aur doer unknown ho ya kam important ho. Active tab jab kaun kiya woh baat ho: Priya fixed the bug.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/passive-voice/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Passive Voice — English: Zero to Expert">
+  <meta name="twitter:description" content="Build noon pe deploy hui. Kaun kiya, is line mein zaroori nahi. Passive tab jab result zaroori ho aur doer unknown ho ya kam important ho. Active tab jab kaun kiya woh baat ho: Priya fixed the bug.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

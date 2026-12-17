@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Daily Speaking Routine — English: Zero to Expert" data-title-en="Daily Speaking Routine — English: Zero to Expert" data-desc-hi="Das minute. Shadow, kahani, ek asli line, ruk jao. 10 se 15 minute. 2 minute shadow, 3 minute ek kahani, 3 minute ek role line, 2 minute record ya asli insaan. Usse zyada mat badhao." data-desc-en="Ten minutes. Shadow, story, one real line, stop Ten minutes. Shadow, a story, one real line, then stop. Ten to fifteen minutes. Two minutes of shadowing, three minutes of one story, three minutes of one role line, two minutes to record or to say it to a person. Do not add more." data-chapter="true">
+<html lang="hi" data-title-hi="Daily Speaking Routine — English: Zero to Expert" data-title-en="Daily Speaking Routine — English: Zero to Expert" data-desc-hi="Das minute. Shadow, kahani, ek asli line, ruk jao. 10 se 15 minute. 2 minute shadow, 3 minute ek kahani, 3 minute ek role line, 2 minute record ya asli insaan. Usse zyada mat badhao." data-desc-en="Ten minutes. Shadow, story, one real line, stop Ten minutes. Shadow, a story, one real line, then stop. Ten to fifteen minutes. Two minutes of shadowing, three minutes of one story, three minutes of one role line, two minutes to record or to say it to a person. Do not add more." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Daily Speaking Routine — English: Zero to Expert</title>
   <meta name="description" content="Das minute. Shadow, kahani, ek asli line, ruk jao. 10 se 15 minute. 2 minute shadow, 3 minute ek kahani, 3 minute ek role line, 2 minute record ya asli insaan. Usse zyada mat badhao.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/daily-speaking-routine/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Daily Speaking Routine — English: Zero to Expert">
+  <meta property="og:description" content="Das minute. Shadow, kahani, ek asli line, ruk jao. 10 se 15 minute. 2 minute shadow, 3 minute ek kahani, 3 minute ek role line, 2 minute record ya asli insaan. Usse zyada mat badhao.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/daily-speaking-routine/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Daily Speaking Routine — English: Zero to Expert">
+  <meta name="twitter:description" content="Das minute. Shadow, kahani, ek asli line, ruk jao. 10 se 15 minute. 2 minute shadow, 3 minute ek kahani, 3 minute ek role line, 2 minute record ya asli insaan. Usse zyada mat badhao.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

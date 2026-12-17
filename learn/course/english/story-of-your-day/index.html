@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="The Story of Your Day — English: Zero to Expert" data-title-en="The Story of Your Day — English: Zero to Expert" data-desc-hi="Saat baje nikla, cab late thi, phir bhi standup pakda. Past, teen facts. Ghar pe ya dost se. Paanch sentences. Ek problem, ek result. Present commentary nahi." data-desc-en="I left at seven, the cab was late, and I still made the standup Left at seven, the cab was late, and you still made the standup. Past, three facts. At home or with a friend. Five sentences. One problem, one result. Not a live commentary." data-chapter="true">
+<html lang="hi" data-title-hi="The Story of Your Day — English: Zero to Expert" data-title-en="The Story of Your Day — English: Zero to Expert" data-desc-hi="Saat baje nikla, cab late thi, phir bhi standup pakda. Past, teen facts. Ghar pe ya dost se. Paanch sentences. Ek problem, ek result. Present commentary nahi." data-desc-en="I left at seven, the cab was late, and I still made the standup Left at seven, the cab was late, and you still made the standup. Past, three facts. At home or with a friend. Five sentences. One problem, one result. Not a live commentary." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>The Story of Your Day — English: Zero to Expert</title>
   <meta name="description" content="Saat baje nikla, cab late thi, phir bhi standup pakda. Past, teen facts. Ghar pe ya dost se. Paanch sentences. Ek problem, ek result. Present commentary nahi.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/story-of-your-day/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Story of Your Day — English: Zero to Expert">
+  <meta property="og:description" content="Saat baje nikla, cab late thi, phir bhi standup pakda. Past, teen facts. Ghar pe ya dost se. Paanch sentences. Ek problem, ek result. Present commentary nahi.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/story-of-your-day/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="The Story of Your Day — English: Zero to Expert">
+  <meta name="twitter:description" content="Saat baje nikla, cab late thi, phir bhi standup pakda. Past, teen facts. Ghar pe ya dost se. Paanch sentences. Ek problem, ek result. Present commentary nahi.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

@@ -25,6 +25,15 @@
   </script>
   <title>Parking lot — Low Level Design &amp; Design Patterns</title>
   <meta name="description" content="Spot par koi plate nahi hoti, ya exactly ek plate hoti hai. Doosri plate full sunti hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/lld/parking-lot/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Parking lot — Low Level Design &amp; Design Patterns">
+  <meta property="og:description" content="Spot par koi plate nahi hoti, ya exactly ek plate hoti hai. Doosri plate full sunti hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/lld/parking-lot/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Parking lot — Low Level Design &amp; Design Patterns">
+  <meta name="twitter:description" content="Spot par koi plate nahi hoti, ya exactly ek plate hoti hai. Doosri plate full sunti hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

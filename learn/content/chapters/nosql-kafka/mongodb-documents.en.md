@@ -1,177 +1,159 @@
 ---
-title: "Documents and embed"
+title: "Document and embed"
 slug: mongodb-documents
 section: nosql-kafka
-description: "Keep a small menu inside the restaurant document. Point at a shared city with an id only. No Mongo process is running."
-tags: ["mongodb", "document", "embed", "reference"]
-code: java
+description: "A small menu stays inside the document. A shared city lives in another collection and is joined by an id."
+tags: ["mongodb", "document", "embed"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-One restaurant screen wants the name, the menu, and the city together. The menu belongs to that restaurant and it is small, so it can live inside the document. The city belongs to many restaurants, so a copy in every document breaks a rename. In the wrong place one read looks cheap and the update becomes expensive. An interviewer asks for embed, reference, and a lost update. Where you'll see this in a real job, a menu screen asks two questions first: who owns this data, and how big is it.
+A restaurant screen shows the name, the menu, and the prices together. If the menu is another collection, the screen does two reads. If you copy the city name into every restaurant, a rename touches a hundred documents. Embed and reference are that choice. An interviewer asks when the array stays inside and when the id goes outside. Where you'll see this in a real job, the menu stays in the document when it is small and belongs only to that restaurant.
 
 ## Definition
 
-A document database, in the style of MongoDB, keeps collections. A collection is a list of documents. A document is a record like JSON, and the English name is document. Embed means a small owned thing lives inside that same record. Reference means only an id is stored, and the name is read from somewhere else.
+Embed means you keep a small fact inside the same document. Reference means you keep a shared fact in another document and point at it with an id. In English the first is embed and the second is reference. Annapurna's menu, idli at 40 and dosa at 70, is embedded. The city `pune` is an id, because many restaurants share one city.
 
-A small example: inside restaurant `r1`, Annapurna, the menu is idli at 40 and dosa at 70. City id `c9` is a reference, and a second read returns Pune.
+A small example: the `menu` array is inside the document. `cityId` is only `"pune"`. The city record lives in the `cities` collection.
 
 ## How it works
 
-### The id stays stable, and the menu stays inside
+### One document, one screen
 
-Think of a collection as a folder and a document as one file in that folder. The file name is the id, `r1`. Inside are the name and the menu. Do not make the id the name. The spelling of Annapurna can change. The id does not. Two restaurants can share a name. They cannot share an id. This is like a primary key, without the SQL word. Do not make the price the id either. Price changes. The id stays stable.
+`mongosh` works on the `restaurants` collection. `insertOne` writes one document. You can set `_id` yourself. Here it is `"r1"`. `name` is a string. `menu` is an array. Each element has `name` and `price`. `findOne({ _id: "r1" })` returns that document. The screen does not need a second query, because the dosa price is in that array.
 
-An embedded array means the items do not arrive without the restaurant in this read. You open the restaurant and the menu is there. There is no second query. Index 0 is the first item. Price is a number, not a string. If some document stores price `"40"` as a string, the sum breaks. The application check belongs here. The database in this model does not run that check. Give an item its own id when you want to update it later, such as dosa. An update by index drifts if the array order changes. A fixed list of two items can use an index. A changing list uses an item id. Do not make one rule for both.
+Embed fits when the array is small, belongs to that parent, and you always read it with the parent. A menu is like that. You do not sell idli without Annapurna. When the array grows, such as the full history of every order, the document gets fat and every read lifts that fat record.
 
-A document's size should stay inside a limit. A huge menu, a thousand items, makes one document heavy. In this simple model every read lifts the whole document. So embed is for a small list. A large list goes to another collection and joins by reference. Two items are small. A thousand is large. The middle number is the team's question. Do not invent a number.
+### A shared fact is an id
 
-### The benefit of one read and the cost of a whole write
+The city name belongs to many restaurants. Copy it into every document and changing `Pune` to `Pune City` is a hundred writes. `cityId: "pune"` keeps only the id. The `cities` collection holds `{ _id: "pune", name: "Pune" }` once. A rename changes one document. When the screen needs the name, a second read loads it.
 
-The dosa price is not in a table outside the restaurant. People who keep every dish as a separate row need two reads. Embed makes one read enough when the list is small. The cost is that you wanted only dosa and the whole menu was lifted. On two items this is cheap. On a thousand items it is expensive. Embed is for one screen, not for analytics where you want the average of every dosa. For an average, items are easier in their own collection. A projection in the next chapter will cut fields. Here the read is the whole document.
+A reference hurts when every screen needs that second read and the id never changes. For a menu that cost is high. For a city it is low. So the menu is embedded and the city is a reference. Both choices come from one rule. A fact that belongs only to this parent stays inside. A fact that belongs to many parents is an id.
 
-The update rule is this, even though this program has no update code. To set the dosa price to 80 you read the whole document, find dosa in the array, change the number, and write the document. If two people write together, one price can disappear. That is a lost update. A real database keeps a version or a lock. We do not have that code. An embed update is a write of the whole document, not of one column. If there are two writers, talk about a version.
+### The size of the array
 
-Copying a menu into every restaurant is fine when the menu belongs to that restaurant. Annapurna's menu is its own, so embed it. Do not embed a global dish catalog that a hundred restaurants share. The price will change in one place and a hundred copies will stay old. That is the job of a reference or a separate collection.
+A MongoDB document has a size limit of 16 MB. A two-item menu is nowhere near it. The limit matters when you push every click into the same document. A long event list wants wide-column storage or another collection. Here the menu has two items, so embed is direct.
 
-### Owner, size, and a copy
-
-A reference is for when many documents share one thing. City id `c9` is Pune for many restaurants. One read brings the menu. A second read brings the city name. The cost of two reads is fine when the city changes rarely. If you copy the city into every document, a rename of Pune means writing every restaurant.
-
-A reference can break. `c9` can be deleted while a restaurant still holds it. That is a dangling id. The application either does not delete a city while a restaurant uses it, or it handles a missing city on read. A foreign key in SQL can stop this. In a document model it is often the application's job. Embed does not have this cost, because the menu dies inside the restaurant. Embed is like composition. A reference is like an association.
+The second argument of `findOne` is a projection. `{ "menu.price": 1, name: 1 }` returns only those fields. Projection is the whole question of the next chapter. Here, after you embed, you can see the price inside the array in the same read.
 
 | | Embed | Reference |
 | --- | --- | --- |
-| What it is | A small owned thing inside the document | Only an id, the name lives elsewhere |
-| Syntax | `menu[1]` dosa 70 | `city id=c9`, a second read |
-| When to use | This document owns it and the list is small | Many documents share one thing |
-| Speed or memory | One read, and the whole document is lifted | Two reads, and the shared row stays in one place |
-| Common pitfall | A thousand items, or a lost update from two writers | A dangling id, or an old copy after a rename |
+| What it is | The fact is inside the document | The fact is another document, joined by an id |
+| Syntax | `menu: [{ name, price }]` | `cityId: "pune"` |
+| When to use | Small, and only this parent's | A fact shared by many parents |
+| Speed or memory | One read, the document can get fat | Two reads, one place to update |
+| Common pitfall | Pushing a long history | Turning the menu into an id |
 
-Which one should you pick? The menu belongs to this restaurant and it has two items, so embed it. The city belongs to many restaurants, so use a reference.
+Which one should you pick? Embed the menu, because it is small and belongs to this restaurant. Point at the city with an id, because many restaurants share it.
 
-Denormalize means keeping a copy on purpose, so a read is fast. You can copy the city name onto the restaurant if a rename happens once a year and an old copy is acceptable. That is not a reference. It is a copy. If a menu screen can show an old name, the copy can be fine. If a bill needs the correct city, keep one source. Do not hide the trade.
-
-Both programs write `concept-model` in a comment. No Mongo port is open. Indexes, replicas, and shards are not in this chapter. Shape first. When you install Mongo on your own machine, ask this same owner and size question on the documents.
+The screen code follows that choice. The restaurant page calls `findOne` once and shows the menu array as a list. The city name comes from a second query only when the header needs the city. If the header can show the id, skip the second query. Take the extra read only when the user sees the name. Do not keep order history inside this document. Each new order is its own document, and the restaurant id on it is a reference. A long recipe of ingredients can also be another document, because the screen does not read it every time. Keep the small price array inside. Keep the long recipe outside.
 
 ## Example
 
-Restaurant `r1` holds two prices. Is the dosa price 40 or 70? Guess.
+Guess first: should the dosa price come back in one read or in two?
 
-```java MenuDocumentDemo.java run
-public class MenuDocumentDemo {
-    public static void main(String[] args) {
-        // concept-model: one restaurant document with an embedded menu. Not MongoDB.
-        System.out.println("collection restaurants");
-        System.out.println("doc id=r1 name=Annapurna");
-        System.out.println("embedded menu[0] idli 40");
-        System.out.println("embedded menu[1] dosa 70");
-        System.out.println("read dosa price=70");
-    }
+```javascript
+db.restaurants.insertOne({
+  _id: "r1",
+  name: "Annapurna",
+  cityId: "pune",
+  menu: [
+    { name: "idli", price: 40 },
+    { name: "dosa", price: 70 }
+  ]
+})
+db.restaurants.findOne({ _id: "r1" })
+```
+
+Sample:
+
+```output
+{
+  _id: "r1",
+  name: "Annapurna",
+  cityId: "pune",
+  menu: [
+    { name: "idli", price: 40 },
+    { name: "dosa", price: 70 }
+  ]
 }
 ```
 
-Will the last line print 40 or 70? Guess.
-**Expected output**
+The city lives once in another collection.
+
+```javascript
+db.cities.insertOne({ _id: "pune", name: "Pune" })
+db.cities.findOne({ _id: "pune" })
+```
 
 ```output
-collection restaurants
-doc id=r1 name=Annapurna
-embedded menu[0] idli 40
-embedded menu[1] dosa 70
-read dosa price=70
+{ _id: "pune", name: "Pune" }
 ```
 
-The collection name is restaurants. The id is `r1` and the name is Annapurna. Index 0 is idli at 40. Index 1 is dosa at 70. The last line reads 70 from that same array. There is no network round. The price is not outside the restaurant.
+The first query returns the restaurant with its menu. Dosa at 70 is in that document. The second query returns the city name. `cityId` joins the two. The city name was not copied into the restaurant.
 
-The menu is inside and the city is outside. Is the second read Pune or Mumbai? Guess.
-
-```java EmbedVsRefDemo.java run
-public class EmbedVsRefDemo {
-    public static void main(String[] args) {
-        // concept-model: embed a small menu, point at a shared city. Not a live server.
-        System.out.println("embed menu inside restaurant");
-        System.out.println("reference city id=c9");
-        System.out.println("one read returns idli 40 and dosa 70");
-        System.out.println("second read returns city name=Pune");
-    }
-}
-```
-
-Is the city line Pune, or only an id? Guess.
-**Expected output**
-
-```output
-embed menu inside restaurant
-reference city id=c9
-one read returns idli 40 and dosa 70
-second read returns city name=Pune
-```
-
-The first line is the embed. The second line is only id `c9`. The third line is both dishes in one read. The fourth line is the name from the second read. The menu arrived with the restaurant. The city arrived apart, because many restaurants share Pune.
-
-Try it yourself. The stored document has dosa at 70, and you write `dosa = 80` only on a local number, without writing the document back. What does the next read show?
+Try it yourself. If a hundred restaurants must change `Pune` to `Pune City`, how many documents change?
 
 :::answer
-The next read still shows 70. A new embed price is not on the document until the whole document is written. A local number does not edit the document by itself. With two writers, that whole write can erase the other price. This program has no update code.
+One. The `name` of `_id: "pune"` in `cities` changes. Restaurants keep only `cityId`, not the name. If the name were copied into every restaurant, a hundred documents would change.
 :::
 
 ## Common mistakes
 
-- Making the id the restaurant name or the price. Both change, and the id does not.
-- Embedding a thousand-item menu only because this restaurant owns it. Size is a separate question.
-- Copying a shared city into every document, so a rename of Pune stays half done.
-- Storing price as a string. The sum breaks. The application needs a number check.
-- Leaving a whole-document write from two writers without a version. One price can disappear.
+- Copying the city name into every restaurant document.
+- Putting a two-item menu in another collection and paying two reads on every screen.
+- Pushing every click into the same restaurant document.
+- Keeping `cityId` and still copying the name.
+- Embedding when the array is a thousand orders of history.
 
 ## Summary
 
-- **Id.** `r1` stays stable. The spelling of Annapurna can change, and the price cannot become the id.
-- **Embed.** Idli at 40 and dosa at 70 arrive in one read, because the menu is small and belongs to this restaurant.
-- **Reference.** City `c9` belongs to many restaurants, so the name arrives on a second read.
-- **Write.** An embed update writes the whole document, and with two writers one price can disappear.
-- **Size.** At a thousand items even your own menu is heavy. At two items, embed is the right call.
+- **Embed.** The small menu stays inside the restaurant document.
+- **One read.** `findOne` returns the dosa price 70 from that same document.
+- **Reference.** `cityId` is only `"pune"`. The name lives once in `cities`.
+- **Rename.** The city name changes one document, not a hundred.
+- **Limit.** Move a long history out before you approach 16 MB.
 
 The next chapter is Filter and projection, where Asha's orders sum to 250 and the chef does not reach the client.
 
 ## Practice
 
-1. What is the dosa price in this document, and what is the id?
+1. Where do idli and dosa live, and which query returns the dosa price?
 
 :::answer
-The dosa price is 70, on the second menu item. Idli at 40 is first. The id is `r1` and the name is Annapurna. Do not make the price the id. One read is enough because the list has two items.
+Both live in the `menu` array of restaurant `r1`. `db.restaurants.findOne({ _id: "r1" })` returns the whole document. The dosa price 70 is in that array. A separate menu collection is not needed.
 :::
 
-2. Why is the menu embedded and the city a reference?
+2. Why is the field `cityId` and not `cityName`?
 
 :::answer
-The menu belongs to this restaurant and it is small, so embed gives one read. The city belongs to many restaurants, so `c9` is a reference and a second read returns Pune. A copy of Pune in every document breaks a rename. If `c9` is deleted, the id can dangle.
+The city belongs to many restaurants. The name lives once in `cities`. `cityId` points at that document. Copy the name and a rename becomes a hundred writes.
 :::
 
 ## Interview Q&A
 
 :::qa
-How do you decide between embed and reference?
+What is the difference between embed and reference?
 ---
-There are two questions. Does the data belong to this document and is it small? The menu does, so embed it. Do many documents share it? The city does, so use a reference. Also look at size. A thousand-line menu is heavy even when it is yours. Embed gives one read and the update writes the whole document. A reference needs a second read and the id can dangle.
+Embed keeps the fact inside the same document. Annapurna's menu array is that fact. Reference keeps a shared fact in another document and points at it with an id. cityId is pune, and the name lives once in cities. A small fact that belongs only to this parent is embedded. A fact shared by many parents is a reference.
 :::
 
 :::qa
-Why is the document id not the name?
+Why is the menu not another collection?
 ---
-The spelling of Annapurna can change. The id `r1` does not. Two restaurants can share a name, and they cannot share an id. This is like a primary key. Do not make the price the id either, because price changes. In the print, id and name are separate.
+The menu has two items and belongs only to this restaurant. The screen always reads it with the restaurant. Another collection adds a second read on every screen. Embed returns the name and the prices in one findOne.
 :::
 
 :::qa
-How does a lost update happen on an embed?
+How large can a document get?
 ---
-Two people read the whole document, change different prices, and both write. The price of the one who writes later remains. The other disappears. A real database keeps a version. That code is not in this model. The rule is that an embed write is the whole document, not one column.
+MongoDB's limit is 16 MB. A two-item menu is nowhere near it. The limit matters when you push every event into the same document. A long history wants another collection or a wide-column store.
 :::
 
 :::qa
-What is the difference between denormalize and a reference?
+Which design wins on a rename?
 ---
-Denormalize is a copy on purpose, so the read is fast. A reference is an id, and the name lives in one place. A copy can show an old name. If a menu screen can show an old city, a copy can be fine. If a bill needs the correct city, keep one source. Do not call a copy a reference.
+Reference. One name changes in cities. Restaurants keep only cityId. With a copy, that name lives in every document, and the rename writes all of them. Keep an id for a shared fact.
 :::

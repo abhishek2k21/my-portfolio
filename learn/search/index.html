@@ -25,6 +25,15 @@
   </script>
   <title>Search — Learn</title>
   <meta name="description" content="Abhishek Kumar ke Java notes aur roz ka blog dhoondo.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/search/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Search — Learn">
+  <meta property="og:description" content="Abhishek Kumar ke Java notes aur roz ka blog dhoondo.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/search/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Search — Learn">
+  <meta name="twitter:description" content="Abhishek Kumar ke Java notes aur roz ka blog dhoondo.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">

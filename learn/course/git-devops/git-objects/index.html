@@ -25,6 +25,15 @@
   </script>
   <title>Git Objects — Git, Linux &amp; DevOps</title>
   <meta name="description" content="Git file ke bytes, folder ki listing, aur har save ko alag objects mein rakhta hai, aur id content se banti hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/git-devops/git-objects/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Git Objects — Git, Linux &amp; DevOps">
+  <meta property="og:description" content="Git file ke bytes, folder ki listing, aur har save ko alag objects mein rakhta hai, aur id content se banti hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/git-devops/git-objects/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Git Objects — Git, Linux &amp; DevOps">
+  <meta name="twitter:description" content="Git file ke bytes, folder ki listing, aur har save ko alag objects mein rakhta hai, aur id content se banti hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

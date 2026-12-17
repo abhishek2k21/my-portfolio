@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Past Perfect — English: Zero to Expert" data-title-en="Past Perfect — English: Zero to Expert" data-desc-hi="Pull request se pehle test ho chuka tha. Dono past hain, pehli action had se. Jab order matter kare. I had checked the size before I ordered. Agar order clear hai to simple past bhi chal sakta hai, lekin had doubt hata deta hai." data-desc-en="I had tested the build before I raised the pull request Both actions are in the past. Had marks the earlier one. Use it when the order matters. I had checked the size before I ordered. Simple past can work if the order is obvious, and had removes the doubt." data-chapter="true">
+<html lang="hi" data-title-hi="Past Perfect — English: Zero to Expert" data-title-en="Past Perfect — English: Zero to Expert" data-desc-hi="Pull request se pehle test ho chuka tha. Dono past hain, pehli action had se. Jab order matter kare. I had checked the size before I ordered. Agar order clear hai to simple past bhi chal sakta hai, lekin had doubt hata deta hai." data-desc-en="I had tested the build before I raised the pull request Both actions are in the past. Had marks the earlier one. Use it when the order matters. I had checked the size before I ordered. Simple past can work if the order is obvious, and had removes the doubt." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Past Perfect — English: Zero to Expert</title>
   <meta name="description" content="Pull request se pehle test ho chuka tha. Dono past hain, pehli action had se. Jab order matter kare. I had checked the size before I ordered. Agar order clear hai to simple past bhi chal sakta hai, lekin had doubt hata deta hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/tense-past-perfect/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Past Perfect — English: Zero to Expert">
+  <meta property="og:description" content="Pull request se pehle test ho chuka tha. Dono past hain, pehli action had se. Jab order matter kare. I had checked the size before I ordered. Agar order clear hai to simple past bhi chal sakta hai, lekin had doubt hata deta hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/tense-past-perfect/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Past Perfect — English: Zero to Expert">
+  <meta name="twitter:description" content="Pull request se pehle test ho chuka tha. Dono past hain, pehli action had se. Jab order matter kare. I had checked the size before I ordered. Agar order clear hai to simple past bhi chal sakta hai, lekin had doubt hata deta hai.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

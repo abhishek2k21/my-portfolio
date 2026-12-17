@@ -25,6 +25,15 @@
   </script>
   <title>Requirement se classes — Low Level Design &amp; Design Patterns</title>
   <meta name="description" content="customer aur order class bante hain, place method banta hai, quickly skip hota hai. Ticket order 12 idli 40 hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/lld/requirements-to-classes/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Requirement se classes — Low Level Design &amp; Design Patterns">
+  <meta property="og:description" content="customer aur order class bante hain, place method banta hai, quickly skip hota hai. Ticket order 12 idli 40 hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/lld/requirements-to-classes/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Requirement se classes — Low Level Design &amp; Design Patterns">
+  <meta name="twitter:description" content="customer aur order class bante hain, place method banta hai, quickly skip hota hai. Ticket order 12 idli 40 hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

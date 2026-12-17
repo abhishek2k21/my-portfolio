@@ -2,183 +2,138 @@
 title: "Consumer group"
 slug: kafka-consumer-groups
 section: nosql-kafka
-description: "A consumer group splits partitions so one slice is read by one member. A second group reads the same log again. No broker process is running."
-tags: ["kafka", "consumer-group", "rebalance", "offset"]
-code: java
+description: "One group splits the partitions. A second group reads the same topic again. A rebalance gives the remaining member the slice."
+tags: ["kafka", "consumer-group", "rebalance"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-If two members read the same partition, `order-created` can become a bill twice. Analytics wants that same event without moving billing's offset. If a member crashes, its slice should move to someone else, not start again at 0. An interviewer asks for the group, the second group, and a rebalance. Where you'll see this in a real job, billing and analytics keep different group ids, and a wrong new id can create the old bills again.
+Two machines can split the billing work, but analytics needs those same events again. Inside one group a partition belongs to one member, so two machines do not write one message twice. A second group keeps its own offset and can read from the start. An interviewer asks for the group id and a rebalance. Where you'll see this in a real job, `billing` and `analytics` are two group names on one topic.
 
 ## Definition
 
-A consumer group is a set of consumers that split a topic's partitions among themselves. Inside the group, one partition sits with one member, so one message is processed once in that group. A second group is a different set. It reads the same log again, with its own offsets. The English name is consumer group.
+A consumer group is a name that several consumers share. Inside the group, partitions are split across members. One partition is read by one member at a time. A second group reads the same topic from its own offset. In English this name is a consumer group. A rebalance happens when a member leaves and a remaining member receives that partition.
 
-A small example: in billing, A reads partition 0, `order-created`. B reads partition 1, `order-paid`. C in analytics is alone and reads both. If B leaves, A takes both slices.
+A small example: `--group billing` splits partition 0 and 1 across two members. `--group analytics` reads both partitions again.
 
 ## How it works
 
-### One slice, one member
+### One group splits the work
 
-The first two billing lines are this. A reads only partition 0 offset 0. B reads only partition 1 offset 0. Both are in one group, so the work is shared, not copied. If A and B both read partition 0, `order-created` can become a bill twice. The group stops that by assignment: one partition, one member. This is like a lock, on a slice, not on a message. A message lock is a different pattern.
+`kafka-console-consumer.sh --group billing` joins that group. With two members and two partitions, each member takes one partition. Member A reads partition 0. Member B reads partition 1. They do not both write the same message, because the partition is not shared. The group keeps a committed offset. When a member stops and joins again, it reads forward from that offset, not from the start, unless you ask to start over.
 
-If there are more partitions than members, one member can take several slices. If there are more members than partitions, some members sit idle. With two partitions and three members, one member has no slice. That is why the partition count is a ceiling on parallelism. Buying an extra member does not add work when there are only two slices.
+`kafka-consumer-groups.sh --describe --group billing` shows which member reads which partition and what the current offset is. Lag is how far the end of the log is from the member's offset. Lag 0 means the member is at the end.
 
-A committed offset is the number up to which the group has processed successfully. The next start is from there, not from 0, unless you reset. This program does not print a commit. The readers show offset 0, which means the start. The group remembers the offset together with the partition. The member alone does not remember it, because the member can leave. In a rebalance the new member picks up that offset.
+### A second group reads again
 
-A commit on every message can be expensive, and a commit every hundred is a risk. Fewer commits mean more replay after a crash. More commits mean more writes. Auto commit commits on a timer by itself. It is easy, and if it commits before processing the message can be lost. Manual commit after processing is safer and can deliver twice. Neither is exactly once. The crash point opens in the next chapter.
+`analytics` is a different group id. It does not receive billing's offset. It can read both partitions with `--from-beginning` or from its own offset. Two groups mean two jobs, not two workers of one job. Billing writes the money. Analytics builds a report. Both need `created`. A second member inside one group does not also take that same partition.
 
-### A second group keeps its own offset
+### Rebalance
 
-The analytics lines belong to C. C reads both partition 0 and partition 1, because C is alone in that group. Billing had split them. The two groups read the message independently. Billing's read does not move analytics' offset. This is the benefit of a log. In a queue, if one reader takes the message, the second does not see it. Here both see it.
+When a member leaves, the group splits the partitions again. With two partitions and one remaining member, that member reads both. For a short time, reading can pause. When a new member arrives, the partitions split again. So keep the work safe to run twice. After a rebalance the same message can arrive again if the member died before the commit. The commit is the next chapter's question.
 
-You make two groups when there are two jobs. Billing takes money. Analytics builds a report. Do not put both jobs on one member in one group if their speeds differ. Slow analytics will stop fast billing if they share one thread. A separate group is a separate speed. A, B, and C are names, not processes. It is a print.
+| | One group | Second group |
+| --- | --- | --- |
+| What it is | Partitions split across members | Its own offset, the same topic |
+| Syntax | `--group billing` | `--group analytics` |
+| When to use | Scale one job | A second job, read again |
+| Speed or memory | One partition, one member | The whole log again |
+| Common pitfall | Two members on one partition | Assuming the other group's offset |
 
-The group id is a string, such as `billing`. Two processes that keep the same id are one group. A new id by mistake, such as `billing-2`, makes a new group and it will read from 0. Old bills can be created again. Keep the id in config. Do not build it at random in code. On restart the same id means the same offset, when the commit is saved. Here the commit is not saved. Only the name is. The member id is different, A or B. It can change in a rebalance. The group id should not change when the same work should continue. After a crash the member id can be new and the group id can stay the same.
+Which one should you pick? Workers of one job share a group. A second job is a new group.
 
-### B leaves, and A takes both
-
-Rebalance first prints `members=2 partitions=2`. A owns partition 0. B owns partition 1. Then B leaves. Then A owns partition 0 and A owns partition 1. The assignment happened again. If B crashed without a commit, A will see those messages again. If the commit happened, A will continue forward. The program does not print this difference.
-
-During a rebalance, processing can pause until the new assignment is decided. Do not drop members again and again. If a deploy restarts everyone together, many rebalances happen. A rolling restart gives a smaller shock. This is operations talk, not in this Java file.
-
-Our print is sticky. A keeps 0 before and after. Only 1 comes to A. Some older algorithms moved every slice. Sticky means keep the old owner as far as you can. The lines are fixed, not a generic algorithm. A rebalance also happens when a new member joins. Join and leave both change the assignment. A rebalance is not only a crash. We printed only a leave.
-
-Once is inside the group. Across groups, once is not true. Analytics will take the same event. That is not a bug if analytics needs it. It is a bug if two billing groups appear with different ids. Both will take money. Keep one id where you want once. Do not claim exactly once. The group is sharing. If commit and process are separate, a duplicate can remain.
-
-| | One group | A second group | A queue |
-| --- | --- | --- | --- |
-| What it is | Partitions split across members | The same log, its own offset | One reader takes the message |
-| Syntax | A on p0, B on p1, id `billing` | C reads both, id `analytics` | pop, the second reader does not see it |
-| When to use | One job, once | A second job, a separate speed | One consumer, the message leaves |
-| Speed or memory | An extra member sits idle when slices are few | Slow work does not stop fast work | The second reader has no history |
-| Common pitfall | `billing-2` repeats from 0 | Two billing ids, a double charge | Treating a log as a pop |
-
-Which one should you pick? If the bill should happen once, pick one group id. If the report should run at its own speed, pick a second group. If the message should leave, pick a queue, not a log.
-
-The comment says `concept-model`. There is no heartbeat, no socket, and no commit log. No broker process is running. Two JVMs did not run. The lines are a fixed print.
+Keep the group id stable. Do not rename `billing` to `billing-2` every day, or you read offsets from the start and can write old payments again. Create a new group on purpose when the job is different, such as analytics. Do not run more members than partitions. A third member has no work on two partitions. It sits idle and still joins the rebalance. Watch lag on a dashboard. If lag keeps growing, a member is slow or dead. If lag is 0 and the business is still late, the problem may be the producer or the clock, not the consumer. Do not read a describe line as a business total. It is an offset, not rupees. Offset 2 means two messages have been committed, not that the balance is 2. For a report, run the analytics group. Do not count rupees from billing's offset. An offset is a cursor. It is not an amount. Read the event value when you need the money. The cursor moves forward when you commit. Before the commit the cursor stays, so the message can arrive again. The next chapter is that commit order.
 
 ## Example
 
-Billing splits across two members. Will C read one slice or both? Guess.
+Guess first: does analytics use billing's offset?
 
-```java ConsumerGroupDemo.java run
-public class ConsumerGroupDemo {
-    public static void main(String[] args) {
-        // concept-model: one group splits partitions. A second group reads them too.
-        String[] parts = {"order-created", "order-paid"};
-        System.out.println("group billing member A reads partition 0 offset 0 " + parts[0]);
-        System.out.println("group billing member B reads partition 1 offset 0 " + parts[1]);
-        System.out.println("group analytics member C reads partition 0 offset 0 " + parts[0]);
-        System.out.println("group analytics member C reads partition 1 offset 0 " + parts[1]);
-    }
-}
+```sh
+kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group billing
+kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group analytics --from-beginning
+kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group billing
 ```
 
-Is analytics' first line `order-created`, or empty? Guess.
-**Expected output**
+Sample describe, after one member has taken both partitions:
 
 ```output
-group billing member A reads partition 0 offset 0 order-created
-group billing member B reads partition 1 offset 0 order-paid
-group analytics member C reads partition 0 offset 0 order-created
-group analytics member C reads partition 1 offset 0 order-paid
+GROUP    TOPIC   PARTITION  CURRENT-OFFSET  LAG  CONSUMER-ID
+billing  orders  0          2               0    member-a
+billing  orders  1          1               0    member-a
 ```
 
-A reads only created. B reads only paid. C reads both, because C is alone. Billing's read does not move C's offset. This is not a copy inside one group. These are two groups. In a queue, C would not see the message.
+In Java, `subscribe` joins the group.
 
-B leaves. Will A keep only p0, or take both? Guess.
-
-```java RebalanceDemo.java run
-public class RebalanceDemo {
-    public static void main(String[] args) {
-        // concept-model: when one member leaves, the remaining member takes both partitions.
-        System.out.println("members=2 partitions=2");
-        System.out.println("A owns partition 0");
-        System.out.println("B owns partition 1");
-        System.out.println("B leaves");
-        System.out.println("A owns partition 0");
-        System.out.println("A owns partition 1");
-    }
-}
+```java
+consumer.subscribe(List.of("orders"));
 ```
 
-Is the last line partition 1 owned by A or by B? Guess.
-**Expected output**
+`group.id=billing` lives in the properties. `subscribe` receives partitions from the group. You `assign` yourself when you do not want a rebalance. The console consumer takes the `subscribe` path.
 
-```output
-members=2 partitions=2
-A owns partition 0
-B owns partition 1
-B leaves
-A owns partition 0
-A owns partition 1
-```
+In the describe output, partition 0 is at offset 2 and lag is 0. Partition 1 is at offset 1. Both belong to `member-a`, because the second member has left. Analytics is not in this table. It has its own describe.
 
-Before that, A had p0 and B had p1. B leaves. A takes both. Sticky does not take 0 away from A. Only p1 arrives. An old commit can repeat messages. This print does not show that difference. No broker event ran.
-
-Try it yourself. Make the group id `billing-2` when the old work was `billing`. Where will the offsets start?
+Try it yourself. Billing has two members and two partitions. Do both members read partition 0?
 
 :::answer
-The new id is a new group, so it starts at 0. Old bills can be created again. Keep the same id when you want once, and save the commit. The member id can change. The group id should not. In this demo the commit is not saved.
+No. Inside one group a partition belongs to one member. Member A takes partition 0 and member B takes partition 1. They do not both write the same message. If analytics needs those messages, it is a different group.
 :::
 
 ## Common mistakes
 
-- Giving both A and B partition 0, so one event becomes a bill twice.
-- Building a random new id such as `billing-2`. It repeats old work from 0.
-- Calling the second group a bug. Analytics may want the same event.
-- Buying three members for two partitions. The third sits idle.
-- Calling the group exactly once. It is sharing. A duplicate depends on the commit.
+- Treating two groups as two workers of one job.
+- Thinking analytics inherits billing's offset.
+- Being surprised by a duplicate after a rebalance, when the member died before the commit.
+- Giving one partition to two members.
+- Treating `assign` and `subscribe` as the same call.
 
 ## Summary
 
-- **Split.** In billing, A reads partition 0 and B reads partition 1. One slice, one member.
-- **Second group.** Analytics C reads both. That offset is separate from billing.
-- **Rebalance.** If B leaves, A takes both slices. Sticky leaves p0 with A.
-- **Id.** The group id owns the offsets. `billing-2` reads from 0. The member id can change.
-- **Once.** Once is inside one group. Two billing ids can charge twice.
+- **Group.** `--group billing` splits partitions across members.
+- **One partition.** One member reads it at a time.
+- **Second group.** `analytics` keeps its own offset and reads the log again.
+- **Describe.** You see the current offset and the lag.
+- **Rebalance.** The remaining member takes the partition that was left.
 
-The next chapter is Three kinds of delivery, where a commit first can lose the message and a process first can repeat the message.
+The next chapter is Three kinds of delivery, where a commit first can lose a message and processing first can repeat a message.
 
 ## Practice
 
-1. What do billing members A and B read?
+1. Why are both partitions on `member-a` in the describe output?
 
 :::answer
-A reads partition 0 `order-created`. B reads partition 1 `order-paid`. One slice, one member. They do not both take the same event. With three members and two partitions, one stays idle.
+The second member is not in the group. A rebalance gave partition 0 and 1 to the remaining member. Lag 0 means that member is at the end. Analytics does not appear in this group's table.
 :::
 
-2. Who owns the partitions when B leaves?
+2. Why are billing and analytics not one group?
 
 :::answer
-A owns both. Before that, A had p0 and B had p1. This is a rebalance. Sticky does not take 0 away from A. An old commit can repeat messages. A join is also a rebalance, not only a crash.
+One group splits one job. Analytics needs the same events from the start, not from billing's offset. A different group id keeps a different offset. Inside one group, analytics would take billing's slice instead of reading beside it.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is a consumer group?
+What does a consumer group split?
 ---
-A set of consumers that splits a topic's partitions. Inside, one partition sits with one member, so the message is processed once in that group. A second group reads the same log again with its own offsets. Billing A on p0 and B on p1. Analytics C on both, because C is alone. In a queue the second reader does not see the message. This is a print, not a broker.
+Partitions. Inside one group, one member reads a partition. With two members and two partitions, each member takes one. They do not both write the same message. The group keeps a committed offset.
 :::
 
 :::qa
-Why does the offset not belong to the member?
+Why is a second group different from the first?
 ---
-A member can crash. The group id stays and a new member continues from the committed offset. The member id can change. A new group id by mistake, such as `billing-2`, reads from 0 and can repeat old work. Keep the id in config. Do not build it at random. In this demo the commit is not saved.
+A different group.id means a different offset. analytics does not read billing's offset. It can read the topic again, from --from-beginning or from its own offset. Two groups are two jobs. Two members of one group are workers of one job.
 :::
 
 :::qa
-What does a rebalance do?
+When does a rebalance happen?
 ---
-It splits partitions across members again. If B leaves, A takes B's slice. A join also changes the assignment. It is not only a crash. Sticky keeps the old owner as far as it can. In our print A's p0 does not move. Only p1 arrives. Processing can pause until the assignment is decided.
+When a member leaves or a new member joins. The remaining member takes the partitions that were left. Reading can pause for a short time. If a member dies before the commit, the same message can arrive again. So the work should be safe to run twice.
 :::
 
 :::qa
-When do two groups double charge?
+What is the difference between subscribe and assign?
 ---
-When both are billing, with different ids. Each group will read the message and can take money. A separate analytics id is fine because the job is different. Once is inside the group, not between groups. Do not claim exactly once. If commit and process are separate, a duplicate can remain.
+subscribe joins the group and a rebalance hands out partitions. assign is you choosing the partition yourself, and the group rebalance does not run. The console consumer takes the subscribe path. group.id belongs with that subscribe.
 :::

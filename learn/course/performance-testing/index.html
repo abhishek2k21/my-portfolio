@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Performance Testing with JMeter &amp; k6 — Course" data-title-en="Performance Testing with JMeter &amp; k6 — Course" data-desc-hi="Load, stress, soak, spike, JMeter aur k6 ka shape, results, aur bottlenecks. Numbers lesson assumptions hain. Tools start nahi hote." data-desc-en="Load, stress, soak, spike, JMeter aur k6 ka shape, results, aur bottlenecks. Numbers lesson assumptions hain. Tools start nahi hote.">
+<html lang="hi" data-title-hi="Performance Testing with JMeter &amp; k6 — Course" data-title-en="Performance Testing with JMeter &amp; k6 — Course" data-desc-hi="Load, stress, soak, spike, JMeter aur k6 ka shape, results, aur bottlenecks. Numbers lesson assumptions hain. Tools start nahi hote." data-desc-en="Load, stress, soak, spike, the shape of JMeter and k6, results, and bottlenecks. Numbers are lesson assumptions. The tools do not start.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,15 @@
   </script>
   <title>Performance Testing with JMeter &amp; k6 — Course</title>
   <meta name="description" content="Load, stress, soak, spike, JMeter aur k6 ka shape, results, aur bottlenecks. Numbers lesson assumptions hain. Tools start nahi hote.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Performance Testing with JMeter &amp; k6 — Course">
+  <meta property="og:description" content="Load, stress, soak, spike, JMeter aur k6 ka shape, results, aur bottlenecks. Numbers lesson assumptions hain. Tools start nahi hote.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Performance Testing with JMeter &amp; k6 — Course">
+  <meta name="twitter:description" content="Load, stress, soak, spike, JMeter aur k6 ka shape, results, aur bottlenecks. Numbers lesson assumptions hain. Tools start nahi hote.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">

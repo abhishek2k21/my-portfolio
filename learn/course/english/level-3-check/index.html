@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Level 3 Check — English: Zero to Expert" data-title-en="Level 3 Check — English: Zero to Expert" data-desc-hi="Humein rollback chahiye, naya feature nahi. Emphasis ek baar. Is level pe tone badalna, stress se meaning badalna, aur ek shabd bhoolne pe paraphrase karna aana chahiye." data-desc-en="What we need is a rollback, not a new feature The need is a rollback. The emphasis lands once. At this level you should be able to change tone, move stress to change meaning, and paraphrase when a word does not come." data-chapter="true">
+<html lang="hi" data-title-hi="Level 3 Check — English: Zero to Expert" data-title-en="Level 3 Check — English: Zero to Expert" data-desc-hi="Humein rollback chahiye, naya feature nahi. Emphasis ek baar. Is level pe tone badalna, stress se meaning badalna, aur ek shabd bhoolne pe paraphrase karna aana chahiye." data-desc-en="What we need is a rollback, not a new feature The need is a rollback. The emphasis lands once. At this level you should be able to change tone, move stress to change meaning, and paraphrase when a word does not come." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Level 3 Check — English: Zero to Expert</title>
   <meta name="description" content="Humein rollback chahiye, naya feature nahi. Emphasis ek baar. Is level pe tone badalna, stress se meaning badalna, aur ek shabd bhoolne pe paraphrase karna aana chahiye.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/level-3-check/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Level 3 Check — English: Zero to Expert">
+  <meta property="og:description" content="Humein rollback chahiye, naya feature nahi. Emphasis ek baar. Is level pe tone badalna, stress se meaning badalna, aur ek shabd bhoolne pe paraphrase karna aana chahiye.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/level-3-check/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Level 3 Check — English: Zero to Expert">
+  <meta name="twitter:description" content="Humein rollback chahiye, naya feature nahi. Emphasis ek baar. Is level pe tone badalna, stress se meaning badalna, aur ek shabd bhoolne pe paraphrase karna aana chahiye.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

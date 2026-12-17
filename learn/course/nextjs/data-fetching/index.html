@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Data fetching — Next.js" data-title-en="Data fetching — Next.js" data-desc-hi="Server component menu padh kar HTML bhejta hai. loading, error, empty, aur ready alag hain. Secret browser tak nahi jaata. Client fetch tab jab user type kare." data-desc-en="A server component reads the menu and sends HTML. loading, error, empty, and ready are separate. A secret does not reach the browser. A client fetch is for when the user types." data-chapter="true">
+<html lang="hi" data-title-hi="Data fetching — Next.js" data-title-en="Data fetching — Next.js" data-desc-hi="Server component menu padh kar HTML bhejta hai. loading, error, empty, aur ready alag hain. Secret browser tak nahi jaata. Client fetch tab jab user type kare." data-desc-en="A server component reads the menu and sends HTML. loading, error, empty, and ready are separate. A secret does not reach the browser. A client fetch is for when the user types." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Data fetching — Next.js</title>
   <meta name="description" content="Server component menu padh kar HTML bhejta hai. loading, error, empty, aur ready alag hain. Secret browser tak nahi jaata. Client fetch tab jab user type kare.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/nextjs/data-fetching/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Data fetching — Next.js">
+  <meta property="og:description" content="Server component menu padh kar HTML bhejta hai. loading, error, empty, aur ready alag hain. Secret browser tak nahi jaata. Client fetch tab jab user type kare.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/nextjs/data-fetching/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Data fetching — Next.js">
+  <meta name="twitter:description" content="Server component menu padh kar HTML bhejta hai. loading, error, empty, aur ready alag hain. Secret browser tak nahi jaata. Client fetch tab jab user type kare.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

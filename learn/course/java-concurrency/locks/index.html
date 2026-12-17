@@ -25,6 +25,15 @@
   </script>
   <title>Locks — Java Concurrency &amp; Multithreading</title>
   <meta name="description" content="ReentrantLock lock aur unlock maangta hai. finally unlock bhoolne se bachata hai. Same thread har lock ka unlock karti hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/java-concurrency/locks/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Locks — Java Concurrency &amp; Multithreading">
+  <meta property="og:description" content="ReentrantLock lock aur unlock maangta hai. finally unlock bhoolne se bachata hai. Same thread har lock ka unlock karti hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/java-concurrency/locks/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Locks — Java Concurrency &amp; Multithreading">
+  <meta name="twitter:description" content="ReentrantLock lock aur unlock maangta hai. finally unlock bhoolne se bachata hai. Same thread har lock ka unlock karti hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

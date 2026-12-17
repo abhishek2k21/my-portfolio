@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Business Emails — English: Zero to Expert" data-title-en="Business Emails — English: Zero to Expert" data-desc-hi="Friday 4 baje ka demo confirm kar raha hoon. Pehli line kaam hai. Subject mein kaam. Pehli line mein ask ya confirm. Ek context sentence. Deadline. Thank you. Dear Sir aur hope this finds you well ki zaroorat nahi." data-desc-en="I am writing to confirm Friday's demo at 4 The first line confirms Friday's demo at 4. The job is in the first line. The subject names the work. The first line is the ask or the confirmation. One context sentence. A deadline. Thank you. You do not need Dear Sir or hope this finds you well." data-chapter="true">
+<html lang="hi" data-title-hi="Business Emails — English: Zero to Expert" data-title-en="Business Emails — English: Zero to Expert" data-desc-hi="Friday 4 baje ka demo confirm kar raha hoon. Pehli line kaam hai. Subject mein kaam. Pehli line mein ask ya confirm. Ek context sentence. Deadline. Thank you. Dear Sir aur hope this finds you well ki zaroorat nahi." data-desc-en="I am writing to confirm Friday's demo at 4 The first line confirms Friday's demo at 4. The job is in the first line. The subject names the work. The first line is the ask or the confirmation. One context sentence. A deadline. Thank you. You do not need Dear Sir or hope this finds you well." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Business Emails — English: Zero to Expert</title>
   <meta name="description" content="Friday 4 baje ka demo confirm kar raha hoon. Pehli line kaam hai. Subject mein kaam. Pehli line mein ask ya confirm. Ek context sentence. Deadline. Thank you. Dear Sir aur hope this finds you well ki zaroorat nahi.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/business-emails/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Business Emails — English: Zero to Expert">
+  <meta property="og:description" content="Friday 4 baje ka demo confirm kar raha hoon. Pehli line kaam hai. Subject mein kaam. Pehli line mein ask ya confirm. Ek context sentence. Deadline. Thank you. Dear Sir aur hope this finds you well ki zaroorat nahi.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/business-emails/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Business Emails — English: Zero to Expert">
+  <meta name="twitter:description" content="Friday 4 baje ka demo confirm kar raha hoon. Pehli line kaam hai. Subject mein kaam. Pehli line mein ask ya confirm. Ek context sentence. Deadline. Thank you. Dear Sir aur hope this finds you well ki zaroorat nahi.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

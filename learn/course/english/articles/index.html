@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Articles — English: Zero to Expert" data-title-en="Articles — English: Zero to Expert" data-desc-hi="Pehli baar kisi bug ki baat hai, isliye a. Dono ko pata ho to the. A aur an pehli baar ya koi ek cheez. The jab dono ko pata ho kaun si. Kuch nouns bina article ke: I work on payments. I work on the payments mat bolo jab tak koi khaas program na ho." data-desc-en="I raised a bug This is a first mention of a bug, so a is enough. When both people know which bug, use the. A and an are for a first mention or for one of a type. The is for the one both people can point to. Some nouns take no article: I work on payments. Do not say I work on the payments unless you mean one specific program." data-chapter="true">
+<html lang="hi" data-title-hi="Articles — English: Zero to Expert" data-title-en="Articles — English: Zero to Expert" data-desc-hi="Pehli baar kisi bug ki baat hai, isliye a. Dono ko pata ho to the. A aur an pehli baar ya koi ek cheez. The jab dono ko pata ho kaun si. Kuch nouns bina article ke: I work on payments. I work on the payments mat bolo jab tak koi khaas program na ho." data-desc-en="I raised a bug This is a first mention of a bug, so a is enough. When both people know which bug, use the. A and an are for a first mention or for one of a type. The is for the one both people can point to. Some nouns take no article: I work on payments. Do not say I work on the payments unless you mean one specific program." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Articles — English: Zero to Expert</title>
   <meta name="description" content="Pehli baar kisi bug ki baat hai, isliye a. Dono ko pata ho to the. A aur an pehli baar ya koi ek cheez. The jab dono ko pata ho kaun si. Kuch nouns bina article ke: I work on payments. I work on the payments mat bolo jab tak koi khaas program na ho.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/articles/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Articles — English: Zero to Expert">
+  <meta property="og:description" content="Pehli baar kisi bug ki baat hai, isliye a. Dono ko pata ho to the. A aur an pehli baar ya koi ek cheez. The jab dono ko pata ho kaun si. Kuch nouns bina article ke: I work on payments. I work on the payments mat bolo jab tak koi khaas program na ho.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/articles/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Articles — English: Zero to Expert">
+  <meta name="twitter:description" content="Pehli baar kisi bug ki baat hai, isliye a. Dono ko pata ho to the. A aur an pehli baar ya koi ek cheez. The jab dono ko pata ho kaun si. Kuch nouns bina article ke: I work on payments. I work on the payments mat bolo jab tak koi khaas program na ho.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

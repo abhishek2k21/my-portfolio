@@ -2,210 +2,155 @@
 title: "Cache, lock, and rate"
 slug: redis-patterns
 section: nosql-kafka
-description: "Cache-aside misses the first time, a lock tells the second request busy, and a rate stops after 2. No Redis process is running."
-tags: ["redis", "cache-aside", "lock", "rate-limit"]
-code: java
+description: "The first GET is a miss, then SET EX fills the cache. NX PX is a lock. INCR and EXPIRE are a rate limit."
+tags: ["redis", "cache", "lock", "rate-limit"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-If you read the menu from the store on every request, the store starts to hurt. If two people take one seat together, the booking is created twice. If one user sends a third request, the limit means nothing. Three helpers show up every day, and none of them is the business row. An interviewer asks for the miss, the owner, and the burst of a fixed window. Where you'll see this in a real job, a screen reads from a cache, a seat takes one owner lock, and a pay route keeps its own count.
+The card fee lives in the database. If every request reads that row, the database gets tired. A cache keeps a copy after the first miss. If two requests write the card together, one update can be lost. A lock lets one of them in. If login arrives a hundred times a second, a rate limit stops it. An interviewer asks for the miss, NX, and the window. Where you'll see this in a real job, these three patterns sit next to the session.
 
 ## Definition
 
-Cache-aside, a lock, and a rate limit are three patterns. Cache-aside means the app looks at the cache first, reads the store on a miss, and fills the cache. A lock means one owner of one key, and the second request is busy. A rate limit means how many requests are allowed in one window. The English names are cache-aside, lock, and fixed window.
+Cache-aside means you read the cache first, read the database on a miss, then fill the cache. A lock is a key that is set only when it does not already exist. A rate limit is how many calls are allowed in one window. In English these are cache-aside, a lock, and a rate limit.
 
-A small example: `menu:1` is a `miss` the first time and fills `idli`. The second time is a `hit`. On `seat:A1`, `req-2` hears busy. The third hit is `rate limited`.
+A small example: `GET card:1` is nil. The database returns Meera and 40. `SET card:1 Meera|40 EX 30` keeps the copy. The second GET returns that copy.
 
 ## How it works
 
-### Cache first, then the store
+### Miss, then a copy
 
-In cache-aside the cache itself does not know the store. The application does. That is why the name is aside, the app beside the cache. An LRU get only looked inside and did not insert on a miss. Here a miss fills from the store. LRU decides who leaves. Cache-aside decides what happens on a miss. One class can hold both. Understand them apart first. The first line is `miss menu:1 fill=idli`. The second call is a hit because the first one filled the cache. The store was not read again. That is the benefit.
+The first `GET card:1` returns nil. Nil means the key is absent. You read the row from the database. Then you write `SET card:1 Meera|40 EX 30`. `EX 30` gives the copy 30 seconds. The second GET does not touch the database. When the time ends, the key is gone and the next read is a miss again. That is on purpose. Do not keep an old fee in the cache forever.
 
-The cost is that the store can change and the cache can show the old value. Stale means an old truth. A TTL or a delete of the cache on update stops this. This program has no TTL and the store does not change. The hit is always `idli`. How long stale is acceptable is a product decision. There is no number here.
+The cache is not the source. The database is the source. When the fee changes, `DEL` the key, or keep `EX` short so the old copy dies soon. Do neither, and the screen shows the old fee.
 
-If you write the cache and forget the store, a restart loses the data. Write the store first, then delete the cache key, so the next read fills from the store. Two writers can store two values if you update the cache yourself. This program only reads. Write-through, where the cache itself writes the store, is a different pattern and is not shown here.
+### A lock with NX and PX
 
-A stampede is many requests missing together and all hitting the store. One reader should touch the store. The rest should wait. We have one thread, so that code is not here.
+`SET lock:card:1 token NX PX 5000` returns OK only when the key is absent. `NX` means not exists. `PX 5000` is a life of 5000 milliseconds. The second request runs the same command and hears nil, because the key is already there. Nil means busy. The first request does the work and then `DEL lock:card:1`, but only when the value is still its token. When the time ends, the lock opens by itself, so a crash does not leave the key stuck.
 
-### The lock value is the owner
+This is one Redis key. Two app processes see that same key. A local variable is invisible to the other process.
 
-A lock is a key whose value is the owner. On `seat:A1`, `req-1` is ok the first time. The second time the key exists, so busy. Unlock deletes the key only when the owner is `req-1`. Someone else unlocking is denied. This stops the seat-booking race inside one process. Across two machines this map is not enough, because the other machine has another map. Shared Redis becomes the lock when everyone looks at the same key. Here there is one map.
+### A rate window
 
-A lock needs a TTL when the owner crashes and never unlocks. Without a TTL the seat stays busy forever. TTL is not in this program, because of the clock. After expiry a second owner can take it, even if the first is still working. That is a second risk. Keep the TTL short and keep the work safe to run twice. The same work twice being safe is called idempotent.
+`INCR rate:user:7` grows the count. On the first call, `EXPIRE rate:user:7 60` starts the window. When the count passes 2, the request stops. After 60 seconds the key dies and the window is new. This is a fixed window. A sliding window is not in this chapter. A fixed window can allow twice as much across the boundary of two minutes. For a start, this is enough.
 
-A wrong unlock is a `DEL` that does not look at the owner. The first lock expired, a second owner arrived, and the old process deletes the new lock. The value should be the owner and the delete should compare. In Redis that compare is a Lua script or an atomic command. Our one thread has no middle, and the compare is still there so the rule shows. `synchronized` stays inside one process. This is a model of a distributed lock, not a distributed system. Two JVMs did not run.
+Jedis sends these same commands from Java. `setex` is `SET` plus `EX`. `get` is `GET`. The CLI and the client talk to one server.
 
-### A fixed window counts to 2
-
-A fixed window is a count that starts at zero and grows up to the limit. The limit is 2. The lines are `allowed 1/2`, `allowed 2/2`, then `rate limited`, and the count stops. There is no clock here. A real window of one second or one minute would reset the count. This print is only the count.
-
-A burst sits on the edge. Two requests at the end of one window and two at the start of the next can pass even when the limit is 2, so four get through. A sliding window keeps each request time and reduces that burst. We did not write sliding.
-
-Build the rate key on purpose. `user:7` is different from `user:8`, or one user limits another. Our demo is one counter, with no user id. A format such as `rate:user:7:pay` can also hold the minute, so a reset is a new key. A 429, a queue, or a drop is a separate decision. Our print says `rate limited`, not an HTTP status. Retry seconds need a clock, and this program has none.
-
-| | Cache-aside | Lock | Fixed window |
+| | Cache-aside | Lock | Rate limit |
 | --- | --- | --- | --- |
-| What it is | On a miss, fill from the store | One key, one owner | One count, up to a limit |
-| Syntax | `miss` then `hit menu:1=idli` | `lock ok` then `lock busy` | `allowed 1/2` then `rate limited` |
-| When to use | The same read, again and again | One seat, one owner | A count of one user's requests |
-| Speed or memory | The second read does not touch the store | One map, not many machines | Only the count, not the time |
-| Common pitfall | A stale value, the cache is not the source | `DEL` without the owner | Four requests at the edge |
+| What it is | A copy, database is the source | One writer | A cap in a window |
+| Syntax | `GET` then `SET EX` | `SET NX PX` | `INCR` and `EXPIRE` |
+| When to use | A daily read | Writing one card | Login or a public API |
+| Speed or memory | The second read is cheap | One key | One counter |
+| Common pitfall | Leaving an old fee | Forgetting the token check | EXPIRE on every INCR |
 
-Which one should you pick? For a fast repeated read, pick cache-aside and keep the store as the source. For one shared seat, pick a lock whose value is the owner. For a count inside one window, pick a fixed window, and say the burst cost.
+Which one should you pick? Cache-aside for a read, a lock for one writer, and a rate limit for a cap.
 
-Remember three results: `menu:1` miss then hit, `seat:A1` ok then busy then unlock, and allowed twice then limited. Behind them is one Java map, not Redis across many servers. The cache is a copy and the store is the source of truth. A lock is not the booking row. A rate is not the payment row. 2 is a study limit.
+All three can run on one Redis, on different keys. `card:1` is the cache. `lock:card:1` is the lock. `rate:user:7` is the counter. Do not mix the names. The cache value `Meera|40` is one string, because this pattern only needs the whole copy. When profile fields change one at a time, use a hash. That was the previous chapter. The lock value should be a token, not `1`, so you can check your own value before `DEL`. The rate key should be per user. One global key closes every user in one window. Put the login cap on the user, not on the whole world.
 
 ## Example
 
-The first read will touch the store. Will the second line be a hit or another miss? Guess.
+Guess first: is the first GET nil or a value?
 
-```java CacheAsideDemo.java run
-public class CacheAsideDemo {
-    public static void main(String[] args) {
-        // concept-model: cache-aside. Miss reads the store, then fills the cache.
-        java.util.Map<String, String> cache = new java.util.HashMap<>();
-        java.util.Map<String, String> store = new java.util.HashMap<>();
-        store.put("menu:1", "idli");
-        System.out.println(read(cache, store, "menu:1"));
-        System.out.println(read(cache, store, "menu:1"));
-    }
+```sh
+GET card:1
+SET card:1 Meera|40 EX 30
+GET card:1
+SET lock:card:1 token NX PX 5000
+SET lock:card:1 other NX PX 5000
+INCR rate:user:7
+EXPIRE rate:user:7 60
+INCR rate:user:7
+```
 
-    static String read(java.util.Map<String, String> cache, java.util.Map<String, String> store, String key) {
-        if (cache.containsKey(key)) return "hit " + key + "=" + cache.get(key);
-        String value = store.get(key);
-        cache.put(key, value);
-        return "miss " + key + " fill=" + value;
-    }
+Sample:
+
+```output
+(nil)
+OK
+Meera|40
+OK
+(nil)
+(integer) 1
+(integer) 1
+(integer) 2
+```
+
+The first GET is nil, a miss. SET fills the copy. The second GET is Meera|40, a hit. The first lock is OK. The second is nil, busy. The rate is 1, then 2.
+
+The Java client makes the same two calls.
+
+```java
+try (Jedis jedis = new Jedis("localhost", 6379)) {
+    jedis.setex("card:1", 30, "Meera|40");
+    String value = jedis.get("card:1");
 }
 ```
 
-Is the second line a `hit` or a `miss`? Guess.
-**Expected output**
+The 30 in `setex` is the same `EX 30`. `get` is the second read.
 
-```output
-miss menu:1 fill=idli
-hit menu:1=idli
-```
-
-The first call does not find the key in the cache, reads `idli` from the store, and fills the cache. The second call brings `idli` from the cache. The store is not touched again. The cache itself did not go to the store. The app did.
-
-The lock goes to `req-1` first. Will `req-2` hear ok or busy? Guess.
-
-```java RateLimitDemo.java run
-public class RateLimitDemo {
-    public static void main(String[] args) {
-        // concept-model: a lock key, then a fixed window of 2 allows. No Redis server.
-        java.util.Map<String, String> keys = new java.util.LinkedHashMap<>();
-        System.out.println(lock(keys, "seat:A1", "req-1"));
-        System.out.println(lock(keys, "seat:A1", "req-2"));
-        System.out.println(unlock(keys, "seat:A1", "req-1"));
-        int used = 0;
-        used = hit(used, 2);
-        used = hit(used, 2);
-        hit(used, 2);
-    }
-
-    static String lock(java.util.Map<String, String> keys, String key, String owner) {
-        if (keys.containsKey(key)) return "lock busy " + key;
-        keys.put(key, owner);
-        return "lock ok " + key + " owner=" + owner;
-    }
-
-    static String unlock(java.util.Map<String, String> keys, String key, String owner) {
-        if (!owner.equals(keys.get(key))) return "unlock denied";
-        keys.remove(key);
-        return "unlock " + key;
-    }
-
-    static int hit(int used, int limit) {
-        if (used >= limit) {
-            System.out.println("rate limited");
-            return used;
-        }
-        used += 1;
-        System.out.println("allowed " + used + "/" + limit);
-        return used;
-    }
-}
-```
-
-Will the third rate line be allowed or limited? Guess.
-**Expected output**
-
-```output
-lock ok seat:A1 owner=req-1
-lock busy seat:A1
-unlock seat:A1
-allowed 1/2
-allowed 2/2
-rate limited
-```
-
-`req-1` becomes the owner. `req-2` finds the key already there, so busy. Unlock is only `req-1`, with a compare. Then the count is 1, then 2, then it stops. The time window was not simulated. No Redis process ran.
-
-Try it yourself. Let `req-2` unlock while the owner is `req-1`. What will print?
+Try it yourself. The fee in the database is now 50, and the cache still holds `Meera|40`. What does the screen show, and what is the fix?
 
 :::answer
-It will print `unlock denied`. The value is the owner, not an empty flag. A `DEL` without the compare can drop the other lock after expiry. This demo does not print that wrong-owner call, but the method returns that same string.
+The screen shows 40, because GET reads the cache and does not touch the database. The fix is DEL card:1, or a short EX so the copy dies soon. The next GET is a miss and the new fee 50 lands in the cache.
 :::
 
 ## Common mistakes
 
-- Making the cache the source of truth. On restart the copy can be empty, and the store is the real data.
-- Keeping the lock value as only `1`. A `DEL` without the owner drops the other lock.
-- Forgetting the TTL. A crashed owner leaves the seat busy forever.
-- Putting one rate key on every user, so one user stops another.
-- Hiding the burst at the edge of a fixed window. Four requests can pass even when the limit is 2.
+- Treating the cache as the source and skipping `DEL` after a database update.
+- Setting `EXPIRE` on every `INCR`, so the window never ends.
+- Forgetting `NX` on the lock, so the second request also gets OK.
+- Calling `DEL` without checking the token, so you remove someone else's lock.
+- Calling a local `HashMap` a lock. The other process does not see it.
 
 ## Summary
 
-- **Cache-aside.** The first read misses and fills `idli`. The second read is a hit and does not touch the store.
-- **Stale.** If the store changes and the cache is not removed, the old truth shows. This program has no TTL.
-- **Lock.** `req-1` is the owner, `req-2` is busy, and unlock compares before it deletes.
-- **Rate.** After two allows the third line is `rate limited`. This is the count, not a clock.
-- **Helpers.** The cache, the lock, and the rate are not the business row. The store, the booking, and the payment live somewhere else.
+- **Miss.** The first `GET card:1` is nil. The database returns Meera and 40.
+- **Hit.** After `SET ... EX 30`, the second GET returns that copy.
+- **Lock.** `SET key token NX PX 5000` returns OK only for the first request.
+- **Rate.** `INCR` is the count. `EXPIRE` is a 60 second window.
+- **Client.** Jedis `setex` and `get` are the commands the CLI runs.
 
 The next chapter is A topic is a log, where a read does not delete the message and the offset starts at 0.
 
 ## Practice
 
-1. What do the two calls for `menu:1` print?
+1. Two `SET lock:card:1 token NX PX 5000` commands run. What is the second answer?
 
 :::answer
-The first is `miss menu:1 fill=idli`. The second is `hit menu:1=idli`. The store is read only on a miss. The app fills the cache. Stale happens when the store changes and the cache is not removed. TTL is not in this program.
+nil. The first command creates the key and returns OK. The second NX fails, because the key exists. nil means busy. After PX 5000 the key deletes itself.
 :::
 
-2. What is the third request at rate 2, and what is the second lock line?
+2. Why do you not set EXPIRE on every INCR of the rate key?
 
 :::answer
-The third request is `rate limited`. The count stops at 2. The second lock line is `lock busy seat:A1`. Only `req-1` can unlock. The time window was not simulated. A burst can happen at the edge of a fixed window.
+Every INCR would reset the window to 60 seconds. The count would keep growing and the key would never die. Set EXPIRE only on the first call, when the key is new. Then the window really ends.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the flow of cache-aside?
+What is the order of cache-aside?
 ---
-The app looks at the cache first. On a miss it reads the store and puts the value in the cache. The second time is a hit and the store is not touched. The cache itself does not know the store. The benefit is a fast read. The cost is a stale value when the store changes and the cache is not removed. This program has no TTL and the store does not change, so the hit is always idli.
+GET first. On nil, read the database, then SET with EX. The second GET returns the copy and does not touch the database. The database stays the source. When the fee changes, DEL the key, or the screen shows the old fee until EX ends.
 :::
 
 :::qa
-Why should the lock value not be only 1?
+What do NX and PX mean?
 ---
-The owner's name should be the value. Without an owner, `DEL` can drop someone else's lock after expiry. Delete with a compare. A TTL is needed so a crashed owner does not leave the seat busy forever. This code is one map, not many machines. Two JVMs did not run.
+NX sets the key only when it is absent. The second request hears nil. PX is the life in milliseconds. 5000 means five seconds. After a crash the lock opens by itself. DEL only when the value is still your token.
 :::
 
 :::qa
-What is the burst of a fixed window?
+How does a fixed-window rate limit work?
 ---
-Two at the last moment of a window and two at the first moment of the next can pass even when the limit is 2, so four get through. That is a known cost. A sliding window keeps the time of each request and reduces this burst. We only showed the count, not the time. 2 is a study limit.
+INCR rate:user:7 grows the count. The first call sets EXPIRE 60. When the count passes the cap, the request stops. After 60 seconds the key dies. Across the boundary of two windows you can allow twice as much. A sliding window is not in this chapter.
 :::
 
 :::qa
-Why is this not shared Redis?
+How are Jedis and redis-cli related?
 ---
-It is one Java map. Another machine does not see it. The shape is a distributed lock. Two processes did not run. The comment says `concept-model`. A sliding window, a TTL, and HTTP 429 are not in the code. The cache is a copy and the store is the source. The business row is not in these helpers.
+They talk to the same server. setex("card:1", 30, "Meera|40") is SET card:1 Meera|40 EX 30. get is GET. Learn the command in the CLI, then write that same command in the client.
 :::

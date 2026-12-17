@@ -25,6 +25,15 @@
   </script>
   <title>Backpressure and dead-letter queues — System Design</title>
   <meta name="description" content="Capacity 4 pe 6 arrivals mein se 2 reject hote hain. Limit 3 pe counts 1, 3, 0, 5 mein se 2 DLQ jaate hain.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design/backpressure-dlq/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Backpressure and dead-letter queues — System Design">
+  <meta property="og:description" content="Capacity 4 pe 6 arrivals mein se 2 reject hote hain. Limit 3 pe counts 1, 3, 0, 5 mein se 2 DLQ jaate hain.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design/backpressure-dlq/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Backpressure and dead-letter queues — System Design">
+  <meta name="twitter:description" content="Capacity 4 pe 6 arrivals mein se 2 reject hote hain. Limit 3 pe counts 1, 3, 0, 5 mein se 2 DLQ jaate hain.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

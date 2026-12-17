@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Kubernetes — Course" data-title-en="Kubernetes — Course" data-desc-hi="Pod aur node se lekar Deployment, Service, Ingress, probes, HPA, rolling update, Helm, aur kubectl debug." data-desc-en="Pod aur node se lekar Deployment, Service, Ingress, probes, HPA, rolling update, Helm, aur kubectl debug.">
+<html lang="hi" data-title-hi="Kubernetes — Course" data-title-en="Kubernetes — Course" data-desc-hi="Pod aur node se lekar Deployment, Service, Ingress, probes, HPA, rolling update, Helm, aur kubectl debug." data-desc-en="From a pod and a node through Deployments, Services, Ingress, probes, HPA, rolling updates, Helm, and kubectl debug.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,15 @@
   </script>
   <title>Kubernetes — Course</title>
   <meta name="description" content="Pod aur node se lekar Deployment, Service, Ingress, probes, HPA, rolling update, Helm, aur kubectl debug.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/kubernetes/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kubernetes — Course">
+  <meta property="og:description" content="Pod aur node se lekar Deployment, Service, Ingress, probes, HPA, rolling update, Helm, aur kubectl debug.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/kubernetes/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Kubernetes — Course">
+  <meta name="twitter:description" content="Pod aur node se lekar Deployment, Service, Ingress, probes, HPA, rolling update, Helm, aur kubectl debug.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">

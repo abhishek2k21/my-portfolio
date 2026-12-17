@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Public Speaking — English: Zero to Expert" data-title-en="Public Speaking — English: Zero to Expert" data-desc-hi="Good morning. Barah minute, phir sawal. Time bolo, phir rakho. Ek insaan ko dekh kar bolo, poora room nahi. Comma pe ruko. Aakhri line wahi ask dobara. Nervous sorry se mat kholo." data-desc-en="Good morning. I will take twelve minutes, then questions Good morning. Twelve minutes, then questions. Name the time, then keep it. Look at one person, not the whole room. Pause at the comma. The last line repeats the ask. Do not open with a nervous sorry." data-chapter="true">
+<html lang="hi" data-title-hi="Public Speaking — English: Zero to Expert" data-title-en="Public Speaking — English: Zero to Expert" data-desc-hi="Good morning. Barah minute, phir sawal. Time bolo, phir rakho. Ek insaan ko dekh kar bolo, poora room nahi. Comma pe ruko. Aakhri line wahi ask dobara. Nervous sorry se mat kholo." data-desc-en="Good morning. I will take twelve minutes, then questions Good morning. Twelve minutes, then questions. Name the time, then keep it. Look at one person, not the whole room. Pause at the comma. The last line repeats the ask. Do not open with a nervous sorry." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Public Speaking — English: Zero to Expert</title>
   <meta name="description" content="Good morning. Barah minute, phir sawal. Time bolo, phir rakho. Ek insaan ko dekh kar bolo, poora room nahi. Comma pe ruko. Aakhri line wahi ask dobara. Nervous sorry se mat kholo.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/public-speaking/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Public Speaking — English: Zero to Expert">
+  <meta property="og:description" content="Good morning. Barah minute, phir sawal. Time bolo, phir rakho. Ek insaan ko dekh kar bolo, poora room nahi. Comma pe ruko. Aakhri line wahi ask dobara. Nervous sorry se mat kholo.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/public-speaking/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Public Speaking — English: Zero to Expert">
+  <meta name="twitter:description" content="Good morning. Barah minute, phir sawal. Time bolo, phir rakho. Ek insaan ko dekh kar bolo, poora room nahi. Comma pe ruko. Aakhri line wahi ask dobara. Nervous sorry se mat kholo.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

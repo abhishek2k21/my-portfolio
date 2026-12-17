@@ -2,178 +2,150 @@
 title: "Store kaise chunen"
 slug: choosing-a-store
 section: nosql-kafka
-description: "Balance table mein, badalta menu document mein, session ek key mein, aur events log mein. Koi database process nahi chal raha."
-tags: ["nosql", "sql", "redis", "kafka"]
-code: java
+description: "Sawaal pehle aata hai. Balance table hai, menu document hai, session key hai, aur events log hain."
+tags: ["nosql", "choice", "store"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Product ka naam pehle bol doge to sawal baad mein dhoondhna padega. Balance galat ho jaaye to bill galat hai. Menu ka shape har hafte badle to table ki migration dukhti hai. Session har request par table se aaye to woh read slow ho jaati hai. Interviewer job pehle maangta hai, naam baad mein. Asli job mein ek order row bhi hai aur document bhi, par source ek rehta hai aur bill copy se nahi banta.
+Ek order mein balance, menu, session, aur events chaaron hain. Charon ko ek database mein daaloge to ya to join dukhega ya dubara padhna tootega. Sawaal alag hai to shape alag hai. Interviewer chaar facts sun kar chaar stores nahi maangta. Woh poochta hai kaun sa fact kis command se seedha hai. Asli job mein bill table se aata hai, screen document se, login key se, aur paid event log se.
 
 ## Definition
 
-Store choose karne ka sawal yeh hai ki data par kya karna hai. English mein ise choosing a store kehte hain. Balance sahi rehna chahiye jab kai updates hon, to table. Menu ka shape badle aur ek screen ek read chahe, to document. Sirf ek key se latest value, to key-value. Purani events dubara padhni hon, to log.
+Store chunna ka matlab hai roz wale sawal ki command pehle likhna, product ka naam baad mein. Balance update ek row hai. Menu ek JSON document hai. Session ek key hai. Events ek append-only log hain. English mein is faisle ko data model choice kehte hain. Ek id, jaise `o1`, kai shapes mein ho sakti hai. Source ek hona chahiye.
 
-Chhota example: `o1` Asha total 180 ek row hai. Wahi id document mein `items=idli` hai. Dono prints ek order ki hain, do sawal hain.
+Chhota example: `SELECT balance FROM accounts WHERE id = 7` bill hai. `findOne` menu hai. `GET session:s1` login hai. Consumer `paid` padhta hai.
 
 ## How it works
 
-### Job pehle, naam baad mein
+### Char sawaal
 
-Chaar jobs chaar stores se judti hain. Jo balance sahi rehna chahiye, woh relational table mein jaata hai, kyunki transaction aur constraints hain. Jis menu ka shape badalta hai, woh document store mein jaata hai, kyunki fields har document par same nahi. Session ek key se key-value mein jaata hai, kyunki andar ki query nahi chahiye. Order events kai readers ko dena log hai, kyunki woh dubara padhenge. Koi port nahi khulta.
+Balance galat nahi ho sakta. Do updates ek ko kho dein to paise galat hain. Table aur transaction yahi bachate hain. Redis ki key yahan loss hai, kyunki eviction copy mita sakti hai. Document par shared balance bhi lost update ka risk hai. Isliye balance relational table mein rehta hai.
 
-Naye project par chaaron ko day one par mat kholna. Sabse bada sawal pehle. Balance hi business ho to table se shuru karo. Session baad mein key-value ho sakta hai jab load aaye. Chaar databases chaar failures hain. Doosra store tab jodo jab pehla sawal mehnga kare. Fashion se nahi.
+Menu ek screen par naam aur prices ek saath maangta hai. `findOne` woh document laata hai. Table mein yahi menu kai joins ban sakta hai. Document tab theek hai jab menu chhota ho aur isi restaurant ka ho. Shehar shared ho to id se jodo. Yeh pehle chapter ka rule hai.
 
-Har store ka ek bura sawal yaad rakho. Table par bahut flexible nested menu document mein seedha baithta hai. Document par shared balance baar baar update hona lost update ka risk hai. Key-value par price range har value padhti hai. Log par sirf latest session dhoondhna offset se chalna hai, seedha key nahi. Graph is chaar jobs mein nahi hai. Roz ka catalog aksar graph nahi maangta. Do ya teen hop, jaise kaun si cheezein aksar saath kharidi gayin, tab graph ya careful SQL. Ek hop foreign key hai.
+Session ek key se ek user id maangta hai. `GET session:s1` seedha hai. Ise table mein rakhoge to har request ek row padhegi jiski zindagi chhoti hai. Key par `EX` laga do to session khud marta hai.
 
-### Ek order, do sawal, ek source
+Events dubara padhne hote hain. Billing aur analytics dono `paid` chahte hain. `LPOP` ek ko dekar mita deta hai. Topic padhne par message rakhta hai. Isliye events log mein hain.
 
-Row mein total 180 hai, items nahi. Document mein items idli hai, balance ka constraint nahi. Row tab chuno jab join aur balance update ho. Document tab chuno jab ek read poora menu de. Data ek hai, sawal do hain. Ek copy doosri se ban sakti hai, par source ek honi chahiye. Do sources do sach banate hain.
+### Ek id, ek source
 
-Sync do stores ke beech event se ho sakta hai. Table update, phir log par event, phir document update. Yeh at least once ho sakta hai, isliye document update idempotent honi chahiye. Bina id ke doosri event menu ko do baar badal degi. Jab sync likho, `pay-9` jaisi id use karo. Is program mein sync ka code nahi hai. Sirf do shapes hain.
+`o1` table mein balance ho sakta hai aur document mein menu. Dono par bill mat padho. Menu ki price screen ke liye hai. Pakka balance table ka hai. Do sources do sach ban jaate hain. Cache copy ho sakti hai, source nahi. Log event ka record hai, balance ki jagah nahi.
 
-Balance ka source table hai. Menu screen document se padh sakti hai agar thodi purani price chal jaaye. Bill banate waqt table se padho, document se nahi, warna galat total. Yeh denormalize ka trade hai. Screen ke neeche likh sakte ho ki price kuch second purani ho sakti hai. Bill par woh line mat likho.
+Naya feature aaye to pehle sawaal likho. "Kya main yeh dubara padhunga?" Haan ho to log. "Kya yeh ek key hai?" Haan ho to Redis. "Kya yeh ek screen ka record hai?" Haan ho to document. "Kya galat update nuksan hai?" Haan ho to table.
 
-Session ka source key-value ho sakta hai kyunki loss bardasht hai. User dubara login karega. Balance ka source key-value nahi, kyunki eviction cache mein data loss hai. Log history ka source hai, latest balance ka nahi, jab tak aap saari events dubara na jodo. Woh jodna har request par mat chalao.
-
-### Doosra store signal maangta hai
-
-Pehla store jab tak sawal seedha kare, use rakho. Session har request par table se aaye aur slow ho, tab key-value. Menu ki nayi field har hafte table badalne ko kahe, tab document lo. Order events kai services ko chahiye aur table poll ho, tab log. Signal ke bina doosra store resume ke liye hai. Tool ka naam signal ke baad bolo.
-
-Doosra store backup, monitor, aur on-call badhata hai. Chhoti team ke liye ek table kai stores se zyada door tak chal sakta hai. JSON column table ke andar menu rakh sakta hai jab tak load alag na ho. Yeh beech ka rasta hai. Seedha cluster mat jump karo.
-
-Consistency ka matlab yahan yeh hai ki do reads ek jaise hon ya nahi. Balance par strong chahiye. Menu par stale chal sakta hai. Cache lagane se har screen strong nahi rehti. Cache stale laata hai. Screen ke hisaab se bolo. Poori app ko strong ya poori app ko eventual mat kehdo. Eventual ka matlab der se mil jaayega. Kabhi nahi yeh nahi. Kitni der, yahan number nahi.
-
-Table ki transaction kai rows ko ek saath sahi rakhti hai. Document ka ek document atomic ho sakta hai. Kai documents kai engines mein ek transaction nahi hote. Balance jo kai rows chhue, table. Menu jo ek document ho, document. Kai documents ka balance ek transaction maange to aap table ki taraf jaa rahe ho.
-
-Log product se shuru karte hain. Ulta karo. Sawal events dubara padhna hai, shape log hai, product Kafka ho sakta hai ya koi aur log. Redis tab jab key-value chahiye. Mongo tab jab document chahiye. Postgres tab jab table chahiye. Naam badal sakta hai. Shape sawal se judi rehti hai. Version aur license is chapter mein nahi hain. Programs un products ko import nahi karte. Comment `concept-model` hai. Koi database process nahi chal raha.
-
-| | Table | Document | Key-value | Log |
+| | Table | Document | Key | Log |
 | --- | --- | --- | --- | --- |
-| Kya hai | Rows, joins, transaction | Flexible fields, ek read | Ek key, latest value | Append-only events |
-| Syntax | `total=180` wali row | `items=idli` | session ek key | fan out order events |
-| Kab use karo | Balance sahi rehna ho | Menu ka shape badle | Loss chale, jaise login | Kai readers dubara padhen |
-| Speed ya memory | Kai rows ek saath | Poora document uth-ta hai | Badi value har get par | History tab tak jab retention ho |
-| Common pitfall | Har hafte naya column | Shared balance lost update | Price ki range | Latest value offset se |
+| Kya hai | Row aur transaction | JSON record | Ek key, ek value | Append-only events |
+| Syntax | `SELECT` | `findOne` | `GET` | consumer |
+| Kab use karo | Balance | Menu | Session | `paid` dubara |
+| Speed ya memory | Update pakka | Ek read | Seedha | Do readers |
+| Common pitfall | Menu ke liye paanch joins | Balance copy | City search | Log ko queue samajhna |
 
-Kaun sa chunoon? Balance table. Badalta menu document, ya pehle JSON column. Session key-value. Events log. Doosra store tab jab pehla dukhe.
+Kaun sa chunoon? Har fact ka sawaal alag likho. Ek database charon ke liye majboori nahi hai.
+
+Ek chhote app mein do stores kaafi hain: table aur Redis. Document aur log tab jodo jab menu mota ho ya do consumers events maangein. Chaar products day one par mat kholna. Har naya store backup, password, aur on-call laata hai. Pehle sawaal likho. Agar `SELECT` aur `GET` se kaam chalta hai to ruk jao. Cassandra tab aata hai jab ek key ke neeche bahut saari ordered rows hon aur join ki zaroorat na ho. Agle chapter mein wahi partition key aur clustering hai. Yahan uska naam mat yaad karo jab tak sawaal events ki lambi timeline na ho. Graph tab aata hai jab sawaal `kaun kis se juda hai` roz chale. Menu aur balance us sawaal mein nahi hain. Jab team naya store maange, unse command likhwao. Command na bane to store ki zaroorat nahi. Yeh ek line interview mein bhi kaam karti hai, kyunki aap product ka naam ratta nahi maarte. Sawaal likhe bina Redis ya Kafka bolna adhoora jawab hai. Pehle yeh likho: main yeh fact kaise padhunga. Phir command likho. Naam uske baad aayega. Command ke bina naam yaad rakhna interview mein kamzor padta hai, kyunki sawaal tool ka nahi, fact ka hota hai. Fact ka naam lo, phir uski command likho.
 
 ## Example
 
-Chaar jobs chaar lines hain. Session key-value hai ya log, guess karo.
+Chaar commands, chaar sawaal. Pehle socho kaun si command balance hai.
 
-```java PickStoreDemo.java run
-public class PickStoreDemo {
-    public static void main(String[] args) {
-        // concept-model: the job picks the store. This is not a running cluster.
-        System.out.println("job=balances that must stay correct -> relational tables");
-        System.out.println("job=menu whose shape changes -> document store");
-        System.out.println("job=session lookup by one key -> key-value");
-        System.out.println("job=fan out order events -> log");
-    }
-}
+```sql
+CREATE TABLE accounts (id INTEGER PRIMARY KEY, balance INTEGER NOT NULL);
+INSERT INTO accounts (id, balance) VALUES (7, 40);
+SELECT balance FROM accounts WHERE id = 7;
 ```
-
-Teesri line key-value hai ya table? Guess karo.
-**Expected output**
 
 ```output
-job=balances that must stay correct -> relational tables
-job=menu whose shape changes -> document store
-job=session lookup by one key -> key-value
-job=fan out order events -> log
+balance
+40
 ```
 
-Balance table hai. Badalta menu document hai. Session ek key hai. Events log hain. Koi cluster nahi chala. Product ka naam in lines mein nahi hai. Shape hai.
-
-Ek order do tarah se print hota hai. Row mein items hain ya total, guess karo.
-
-```java SqlOrDocDemo.java run
-public class SqlOrDocDemo {
-    public static void main(String[] args) {
-        // concept-model: the same order as a row and as a document.
-        System.out.println("row orders id=o1 user=Asha total=180");
-        System.out.println("document id=o1 user=Asha items=idli");
-        System.out.println("choose row when you join and update a balance");
-        System.out.println("choose document when one read should return the whole menu");
-    }
-}
+```javascript
+db.restaurants.findOne({ _id: "r1" }, { menu: 1 })
 ```
 
-Document line total 180 hai ya items idli? Guess karo.
-**Expected output**
+```sh
+GET session:s1
+```
 
 ```output
-row orders id=o1 user=Asha total=180
-document id=o1 user=Asha items=idli
-choose row when you join and update a balance
-choose document when one read should return the whole menu
+user42
 ```
 
-Dono ki id `o1` hai. Row total rakhti hai, balance update ke liye. Document items rakhta hai, ek read ke liye. Bill row se bano. Screen document se chal sakti hai agar price thodi purani ho. Do sources mat kholo.
+```sh
+kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group billing --from-beginning
+```
 
-Khud try karo. Balance Redis mein rakh do, kyunki session wahan chal gaya. Eviction par kya hota hai?
+```output
+created
+paid
+```
+
+`SELECT` balance 40 deta hai. `findOne` menu laata hai. `GET` session ki user id deta hai. Consumer `created` phir `paid` dikhata hai, aur message nahi mitaata. Bill `SELECT` se aata hai, menu document se nahi.
+
+Khud try karo. Session Redis mein hai aur balance bhi Redis mein rakh do. Kya galat ho sakta hai?
 
 :::answer
-Eviction balance mita sakti hai. Session ka loss chal jaata hai, user dubara login karega. Paisa ka source table hai. Log bhi latest balance nahi hai jab tak saari events na jodo. Woh jod har request par mat chalao.
+Eviction ya EX session ki tarah balance ki key mita sakta hai. Paise gayab ho jaate hain. Session ka loss dubara login se theek hota hai. Balance ka loss theek nahi hota. Balance table mein rakho.
 :::
 
 ## Common mistakes
 
-- Product ke naam se shuru karna, phir sawal dhoondhna. Shape pehle likho.
-- Day one par chaar databases khol dena. Pehla store jab tak seedha kare, use rakho.
-- Bill ko document se padhna jab price thodi purani ho sakti hai. Bill source se banta hai.
-- Balance ko key-value mein rakhna. Eviction copy hata deti hai.
-- Do stores ke sync ko bina id ke chhod dena. Doosri event menu do baar badal deti hai.
+- Chaaron facts ko ek product mein daal dena.
+- Menu document se bill padhna jab balance table mein hai.
+- Session ko table ki row bana dena.
+- Events ko `LPOP` se padhna jab do consumers hain.
+- Cache ki copy ko source keh dena.
 
 ## Summary
 
-- **Job.** Balance table, badalta menu document, session key-value, aur events log.
-- **Source.** Ek order do prints ho sakta hai. Bill table se banta hai. Screen copy padh sakti hai.
-- **Bura sawal.** Shared balance document par, range key-value par, aur latest session log par seedha nahi.
-- **Signal.** Doosra store tab aata hai jab pehla slow ho, migration dukhe, ya poll ho.
-- **Eventual.** Der se milta hai, kabhi nahi yeh nahi. Balance strong chahiye. Menu stale chal sakta hai.
+- **Sawaal.** Pehle command likho, phir product ka naam.
+- **Balance.** `SELECT` table se aata hai, kyunki update galat nahi ho sakta.
+- **Menu.** `findOne` ek document laata hai.
+- **Session.** `GET session:s1` user id deta hai aur `EX` use mita sakta hai.
+- **Events.** Consumer `paid` padhta hai aur message rakhta hai.
 
 Agla chapter Cassandra hai, jahan partition key node chunti hai aur clustering rows ko order karti hai.
 
 ## Practice
 
-1. Balance kis store mein rakhoge, aur session kahan chal sakta hai?
+1. Balance aur session alag stores mein kyun hain?
 
 :::answer
-Balance relational table mein, kyunki updates sahi rehni chahiye. Session key-value mein chal sakta hai, kyunki loss par user dubara login karega. Redis eviction balance ke liye loss hai. Document par shared balance lost update ka risk hai.
+Balance galat nahi ho sakta, isliye SELECT wali table use karti hai. Session ek key hai aur thodi der mein mar sakta hai, isliye GET aur EX theek hain. Redis eviction balance ke liye loss hai. Session ke liye dubara login kaafi hai.
 :::
 
-2. Ek order row aur document dono kyun ho sakta hai?
+2. `o1` document aur table dono mein ho to bill kahan se padhoge?
 
 :::answer
-Sawaal do hain. Balance update row hai. Poora menu ek read document hai. Id `o1` dono par hai. Source ek rakho. Bill document se mat padho. Screen purani price dikha sakti hai. Do sources do sach hain.
+Table se. Document menu dikhane ke liye hai. Balance ki source table hai. Document se bill padhoge to purani price dikh sakti hai. Ek fact ki ek source rakho.
 :::
 
 ## Interview Q&A
 
 :::qa
-Store choose karne ka pehla sawal kya hai?
+Store chunne ka pehla kadam kya hai?
 ---
-Data par kya karna hai. Balance sahi rakhna table. Menu ka shape badalna aur ek read document. Ek key ki latest value key-value. Purani events dubara log. Product ka naam baad mein aata hai. Kafka tab jab log chahiye. Redis tab jab key chahiye. Naam se shuru karoge to sawal dhoondhne lagenge. Shape pehle likho.
+Roz wala sawaal likho aur uski command likho. Balance SELECT hai. Menu findOne hai. Session GET hai. Events consumer hain. Product ka naam command ke baad aata hai. Ek database charon sawaal ki majboori nahi hai.
 :::
 
 :::qa
-Ek order do stores mein kyun dikhta hai?
+Balance Redis mein kyun nahi?
 ---
-Kyunki sawal do hain. Row total update ke liye. Document items ek read ke liye. Dono prints ek hi id `o1` hain. Source ek hona chahiye. Bill table se bano. Screen document se chal sakti hai agar price thodi purani ho. Sync ho to event id lagao, varna do baar badlega.
+Redis key eviction ya EX se mit sakti hai. Session ke liye yeh theek hai, kyunki user dubara login karta hai. Balance ke liye yeh paise gayab kar deta hai. Table transaction do updates ko ek saath rakhti hai. Shared balance document par bhi lost update ka risk hai.
 :::
 
 :::qa
-Key-value balance ka source kyun nahi?
+Events list mein kyun nahi?
 ---
-Eviction copy hata deta hai. Balance ka hona zaroori hai. Session ka loss chal jaata hai, user dubara login karega. Isliye session key-value mein ho sakta hai, balance nahi. Log bhi latest balance ka source nahi jab tak aap saari events na jodo. Woh jodna har request par mat chalao. Table source hai jahan update sahi rehna ho.
+LPOP item mita deta hai. Billing aur analytics dono ko paid chahiye. Topic consumer message rakhta hai aur doosra group dubara padhta hai. Queue ek worker ke liye hai. Do readers ke liye log hai.
 :::
 
 :::qa
-Eventual ka matlab kya hai?
+Ek id kai shapes mein ho to source kaun hai?
 ---
-Der se do reads mil jaate hain. Kabhi nahi yeh nahi. Kitni der, is chapter mein number nahi. Balance par strong chahiye. Menu stale chal sakta hai. Cache lagane se table ki strong consistency har screen par nahi rehti. Screen ke hisaab se bolo. Poori app ko ek shabd mat do.
+Har fact ki ek source. o1 ka balance table hai. Menu document hai. Cache copy ho sakti hai, source nahi. Log event ka record hai, balance ki jagah nahi. Do jagah se bill padhoge to do sach ban jaate hain.
 :::

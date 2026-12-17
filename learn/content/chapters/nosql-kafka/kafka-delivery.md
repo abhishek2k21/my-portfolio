@@ -2,182 +2,144 @@
 title: "Delivery teen tarah"
 slug: kafka-delivery
 section: nosql-kafka
-description: "Commit pehle ho to message kho sakta hai. Process pehle ho to message dohra sakta hai. Exactly once ek boundary maangta hai. Koi broker process nahi chal raha."
-tags: ["kafka", "delivery", "idempotent", "offset"]
-code: java
+description: "Commit pehle ho to message kho sakta hai. Kaam pehle ho to message dohra sakta hai. Doosri baar wahi payment id ignore hoti hai."
+tags: ["kafka", "delivery", "commit", "idempotent"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Crash message aur offset ke beech aa sakta hai. Offset pehle badal jaaye to kaam chhoot jaata hai. Kaam pehle ho jaaye to wahi payment do baar lag sakta hai. Exactly once ka shabd wire ko promise nahi karta. Interviewer teen crash points aur idempotency key maangta hai. Asli job mein `pay-9` do baar aata hai aur effect ek baar rehta hai, jab tak wahi id store mein yaad rahe.
+Consumer message padh kar payment likhta hai, phir offset commit karta hai. Commit pehle ho aur process crash ho jaye to message kho jaata hai. Process pehle ho aur crash commit se pehle ho to message dohra sakta hai. Doosri baar wahi `pay-12` paise dubara nahi kaatne chahiye. Interviewer at most once, at least once, aur idempotent effect maangta hai. Asli job mein producer `acks=all` rakhta hai aur consumer `commitSync` kaam ke baad karta hai.
 
 ## Definition
 
-Delivery ka sawal yeh hai: crash ke baad message kitni baar process hua. At most once ka matlab hai ek se zyada nahi, par zero ho sakta hai. At least once ka matlab hai kam se kam ek, par do ho sakta hai. Exactly once ka matlab hai effect ek baar, ek boundary ke andar. English mein inhe at most once, at least once, aur exactly once kehte hain. Yeh network ka jadoo nahi hai.
+Delivery ka matlab hai message ka effect kitni baar hota hai. At most once ka matlab hai commit pehle, isliye crash par message kho sakta hai aur dohra nahi. At least once ka matlab hai kaam pehle, isliye dohra sakta hai aur kho nahi. Idempotent effect ka matlab hai doosri delivery naya kaam nahi karti. English mein in teen ko at most once, at least once, aur idempotent kehte hain.
 
-Chhota example: commit phir crash, message lost. Process phir crash commit se pehle, message repeated. `pay-9` do baar aaye to effect count 1 hai.
+Chhota example: pehli delivery `pay-12` likhti hai. Doosri wahi id set mein milti hai aur ignore hoti hai.
 
 ## How it works
 
-### Teen cheezein alag hain
+### Commit ka order
 
-Log par message hai. Aapka effect alag hai, jaise balance. Group ka committed offset alag hai. Crash inke beech ho sakta hai. Aap teeno ko ek atomic box mein tab hi rakh sakte ho jab effect bhi usi system mein ho, jaise doosra Kafka topic. Bahar ka bank, email, ya SMS us box mein nahi aata. Isliye exactly once ka vakya adhoora hai jab tak aap boundary na bolo. Pehla program sirf crash point bolta hai. Balance nahi badalta.
+`enable.auto.commit=true` poll ke baad offset khud commit kar deta hai, kaam khatam hone se pehle. Crash us window mein message kho deta hai. Yeh at most once ki tarah behave karta hai. `enable.auto.commit=false` auto commit band karta hai. Aap payment likhte ho, phir `commitSync` chalate ho. Crash commit se pehle ho to broker wahi offset phir bhejta hai. Message dohra sakta hai. Kho nahi hota. Yeh at least once hai.
 
-Auto commit timer par offset badha deta hai, chahe aapka code message ke beech mein ho. Woh at most once ki taraf jhukta hai agar commit process se pehle ho jaaye. Manual commit aap process ke baad karte ho. Woh at least once ki taraf jhukta hai. Dono tools hain. Dono exactly once nahi hain. Tool ka naam result nahi hai. Result crash point se aata hai.
+`acks=all` producer ko tab tak rokta hai jab tak replicas message likh na lein. `acks=0` producer ko jaldi chhod deta hai aur message broker tak pahunche bina kho sakta hai. Paise wale topic par `all` rakho.
 
-At most once: commit then crash, message lost. Aapne offset badha diya, kaam nahi hua, restart us message ko skip karega. At least once: process then crash before commit, message repeated. Kaam ho gaya, offset purana hai, restart kaam dubara karega. Exactly once line yeh kehti hai ki idempotent effect boundary ke andar chahiye. Woh line magic nahi hai. Woh requirement hai.
+### Doosri baar ignore
 
-Log retention message ko mita de to at least once bhi kho sakta hai. Replay tabhi hai jab message abhi log par ho. At least once ka promise log ki umar tak hai. Uske baad process hua ya nahi, offset se pata chalega, message khud nahi milega.
+At least once duplicate laata hai. Consumer `pay-12` ko ek set mein ya table ki primary key mein yaad rakhta hai. Doosri delivery par key mil jaye to effect nahi hota. Pehli baar paise kat-te hain. Doosri baar method return kar jaata hai. Yahi idempotent effect hai. Broker exactly once ka wada tab bhi aapke database ke commit se juda hota hai. Sirf Kafka ke setting se database do baar nahi bachega.
 
-### Loss aur duplicate alag use cases hain
+Spring ki properties yahi do flags hain. `enable-auto-commit: false` aur `acks: all`. Java consumer `commitSync` tab call karta hai jab database likh chuka ho.
 
-At most once tab choose karo jab duplicate nuksan zyada ho aur loss bardasht ho. Jaise ek metric count jo thoda kam ho to chalega, do baar ho to graph jhoot bole. Payment par yeh mode aksar galat hai, kyunki paisa chhoot jaana bura hai. Mode ko use case se jodo. Har topic par ek hi mode mat chipkao.
-
-Is mode mein us consumer loop ki retry nahi hoti, kyunki offset badal chuka hai. Producer ki retry alag hai. Producer dubara bhej sakta hai agar ack na mile. Consumer ka at most once producer ki retry ko nahi rokta. Dono ends alag hain. Consumer commit early kare aur producer retry kare to phir bhi do messages aa sakte hain, alag offsets par. Shabd at most once sirf us loop ke liye hai jismein commit pehle hai. Poori journey ka promise nahi.
-
-Ek page view kho jaaye to report thodi neeche. Ek page view do baar ho to report upar, jo kabhi zyada bura hota hai. Tab at most once us metric ke liye sahi hai. Code mein hum metric nahi gin rahe. Sirf line print hai. Pehle use case bolo, phir mode. Lost messages ka count alag se chahiye, warna pata nahi chalega ki mode sach mein kho raha hai. Yahan counter nahi hai. Alert ka number invent mat karna.
-
-### Same id, ek effect
-
-At least once payment jaisa kaam tab seh leta hai jab doosri baar safe ho. Warna do baar charge. Safe banane ka tarika idempotent effect hai: same id doosri baar ignore. Pehli apply `pay-9` amount 100. Doosri `duplicate pay-9 ignored`. Count 1. Set ne id yaad rakhi. Bina set ke doosri apply balance ko 200 bana deti. At least once bina idempotency ke sirf duplicate hai, safety nahi.
-
-Id user ka naam nahi hai. Id operation ki hai, `pay-9`. Do alag payments do id. Same payment ki retry same id. Har retry par naya id banaoge to set madad nahi karega aur do baar lagega. Idempotency key stable honi chahiye. Producer aur consumer dono ko pata honi chahiye.
-
-`LinkedHashSet` ka `add` true deta hai jab id nayi ho, false jab pehle se ho. Effect count set ki size hai. Yeh database ki unique key jaisa hai. Set process ki memory hai. Restart par set khali ho to duplicate phir se lag sakta hai. Isliye idempotency store mein honi chahiye, sirf RAM mein nahi, jab process mare. Yahan RAM hai.
-
-Kafka transactions ek aur boundary hain. Consumer offset aur output topic ek transaction mein commit ho sakte hain. Us boundary ke andar effect ek baar hai. Bahar ka HTTP call us transaction mein nahi hai. Email do baar ja sakti hai. Bolo: Kafka ke andar, ya database ki unique key ke andar. Poori duniya nahi.
-
-Exactly once tab sach hai jab aap batao kis cheez ka ek baar. Kafka se padh kar Kafka mein likhna, transaction ke saath, us pipe ke andar ek baar ho sakta hai. Unique payment id ek baar charge kar sakti hai, chahe message do baar aaye. Wire duplicate bhej sakti hai. Effect nahi badlega agar boundary sahi ho. Hamari boundary RAM ka set hai. Process mara, set gaya, doosri apply phir se 100 laga sakti hai. Yeh demo ek run ka hai. Production ka claim nahi. 100 padhai ka amount hai.
-
-| | At most once | At least once | Exactly once |
+| | At most once | At least once | Idempotent effect |
 | --- | --- | --- | --- |
-| Kya hai | Ek se zyada nahi, zero ho sakta hai | Kam se kam ek, do ho sakta hai | Effect ek baar, boundary ke andar |
-| Syntax | commit then crash, message lost | process then crash, message repeated | same id, doosri baar ignore |
-| Kab use karo | Metric jahan duplicate bura ho | Payment jab doosri baar safe ho | Kafka ke andar, ya unique key |
-| Speed ya memory | Retry us loop mein nahi | Dobara kaam, set ya key chahiye | Transaction ya store ki key |
-| Common pitfall | Paisa chhoot jaana | Bina id ke balance 200 | Email ko bhi ek baar keh dena |
+| Kya hai | Commit pehle | Kaam pehle | Doosri baar koi naya kaam nahi |
+| Syntax | auto commit true | `commitSync` kaam ke baad | payment id yaad rakho |
+| Kab use karo | Loss theek ho | Loss theek na ho | Paise, stock |
+| Speed ya memory | Kam wait | Duplicate ho sakta hai | Ek key ka store |
+| Common pitfall | Payment kho dena | Do baar kaatna | Sirf Kafka setting par bharosa |
 
-Kaun sa chunoon? Duplicate graph ko jhoot banaye to at most once. Payment doosri baar safe ho to at least once, stable id ke saath. Effect ek baar tab bolo jab boundary ka naam ho, RAM ka set ek run tak.
+Kaun sa chunoon? Payment par at least once rakho aur id se doosri baar ignore karo.
 
-Comment `concept-model` hai. Teen sentences aur ek set hain. Koi transaction API nahi chali. Koi broker process nahi chal raha.
+`commitSync` ek batch ke baad theek hai jab saare records us batch ke likh chuke hon. Beech mein har record par commit karoge to broker par extra likhai hogi, lekin crash ka window chhota hoga. Shuruat mein batch ka ek commit kaafi hai. `poll` ka timeout 200 millisecond is sample mein hai. Production mein yeh number load se aata hai, yahan se copy mat karna jaise woh niyam ho. `seen` ko database ki unique key se badlo. Table `payments(id primary key)` par doosri insert fail hoti hai, aur wahi ignore hai. Kafka transaction aur database transaction ko ek saath jodna alag design hai. Is chapter ka wada itna hai: kaam pehle, commit baad mein, key se doosri baar rukna. Offset aur payment ek hi database transaction mein hon to crash ke baad dono saath laut-te hain. Woh design bada hai. Yahan order yaad rakho. Pehle ledger, phir offset. Ulta mat karo. Ulta order message kho deta hai.
 
 ## Example
 
-Teen lines teen crash points hain. Commit pehle ho to lost hai ya repeated, guess karo.
+Pehle socho: auto commit true ho aur process beech mein gire to message bachega ya nahi.
 
-```java DeliveryModesDemo.java run
-public class DeliveryModesDemo {
-    public static void main(String[] args) {
-        // concept-model: the crash point changes what the consumer observes. No broker.
-        System.out.println("at-most-once commit then crash -> message lost");
-        System.out.println("at-least-once process then crash before commit -> message repeated");
-        System.out.println("exactly-once needs an idempotent effect inside a boundary");
+```yaml
+spring:
+  kafka:
+    producer:
+      acks: all
+    consumer:
+      enable-auto-commit: false
+      group-id: billing
+```
+
+Consumer kaam ke baad commit karta hai.
+
+```java
+ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(200));
+for (ConsumerRecord<String, String> record : records) {
+    String paymentId = record.key();
+    if (seen.add(paymentId)) {
+        ledger.charge(paymentId);
     }
 }
+consumer.commitSync();
 ```
 
-Pehli line lost hai ya repeated? Guess karo.
-**Expected output**
+Sample jab `pay-12` do baar aaye:
 
 ```output
-at-most-once commit then crash -> message lost
-at-least-once process then crash before commit -> message repeated
-exactly-once needs an idempotent effect inside a boundary
+charged pay-12
+ignored pay-12
 ```
 
-Pehli line offset aage hai aur kaam nahi hua. Restart skip karega. Doosri line kaam ho chuka hai aur offset purana hai. Restart dubara karega. Teesri line requirement hai, magic nahi. Balance is program mein nahi badla.
+`seen.add` pehli baar true hai, isliye charge hota hai. Doosri baar false hai, isliye ignore hota hai. `commitSync` dono ke baad chalta hai. Crash charge ke baad aur commit se pehle ho to `pay-12` phir aayega aur `seen` use ignore karega, agar woh yaad database mein ho. Sirf process ki local set crash par mit jaati hai. Production mein id database ki primary key honi chahiye.
 
-`pay-9` do baar aata hai. Effect count 2 hoga ya 1, guess karo.
-
-```java DuplicateEffectDemo.java run
-public class DuplicateEffectDemo {
-    public static void main(String[] args) {
-        // concept-model: the same payment id twice. A set keeps one effect.
-        java.util.LinkedHashSet<String> done = new java.util.LinkedHashSet<>();
-        System.out.println(apply(done, "pay-9", 100));
-        System.out.println(apply(done, "pay-9", 100));
-        System.out.println("effect count=" + done.size());
-    }
-
-    static String apply(java.util.Set<String> done, String id, int amount) {
-        if (!done.add(id)) return "duplicate " + id + " ignored";
-        return "apply " + id + " amount=" + amount;
-    }
-}
-```
-
-Doosri line apply hogi ya ignored? Guess karo.
-**Expected output**
-
-```output
-apply pay-9 amount=100
-duplicate pay-9 ignored
-effect count=1
-```
-
-Pehli `add` true hai, amount 100 lagta hai. Doosri `add` false hai, ignored. Size 1 hai. Bina set ke balance 200 ho jaata. Yeh RAM hai. Process mara to set gaya. Koi broker guarantee nahi chali.
-
-Khud try karo. Doosri call `pay-10` ho, `pay-9` nahi. Effect count kya hoga?
+Khud try karo. `commitSync` ko `charge` se pehle rakh do aur process beech mein gire. Message ka kya hota hai?
 
 :::answer
-Count 2 hoga. `pay-10` alag operation hai, duplicate nahi. Do payments do ids. Same payment ki retry same id honi chahiye. Nayi id har retry par do baar charge kar deti hai.
+Offset commit ho chuka hai, kaam nahi hua. Broker woh message phir nahi bhejta. Payment kho jaata hai. Yahi at most once hai. Charge pehle karo, phir commitSync.
 :::
 
 ## Common mistakes
 
-- Commit ko process se pehle kar dena aur use exactly once keh dena. Message lost ho sakta hai.
-- At least once bina stable id ke chalana. Doosri apply balance 200 bana deti hai.
-- Har retry par naya id banana. Set use naya payment samajh leta hai.
-- Email ko Kafka transaction ke andar maan lena. HTTP call us box ke bahar hai.
-- RAM ke set ko production ki guarantee keh dena. Restart par set khali ho jaata hai.
+- `enable.auto.commit=true` chhod dena jab payment likhna hai.
+- `commitSync` ko kaam se pehle chala dena.
+- Duplicate ko sirf memory ki set se rokna, jo crash par mit jaati hai.
+- `acks=0` paise wale topic par rakhna.
+- Kafka ki setting ko database ke do baar likhne ka ilaaj maan lena.
 
 ## Summary
 
-- **At most once.** Commit phir crash, message lost. Restart us offset ko skip karta hai.
-- **At least once.** Process phir crash commit se pehle, message repeated. Retention mita de to yeh bhi kho sakta hai.
-- **Id.** `pay-9` do baar aaye to doosri baar ignore. Effect count 1 hai.
-- **Boundary.** Exactly once tab sach hai jab aap Kafka ke andar ya unique key ka naam bolo.
-- **RAM.** Yeh set ek run tak hai. Process mara to doosri apply phir lag sakti hai.
+- **At most once.** Commit pehle ho to crash message kho deta hai.
+- **At least once.** `commitSync` kaam ke baad hai, isliye message dohra sakta hai.
+- **acks.** `all` producer ko tab tak rokta hai jab tak replicas likh na lein.
+- **Id.** `pay-12` doosri baar `seen` mein milta hai aur charge nahi hota.
+- **Store.** Yaad database ki key honi chahiye, sirf process ki set nahi.
 
 Agla chapter Store kaise chunen hai, jahan balance table mein jaata hai, menu document mein, session key mein, aur events log mein.
 
 ## Practice
 
-1. Commit process se pehle ho aur crash ho to kya hota hai?
+1. `enable-auto-commit: false` aur `commitSync` loop ke baad hai. Crash charge ke baad ho. Message phir aata hai ya nahi?
 
 :::answer
-Message lost. Restart use skip karega. Yeh at most once hai. Offset badal chuka hai aur kaam nahi hua. Payment par yeh mode aksar galat hai. Producer ki retry alag end hai.
+Aata hai. Offset abhi commit nahi hua, isliye broker wahi record phir bhejta hai. seen ya database ki key pay-12 ko pehchaan leti hai aur doosri charge nahi karti. Bina us key ke paise do baar katte.
 :::
 
-2. `pay-9` do baar par effect count kya hai?
+2. `acks=all` kya wait karta hai?
 
 :::answer
-1. Pehli line `apply pay-9 amount=100` hai. Doosri `duplicate pay-9 ignored` hai. Set id yaad rakhta hai. RAM restart par khali ho sakta hai. Har retry par naya id mat banao.
+Producer tab tak return nahi karta jab tak leader aur replicas message likh na lein. acks=0 producer ko turant chhod deta hai aur message broker tak pahunche bina kho sakta hai. Payment topic par all rakho.
 :::
 
 ## Interview Q&A
 
 :::qa
-At most once aur at least once ka crash point kya hai?
+At most once aur at least once mein farak kya hai?
 ---
-At most once commit karta hai aur process se pehle gir sakta hai. Offset aage hai, kaam nahi hua, restart skip karega. Loss possible hai. At least once process karta hai aur commit se pehle gir sakta hai. Kaam ho chuka hai, offset purana hai, restart dubara karega. Duplicate possible hai. Retention message mita de to yeh bhi kho sakta hai.
+At most once commit pehle karta hai. Crash par message kho sakta hai aur dohra nahi. At least once kaam pehle karta hai aur commitSync baad mein. Crash par message phir aata hai. Kho nahi hota. Payment par doosra chuno, aur doosri delivery ko id se ignore karo.
 :::
 
 :::qa
-Exactly once ko slogan kyun nahi banana?
+enable.auto.commit false kyun hai?
 ---
-Wire duplicate bhej sakti hai. Sach tab hai jab boundary ho. Kafka transaction ke andar read aur Kafka write ek baar ho sakte hain. Bahar ki email nahi. Database ki unique payment id bhi ek boundary hai. Message do baar aaye, charge ek baar. Bina boundary ke exactly once jhoot hai.
+True poll ke baad offset commit kar deta hai, charge se pehle. Crash us window mein payment kho deta hai. False aapko commitSync khud bulane deta hai, jab ledger likh chuka ho. Order yahi hai: charge, phir commit.
 :::
 
 :::qa
-pay-9 do baar kyun ek effect hai?
+Idempotent effect kya hai?
 ---
-Set id ko pehli baar rakhta hai aur doosri baar add false hota hai. Print ignored. Count 1. Bina set ke balance 200 ho jaata. Yeh RAM hai. Process mara to set gaya aur doosri apply phir lag sakti hai. Production mein unique key store mein honi chahiye. Demo ek run ka hai. Amount 100 padhai ka hai.
+Doosri delivery naya kaam nahi karti. pay-12 pehli baar charge hota hai. Doosri baar wahi key milti hai aur method return ho jaata hai. Yaad database ki primary key honi chahiye. Process ki local set crash par mit jaati hai aur doosri charge ko nahi rokti.
 :::
 
 :::qa
-Id har retry par nayi kyun nahi?
+Kafka exactly once database ko kaise bachata hai?
 ---
-Nayi id set ko lagti hai ki naya payment hai. Do baar charge ho jaayega. Same operation ki same id honi chahiye. Do alag payments do ids. Producer aur consumer dono ko wahi id pata honi chahiye. Sirf consumer decide kare aur producer badle, to idempotency tut jaati hai. User ka naam idempotency key nahi hai.
+Sirf acks aur commit se database do baar nahi bachte. Aap payment id ko ledger ki key banate ho. Doosri delivery us key par ruk jaati hai. Kafka ka transaction feature alag sawal hai. Effect ki key tab bhi aapke database mein honi chahiye.
 :::

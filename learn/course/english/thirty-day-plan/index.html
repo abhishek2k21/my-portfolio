@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Thirty-day Plan — English: Zero to Expert" data-title-en="Thirty-day Plan — English: Zero to Expert" data-desc-hi="Pehla hafta sounds aur roz ki line. Chautha hafta ek asli call. Tees din, hafta hafta. Roz das minute. Hafta 1 foundation line. Hafta 2 past story aur plans. Hafta 3 tone aur disagree. Hafta 4 client ya interview ki ek call, chahe practice partner ho." data-desc-en="Week one is sounds and a daily line. Week four is a real call Week one is sounds and a daily line. Week four is a real call. Thirty days, week by week. Ten minutes a day. Week 1 a foundation line. Week 2 a past story and plans. Week 3 tone and disagreement. Week 4 one call with a client shape or an interview shape, even with a practice partner." data-chapter="true">
+<html lang="hi" data-title-hi="Thirty-day Plan — English: Zero to Expert" data-title-en="Thirty-day Plan — English: Zero to Expert" data-desc-hi="Pehla hafta sounds aur roz ki line. Chautha hafta ek asli call. Tees din, hafta hafta. Roz das minute. Hafta 1 foundation line. Hafta 2 past story aur plans. Hafta 3 tone aur disagree. Hafta 4 client ya interview ki ek call, chahe practice partner ho." data-desc-en="Week one is sounds and a daily line. Week four is a real call Week one is sounds and a daily line. Week four is a real call. Thirty days, week by week. Ten minutes a day. Week 1 a foundation line. Week 2 a past story and plans. Week 3 tone and disagreement. Week 4 one call with a client shape or an interview shape, even with a practice partner." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Thirty-day Plan — English: Zero to Expert</title>
   <meta name="description" content="Pehla hafta sounds aur roz ki line. Chautha hafta ek asli call. Tees din, hafta hafta. Roz das minute. Hafta 1 foundation line. Hafta 2 past story aur plans. Hafta 3 tone aur disagree. Hafta 4 client ya interview ki ek call, chahe practice partner ho.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/thirty-day-plan/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Thirty-day Plan — English: Zero to Expert">
+  <meta property="og:description" content="Pehla hafta sounds aur roz ki line. Chautha hafta ek asli call. Tees din, hafta hafta. Roz das minute. Hafta 1 foundation line. Hafta 2 past story aur plans. Hafta 3 tone aur disagree. Hafta 4 client ya interview ki ek call, chahe practice partner ho.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/thirty-day-plan/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Thirty-day Plan — English: Zero to Expert">
+  <meta name="twitter:description" content="Pehla hafta sounds aur roz ki line. Chautha hafta ek asli call. Tees din, hafta hafta. Roz das minute. Hafta 1 foundation line. Hafta 2 past story aur plans. Hafta 3 tone aur disagree. Hafta 4 client ya interview ki ek call, chahe practice partner ho.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

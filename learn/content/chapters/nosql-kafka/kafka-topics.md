@@ -2,174 +2,150 @@
 title: "Topic ek log hai"
 slug: kafka-topics
 section: nosql-kafka
-description: "Topic append-only list hai. Offset message ki position hai, 0 se. Yeh memory ki list hai. Koi broker process nahi chal raha."
+description: "Topic append-only log hai. Consumer padhne par message nahi mitaata. Offset 0 se dubara padh sakte ho."
 tags: ["kafka", "topic", "offset", "log"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Redis list pop par message hata deti hai. Ek naya reader purani history nahi dekh paata. Order events ko kai log dubara padhna chahte hain, aur beech mein update chhupana unka hisaab tod deta hai. Interviewer offset 0, replay, aur retention maangta hai, clock ke bina. Bina is idea ke naya reader khali log dekhta hai. Asli job mein order-created aur order-paid log ke end par judte hain, aur har reader apna offset khud yaad rakhta hai.
+Redis ki list `LPOP` par item mita deti hai. Order ka event do consumers ko chahiye: billing aur analytics. Ek pop doosre ko bhuka chhod deta hai. Kafka ka topic message ko rakhta hai. Padhne se woh nahi mit-ta. Interviewer append, offset, aur replay maangta hai. Asli job mein `created` phir `paid` isi log mein rehte hain, aur naya consumer shuru se padh sakta hai.
 
 ## Definition
 
-Kafka ka topic ek naam wali log hai. Log ka matlab hai messages sirf aage judte hain. Beech mein update nahi hote. Offset us message ki position hai, aur English mein ise offset kehte hain. Woh 0 se shuru hota hai. Pehla message offset 0 hai. Doosra offset 1 hai. Partition topic ka ek ordered tukda hai. Is chapter mein ek hi tukda hai, isliye offset seedha dikhta hai.
+Topic ek naam wali log hai. Log ka matlab hai messages sirf aage judte hain. Beech mein update nahi hota. Offset us message ki position hai, 0 se shuru. English mein is structure ko append-only log kehte hain. Pehla message offset 0 hai. Doosra offset 1 hai. Consumer offset yaad rakhta hai aur aage badhta hai.
 
-Chhota example: `order-created` offset 0 par hai aur `order-paid` offset 1 par. Naya reader 0 se dono padhta hai. Agla offset 2 hai.
+Chhota example: producer `created` phir `paid` bhejta hai. Naya consumer `--from-beginning` se dono padhta hai, pehle created, phir paid.
 
 ## How it works
 
-### End par jodo, beech mein mat badlo
+### Topic banana aur likhna
 
-Topic ek `ArrayList` jaisa hai is model mein. Pehle `order-created`, phir `order-paid`. Loop index ko offset kehta hai. Beech mein `set` nahi hai. Aap offset 0 ko badal nahi sakte bina log ko todhe. Yeh immutability ka chhota roop hai. Galat event aaye to naya event bhejo, jaise `order-cancelled`. Purana mat mitao. Jo reader pehle padh chuka hai, uske paas purana event rehna chahiye. Update chhupaoge to uska hisaab bigdega.
+`kafka-topics.sh --create` topic banata hai. `--topic orders` naam hai. `--partitions 1` is chapter mein ek tukda hai, taaki offset seedha dikhe. `--replication-factor 1` ek copy hai. Copy ka poora sawal yahan nahi hai. `--bootstrap-server localhost:9092` broker ka address hai.
 
-Offset integer hai aur aage badhta hai. Is chhote model mein gap nahi hai. Asli broker kabhi gap dikha sakta hai. Mat kehna ki har cluster par numbers hamesha 0, 1, 2 lagatar honge. Kehna: position aage badhti hai, peeche nahi. Hamara print lagatar hai kyunki ek list hai. Do producers ek saath likhen to order alag ho sakta hai. Yahan ek thread hai.
+Producer message aage jodta hai. `kafka-console-producer.sh` har line ek message banati hai. Pehli line `created` offset 0 leti hai. Doosri line `paid` offset 1 leti hai. Aap beech ki line ko edit nahi karte. Galat message ko naya message se theek karte ho, purani line ko nahi.
 
-Topic ka naam subject hai. `orders` mein order events. `payments` mein payment events. Dono ko ek topic mein daaloge to har reader dono ko filter karega. Alag topic alag retention bhi de sakta hai. Hamare print mein naam string ke andar hai, alag variable nahi. Ek list ek subject hai. Key abhi nahi hai. Key baad ke chapter mein partition choose karegi. Yahan offset hi address hai. Reader kehta hai: mujhe offset 1 do. Woh `order-paid` hai.
+### Padhna aur dubara padhna
 
-### Padhne se message nahi mit-ta
+`kafka-console-consumer.sh --from-beginning` offset 0 se padhta hai. Output mein `created` phir `paid` aata hai. Consumer message ko nahi mitaata. Doosra consumer wahi topic `--from-beginning` se phir padh sakta hai. List ka `LPOP` yeh nahi kar sakta, kyunki pop item mita chuka hota hai.
 
-Naya reader `replay from 0` karta hai, phir `read 0 order-created`, `read 1 order-paid`, phir `live tail next offset=2`. Live tail ka matlab hai naya message yahin aayega. Purane messages gaye nahi. Redis `LPOP` message hata deta hai. Kafka consumer padh kar bhi message chhodta hai. Queue ek reader ko message dekar hata deti hai. Log kai readers ko wahi message deti hai. Yeh interview ki ek line hai.
+Java client wahi kaam karta hai. `KafkaProducer.send` ek `ProducerRecord` bhejta hai. `KafkaConsumer` `assign` ya `subscribe` ke baad `poll` se records laata hai. `seek` offset 0 par le jaata hai jab aap shuru se padhna chahte ho. `poll` broker se padhta hai. Woh local list ka `get` nahi hai.
 
-Har reader apna offset yaad rakhta hai. Ek reader 1 tak pahunch chuka ho to woh 2 se aage badhega. Doosra reader 0 se shuru ho sakta hai. Topic unka offset nahi mitaata. Is program mein doosra reader hi hai. Apna offset group ke saath rakhna agle chapter ka kaam hai. Yahan itna hai ki log poori hai.
+Durability broker ka kaam hai. Producer `acks=all` tab tak wait karta hai jab tak broker message likh na le. Is chapter ka sample ek partition aur ek copy dikhata hai. Disk aur replication agle chapters mein partitions aur delivery ke saath aate hain.
 
-Retention policy batati hai message kitni der rahe. Saat din ya ek size. Uske baad offset gayab ho sakta hai. Yeh pop nahi hai. Yeh expiry hai. Hamare paas expiry nahi hai, isliye replay hamesha 0 se chalta hai. Log tab tak poori hai jab tak retention use rakhe. Forever mat kehna. Disk sasti nahi hoti. Compact topic alag hai. Usme ek key ka latest message rehta hai, purane versions hat sakte hain. Hamara topic compact nahi hai. Dono events rehte hain. Compact tab lo jab latest state chahiye, history nahi. History chahiye to kuch mat hatao.
-
-### Log aur reader alag hain
-
-Topic ko pata nahi kaun padh raha hai. Woh sirf offset se message deta hai. Reader khud yaad rakhe ki woh kahan tak pahuncha. Yeh Redis list se ulta hai, jahan pop reader aur store ko ek kar deta hai. Alag rakhne ka fayda yeh hai ki naya reader purani history padh sakta hai. Nuksan yeh hai ki koi reader offset na badlaye to woh peeche reh jaata hai. Lag baad ka metric hai. Yahan metric nahi hai. Log aur reader do cheezein hain.
-
-Producer woh hai jo append karta hai. Consumer woh hai jo padhta hai. Consumer group, jo kai consumers ko partitions baantta hai, agle chapters mein aayega. Is chapter mein ek reader hai. Use group mat kaho. Ek reader poori list padh sakta hai. Group tab chahiye jab kaam baantna ho aur ek message ek baar process ho.
-
-Ek list ke andar order fixed hai. `order-created` offset 0 par hai aur `order-paid` offset 1 par. Shuru se chalne wala reader 1 ko 0 se pehle nahi dekhega. Do partitions ke beech order ka promise nahi hota. Woh agla chapter hai. Kai slices par 0 hamesha 1 se pehle dikhega, yeh mat kehna. Ek list par haan.
-
-| | Redis list | Kafka topic |
+| | Kafka topic | Redis list |
 | --- | --- | --- |
-| Kya hai | Pop par message hat-ta hai | Append-only log, padhne par rehta hai |
-| Syntax | `LPOP` left se nikalta hai | offset 0, phir offset 1 |
-| Kab use karo | Ek reader, agla item | Kai readers, purani history |
-| Speed ya memory | Message ek baar jaata hai | Retention tak disk par rehta hai |
-| Common pitfall | Doosra reader use nahi dekhta | Forever maan lena, ya beech mein update |
+| Kya hai | Append-only log | Queue jo pop par mit-ti hai |
+| Syntax | producer / consumer | `LPUSH` / `LPOP` |
+| Kab use karo | Do readers, dubara padhna | Ek worker, item ek baar |
+| Speed ya memory | Log aage badhti hai | Item nikalte hi gayab |
+| Common pitfall | Log ko queue samajhna | Dubara padhne ki ummeed |
 
-Kaun sa chunoon? Sirf agla item ek reader ko dena ho to Redis list. Wahi event kai readers ko, aur baad mein 0 se, dena ho to topic.
+Kaun sa chunoon? Jab do services wahi events padhein, topic lo. Jab ek worker item le kar mita de, list lo.
 
-Dono files memory ki list hain. Koi socket nahi. Comment `concept-model` hai. Koi broker process nahi chal raha. Add turant return karta hai. Disk flush nahi. Process khatam, list khatam. Durability broker ka kaam hai. Replication is chapter mein nahi. Ek copy hai. Yeh program crash ke baad messages nahi rakhta.
+Offset consumer ke group ke saath yaad rehta hai. Naya process bina group ke `--from-beginning` se 0 padhta hai. Group ke saath woh committed offset se aage badhta hai. Is chapter mein group ka detail agla tukda hai. Yahan itna hai ki log khud message nahi mitati. Retention alag setting hai. `retention.ms` purane messages ko time se hata sakta hai. Sample mein woh setting nahi hai, isliye `created` tab tak rehta hai jab tak aap topic na mitao. Producer `flush` ya close par buffer khali karta hai. Console producer har line par bhejta hai. Java producer batch bana kar bhej sakta hai, lekin order ek partition ke andar wahi rehta hai. Key agle chapter mein partition chunti hai. Is chapter ki ek list mein key ki zaroorat nahi, kyunki tukda ek hai. Phir bhi value ko meaningful rakho. `created` aur `paid` plain strings hain taaki sample padhna aasaan ho. Production mein value JSON hoti hai, jaise order id aur amount. JSON ko log mein isliye rakhte hain kyunki consumer alag language mein ho sakta hai. Java producer aur Python consumer dono wahi bytes padhte hain. Schema baad ka faisla hai. Is chapter mein string kaafi hai, kyunki sawal offset ka hai, field ka nahi. Broker message ko bytes maanta hai. Woh JSON validate nahi karta. Galat JSON tab pakdega jab consumer parse karega. Isliye producer par test rakho, broker par ummeed mat rakho. Sample ki do strings is test ka sabse chhota roop hain. Production JSON unhi offsets par jayegi, 0 phir 1. Consumer pehla record offset 0 se padhta hai aur doosra record offset 1 se. Beech mein koi number nahi chhoot-ta, jab tak aap compaction na chalao. Compaction is chapter ka topic nahi hai. Yahan dono messages rehte hain.
 
 ## Example
 
-Do events end par judte hain. Offset 0 par paid hai ya created, guess karo.
+Pehle socho: doosra consumer `created` dekhega ya nahi.
 
-```java TopicLogDemo.java run
-public class TopicLogDemo {
-    public static void main(String[] args) {
-        // concept-model: a topic is an append-only log. Kafka is not running.
-        java.util.List<String> topic = new java.util.ArrayList<>();
-        topic.add("order-created");
-        topic.add("order-paid");
-        for (int i = 0; i < topic.size(); i++) {
-            System.out.println("offset " + i + " " + topic.get(i));
-        }
-    }
+```sh
+kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders --partitions 1 --replication-factor 1
+kafka-console-producer.sh --bootstrap-server localhost:9092 --topic orders
+```
+
+Producer ki lines:
+
+```output
+created
+paid
+```
+
+Consumer shuru se padhta hai.
+
+```sh
+kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --from-beginning
+```
+
+Sample:
+
+```output
+created
+paid
+```
+
+Java producer wahi do values bhejta hai.
+
+```java
+try (Producer<String, String> producer = new KafkaProducer<>(props)) {
+    producer.send(new ProducerRecord<>("orders", "created"));
+    producer.send(new ProducerRecord<>("orders", "paid"));
 }
 ```
 
-Pehli line offset 0 par kaun sa event hai? Guess karo.
-**Expected output**
+`created` offset 0 hai. `paid` offset 1 hai. Consumer `--from-beginning` dono laata hai. Doosri baar wahi command phir `created` se shuru hoti hai, kyunki log ne message nahi mitaya.
 
-```output
-offset 0 order-created
-offset 1 order-paid
-```
-
-Pehla append offset 0 hai. Doosra offset 1 hai. Beech mein koi update nahi hua. Galat event aaye to use mitao mat. Naya event bhejo. Ek list ke andar order pakka hai.
-
-Naya reader shuru se padhta hai. Agla offset 1 hoga ya 2, guess karo.
-
-```java TopicRetainDemo.java run
-public class TopicRetainDemo {
-    public static void main(String[] args) {
-        // concept-model: a new reader replays the log from offset 0. No broker.
-        String[] log = {"order-created", "order-paid"};
-        System.out.println("replay from 0");
-        for (int i = 0; i < log.length; i++) System.out.println("read " + i + " " + log[i]);
-        System.out.println("live tail next offset=" + log.length);
-    }
-}
-```
-
-Live tail 2 hai ya log khali ho gayi? Guess karo.
-**Expected output**
-
-```output
-replay from 0
-read 0 order-created
-read 1 order-paid
-live tail next offset=2
-```
-
-Reader 0 se dono messages padhta hai. Log khali nahi hoti. Next offset 2 hai kyunki do messages hain. Naya message wahi aayega. Redis pop hota to pehla read message hata deta. Yahan nahi hata.
-
-Khud try karo. Offset 0 par `order-cancelled` likh kar purana `order-created` mita do. Purana reader kya kho deta hai?
+Khud try karo. Analytics ne messages padh liye. Billing ab shuru kare to use `created` milega ya nahi?
 
 :::answer
-Woh pehla event kho deta hai. Log sirf aage badhti hai. Galat khabar ke liye naya event bhejo, offset 2 par. Jo reader offset 0 padh chuka hai, uske hisaab mein created rehna chahiye. Beech ka update us hisaab ko tod deta hai.
+Milega, agar woh --from-beginning se padhe ya offset 0 se seek kare. Topic ne messages nahi mitaye. Redis LPOP hota to pehla consumer item le jaata aur billing ko kuch nahi milta.
 :::
 
 ## Common mistakes
 
-- Galat event ko mita dena. Naya event bhejo, purana rehne do.
-- Padhne ko pop samajhna. Topic message chhodta hai, Redis list hataati hai.
-- Retention ko forever keh dena. Time ya size ke baad offset gayab ho sakta hai.
-- Is chhote model ke lagatar 0, 1, 2 ko har broker ka rule bana dena. Position aage badhti hai.
-- Ek reader ko consumer group keh dena. Group baad mein aata hai, jab kaam baantna ho.
+- Topic ko Redis list samajhna aur padhne par delete ki ummeed rakhna.
+- Galat message ko beech mein edit karna. Naya message bhejo.
+- `--from-beginning` bhool kar sochna ki purane events gayab hain.
+- Ek hi partition ko cluster keh dena. Replication-factor 1 ek copy hai.
+- `poll` ko local list ka `get` samajhna.
 
 ## Summary
 
-- **Append.** `order-created` offset 0 hai aur `order-paid` offset 1 hai. Beech mein update nahi hota.
-- **Replay.** Naya reader 0 se dono padhta hai. Next offset 2 hai. Message delete nahi hota.
-- **Retention.** Expiry time ya size hai, pop nahi. Is demo mein clock nahi hai.
-- **Reader.** Har reader apna offset rakhta hai. Topic ko pata nahi kaun padh raha hai.
-- **Memory.** Yeh list crash ke baad nahi bachti. Durability broker ka kaam hai, yahan shape hai.
+- **Log.** Topic messages ko sirf aage jodta hai. Beech mein update nahi hota.
+- **Offset.** `created` 0 hai. `paid` 1 hai.
+- **Create.** `kafka-topics.sh --create --topic orders --partitions 1`.
+- **Replay.** `--from-beginning` phir se `created` dikhata hai.
+- **Do readers.** Analytics aur billing dono wahi log padh sakte hain.
 
 Agla chapter Partition aur offset hai, jahan har tukde ka offset 0 se shuru hota hai aur same key same tukde par rehti hai.
 
 ## Practice
 
-1. Do events ke offset kya hain, aur agla offset kya hoga?
+1. Producer `created` phir `paid` bhejta hai. Naya consumer `--from-beginning` kya dikhata hai?
 
 :::answer
-`order-created` offset 0 hai. `order-paid` offset 1 hai. Agla likhne wala offset 2 hai. Append sirf end par hota hai. Galat event ko mitao mat. Naya event bhejo.
+Pehle created, phir paid. created offset 0 hai aur paid offset 1 hai. Consumer message nahi mitaata, isliye dusra naya consumer bhi yahi do lines dekhta hai.
 :::
 
-2. Naya reader message kyun nahi mitaata?
+2. Redis `LPOP` yahan kyun kaam nahi karta?
 
 :::answer
-Topic padhne par message rakhta hai. Redis `LPOP` hata deta hai. Naya reader 0 se dono events dekhta hai. Live tail agla offset 2 hai. Har reader apna offset rakhta hai. Queue ek reader ko dekar mita deti hai.
+LPOP item mita deta hai. Billing aur analytics dono ko wahi event chahiye. Pop pehla reader le jaata hai aur doosra bhuka rehta hai. Topic padhne par message rakhta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Topic aur Redis list mein farak kya hai?
+Topic log kyun kehlata hai?
 ---
-Redis list pop par message hata deti hai. Topic padhne par message rakhta hai. Kai readers wahi offset 0 aur 1 padh sakte hain. Queue ek reader ko dekar mita deti hai. Offset position hai, 0 se. Log sirf aage badhti hai. Galat event ko mitao mat. Naya event bhejo, jaise cancelled.
+Messages sirf aage judte hain. Beech ki line edit nahi hoti. Offset 0 pehla message hai aur 1 doosra. Consumer offset yaad rakhta hai. Galat fact ko naya message theek karta hai, purani line nahi.
 :::
 
 :::qa
-Offset kya hai?
+--from-beginning kya karta hai?
 ---
-Ek message ki position us ordered tukde mein, 0 se shuru. Pehla event 0 hai, doosra 1, aur agla likhne wala 2. Position peeche nahi jaati. Is chhote model mein gap nahi hai. Asli broker gap dikha sakta hai. Mat kehna ki har cluster par numbers hamesha lagatar honge. Kehna: woh aage badhte hain.
+Consumer offset 0 se padhta hai. created phir paid aata hai, chahe koi aur consumer pehle padh chuka ho. Bina is flag ke naya consumer sirf naye messages dekhta hai. Log ne purane messages mitaye nahi.
 :::
 
 :::qa
-Replay 0 se kyun chal raha hai?
+KafkaProducer kya bhejta hai?
 ---
-Is demo mein retention expiry nahi hai. Message delete nahi hota. Naya reader poori list dekh sakta hai. Next offset 2 hai kyunki do messages hain. Asli retention time ya size ke baad mita sakti hai. Forever mat bolo. Compact topic alag hai, latest key rakhta hai. Hamara compact nahi.
+ProducerRecord topic ka naam aur value leta hai. send use broker tak pahunchata hai. Pehli value created offset 0 leti hai. Doosri paid offset 1 leti hai. Yeh console producer ki do lines ka wahi kaam hai.
 :::
 
 :::qa
-Yeh Kafka broker kyun nahi hai?
+List aur topic mein farak kya hai?
 ---
-`ArrayList` memory mein hai. Port nahi khula. Crash ke baad list nahi bachti. Durability aur replication broker ke hain. Comment `concept-model` hai. Shape sach hai: append, offset, replay. Ek list ko cluster mat kehna. Producer append karta hai aur consumer padhta hai.
+LPOP item mita deta hai, isliye ek hi worker use leta hai. Topic padhne par message rakhta hai, isliye billing aur analytics dono padh sakte hain. Queue ke liye list lo. Do readers ke liye topic lo.
 :::

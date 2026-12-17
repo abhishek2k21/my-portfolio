@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Fillers and Time Buyers — English: Zero to Expert" data-title-en="Fillers and Time Buyers — English: Zero to Expert" data-desc-hi="Let me think. How do I put this? Do time-buyers. Umm nahi. Umm lamba ho to sunne wala sochta hai ki aap khatam ho gaye. Time-buyer line batati hai ki aap abhi bol rahe ho." data-desc-en="Let me think. How do I put this? Let me think. How do I put this? Two lines that buy time. Not umm. A long umm makes the listener think you are finished. A time-buyer tells them you are still in the turn." data-chapter="true">
+<html lang="hi" data-title-hi="Fillers and Time Buyers — English: Zero to Expert" data-title-en="Fillers and Time Buyers — English: Zero to Expert" data-desc-hi="Let me think. How do I put this? Do time-buyers. Umm nahi. Umm lamba ho to sunne wala sochta hai ki aap khatam ho gaye. Time-buyer line batati hai ki aap abhi bol rahe ho." data-desc-en="Let me think. How do I put this? Let me think. How do I put this? Two lines that buy time. Not umm. A long umm makes the listener think you are finished. A time-buyer tells them you are still in the turn." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Fillers and Time Buyers — English: Zero to Expert</title>
   <meta name="description" content="Let me think. How do I put this? Do time-buyers. Umm nahi. Umm lamba ho to sunne wala sochta hai ki aap khatam ho gaye. Time-buyer line batati hai ki aap abhi bol rahe ho.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/fillers-and-time-buyers/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Fillers and Time Buyers — English: Zero to Expert">
+  <meta property="og:description" content="Let me think. How do I put this? Do time-buyers. Umm nahi. Umm lamba ho to sunne wala sochta hai ki aap khatam ho gaye. Time-buyer line batati hai ki aap abhi bol rahe ho.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/fillers-and-time-buyers/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Fillers and Time Buyers — English: Zero to Expert">
+  <meta name="twitter:description" content="Let me think. How do I put this? Do time-buyers. Umm nahi. Umm lamba ho to sunne wala sochta hai ki aap khatam ho gaye. Time-buyer line batati hai ki aap abhi bol rahe ho.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

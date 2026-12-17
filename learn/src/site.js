@@ -28,6 +28,14 @@
     var desc = document.querySelector('meta[name="description"]');
     var descText = root.getAttribute(english ? "data-desc-en" : "data-desc-hi");
     if (desc && descText) desc.setAttribute("content", descText);
+    function setMeta(selector, value) {
+      var node = document.querySelector(selector);
+      if (node && value) node.setAttribute("content", value);
+    }
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', descText);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', descText);
     document.querySelectorAll("[data-lang-set]").forEach(function (button) {
       var on = button.getAttribute("data-lang-set") === (english ? "en" : "hi");
       button.setAttribute("aria-pressed", on ? "true" : "false");

@@ -25,6 +25,15 @@
   </script>
   <title>Date aur time — Java Core</title>
   <meta name="description" content="LocalDate aur LocalTime calendar values hain jo of se banti hain, aur Period.between mahine ginta hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/date-time/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Date aur time — Java Core">
+  <meta property="og:description" content="LocalDate aur LocalTime calendar values hain jo of se banti hain, aur Period.between mahine ginta hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/date-time/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Date aur time — Java Core">
+  <meta name="twitter:description" content="LocalDate aur LocalTime calendar values hain jo of se banti hain, aur Period.between mahine ginta hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

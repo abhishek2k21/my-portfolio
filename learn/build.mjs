@@ -2428,7 +2428,21 @@ function tagsHtml(tags, depth) {
     .join(" ");
 }
 
-function layout({ title, description, titleEn, descriptionEn, depth, active, main, extraHead = "", reading = false }) {
+function socialTags({ title, description, path, ogType, noindex }) {
+  const url = `${SITE_URL}${path}`;
+  const robots = noindex ? `\n  <meta name="robots" content="noindex, follow">` : "";
+  return `<link rel="canonical" href="${esc(url)}">
+  <meta property="og:type" content="${esc(ogType)}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(url)}">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(description)}">${robots}`;
+}
+
+function layout({ title, description, titleEn, descriptionEn, depth, active, main, extraHead = "", reading = false, path = "", ogType = "website", noindex = false }) {
   const enTitle = titleEn || title;
   const enDescription = descriptionEn || description;
   const home = rel(depth, "");
@@ -2453,7 +2467,7 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
     })
     .join("");
   return `<!doctype html>
-<html lang="hi" data-title-hi="${esc(title)}" data-title-en="${esc(enTitle)}" data-desc-hi="${esc(description)}" data-desc-en="${esc(enDescription)}"${reading ? ' data-chapter="true"' : ""}>
+<html lang="hi" data-title-hi="${esc(title)}" data-title-en="${esc(enTitle)}" data-desc-hi="${esc(description)}" data-desc-en="${esc(enDescription)}"${reading ? ' data-chapter="true"' : ""}${noindex ? ' data-noindex="true"' : ""}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2479,6 +2493,7 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
   </script>
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
+  ${socialTags({ title, description, path, ogType, noindex })}
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -2487,6 +2502,14 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="${esc(asset("favicon.svg"))}" type="image/svg+xml">
@@ -2584,6 +2607,64 @@ function missingSitemapFiles(paths) {
     if (!fs.existsSync(file)) missing.push(item || "/");
   }
   return missing;
+}
+
+function expectedNoindexFiles(sections) {
+  const set = new Set();
+  for (const section of sections) {
+    const soon = courseStatus(section) === "soon";
+    if (soon) set.add(`course/${section.id}/index.html`);
+    for (const chapter of section.chapters) {
+      if (!chapter.written) continue;
+      if (soon || !chapterIsReady(chapter)) set.add(`course/${section.id}/${chapter.slug}/index.html`);
+    }
+  }
+  return set;
+}
+
+function walkHtml(dir, files = []) {
+  for (const name of fs.readdirSync(dir)) {
+    if (name === "node_modules" || name === "content" || name === "src" || name === "tools" || name === "projects" || name === "syllabus" || name === "audits") continue;
+    const full = path.join(dir, name);
+    if (fs.statSync(full).isDirectory()) walkHtml(full, files);
+    else if (name.endsWith(".html")) files.push(full);
+  }
+  return files;
+}
+
+function seoReport(sections, publicPaths) {
+  const errors = [];
+  const noindex = expectedNoindexFiles(sections);
+  const htmlFiles = walkHtml(ROOT);
+  const seen = new Set();
+  for (const full of htmlFiles) {
+    const rel = path.relative(ROOT, full).split(path.sep).join("/");
+    seen.add(rel);
+    const html = fs.readFileSync(full, "utf8");
+    const canonical = (html.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
+    const ogUrl = (html.match(/<meta property="og:url" content="([^"]+)">/) || [])[1];
+    const expected = rel === "index.html" ? SITE_URL : `${SITE_URL}${rel.replace(/index\.html$/, "")}`;
+    if (!canonical) errors.push(`${rel}: missing canonical`);
+    else if (canonical !== expected) errors.push(`${rel}: canonical is ${canonical}, expected ${expected}`);
+    if (!/<meta property="og:title" content="[^"]+">/.test(html)) errors.push(`${rel}: missing og:title`);
+    if (!/<meta property="og:description" content="[^"]+">/.test(html)) errors.push(`${rel}: missing og:description`);
+    if (!ogUrl) errors.push(`${rel}: missing og:url`);
+    else if (ogUrl !== expected) errors.push(`${rel}: og:url is ${ogUrl}, expected ${expected}`);
+    const hasNoindex = /<meta name="robots" content="noindex, follow">/.test(html);
+    if (noindex.has(rel) && !hasNoindex) errors.push(`${rel}: Coming soon page is missing noindex`);
+    if (!noindex.has(rel) && hasNoindex) errors.push(`${rel}: open page has noindex`);
+  }
+  for (const rel of noindex) {
+    if (!seen.has(rel)) errors.push(`${rel}: Coming soon page was not generated`);
+  }
+  for (const item of publicPaths) {
+    const rel = `${item}index.html`;
+    const full = path.join(ROOT, rel);
+    if (!fs.existsSync(full)) continue;
+    const html = fs.readFileSync(full, "utf8");
+    if (/<meta name="robots" content="noindex/.test(html)) errors.push(`sitemap URL ${item} has noindex`);
+  }
+  return { errors, htmlCount: htmlFiles.length, noindexCount: noindex.size };
 }
 
 const TRACK_SHORT = {
@@ -2762,6 +2843,8 @@ function renderHome(sections, posts) {
       descriptionEn: "Daily blog and Java backend notes in plain English for Abhishek Kumar.",
       depth: 0,
       active: "home",
+      path: "",
+      ogType: "website",
       main,
     }),
     sidebar,
@@ -2788,6 +2871,8 @@ function renderBlogIndex(posts) {
     descriptionEn: "Daily learning posts by Abhishek Kumar.",
     depth: 1,
     active: "blog",
+    path: "blog/",
+    ogType: "website",
     main,
     extraHead: '<link rel="alternate" type="application/rss+xml" title="Abhishek Kumar — Daily Blog" href="feed.xml">',
   });
@@ -2821,6 +2906,8 @@ function renderPost(post, posts, index) {
     descriptionEn: post.enDescription || post.description,
     depth: 2,
     active: "blog",
+    path: `blog/${post.slug}/`,
+    ogType: "article",
     main,
     extraHead: '<link rel="alternate" type="application/rss+xml" title="Abhishek Kumar — Daily Blog" href="../feed.xml">',
   });
@@ -2895,6 +2982,8 @@ function renderCourseIndex(sections) {
     descriptionEn: "Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon.",
     depth: 1,
     active: "course",
+    path: "course/",
+    ogType: "website",
     main,
   });
 }
@@ -2966,8 +3055,13 @@ function renderSection(section, depth = 2) {
   return layout({
     title: `${section.title} — Course`,
     description: section.blurb,
+    titleEn: `${section.title} — Course`,
+    descriptionEn: section.blurbEn || section.blurb,
     depth,
     active: "course",
+    path: `course/${section.id}/`,
+    ogType: "website",
+    noindex: courseStatus(section) === "soon",
     main,
   });
 }
@@ -3036,6 +3130,9 @@ function renderChapter(section, chapter, index) {
     depth: 3,
     active: "course",
     reading: true,
+    path: `course/${section.id}/${chapter.slug}/`,
+    ogType: "article",
+    noindex: courseStatus(section) === "soon" || !chapterIsReady(chapter),
     main,
   });
 }
@@ -3059,6 +3156,8 @@ function renderSearch() {
     descriptionEn: "Search Abhishek Kumar's Java notes and daily blog.",
     depth: 1,
     active: "search",
+    path: "search/",
+    ogType: "website",
     main,
   });
 }
@@ -3477,6 +3576,12 @@ async function main() {
   }
 
   const sitemap = sitemapPaths(sections, posts);
+  const seo = seoReport(sections, sitemap);
+  if (seo.errors.length) {
+    console.error(`Learn site build failed (${seo.errors.length} SEO checks):\n`);
+    for (const error of seo.errors.slice(0, 40)) console.error(`- ${error}\n`);
+    process.exit(1);
+  }
   const sitemapMissing = missingSitemapFiles(sitemap);
   if (sitemapMissing.length) {
     console.error(`Learn site build failed (${sitemapMissing.length} sitemap URLs without a page):\n`);
@@ -3496,7 +3601,7 @@ async function main() {
   const jsVerified = scriptJobs.filter((job) => job.run && !concept(job.code));
   const yamlCount = syntaxJobs.filter((job) => job.kind === "yaml").length;
   const jsonCount = syntaxJobs.filter((job) => job.kind === "json").length;
-  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${runnableChapters} with runnable code, ${jobs.length} Java files (${ran} ran), ${verifiedJobs.length} verified, ${conceptJobs.length} concept-model, ${sqlJobs.length} SQL scripts, ${scriptJobs.length} JS files (${jsVerified.length} verified, ${jsConcept.length} concept-model), ${yamlCount} YAML, ${jsonCount} JSON, ${sitemap.length} sitemap URLs.`);
+  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${runnableChapters} with runnable code, ${jobs.length} Java files (${ran} ran), ${verifiedJobs.length} verified, ${conceptJobs.length} concept-model, ${sqlJobs.length} SQL scripts, ${scriptJobs.length} JS files (${jsVerified.length} verified, ${jsConcept.length} concept-model), ${yamlCount} YAML, ${jsonCount} JSON, ${sitemap.length} sitemap URLs, ${seo.htmlCount} HTML pages, ${seo.noindexCount} noindex.`);
 }
 
 const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;

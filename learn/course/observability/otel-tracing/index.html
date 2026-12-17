@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="OpenTelemetry tracing — Observability &amp; Incident Handling" data-title-en="OpenTelemetry tracing — Observability &amp; Incident Handling" data-desc-hi="Span ek timed operation hai. Trace us request ke saare spans ka set hai." data-desc-en="A span is one timed operation. A trace is the full set of spans for one request." data-chapter="true">
+<html lang="hi" data-title-hi="OpenTelemetry tracing — Observability &amp; Incident Handling" data-title-en="OpenTelemetry tracing — Observability &amp; Incident Handling" data-desc-hi="Span ek timed operation hai. Trace us request ke saare spans ka set hai." data-desc-en="A span is one timed operation. A trace is the full set of spans for one request." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>OpenTelemetry tracing — Observability &amp; Incident Handling</title>
   <meta name="description" content="Span ek timed operation hai. Trace us request ke saare spans ka set hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/observability/otel-tracing/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="OpenTelemetry tracing — Observability &amp; Incident Handling">
+  <meta property="og:description" content="Span ek timed operation hai. Trace us request ke saare spans ka set hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/observability/otel-tracing/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="OpenTelemetry tracing — Observability &amp; Incident Handling">
+  <meta name="twitter:description" content="Span ek timed operation hai. Trace us request ke saare spans ka set hai.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

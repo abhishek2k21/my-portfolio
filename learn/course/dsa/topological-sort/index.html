@@ -25,6 +25,15 @@
   </script>
   <title>Topological sort — DSA in Java</title>
   <meta name="description" content="Edges 0 se 1, 0 se 2, 1 se 3, 2 se 3. Kahn ka order 0 1 2 3 hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/topological-sort/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Topological sort — DSA in Java">
+  <meta property="og:description" content="Edges 0 se 1, 0 se 2, 1 se 3, 2 se 3. Kahn ka order 0 1 2 3 hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/topological-sort/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Topological sort — DSA in Java">
+  <meta name="twitter:description" content="Edges 0 se 1, 0 se 2, 1 se 3, 2 se 3. Kahn ka order 0 1 2 3 hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

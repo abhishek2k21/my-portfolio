@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Deployment basics — Next.js" data-title-en="Deployment basics — Next.js" data-desc-hi="Preview aur production alag hosts hain. NEXT_PUBLIC client mein ja sakta hai, PAY_KEY server pe rehti hai. Build ke baad start hota hai. Health ok hone se pehle traffic naya host nahi leta. Secret git mein nahi jaata." data-desc-en="Preview and production are different hosts. NEXT_PUBLIC can go to the client, and PAY_KEY stays on the server. Start happens after the build. The new host does not take traffic before health is ok. A secret does not go into git." data-chapter="true">
+<html lang="hi" data-title-hi="Deployment basics — Next.js" data-title-en="Deployment basics — Next.js" data-desc-hi="Preview aur production alag hosts hain. NEXT_PUBLIC client mein ja sakta hai, PAY_KEY server pe rehti hai. Build ke baad start hota hai. Health ok hone se pehle traffic naya host nahi leta. Secret git mein nahi jaata." data-desc-en="Preview and production are different hosts. NEXT_PUBLIC can go to the client, and PAY_KEY stays on the server. Start happens after the build. The new host does not take traffic before health is ok. A secret does not go into git." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Deployment basics — Next.js</title>
   <meta name="description" content="Preview aur production alag hosts hain. NEXT_PUBLIC client mein ja sakta hai, PAY_KEY server pe rehti hai. Build ke baad start hota hai. Health ok hone se pehle traffic naya host nahi leta. Secret git mein nahi jaata.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/nextjs/deployment-basics/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Deployment basics — Next.js">
+  <meta property="og:description" content="Preview aur production alag hosts hain. NEXT_PUBLIC client mein ja sakta hai, PAY_KEY server pe rehti hai. Build ke baad start hota hai. Health ok hone se pehle traffic naya host nahi leta. Secret git mein nahi jaata.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/nextjs/deployment-basics/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Deployment basics — Next.js">
+  <meta name="twitter:description" content="Preview aur production alag hosts hain. NEXT_PUBLIC client mein ja sakta hai, PAY_KEY server pe rehti hai. Build ke baad start hota hai. Health ok hone se pehle traffic naya host nahi leta. Secret git mein nahi jaata.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

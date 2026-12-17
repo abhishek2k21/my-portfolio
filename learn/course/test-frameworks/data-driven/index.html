@@ -25,6 +25,15 @@
   </script>
   <title>Data-Driven Tests — Test Frameworks: JUnit 5 &amp; TestNG</title>
   <meta name="description" content="ParameterizedTest ek method ko teen CsvSource rows deta hai: 2,2,4 aur 0,5,5 aur 3,3,6. Har row alag invocation hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/test-frameworks/data-driven/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Data-Driven Tests — Test Frameworks: JUnit 5 &amp; TestNG">
+  <meta property="og:description" content="ParameterizedTest ek method ko teen CsvSource rows deta hai: 2,2,4 aur 0,5,5 aur 3,3,6. Har row alag invocation hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/test-frameworks/data-driven/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Data-Driven Tests — Test Frameworks: JUnit 5 &amp; TestNG">
+  <meta name="twitter:description" content="ParameterizedTest ek method ko teen CsvSource rows deta hai: 2,2,4 aur 0,5,5 aur 3,3,6. Har row alag invocation hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

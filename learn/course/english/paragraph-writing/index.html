@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Paragraph Writing — English: Zero to Expert" data-title-en="Paragraph Writing — English: Zero to Expert" data-desc-hi="Ek idea: refund test fail, release roki, chaar baje dubara. Teen lines, ek paragraph. Paragraph ek idea hai. Pehli line point. Beech mein fact ya example. Aakhri line next step. Naya topic aaya to naya paragraph." data-desc-en="The refund test failed on two banks. I held the release. I will rerun it at four One idea: the refund test failed, the release is held, the rerun is at four. Three lines, one paragraph. A paragraph is one idea. The first line is the point. The middle is a fact or an example. The last line is the next step. A new topic starts a new paragraph." data-chapter="true">
+<html lang="hi" data-title-hi="Paragraph Writing — English: Zero to Expert" data-title-en="Paragraph Writing — English: Zero to Expert" data-desc-hi="Ek idea: refund test fail, release roki, chaar baje dubara. Teen lines, ek paragraph. Paragraph ek idea hai. Pehli line point. Beech mein fact ya example. Aakhri line next step. Naya topic aaya to naya paragraph." data-desc-en="The refund test failed on two banks. I held the release. I will rerun it at four One idea: the refund test failed, the release is held, the rerun is at four. Three lines, one paragraph. A paragraph is one idea. The first line is the point. The middle is a fact or an example. The last line is the next step. A new topic starts a new paragraph." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Paragraph Writing — English: Zero to Expert</title>
   <meta name="description" content="Ek idea: refund test fail, release roki, chaar baje dubara. Teen lines, ek paragraph. Paragraph ek idea hai. Pehli line point. Beech mein fact ya example. Aakhri line next step. Naya topic aaya to naya paragraph.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/paragraph-writing/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Paragraph Writing — English: Zero to Expert">
+  <meta property="og:description" content="Ek idea: refund test fail, release roki, chaar baje dubara. Teen lines, ek paragraph. Paragraph ek idea hai. Pehli line point. Beech mein fact ya example. Aakhri line next step. Naya topic aaya to naya paragraph.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/paragraph-writing/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Paragraph Writing — English: Zero to Expert">
+  <meta name="twitter:description" content="Ek idea: refund test fail, release roki, chaar baje dubara. Teen lines, ek paragraph. Paragraph ek idea hai. Pehli line point. Beech mein fact ya example. Aakhri line next step. Naya topic aaya to naya paragraph.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Testing in CI/CD — Course" data-title-en="Testing in CI/CD — Course" data-desc-hi="Jenkins stage, GitHub Actions, reports, test pyramid, aur quality gate. Tools start nahi hote. Numbers lesson assumptions hain." data-desc-en="Jenkins stage, GitHub Actions, reports, test pyramid, aur quality gate. Tools start nahi hote. Numbers lesson assumptions hain.">
+<html lang="hi" data-title-hi="Testing in CI/CD — Course" data-title-en="Testing in CI/CD — Course" data-desc-hi="Jenkins stage, GitHub Actions, reports, test pyramid, aur quality gate. Tools start nahi hote. Numbers lesson assumptions hain." data-desc-en="A Jenkins stage, GitHub Actions, reports, the test pyramid, and a quality gate. The tools do not start. Numbers are lesson assumptions.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,15 @@
   </script>
   <title>Testing in CI/CD — Course</title>
   <meta name="description" content="Jenkins stage, GitHub Actions, reports, test pyramid, aur quality gate. Tools start nahi hote. Numbers lesson assumptions hain.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Testing in CI/CD — Course">
+  <meta property="og:description" content="Jenkins stage, GitHub Actions, reports, test pyramid, aur quality gate. Tools start nahi hote. Numbers lesson assumptions hain.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Testing in CI/CD — Course">
+  <meta name="twitter:description" content="Jenkins stage, GitHub Actions, reports, test pyramid, aur quality gate. Tools start nahi hote. Numbers lesson assumptions hain.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">

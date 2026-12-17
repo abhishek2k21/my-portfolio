@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Images and the bundle — Frontend System Design" data-title-en="Images and the bundle — Frontend System Design" data-desc-hi="Chhoti screen chhoti image file leti hai. Hero eager hota hai, neeche ki image lazy, doosra route split. Box ki height pehle se honi chahiye taaki text na kude. Lesson widths company ka CDN size nahi hain. Alt product ka naam hai." data-desc-en="A small screen takes a small image file. The hero is eager, an image below is lazy, and another route is split. The box should have a height first so text does not jump. Lesson widths are not a company CDN size. Alt text is the product name." data-chapter="true">
+<html lang="hi" data-title-hi="Images and the bundle — Frontend System Design" data-title-en="Images and the bundle — Frontend System Design" data-desc-hi="Chhoti screen chhoti image file leti hai. Hero eager hota hai, neeche ki image lazy, doosra route split. Box ki height pehle se honi chahiye taaki text na kude. Lesson widths company ka CDN size nahi hain. Alt product ka naam hai." data-desc-en="A small screen takes a small image file. The hero is eager, an image below is lazy, and another route is split. The box should have a height first so text does not jump. Lesson widths are not a company CDN size. Alt text is the product name." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Images and the bundle — Frontend System Design</title>
   <meta name="description" content="Chhoti screen chhoti image file leti hai. Hero eager hota hai, neeche ki image lazy, doosra route split. Box ki height pehle se honi chahiye taaki text na kude. Lesson widths company ka CDN size nahi hain. Alt product ka naam hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/image-and-bundle/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Images and the bundle — Frontend System Design">
+  <meta property="og:description" content="Chhoti screen chhoti image file leti hai. Hero eager hota hai, neeche ki image lazy, doosra route split. Box ki height pehle se honi chahiye taaki text na kude. Lesson widths company ka CDN size nahi hain. Alt product ka naam hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/image-and-bundle/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Images and the bundle — Frontend System Design">
+  <meta name="twitter:description" content="Chhoti screen chhoti image file leti hai. Hero eager hota hai, neeche ki image lazy, doosra route split. Box ki height pehle se honi chahiye taaki text na kude. Lesson widths company ka CDN size nahi hain. Alt product ka naam hai.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

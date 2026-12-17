@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Low Level Design &amp; Design Patterns — Course" data-title-en="Low Level Design &amp; Design Patterns — Course" data-desc-hi="OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai." data-desc-en="OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai.">
+<html lang="hi" data-title-hi="Low Level Design &amp; Design Patterns — Course" data-title-en="Low Level Design &amp; Design Patterns — Course" data-desc-hi="OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai." data-desc-en="OOP, SOLID, UML, design patterns, and small systems: parking, booking, a lift, a split, a cache, a board, and a vending machine. Each chapter includes a small Java dry run.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,15 @@
   </script>
   <title>Low Level Design &amp; Design Patterns — Course</title>
   <meta name="description" content="OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/lld/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Low Level Design &amp; Design Patterns — Course">
+  <meta property="og:description" content="OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/lld/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Low Level Design &amp; Design Patterns — Course">
+  <meta name="twitter:description" content="OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">

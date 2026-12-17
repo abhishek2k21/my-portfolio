@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Software Testing Fundamentals — Course" data-title-en="Software Testing Fundamentals — Course" data-desc-hi="Manual testing ka base: SDLC, levels, types, boundary, bug report, plan, aur case quality." data-desc-en="Manual testing ka base: SDLC, levels, types, boundary, bug report, plan, aur case quality.">
+<html lang="hi" data-title-hi="Software Testing Fundamentals — Course" data-title-en="Software Testing Fundamentals — Course" data-desc-hi="Manual testing ka base: SDLC, levels, types, boundary, bug report, plan, aur case quality." data-desc-en="The base of manual testing: SDLC, levels, types, boundaries, a bug report, a plan, and case quality.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,15 @@
   </script>
   <title>Software Testing Fundamentals — Course</title>
   <meta name="description" content="Manual testing ka base: SDLC, levels, types, boundary, bug report, plan, aur case quality.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-basics/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Software Testing Fundamentals — Course">
+  <meta property="og:description" content="Manual testing ka base: SDLC, levels, types, boundary, bug report, plan, aur case quality.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-basics/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Software Testing Fundamentals — Course">
+  <meta name="twitter:description" content="Manual testing ka base: SDLC, levels, types, boundary, bug report, plan, aur case quality.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">

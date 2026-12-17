@@ -25,6 +25,15 @@
   </script>
   <title>Scrum Roles — Agile, Scrum &amp; Jira</title>
   <meta name="description" content="Product owner kaam ko order karta hai, team banati hai, aur scrum master blockers hatata hai. Scrum master boss nahi hota.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/agile/scrum-roles/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Scrum Roles — Agile, Scrum &amp; Jira">
+  <meta property="og:description" content="Product owner kaam ko order karta hai, team banati hai, aur scrum master blockers hatata hai. Scrum master boss nahi hota.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/agile/scrum-roles/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Scrum Roles — Agile, Scrum &amp; Jira">
+  <meta name="twitter:description" content="Product owner kaam ko order karta hai, team banati hai, aur scrum master blockers hatata hai. Scrum master boss nahi hota.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

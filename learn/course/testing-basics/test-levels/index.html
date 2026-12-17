@@ -25,6 +25,15 @@
   </script>
   <title>Test Levels — Software Testing Fundamentals</title>
   <meta name="description" content="Test level check ki chaudai hai. Unit ek method hai, integration do parts hain, system poora product hai, acceptance user ka kaam hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-basics/test-levels/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Test Levels — Software Testing Fundamentals">
+  <meta property="og:description" content="Test level check ki chaudai hai. Unit ek method hai, integration do parts hain, system poora product hai, acceptance user ka kaam hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-basics/test-levels/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Test Levels — Software Testing Fundamentals">
+  <meta name="twitter:description" content="Test level check ki chaudai hai. Unit ek method hai, integration do parts hain, system poora product hai, acceptance user ka kaam hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Fluency Drills — English: Zero to Expert" data-title-en="Fluency Drills — English: Zero to Expert" data-desc-hi="Ek second do. Phir chhota version. Speed nahi, flow. Char beats wali kahani bolo, phir wahi teen beats mein, phir do mein. Tez mat bolo. Beech ke umm ko chunk se badlo: on the other hand, the short version, the next step." data-desc-en="Give me a second. Here is the short version Buy a second, then give the short version. Fluency is flow, not speed. Tell a story in four beats, then the same story in three, then in two. Do not speed up. Replace a long umm with a chunk: on the other hand, the short version, the next step." data-chapter="true">
+<html lang="hi" data-title-hi="Fluency Drills — English: Zero to Expert" data-title-en="Fluency Drills — English: Zero to Expert" data-desc-hi="Ek second do. Phir chhota version. Speed nahi, flow. Char beats wali kahani bolo, phir wahi teen beats mein, phir do mein. Tez mat bolo. Beech ke umm ko chunk se badlo: on the other hand, the short version, the next step." data-desc-en="Give me a second. Here is the short version Buy a second, then give the short version. Fluency is flow, not speed. Tell a story in four beats, then the same story in three, then in two. Do not speed up. Replace a long umm with a chunk: on the other hand, the short version, the next step." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Fluency Drills — English: Zero to Expert</title>
   <meta name="description" content="Ek second do. Phir chhota version. Speed nahi, flow. Char beats wali kahani bolo, phir wahi teen beats mein, phir do mein. Tez mat bolo. Beech ke umm ko chunk se badlo: on the other hand, the short version, the next step.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/fluency-drills/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Fluency Drills — English: Zero to Expert">
+  <meta property="og:description" content="Ek second do. Phir chhota version. Speed nahi, flow. Char beats wali kahani bolo, phir wahi teen beats mein, phir do mein. Tez mat bolo. Beech ke umm ko chunk se badlo: on the other hand, the short version, the next step.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/fluency-drills/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Fluency Drills — English: Zero to Expert">
+  <meta name="twitter:description" content="Ek second do. Phir chhota version. Speed nahi, flow. Char beats wali kahani bolo, phir wahi teen beats mein, phir do mein. Tez mat bolo. Beech ke umm ko chunk se badlo: on the other hand, the short version, the next step.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

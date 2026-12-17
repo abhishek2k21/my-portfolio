@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Redis ke types — NoSQL, Redis &amp; Kafka" data-title-en="Redis types — NoSQL, Redis &amp; Kafka" data-desc-hi="String, list, hash, set, aur sorted set alag sawal ke liye hain. Yeh Java collections hain. Redis process nahi chal raha." data-desc-en="String, list, hash, set, and sorted set each answer a different question. These are Java collections. No Redis process is running." data-chapter="true">
+<html lang="hi" data-title-hi="Redis ke types — NoSQL, Redis &amp; Kafka" data-title-en="Redis types — NoSQL, Redis &amp; Kafka" data-desc-hi="String, hash, list, aur sorted set alag commands maangte hain. INCR string par chalta hai, HSET hash par." data-desc-en="String, hash, list, and sorted set ask for different commands. INCR runs on a string. HSET runs on a hash." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,16 @@
     })();
   </script>
   <title>Redis ke types — NoSQL, Redis &amp; Kafka</title>
-  <meta name="description" content="String, list, hash, set, aur sorted set alag sawal ke liye hain. Yeh Java collections hain. Redis process nahi chal raha.">
+  <meta name="description" content="String, hash, list, aur sorted set alag commands maangte hain. INCR string par chalta hai, HSET hash par.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/redis-types/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Redis ke types — NoSQL, Redis &amp; Kafka">
+  <meta property="og:description" content="String, hash, list, aur sorted set alag commands maangte hain. INCR string par chalta hai, HSET hash par.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/redis-types/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Redis ke types — NoSQL, Redis &amp; Kafka">
+  <meta name="twitter:description" content="String, hash, list, aur sorted set alag commands maangte hain. INCR string par chalta hai, HSET hash par.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
@@ -71,7 +88,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a><ol class="chapter-nav"><li><a href="../../../course/nosql-kafka/nosql-kinds/" data-chapter-link="nosql-kafka/nosql-kinds"><span class="num">01</span><span class="nav-title"><span class="lang-hi">NoSQL ke chaar roop</span><span class="lang-en">Four kinds of NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-documents/" data-chapter-link="nosql-kafka/mongodb-documents"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Document aur embed</span><span class="lang-en">Documents and embed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-queries/" data-chapter-link="nosql-kafka/mongodb-queries"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-types/" aria-current="page" data-chapter-link="nosql-kafka/redis-types"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-patterns/" data-chapter-link="nosql-kafka/redis-patterns"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Cache, lock, rate</span><span class="lang-en">Cache, lock, and rate</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-topics/" data-chapter-link="nosql-kafka/kafka-topics"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Topic ek log hai</span><span class="lang-en">A topic is a log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-partitions/" data-chapter-link="nosql-kafka/kafka-partitions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Partition aur offset</span><span class="lang-en">Partition and offset</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-consumer-groups/" data-chapter-link="nosql-kafka/kafka-consumer-groups"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-delivery/" data-chapter-link="nosql-kafka/kafka-delivery"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/choosing-a-store/" data-chapter-link="nosql-kafka/choosing-a-store"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/cassandra/" data-chapter-link="nosql-kafka/cassandra"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Cassandra</span><span class="lang-en">Cassandra</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/rabbitmq/" data-chapter-link="nosql-kafka/rabbitmq"><span class="num">12</span><span class="nav-title"><span class="lang-hi">RabbitMQ</span><span class="lang-en">RabbitMQ</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/activemq/" data-chapter-link="nosql-kafka/activemq"><span class="num">13</span><span class="nav-title"><span class="lang-hi">ActiveMQ</span><span class="lang-en">ActiveMQ</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a><ol class="chapter-nav"><li><a href="../../../course/nosql-kafka/nosql-kinds/" data-chapter-link="nosql-kafka/nosql-kinds"><span class="num">01</span><span class="nav-title"><span class="lang-hi">NoSQL ke chaar roop</span><span class="lang-en">Four shapes of NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-documents/" data-chapter-link="nosql-kafka/mongodb-documents"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Document aur embed</span><span class="lang-en">Document and embed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-queries/" data-chapter-link="nosql-kafka/mongodb-queries"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-types/" aria-current="page" data-chapter-link="nosql-kafka/redis-types"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-patterns/" data-chapter-link="nosql-kafka/redis-patterns"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Cache, lock, aur rate</span><span class="lang-en">Cache, lock, and rate</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-topics/" data-chapter-link="nosql-kafka/kafka-topics"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Topic ek log hai</span><span class="lang-en">A topic is a log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-partitions/" data-chapter-link="nosql-kafka/kafka-partitions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Partition aur offset</span><span class="lang-en">Partition and offset</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-consumer-groups/" data-chapter-link="nosql-kafka/kafka-consumer-groups"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-delivery/" data-chapter-link="nosql-kafka/kafka-delivery"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/choosing-a-store/" data-chapter-link="nosql-kafka/choosing-a-store"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/cassandra/" data-chapter-link="nosql-kafka/cassandra"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Cassandra</span><span class="lang-en">Cassandra</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/rabbitmq/" data-chapter-link="nosql-kafka/rabbitmq"><span class="num">12</span><span class="nav-title"><span class="lang-hi">RabbitMQ</span><span class="lang-en">RabbitMQ</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/activemq/" data-chapter-link="nosql-kafka/activemq"><span class="num">13</span><span class="nav-title"><span class="lang-hi">ActiveMQ</span><span class="lang-en">ActiveMQ</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -88,193 +105,163 @@
       <h1><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">NoSQL, Redis &amp; Kafka</a> · Chapter 4 of 13</p>
-      <p class="lede">String, list, hash, set, aur sorted set alag sawal ke liye hain. Yeh Java collections hain. Redis process nahi chal raha.</p>
+      <p class="lede">String, hash, list, aur sorted set alag commands maangte hain. INCR string par chalta hai, HSET hash par.</p>
       <ul class="meta">
-        <li>8 min read</li>
-        <li><a class="tag" href="../../../search/?tag=redis">redis</a> <a class="tag" href="../../../search/?tag=string">string</a> <a class="tag" href="../../../search/?tag=list">list</a> <a class="tag" href="../../../search/?tag=hash">hash</a> <a class="tag" href="../../../search/?tag=set">set</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=redis">redis</a> <a class="tag" href="../../../search/?tag=string">string</a> <a class="tag" href="../../../search/?tag=hash">hash</a> <a class="tag" href="../../../search/?tag=sorted-set">sorted-set</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-string-poori-value-hai-list-ends-par-hai">String poori value hai, list ends par hai</a></li><li><a href="#hi-hash-ek-field-badalta-hai-set-duplicate-chhodta-hai">Hash ek field badalta hai, set duplicate chhodta hai</a></li><li><a href="#hi-score-order-deta-hai">Score order deta hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-string-counter-aur-expiry">String counter aur expiry</a></li><li><a href="#hi-hash-list-aur-sorted-set">Hash, list, aur sorted set</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Ek key ki value hamesha ek blob nahi hoti. Visits ek number hai, queue ek line hai, user ke fields ek chhoti map hain, aur tags duplicate nahi rakhte. Galat type baad mein poora data migrate karwata hai. Interviewer paanch types aur ek galat example maangta hai, jaise beech ki search list par. Asli job mein session, cart, aur leaderboard alag keys par alag type rakhte hain, aur command usi type se match karti hai.</p>
+<p>Redis ek key-value store hai, lekin value ki shape command badal deti hai. Counter <code>INCR</code> maangta hai. User ka naam aur city <code>HSET</code> maangte hain. Queue <code>LPUSH</code> maangti hai. Score <code>ZADD</code> maangta hai. Galat command error deti hai, jaise list par <code>GET</code>. Interviewer paanch types aur unki ek command maangta hai. Asli job mein session string hai, profile hash hai, aur leaderboard sorted set hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Redis ek key-value store hai jiski value ka type hota hai. English mein paanch common types string, list, hash, set, aur sorted set hain. Sorted set ko zset bhi kehte hain. String ek text ya number hai. List dono ends se chalti hai. Hash ek key ke neeche flat fields hai. Set unique membership hai. Zset unique member ko score ke saath rakhta hai.</p>
-<p>Chhota example: <code>visits</code> 3 ek string hai. <code>veg</code> do baar add karne par set size 1 rehti hai. <code>idli</code> score 10 ek zset member hai.</p>
+<p>Redis type woh shape hai jo ek key ki value rakhti hai. English mein string, hash, list, set, aur sorted set kehte hain. String ek hi value hai, jaise <code>visits</code> ki ginti. Hash fields ka chhota map hai, jaise <code>user:7</code> ka name aur city. List dono ends se push aur pop karti hai. Sorted set member ko score se order karta hai.</p>
+<p>Chhota example: <code>INCR visits</code> 1 se 2 karta hai. <code>HGETALL user:7</code> name aur city dono laata hai. Dono ek type nahi hain.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-string-poori-value-hai-list-ends-par-hai"><a href="#hi-string-poori-value-hai-list-ends-par-hai">String poori value hai, list ends par hai</a></h3>
-<p>String <code>GET</code> aur <code>SET</code> se chalti hai. <code>INCR</code> tab kaam karti hai jab value integer ho. Visits 3 par <code>INCR</code> 4 karegi. Pehle print mein visits seedha 3 set hai. Doosre program mein 0 se do baar badh kar visits 2 hoti hai. Dono numbers alag examples hain. Unhe mix mat karna. String tab sahi hai jab poori value ek saath chahiye. Andar ka field query nahi hota. Session ki poori value string mein reh sakti hai. User ke das alag fields ke liye hash seedha hai.</p>
-<p>TTL, time to live, string par lag sakta hai. Key kuch seconds baad mit jaati hai. Session ke liye yeh useful hai. Is program mein TTL nahi hai, kyunki clock test ko hila deta hai. Jab TTL likho, expiry argument do. System clock andar mat padho. Yahan value tab tak rehti hai jab tak process chalta hai. Process khatam, map khatam. Redis disk par bhi rakh sakta hai. Yahan nahi.</p>
-<p>List dono ends se push aur pop karti hai. <code>LPUSH</code> left par daalta hai. <code>LPOP</code> left se nikalta hai. <code>RPUSH</code> aur <code>RPOP</code> right ke liye hain. Hamara deque <code>addFirst</code> se left push karta hai. Pehle <code>a</code>, phir <code>b</code>. Left par <code>b</code> hai. <code>LPOP</code> <code>b</code> deta hai. Peek <code>a</code> dikhata hai. Dono ends same tarah use karo to stack. Ek end push aur doosra pop to queue. Naam bolo. Beech ka index lambi list par mehnga ho sakta hai. Redis list head aur tail ke liye bani hai, random access ke liye nahi. Roz beech ki search ho to list galat type hai. Job queue list hai, kyunki aap sirf agla item chahte ho.</p>
-<h3 id="hi-hash-ek-field-badalta-hai-set-duplicate-chhodta-hai"><a href="#hi-hash-ek-field-badalta-hai-set-duplicate-chhodta-hai">Hash ek field badalta hai, set duplicate chhodta hai</a></h3>
-<p>Hash ek key ke neeche kai fields rakhta hai. <code>HGET</code> name sirf Asha laata hai, city ko chhede bina. <code>HSET</code> city badalta hai aur name rehti hai. String mein aap poora JSON replace karte ho. Hash mein ek field. Yeh tab seedha hai jab fields alag update hon. Hash fields flat hain. Nested menu hash ka kaam nahi. Woh document ya JSON string hai. Saari cities Pune dhoondhna har key padhega. Secondary index is simple model mein nahi hai. Roz ki city query ho to hash galat primary store hai. Hash tab hai jab user id pehle se pata ho.</p>
-<p>Set duplicate nahi rakhta. <code>veg</code> do baar add karo, size 1. Tags, unique visitors, aur processed ids yahan baithte hain. List duplicate rakhti hai. Set nahi. Simple set order ka promise nahi karta. Hamara <code>LinkedHashSet</code> print order rakh sakta hai. Redis set order nahi deta. Interview mein order ki guarantee mat de dena. Sawal membership ka hai: kya <code>veg</code> hai. <code>SADD</code>, <code>SISMEMBER</code>, aur <code>SREM</code> command naam hain. Do sets ka intersection is program mein nahi hai. Order chahiye to zset lo. Duplicate history chahiye to list lo.</p>
-<h3 id="hi-score-order-deta-hai"><a href="#hi-score-order-deta-hai">Score order deta hai</a></h3>
-<p>Zset member ko ek score se rakhta hai. <code>ZADD</code> idli 10. Same member dobara naye score par update hota hai, doosri copy nahi. Leaderboard, time se delay, aur top items yahan baithte hain. Do members hon to chhota score pehle ya bada, jaise <code>ZRANGE</code> poocho. Hamne range nahi chalayi. Set unique hai bina order ke. Zset unique hai score ke order ke saath. Score ko time maan sakte ho. Chhota score pehle fire hoga. Yahan clock nahi hai. Score 10 fixed hai. Random score mat do. Do members ka score barabar ho to Redis lexicographic order de sakta hai. Hamare paas ek member hai, tie nahi.</p>
-<p>Streams aur bitmap bhi hain. Is chapter mein nahi. Unhe tab lo jab sawal events ki ordered log ya bits ka ho. Key ka prefix type bata sakta hai, jaise <code>user:7</code> hash ke liye aur <code>queue:orders</code> list ke liye. Yeh convention hai. Redis force nahi karta. Galat command, jaise list par <code>GET</code>, error deti hai. Comment <code>concept-model</code> hai. Koi Redis process nahi chal raha. Persistence, cluster, aur password is file mein nahi hain. Memory khatam hone par Redis keys nikaal sakta hai, maxmemory policy se. Woh LRU jaisa ho sakta hai. Yahan capacity nahi lagi. Eviction ka print nahi hai.</p>
-<table><thead><tr><th></th><th>List</th><th>Set</th><th>Zset</th></tr></thead><tbody><tr><td>Kya hai</td><td>Dono ends ki ordered line</td><td>Unique membership, order nahi</td><td>Unique member plus score</td></tr><tr><td>Syntax</td><td><code>LPUSH</code> phir <code>LPOP</code></td><td><code>SADD</code>, doosra veg ignore</td><td><code>ZADD</code> idli 10</td></tr><tr><td>Kab use karo</td><td>Queue ya stack, sirf agla item</td><td>Tags aur processed ids</td><td>Leaderboard ya time order</td></tr><tr><td>Speed ya memory</td><td>Beech ka index lambi list par mehnga</td><td>Membership ek check</td><td>Score se rank</td></tr><tr><td>Common pitfall</td><td>Roz beech ki search</td><td>Order ki guarantee de dena</td><td>Random score, test hil jaata hai</td></tr></tbody></table>
-<p>Kaun sa chunoon? Sirf agla item chahiye to list. Sirf yeh ki item hai ya nahi, to set. Rank ya time chahiye to zset. Poori value ek saath ho to string, aur alag fields hon to hash.</p>
+<h3 id="hi-string-counter-aur-expiry"><a href="#hi-string-counter-aur-expiry">String counter aur expiry</a></h3>
+<p><code>SET visits 1</code> key banata hai. <code>INCR visits</code> use 2 karta hai. <code>INCR</code> atomic hai, matlab do clients ek saath call karen to ginti ek ek badhti hai, ek update nahi khota. <code>GET visits</code> wahi number string ke roop mein laata hai. Redis numbers ko bhi string ki tarah rakhta hai, aur <code>INCR</code> unhe number ki tarah padhta hai.</p>
+<p><code>EXPIRE visits 60</code> key ko 60 second ka jeewan deta hai. <code>TTL visits</code> bacha hua time dikhata hai. Time khatam hone par key gayab ho jaati hai. Session isi tarah marta hai. Bina <code>EXPIRE</code> ke key tab tak rehti hai jab tak aap <code>DEL</code> na karo, ya memory ki policy use na hata de.</p>
+<h3 id="hi-hash-list-aur-sorted-set"><a href="#hi-hash-list-aur-sorted-set">Hash, list, aur sorted set</a></h3>
+<p><code>HSET user:7 name Asha city Pune</code> do fields likhta hai. <code>HGET user:7 name</code> sirf Asha laata hai. <code>HGETALL</code> dono fields laata hai. Hash tab lo jab ek key ke neeche kuch fields hon aur aap ek field badalna chahte ho. Poori string dubara <code>SET</code> karna us ek field ke liye mehnga hai.</p>
+<p><code>LPUSH queue:orders fee</code> list ke left mein daalta hai. <code>LPOP</code> left se nikalta hai. Queue ka pop item ko mita deta hai. Do clients ek item do baar nahi padhte, kyunki pop use hata chuka hai. Yeh log nahi hai. Log agle chapter ke baad aata hai, Kafka mein, jahan padhne se message nahi mit-ta.</p>
+<p><code>ZADD scores 86 Meera</code> member Meera ko score 86 deta hai. <code>ZRANGE scores 0 -1 WITHSCORES</code> sab members score ke order mein laata hai. <code>0</code> pehla hai, <code>-1</code> aakhri hai. Leaderboard isi command se banta hai. Set bina score ke sirf unique members rakhta hai. Sorted set tab lo jab order score se aata hai.</p>
+<table><thead><tr><th></th><th>String</th><th>Hash</th><th>List</th><th>Sorted set</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek value</td><td>Fields ka map</td><td>Ordered queue</td><td>Score se ordered members</td></tr><tr><td>Syntax</td><td><code>INCR</code>, <code>GET</code></td><td><code>HSET</code>, <code>HGETALL</code></td><td><code>LPUSH</code>, <code>LPOP</code></td><td><code>ZADD</code>, <code>ZRANGE</code></td></tr><tr><td>Kab use karo</td><td>Counter, session</td><td>Profile ki fields</td><td>Queue jo mita de</td><td>Leaderboard</td></tr><tr><td>Speed ya memory</td><td>Ek key</td><td>Ek field ka update</td><td>Ends par sasta</td><td>Score se order</td></tr><tr><td>Common pitfall</td><td>List par <code>GET</code></td><td>Poori string SET</td><td>Pop ko log samajhna</td><td>Score bhoolna</td></tr></tbody></table>
+<p>Kaun sa chunoon? Counter ke liye string, profile ke liye hash, queue ke liye list, leaderboard ke liye sorted set.</p>
+<p>Key ka naam type bata sakta hai, jaise <code>visits</code> string hai, <code>user:7</code> hash hai, <code>queue:orders</code> list hai, aur <code>scores</code> sorted set hai. Yeh aapki convention hai. Redis key ke naam se type force nahi karta. Galat command phir bhi error deti hai. Ek key par pehle <code>SET</code> karoge aur baad mein <code>LPUSH</code>, to type badal nahi sakti jab tak aap <code>DEL</code> na karo. Isliye naam soch kar rakho. Streams aur bitmap bhi hain. Unhe tab lo jab sawal events ki ordered log ya bits ka ho. Is chapter ke chaar types roz ke screen ke liye kaafi hain. Memory ki policy, <code>maxmemory</code>, tab keys nikaalti hai jab RAM khatam ho. <code>EXPIRE</code> usse alag hai. Expire time se marta hai. Policy dabav se marti hai. Dono ko ek hi kaam mat samjho. Session ke liye EXPIRE lagao. Cache pressure ke liye policy alag se padho.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p><code>INCR</code> do baar chalta hai aur list left se banti hai. <code>LPOP</code> <code>a</code> dega ya <code>b</code>, guess karo.</p>
-<figure class="code"><figcaption><span>RedisListDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RedisListDemo {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// concept-model: INCR and LPUSH/LPOP with plain Java. No Redis server.</span>
-        <span class="tok-k">int</span> visits = <span class="tok-n">0</span>;
-        visits += <span class="tok-n">1</span>;
-        visits += <span class="tok-n">1</span>;
-        java.util.ArrayDeque&lt;String&gt; queue = <span class="tok-k">new</span> java.util.ArrayDeque&lt;&gt;();
-        queue.addFirst(<span class="tok-s">&quot;a&quot;</span>);
-        queue.addFirst(<span class="tok-s">&quot;b&quot;</span>);
-        String popped = queue.removeFirst();
-        System.out.println(<span class="tok-s">&quot;incr visits=&quot;</span> + visits);
-        System.out.println(<span class="tok-s">&quot;lpop=&quot;</span> + popped);
-        System.out.println(<span class="tok-s">&quot;left=&quot;</span> + queue.peekFirst());
-    }
-}</code></pre></figure>
-<p>Left se pehle kaun niklega, <code>a</code> ya <code>b</code>? Guess karo. <strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>incr visits=2
-lpop=b
-left=a</code></pre></figure>
-<p>Visits 0 se do baar badhi, isliye 2 hai. Yeh visits 3 wala set nahi hai. <code>a</code> pehle left par aaya, phir <code>b</code> uske upar. <code>LPOP</code> <code>b</code> nikalta hai. <code>a</code> bachta hai. Dono ends same hain, isliye yeh stack jaisa hai.</p>
-<p>Paanch lines hain. <code>veg</code> do baar ke baad size 2 hogi ya 1, guess karo.</p>
-<figure class="code"><figcaption><span>RedisTypesDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RedisTypesDemo {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// concept-model: Redis types shown with Java collections. Redis is not running.</span>
-        java.util.Map&lt;String, String&gt; strings = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;();
-        strings.put(<span class="tok-s">&quot;visits&quot;</span>, <span class="tok-s">&quot;3&quot;</span>);
-        java.util.List&lt;String&gt; list = <span class="tok-k">new</span> java.util.ArrayList&lt;&gt;();
-        list.add(<span class="tok-s">&quot;order-9&quot;</span>);
-        java.util.Map&lt;String, String&gt; hash = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;();
-        hash.put(<span class="tok-s">&quot;name&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>);
-        hash.put(<span class="tok-s">&quot;city&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>);
-        java.util.Set&lt;String&gt; tags = <span class="tok-k">new</span> java.util.LinkedHashSet&lt;&gt;();
-        tags.add(<span class="tok-s">&quot;veg&quot;</span>);
-        tags.add(<span class="tok-s">&quot;veg&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;string visits=&quot;</span> + strings.get(<span class="tok-s">&quot;visits&quot;</span>));
-        System.out.println(<span class="tok-s">&quot;list queue=&quot;</span> + list.get(<span class="tok-n">0</span>));
-        System.out.println(<span class="tok-s">&quot;hash name=&quot;</span> + hash.get(<span class="tok-s">&quot;name&quot;</span>) + <span class="tok-s">&quot; city=&quot;</span> + hash.get(<span class="tok-s">&quot;city&quot;</span>));
-        System.out.println(<span class="tok-s">&quot;set size=&quot;</span> + tags.size());
-        System.out.println(<span class="tok-s">&quot;zset idli score=10&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Set ki line 1 hai ya 2? Guess karo. <strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>string visits=3
-list queue=order-9
-hash name=Asha city=Pune
-set size=1
-zset idli score=10</code></pre></figure>
-<p>String visits seedha 3 hai, <code>INCR</code> se nahi. List ka pehla item <code>order-9</code> hai. Hash name aur city alag fields hain. Set size 1 hai kyunki doosra <code>veg</code> ignore hua. Zset ki line score dikhati hai. Koi Redis port nahi khula.</p>
-<p>Khud try karo. Hash par city <code>Delhi</code> kar do aur name ko chhedo mat. Name kya rehta hai?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Name <code>Asha</code> rehta hai. <code>HSET</code> ek field badalta hai aur poori value replace nahi karta. String hota to poora JSON dubara likhna padta. City across users is hash se nahi milti. Id pehle se pata ho tab hash use karo.</p></div></details>
+<p>Pehle socho: doosri <code>INCR</code> ke baad visits kya hogi.</p>
+<figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SET visits 1
+INCR visits
+GET visits
+EXPIRE visits 60
+TTL visits</code></pre></figure>
+<p>Sample:</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>OK
+(integer) 2
+&quot;2&quot;
+(integer) 1
+(integer) 60</code></pre></figure>
+<p><code>TTL</code> sample mein 60 hai jab expire abhi laga ho. Thodi der baad number chhota hota hai.</p>
+<p>Hash, list, aur sorted set.</p>
+<figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>HSET user:7 name Asha city Pune
+HGETALL user:7
+LPUSH queue:orders fee
+LPUSH queue:orders tax
+LPOP queue:orders
+ZADD scores 86 Meera
+ZADD scores 91 Asha
+ZRANGE scores 0 -1 WITHSCORES</code></pre></figure>
+<p>Sample:</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>(integer) 2
+name
+Asha
+city
+Pune
+(integer) 1
+(integer) 2
+tax
+1) &quot;Meera&quot;
+2) &quot;86&quot;
+3) &quot;Asha&quot;
+4) &quot;91&quot;</code></pre></figure>
+<p><code>LPUSH</code> left mein daalta hai, isliye doosra item <code>tax</code> pehle pop hota hai. <code>ZRANGE</code> score ke order mein Meera phir Asha dikhata hai. <code>HGETALL</code> fields ke joode laata hai.</p>
+<p>Khud try karo. <code>GET queue:orders</code> kyun galat hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>queue:orders ek list hai. GET string maangta hai. Redis wrong type ka error deta hai. List ko LPOP ya LRANGE se padho. GET visits par theek hai, kyunki visits string hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Visits 3 wale set ko <code>INCR</code> wale 2 se mila dena. Dono alag examples hain.</li><li>Lambi list ke beech mein roz search karna. List head aur tail ke liye hai.</li><li>Redis set par print order ki guarantee de dena. <code>LinkedHashSet</code> woh promise nahi hai.</li><li>Nested menu hash par rakhna. Hash flat fields hai.</li><li>TTL ko is program mein clock se nikalna. Expiry argument hona chahiye, system clock nahi.</li></ul>
+<ul><li>List key par <code>GET</code> chalana.</li><li><code>LPOP</code> ko log samajhna. Pop item mita deta hai.</li><li>Profile ki ek field ke liye poori string dubara <code>SET</code> karna.</li><li><code>ZADD</code> mein score bhoolna aur set se kaam chalana jab order chahiye.</li><li><code>EXPIRE</code> na lagana aur session ko hamesha zinda chhod dena.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>String.</strong> Poori value ek saath aati hai. <code>INCR</code> integer badhata hai, aur andar ka field query nahi hota.</li><li><strong>List.</strong> <code>LPUSH</code> <code>a</code> phir <code>b</code> ke baad <code>LPOP</code> <code>b</code> deta hai, aur beech ki search mehngi hai.</li><li><strong>Hash.</strong> Ek field update name ko nahi mitaata. Id pata ho tab use karo.</li><li><strong>Set.</strong> Doosra <code>veg</code> ignore hota hai. Size 1 rehti hai, aur order ka promise nahi.</li><li><strong>Zset.</strong> Idli score 10 par rehta hai. Same member naya score hai, nayi copy nahi.</li></ul>
+<ul><li><strong>String.</strong> <code>INCR visits</code> 1 ko 2 banata hai. <code>EXPIRE</code> aur <code>TTL</code> jeewan dikhate hain.</li><li><strong>Hash.</strong> <code>HSET user:7</code> name aur city rakhta hai. <code>HGETALL</code> dono laata hai.</li><li><strong>List.</strong> <code>LPUSH</code> left mein daalta hai. <code>LPOP</code> us item ko mita kar laata hai.</li><li><strong>Sorted set.</strong> <code>ZADD</code> score rakhta hai. <code>ZRANGE</code> order mein laata hai.</li><li><strong>Galat type.</strong> List par <code>GET</code> error hai. Command value ki shape se milni chahiye.</li></ul>
 <p>Agla chapter Cache, lock, rate hai, jahan pehli read miss hoti hai aur doosri request busy sun-ti hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li><code>veg</code> do baar add karne par set size kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Size 1 hai. Set duplicate nahi rakhta. List duplicate rakhti. Sawal membership ka hai, order ka nahi. Redis set print order promise nahi karta. Order chahiye to zset lo.</p></div></details>
-<ol start="2"><li><code>LPUSH</code> <code>a</code> phir <code>b</code> ke baad <code>LPOP</code> kya deta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>b</code> milta hai, kyunki <code>b</code> left par hai. <code>a</code> bachta hai. <code>addFirst</code> left push hai. Dono ends same hon to stack. Queue ke liye push aur pop alag ends use karte hain.</p></div></details>
+<ol><li><code>SET visits 1</code> ke baad do <code>INCR</code> chalte hain. <code>GET</code> kya laata hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>&quot;3&quot;. SET 1 rakhta hai. Pehla INCR 2 karta hai. Doosra INCR 3 karta hai. GET wahi string laata hai. Do clients ek saath INCR karen to bhi har call ek jodti hai.</p></div></details>
+<ol start="2"><li><code>LPUSH</code> do baar, phir <code>LPOP</code>, kaun sa item aata hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Jo baad mein LPUSH hua, woh pehle pop hota hai, kyunki LPUSH left mein daalta hai aur LPOP left se nikalta hai. fee phir tax push ho to pop tax deta hai. fee list mein rehta hai.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Redis ke paanch types kab choose karte ho?</summary><div class="qa__a prose"><p>String poori value ke liye hai. List head aur tail ke liye hai, queue ya stack. Hash fields ke liye hai jab id pata ho. Set unique membership ke liye hai. Zset unique plus score order ke liye hai. Beech ki search list par mat rakho. Nested menu hash par mat rakho. Galat type baad mein migration hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Hash aur document mein farak kya hai?</summary><div class="qa__a prose"><p>Hash flat fields hai. Ek field update poori value nahi mitaata. Document nested array rakh sakta hai, jaise menu. Menu hash ka kaam nahi. Hash across users city nahi dhoondhta. Id pata ho tab use karo. Roz ki city query ho to index wala store lo.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Set aur zset dono unique hain to farak kya hai?</summary><div class="qa__a prose"><p>Set sirf membership deta hai, order nahi. Zset score rakhta hai aur usi se rank nikalta hai. Same member naya score hai, doosri copy nahi. Leaderboard zset hai. Tags set hain. Redis set print order promise nahi karta, chahe Java <code>LinkedHashSet</code> kare. Guarantee mat badal dena.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>INCR aur TTL ek example mein kyun nahi hain?</summary><div class="qa__a prose"><p><code>INCR</code> number badhata hai, clock ke bina. TTL system clock maangta hai aur test ko hila deta hai. Isliye TTL sirf words mein hai. Jab TTL likho, expiry argument do. Andar clock mat padho. Visits 2 wala program clock se free hai. Visits 3 seedha set alag example hai.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>Redis ke paanch types kaun se hain?</summary><div class="qa__a prose"><p>String, hash, list, set, aur sorted set. String ek value hai, INCR us par chalta hai. Hash fields rakhta hai, HSET aur HGETALL. List LPUSH aur LPOP se queue banati hai. Set unique members rakhta hai. Sorted set ZADD se score rakhta hai aur ZRANGE se order laata hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>INCR atomic kyun kehte hain?</summary><div class="qa__a prose"><p>Do clients ek saath INCR karen to har call ek jodti hai. Ek client purana number padh kar doosre ka update nahi mitaata. GET baad mein wahi total dikhata hai. Aap khud padhna aur likhna alag commands se mat karo, kyunki woh race hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Hash kab string se behtar choice hai?</summary><div class="qa__a prose"><p>Jab ek key ke neeche kuch fields hon aur aap ek field badalna chahte ho. HSET user:7 city Pune sirf city badalta hai. Poori profile ko SET se dubara likhna baaki fields ko bhi chhoo leta hai. Ek hi value ho to string kaafi hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>List aur log mein farak kya hai?</summary><div class="qa__a prose"><p>LPOP item ko mita deta hai. Doosra client wahi item nahi padhta. Log, jaise Kafka ka topic, padhne par message nahi mitaata. Offset se aap dubara padh sakte ho. Queue ke liye list lo. Dubara padhne ke liye log lo.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../mongodb-queries/"><span>Pichla</span><strong>Filter aur projection</strong></a><a class="pager__next" href="../redis-patterns/"><span>Agla</span><strong>Cache, lock, rate</strong></a></nav>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../mongodb-queries/"><span>Pichla</span><strong>Filter aur projection</strong></a><a class="pager__next" href="../redis-patterns/"><span>Agla</span><strong>Cache, lock, aur rate</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">NoSQL, Redis &amp; Kafka</a> · Chapter 4 of 13</p>
-      <p class="lede">String, list, hash, set, and sorted set each answer a different question. These are Java collections. No Redis process is running.</p>
+      <p class="lede">String, hash, list, and sorted set ask for different commands. INCR runs on a string. HSET runs on a hash.</p>
       <ul class="meta">
-        <li>9 min read</li>
-        <li><a class="tag" href="../../../search/?tag=redis">redis</a> <a class="tag" href="../../../search/?tag=string">string</a> <a class="tag" href="../../../search/?tag=list">list</a> <a class="tag" href="../../../search/?tag=hash">hash</a> <a class="tag" href="../../../search/?tag=set">set</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=redis">redis</a> <a class="tag" href="../../../search/?tag=string">string</a> <a class="tag" href="../../../search/?tag=hash">hash</a> <a class="tag" href="../../../search/?tag=sorted-set">sorted-set</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-a-string-is-the-whole-value-and-a-list-lives-at-the-ends">A string is the whole value, and a list lives at the ends</a></li><li><a href="#en-a-hash-changes-one-field-and-a-set-drops-the-duplicate">A hash changes one field, and a set drops the duplicate</a></li><li><a href="#en-the-score-gives-the-order">The score gives the order</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-a-string-counter-and-expiry">A string counter and expiry</a></li><li><a href="#en-hash-list-and-sorted-set">Hash, list, and sorted set</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>The value of a key is not always one blob. Visits is a number, a queue is a line, a user's fields are a small map, and tags do not keep duplicates. The wrong type makes you migrate all the data later. An interviewer asks for the five types and one wrong example. Where you'll see this in a real job, a session, a cart, and a leaderboard sit on different keys with different types, and the command matches the type.</p>
+<p>Redis is a key-value store, but the shape of the value changes the command. A counter asks for <code>INCR</code>. A user's name and city ask for <code>HSET</code>. A queue asks for <code>LPUSH</code>. A score asks for <code>ZADD</code>. The wrong command errors, such as <code>GET</code> on a list. An interviewer asks for the five types and one command each. Where you'll see this in a real job, a session is a string, a profile is a hash, and a leaderboard is a sorted set.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>Redis is a key-value store whose value has a type. The five common English names are string, list, hash, set, and sorted set. A sorted set is also called a zset. A string is text or a number. A list works at both ends. A hash is flat fields under one key. A set is unique membership. A zset keeps a unique member with a score.</p>
-<p>A small example: <code>visits</code> 3 is a string. Adding <code>veg</code> twice leaves the set size at 1. <code>idli</code> at score 10 is one zset member.</p>
+<p>A Redis type is the shape of the value under one key. In English they are string, hash, list, set, and sorted set. A string is one value, such as the count in <code>visits</code>. A hash is a small map of fields, such as the name and city of <code>user:7</code>. A list pushes and pops at the ends. A sorted set orders members by score.</p>
+<p>A small example: <code>INCR visits</code> moves 1 to 2. <code>HGETALL user:7</code> returns both name and city. They are not the same type.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-a-string-is-the-whole-value-and-a-list-lives-at-the-ends"><a href="#en-a-string-is-the-whole-value-and-a-list-lives-at-the-ends">A string is the whole value, and a list lives at the ends</a></h3>
-<p>A string works with <code>GET</code> and <code>SET</code>. <code>INCR</code> works when the value is an integer. On visits 3, <code>INCR</code> would make 4. In the first print, visits is set straight to 3. In the second program it grows from 0 twice and becomes 2. The two numbers are different examples. Do not mix them. A string is right when you want the whole value at once. A field inside is not a query. A whole session value can live in a string. For ten separate fields of a user, a hash is the direct fit.</p>
-<p>A TTL, time to live, can sit on a string. The key disappears after some seconds. That is useful for a session. This program has no TTL, because a clock moves the test. When you write a TTL, pass the expiry as an argument. Do not read the system clock inside. Here the value stays while the process runs. The process ends, the map ends. Redis can also keep data on disk. Not here.</p>
-<p>A list pushes and pops at both ends. <code>LPUSH</code> adds on the left. <code>LPOP</code> removes from the left. <code>RPUSH</code> and <code>RPOP</code> are for the right. Our deque pushes left with <code>addFirst</code>. First <code>a</code>, then <code>b</code>. <code>b</code> is on the left. <code>LPOP</code> returns <code>b</code>. Peek shows <code>a</code>. Use both ends the same way and it is a stack. Push one end and pop the other and it is a queue. Say the name. An index in the middle can be expensive on a long list. A Redis list is built for the head and the tail, not for random access. If you search the middle every day, a list is the wrong type. A job queue is a list, because you only want the next item.</p>
-<h3 id="en-a-hash-changes-one-field-and-a-set-drops-the-duplicate"><a href="#en-a-hash-changes-one-field-and-a-set-drops-the-duplicate">A hash changes one field, and a set drops the duplicate</a></h3>
-<p>A hash keeps many fields under one key. <code>HGET</code> of name brings only Asha, without touching city. <code>HSET</code> of city changes it and the name stays. In a string you replace the whole JSON. In a hash you change one field. This is direct when fields update separately. Hash fields are flat. A nested menu is not a hash's job. That is a document or a JSON string. Finding every city Pune will read every key. There is no secondary index in this simple model. If that city query is daily, a Redis hash is the wrong primary store. A hash is for when you already know the user id.</p>
-<p>A set does not keep duplicates. Add <code>veg</code> twice and the size is 1. Tags, unique visitors, and processed ids sit here. A list keeps duplicates. A set does not. A simple set does not promise order. Our <code>LinkedHashSet</code> can keep print order. A Redis set does not give order. In an interview, do not promise order. The question is membership: is <code>veg</code> present. <code>SADD</code>, <code>SISMEMBER</code>, and <code>SREM</code> are command names. An intersection of two sets is not in this program. When you need order, take a zset. When you need a history of duplicates, take a list.</p>
-<h3 id="en-the-score-gives-the-order"><a href="#en-the-score-gives-the-order">The score gives the order</a></h3>
-<p>A zset keeps a member with one score. <code>ZADD</code> idli 10. The same member again updates the score. It does not become a second copy. A leaderboard, a delay by time, and top items sit here. With two members the smaller score or the larger comes first, depending on how you ask <code>ZRANGE</code>. We did not run a range. A set is unique without order. A zset is unique with score order. You can treat the score as time. A smaller score fires first. There is no clock here. The score 10 is fixed. Do not use a random score. When two members share a score, Redis can give lexicographic order. We have one member, so there is no tie.</p>
-<p>Streams and bitmaps also exist. They are not in this chapter. Take them when the question is an ordered log of events or bits. A key prefix can say the type, such as <code>user:7</code> for a hash and <code>queue:orders</code> for a list. This is a convention. Redis does not force it. A wrong command, such as <code>GET</code> on a list, will error. The comment says <code>concept-model</code>. No Redis process is running. Persistence, a cluster, and a password are not in this file. When memory runs out, Redis can evict keys, by a maxmemory policy. That can be like LRU. No capacity is set here. There is no eviction print.</p>
-<table><thead><tr><th></th><th>List</th><th>Set</th><th>Zset</th></tr></thead><tbody><tr><td>What it is</td><td>An ordered line at both ends</td><td>Unique membership, no order</td><td>A unique member plus a score</td></tr><tr><td>Syntax</td><td><code>LPUSH</code> then <code>LPOP</code></td><td><code>SADD</code>, the second veg is ignored</td><td><code>ZADD</code> idli 10</td></tr><tr><td>When to use</td><td>A queue or a stack, only the next item</td><td>Tags and processed ids</td><td>A leaderboard or time order</td></tr><tr><td>Speed or memory</td><td>A middle index is expensive on a long list</td><td>Membership is one check</td><td>Rank comes from the score</td></tr><tr><td>Common pitfall</td><td>A daily search of the middle</td><td>Promising an order</td><td>A random score moves the test</td></tr></tbody></table>
-<p>Which one should you pick? If you only need the next item, pick a list. If you only need to know whether the item is present, pick a set. If you need rank or time, pick a zset. If the whole value moves together, pick a string, and if the fields update apart, pick a hash.</p>
+<h3 id="en-a-string-counter-and-expiry"><a href="#en-a-string-counter-and-expiry">A string counter and expiry</a></h3>
+<p><code>SET visits 1</code> creates the key. <code>INCR visits</code> makes it 2. <code>INCR</code> is atomic, which means two clients can call it together and the count still grows by one each time. One update is not lost. <code>GET visits</code> returns that number as a string. Redis stores numbers as strings too, and <code>INCR</code> reads them as numbers.</p>
+<p><code>EXPIRE visits 60</code> gives the key a life of 60 seconds. <code>TTL visits</code> shows the time left. When the time ends, the key is gone. A session dies this way. Without <code>EXPIRE</code> the key stays until you <code>DEL</code> it, or until a memory policy removes it.</p>
+<h3 id="en-hash-list-and-sorted-set"><a href="#en-hash-list-and-sorted-set">Hash, list, and sorted set</a></h3>
+<p><code>HSET user:7 name Asha city Pune</code> writes two fields. <code>HGET user:7 name</code> returns only Asha. <code>HGETALL</code> returns both fields. Take a hash when one key holds a few fields and you want to change one field. Writing the whole string again with <code>SET</code> is expensive for that one field.</p>
+<p><code>LPUSH queue:orders fee</code> pushes on the left of the list. <code>LPOP</code> takes from the left. A queue pop deletes the item. Two clients do not both read the same item, because pop already removed it. This is not a log. A log comes after the next chapter, in Kafka, where reading does not delete the message.</p>
+<p><code>ZADD scores 86 Meera</code> gives member Meera the score 86. <code>ZRANGE scores 0 -1 WITHSCORES</code> returns every member in score order. <code>0</code> is the first and <code>-1</code> is the last. A leaderboard is this command. A set without scores only keeps unique members. Take a sorted set when the order comes from a score.</p>
+<table><thead><tr><th></th><th>String</th><th>Hash</th><th>List</th><th>Sorted set</th></tr></thead><tbody><tr><td>What it is</td><td>One value</td><td>A map of fields</td><td>An ordered queue</td><td>Members ordered by score</td></tr><tr><td>Syntax</td><td><code>INCR</code>, <code>GET</code></td><td><code>HSET</code>, <code>HGETALL</code></td><td><code>LPUSH</code>, <code>LPOP</code></td><td><code>ZADD</code>, <code>ZRANGE</code></td></tr><tr><td>When to use</td><td>Counter, session</td><td>Profile fields</td><td>A queue that deletes</td><td>A leaderboard</td></tr><tr><td>Speed or memory</td><td>One key</td><td>Update one field</td><td>Cheap at the ends</td><td>Order by score</td></tr><tr><td>Common pitfall</td><td><code>GET</code> on a list</td><td>SET of the whole string</td><td>Treating pop as a log</td><td>Forgetting the score</td></tr></tbody></table>
+<p>Which one should you pick? A string for a counter, a hash for a profile, a list for a queue, and a sorted set for a leaderboard.</p>
+<p>A key name can hint at the type, such as <code>visits</code> for a string, <code>user:7</code> for a hash, <code>queue:orders</code> for a list, and <code>scores</code> for a sorted set. That is your convention. Redis does not force the type from the name. The wrong command still errors. If you <code>SET</code> a key and later <code>LPUSH</code> on it, the type cannot change until you <code>DEL</code> it. So choose the name on purpose. Streams and bitmaps also exist. Take them when the question is an ordered log of events or bits. The four types in this chapter are enough for a daily screen. The memory policy, <code>maxmemory</code>, evicts keys when RAM is full. <code>EXPIRE</code> is different. Expiry dies by time. The policy dies under pressure.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p><code>INCR</code> runs twice and the list is built from the left. Will <code>LPOP</code> return <code>a</code> or <code>b</code>? Guess.</p>
-<figure class="code"><figcaption><span>RedisListDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RedisListDemo {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// concept-model: INCR and LPUSH/LPOP with plain Java. No Redis server.</span>
-        <span class="tok-k">int</span> visits = <span class="tok-n">0</span>;
-        visits += <span class="tok-n">1</span>;
-        visits += <span class="tok-n">1</span>;
-        java.util.ArrayDeque&lt;String&gt; queue = <span class="tok-k">new</span> java.util.ArrayDeque&lt;&gt;();
-        queue.addFirst(<span class="tok-s">&quot;a&quot;</span>);
-        queue.addFirst(<span class="tok-s">&quot;b&quot;</span>);
-        String popped = queue.removeFirst();
-        System.out.println(<span class="tok-s">&quot;incr visits=&quot;</span> + visits);
-        System.out.println(<span class="tok-s">&quot;lpop=&quot;</span> + popped);
-        System.out.println(<span class="tok-s">&quot;left=&quot;</span> + queue.peekFirst());
-    }
-}</code></pre></figure>
-<p>Who comes off the left first, <code>a</code> or <code>b</code>? Guess. <strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>incr visits=2
-lpop=b
-left=a</code></pre></figure>
-<p>Visits grew from 0 twice, so it is 2. This is not the example that sets visits to 3. <code>a</code> arrived on the left first, then <code>b</code> above it. <code>LPOP</code> removes <code>b</code>. <code>a</code> remains. Both ends are the same, so this is like a stack.</p>
-<p>There are five lines. After adding <code>veg</code> twice, is the size 2 or 1? Guess.</p>
-<figure class="code"><figcaption><span>RedisTypesDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RedisTypesDemo {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// concept-model: Redis types shown with Java collections. Redis is not running.</span>
-        java.util.Map&lt;String, String&gt; strings = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;();
-        strings.put(<span class="tok-s">&quot;visits&quot;</span>, <span class="tok-s">&quot;3&quot;</span>);
-        java.util.List&lt;String&gt; list = <span class="tok-k">new</span> java.util.ArrayList&lt;&gt;();
-        list.add(<span class="tok-s">&quot;order-9&quot;</span>);
-        java.util.Map&lt;String, String&gt; hash = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;();
-        hash.put(<span class="tok-s">&quot;name&quot;</span>, <span class="tok-s">&quot;Asha&quot;</span>);
-        hash.put(<span class="tok-s">&quot;city&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>);
-        java.util.Set&lt;String&gt; tags = <span class="tok-k">new</span> java.util.LinkedHashSet&lt;&gt;();
-        tags.add(<span class="tok-s">&quot;veg&quot;</span>);
-        tags.add(<span class="tok-s">&quot;veg&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;string visits=&quot;</span> + strings.get(<span class="tok-s">&quot;visits&quot;</span>));
-        System.out.println(<span class="tok-s">&quot;list queue=&quot;</span> + list.get(<span class="tok-n">0</span>));
-        System.out.println(<span class="tok-s">&quot;hash name=&quot;</span> + hash.get(<span class="tok-s">&quot;name&quot;</span>) + <span class="tok-s">&quot; city=&quot;</span> + hash.get(<span class="tok-s">&quot;city&quot;</span>));
-        System.out.println(<span class="tok-s">&quot;set size=&quot;</span> + tags.size());
-        System.out.println(<span class="tok-s">&quot;zset idli score=10&quot;</span>);
-    }
-}</code></pre></figure>
-<p>Is the set line 1 or 2? Guess. <strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>string visits=3
-list queue=order-9
-hash name=Asha city=Pune
-set size=1
-zset idli score=10</code></pre></figure>
-<p>The string visits is set straight to 3, not by <code>INCR</code>. The first list item is <code>order-9</code>. Hash name and city are separate fields. The set size is 1 because the second <code>veg</code> was ignored. The zset line shows the score. No Redis port opened.</p>
-<p>Try it yourself. Set city to <code>Delhi</code> on the hash and do not touch the name. What does the name stay?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The name stays <code>Asha</code>. <code>HSET</code> changes one field and does not replace the whole value. A string would make you write the whole JSON again. A city across users does not come from this hash. Use a hash when you already know the id.</p></div></details>
+<p>Guess first: what is visits after the second <code>INCR</code> in this script? The script below has one <code>INCR</code>.</p>
+<figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SET visits 1
+INCR visits
+GET visits
+EXPIRE visits 60
+TTL visits</code></pre></figure>
+<p>Sample:</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>OK
+(integer) 2
+&quot;2&quot;
+(integer) 1
+(integer) 60</code></pre></figure>
+<p><code>TTL</code> in the sample is 60 when expire was just set. A moment later the number is smaller.</p>
+<p>Hash, list, and sorted set.</p>
+<figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>HSET user:7 name Asha city Pune
+HGETALL user:7
+LPUSH queue:orders fee
+LPUSH queue:orders tax
+LPOP queue:orders
+ZADD scores 86 Meera
+ZADD scores 91 Asha
+ZRANGE scores 0 -1 WITHSCORES</code></pre></figure>
+<p>Sample:</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>(integer) 2
+name
+Asha
+city
+Pune
+(integer) 1
+(integer) 2
+tax
+1) &quot;Meera&quot;
+2) &quot;86&quot;
+3) &quot;Asha&quot;
+4) &quot;91&quot;</code></pre></figure>
+<p><code>LPUSH</code> pushes on the left, so the later item <code>tax</code> is popped first. <code>ZRANGE</code> shows Meera then Asha in score order. <code>HGETALL</code> returns the fields in pairs.</p>
+<p>Try it yourself. Why is <code>GET queue:orders</code> wrong?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>queue:orders is a list. GET asks for a string. Redis returns a wrong-type error. Read a list with LPOP or LRANGE. GET is right on visits, because visits is a string.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Mixing the set of visits 3 with the <code>INCR</code> that reaches 2. They are different examples.</li><li>Searching the middle of a long list every day. A list is for the head and the tail.</li><li>Promising print order on a Redis set. A <code>LinkedHashSet</code> is not that promise.</li><li>Putting a nested menu on a hash. A hash is flat fields.</li><li>Reading a TTL from the clock in this program. The expiry should be an argument, not the system clock.</li></ul>
+<ul><li>Running <code>GET</code> on a list key.</li><li>Treating <code>LPOP</code> as a log. Pop deletes the item.</li><li>Using <code>SET</code> on a whole string when you only wanted to change one profile field.</li><li>Forgetting the score on <code>ZADD</code> and using a set when you needed order.</li><li>Skipping <code>EXPIRE</code> and leaving a session alive forever.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>String.</strong> The whole value arrives at once. <code>INCR</code> grows an integer, and a field inside is not a query.</li><li><strong>List.</strong> After <code>LPUSH</code> of <code>a</code> then <code>b</code>, <code>LPOP</code> returns <code>b</code>, and a search of the middle is expensive.</li><li><strong>Hash.</strong> Updating one field does not erase the name. Use it when you know the id.</li><li><strong>Set.</strong> The second <code>veg</code> is ignored. The size stays 1, and there is no order promise.</li><li><strong>Zset.</strong> Idli stays at score 10. The same member is a new score, not a new copy.</li></ul>
+<ul><li><strong>String.</strong> <code>INCR visits</code> turns 1 into 2. <code>EXPIRE</code> and <code>TTL</code> show the life.</li><li><strong>Hash.</strong> <code>HSET user:7</code> keeps name and city. <code>HGETALL</code> returns both.</li><li><strong>List.</strong> <code>LPUSH</code> pushes on the left. <code>LPOP</code> returns the item and deletes it.</li><li><strong>Sorted set.</strong> <code>ZADD</code> keeps a score. <code>ZRANGE</code> returns members in order.</li><li><strong>Wrong type.</strong> <code>GET</code> on a list is an error. The command has to match the shape.</li></ul>
 <p>The next chapter is Cache, lock, and rate, where the first read is a miss and the second request hears busy.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>What is the set size after adding <code>veg</code> twice?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The size is 1. A set does not keep a duplicate. A list does. The question is membership, not order. A Redis set does not promise print order. If you need order, take a zset.</p></div></details>
-<ol start="2"><li>After <code>LPUSH</code> of <code>a</code> then <code>b</code>, what does <code>LPOP</code> return?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It returns <code>b</code>, because <code>b</code> is on the left. <code>a</code> remains. <code>addFirst</code> is a left push. If both ends are the same, it is a stack. For a queue, push and pop use different ends.</p></div></details>
+<ol><li>After <code>SET visits 1</code>, two <code>INCR</code> calls run. What does <code>GET</code> return?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>&quot;3&quot;. SET stores 1. The first INCR makes 2. The second INCR makes 3. GET returns that string. If two clients call INCR together, each call still adds one.</p></div></details>
+<ol start="2"><li>After two <code>LPUSH</code> calls and one <code>LPOP</code>, which item comes back?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The item pushed later comes back first, because LPUSH pushes on the left and LPOP pops from the left. Push fee, then tax, and pop returns tax. fee stays in the list.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>When do you choose each of the five Redis types?</summary><div class="qa__a prose"><p>A string is for the whole value. A list is for the head and the tail, a queue or a stack. A hash is for fields when you know the id. A set is for unique membership. A zset is for unique plus score order. Do not put a search of the middle on a list. Do not put a nested menu on a hash. The wrong type is a migration later.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What is the difference between a hash and a document?</summary><div class="qa__a prose"><p>A hash is flat fields. Updating one field does not erase the whole value. A document can keep a nested array, such as a menu. A menu is not a hash's job. A hash does not find a city across users. Use it when you know the id. If a city query is daily, take a store with an index.</p></div></details>
-<details class="note qa" id="en-q3"><summary>If both a set and a zset are unique, what is the difference?</summary><div class="qa__a prose"><p>A set only gives membership, not order. A zset keeps a score and ranks from that. The same member is a new score, not a second copy. A leaderboard is a zset. Tags are a set. A Redis set does not promise print order, even if a Java <code>LinkedHashSet</code> does. Do not change that guarantee.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why are INCR and TTL not in one example?</summary><div class="qa__a prose"><p><code>INCR</code> increases a number, without a clock. TTL asks for the system clock and moves the test. So TTL stays in words. When you write a TTL, pass the expiry as an argument. Do not read the clock inside. The program that reaches visits 2 is free of a clock. Setting visits straight to 3 is a different example.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>What are the five Redis types?</summary><div class="qa__a prose"><p>String, hash, list, set, and sorted set. A string is one value, and INCR runs on it. A hash holds fields, with HSET and HGETALL. A list becomes a queue with LPUSH and LPOP. A set keeps unique members. A sorted set keeps a score with ZADD and returns order with ZRANGE.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why do people call INCR atomic?</summary><div class="qa__a prose"><p>Two clients can call INCR together and each call still adds one. One client does not read an old number and erase the other update. GET later shows that total. Do not read and write in two separate commands, because that is a race.</p></div></details>
+<details class="note qa" id="en-q3"><summary>When is a hash a better choice than a string?</summary><div class="qa__a prose"><p>When one key holds a few fields and you want to change one field. HSET user:7 city Pune changes only the city. Writing the whole profile again with SET touches the other fields too. When there is only one value, a string is enough.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is the difference between a list and a log?</summary><div class="qa__a prose"><p>LPOP deletes the item. The second client does not read that same item. A log, such as a Kafka topic, does not delete the message when you read it. You can read again from an offset. Use a list for a queue. Use a log when you need to read again.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../mongodb-queries/"><span>Previous</span><strong>Filter and projection</strong></a><a class="pager__next" href="../redis-patterns/"><span>Next</span><strong>Cache, lock, and rate</strong></a></nav>
     </div>

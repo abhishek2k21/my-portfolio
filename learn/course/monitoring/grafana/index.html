@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Grafana — Monitoring &amp; Alerting" data-title-en="Grafana — Monitoring &amp; Alerting" data-desc-hi="Grafana dashboards dikhata hai. Sample panels khali hain, isliye koi live number nahi." data-desc-en="Grafana shows dashboards. The sample panels are empty, so there is no live number." data-chapter="true">
+<html lang="hi" data-title-hi="Grafana — Monitoring &amp; Alerting" data-title-en="Grafana — Monitoring &amp; Alerting" data-desc-hi="Grafana dashboards dikhata hai. Sample panels khali hain, isliye koi live number nahi." data-desc-en="Grafana shows dashboards. The sample panels are empty, so there is no live number." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Grafana — Monitoring &amp; Alerting</title>
   <meta name="description" content="Grafana dashboards dikhata hai. Sample panels khali hain, isliye koi live number nahi.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/monitoring/grafana/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Grafana — Monitoring &amp; Alerting">
+  <meta property="og:description" content="Grafana dashboards dikhata hai. Sample panels khali hain, isliye koi live number nahi.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/monitoring/grafana/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Grafana — Monitoring &amp; Alerting">
+  <meta name="twitter:description" content="Grafana dashboards dikhata hai. Sample panels khali hain, isliye koi live number nahi.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Bank and Phone Calls — English: Zero to Expert" data-title-en="Bank and Phone Calls — English: Zero to Expert" data-desc-hi="Failed payment ke baare mein call kar raha hoon. Pehli line kaam hai. Hold, reference number, aur jo chahiye. Phone pe dheere bolo. Spell karo jab naam ho." data-desc-en="I am calling about a failed payment The call is about a failed payment. The first line names the job. Hold, a reference number, and what you need. Speak slowly on the phone. Spell when there is a name." data-chapter="true">
+<html lang="hi" data-title-hi="Bank and Phone Calls — English: Zero to Expert" data-title-en="Bank and Phone Calls — English: Zero to Expert" data-desc-hi="Failed payment ke baare mein call kar raha hoon. Pehli line kaam hai. Hold, reference number, aur jo chahiye. Phone pe dheere bolo. Spell karo jab naam ho." data-desc-en="I am calling about a failed payment The call is about a failed payment. The first line names the job. Hold, a reference number, and what you need. Speak slowly on the phone. Spell when there is a name." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Bank and Phone Calls — English: Zero to Expert</title>
   <meta name="description" content="Failed payment ke baare mein call kar raha hoon. Pehli line kaam hai. Hold, reference number, aur jo chahiye. Phone pe dheere bolo. Spell karo jab naam ho.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/bank-and-phone-calls/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Bank and Phone Calls — English: Zero to Expert">
+  <meta property="og:description" content="Failed payment ke baare mein call kar raha hoon. Pehli line kaam hai. Hold, reference number, aur jo chahiye. Phone pe dheere bolo. Spell karo jab naam ho.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/bank-and-phone-calls/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Bank and Phone Calls — English: Zero to Expert">
+  <meta name="twitter:description" content="Failed payment ke baare mein call kar raha hoon. Pehli line kaam hai. Hold, reference number, aur jo chahiye. Phone pe dheere bolo. Spell karo jab naam ho.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

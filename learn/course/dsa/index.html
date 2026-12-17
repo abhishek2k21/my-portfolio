@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="DSA in Java — Course" data-title-en="DSA in Java — Course" data-desc-hi="Data structures aur algorithms Java mein. Matlab data kaise rakho, kaun sa tareeka tez hai aur kaun sa slow, phir interview ke sawal." data-desc-en="Data structures aur algorithms Java mein. Matlab data kaise rakho, kaun sa tareeka tez hai aur kaun sa slow, phir interview ke sawal.">
+<html lang="hi" data-title-hi="DSA in Java — Course" data-title-en="DSA in Java — Course" data-desc-hi="Data structures aur algorithms Java mein. Matlab data kaise rakho, kaun sa tareeka tez hai aur kaun sa slow, phir interview ke sawal." data-desc-en="Data structures and algorithms in Java. That means how you store data, which way is fast and which is slow, then the interview questions.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,15 @@
   </script>
   <title>DSA in Java — Course</title>
   <meta name="description" content="Data structures aur algorithms Java mein. Matlab data kaise rakho, kaun sa tareeka tez hai aur kaun sa slow, phir interview ke sawal.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DSA in Java — Course">
+  <meta property="og:description" content="Data structures aur algorithms Java mein. Matlab data kaise rakho, kaun sa tareeka tez hai aur kaun sa slow, phir interview ke sawal.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="DSA in Java — Course">
+  <meta name="twitter:description" content="Data structures aur algorithms Java mein. Matlab data kaise rakho, kaun sa tareeka tez hai aur kaun sa slow, phir interview ke sawal.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">

@@ -2,183 +2,138 @@
 title: "Consumer group"
 slug: kafka-consumer-groups
 section: nosql-kafka
-description: "Consumer group partitions split karta hai taaki ek slice ek member padhe. Doosra group wahi log dubara padhta hai. Koi broker process nahi chal raha."
-tags: ["kafka", "consumer-group", "rebalance", "offset"]
-code: java
+description: "Ek group partitions baantta hai. Doosra group wahi topic dubara padhta hai. Rebalance bacha hua member ko tukda de deta hai."
+tags: ["kafka", "consumer-group", "rebalance"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Do members ek hi partition padhen to `order-created` do baar bill ban sakta hai. Analytics ko wahi event chahiye, billing ke offset ko chhede bina. Member crash ho jaaye to uska slice kisi aur ke paas jaana chahiye, 0 se nahi. Interviewer group, doosra group, aur rebalance maangta hai. Asli job mein billing aur analytics alag group id rakhte hain, aur galat nayi id purane bills dubara bana sakti hai.
+Do machines billing ka kaam baant sakti hain, lekin analytics ko wahi events phir se chahiye. Ek group ke andar ek partition ek hi member ko milta hai, taaki do machines ek message do baar na likhein. Doosra group apna offset rakhta hai aur shuru se padh sakta hai. Interviewer group id aur rebalance maangta hai. Asli job mein `billing` aur `analytics` do group names hain, ek topic par.
 
 ## Definition
 
-Consumer group consumers ka ek set hai jo ek topic ke partitions aapas mein split karte hain. Group ke andar ek partition ek hi member ke paas hota hai, isliye ek message us group mein ek baar process hota hai. Doosra group alag set hai. Woh wahi log dubara padhta hai, apne offsets ke saath. English mein ise consumer group kehte hain.
+Consumer group ek naam hai jise kai consumers share karte hain. Group ke andar partitions members mein bat-te hain. Ek partition ek waqt par ek member padhta hai. Doosra group wahi topic apne offset se padhta hai. English mein is naam ko consumer group kehte hain. Rebalance tab hota hai jab member chhoot jaata hai aur bache hue member ko uska partition milta hai.
 
-Chhota example: billing mein A partition 0 padhta hai, `order-created`. B partition 1 padhta hai, `order-paid`. Analytics ka C akela dono padhta hai. B chala jaaye to A dono slices le leta hai.
+Chhota example: `--group billing` partition 0 aur 1 ko do members mein baantta hai. `--group analytics` dono partitions phir padhta hai.
 
 ## How it works
 
-### Ek slice, ek member
+### Ek group, kaam banta hai
 
-Billing ki pehli do lines yeh hain. A sirf partition 0 offset 0 padhta hai. B sirf partition 1 offset 0. Dono ek hi group mein hain, isliye kaam banta hai, copy nahi. Agar A aur B dono partition 0 padhen, to `order-created` do baar bill ban sakta hai. Group yeh assignment se rokta hai: ek partition, ek member. Yeh lock jaisa hai, slice par, message par nahi. Message lock alag pattern hai.
+`kafka-console-consumer.sh --group billing` is group ka member ban jaata hai. Do members aur do partitions hon to har member ek partition leta hai. Member A partition 0 padhta hai. Member B partition 1 padhta hai. Dono ek hi message nahi likhte, kyunki partition share nahi hota. Group apna committed offset rakhta hai. Member band hokar phir jude to woh offset se aage padhta hai, shuru se nahi, jab tak aap shuru na maango.
 
-Members se zyada partitions hon to ek member kai slices le sakta hai. Members zyada hon aur partitions kam, to kuch members khali baithte hain. Do partitions aur teen members mein ek member ke paas koi slice nahi. Isi liye partition count parallelism ki ceiling hai. Extra member kharidne se kaam nahi badhta jab slice hi do hon.
+`kafka-consumer-groups.sh --describe --group billing` dikhata hai kaun sa member kaun sa partition padh raha hai aur current offset kya hai. Lag ka matlab hai log ka end aur member ka offset kitna door hai. Lag 0 ka matlab member end par hai.
 
-Committed offset woh number hai jahan tak group ne safalta se process kar liya. Agla start wahi se hota hai, 0 se nahi, jab tak aap reset na karo. Is program mein commit print nahi hai. Readers offset 0 dikhate hain, matlab shuru. Group partition ke saath offset yaad rakhta hai. Sirf member yaad nahi rakhta, kyunki member jaa sakta hai. Rebalance mein naya member wahi offset uthata hai.
+### Doosra group dubara padhta hai
 
-Commit har message par mehnga ho sakta hai aur har sau par risk. Kam commit, crash par zyada dobara. Zyada commit, zyada likhai. Auto commit time par khud commit kare. Woh aasan hai, aur process se pehle commit ho jaaye to message lost ho sakta hai. Manual commit process ke baad safer hai aur dobara de sakta hai. Dono exactly once nahi hain. Crash point agle chapter mein khulega.
+`analytics` alag group id hai. Use billing ka offset nahi milta. Woh `--from-beginning` se ya apne offset se dono partitions padh sakta hai. Do groups ka matlab do kaam hain, do workers nahi. Billing paise likhta hai. Analytics report banati hai. Dono ko `created` chahiye. Ek group mein doosra member wahi partition nahi leta.
 
-### Doosra group apna offset rakhta hai
+### Rebalance
 
-Analytics ki lines C ki hain. C partition 0 aur partition 1 dono padhta hai, kyunki us group mein woh akela hai. Billing ne unhe split kar liya tha. Dono groups message ko independently padhte hain. Billing ka padhna analytics ka offset nahi badalta. Yeh log ka fayda hai. Queue mein ek reader message le jaata to doosra use na dekhta. Yahan dono dekhte hain.
+Ek member chhoot jaaye to group partitions phir se baantta hai. Do partitions aur ek bacha hua member ho to woh member dono padhta hai. Is dauran thodi der ke liye padhna ruk sakta hai. Naya member aaye to partitions phir bat-te hain. Isliye kaam idempotent rakho. Rebalance ke baad wahi message phir aa sakta hai agar commit se pehle member gira ho. Commit agle chapter ka sawal hai.
 
-Do groups tab banate hain jab do kaam hon. Billing paisa kaat-ti hai. Analytics report banati hai. Ek group mein dono kaam ek member par mat daalo agar unki speed alag ho. Dheema analytics tez billing ko rok dega agar woh ek hi thread ho. Alag group alag speed hai. A, B, aur C naam hain, processes nahi. Print hai.
+| | One group | Second group |
+| --- | --- | --- |
+| Kya hai | Partitions members mein bat-te hain | Apna offset, wahi topic |
+| Syntax | `--group billing` | `--group analytics` |
+| Kab use karo | Ek kaam ko scale karna | Doosra kaam, dubara padhna |
+| Speed ya memory | Ek partition ek member | Poori log phir se |
+| Common pitfall | Do members ek partition | Doosre group ko pehle ka offset maan lena |
 
-Group id string hai, jaise `billing`. Do processes same id rakhte hain to woh ek group hain. Galti se nayi id, jaise `billing-2`, naya group bana deti hai aur woh 0 se padhega. Purane bills dubara ban sakte hain. Id ko config mein rakho. Code mein random mat banao. Restart par same id wahi offset, jab commit save ho. Yahan commit save nahi, sirf naam. Member id alag hai, A ya B. Woh rebalance mein badal sakti hai. Group id nahi badalni chahiye jab wahi kaam jari ho. Crash ke baad member id nayi ho sakti hai aur group id wahi.
+Kaun sa chunoon? Ek kaam ke workers ek group mein. Doosra kaam naya group.
 
-### B jaata hai, A dono leta hai
-
-Rebalance pehle `members=2 partitions=2` print karta hai. A owns partition 0. B owns partition 1. Phir B leaves. Phir A owns partition 0 aur A owns partition 1. Assignment dubara hui. Agar B ne commit nahi kiya aur crash hua, A wahi messages dubara dekhega. Agar commit ho chuka, A aage se chalega. Program yeh farak print nahi karta.
-
-Rebalance ke dauran processing ruk sakti hai, jab tak naya assignment tay na ho. Members ko baar baar mat girao. Ek deploy mein sab ek saath restart hon to kai rebalances hoti hain. Rolling restart kam jhatka deta hai. Yeh operations ki baat hai, is Java file mein nahi.
-
-Hamara print sticky hai. A pehle bhi 0 rakhta hai aur baad mein bhi. Sirf 1 uske paas aaya. Kuch purane algorithms sab slices hila dete the. Sticky ka matlab hai jitna ban sake purana owner rakho. Lines fixed hain, generic algorithm nahi. Naya member join kare to bhi rebalance hoti hai. Join aur leave dono assignment badalte hain. Rebalance sirf crash nahi hai. Humne sirf leave print kiya.
-
-Once group ke andar hai. Across groups once nahi hai. Analytics wahi event lega. Yeh bug nahi hai agar analytics ko chahiye. Bug tab hai jab do billing groups alag id se ban jaayein. Dono paise kaatenge. Id ek rakho jahan ek baar chahiye. Exactly once ka claim mat karo. Group sharing hai. Commit aur process alag hon to duplicate reh sakta hai.
-
-| | Ek group | Doosra group | Queue |
-| --- | --- | --- | --- |
-| Kya hai | Partitions members mein split | Wahi log, apna offset | Ek reader message le jaata hai |
-| Syntax | A p0, B p1, id `billing` | C dono, id `analytics` | pop, doosra nahi dekhta |
-| Kab use karo | Ek kaam, ek baar | Doosra kaam, alag speed | Ek consumer, message hate |
-| Speed ya memory | Extra member khali, slices kam hon | Dheema kaam tez ko nahi rokta | Doosra reader history nahi |
-| Common pitfall | `billing-2` 0 se dubara | Do billing ids, double charge | Log samajh kar pop kar dena |
-
-Kaun sa chunoon? Ek baar bill chahiye to ek group id. Report alag speed se chahiye to doosra group. Message hatana ho to queue, log nahi.
-
-Comment `concept-model` hai. Koi heartbeat, socket, ya commit log nahi. Koi broker process nahi chal raha. Do JVM nahi chale. Lines fixed print hain.
+Group id stable rakho. `billing` ko roz `billing-2` mat banao, warna offset shuru se padhna padega aur purane payments phir se likh sakte hain. Naya group jaan boojh kar tab banao jab doosra kaam ho, jaise analytics. Members ki ginti partitions se zyada mat rakho. Teesra member do partitions par kaam nahi paata. Woh khali baithta hai aur phir bhi rebalance mein shamil hota hai. Lag ko dashboard par rakho. Lag badhta rahe to member slow hai ya band hai. Lag 0 aur phir bhi business late ho to problem consumer mein nahi, producer ya clock mein ho sakti hai. Describe ki line ko business total mat samjho. Woh offset hai, rupee nahi. Offset 2 ka matlab do messages commit ho chuke, balance 2 nahi. Report ke liye analytics group ka apna consumer lagao, billing ke offset se rupee mat gino. Offset ek cursor hai. Woh amount nahi hai. Cursor aage badhta hai jab commit hota hai. Commit se pehle cursor wahi rehta hai, isliye message phir aa sakta hai. Agle chapter mein yahi commit ka order hai. Group us cursor ko apne naam se rakhta hai.
 
 ## Example
 
-Billing do members mein split hota hai. C ek slice padhega ya dono, guess karo.
+Pehle socho: analytics billing ka offset use karega ya nahi.
 
-```java ConsumerGroupDemo.java run
-public class ConsumerGroupDemo {
-    public static void main(String[] args) {
-        // concept-model: one group splits partitions. A second group reads them too.
-        String[] parts = {"order-created", "order-paid"};
-        System.out.println("group billing member A reads partition 0 offset 0 " + parts[0]);
-        System.out.println("group billing member B reads partition 1 offset 0 " + parts[1]);
-        System.out.println("group analytics member C reads partition 0 offset 0 " + parts[0]);
-        System.out.println("group analytics member C reads partition 1 offset 0 " + parts[1]);
-    }
-}
+```sh
+kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group billing
+kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group analytics --from-beginning
+kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group billing
 ```
 
-Analytics ki pehli line `order-created` hai ya khali? Guess karo.
-**Expected output**
+Sample describe, jab ek member dono partitions le chuka ho:
 
 ```output
-group billing member A reads partition 0 offset 0 order-created
-group billing member B reads partition 1 offset 0 order-paid
-group analytics member C reads partition 0 offset 0 order-created
-group analytics member C reads partition 1 offset 0 order-paid
+GROUP    TOPIC   PARTITION  CURRENT-OFFSET  LAG  CONSUMER-ID
+billing  orders  0          2               0    member-a
+billing  orders  1          1               0    member-a
 ```
 
-A sirf created padhta hai. B sirf paid. C dono, kyunki akela hai. Billing ka padhna C ka offset nahi badalta. Yeh copy nahi, do groups hain. Queue hota to C message na dekhta.
+Java mein `subscribe` group join karta hai.
 
-B leave karta hai. A ke paas sirf p0 bachega ya dono, guess karo.
-
-```java RebalanceDemo.java run
-public class RebalanceDemo {
-    public static void main(String[] args) {
-        // concept-model: when one member leaves, the remaining member takes both partitions.
-        System.out.println("members=2 partitions=2");
-        System.out.println("A owns partition 0");
-        System.out.println("B owns partition 1");
-        System.out.println("B leaves");
-        System.out.println("A owns partition 0");
-        System.out.println("A owns partition 1");
-    }
-}
+```java
+consumer.subscribe(List.of("orders"));
 ```
 
-Aakhri line partition 1 A ki hai ya B ki? Guess karo.
-**Expected output**
+`group.id=billing` properties mein hota hai. `subscribe` partitions group se leta hai. Aap khud assign tab karte ho jab aap rebalance nahi chahte. Console consumer `subscribe` wala raasta hai.
 
-```output
-members=2 partitions=2
-A owns partition 0
-B owns partition 1
-B leaves
-A owns partition 0
-A owns partition 1
-```
+Describe mein partition 0 offset 2 par hai aur lag 0 hai. Partition 1 offset 1 par hai. Dono `member-a` ke paas hain, kyunki doosra member chhoot chuka hai. Analytics is table mein nahi hai. Uska apna describe hoga.
 
-Pehle A p0 aur B p1. B jaata hai. A dono leta hai. Sticky A ka 0 nahi hatata. Sirf p1 aata hai. Commit purana ho to messages dohra sakte hain. Yeh print woh farak nahi dikhata. Koi broker event nahi chala.
-
-Khud try karo. Group id `billing-2` bana do, jab purana kaam `billing` tha. Offsets kahan se shuru honge?
+Khud try karo. Billing ke do members hain aur partitions bhi do. Kya dono members partition 0 padhte hain?
 
 :::answer
-Nayi id naya group hai, isliye 0 se. Purane bills dubara ban sakte hain. Same id rakho jab ek baar chahiye, aur commit save ho. Member id badal sakti hai. Group id nahi badalni chahiye. Is demo mein commit save nahi hai.
+Nahi. Ek group mein ek partition ek member ka hota hai. Member A partition 0 leta hai aur member B partition 1. Dono ek hi message nahi likhte. Analytics ko wahi messages chahiye hon to woh alag group hai.
 :::
 
 ## Common mistakes
 
-- A aur B dono ko partition 0 de dena, taaki ek event do baar bill bane.
-- `billing-2` jaisi nayi id random bana dena. Woh 0 se purana kaam dohrati hai.
-- Doosre group ko bug keh dena. Analytics ko wahi event chahiye ho sakta hai.
-- Teen members do partitions par khareed lena. Teesra khali baithta hai.
-- Group ko exactly once keh dena. Woh sharing hai. Duplicate commit par depend karta hai.
+- Do groups ko ek hi kaam ka do worker samajhna.
+- Sochna ki analytics billing ka offset inherit karta hai.
+- Rebalance ke baad duplicate se heran hona, jab commit se pehle member gira ho.
+- Ek partition ko do members ko de dena.
+- `assign` aur `subscribe` ko ek hi cheez samajhna.
 
 ## Summary
 
-- **Split.** Billing mein A partition 0 padhta hai aur B partition 1. Ek slice, ek member.
-- **Doosra group.** Analytics ka C dono padhta hai. Uska offset billing se alag hai.
-- **Rebalance.** B leave kare to A dono slices leta hai. Sticky p0 A ke paas chhodta hai.
-- **Id.** Group id offsets ki hai. `billing-2` 0 se padhti hai. Member id badal sakti hai.
-- **Once.** Once ek group ke andar hai. Do billing ids double charge kar sakti hain.
+- **Group.** `--group billing` partitions ko members mein baantta hai.
+- **Ek partition.** Ek waqt par ek member use padhta hai.
+- **Doosra group.** `analytics` apna offset rakhta hai aur log dubara padhta hai.
+- **Describe.** Current offset aur lag dikhta hai.
+- **Rebalance.** Bacha hua member chhuta hua partition le leta hai.
 
 Agla chapter Delivery teen tarah hai, jahan commit pehle ho to message kho sakta hai aur process pehle ho to message dohra sakta hai.
 
 ## Practice
 
-1. Billing group A aur B kya padhte hain?
+1. Describe mein dono partitions `member-a` par kyun hain?
 
 :::answer
-A partition 0 `order-created` padhta hai. B partition 1 `order-paid` padhta hai. Ek slice ek member. Dono ek hi event do baar nahi lete. Teen members aur do partitions mein ek khali rahega.
+Doosra member group mein nahi hai. Rebalance ne partition 0 aur 1 bache hue member ko de diye. Lag 0 ka matlab woh end par hai. Analytics is group ki table mein nahi aata.
 :::
 
-2. B leave kare to kaun own karta hai?
+2. Billing aur analytics ek group kyun nahi hain?
 
 :::answer
-A dono own karta hai. Pehle A p0 aur B p1 tha. Yeh rebalance hai. Sticky A ka 0 nahi hatata. Commit purana ho to messages dohra sakte hain. Join bhi rebalance hai, sirf crash nahi.
+Ek group kaam baantta hai. Analytics ko wahi events shuru se chahiye, billing ke offset se nahi. Alag group id alag offset rakhti hai. Ek group mein analytics billing ka tukda chheen leti.
 :::
 
 ## Interview Q&A
 
 :::qa
-Consumer group kya hai?
+Consumer group kya baantta hai?
 ---
-Consumers ka set jo topic ke partitions split karta hai. Andar ek partition ek member ke paas hota hai, isliye us group mein message ek baar process hota hai. Doosra group apne offsets se wahi log dubara padhta hai. Billing A p0 aur B p1. Analytics C dono, kyunki akela hai. Queue mein doosra reader message nahi dekhta. Yeh print hai, broker nahi.
+Partitions. Ek group ke andar ek partition ek member padhta hai. Do members aur do partitions hon to har member ek leta hai. Dono ek hi message nahi likhte. Group committed offset rakhta hai.
 :::
 
 :::qa
-Offset member ka kyun nahi hota?
+Doosra group pehle wale se alag kyun hai?
 ---
-Member crash ho sakta hai. Group id wahi rehti hai aur naya member committed offset se aage badhta hai. Member id badal sakti hai. Galti se nayi group id, jaise `billing-2`, 0 se padhegi aur purane kaam dohra sakti hai. Id config mein rakho, random mat banao. Is demo mein commit save nahi hai.
+group.id alag hai to offset alag hai. analytics billing ka offset nahi padhta. Woh topic dubara padh sakta hai, --from-beginning se ya apne offset se. Do groups do kaam hain. Ek group ke do members ek kaam ke workers hain.
 :::
 
 :::qa
-Rebalance kya karti hai?
+Rebalance kab hota hai?
 ---
-Partitions ko members ke beech dubara split karti hai. B jaaye to A uska slice le leta hai. Join par bhi assignment badalta hai. Sirf crash nahi. Sticky purana owner jitna ban sake rakhti hai. Hamare print mein A ka p0 nahi hilta, sirf p1 aata hai. Processing ruk sakti hai jab tak assignment tay na ho.
+Jab member chhoot jaata hai ya naya member aata hai. Bacha hua member chhute hue partitions le leta hai. Thodi der padhna ruk sakta hai. Commit se pehle girne par wahi message phir aa sakta hai. Isliye kaam doosri baar safe hona chahiye.
 :::
 
 :::qa
-Do groups double charge kab karte hain?
+subscribe aur assign mein farak kya hai?
 ---
-Jab dono billing hon, alag id se. Har group message padhega aur paise kaat sakta hai. Analytics alag id theek hai kyunki kaam alag hai. Once group ke andar hai, groups ke beech nahi. Exactly once ka claim mat karo. Commit aur process alag hon to duplicate reh sakta hai.
+subscribe group join karta hai aur rebalance partitions deta hai. assign aap khud partition chunte ho aur group ka rebalance nahi chalta. Console consumer subscribe wala raasta hai. group.id usi subscribe ke saath lagta hai.
 :::

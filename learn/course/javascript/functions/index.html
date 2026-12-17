@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Functions — JavaScript from Zero" data-title-en="Functions — JavaScript from Zero" data-desc-hi="Function declare karna, parameters, return, scope, aur arrow." data-desc-en="Declaring a function, parameters, return, scope, and arrows." data-chapter="true">
+<html lang="hi" data-title-hi="Functions — JavaScript from Zero" data-title-en="Functions — JavaScript from Zero" data-desc-hi="Function declare karna, parameters, return, scope, aur arrow." data-desc-en="Declaring a function, parameters, return, scope, and arrows." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Functions — JavaScript from Zero</title>
   <meta name="description" content="Function declare karna, parameters, return, scope, aur arrow.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/javascript/functions/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Functions — JavaScript from Zero">
+  <meta property="og:description" content="Function declare karna, parameters, return, scope, aur arrow.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/javascript/functions/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Functions — JavaScript from Zero">
+  <meta name="twitter:description" content="Function declare karna, parameters, return, scope, aur arrow.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

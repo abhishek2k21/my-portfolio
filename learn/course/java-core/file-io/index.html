@@ -25,6 +25,15 @@
   </script>
   <title>File I/O — Java Core</title>
   <meta name="description" content="Path file ka naam hai, Files poora text likhta aur padhta hai, aur BufferedReader ek line padhta hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/file-io/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="File I/O — Java Core">
+  <meta property="og:description" content="Path file ka naam hai, Files poora text likhta aur padhta hai, aur BufferedReader ek line padhta hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/file-io/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="File I/O — Java Core">
+  <meta name="twitter:description" content="Path file ka naam hai, Files poora text likhta aur padhta hai, aur BufferedReader ek line padhta hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

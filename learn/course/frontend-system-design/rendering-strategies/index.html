@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Rendering strategies — Frontend System Design" data-title-en="Rendering strategies — Frontend System Design" data-desc-hi="SSR ka matlab hai server browser ke draw se pehle HTML banaata hai. CSR khaali shell se shuru hota hai. Hydration us HTML pe handlers chipkaata hai. Static build pe banta hai. Streaming slow hisse ko baad mein bhejta hai. Personal HTML shared cache mein nahi jaata." data-desc-en="SSR means the server builds HTML before the browser draws. CSR starts from an empty shell. Hydration attaches handlers to that HTML. Static HTML is built ahead of time. Streaming sends a slow part later. Personal HTML does not go into a shared cache." data-chapter="true">
+<html lang="hi" data-title-hi="Rendering strategies — Frontend System Design" data-title-en="Rendering strategies — Frontend System Design" data-desc-hi="SSR ka matlab hai server browser ke draw se pehle HTML banaata hai. CSR khaali shell se shuru hota hai. Hydration us HTML pe handlers chipkaata hai. Static build pe banta hai. Streaming slow hisse ko baad mein bhejta hai. Personal HTML shared cache mein nahi jaata." data-desc-en="SSR means the server builds HTML before the browser draws. CSR starts from an empty shell. Hydration attaches handlers to that HTML. Static HTML is built ahead of time. Streaming sends a slow part later. Personal HTML does not go into a shared cache." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Rendering strategies — Frontend System Design</title>
   <meta name="description" content="SSR ka matlab hai server browser ke draw se pehle HTML banaata hai. CSR khaali shell se shuru hota hai. Hydration us HTML pe handlers chipkaata hai. Static build pe banta hai. Streaming slow hisse ko baad mein bhejta hai. Personal HTML shared cache mein nahi jaata.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/rendering-strategies/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Rendering strategies — Frontend System Design">
+  <meta property="og:description" content="SSR ka matlab hai server browser ke draw se pehle HTML banaata hai. CSR khaali shell se shuru hota hai. Hydration us HTML pe handlers chipkaata hai. Static build pe banta hai. Streaming slow hisse ko baad mein bhejta hai. Personal HTML shared cache mein nahi jaata.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/rendering-strategies/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Rendering strategies — Frontend System Design">
+  <meta name="twitter:description" content="SSR ka matlab hai server browser ke draw se pehle HTML banaata hai. CSR khaali shell se shuru hota hai. Hydration us HTML pe handlers chipkaata hai. Static build pe banta hai. Streaming slow hisse ko baad mein bhejta hai. Personal HTML shared cache mein nahi jaata.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

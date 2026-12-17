@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Performance — Frontend System Design" data-title-en="Performance — Frontend System Design" data-desc-hi="Pehli paint late hero ya blocking script se rukti hai. Image aur script ke lesson byte limits alag hain. Route split home ko checkout ke code se bachata hai. Third party aur font ko baad mein aane do. Numbers lesson hain, shop ka score nahi." data-desc-en="The first paint waits on a late hero or a blocking script. Image and script lesson byte limits differ. A route split keeps checkout code off the home page. Let a third party and a font arrive later. The numbers are a lesson, not a shop score." data-chapter="true">
+<html lang="hi" data-title-hi="Performance — Frontend System Design" data-title-en="Performance — Frontend System Design" data-desc-hi="Pehli paint late hero ya blocking script se rukti hai. Image aur script ke lesson byte limits alag hain. Route split home ko checkout ke code se bachata hai. Third party aur font ko baad mein aane do. Numbers lesson hain, shop ka score nahi." data-desc-en="The first paint waits on a late hero or a blocking script. Image and script lesson byte limits differ. A route split keeps checkout code off the home page. Let a third party and a font arrive later. The numbers are a lesson, not a shop score." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,16 @@
   </script>
   <title>Performance — Frontend System Design</title>
   <meta name="description" content="Pehli paint late hero ya blocking script se rukti hai. Image aur script ke lesson byte limits alag hain. Route split home ko checkout ke code se bachata hai. Third party aur font ko baad mein aane do. Numbers lesson hain, shop ka score nahi.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/performance/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Performance — Frontend System Design">
+  <meta property="og:description" content="Pehli paint late hero ya blocking script se rukti hai. Image aur script ke lesson byte limits alag hain. Route split home ko checkout ke code se bachata hai. Third party aur font ko baad mein aane do. Numbers lesson hain, shop ka score nahi.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/performance/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Performance — Frontend System Design">
+  <meta name="twitter:description" content="Pehli paint late hero ya blocking script se rukti hai. Image aur script ke lesson byte limits alag hain. Route split home ko checkout ke code se bachata hai. Third party aur font ko baad mein aane do. Numbers lesson hain, shop ka score nahi.">
+  <meta name="robots" content="noindex, follow">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +43,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">

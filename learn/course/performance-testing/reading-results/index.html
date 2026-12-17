@@ -25,6 +25,15 @@
   </script>
   <title>Reading a Result Table — Performance Testing with JMeter &amp; k6</title>
   <meta name="description" content="Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai.">
+  <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/reading-results/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Reading a Result Table — Performance Testing with JMeter &amp; k6">
+  <meta property="og:description" content="Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai.">
+  <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/reading-results/">
+  <meta property="og:site_name" content="Learn · Abhishek Kumar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Reading a Result Table — Performance Testing with JMeter &amp; k6">
+  <meta name="twitter:description" content="Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -33,6 +42,14 @@
       var desc = document.querySelector('meta[name="description"]');
       var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
       if (desc && descText) desc.setAttribute("content", descText);
+      function setMeta(selector, value) {
+        var node = document.querySelector(selector);
+        if (node && value) node.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[property="og:description"]', descText);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[name="twitter:description"]', descText);
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
