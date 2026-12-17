@@ -74,8 +74,6 @@ Dot context hai. `-t` naam deta hai. Neeche ka text example output hai, live ser
 docker build -t demo-api:1 .
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 Successfully tagged demo-api:1
 ```

@@ -2,152 +2,160 @@
 title: "Status and Body"
 slug: status-and-body
 section: api-testing
-description: "Status aur body do alag checks hain. Status 200 ho aur state paid na ho, to case phir bhi fail hai."
+description: "Status aur body ek response ke do checks hain. Status 200 ho aur state draft ho, to paid wala assert phir bhi fail hota hai."
 tags: ["status", "body"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Status 200 akele green dikhta hai. Body mein state draft ho to card abhi paid nahi hua, aur aap use pass keh dete ho. Do checks hain, aur ek ke bina doosra adhoora rehta hai. Number yeh kehta hai ki server ne request accept ki, aur body yeh kehti hai ki id 1 hai aur state paid hai. Asli job mein 200 ke peeche galat state chhup jaati hai, isliye ticket dono lines likhta hai: number, phir field.
+Status 200 akela green dikhta hai, aur body ka state draft reh sakta hai. Server ne request accept kar li, par card abhi paid nahi hua. Sirf number assert karoge to galat state pass ban jaati hai. Name Meera aur fee 40 bhi usi response ke facts hain. Asli job mein 200 ke peeche galat state chhup jaati hai, isliye ticket pehle number likhta hai aur phir field. Interviewer poochta hai ki 200 poora pass kyun nahi hai.
 
 ## Definition
 
-Status aur body ek response ke do checks hain. English mein inhe status check aur body check kehte hain. Status number hai. Body fields hain. Dono ka expected alag hota hai. Status 200 ho aur state paid na ho, to case fail hai. Chhota example: body `id=1;state=paid` pe lines 200, 1, aur paid hain. State draft ho aur status 200 ho to line fail hai. Yeh page fields ko key se padhti hai. Build kisi server ko call nahi karti.
+Status check aur body check ek response ke do sawal hain. English mein inhe status check aur body check kehte hain. Status number hai. Body fields hain. Har field ka expected alag hota hai.
+
+Chhota example card 1 pe status 200 maangta hai, name Meera maangta hai, aur fee 40 maangta hai. Teeno ek hi `then()` pe likhe jaate hain. Doosri chain state `paid` maangti hai. Sample body mein state `draft` hai, isliye woh assert fail hota hai. 200 ne galat state ko nahi bachaya. Number pehla sawal hai. Field doosra sawal hai.
 
 ## How it works
 
 ### Do sawal, ek response
 
-Ek response pe do sawal hain, ek nahi. Pehla sawal: server ne request accept ki ya nahi. Uska jawab status hai. Doosra sawal: andar ka field wahi hai jo client maanta hai. Uska jawab body hai. 200 pehle sawal ka haan hai. Woh doosre sawal ka haan nahi hai. Paid card pe status 200 hai, id 1 hai, aur state paid hai. Draft card pe status phir bhi 200 ho sakta hai, kyunki server ne request padh li aur mana nahi kiya. State draft hai, expected paid hai. Case fail hai. Agar aap sirf number assert karo, draft pass ban jaata hai. Wahi bug hai jo yeh page dikhati hai.
+Ek response pe do sawal hain. Pehla sawal yeh hai ki server ne request accept ki ya nahi. Uska jawab status hai. Doosra sawal yeh hai ki andar ka field wahi hai jo client maanta hai. Uska jawab body hai. 200 pehle sawal ka haan hai. Woh doosre sawal ka haan nahi hai. Paid card pe status 200 ho sakta hai, name Meera ho sakta hai, aur fee 40 ho sakta hai. Draft card pe status phir bhi 200 ho sakta hai, kyunki server ne request padh li aur use reject nahi kiya. State `draft` hai aur expected `paid` hai. Case fail hai.
 
-Id aur state ek string mein hain, semicolon se alag. Key `=` se pehle hai, value baad mein. `id=1` se id aur 1 nikalte hain. `state=paid` se state aur paid. Order body mein badal bhi jaaye to loop key dhoondhta hai, position nahi. Position pe assert isliye kamzor hai kyunki server field ka order badal sakta hai aur facts wahi rehte hain. Key ka naam stable hota hai. Index nahi.
+Agar aap sirf `statusCode(200)` likho, draft pass ban jaata hai. Wahi bug hai jo doosri chain dikhati hai. Pehli chain teen facts maangti hai: number 200, name Meera, aur fee 40. Fee JSON number hai, text nahi. `equalTo(40)` number 40 maangta hai. String `"40"` us matcher se pass nahi hoti, kyunki type alag hai. Is chapter ka type agle schema chapter ka topic hai. Yahan itna kaafi hai ki fee ka matcher number se milta hai.
 
-### Galat state 200 ko nahi bachati
+### Har path apna matcher rakhta hai
 
-`PaidBody` teen lines print karta hai: 200, phir id, phir state. 200 method ke argument jaisa fixed nahi hai jo body se aaya ho. Is model mein status alag value hai aur body alag string hai. Dono ko ek string mein mat jodo, warna aap number ko field samajh baithe ho. Report mein pehli line status hai. Agli lines body hain. Reader ko pata chalta hai kaun sa check kis hisse ka hai.
+`body("name", equalTo("Meera"))` sirf path `name` dekhta hai. `body("fee", equalTo(40))` sirf path `fee` dekhta hai. Alag calls isliye hain kyunki fail ka message us path ka naam likhta hai. Poori body ko ek lambi string se `equalTo` karoge to field ka order badalne pe test fail ho jaata hai, chahe facts same hon. Server ek naya field jod de to poori string phir tut jaati hai. Path ka naam stable rehta hai. Index stable nahi rehta. Isliye aap `body("[0]")` se naam nahi padhte jab object ke keys ka naam pata ho.
 
-`DraftBody` status 200 aur state draft leta hai. Pass tab hai jab status 200 ho aur state paid ho. Draft paid nahi hai, isliye fail. Dono shartein ek if mein hain. Status true hai aur state false hai, to poora if false hai. Short-circuit yahan state tak jaata hai, kyunki status match kar gaya. Phir bhi result fail hai. Aap yeh nahi keh sakte ki 200 kaafi tha. Message fail hai, draft ka naam output mein nahi, kyunki sawal result ka hai. Prose kehti hai wajah state hai.
+Do `body` calls ek hi `then()` pe chain hoti hain. Pehli fail ho to doosri bhi report mein aa sakti hai, kyunki REST Assured baaki expectations bhi collect karti hai. Aap sirf pehli line mat padho. Fee galat ho aur naam sahi ho to message fee dikhata hai. Naam galat ho to message name dikhata hai. Ek shabd invalid dono ko chhupa deta hai, isliye path ko report mein copy karo.
 
-Name ka galat hona wahi rule hai. Concept yeh hai ki 200 galat field ko pass nahi banata. Is program ka field state hai. Name Meera ki jagah Asha ho to bhi wahi fail hota, agar expected Meera ho. Agla schema fields ke types ki baat karega. Yahan itna hai ki status aur body do checks hain.
+Status ko body ke saath ek string mein mat jodo. 200 field nahi hai. Use `statusCode` se check karo. Body ke fields ko `body` se check karo. Ek line mein number aur JSON mila doge to aap 200 ko naam padh loge. Report mein pehli line status rakho. Agli lines fields rakho. Reader ko pata chalta hai kaun sa check kis hisse ka hai.
 
-### Key missing aur galat value alag hain
+### Draft, paid ke assert ko fail karta hai
 
-Agar key `state` body mein ho hi nahi, loop khali string lautaata hai. Khali string paid nahi hai, isliye body check fail hota. Yeh missing key hai. Draft galat value hai. Dono fail hain, wajah alag hai. Missing pe aap kehte ho key gayab hai. Draft pe aap kehte ho value list mein nahi, ya expected se alag hai. Ek shabd invalid dono ko chhupa deta hai. Is page ka doosra program draft dikhata hai, missing nahi, taaki 200 plus galat value saaf dikhe. Parser key na mile to `""` deta hai. Woh crash nahi karta. Crash se agli line print nahi hoti. Khali value se aap agla check chala sakte ho.
+Doosri chain status 200 ke saath `body("state", equalTo("paid"))` likhti hai. Sample body mein `name` Meera hai, `fee` 40 hai, aur `state` draft hai. Status wala assert pass ho sakta hai. Name is chain mein hai hi nahi. State wala assert fail hota hai, kyunki draft paid nahi hai. Sample result failed assertion hai. Yeh test ka bug nahi hai. Yeh test ne product ka bug pakda hai. Expected paid tha. Actual draft hai. Green status is row ko pass nahi banata.
 
-Build kisi server ko call nahi karti. Body ek string hai jo `main` ke andar likhi hai. Koi JSON library nahi hai. Split kaafi hai, kyunki lesson body chhoti aur fixed hai. Badi body pe yahi loop hai: key dhoondho, value lo, expected se milao. Library us loop ko chhupa deti hai. Aap loop dekh chuke ho.
+State aur name alag fields hain. Meera sahi ho to bhi draft galat reh sakta hai. Fee 40 sahi ho to bhi state apna sawal hai. Isliye pehli chain ke teen pass doosri chain ko pass nahi banate. Doosri chain alag expected rakhti hai. Aap dono chains ko ek test mein tab jodo jab ek hi response pe state bhi required ho. Is lesson mein woh alag isliye hain taaki 200 plus sahi naam, aur 200 plus galat state, dono results saaf dikhen.
+
+Missing key alag fail hai. Agar body mein `state` ho hi nahi, to path ka matcher value paid nahi paata aur fail hota hai. Draft ka matlab key hai aur value galat hai. Missing ka matlab key gayab hai. Dono tickets alag hain. Is page ka sample draft dikhata hai, missing nahi, taaki 200 ke saath galat value saaf rahe. Developer ko pata chalna chahiye ki value badalni hai, key jodni nahi.
 
 | | Status check | Body check |
 | --- | --- | --- |
-| Kya hai | Number ka compare | Field ka compare |
-| Syntax | `200` | `id=1` aur `state=paid` |
+| Kya hai | Response ke number ka compare | Ek JSON path ki value ka compare |
+| Syntax | `statusCode(200)` | `body("name", equalTo("Meera"))` aur `body("fee", equalTo(40))` |
 | Kab use karo | Jab yeh poochna ho ki request accept hui | Jab yeh poochna ho ki field sahi hai |
-| Speed ya memory | Ek integer compare | Key ka chhota loop |
+| Speed ya memory | Ek integer compare | Har path ek matcher, poori string nahi |
 | Common pitfall | 200 ko poora pass maan lena | Poori body ko ek string se equal karna |
 
-Dono checks chuno. Sirf status isliye nahi, kyunki 200 ke saath state draft ho to case fail hai. Sirf body isliye nahi, kyunki 500 pe purana naam pass ban sakta hai.
+Dono checks chuno. Sirf status isliye nahi, kyunki 200 ke saath state draft ho to paid wala assert fail hota hai. Sirf body isliye nahi, kyunki 500 purana naam le kar aa sakta hai.
 
 ## Example
 
-Pehla program status aur do fields print karta hai. Output se pehle guess karo: teen lines kya hongi.
+Pehli chain teen facts maangti hai. Status 200 hai, name Meera hai, aur fee 40 hai. Guess karo ki teeno milne pe chain pass hoti hai ya nahi.
 
-```java PaidBody.java run
-public class PaidBody {
-    static String field(String body, String key) {
-        String[] parts = body.split(";");
-        for (String part : parts) {
-            int cut = part.indexOf('=');
-            String left = part.substring(0, cut);
-            if (left.equals(key)) {
-                return part.substring(cut + 1);
-            }
-        }
-        return "";
-    }
+```java
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 
-    public static void main(String[] args) {
-        // status and body are both read: 200, id 1, state paid
-        String body = "id=1;state=paid";
-        System.out.println(200);
-        System.out.println(field(body, "id"));
-        System.out.println(field(body, "state"));
+import org.junit.jupiter.api.Test;
+
+class PaidCardTest {
+    @Test
+    void nameAndFee() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then().statusCode(200)
+                .body("name", equalTo("Meera"))
+                .body("fee", equalTo(40));
     }
 }
 ```
 
-**Expected output**
+Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti.
 
 ```output
-200
-1
-paid
+status 200
+name Meera
+fee 40
 ```
 
-Pehli line status 200 hai. Doosri id hai, key `id` se. Teesri state paid hai. Loop position pe nahi, key pe chalta hai. Build kisi server ko call nahi karti. Body lesson string hai.
+`statusCode(200)` number dekhta hai. Pehla `body` path `name` ko Meera se milata hai. Doosra `body` path `fee` ko number 40 se milata hai. Teeno pass hon to method pass hoti hai. State is chain mein nahi hai, isliye draft is method ko nahi todta.
 
-Doosra program status 200 aur state draft leta hai. Output se pehle guess karo: 200 hone pe pass hoga ya fail.
+Doosri chain state paid maangti hai. Sample body mein state draft hai. Pass hoga ya fail, yeh guess karo.
 
-```java DraftBody.java run
-public class DraftBody {
-    static String check(int status, String state) {
-        if (status == 200 && "paid".equals(state)) {
-            return "pass";
-        }
-        return "fail";
-    }
+```json
+{
+  "name": "Meera",
+  "fee": 40,
+  "state": "draft"
+}
+```
 
-    public static void main(String[] args) {
-        // 200 with state draft is still a fail
-        System.out.println(check(200, "draft"));
+```java
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+
+import org.junit.jupiter.api.Test;
+
+class DraftStateTest {
+    @Test
+    void stateShouldBePaid() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then().statusCode(200)
+                .body("state", equalTo("paid"));
     }
 }
 ```
 
-**Expected output**
-
 ```output
-fail
+1 expectation failed.
+JSON path state doesn't match.
+Expected: paid
+  Actual: draft
 ```
 
-Status 200 hai aur state draft hai, paid nahi. If false hai, isliye fail. 200 ne case nahi bachaya. Expected state paid thi. Yeh doosra check hai, pehle check ka substitute nahi.
+Status 200 sample body ke saath aa sakta hai. `equalTo("paid")` draft ko accept nahi karta, isliye assertion fail hoti hai. Name Meera aur fee 40 is fail ko nahi rokte, kyunki yeh chain un paths ko nahi dekhti. Fail ka path `state` hai. Expected paid hai. Actual draft hai.
 
-Khud try karo. Status 200 ho aur state draft ho. Result kya hai, aur id 1 us result ko kyun nahi badalta?
+Khud try karo. Status 200 hai, name Meera hai, fee 40 hai, aur state draft hai. Pehli chain kya karti hai, aur doosri chain kya karti hai?
 
 :::answer
-Result fail hai. Pass tab hai jab status 200 ho aur state paid ho. Draft paid nahi hai. Id 1 doosra field hai. State galat ho to id sahi hone se case pass nahi hota. Dono checks alag hain.
+Pehli chain pass hoti hai, kyunki woh status, name, aur fee dekhti hai, state nahi. Doosri chain fail hoti hai, kyunki `body("state", equalTo("paid"))` draft se nahi milta. 200 dono mein same ho sakta hai. Body ka sawal alag rehta hai.
 :::
 
 ## Common mistakes
 
-- Sirf status 200 ko pass kehna jab state draft ho.
-- Poori body ko ek lambi string se equal karna, taaki field ka order fail kar de.
-- Status aur body ko ek hi line mein jod dena, phir number ko field padh lena.
-- Missing key aur galat value ko ek shabd invalid se chhupa dena.
-- Body string ko live response samajhna. Build kisi server ko call nahi karti.
+- Sirf `statusCode(200)` ko pass kehna jab state draft ho.
+- Poori JSON ko ek string se `equalTo` karna, taaki field ka order test tod de.
+- Fee ko string `"40"` se milana jab body mein number 40 ho.
+- Status aur body ko ek line mein jod dena, phir 200 ko field padh lena.
+- Failed assertion ko test ki galti samajhna jab expected paid tha aur actual draft tha.
 
 ## Summary
 
-- **Do checks.** Status number hai aur body fields hain. Dono ka expected alag hota hai.
-- **200 kaafi nahi.** Status 200 ho aur state paid na ho, to case fail hai.
-- **Paid.** Pehla program 200, id 1, aur state paid print karta hai.
-- **Draft.** Doosra program fail print karta hai, kyunki state draft hai.
-- **Key.** Loop key dhoondhta hai, position nahi. Build kisi server ko call nahi karti.
+- **Do checks.** Status number hai aur body JSON paths hain. Dono ka expected alag hota hai.
+- **Teen facts.** Pehli chain status 200, name Meera, aur fee 40 ek saath maangti hai.
+- **Draft.** Doosri chain state paid maangti hai, sample body draft rakhti hai, aur assertion fail hoti hai.
+- **Path.** Har `body` call ek path ka naam rakhti hai, poori string ka order nahi.
+- **200 kaafi nahi.** Green status galat state ko pass nahi banata.
 
-Agla chapter JSON Schema hai. Wahan required fields aur unke types aate hain.
+Agla chapter JSON Schema hai. Wahan required fields aur unke types ek schema file se check hote hain.
 
 ## Practice
 
-1. `id=1;state=paid` pe kaun si teen lines aati hain?
+1. Pehli chain kaun se teen facts maangti hai?
 
 :::answer
-Lines 200, 1, aur paid hain. 200 status hai. 1 key id se aata hai. paid key state se aata hai. Loop semicolon pe todta hai aur pehle `=` pe key alag karta hai.
+Status 200, name Meera, aur fee 40. `statusCode(200)` number dekhta hai. `body("name", equalTo("Meera"))` naam dekhta hai. `body("fee", equalTo(40))` number fee dekhta hai. State is chain mein nahi hai.
 :::
 
-2. Status 200 aur state draft pe result kya hai?
+2. Sample body mein state draft hai aur chain `equalTo("paid")` maangti hai. Result kya hai?
 
 :::answer
-Result fail hai. Pass ke liye state paid honi chahiye. Draft expected se alag hai. Status 200 akela pass nahi hai. Yeh body check ka fail hai, status check ka pass hone ke baad bhi.
+Assertion fail hoti hai. Message path `state` likhta hai, expected paid dikhata hai, aur actual draft dikhata hai. Status 200 is fail ko nahi rokta. Name Meera aur fee 40 bhi nahi rokte, kyunki yeh assert unhe nahi dekhta.
 :::
 
 ## Interview Q&A
@@ -155,23 +163,23 @@ Result fail hai. Pass ke liye state paid honi chahiye. Draft expected se alag ha
 :::qa
 Status aur body alag checks kyun hain?
 ---
-Status yeh kehta hai ki server ne request accept ki ya nahi. Body yeh kehti hai ki field expected se milta hai ya nahi. 200 pehle sawal ka haan ho sakta hai aur doosra sawal phir bhi na ho. Draft state ke saath 200 fail hai, kyunki expected state paid hai. Ek assert dono ko nahi chhupa sakta.
+Status yeh kehta hai ki server ne request accept ki ya nahi. Body yeh kehti hai ki JSON path ki value expected se milti hai ya nahi. 200 pehle sawal ka haan ho sakta hai aur doosra sawal phir bhi na ho. Draft state ke saath 200 fail hai jab expected paid ho. Ek assert dono sawal chhupa nahi sakta.
 :::
 
 :::qa
-200 with state draft pass kyun nahi?
+State draft pe assertion fail kyun hoti hai?
 ---
-Server ne request reject nahi ki, isliye status 200 hai. Client jo state maanta hai woh paid hai, aur body draft kehti hai. Dono shartein ek if mein hain. Status true hai aur state false hai, to result fail hai. Sirf number wala check is bug ko green kar deta.
+Doosri chain `body("state", equalTo("paid"))` likhti hai. Sample body state draft rakhti hai. Paid aur draft alag values hain, isliye matcher fail hota hai. Status 200 us body ke saath aa sakta hai. Green number galat field ko pass nahi banata. Fail product ka bug dikhata hai.
 :::
 
 :::qa
-Body ko key se kyun padhte ho, poori string se kyun nahi?
+Poori body ko ek string se equal kyun nahi karte?
 ---
-Server fields ka order badal sakta hai aur facts wahi rehte hain. Poori string ka equal order pe fail ho jaata hai. Loop semicolon pe todta hai, pehle `=` se key nikalta hai, aur key se value lautaata hai. Index pe assert kamzor hai. Key ka naam stable hota hai.
+Server fields ka order badal sakta hai aur ek naya field jod sakta hai, jabki naam aur fee same rehte hain. Poori string ka `equalTo` us order pe fail ho jaata hai. `body("name", ...)` aur `body("fee", ...)` path se padhte hain. Fail ka message us path ka naam likhta hai. Index se padhna kamzor hai, kyunki index badal sakta hai.
 :::
 
 :::qa
-Missing key aur draft value mein farak kya hai?
+Fee 40 string kyun nahi hai?
 ---
-Missing key ka matlab body mein `state` hai hi nahi, aur loop khali string deta hai. Draft ka matlab key hai aur value expected paid se alag hai. Dono fail hain, ticket alag hai. Ek shabd invalid dono wajah chhupa deta hai. Build kisi server ko call nahi karti. Body lesson string hai.
+Sample body mein fee JSON number 40 hai. `equalTo(40)` wahi number maangta hai. String `"40"` type alag hai, isliye number wala matcher use pass nahi karta. Status 200 type ko theek nahi karta. Path `fee` ka message batata hai ki value mili kis type ki. Report mein actual number likho, quotes mein text nahi.
 :::

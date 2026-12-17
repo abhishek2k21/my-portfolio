@@ -4,7 +4,7 @@ slug: reading-results
 section: performance-testing
 description: "Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai."
 tags: ["p95", "average", "errors"]
-code: java
+code: none
 template: concept
 ---
 
@@ -16,7 +16,7 @@ Average ek number mein bahut si calls ko mila deta hai, isliye paanch slow calls
 
 Result row mein samples, errors, aur ek percentile hota hai. p95 ka matlab hai ki 95 percent lesson samples us time pe ya usse kam pe the. Average un samples ka beech ka hisaab hai, aur woh slow tail ko chhupa sakta hai. English mein is number ko percentile kehte hain, aur is lesson ka percentile p95 hai.
 
-Chhota example: samples 100, errors 0, p95 200. Yeh lesson row hai. Doosri row mein average 50 hai aur p95 800 hai, isliye program `look-at-tail` kehta hai. 50, 200, aur 800 lesson numbers hain, measurement nahi.
+Chhota example: samples 100, errors 0, p95 200. Yeh lesson row hai. Doosri row mein average 50 hai aur p95 800 hai, isliye padhne ka rule `look-at-tail` hai. 50, 200, aur 800 lesson numbers hain, measurement nahi.
 
 ## How it works
 
@@ -30,11 +30,11 @@ p95 ka matlab hai 95 percent lesson samples us time pe ya usse kam pe the. Is le
 
 ### Average tail chhupa sakta hai
 
-Doosri lesson row mein average 50 hai aur p95 800 hai. Average chhota hai kyunki zyada samples tez the. p95 bada hai kyunki tail bahut slow hai. Agar aap sirf 50 padho, aap tail miss kar doge. Program isliye `look-at-tail` print karta hai. Rule yeh nahi hai ki har bada p95 production incident hai. Rule yeh hai ki chhota average aur bada p95 ek saath hon to pehle tail dekho. 50 aur 800 lesson numbers hain, measured result nahi. Aap inhe class ki row ki tarah padhte ho. Real run pe aap apni table se compare karoge. Woh run is page pe nahi hai.
+Doosri lesson row mein average 50 hai aur p95 800 hai. Average chhota hai kyunki zyada samples tez the. p95 bada hai kyunki tail bahut slow hai. Agar aap sirf 50 padho, aap tail miss kar doge. Isliye pehle tail dekho. Rule yeh nahi hai ki har bada p95 production incident hai. Rule yeh hai ki chhota average aur bada p95 ek saath hon to pehle tail dekho. 50 aur 800 lesson numbers hain, measured result nahi. Aap inhe class ki row ki tarah padhte ho. Real run pe aap apni table se compare karoge. Woh run is page pe nahi hai.
 
 ### Errors ko time se pehle mat chhupao
 
-p95 tab bhi padho jab errors zero na hon, par zero errors ko speed ka inaam mat do. Ek row mein errors 4 hon aur p95 chhota ho, to calls tez fail ho rahi hain. Tez fail healthy tail nahi hai. Isliye program pehli file mein errors ki line samples ke baad aur p95 se pehle print karta hai. Order yeh kehta hai: pehle kitni calls, phir kitni galat, phir tail. Average is order mein hai hi nahi, kyunki average tail ko replace kar deta hai. Doosri file average ko sirf isliye layi hai taaki aap dekh sako woh p95 se kitna door ho sakta hai. 50 aur 800 lesson numbers hain. Aap inhe company ke hafta ka graph nahi kehte. Aap kehte ho is lesson row mein average chhota hai aur tail badi hai, isliye look-at-tail.
+p95 tab bhi padho jab errors zero na hon, par zero errors ko speed ka inaam mat do. Ek row mein errors 4 hon aur p95 chhota ho, to calls tez fail ho rahi hain. Tez fail healthy tail nahi hai. Isliye errors ka column samples ke baad aur p95 se pehle aata hai. Order yeh kehta hai: pehle kitni calls, phir kitni galat, phir tail. Average is order mein hai hi nahi, kyunki average tail ko replace kar deta hai. Doosri line average ko sirf isliye laati hai taaki aap dekh sako woh p95 se kitna door ho sakta hai. 50 aur 800 lesson numbers hain. Aap inhe company ke hafta ka graph nahi kehte. Aap kehte ho is lesson row mein average chhota hai aur tail badi hai, isliye look-at-tail.
 
 | | Average | p95 |
 | --- | --- | --- |
@@ -50,58 +50,19 @@ Samples 100, errors 0, p95 200, average 50, aur p95 800 sab lesson rows hain. In
 
 ## Example
 
-Pehla program ek lesson row print karta hai. Teesri line kya hogi?
-
-```java LessonRow.java run
-public class LessonRow {
-    public static void main(String[] args) {
-        // one lesson row: samples, errors, and p95
-        System.out.println("samples 100");
-        System.out.println("errors 0");
-        System.out.println("p95 200");
-    }
-}
-```
-
-**Expected output**
+Neeche wali row ek lesson sample hai. p95 kitna hai, yeh guess karo.
 
 ```output
-samples 100
-errors 0
-p95 200
+samples 100, errors 0, p95 200
+average 50, p95 800, look-at-tail
 ```
 
-Pehli line 100 samples hai. Doosri 0 errors hai. Teesri p95 200 hai. 100, 0, aur 200 lesson numbers hain, measurement nahi. p95 ka matlab hai 95 percent in lesson samples ka time 200 ya usse kam tha. Har user ne 200 wait kiya, yeh line yeh nahi kehti.
+Pehli line 100 samples, 0 errors, aur p95 200 hai. 100, 0, aur 200 lesson numbers hain, measurement nahi. p95 ka matlab hai 95 percent in lesson samples ka time 200 ya usse kam tha. Har user ne 200 wait kiya, yeh line yeh nahi kehti. Doosri line average 50 aur p95 800 hai, dono lesson numbers. Chhota average tail ko chhupa raha hai, isliye padhne ka rule `look-at-tail` hai. Yeh kisi company ki slow night nahi hai.
 
-Doosra program average 50 aur p95 800 dekhta hai. Word kya hoga?
-
-```java TailCheck.java run
-public class TailCheck {
-    public static void main(String[] args) {
-        // a small average beside a large p95 means look at the tail
-        int average = 50;
-        int p95 = 800;
-        if (average == 50 && p95 == 800) {
-            System.out.println("look-at-tail");
-        } else {
-            System.out.println("average-ok");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-look-at-tail
-```
-
-Average 50 hai aur p95 800 hai, dono lesson numbers. Chhota average tail ko chhupa raha hai, isliye line `look-at-tail` hai. `average-ok` tab hota jab yeh pair na ho. Yeh kisi company ki slow night nahi hai. Yeh padhne ka rule hai.
-
-Khud try karo. Average 50 ho aur p95 bhi 50 ho. Program kaun sa word print karega, aur aap tail ko kyun nahi pukaroge?
+Khud try karo. Average 50 ho aur p95 bhi 50 ho. Padhne ka rule kaun sa word hai, aur aap tail ko kyun nahi pukaroge?
 
 :::answer
-Condition average 50 aur p95 800 dono maangti hai. p95 50 hai, isliye word `average-ok` hoga. Tail alag nahi dikh raha, kyunki p95 average jitna hi hai. Yeh phir bhi lesson numbers hain, measured result nahi.
+look-at-tail tab hai jab average chhota ho aur p95 bada ho. p95 bhi 50 hai, isliye word `average-ok` hai. Tail alag nahi dikh raha, kyunki p95 average jitna hi hai. Yeh phir bhi lesson numbers hain, measured result nahi.
 :::
 
 ## Common mistakes
@@ -117,7 +78,7 @@ Condition average 50 aur p95 800 dono maangti hai. p95 50 hai, isliye word `aver
 - **Row.** Samples, errors, aur percentile alag columns hain. Ek doosre ko cover nahi karta.
 - **p95.** 95 percent lesson samples us time pe ya usse kam pe the. Har user ka wait nahi.
 - **Lesson row.** Samples 100, errors 0, p95 200 lesson numbers hain, measurement nahi.
-- **Tail.** Average 50 aur p95 800 pe program `look-at-tail` kehta hai.
+- **Tail.** Average 50 aur p95 800 pe pehle tail dekho. Chhota average slow calls chhupa sakta hai.
 - **Average.** Beech ka hisaab hai. Slow calls tez samples ke neeche chhup sakti hain.
 
 Agla chapter Finding the Slow Part hai. Wahan aap pehle signal padhoge, jaise p95 up, phir part ka naam, aur server guess nahi karoge.
@@ -130,10 +91,10 @@ Agla chapter Finding the Slow Part hai. Wahan aap pehle signal padhoge, jaise p9
 Matlab yeh hai ki 95 percent lesson samples 200 pe ya usse kam pe the. Matlab yeh nahi hai ki har user ne 200 wait kiya. 200 lesson number hai, kisi company ka measured SLA nahi. Paanch percent samples 200 se upar ho sakte hain.
 :::
 
-2. Average 50 aur p95 800 pe program kya print karta hai, aur kyun?
+2. Average 50 aur p95 800 pe padhne ka rule kya hai, aur kyun?
 
 :::answer
-Program `look-at-tail` print karta hai. Average chhota hai kyunki zyada samples tez the. p95 bada hai kyunki tail slow hai. Sirf 50 padhoge to tail chhoot jaayegi. 50 aur 800 lesson numbers hain, measured result nahi.
+Padhne ka rule `look-at-tail` hai. Average chhota hai kyunki zyada samples tez the. p95 bada hai kyunki tail slow hai. Sirf 50 padhoge to tail chhoot jaayegi. 50 aur 800 lesson numbers hain, measured result nahi.
 :::
 
 ## Interview Q&A
@@ -147,7 +108,7 @@ p95 ka matlab hai ki 95 percent lesson samples us time pe ya usse kam pe the. Is
 :::qa
 Average slow tail ko kaise chhupa deta hai?
 ---
-Average tez samples aur slow samples ko ek number mein mila deta hai. Zyada calls tez hon to average chhota rehta hai, chahe kuch calls bahut slow hon. Is lesson mein average 50 hai aur p95 800 hai, isliye program look-at-tail kehta hai. Sirf average padhoge to tail report mein nahi dikhega.
+Average tez samples aur slow samples ko ek number mein mila deta hai. Zyada calls tez hon to average chhota rehta hai, chahe kuch calls bahut slow hon. Is lesson mein average 50 hai aur p95 800 hai, isliye padhne ka rule look-at-tail hai. Sirf average padhoge to tail report mein nahi dikhega.
 :::
 
 :::qa

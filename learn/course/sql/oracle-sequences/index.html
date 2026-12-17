@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Oracle sequences — SQL &amp; Databases" data-title-en="Oracle sequences — SQL &amp; Databases" data-desc-hi="Naya id sequence_name.NEXTVAL se aata hai. PostgreSQL identity use karta hai. MySQL AUTO_INCREMENT use karta hai." data-desc-en="A new id comes from sequence_name.NEXTVAL. PostgreSQL uses identity. MySQL uses AUTO_INCREMENT." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Oracle sequences — SQL &amp; Databases</title>
+  <meta name="description" content="Naya id sequence_name.NEXTVAL se aata hai. PostgreSQL identity use karta hai. MySQL AUTO_INCREMENT use karta hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/" data-chapter-link="sql/dbms-basics"><span class="num">01</span><span class="nav-title"><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/sql-crud/" data-chapter-link="sql/sql-crud"><span class="num">02</span><span class="nav-title"><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/filtering-sorting/" data-chapter-link="sql/filtering-sorting"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filtering aur sorting</span><span class="lang-en">Filtering and sorting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/aggregation-groupby/" data-chapter-link="sql/aggregation-groupby"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/joins/" data-chapter-link="sql/joins"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/subqueries-cte/" data-chapter-link="sql/subqueries-cte"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Subqueries aur CTE</span><span class="lang-en">Subqueries and CTEs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/window-functions/" data-chapter-link="sql/window-functions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Window functions</span><span class="lang-en">Window functions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/keys-constraints/" data-chapter-link="sql/keys-constraints"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Keys aur constraints</span><span class="lang-en">Keys and constraints</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/indexes/" data-chapter-link="sql/indexes"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/transactions-acid/" data-chapter-link="sql/transactions-acid"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/normalization/" data-chapter-link="sql/normalization"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/views-stored-procedures/" data-chapter-link="sql/views-stored-procedures"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/query-optimization/" data-chapter-link="sql/query-optimization"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/project-college-office/" data-chapter-link="sql/project-college-office"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: College office</span><span class="lang-en">Project: College office</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-types/" data-chapter-link="sql/oracle-types"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Oracle types</span><span class="lang-en">Oracle types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-sequences/" aria-current="page" data-chapter-link="sql/oracle-sequences"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Oracle sequences</span><span class="lang-en">Oracle sequences</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-pagination/" data-chapter-link="sql/oracle-pagination"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Oracle pagination</span><span class="lang-en">Oracle pagination</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/jdbc/" data-chapter-link="sql/jdbc"><span class="num">18</span><span class="nav-title"><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/nosql-mongodb/" data-chapter-link="sql/nosql-mongodb"><span class="num">19</span><span class="nav-title"><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/redis/" data-chapter-link="sql/redis"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="sql/oracle-sequences">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Oracle sequences</span><span class="lang-en">Oracle sequences</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 16 of 20</p>
+      <p class="lede">Naya id sequence_name.NEXTVAL se aata hai. PostgreSQL identity use karta hai. MySQL AUTO_INCREMENT use karta hai.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=sequence">sequence</a> <a class="tag" href="../../../search/?tag=nextval">nextval</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-nextval-table-ke-bahar-rehta-hai">NEXTVAL table ke bahar rehta hai</a></li><li><a href="#hi-gap-roll-back-se-wapas-nahi-aata">Gap roll back se wapas nahi aata</a></li><li><a href="#hi-identity-aur-autoincrement-column-par-rehte-hain">Identity aur AUTO_INCREMENT column par rehte hain</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p><code>max(id) + 1</code> do sessions ko ek hi number de sakta hai, kyunki dono ek hi max padh lete hain. Insert phir ek hi id par takraata hai. Sequence har call ko agla number deti hai, table ke max se nahi, isliye do sessions alag id lete hain. Interviewer <code>NEXTVAL</code>, identity, aur <code>AUTO_INCREMENT</code> alag poochta hai. Asli job mein Oracle insert <code>card_seq.NEXTVAL</code> likhta hai, aur doosra engine column par counter rakhta hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Sequence ek alag object hai jo agla number deta hai. English mein ise sequence kehte hain. <code>sequence_name.NEXTVAL</code> us object se naya number maangta hai. <code>card_seq.NEXTVAL</code> pehli call par <code>1</code> de sakta hai aur doosri par <code>2</code>. PostgreSQL yahi kaam column par <code>GENERATED AS IDENTITY</code> se karta hai. MySQL column par <code>AUTO_INCREMENT</code> se karta hai.</p>
+<p>Chhota example: do insert, <code>Meera</code> phir <code>Ravi</code>, id <code>1</code> phir <code>2</code> lete hain. Dono ko <code>1</code> nahi milta.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-nextval-table-ke-bahar-rehta-hai"><a href="#hi-nextval-table-ke-bahar-rehta-hai">NEXTVAL table ke bahar rehta hai</a></h3>
+<p><code>CREATE SEQUENCE card_seq START WITH 1 INCREMENT BY 1</code> sequence banata hai. Start pehla number hai. Increment har agle call par kitna badhe, woh hai. Sequence table ki row nahi hai. Woh alag object hai, isliye insert use <code>card_seq.NEXTVAL</code> likh kar maangta hai. Column khud agla number nahi bharta, jab tak aap <code>NEXTVAL</code> na likho.</p>
+<p><code>INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Meera')</code> pehla number leta hai. Doosra insert <code>Ravi</code> ke saath agla number leta hai. Sample mein pehli row <code>1</code> hai aur doosri <code>2</code> hai. Do sessions ek saath <code>NEXTVAL</code> maangen to dono ko alag number milta hai. Sequence us hisaab ko khud rakhti hai. <code>max(id)</code> us hisaab ko row se padhta hai, isliye do sessions ek hi max dekh sakte hain aur ek hi id bana sakte hain. Yahi wajah hai sequence ki.</p>
+<p><code>CURRVAL</code> usi session ka pichhla <code>NEXTVAL</code> hai. Jis session ne abhi tak <code>NEXTVAL</code> nahi maanga, woh <code>CURRVAL</code> nahi padh sakta. Doosre session ka number <code>CURRVAL</code> nahi hai. Apni insert ke baad apna id <code>CURRVAL</code> se milta hai, doosri session ka nahi. Isse aap wahi number pakad sakte ho jo is transaction ne abhi liya.</p>
+<h3 id="hi-gap-roll-back-se-wapas-nahi-aata"><a href="#hi-gap-roll-back-se-wapas-nahi-aata">Gap roll back se wapas nahi aata</a></h3>
+<p><code>NEXTVAL</code> number de kar aage badh jaata hai. Insert roll back ho jaaye to woh number sequence ko wapas nahi milta. Agla call <code>3</code> ho sakta hai jab <code>2</code> wali row table mein na ho. Yeh gap normal hai. Use <code>max(id) + 1</code> se mat bharo. Bharoge to phir se do sessions ek hi max padh lenge. Report ko lagatar numbers chahiye hon to woh alag sawaal hai. Primary key ko lagatar hona zaroori nahi. Use unique hona zaroori hai.</p>
+<p>Cache bhi gap bana sakti hai. Sequence kai numbers pehle se nikaal kar rakh sakti hai, taaki har insert disk par sequence ki row na likhe. Session gir jaaye to cache ke baaki numbers chhoot jaate hain. Agla number jump karta hai. Performance ki yeh keemat gap hai. Interview mein gap ko bug mat kaho. Use consumed number kaho.</p>
+<h3 id="hi-identity-aur-autoincrement-column-par-rehte-hain"><a href="#hi-identity-aur-autoincrement-column-par-rehte-hain">Identity aur AUTO_INCREMENT column par rehte hain</a></h3>
+<p>PostgreSQL <code>id bigint GENERATED AS IDENTITY</code> column ki definition mein counter rakhta hai. Insert id ko chhod kar sirf holder likh sakta hai, aur engine agla number bharta hai. Purana <code>serial</code> andar sequence bana deta tha. Naya likhne ka tareeka identity hai. Aap <code>nextval</code> tab likhte ho jab sequence ka naam khud dekhna ho. Roz ki table identity se chalti hai.</p>
+<p>MySQL <code>id BIGINT PRIMARY KEY AUTO_INCREMENT</code> bhi column par counter rakhta hai. Insert id chhodta hai. Engine agla number bharta hai. Alag <code>CREATE SEQUENCE</code> roz ki table par nahi likha jaata. Do sessions ko alag number milta hai, kyunki counter column ke saath engine ke paas hai.</p>
+<p>Oracle 12c column par identity bhi likh sakta hai. Bahut saari shops ab bhi sequence aur <code>NEXTVAL</code> likhti hain, kyunki sequence alag object hai aur use do tables share kar sakti hain. Is chapter ka call <code>sequence_name.NEXTVAL</code> hai. Identity wahan column ke andar chhupa counter hai. <code>NEXTVAL</code> wahan dikhta hai, insert ki values list mein.</p>
+<table><thead><tr><th></th><th>Oracle sequence</th><th>PostgreSQL identity</th><th>MySQL AUTO_INCREMENT</th></tr></thead><tbody><tr><td>Kya hai</td><td>Alag object agla number deta hai</td><td>Counter column par hai</td><td>Counter column par hai</td></tr><tr><td>Syntax</td><td><code>card_seq.NEXTVAL</code></td><td><code>GENERATED AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td></tr><tr><td>Kab use karo</td><td>Oracle insert ka id</td><td>Postgres insert ka id</td><td>MySQL insert ka id</td></tr><tr><td>Speed ya memory</td><td>Number table ke bahar, gap ho sakta hai</td><td>Engine column bharta hai</td><td>Engine column bharta hai</td></tr><tr><td>Common pitfall</td><td><code>max(id) + 1</code></td><td><code>NEXTVAL</code> bhool kar id khud likhna</td><td>Do sessions ko ek max dena</td></tr></tbody></table>
+<p>Oracle par naya id <code>sequence_name.NEXTVAL</code> se lo, kyunki counter row ke andar nahi, alag sequence object mein rehta hai.</p>
+<p>Yeh page in statements ko SQLite par nahi chalati.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Do insert ek hi <code>card_seq</code> se id lenge. Dono rows ka id <code>1</code> hoga ya <code>1</code> phir <code>2</code>, yeh pehle guess karo.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE SEQUENCE card_seq START WITH 1 INCREMENT BY 1;
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Meera');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Ravi');</code></pre></figure>
+<p>Neeche ka result sample hai.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 Meera
+2 Ravi</code></pre></figure>
+<p>Pehli <code>NEXTVAL</code> <code>1</code> deti hai, kyunki start <code>1</code> hai. Doosri <code>NEXTVAL</code> <code>2</code> deti hai, kyunki increment <code>1</code> hai. <code>Meera</code> aur <code>Ravi</code> alag id rakhte hain. <code>max(id) + 1</code> is sample mein hai hi nahi. Do sessions isi sequence se alag number paate hain.</p>
+<p>Postgres aur MySQL id ko column par rakhte hain. Insert id kyun nahi likhta, yeh pehle guess karo.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pg_cards (
+  id bigint GENERATED AS IDENTITY PRIMARY KEY,
+  holder text
+);
+CREATE TABLE my_cards (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  holder VARCHAR(40)
+);</code></pre></figure>
+<p>Dono statements column par counter lagate hain. Insert sirf holder likhe to engine id bharta hai. Oracle wala insert <code>NEXTVAL</code> khud likhta hai, kyunki sequence alag object hai. <code>GENERATED AS IDENTITY</code> Postgres ka naam hai. <code>AUTO_INCREMENT</code> MySQL ka naam hai. Teeno ka matlab naya unique number hai. Jagah alag hai.</p>
+<p>Khud try karo. <code>Meera</code> wala insert roll back ho jaaye to agla <code>NEXTVAL</code> <code>2</code> kyun de sakta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>NEXTVAL</code> number de kar aage badh chuka hota hai. Roll back use sequence ko wapas nahi karta. Agla call <code>2</code> de sakta hai, chahe <code>1</code> wali row table mein na ho. Yeh gap normal hai. Use <code>max(id) + 1</code> se mat bharo, kyunki do sessions phir ek hi max padh sakte hain.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>max(id) + 1</code> se naya id banana. Do sessions ek hi max padh kar ek hi id bana lete hain.</li><li>Roll back ke gap ko bug kehna. <code>NEXTVAL</code> wapas nahi aata.</li><li><code>CURRVAL</code> us session mein padhna jisne <code>NEXTVAL</code> abhi tak nahi maanga.</li><li>Postgres par <code>VARCHAR2</code> ki tarah <code>NEXTVAL</code> har insert par copy kar dena, jab identity column khud bharti hai.</li><li>MySQL par alag sequence maangna, jab <code>AUTO_INCREMENT</code> column par hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>NEXTVAL.</strong> <code>card_seq.NEXTVAL</code> agla number deta hai. <code>Meera</code> <code>1</code> leti hai aur <code>Ravi</code> <code>2</code>.</li><li><strong>Bahar.</strong> Sequence table ki row nahi hai. Insert use khud likhta hai.</li><li><strong>Gap.</strong> Roll back number wapas nahi karta. Agla id jump kar sakta hai.</li><li><strong>Identity.</strong> PostgreSQL counter column par <code>GENERATED AS IDENTITY</code> se rakhta hai.</li><li><strong>AUTO_INCREMENT.</strong> MySQL counter column par rakhta hai, alag sequence object roz nahi likhta.</li></ul>
+<p>Agla chapter Oracle pagination hai, jahan pehla page <code>FETCH FIRST</code> se kata jaata hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>card_seq</code> start <code>1</code> aur increment <code>1</code> ho. <code>Meera</code> ke baad <code>Ravi</code> ka id kya hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Ravi</code> ka id <code>2</code> hoga. Pehli <code>NEXTVAL</code> <code>1</code> deti hai. Doosri <code>2</code> deti hai. Dono rows ek hi id nahi leti. <code>max(id) + 1</code> is call mein nahi hai. Sequence alag object hai, isliye do sessions ko bhi alag number milta hai.</p></div></details>
+<ol start="2"><li>Insert roll back ho jaaye to sequence <code>1</code> ko wapas kyun nahi karti?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>NEXTVAL</code> number consume kar chuka hota hai. Roll back table ki row hata sakta hai, sequence ko nahi. Agla call <code>2</code> de sakta hai. Gap primary key ke liye theek hai, kyunki unique hona kaafi hai. Lagatar numbers <code>max + 1</code> se bharna phir se takraata hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>NEXTVAL max(id) + 1 se alag kyun hai?</summary><div class="qa__a prose"><p><code>card_seq.NEXTVAL</code> sequence object se agla number leta hai. Do sessions ko do number milte hain. <code>max(id) + 1</code> table ki rows padhta hai. Do sessions ek hi max dekh sakte hain aur ek hi id insert kar sakte hain. Sequence table ke bahar rehti hai, isliye woh race us max par nahi hoti.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>CURRVAL kab kaam karta hai?</summary><div class="qa__a prose"><p><code>CURRVAL</code> usi session ka pichhla <code>NEXTVAL</code> hai. Jis session ne <code>NEXTVAL</code> maang liya ho, woh apna number padh sakta hai. Jisne abhi tak nahi maanga, woh <code>CURRVAL</code> nahi padh sakta. Doosre session ka number is session ka <code>CURRVAL</code> nahi hai. Apni insert ke baad apna id yahin se milta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>PostgreSQL aur MySQL id alag kaise dete hain?</summary><div class="qa__a prose"><p>PostgreSQL <code>GENERATED AS IDENTITY</code> column par counter rakhta hai. MySQL <code>AUTO_INCREMENT</code> column par rakhta hai. Insert id chhod sakta hai, aur engine bharta hai. Oracle insert <code>sequence_name.NEXTVAL</code> khud likhta hai, kyunki sequence alag object hai. Teeno naya unique number dete hain. Jagah aur syntax alag hain.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Sequence mein gap bura kyun nahi hai?</summary><div class="qa__a prose"><p>Roll back ya cache number ko aage badha chuki hoti hai aur use wapas nahi karti. Table mein <code>2</code> ki row na ho aur agla id <code>3</code> ho, yeh normal hai. Primary key unique honi chahiye, lagatar nahi. Gap ko <code>max(id) + 1</code> se bharoge to do sessions phir ek hi number bana sakte hain. Gap ko consumed number kaho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oracle-types/"><span>Pichla</span><strong>Oracle types</strong></a><a class="pager__next" href="../oracle-pagination/"><span>Agla</span><strong>Oracle pagination</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 16 of 20</p>
+      <p class="lede">A new id comes from sequence_name.NEXTVAL. PostgreSQL uses identity. MySQL uses AUTO_INCREMENT.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=sequence">sequence</a> <a class="tag" href="../../../search/?tag=nextval">nextval</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-nextval-lives-outside-the-table">NEXTVAL lives outside the table</a></li><li><a href="#en-a-gap-does-not-come-back-after-roll-back">A gap does not come back after roll back</a></li><li><a href="#en-identity-and-autoincrement-live-on-the-column">Identity and AUTO_INCREMENT live on the column</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p><code>max(id) + 1</code> can give two sessions the same number, because both read the same max. The insert then collides on one id. A sequence gives each call the next number, not the table's max, so two sessions take different ids. An interviewer asks for <code>NEXTVAL</code>, identity, and <code>AUTO_INCREMENT</code> as separate mechanisms. Where you'll see this in a real job, an Oracle insert writes <code>card_seq.NEXTVAL</code>, and the other engine keeps the counter on the column.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A sequence is a separate object that hands out the next number. In English it is called a sequence. <code>sequence_name.NEXTVAL</code> asks that object for a new number. <code>card_seq.NEXTVAL</code> can return <code>1</code> on the first call and <code>2</code> on the second. PostgreSQL does the same job on the column with <code>GENERATED AS IDENTITY</code>. MySQL does it on the column with <code>AUTO_INCREMENT</code>.</p>
+<p>A small example: two inserts, <code>Meera</code> then <code>Ravi</code>, take id <code>1</code> then <code>2</code>. They do not both receive <code>1</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-nextval-lives-outside-the-table"><a href="#en-nextval-lives-outside-the-table">NEXTVAL lives outside the table</a></h3>
+<p><code>CREATE SEQUENCE card_seq START WITH 1 INCREMENT BY 1</code> creates the sequence. Start is the first number. Increment is how much each later call grows. The sequence is not a row of the table. It is a separate object, so the insert asks for it by writing <code>card_seq.NEXTVAL</code>. The column does not fill the next number by itself unless you write <code>NEXTVAL</code>.</p>
+<p><code>INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Meera')</code> takes the first number. The second insert takes the next number with <code>Ravi</code>. In the sample the first row is <code>1</code> and the second is <code>2</code>. If two sessions call <code>NEXTVAL</code> together, each receives a different number. The sequence keeps that count itself. <code>max(id)</code> reads the count from the rows, so two sessions can see one max and build one id. That is why the sequence exists.</p>
+<p><code>CURRVAL</code> is the previous <code>NEXTVAL</code> of this same session. A session that has not called <code>NEXTVAL</code> yet cannot read <code>CURRVAL</code>. Another session's number is not <code>CURRVAL</code>. After your own insert, your id comes from <code>CURRVAL</code>, not from the other session. That is how you hold the number this transaction just took.</p>
+<h3 id="en-a-gap-does-not-come-back-after-roll-back"><a href="#en-a-gap-does-not-come-back-after-roll-back">A gap does not come back after roll back</a></h3>
+<p><code>NEXTVAL</code> hands out a number and moves forward. If the insert rolls back, that number is not returned to the sequence. The next call can be <code>3</code> when the row for <code>2</code> is not in the table. That gap is normal. Do not fill it with <code>max(id) + 1</code>. If you do, two sessions can read the same max again. A report that wants consecutive numbers is a different question. A primary key does not have to be consecutive. It has to be unique.</p>
+<p>A cache can make a gap too. The sequence can take several numbers ahead of time, so every insert does not write the sequence row to disk. If the session dies, the leftover cached numbers are skipped. The next number jumps. That price of speed is a gap. In an interview do not call the gap a bug. Call it a consumed number.</p>
+<h3 id="en-identity-and-autoincrement-live-on-the-column"><a href="#en-identity-and-autoincrement-live-on-the-column">Identity and AUTO_INCREMENT live on the column</a></h3>
+<p>PostgreSQL keeps the counter in the column definition with <code>id bigint GENERATED AS IDENTITY</code>. An insert can omit the id and write only the holder, and the engine fills the next number. The older <code>serial</code> built a sequence underneath. The way to write it now is identity. You write <code>nextval</code> when you want to see the sequence name yourself. An everyday table runs on identity.</p>
+<p>MySQL <code>id BIGINT PRIMARY KEY AUTO_INCREMENT</code> also keeps the counter on the column. The insert omits the id. The engine fills the next number. An everyday table does not get a separate <code>CREATE SEQUENCE</code>. Two sessions receive different numbers, because the counter sits with the engine beside the column.</p>
+<p>Oracle 12c can also write identity on a column. Many shops still write a sequence and <code>NEXTVAL</code>, because the sequence is a separate object and two tables can share it. The call in this chapter is <code>sequence_name.NEXTVAL</code>. Identity hides the counter inside the column. <code>NEXTVAL</code> is visible, in the values list of the insert.</p>
+<table><thead><tr><th></th><th>Oracle sequence</th><th>PostgreSQL identity</th><th>MySQL AUTO_INCREMENT</th></tr></thead><tbody><tr><td>What it is</td><td>A separate object hands out the next number</td><td>The counter is on the column</td><td>The counter is on the column</td></tr><tr><td>Syntax</td><td><code>card_seq.NEXTVAL</code></td><td><code>GENERATED AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td></tr><tr><td>When to use</td><td>The id of an Oracle insert</td><td>The id of a Postgres insert</td><td>The id of a MySQL insert</td></tr><tr><td>Speed or memory</td><td>The number lives outside the table, and a gap is possible</td><td>The engine fills the column</td><td>The engine fills the column</td></tr><tr><td>Common pitfall</td><td><code>max(id) + 1</code></td><td>Writing the id yourself and forgetting the column fills it</td><td>Giving two sessions one max</td></tr></tbody></table>
+<p>On Oracle take a new id from <code>sequence_name.NEXTVAL</code>, because the counter does not live inside the row. It lives in a separate sequence object.</p>
+<p>This page does not run these statements on SQLite.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Two inserts take ids from one <code>card_seq</code>. Guess whether both rows will have id <code>1</code>, or <code>1</code> then <code>2</code>, before you read the result.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE SEQUENCE card_seq START WITH 1 INCREMENT BY 1;
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Meera');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Ravi');</code></pre></figure>
+<p>The result below is a sample.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 Meera
+2 Ravi</code></pre></figure>
+<p>The first <code>NEXTVAL</code> returns <code>1</code>, because start is <code>1</code>. The second <code>NEXTVAL</code> returns <code>2</code>, because the increment is <code>1</code>. <code>Meera</code> and <code>Ravi</code> hold different ids. <code>max(id) + 1</code> is not in this sample. Two sessions receive different numbers from this same sequence.</p>
+<p>Postgres and MySQL keep the id on the column. Guess why the insert does not write the id, before you read the next statements.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pg_cards (
+  id bigint GENERATED AS IDENTITY PRIMARY KEY,
+  holder text
+);
+CREATE TABLE my_cards (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  holder VARCHAR(40)
+);</code></pre></figure>
+<p>Both statements put the counter on the column. If the insert writes only the holder, the engine fills the id. The Oracle insert writes <code>NEXTVAL</code> itself, because the sequence is a separate object. <code>GENERATED AS IDENTITY</code> is the Postgres name. <code>AUTO_INCREMENT</code> is the MySQL name. All three mean a new unique number. The place is different.</p>
+<p>Try it yourself. If the <code>Meera</code> insert rolls back, why can the next <code>NEXTVAL</code> return <code>2</code>?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>NEXTVAL</code> has already handed out the number and moved forward. Roll back does not return it to the sequence. The next call can return <code>2</code>, even when the row for <code>1</code> is not in the table. That gap is normal. Do not fill it with <code>max(id) + 1</code>, because two sessions can then read the same max again.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Building a new id with <code>max(id) + 1</code>. Two sessions read one max and build one id.</li><li>Calling the gap after roll back a bug. <code>NEXTVAL</code> is not returned.</li><li>Reading <code>CURRVAL</code> in a session that has not called <code>NEXTVAL</code> yet.</li><li>Copying <code>NEXTVAL</code> onto every Postgres insert the way a wrong type name gets copied, when the identity column fills itself.</li><li>Asking MySQL for a separate sequence, when <code>AUTO_INCREMENT</code> is on the column.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>NEXTVAL.</strong> <code>card_seq.NEXTVAL</code> returns the next number. <code>Meera</code> takes <code>1</code> and <code>Ravi</code> takes <code>2</code>.</li><li><strong>Outside.</strong> The sequence is not a row of the table. The insert writes the call itself.</li><li><strong>Gap.</strong> Roll back does not return the number. The next id can jump.</li><li><strong>Identity.</strong> PostgreSQL keeps the counter on the column with <code>GENERATED AS IDENTITY</code>.</li><li><strong>AUTO_INCREMENT.</strong> MySQL keeps the counter on the column and does not write a separate sequence for an everyday table.</li></ul>
+<p>The next chapter is Oracle pagination, where the first page is cut with <code>FETCH FIRST</code>.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li><code>card_seq</code> starts at <code>1</code> and increments by <code>1</code>. What is <code>Ravi</code>'s id after <code>Meera</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>Ravi</code>'s id is <code>2</code>. The first <code>NEXTVAL</code> returns <code>1</code>. The second returns <code>2</code>. The two rows do not take one id. <code>max(id) + 1</code> is not in this call. The sequence is a separate object, so two sessions also receive different numbers.</p></div></details>
+<ol start="2"><li>If the insert rolls back, why does the sequence not return <code>1</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>NEXTVAL</code> has already consumed the number. Roll back can remove the table row, not the sequence. The next call can return <code>2</code>. A gap is fine for a primary key, because unique is enough. Filling consecutive numbers with <code>max + 1</code> collides again.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is NEXTVAL different from max(id) + 1?</summary><div class="qa__a prose"><p><code>card_seq.NEXTVAL</code> takes the next number from the sequence object. Two sessions receive two numbers. <code>max(id) + 1</code> reads the table rows. Two sessions can see one max and insert one id. The sequence lives outside the table, so that race does not sit on the max.</p></div></details>
+<details class="note qa" id="en-q2"><summary>When does CURRVAL work?</summary><div class="qa__a prose"><p><code>CURRVAL</code> is the previous <code>NEXTVAL</code> of this same session. A session that has already called <code>NEXTVAL</code> can read its own number. A session that has not called it yet cannot read <code>CURRVAL</code>. Another session's number is not this session's <code>CURRVAL</code>. After your own insert, your id comes from here.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How do PostgreSQL and MySQL hand out an id differently?</summary><div class="qa__a prose"><p>PostgreSQL keeps the counter on the column with <code>GENERATED AS IDENTITY</code>. MySQL keeps it on the column with <code>AUTO_INCREMENT</code>. The insert can omit the id, and the engine fills it. An Oracle insert writes <code>sequence_name.NEXTVAL</code> itself, because the sequence is a separate object. All three hand out a new unique number. The place and the syntax differ.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is a gap in a sequence not a defect?</summary><div class="qa__a prose"><p>Roll back or a cache has already moved the number forward and does not return it. The table can have no row for <code>2</code> while the next id is <code>3</code>, and that is normal. A primary key should be unique, not consecutive. Fill the gap with <code>max(id) + 1</code> and two sessions can build the same number again. Call the gap a consumed number.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oracle-types/"><span>Previous</span><strong>Oracle types</strong></a><a class="pager__next" href="../oracle-pagination/"><span>Next</span><strong>Oracle pagination</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

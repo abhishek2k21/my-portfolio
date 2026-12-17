@@ -65,8 +65,6 @@ git log --oneline --graph --decorate -5
 git show --stat --oneline -1
 ```
 
-The text below is example output, not a live server.
-
 ```output
 * a1b2c3d (HEAD -> main) Add menu cache
 * d4e5f6a Fix empty cart
@@ -76,14 +74,12 @@ a1b2c3d Add menu cache
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
 
-Three dots diff from the merge base to the feature. The text below is example output, not a live server.
+Three dots diff from the merge base to the feature. 
 
 ```bash diff-range.sh
 git merge-base main feature/menu
 git diff main...feature/menu
 ```
-
-The text below is example output, not a live server.
 
 ```output
 c7d8e9f0123456789abcdef0123456789abcdef01

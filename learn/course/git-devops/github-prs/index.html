@@ -118,10 +118,9 @@
 <p><code>~/demo</code> se personal branch pehle push ho. URL example output hai, kisi company ka private repo nahi. Neeche ka text example output hai, live server nahi.</p>
 <figure class="code"><figcaption><span>open-pr.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git push -u origin feature/menu
 gh pr create --base main --head feature/menu --title &quot;Add dal&quot; --body &quot;Demo change for review.&quot;</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>branch 'feature/menu' set up to track 'origin/feature/menu'.
 https://github.com/demo-org/demo-repo/pull/12</code></pre></figure>
-<p>Yeh workflow ka shape hai. Yeh site is job ko start nahi karti. Neeche ka text example output hai, live server nahi.</p>
+<p>Yeh workflow ka shape hai. Yeh site is job ko start nahi karti. </p>
 <figure class="code"><figcaption><span>check.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: check
 on:
   pull_request:
@@ -135,7 +134,6 @@ jobs:
         uses: actions/checkout@v4
       - name: unit
         run: echo demo</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit
 demo</code></pre></figure>
 <p>Pehli command branch track karwati hai aur host pe record banati hai. Doosra block job ka shape hai. <code>echo demo</code> pass ho to green check sirf itna kehta hai.</p>
@@ -190,10 +188,9 @@ demo</code></pre></figure>
 <p>From <code>~/demo</code>, the personal branch is already pushed. The URL is example output, not a private company repo. The text below is example output, not a live server.</p>
 <figure class="code"><figcaption><span>open-pr.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git push -u origin feature/menu
 gh pr create --base main --head feature/menu --title &quot;Add dal&quot; --body &quot;Demo change for review.&quot;</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>branch 'feature/menu' set up to track 'origin/feature/menu'.
 https://github.com/demo-org/demo-repo/pull/12</code></pre></figure>
-<p>This is the shape of a workflow. This site does not start the job. The text below is example output, not a live server.</p>
+<p>This is the shape of a workflow. This site does not start the job. </p>
 <figure class="code"><figcaption><span>check.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: check
 on:
   pull_request:
@@ -207,7 +204,6 @@ jobs:
         uses: actions/checkout@v4
       - name: unit
         run: echo demo</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit
 demo</code></pre></figure>
 <p>The first command sets tracking and creates the record on the host. The second block is the shape of the job. If <code>echo demo</code> passes, a green check says only that.</p>

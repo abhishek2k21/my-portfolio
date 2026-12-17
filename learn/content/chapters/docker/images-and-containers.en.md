@@ -60,20 +60,16 @@ Pick the image when you need the template, and the container when you need the p
 docker pull nginx:1.27
 ```
 
-The text below is example output, not a live server.
-
 ```output
 1.27: Pulling from library/nginx
 Status: Downloaded newer image for nginx:1.27
 ```
 
-`docker ps` shows only running containers. The id and the time will differ on your machine. The text below is example output, not a live server.
+`docker ps` shows only running containers. The id and the time will differ on your machine. 
 
 ```bash list-containers.sh
 docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
 ```
-
-The text below is example output, not a live server.
 
 ```output
 NAMES   IMAGE        STATUS

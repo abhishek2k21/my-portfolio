@@ -2,172 +2,158 @@
 title: "Cross-Browser Checks"
 slug: cross-browser
 section: ui-automation
-description: "Cross-browser check wahi case ek se zyada browser par chalata hai aur naam likhta hai. Layout gap woh farak hai jo dikhe."
-tags: ["browser", "webkit", "layout"]
-code: java
+description: "Cross-browser check wahi case Chrome aur Firefox par alag options se chalata hai. Result ke saath naam likha jaata hai. Matrix ek lesson list hai."
+tags: ["browser", "firefox", "chrome"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Ek browser par pass ho jaaye to baaki engines ka result andaza reh jaata hai, aur andaza layout nahi hai. Interviewer poochta hai ki naam kyun likha jaata hai aur webkit fail ko aankh se kaise pehchane. Asli job mein wahi login case chrome, firefox, aur webkit par alag line maangta hai. Is chapter mein koi browser start nahi hota. Yeh lesson rows hain, lab run nahi, aur koi command output nahi hai.
+Ek browser par pass ho jaaye to doosre engine ka result andaaza reh jaata hai, aur andaaza layout nahi hai. Naam ke bina fail yeh nahi batati ki Firefox tha ya WebKit. Interviewer poochta hai ki `ChromeOptions` aur `FirefoxOptions` alag kyun hain, aur clipped text fail kyun hai. Asli job mein wahi login case har naam ki apni line maangta hai. Yeh matrix ek lesson list hai. Har row naam aur result dono rakhti hai.
 
 ## Definition
 
-Cross-browser check woh case hai jo ek se zyada browser par chalta hai aur har browser ka naam likh kar rakhta hai. English mein isi check ko cross-browser check kehte hain. Layout gap woh farak hai jo aap dekh sakte ho. Yeh andaza nahi hai.
+Cross-browser check woh case hai jo ek se zyada browser par chalta hai aur har browser ka naam result ke saath likhta hai. English mein ise cross-browser check kehte hain. Layout gap woh farak hai jo aap dekh sakte ho, jaise button par aakhri letters ka kat jaana.
 
-Chhota example teen lesson rows hain: `chrome pass`, `firefox pass`, `webkit pass`. Doosri matrix mein webkit `webkit fail` hai, kyunki button ka text kata hua hai. Koi browser start nahi hota.
+Chhota example do option classes hain. `ChromeOptions` par `setBrowserName("chrome")` hai aur `--headless=new` hai. `FirefoxOptions` par `setBrowserName("firefox")` hai aur `-headless` hai. Lesson list mein chrome pass hai, firefox pass hai, aur webkit fail hai kyunki Login ka text kata hua hai.
 
 ## How it works
 
-### Naam record hota hai
+### Naam result ke saath rehta hai
 
-Ek hi case teen naam par chalana isliye hai taaki fail ka pata engine se jude. Sirf `pass` likh doge to baad mein yeh nahi pata chalega ki firefox tha ya webkit. Pehla program fixed order mein teen lines deta hai. `chrome pass`, phir `firefox pass`, phir `webkit pass`. Order source ke array ka order hai. Random order report ko flaky jaisa dikha dega, jabki case wahi hai. Is chapter mein koi browser start nahi hota. Yeh lesson rows hain, lab run nahi. Koi engine launch nahi hua. Koi command output nahi hai. Print program ka fixed result hai.
+Sirf `pass` likh doge to baad mein yeh nahi pata chalega ki Firefox tha ya WebKit. Bug ki jagah naam ke bina guess ban jaati hai. Chrome par button poora dikhe aur WebKit par aakhri letters kate hon to row mein `webkit` likha jaata hai. Bina naam ke aap sirf yeh keh sakte ho ki kabhi kata hai. Woh baat dobara nahi milti. Row mein naam aur result dono hain, isliye agli baar wahi engine khola ja sakta hai.
 
-Naam isliye zaroori hai kyunki bug ki jagah naam ke bina guess ban jaati hai. Chrome par button poora dikhe aur webkit par aakhri letters kate hon to aap webkit likhte ho. Bina naam ke aap sirf yeh keh sakte ho ki kabhi kata hai. Woh baat reproduce nahi hoti. Row mein naam aur result dono hain.
+Order list ka order hai: pehle chrome, phir firefox, phir webkit. Random order report ko hila hua dikha dega, jabki case wahi hai. Yeh matrix ek lesson list hai. Is list ki teen lines source mein likhi hain taaki naam aur result ek saath padhe jaayen.
+
+### ChromeOptions aur FirefoxOptions alag classes hain
+
+`ChromeOptions chrome = new ChromeOptions()` Chrome ka bag banata hai. `chrome.setBrowserName("chrome")` naam ko capability par likhta hai, taaki report aur grid dono wahi naam dekhen. `chrome.addArguments("--headless=new")` Chrome ka naya headless mode hai. `new ChromeDriver(chrome)` us bag se session banata hai.
+
+`FirefoxOptions firefox = new FirefoxOptions()` Firefox ka bag hai. `firefox.setBrowserName("firefox")` naam likhta hai. `firefox.addArguments("-headless")` Firefox ka headless argument hai. Chrome wala `--headless=new` Firefox par copy mat karo. Engine use nahi padhta, aur session galat mode mein khul sakta hai. `new FirefoxDriver(firefox)` alag process hai. Ek driver dono browsers nahi chalata.
+
+`setBrowserName` isliye call hai taaki naam code mein dikhe, sirf class ke naam mein chhupa na rahe. `ChromeOptions` constructor aksar naam pehle se chrome rakh deta hai. Phir bhi explicit call review ko batati hai ki yeh row chrome ki hai. Galat string, jaise `setBrowserName("edge")` Chrome options par, session ko confuse karti hai. Class aur naam ek hi engine bolen.
 
 ### Layout gap dikhta hai
 
-Layout gap woh farak hai jo aankh se dikhe. Is lesson mein webkit par button ka text clipped hai. Aakhri letters kat gaye hain. Doosra program isliye `webkit fail` print karta hai. Chrome aur firefox `pass` rehte hain, kyunki un rows par text poora hai. Yeh andaza nahi hai ki webkit hamesha alag hota hai. Yeh ek lesson row hai jisme kata hua text likha hai. Agar aapne text nahi dekha to fail mat likho. Guess ko gap mat kaho.
+Layout gap woh farak hai jo aankh se dikhe. Is lesson list mein webkit ki row fail hai, kyunki button ka text clipped hai. Aakhri letters kat gaye hain. Chrome aur firefox pass hain, kyunki un rows par `Login` poora dikhta hai. Yeh andaaza nahi hai ki WebKit hamesha alag hota hai. Yeh ek row hai jisme kata hua text likha hai. Aapne text nahi dekha to fail mat likho. Guess ko gap mat kaho.
 
-Clipped ka matlab box chhota hai aur words bahar kat rahe hain. Product ka click phir bhi ho sakta hai. Check yahan text ke dikhne ki hai, click ki nahi. User poora word `Login` na padh sake to layout fail hai, chahe id sahi ho. Locator theek ho aur phir bhi gap ho sakta hai. Dono alag bugs hain. Is matrix mein locator nahi badla. Sirf webkit ki row badli.
+Clipped ka matlab box chhota hai aur words bahar kat rahe hain. Click phir bhi ho sakta hai. Check yahan text ke dikhne ki hai. User poora word `Login` na padh sake to layout fail hai, chahe id sahi ho. Locator theek ho aur phir bhi gap ho sakta hai. Dono alag bugs hain. Is list mein locator nahi badla. Sirf webkit ki row badli.
 
-### Yeh lab run nahi hai
+### Ek browser par pehle case stable karo
 
-Teen naam dekh kar yeh mat samajhna ki is machine par chrome, firefox, aur webkit khule. Koi process start nahi hui. Rows source mein likhi hain taaki output har run par same rahe. Asli lab mein har naam ka session alag hota. Setup wala chapter session batata hai. Yahan session nahi banta. Aap seekhte ho ki result ke saath naam likhna hai, aur gap tabhi fail hai jab woh dikhe.
+Teen engines ek saath tab chalao jab ek par flow hilna band ho chuka ho. Warna flake ko browser ka naam mil jaata hai, aur aap layout samajh baithte ho. Pichhla chapter sleep ki flake thi. Yahan naam layout ke liye hai. Pehle `LoginFlow` chrome par pass ho, phir wahi case `FirefoxOptions` par likho. WebKit ki row tab fail hai jab aapne kate hue letters dekhe hon.
 
-Ek browser par pehle case stable karo. Phir wahi case doosre naam par likho. Teen engines ek saath tab chalao jab ek par flow hilna band ho chuka ho. Warna flake ko browser ka naam mil jaata hai. Pichhla chapter flake tha. Yahan naam layout ke liye hai, timing ke liye nahi. Fixed matrix isliye hai taaki print na hile.
+Safari ya WebKit ka session is snippet mein `FirefoxDriver` nahi hai. List par naam isliye hai taaki clipped text ki jagah likhi ja sake. Selenium ka yeh code Chrome aur Firefox ke options dikhata hai. Teesra naam list ki row hai.
 
-### Andaza aur dekha hua farak
-
-Andaza yeh hai: webkit alag hai, isliye shayad fail hoga. Dekha hua farak yeh hai: button ke aakhri letters kate hain, isliye yeh row fail hai. Pehla program andaza nahi karta. Woh teen pass likhta hai kyunki lesson ki pehli matrix mein koi kata text nahi hai. Doosra program sirf us row ko fail karta hai jahan clip likha hai. Baaki do pass rehte hain. Ek gap poori matrix ko fail nahi banata.
-
-Report mein naam, result, aur gap ka chhota shabd likho. `webkit fail` naam aur result hai. Prose mein clip hai. Program clip ka pixel nahi naapta, kyunki koi browser start nahi hota. Lesson row itna kehti hai ki text kata hai. Pixel baad ka kaam hai, jab aap sachchi screen dekho.
-
-| | Naam ke saath row | Ek browser aur andaza |
+| | ChromeOptions | FirefoxOptions |
 | --- | --- | --- |
-| Kya hai | Har engine ka naam aur pass ya fail | Ek result, baaki ke liye guess |
-| Syntax | `chrome pass` jaisi line | Sirf `pass` |
-| Kab use karo | Jab wahi case kai browsers par ho | Jab abhi ek hi engine stable ho |
-| Speed ya memory | Teen lesson rows, koi process nahi | Ek row sasti hai aur baaki ko prove nahi karti |
-| Common pitfall | Naam ke bina fail ko engine se jodna | Webkit ko bina dekhe fail bol dena |
+| Kya hai | Chrome session ka bag | Firefox session ka bag |
+| Syntax | `setBrowserName("chrome")` aur `--headless=new` | `setBrowserName("firefox")` aur `-headless` |
+| Kab use karo | Jab row ka naam chrome ho | Jab row ka naam firefox ho |
+| Speed ya memory | Apna process, apni window | Alag process, Chrome wala argument yahan nahi |
+| Common pitfall | Naam edge likh dena Chrome bag par | `--headless=new` Firefox par copy kar dena |
 
-Naam wali row chuno. Layout gap tab fail hai jab text kata dikhe. Andaza row nahi hai.
+Row ke naam ke hisaab se options chuno, kyunki Chrome ka argument Firefox par wahi kaam nahi karta. Dono results list mein apne naam ke saath likho.
 
 ## Example
 
-Pehla program teen lesson rows pass karta hai. Order se pehle guess karo.
+Do bags, do drivers.
 
-```java MatrixPass.java run
-public class MatrixPass {
-    public static void main(String[] args) {
-        // lesson rows: the same case passes on three browsers
-        String[] names = {"chrome", "firefox", "webkit"};
-        for (String name : names) {
-            System.out.println(name + " pass");
-        }
+```java
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
+
+public class BrowserChoice {
+    public WebDriver chrome() {
+        ChromeOptions chrome = new ChromeOptions();
+        chrome.setBrowserName("chrome");
+        chrome.addArguments("--headless=new");
+        return new ChromeDriver(chrome);
+    }
+
+    public WebDriver firefox() {
+        FirefoxOptions firefox = new FirefoxOptions();
+        firefox.setBrowserName("firefox");
+        firefox.addArguments("-headless");
+        return new FirefoxDriver(firefox);
     }
 }
 ```
 
-**Expected output**
+Login button ka text teen naam par kya likha jaayega? Pehle guess karo. Yeh matrix ek lesson list hai.
 
-```output
-chrome pass
-firefox pass
-webkit pass
-```
-
-Array ka order hi print ka order hai. Teenon `pass` hain kyunki is matrix mein koi clip nahi hai. Koi browser start nahi hua. Yeh lab run nahi hai. Yeh command output nahi hai.
-
-Doosra program webkit par kata hua text rakhta hai. Webkit ki line se pehle guess karo.
-
-```java WebkitClip.java run
-public class WebkitClip {
-    public static void main(String[] args) {
-        // webkit clips the button text, so that lesson row fails
-        String[] names = {"chrome", "firefox", "webkit"};
-        for (String name : names) {
-            if (name.equals("webkit")) {
-                System.out.println("webkit fail");
-            } else {
-                System.out.println(name + " pass");
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
+```text
 chrome pass
 firefox pass
 webkit fail
 ```
 
-Chrome aur firefox pass rehte hain. Webkit `webkit fail` hai kyunki button ka text clipped hai. Yeh dekha hua lesson gap hai, andaza nahi. Koi browser start nahi hota. Yeh lab run nahi hai.
+`chrome()` `setBrowserName("chrome")` aur `--headless=new` lagata hai. `firefox()` `setBrowserName("firefox")` aur `-headless` lagata hai. List ki pehli do rows pass hain, kyunki `Login` poora dikhta hai. `webkit fail` isliye hai kyunki us row par text clipped hai. Locator teeno rows par wahi `By.id("login-button")` hai. Fail layout ki hai, id ki nahi. Guess se teesri row mat likhna. Kate hue letters dikhen tab fail likho.
 
-Khud try karo. Clip firefox par ho aur webkit par text poora ho. Doosri aur teesri line kya hongi?
+Khud try karo. Firefox options par `--headless=new` laga do. Kaun si class galat hui?
 
 :::answer
-Doosri line `firefox fail` hogi aur teesri `webkit pass`. Fail us naam par hai jahan text kata dikhe. Webkit isliye fail nahi hota ki uska naam webkit hai. Gap dekha hua farak hai.
+`FirefoxOptions` galat hui. Firefox ka headless argument `-headless` hai. `--headless=new` Chrome ka naya mode hai. `setBrowserName("firefox")` naam theek rakhta hai, par argument doosre engine ka hai. Chrome row par wahi `--headless=new` sahi hai, `chrome.setBrowserName("chrome")` ke saath.
 :::
 
 ## Common mistakes
 
-- Sirf `pass` likhna aur browser ka naam chhod dena.
-- Webkit ko bina dekhe fail bol dena, kyunki suna hai ki woh alag hota hai.
-- In lesson rows ko lab run samajh lena. Koi browser start nahi hota.
-- Layout gap aur flake ko ek bug bana dena. Clip dikhta hai. Flake timing hai.
-- Ek webkit fail se chrome aur firefox ki rows ko bhi fail kar dena.
+- Result likhna aur browser ka naam chhod dena.
+- `--headless=new` ko `FirefoxOptions` par copy kar dena.
+- `setBrowserName("edge")` Chrome options par laga dena, jab driver `ChromeDriver` ho.
+- Clipped text dekhe bina webkit ko fail likh dena.
+- Ek browser par flake abhi ho aur use teeno naam par layout keh dena.
 
 ## Summary
 
-- **Naam.** Cross-browser check wahi case ek se zyada browser par chalata hai aur naam likhta hai.
-- **Teen pass.** Pehli matrix `chrome pass`, `firefox pass`, `webkit pass` hai.
-- **Clip.** Button ka text webkit par kata ho to line `webkit fail` hai.
-- **Andaza nahi.** Layout gap woh farak hai jo dikhe. Suni hui baat gap nahi hai.
-- **Lesson rows.** Yeh lab run nahi hai. Koi browser start nahi hota aur koi engine launch nahi hota.
+- **Naam.** Har result ke saath browser ka naam likha jaata hai, warna fail dobara nahi milti.
+- **Chrome.** `ChromeOptions` par `setBrowserName("chrome")` aur `--headless=new` hain.
+- **Firefox.** `FirefoxOptions` par `setBrowserName("firefox")` aur `-headless` hain.
+- **List.** Yeh matrix ek lesson list hai: chrome pass, firefox pass, webkit fail.
+- **Gap.** WebKit ki fail tab hai jab `Login` ke letters kate dikhen, guess se nahi.
 
-Agla chapter Test Reporting hai. Wahan line check ka naam, pass ya fail, aur dekhne ki jagah likhti hai.
+Agle chapter mein Test Reporting aayega, jahan fail ki line test ka naam aur message rakhti hai.
 
 ## Practice
 
-1. Teen browsers par case pass hai. Print ki teen lines kya hain, aur yeh lab kyun nahi hai?
+1. `BrowserChoice` mein Chrome aur Firefox ka headless argument alag kyun hai?
 
 :::answer
-`chrome pass`, `firefox pass`, aur `webkit pass`. Order fixed hai. Koi browser start nahi hota. Rows source mein likhi hain, isliye yeh lesson matrix hai, lab run nahi. Naam isliye hai taaki result engine se juda rahe.
+Chrome ka naya headless `--headless=new` hai, `chrome.addArguments` par. Firefox ka argument `-headless` hai, `firefox.addArguments` par. Ek string doosre engine par copy mat karo. `setBrowserName` naam alag rakhta hai, `chrome` ya `firefox`, taaki row usi engine se jude.
 :::
 
-2. Webkit par button ka text kata hai. Chrome aur firefox par poora hai. Kaun si line fail hai?
+2. Lesson list mein webkit fail kab likhte ho?
 
 :::answer
-`webkit fail`. Baaki do `pass` rehti hain. Clip dikhta hai, isliye yeh layout gap hai. Webkit ka naam akela fail ki wajah nahi. Ek gap poori matrix ko fail nahi banata.
+Jab button par `Login` ke aakhri letters kate dikhen. Woh layout gap hai, kyunki user poora word nahi padh sakta. Text poora ho to fail mat likho. Chrome aur firefox is list mein pass hain, kyunki un rows par text poora hai. Naam row par rehna chahiye, warna fail WebKit se judti nahi.
 :::
 
 ## Interview Q&A
 
 :::qa
-Cross-browser check kya hai?
+Cross-browser check mein naam kyun likhte hain?
 ---
-Cross-browser check wahi case ek se zyada browser par chalata hai aur har result ke saath browser ka naam likhta hai. Is lesson mein naam chrome, firefox, aur webkit hain. Sirf pass likhoge to baad mein engine ka pata nahi chalega. Yeh chapter lesson rows print karta hai. Koi browser start nahi hota.
+Sirf pass yeh nahi batata ki Firefox tha ya WebKit. Clipped text ek engine par ho to row mein us engine ka naam hota hai, jaise `webkit fail`. Bina naam ke aap yeh nahi keh sakte ki bug dobara kaise khole. Chrome aur Firefox alag options se chalte hain, aur list har naam ka result rakhti hai.
+:::
+
+:::qa
+ChromeOptions aur FirefoxOptions ka farak kya hai?
+---
+`ChromeOptions` par `setBrowserName("chrome")` aur `addArguments("--headless=new")` hain, phir `new ChromeDriver`. `FirefoxOptions` par `setBrowserName("firefox")` aur `addArguments("-headless")` hain, phir `new FirefoxDriver`. Chrome wala headless argument Firefox par copy nahi hota. Ek driver dono browsers nahi chalata. Naam class aur `setBrowserName` dono mein ek hi engine hona chahiye.
 :::
 
 :::qa
 Layout gap kya hai?
 ---
-Layout gap woh farak hai jo aap dekh sakte ho, andaza nahi. Is lesson mein webkit par button ka text clipped hai, aakhri letters kate hain, isliye line webkit fail hai. Chrome aur firefox pass rehte hain. Locator theek ho aur phir bhi text kat sakta hai. Dono alag bugs hain.
+Layout gap woh farak hai jo aankh se dikhe. Is lesson list mein webkit par `Login` ka text clipped hai, isliye row fail hai. Click ho sakta hai aur id sahi ho sakti hai. User poora word na padh sake to yeh layout ki fail hai, locator ki nahi. Guess ko gap mat kaho. Letters kate dikhen tab fail likho.
 :::
 
 :::qa
-Yeh rows lab run kyun nahi hain?
+Teen browsers ek saath kab chalate hain?
 ---
-Koi chrome, firefox, ya webkit process start nahi hoti. Naam aur result source mein likhe hain taaki print har run par same rahe. Asli lab mein har naam ka alag session hota. Yahan aap yeh seekhte ho ki result ke saath naam likhna hai. Yeh command output nahi hai.
-:::
-
-:::qa
-Webkit ko bina dekhe fail kyun nahi bolte?
----
-Naam akela gap nahi hai. Fail tab hai jab button ka text kata dikhe, ya koi aur farak aankh se dikhe. Pehli matrix mein webkit pass hai kyunki wahan clip nahi hai. Andaza report ko galat engine par bhej deta hai. Dekho, phir naam ke saath likho.
+Jab ek browser par flow hilna band ho chuka ho. Pehle chrome par case pass ho, phir wahi case Firefox options par jaaye. Flake abhi ho to use browser ka naam mil jaata hai aur aap use layout samajh lete ho. Yeh matrix ek lesson list hai. WebKit ki row tab hai jab clipped text dikha ho.
 :::

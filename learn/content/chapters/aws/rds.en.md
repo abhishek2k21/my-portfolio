@@ -22,7 +22,7 @@ In a small example the identifier is `demo-orders-db`, which is a placeholder. `
 
 ### You write SQL, AWS handles the host
 
-The engine in this sample is `postgres`. MySQL can be chosen too, but one engine is enough for one lesson. Pin a version later. For now, SQL is your work, and an operating system patch is not your daily SSH job. The endpoint hostname appears when the instance is created. I will not invent one, such as a fake host name. When you create your own instance, the console shows that host. Do not write it back onto this page. Check field names in the [RDS guide](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html).
+The engine in this sample is `postgres`. MySQL can be chosen too, but one engine is enough for one lesson. Pin a version later. For now, SQL is your work, and an operating system patch is not your daily SSH job. The endpoint hostname appears when the instance is created. The sample does not include a fake host name. When you create your own instance, the console shows that host. Do not write it back onto this page. Check field names in the [RDS guide](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html).
 
 `DBInstanceClass` `db.t3.micro` is a small class, for a test. `AllocatedStorage` `20` means 20 gibibytes as a lesson choice, not the measured size of a database. A production size comes from your own data. A small class must be stopped or deleted after practice, because RDS costs money while it runs. This page does not create an instance. The example output shows the shape, not a live endpoint.
 
@@ -34,13 +34,13 @@ If the account does not show that feature, enter the password in the console, no
 
 ### The public flag stays false
 
-`PubliclyAccessible` false means do not open the database directly on the internet. Connect the app from inside the network. A security group id is not here, because it is created inside an account and I will not invent one. Port `5432` is the common postgres port, but the sample JSON has no port field. After you learn, you can write the default explicitly. For now the public flag and the password matter more.
+`PubliclyAccessible` false means do not open the database directly on the internet. Connect the app from inside the network. A security group id is not here, because it is created inside an account and The sample does not include one. Port `5432` is the common postgres port, but the sample JSON has no port field. After you learn, you can write the default explicitly. For now the public flag and the password matter more.
 
 Do not set the flag to true just so a laptop can connect directly. That feels easy and it opens the database to the internet. A bastion or an app inside the network stays safer. VPC detail comes in later chapters. Here it is enough that public stays false.
 
 ### Backup and delete
 
-RDS can keep an automated backup. The sample does not write a backup retention, so you read the default from the docs instead of memorizing a number of mine. Having a backup and trying a restore yourself are different. I do not know a company's restore time, and I will not invent one. This page has no database at all.
+RDS can keep an automated backup. The sample does not write a backup retention, so you read the default from the docs instead of memorizing a made-up number. Having a backup and trying a restore yourself are different. I do not know a company's restore time, and The sample does not include one. This page has no database at all.
 
 Do not treat `demo-orders-db` as a production name. On delete the data goes away if you do not take a final snapshot. Give a practice instance a clearly demo name so nobody deletes a real one thinking it is practice, or the reverse.
 
@@ -140,7 +140,7 @@ It is MasterUsername, a placeholder username. The password field is not in the s
 :::qa
 What does PubliclyAccessible false mean?
 ---
-The database is not opened directly on the internet. The app should connect from inside the network. Do not set true just for an easy laptop connection. A security group id is not in this JSON, because it is created inside an account and I do not invent one. There is no port field either. Learn the public flag and the password first.
+The database is not opened directly on the internet. The app should connect from inside the network. Do not set true just for an easy laptop connection. A security group id is not in this JSON, because it is created inside an account and The sample does not include one. There is no port field either. Learn the public flag and the password first.
 :::
 
 :::qa

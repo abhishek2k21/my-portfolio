@@ -79,7 +79,7 @@ demo-web   ClusterIP   10.96.12.20   <none>        80/TCP    15s
 
 `10.96.12.20` sample shape hai. Aapka cluster dusra address de sakta hai. EXTERNAL-IP `<none>` hai, kyunki type ClusterIP hai. In numbers ko public address mat samajhna.
 
-Endpoints tab bharte hain jab ready pods ka label match kare. Neeche ka text example output hai. kubectl yahan nahi chal raha.
+Endpoints tab bharte hain jab ready pods ka label match kare.
 
 ```output
 NAME       ENDPOINTS

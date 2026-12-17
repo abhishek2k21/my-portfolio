@@ -2,151 +2,149 @@
 title: "API Contracts"
 slug: contracts
 section: api-testing
-description: "Contract woh fields aur allowed values hain jinpe client tikta hai. Name gayab ho to missing name hai. State mystery ho to reject hai."
-tags: ["contract", "fields"]
-code: java
+description: "Contract woh required keys aur allowed states hain jinpe client tikta hai. State mystery us list mein nahi hai, isliye check fail hota hai."
+tags: ["contract", "enum"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Client name padhta hai aur state paid samajh kar agla step chalata hai. Name gayab ho to client toot jaata hai. State mystery ho to client use paid maan kar galat kaam karta hai. Contract pehle list likhta hai: name required hai, state paid allowed hai. Asli job mein response badalne ke baad user tootta hai aur test tab chalta hai, isliye missing key aur unknown state dono reject hain.
+Client name padhta hai aur state paid ya draft samajh kar agla step chalata hai. Name gayab ho to client null pe ruk jaata hai. State mystery ho to client use paid maan kar galat kaam karta hai. Contract pehle list likhta hai, sample body ke baad nahi likhta. Asli job mein response badalne ke baad user tootta hai, isliye unknown state test mein fail hona chahiye. Interviewer poochta hai ki `contains` paid ko sach kyun nahi maanta.
 
 ## Definition
 
-Contract woh list hai jisme fields aur allowed values hain jinpe client tik sakta hai. English mein ise contract kehte hain. Required key gayab ho to client tootta hai. Unknown state bhi client ko todta hai, kyunki woh value list mein nahi hai. Is page pe state paid allowed hai, isliye line ok hai. Name absent ho to line `missing name` hai. State mystery ho to line reject hai. Chhota example: teen results, ok, phir missing name, phir reject. Build kisi server ko call nahi karti.
+Contract woh list hai jisme required keys aur allowed values hain jinpe client tik sakta hai. English mein ise contract kehte hain. Required key gayab ho to client tootta hai. Allowed value ke bahar ki state bhi client ko todti hai.
+
+Is page pe name required hai. State ka enum `paid` aur `draft` hai. Mystery us enum mein nahi hai, isliye check fail hota hai. Chhota example schema file required name aur state rakhti hai, aur REST Assured `matchesJsonSchemaInClasspath` se poori body milati hai. `contains("paid")` yahi check nahi hai, kyunki text `not paid` un letters ko chhupa leta hai.
 
 ## How it works
 
-### Client list pe tikta hai, sample pe nahi
+### List sample se pehle likhi jaati hai
 
-Contract ek sample response nahi hai. Sample aaj paid dikha sakta hai aur kal mystery. Client us sample ko yaad karke code likhta hai, phir producer key hata deta hai. Test jo sample se bana ho tab tootta hai jab user pehle toot chuka ho. Contract pehle likha jaata hai. Is page pe do cheezein hain jinpe client tikta hai. Name hona chahiye. State paid hona chahiye. Paid program 1 mein ok hai. Name ke bina program 2 `missing name` kehta hai. Mystery `stateCheck` mein paid nahi hai, isliye reject.
+Contract ek sample response nahi hai. Sample aaj paid dikha sakta hai aur kal mystery. Client us sample ko yaad karke code likhta hai, phir producer nayi state bhej deta hai. Test jo sirf kal ki body save kare, woh mystery ko tab pakdega jab user pehle toot chuka ho. Contract pehle likha jaata hai. Is page pe do cheezein hain jinpe client tikta hai. Name hona chahiye, kyunki screen word padhti hai. State sirf paid ya draft hona chahiye, kyunki agla step in do values pe likha hai.
 
-Allowed values plural isliye hain kyunki list mein field ki value hoti hai, sirf key ka naam nahi. Name ki presence ek value hai jise client padhta hai. State paid doosri value hai. Mystery teesri value nahi hai. Woh list ke bahar hai. Bahar ki value ko ok kehna contract todna hai. Andar ki value paid ko reject kehna bhi contract todna hai. Program 1 paid ko ok kehta hai taaki allowed side dikhe.
+`card-contract.json` `required` mein name aur state rakhta hai. `state` ki `enum` array `paid` aur `draft` hai. Paid pass hota hai. Draft bhi pass hota hai. Mystery fail hota hai. Dono allowed values prove honi chahiye, sirf reject nahi dikhate. Agar aap sirf mystery chalaoge to yeh pata nahi chalega ki paid ab bhi list mein hai. Happy body aur unknown body dono is chapter ke sample hain.
 
-### Missing key aur unknown state alag todte hain
+### Matcher poori value maangta hai, contains nahi
 
-Missing name ka matlab key hai hi nahi. Client `name` padhega aur null payega. Woh crash hai, galat state nahi. Isliye line `missing name` hai, sirf reject nahi. Reject state ke liye hai, jab key hai aur value list mein nahi. Mystery key state ke andar hai. Use missing mat kaho. Developer ko pata chalna chahiye ki field jodna hai ya value hataani hai. Do alag methods hain: `nameCheck` aur `stateCheck`. Ek method mein dono jod doge to pehla fail doosre ko chhupa dega.
+`body(matchesJsonSchemaInClasspath("card-contract.json"))` file ko poori body se milata hai. File classpath pe `src/test/resources` mein rehti hai, jaise pichhli schema file. Enum keyword state ki poori value dekhta hai. `paid` match hota hai. `draft` match hota hai. `mystery` list mein nahi hai, isliye validator fail karta hai.
 
-State check sirf paid ko ok kehta hai. Doosri allowed value is page pe print nahi hoti, kyunki sample paid hai. Mystery clearly bahar hai. Draft is course mein pehle galat expected tha jab paid maanga gaya tha. Yahan sawal alag hai: mystery contract ki list mein hai hi nahi. Client uspe switch nahi likh sakta. Unknown state ko default paid maan lena wahi bug hai jo reject rokta hai.
+Wahi rule Hamcrest se bhi likha jaata hai, bina string contains ke. `body("name", notNullValue())` kehta hai ki name null nahi hai. `body("state", anyOf(equalTo("paid"), equalTo("draft")))` kehta hai ki state in do values mein se ek hai. Mystery `anyOf` se bahar hai, isliye matcher fail hota hai. `contains("paid")` galat tool hai. Body `"state":"not paid"` un letters ko andar rakhti hai, aur contains pass ho jaata hai. Client `not paid` ko paid nahi maanta. Poori value ka `equalTo` ya enum yeh jhoot rokta hai.
 
-### List stable rehti hai, body ka order nahi
+Missing name aur unknown state alag todte hain. Missing name ka matlab key hai hi nahi. Client null padhega. Unknown state ka matlab key hai aur value enum se bahar hai. Developer ko pata chalna chahiye ki field jodni hai ya value hatani hai. Ek shabd fail yeh nahi kehta. Schema ka message keyword likhta hai: required, ya enum. Report mein woh keyword copy karo.
 
-Contract key ka naam stable rakhta hai. Body mein name pehle aaye ya state pehle, client key se padhta hai. Is page ke programs poori body string nahi todte. Woh seedha fact lete hain: name present hai ya nahi, state kaun sa hai. Wajah yeh hai ki contract fields ki list hai, byte ka order nahi. Order badalne se contract nahi tootta. Key hatne se tootta hai. Value list se bahar jaane se bhi tootta hai.
+### Order contract nahi hai
 
-Build kisi server ko call nahi karti. Koi schema file yahan nahi khulti. Pehle chapter ka chhota checker fields ke types dekhta tha. Yahan sawal client ki list ka hai: kaun si key required hai, kaun si value allowed hai. Dono ideas paas hain. Code alag hai, taaki missing name aur reject alag lines rahein.
+Client key ke naam se padhta hai, byte ke order se nahi padhta. Name pehle aaye ya state pehle, contract tab tak theek hai jab required key maujood ho aur state enum mein ho. Order badalne se client nahi tootta. Key hatne se tootta hai. Value list se bahar jaane se bhi tootta hai. Isliye aap poori JSON string ko `equalTo` nahi karte. Path aur schema key se padhte hain.
 
-Client list ke bina agla step guess karta hai. Name null ho to woh khali screen dikha sakta hai, ya crash kar sakta hai. State mystery ho to woh paid wala step chala sakta hai, kyunki default yahi sochta hai. Dono bugs user tak pahunchte hain agar test sirf 200 dekhe. Contract test unhe list se pehle pakadta hai. Paid ok isliye zaroori hai taaki aap sirf reject na dekho. Allowed value bhi prove honi chahiye. Sirf missing cases chalaoge to yeh pata nahi chalega ki paid ab bhi list mein hai. Program 1 woh side dikhata hai. Program 2 tooti hui side dikhata hai. Dono mil kar contract poora hota hai.
+`additionalProperties` true rakho jab client extra key pe na tike. Nayi key, jaise city, contract ko nahi todti. State ki enum ko city ki tarah mat khol dena. State pe agla step hai, isliye list band hai. Name ki value Meera ho ya Asha, type string hone se required pass hota hai. State pe type ke saath enum hai, isliye har string pass nahi hoti. Mystery string hai, phir bhi fail hai. Type akela allowed value nahi hai.
 
-| | Required key | Allowed value |
+| | Required key | Allowed enum |
 | --- | --- | --- |
 | Kya hai | Client is key ke bina nahi chal sakta | Client sirf in values ko jaanta hai |
-| Syntax | name absent pe `missing name` | state `paid` pe ok, `mystery` pe reject |
+| Syntax | `required` mein `name` | `enum` mein `paid` aur `draft` |
 | Kab use karo | Jab field padhna hi ho | Jab state pe agla step ho |
-| Speed ya memory | Ek null check | Ek `equals` |
-| Common pitfall | Missing ko sirf reject kehna | Unknown state ko paid maan lena |
+| Speed ya memory | Ek missing-key check | Ek list, poori value |
+| Common pitfall | Missing ko sirf enum fail kehna | `contains("paid")` se `not paid` pass kar dena |
 
-Required key tab chuno jab field gayab ho, kyunki client null padhega. Allowed value tab chuno jab state list se bahar ho, kyunki mystery paid nahi hai.
+Required key tab chuno jab field gayab ho, kyunki client null padhega. Allowed enum tab chuno jab state list se bahar ho, kyunki mystery paid ya draft nahi hai. Dono ek schema file mein saath rehte hain.
 
 ## Example
 
-Pehla program state paid dekhta hai. Output se pehle guess karo: ok aayega ya reject.
+Contract file name ko required rakhti hai aur state ko paid ya draft tak rakhti hai.
 
-```java PaidContract.java run
-public class PaidContract {
-    static String check(String state) {
-        if (state.equals("paid")) {
-            return "ok";
-        }
-        return "reject";
-    }
+```json
+{
+  "type": "object",
+  "required": ["name", "state"],
+  "properties": {
+    "name": { "type": "string" },
+    "state": { "enum": ["paid", "draft"] }
+  },
+  "additionalProperties": true
+}
+```
 
-    public static void main(String[] args) {
-        // paid is a value the client may rely on
-        System.out.println(check("paid"));
+REST Assured us file ko body se milata hai. Hamcrest wahi enum matchers se likhta hai.
+
+```java
+import static io.restassured.RestAssured.given;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static org.hamcrest.Matchers.anyOf;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
+
+import org.junit.jupiter.api.Test;
+
+class CardContractTest {
+    @Test
+    void nameAndStateStayInContract() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then()
+                .body(matchesJsonSchemaInClasspath("card-contract.json"))
+                .body("name", notNullValue())
+                .body("state", anyOf(equalTo("paid"), equalTo("draft")));
     }
 }
 ```
 
-**Expected output**
+Neeche ki body sample hai, aur yeh page kisi server ko call nahi karti. State mystery hai.
 
-```output
-ok
-```
-
-State paid list mein hai, isliye ok. Client is value pe tik sakta hai. Build kisi server ko call nahi karti.
-
-Doosra program name hataata hai aur state mystery bhejta hai. Output se pehle guess karo: pehli line kya hogi, aur doosri kya hogi.
-
-```java BrokenContract.java run
-public class BrokenContract {
-    static String nameCheck(String name) {
-        if (name == null) {
-            return "missing name";
-        }
-        return "ok";
-    }
-
-    static String stateCheck(String state) {
-        if (state.equals("paid")) {
-            return "ok";
-        }
-        return "reject";
-    }
-
-    public static void main(String[] args) {
-        // a missing name and an unknown state both break the client
-        System.out.println(nameCheck(null));
-        System.out.println(stateCheck("mystery"));
-    }
+```json
+{
+  "name": "Meera",
+  "state": "mystery"
 }
 ```
 
-**Expected output**
-
 ```output
-missing name
-reject
+1 expectation failed.
+JSON path state doesn't match.
+Expected: "paid" or "draft"
+  Actual: mystery
+error: instance value ("mystery") not found in enum (possible values: ["paid","draft"])
 ```
 
-Pehli line missing name hai, kyunki key null hai. Doosri line reject hai, kyunki mystery paid nahi hai. Dono client ko todte hain, alag tarike se. Ek shabd fail dono ko chhupa deta.
+Name Meera required ko satisfy karta hai. State mystery enum mein nahi hai, isliye schema fail hoti hai aur `anyOf` bhi fail hota hai. `contains("paid")` is body pe bhi chal sakta tha aur jhoot pass de sakta tha agar text ke andar paid chhupa ho. Yahan poori value compare hoti hai. Paid ya draft isi chain ko pass karte hain.
 
-Khud try karo. Name null ho to kya print hota hai? State mystery ho to kya? State paid ho to pehla program kya kehta hai?
+Khud try karo. Body `{"state":"paid"}` ho, name gayab ho. Kaun sa hissa fail hota hai, aur mystery se yeh alag kyun hai?
 
 :::answer
-Name null pe `missing name` hai. State mystery pe reject hai. State paid pe ok hai, kyunki woh allowed value hai. Missing key aur unknown state alag lines hain. Client dono pe tootta hai.
+`required` name pe fail hota hai, kyunki key gayab hai. State paid enum mein hai, isliye enum us hisse pe pass rehta hai. Mystery pe key maujood hoti hai aur value list se bahar hoti hai. Missing key aur unknown state ka fix alag hai.
 :::
 
 ## Common mistakes
 
-- Sample response ko contract maan lena, phir kal ki nayi key pe client toot jaana.
-- Missing name ko sirf reject kehna, taaki key gayab hai yeh chhup jaaye.
-- State mystery ko paid maan lena, kyunki koi default chahiye.
-- Name check aur state check ko ek if mein jodna, taaki pehla fail doosre ko chhupa de.
-- Contract ko live server se padhna. Build kisi server ko call nahi karti.
+- Sample response ko contract maan lena, phir kal ki nayi state pe client toot jaana.
+- `contains("paid")` se state check karna, taaki `not paid` pass ho jaaye.
+- Mystery ko default paid maan lena.
+- Missing name aur unknown state ko ek shabd fail mein jod dena.
+- State ki enum ko khol dena sirf isliye ki `additionalProperties` true hai.
 
 ## Summary
 
-- **Contract.** Fields aur allowed values ki list hai jinpe client tikta hai.
-- **Paid.** State paid allowed hai, isliye pehla program ok print karta hai.
-- **Missing.** Name absent ho to line `missing name` hai, sirf reject nahi.
-- **Unknown.** State mystery list mein nahi hai, isliye line reject hai.
-- **Alag.** Dono tod alag hain. Build kisi server ko call nahi karti.
+- **Contract.** Required keys aur allowed values ki list hai jinpe client tikta hai.
+- **Enum.** State sirf `paid` ya `draft` ho sakta hai. Dono pass hain.
+- **Mystery.** Unknown state list mein nahi hai, isliye schema aur `anyOf` fail hote hain.
+- **Poori value.** `equalTo` aur enum poori state maangte hain. `contains` letters se jhoot pass karta hai.
+- **Alag tod.** Missing name required pe fail hai. Mystery enum pe fail hai.
 
-Agla course Test Frameworks hai, jo pehle se open hai.
+Agla course Test Frameworks hai. Wahan test runner in chains ko method ke roop mein chalata hai.
 
 ## Practice
 
-1. State paid pe result kya hai, aur client uspe kyun tik sakta hai?
+1. State paid aur state draft pe contract kya kehta hai?
 
 :::answer
-Result ok hai. Paid is page ki allowed value hai. Client agla step isi value pe likh sakta hai. Mystery us list mein nahi hai, isliye paid aur mystery ek result nahi hain.
+Dono pass hain. Enum mein `paid` aur `draft` hain. Client inhi do values pe agla step likh sakta hai. Mystery us list mein nahi hai, isliye paid aur mystery ek result nahi hain.
 :::
 
-2. Name absent ho aur state mystery ho, to kaun si do lines aati hain?
+2. Body mein state mystery hai aur name Meera hai. Check kyun fail hota hai?
 
 :::answer
-Pehli line `missing name` hai, kyunki key null hai. Doosri line reject hai, kyunki mystery paid nahi hai. Dono client ko todte hain. Missing key aur unknown state ka fix alag hai.
+Mystery `paid` ya `draft` nahi hai. Schema ka enum fail hota hai, aur `anyOf(equalTo("paid"), equalTo("draft"))` bhi fail hota hai. Name required ko pass kar sakta hai. State ka fail alag hai. `contains` is sawal ka sahi tool nahi hai.
 :::
 
 ## Interview Q&A
@@ -154,23 +152,23 @@ Pehli line `missing name` hai, kyunki key null hai. Doosri line reject hai, kyun
 :::qa
 API contract kya hai?
 ---
-Contract woh list hai jisme fields aur allowed values hain jinpe client tik sakta hai. Is page pe name required hai aur state paid allowed hai. Sample response contract nahi hai, kyunki kal producer key hata sakta hai. List pehle likhi jaati hai. Build kisi server ko call nahi karti.
+Contract woh list hai jisme required keys aur allowed values hain jinpe client tik sakta hai. Is page pe name required hai aur state ka enum paid aur draft hai. Sample response contract nahi hai, kyunki kal producer nayi state bhej sakta hai. List pehle likhi jaati hai. REST Assured use schema file ya body matchers se check karti hai.
 :::
 
 :::qa
-Missing name aur state mystery alag kyun hain?
+State mystery fail kyun hota hai?
 ---
-Missing name ka matlab key hai hi nahi, isliye client null padhega aur line `missing name` hai. Mystery ka matlab key state hai aur value list mein nahi, isliye line reject hai. Dono client ko todte hain, fix alag hai. Ek shabd fail yeh nahi kehta ki field jodni hai ya value hatani hai.
+Enum mein sirf paid aur draft hain. Mystery teesri value nahi hai. Schema kehti hai instance value enum mein nahi mili. `anyOf` bhi in do `equalTo` ke bahar use fail karta hai. Client is state pe agla step nahi likh sakta. Unknown state ko default paid maan lena wahi bug hai jo yeh check rokta hai.
 :::
 
 :::qa
-State paid ok kyun hai?
+`contains("paid")` contract kyun nahi hai?
 ---
-Paid allowed value hai. Client ispe agla step likh sakta hai. `check("paid")` ok lautaata hai. Mystery us list mein nahi hai, isliye `stateCheck` reject lautaata hai. Unknown state ko default paid maan lena contract todta hai, kyunki client ne woh value kabhi promise nahi ki.
+`contains` letters dhundhta hai, poori value nahi dhundhta. Body mein `not paid` un letters ko rakh sakta hai aur contains pass ho jaata hai. Client us text ko paid nahi maanta. `equalTo("paid")` ya enum poori string maangta hai. Mystery mein paid ke letters hain hi nahi, par `not paid` wala jhoot contains se nikal jaata hai. Isliye main example contains nahi hai.
 :::
 
 :::qa
-Contract body ke order pe kyun nahi tikta?
+Missing name aur mystery alag kyun hain?
 ---
-Client key ke naam se padhta hai, byte ke order se nahi. Name pehle aaye ya state pehle, contract tab tak theek hai jab required key maujood ho aur value allowed ho. Order badalne se client nahi tootta. Key hatne se tootta hai. Is page ke programs seedha fact lete hain, poori string ka order nahi.
+Missing name ka matlab key hai hi nahi, isliye client null padhega aur required fail hoga. Mystery ka matlab key state hai aur value enum mein nahi, isliye enum fail hoga. Dono client ko todte hain, fix alag hai. Ek shabd fail yeh nahi kehta ki field jodni hai ya value hatani hai. Message ka keyword report mein likho.
 :::

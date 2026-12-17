@@ -1,175 +1,160 @@
 ---
-title: "Selenium Setup"
+title: "Selenium setup"
 slug: selenium-setup
 section: ui-automation
-description: "WebDriver setup creates a session for one browser, opens a URL, and closes the session. This page does not open Chrome."
-tags: ["selenium", "webdriver", "chrome"]
-code: java
+description: "Setup builds a session from ChromeOptions, opens a URL with driver.get, and ends the session with driver.quit."
+tags: ["selenium", "chrome", "session"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Without a session, the check has no page, so the first job is to create that session. Leave the window open and the next check sees the old page and spoils its own result. An interviewer asks what ChromeDriver and ChromeOptions are, and why quit still runs after a failure. Where you'll see this in a real job, one session is one browser, it opens one URL, and then it closes. No browser starts in this chapter, and this page does not download a driver.
+Without a session the check has no page, so `get` never runs and the button is never found. Open a session and forget `quit`, and the process stays up, so the next check reads the old window. An interviewer asks for the order of `ChromeOptions`, `ChromeDriver`, `get`, and `quit`. Where you'll see this in a real job, Selenium 4.27 fetches the matching driver through Selenium Manager, and a headless run calls `options.addArguments("--headless=new")`. `quit` stays in `finally` so the process still stops when a step in the middle fails.
 
 ## Definition
 
-WebDriver setup means creating a session for one browser, opening a URL in that session, and closing the session. That is the English term: WebDriver setup. The real types are `ChromeDriver` and `ChromeOptions`. The options hold the choices. The driver builds the session from those choices.
+Selenium setup is the class that starts a Chrome session, opens one URL, and ends the session. That start is called driver setup. `ChromeOptions` is the bag of choices. `ChromeDriver` builds the session from that bag.
 
-A small example is two fixed lines. The first line is `browser chrome`. The second line is `headless true`. Those are options on paper. This page does not download a driver and does not open Chrome. No window opens here.
+The small example is `LoginSession`. It puts `--headless=new` on the options, builds the session with `WebDriver driver = new ChromeDriver(options)`, opens the login URL with `driver.get`, and ends the session with `driver.quit`. The bag does not open the page by itself. The driver takes the bag and starts the session.
 
 ## How it works
 
-### Session, URL, and close
+### Options first, then the driver
 
-A session is the conversation between the check and one browser. Open brings one URL into that conversation. Quit ends it. Without quit, the process can stay up. The next check lands on the old page, and the new result gets mixed with the old screen. Close is part of setup, not an extra line. The lesson prints these names. It does not open Chrome. No browser starts in this chapter. There is no command output here, because the driver never ran.
+`ChromeOptions` is built before the session, because the driver needs the choices at start. An argument you add later does not apply to this session. `addArguments` takes one String that Chrome itself reads. `--headless=new` is one such argument. The options object only remembers it. It does not start the browser process. `new ChromeDriver(options)` takes that memory, starts the process, and returns a `WebDriver` reference. Without the reference you cannot write the next call, because `get` and `quit` run on that object.
 
-Think of setup as three jobs, even though the print has four names. The first job is the session. The second job is opening the URL. The third job is closing. Find, in the middle, is the next use of that session. Find cannot happen before a session, because the place to search does not exist yet. Without a URL, find would search an empty session. The order is session, then open, then find. Quit is last so the session does not remain, whether the check passes or fails.
+The type is `WebDriver` so the rest of the code is not stuck on the Chrome class. The variable's type is the interface, and the object is a `ChromeDriver`. The next chapter will write a wait on this same `driver`. This chapter's job is to open the session and to close it. The locator was the previous chapter. `By` is not taught again here.
 
-### ChromeDriver and ChromeOptions
+### Why Selenium Manager does not ask for a path
 
-`ChromeOptions` is the bag of choices. In this lesson the bag is fixed. The browser name is chrome. Headless is true. Headless means the browser would draw no window. That matters on a machine that has no screen. Here the flag is only printed. No window is being skipped, because no window is starting. `ChromeDriver` is the type that would take those options and create the session. The real lines are in the text fence below. You run them on your machine. This build does not run that call. The jar is not on the classpath, so no `.java` file imports `org.openqa.selenium`. The fence is the shape. It is not a compiled program. It is not command output either. If you run it on your machine, what the terminal shows is not this chapter's output.
+After Selenium 4.6, setting the driver binary path by hand is not the normal case. Selenium Manager lives inside Selenium 4.27. When `new ChromeDriver(options)` runs, it looks at the installed Chrome version and fetches the matching driver. The old `System.setProperty("webdriver.chrome.driver", "...")` belonged to the time before Manager. Today that line often points at the wrong binary, because Chrome updates and the old file stays. Manager is the default for that reason. On a locked machine with no network, the team caches the driver. That is a separate setup. The first class stops at the options and the constructor.
 
-```text
-WebDriver driver = new ChromeDriver(options);
-driver.get(url);
-driver.quit();
-```
+The version `4.27.0` is in the pom so the class uses that API. `ChromeDriver(ChromeOptions)` exists on this version. The old constructor that only asked for a path is not the first line anymore. In an interview say: build the options, add the argument, call `new ChromeDriver(options)`. Mention the path property only when someone asks what you do if Manager fails.
 
-The first line creates the session. `options` is the bag that holds the browser and headless. The second line opens the URL. The third line closes the session. Work on the page happens after `get`. Calling `get` again on that driver after `quit` is a new mistake, because the session is already gone. This page did not compile these three lines. When you build your own project, you bring these types onto your machine. Here you keep the names and the order.
+### --headless=new is today's headless
 
-### Four names, then closed
+`--headless=new` is Chrome's new headless mode. The window does not open on the desktop, and the render path stays close to current Chrome. The old argument `--headless` is the old headless mode. On a new Chrome that mode can show different bugs, such as a font or focus difference. Write the new argument with Selenium 4.27. Both modes hide the window. The difference is that the new mode uses the same engine headed Chrome uses. What you saw locally stays close in headless.
 
-The second program prints four step names, then `closed`. `session` starts the conversation. `open` brings the URL. `find` is the next use of that session, the moment a locator would be applied. The locator is the string from the previous chapter. Waits are the next chapter. Here find is only a name. No element is searched, because no page is open. `quit` closes the session. `closed` is the state after that, so you can see that the session did not stay open. The fifth line is separate for that reason. It is not a step name. It is the result that quit has already happened.
+A headed session is what you want when you need to look at the screen yourself. That day, do not add the argument. `new ChromeDriver(options)` then opens a window. A window is expensive in CI, because the machine has no display. There, `--headless=new` is the right choice. Do not treat the argument as a system property. It goes on `ChromeOptions`, before the driver exists.
 
-The order is fixed because the reversed work cannot run. Find before open has no page to search. Open before a session has nowhere to send the URL. Put quit in the middle and the later steps run on a closed session. The print is always session, open, find, quit, then closed. A fixed order keeps the output the same on every run.
+### quit stays in finally
 
-### Why the options are fixed
+`driver.get("https://example.com/login")` opens that URL inside the session. `get` does not return until the browser treats the load as complete. Only after that is it sound to look for an element. `quit` ends the session and also ends the driver process. `close` closes one window only. If one window remains, the process can stay up after `close`. The end of a session is `quit`.
 
-The program does not read the environment, and it does not ask which browser you installed. Fixed options keep the print the same on every run. Headless true is this lesson's choice so the flag is visible. A headed session would print `headless false`. This chapter keeps one pair. Changing the flag on your machine is your run, not this build. A driver version is not downloaded here either. The version fight shows up when you actually open Chrome. Do not look for that fight on this page. The bag has two fields, and both fields are written in the source.
+Keep `get` inside `try` and `quit` inside `finally`. If an exception happens in the middle, `finally` still runs. If you write `quit` only on the happy path, the process remains after a failure. The next test can read the old window, or Chrome processes pile up on the machine. Do not call `get` again on the same `driver` after `quit`. The session is already over, and the call fails. A new URL needs a new `ChromeDriver`.
 
-| | WebDriver session | Window opened by hand |
+| | --headless=new | --headless |
 | --- | --- | --- |
-| What it is | The check's one browser | The window you opened |
-| Syntax | `new ChromeDriver(options)` then `quit` | The address bar, no quit from the check |
-| When to use | The start and the end of each check | When you are looking at the page yourself |
-| Speed or memory | One process that ends on quit | The process stays and keeps the memory |
-| Common pitfall | Forgetting quit | Thinking that window is the session |
+| What it is | Chrome's new headless mode | The old headless mode |
+| Syntax | `options.addArguments("--headless=new")` | `options.addArguments("--headless")` |
+| When you use it | Selenium 4.27 and current Chrome | An old Chrome line that has no new mode |
+| Speed or memory | No window is built, so the process stays lighter | Also no window, but the render path is the old one |
+| Common pitfall | Treating the argument as a system property | The old mode shows different gaps on new Chrome |
 
-Pick the session. Quit closes it. A window you opened by hand is not the session the next line can find.
+On Selenium 4.27, pick `--headless=new`, because current Chrome expects that headless mode. Keep the old `--headless` only when that Chrome line does not know the new mode.
 
 ## Example
 
-The first program prints fixed options. Guess the two lines before the print.
+`LoginSession` is the full small class. The dependency is `selenium-java` 4.27.0.
 
-```java FixedOptions.java run
-public class FixedOptions {
-    public static void main(String[] args) {
-        // fixed chrome options; no browser starts
-        String browser = "chrome";
-        boolean headless = true;
-        System.out.println("browser " + browser);
-        System.out.println("headless " + headless);
-    }
-}
+```xml
+<dependency>
+  <groupId>org.seleniumhq.selenium</groupId>
+  <artifactId>selenium-java</artifactId>
+  <version>4.27.0</version>
+</dependency>
 ```
 
-**Expected output**
+```java
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 
-```output
-browser chrome
-headless true
-```
-
-`browser` is chrome, so the first line is `browser chrome`. `headless` is true, so the second line is `headless true`. A boolean prints as `true`, not `True`. No Chrome process was created. This is not command output. It is the program's fixed print.
-
-The second program prints the four step names and then closed. Guess the last line before you read it.
-
-```java SessionSteps.java run
-public class SessionSteps {
+public class LoginSession {
     public static void main(String[] args) {
-        // four step names, then the session is closed
-        String[] steps = {"session", "open", "find", "quit"};
-        for (String step : steps) {
-            System.out.println(step);
+        // open one headless session and close it
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new");
+        WebDriver driver = new ChromeDriver(options);
+        try {
+            driver.get("https://example.com/login");
+            System.out.println(driver.getCurrentUrl());
+        } finally {
+            driver.quit();
         }
-        System.out.println("closed");
     }
 }
 ```
 
-**Expected output**
+Guess the current URL after `get` before you read it. The text below is a sample.
 
 ```output
-session
-open
-find
-quit
-closed
+https://example.com/login
 ```
 
-The array order is the print order. The loop writes four names. After the loop, `closed` appears, because quit has happened. Find is only a word here. No locator runs. No browser starts. Together the programs show the options and the steps. The real three lines are in the text fence above, and this build does not run them.
+`ChromeOptions` is built first, then `--headless=new` is added on that same object. `new ChromeDriver(options)` starts the session. `driver.get` opens the login URL, and `getCurrentUrl` returns the string in the sample. `finally` calls `driver.quit()`, even if something after `get` throws. After the print, the process is gone. A second `get` will not run on that driver after `quit`.
 
-Try it yourself. Set `headless` to false. What is the second line, and does Chrome open?
+Try it yourself. Remove `finally`, and an exception happens after `get`. What happens to the process?
 
 :::answer
-The second line is `headless false`. The first line is still `browser chrome`. Chrome still does not open. This page does not download a driver and does not start a session. False only changes the printed flag.
+`quit` does not run, so the driver process stays up. The next check can read the old window. Keep `quit` in `finally` so the session still ends on a failure. `close` is not enough for this job, because it only closes one window.
 :::
 
 ## Common mistakes
 
-- Forgetting quit, so the next check reads a result off the old window.
-- Treating a Chrome window you opened by hand as the session.
-- Downloading a driver inside this chapter and thinking the page opened Chrome.
-- Opening a URL again on the same driver after `quit`.
-- Importing `org.openqa.selenium` in a `.java` file in this build. The jar is not here.
+- Putting `quit` only on the passing line, so the process stays after a failure.
+- Calling `driver.get` again on the same `driver` after `quit`.
+- Setting `webdriver.chrome.driver` by hand on Selenium 4.27, when Manager can fetch the matching binary.
+- Putting `--headless=new` on a system property instead of on `ChromeOptions`.
+- Treating `close` as the end of the session, while the driver process can still be up.
 
 ## Summary
 
-- **Session.** Setup starts a conversation with one browser, opens one URL, and then closes it.
-- **Two types.** The real types are `ChromeDriver` and `ChromeOptions`. The options hold the browser and headless.
-- **Fixed bag.** In this lesson the browser is chrome and headless is true. Both are written in the source.
-- **Four names.** The print is session, open, find, quit, then closed, so the session does not look open.
-- **Your machine.** You run the real three lines on your machine. This build does not compile them.
+- **Options.** `ChromeOptions` holds the choices, and `addArguments("--headless=new")` sets headless mode.
+- **Driver.** `WebDriver driver = new ChromeDriver(options)` builds the session from that bag.
+- **Get.** `driver.get` opens the login URL and does not return until the load is complete.
+- **Quit.** `driver.quit` in `finally` ends both the session and the process.
+- **Manager.** Selenium 4.27 fetches the matching driver itself, so the first class does not set a path.
 
-The next chapter is Waits. There you will see why waiting for an element is different from a fixed sleep.
+The next chapter is Waits, where the wait for an element is written with `WebDriverWait`.
 
 ## Practice
 
-1. What are the three jobs of setup, and what does find do between them?
+1. What is the order of options, driver, get, and quit in `LoginSession`?
 
 :::answer
-The three jobs are creating a session, opening a URL, and closing the session. Find is the use in the middle, the moment a locator is applied. Without a session and a URL, find has no page. Quit still comes after a failure, so the process does not stay up.
+`ChromeOptions` is built first, then `addArguments("--headless=new")`, then `new ChromeDriver(options)`, then `driver.get`, and `driver.quit` inside `finally`. The options come before the session because the driver reads them at start. Quit is last so the process does not stay up.
 :::
 
-2. Why does this page not run `new ChromeDriver(options)`?
+2. What is the difference between `quit` and `close`?
 
 :::answer
-The Selenium jar is not on the classpath, so an import would not compile here. This page does not download a driver and does not open Chrome. Those three lines are a shape in a text fence. You run them on your machine, not in this build.
+`quit` ends the whole session and the driver process. `close` closes one window only. If one window remains, the process can stay up after `close`. The end of a session is `quit`, and it stays in `finally` so the session still ends when a call in the middle fails.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is WebDriver setup?
+Which three calls make a Selenium setup?
 ---
-WebDriver setup creates a session for one browser, opens a URL in that session, and closes the session with quit. Without a session, the check has no page. Without quit, the process can stay up and the next check can see the old page. Setup is not only writing the browser's name.
+First `--headless=new` goes on `ChromeOptions`, then `WebDriver driver = new ChromeDriver(options)` starts the session, then `driver.get` opens the URL. At the end `driver.quit` ends the session. Without a session the check has no page. Without quit the process can stay up and the next check sees the old page.
 :::
 
 :::qa
-How are ChromeDriver and ChromeOptions different?
+How are ChromeOptions and ChromeDriver different?
 ---
-ChromeOptions is the bag of choices, such as the browser name and headless. ChromeDriver builds the session from that bag. The options do not open the page by themselves. The driver takes them, creates the session, and then get brings the URL. In this chapter both are only names, because no browser starts.
+`ChromeOptions` is the bag of choices, such as the headless argument. `ChromeDriver` builds the session from that bag and returns a `WebDriver`. The options do not open a URL by themselves. `get` runs on the driver, not on the options. Keep the variable's type as `WebDriver` so later code is not stuck on the Chrome class.
 :::
 
 :::qa
-Why does quit still run after a failure?
+Why does Selenium 4.27 not ask for a driver path?
 ---
-A failure does not mean the session is finished with its resources. The process can still hold memory, and the next check can read the old screen. Quit comes after both pass and fail. In this lesson the print shows closed after quit, so the closed state is visible.
+Selenium Manager lives in this version. `new ChromeDriver(options)` looks at the installed Chrome version and fetches the matching driver. The old `webdriver.chrome.driver` property often points at an old file, because Chrome updates. Do not write the path in the normal case. A locked network is a separate setup.
 :::
 
 :::qa
-Why does this chapter not open Chrome?
+Why does quit stay in finally?
 ---
-The driver jar is not on this build's classpath, and the page does not download one. The real lines sit in a text fence. You run them on your machine. Here the program only prints fixed options and step names. There is no command output, because no browser starts.
+`finally` still runs when `get` or a later call throws. If `quit` is only on the happy path, the process remains after a failure. The next test can read the old window. `close` is not enough here, because it closes one window and can leave the process. The end of the session is `quit`.
 :::

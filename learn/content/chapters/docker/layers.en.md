@@ -60,8 +60,6 @@ The sizes are examples. A `0B` step is often `ENV` or `USER`. There is no secret
 docker history demo-api:1
 ```
 
-The text below is example output, not a live server.
-
 ```output
 IMAGE          CREATED        CREATED BY                                      SIZE
 abc123def456   2 minutes ago  ENTRYPOINT ["java" "-jar" "app.jar"]            0B
@@ -69,13 +67,11 @@ abc123def456   2 minutes ago  ENTRYPOINT ["java" "-jar" "app.jar"]            0B
 0123456789ab   2 minutes ago  COPY app.jar app.jar                             18MB
 ```
 
-On a second build the dependency step can stay `CACHED` and the step after the source `COPY` can be new. The text below is example output, not a live server.
+On a second build the dependency step can stay `CACHED` and the step after the source `COPY` can be new. 
 
 ```bash build-cache.sh
 docker build -t demo-api:1 .
 ```
-
-The text below is example output, not a live server.
 
 ```output
 => CACHED [deps 1/1] RUN mvn -q dependency:go-offline

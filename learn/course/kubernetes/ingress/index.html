@@ -136,7 +136,7 @@ spec:
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       CLASS    HOSTS               ADDRESS   PORTS   AGE
 demo-web   &lt;none&gt;   shop.example.com    &lt;none&gt;    80      10s</code></pre></figure>
 <p>CLASS <code>&lt;none&gt;</code> ka matlab is file mein class nahi hai. ADDRESS <code>&lt;none&gt;</code> ka matlab kisi controller ne address nahi diya. Object maujood hai. Traffic tab aayega jab controller rule padhe.</p>
-<p>Backend Service ka port <code>80</code> hai, container ka <code>8080</code> nahi. Neeche ka text example output hai. kubectl yahan nahi chal raha.</p>
+<p>Backend Service ka port <code>80</code> hai, container ka <code>8080</code> nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Host: shop.example.com
 Path: /api
 Backend: demo-web:80</code></pre></figure>
@@ -211,7 +211,7 @@ spec:
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       CLASS    HOSTS               ADDRESS   PORTS   AGE
 demo-web   &lt;none&gt;   shop.example.com    &lt;none&gt;    80      10s</code></pre></figure>
 <p>CLASS <code>&lt;none&gt;</code> means this file sets no class. ADDRESS <code>&lt;none&gt;</code> means no controller has given an address. The object exists. Traffic arrives when a controller reads the rule.</p>
-<p>The backend port is the Service port <code>80</code>, not the container port <code>8080</code>. The text below is example output. kubectl is not running here.</p>
+<p>The backend port is the Service port <code>80</code>, not the container port <code>8080</code>.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Host: shop.example.com
 Path: /api
 Backend: demo-web:80</code></pre></figure>

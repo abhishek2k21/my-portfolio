@@ -56,8 +56,6 @@ A shopper wants refund status so they know the money is coming
 Check: accepted refund shows Refund on the way
 ```
 
-The text below is example output, not a live server.
-
 ```output
 task: add a status column
 story: shopper, status, money is coming

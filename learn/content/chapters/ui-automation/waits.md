@@ -2,182 +2,154 @@
 title: "Waits"
 slug: waits
 section: ui-automation
-description: "Wait tab rukta hai jab condition sach ho, ya jab timeout poora ho. Fixed sleep dono mein galat padta hai."
-tags: ["wait", "timeout", "visible"]
-code: java
+description: "WebDriverWait tab tak rukta hai jab tak fee dikhe. Thread.sleep fixed gap rokta hai, isliye woh galat tool hai."
+tags: ["wait", "timeout", "selenium"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Fixed sleep tab bhi rukta hai jab element pehle se aa chuka ho, aur machine dheemi ho to phir bhi jaldi kaam kar jaata hai. Condition wait tab tak rukta hai jab state sach ho, ya jab timeout poora ho jaaye. Interviewer poochta hai ki sleep suite ko dheela kyun banata hai aur phir bhi fail kyun chhod deta hai. Asli job mein login button kabhi jaldi dikhta hai aur kabhi timeout tak chhupa rehta hai. Is chapter mein koi browser start nahi hota, aur koi fixed sleep call bhi nahi chalti.
+Fee ka number click ke turant baad DOM mein nahi hota, isliye seedha `findElement` aksar `NoSuchElementException` de deta hai. `Thread.sleep` ek fixed gap rokta hai: element jaldi aa jaaye to test bekaar sota hai, aur element der se aaye to test pehle hi padh leta hai. Interviewer poochta hai ki sleep result ko product ke bagair kyun hilaata hai. Asli job mein fee wali row `WebDriverWait` se dikhti hai, aur timeout ka message `By.id("fee")` ka naam likh kar aata hai. Sahi rukna wahi hai jo condition true hote hi aage badhe.
 
 ## Definition
 
-Wait woh rukaav hai jo tab tak rukti hai jab ek condition sach ho jaaye, ya jab timeout poora ho jaaye. English mein isi rukaav ko wait kehte hain. Condition sach ka matlab yahan visible hai. Timeout ka matlab ticks khatam ho gaye aur element phir bhi chhupa hai.
+Explicit wait woh rukna hai jo ek condition ko baar baar check karta hai, aur true hote hi aage badh jaata hai. English mein ise explicit wait kehte hain. `WebDriverWait` woh class hai. Time khatam ho jaaye aur condition false rahe to `TimeoutException` aata hai.
 
-Chhota example do alag checks hain. Pehli check mein element tick 2 par visible hota hai aur timeout 5 hai, isliye print `visible` hai. Doosri check mein element chhupa rehta hai aur timeout 3 hai, isliye print `timeout` hai. Dono mein sleep nahi hai.
+Chhota example fee hai. `new WebDriverWait(driver, Duration.ofSeconds(5))` paanch second ka limit rakhta hai. `until` ke andar `ExpectedConditions.visibilityOfElementLocated(By.id("fee"))` tab return karta hai jab fee dikhe. `Thread.sleep` yeh condition dekhta hi nahi.
 
 ## How it works
 
-### Tick ek ginti hai, ghadi nahi
+### Sleep fixed gap hai, condition nahi
 
-Is lesson mein tick ek number hai jo loop khud badhati hai. Yeh wall clock nahi hai aur yeh pause nahi hai. Program `visible` ya `timeout` print karta hai. Beech ke seconds print nahi hote, kyunki output fixed rehna chahiye. Asli suite mein har look ke beech thoda time hota hai. Yahan woh time gaya nahi, kyunki koi browser start nahi hota aur koi command output nahi hai. Chrome khulta hi nahi. Jo print hai woh program ka fixed result hai.
+`Thread.sleep(2000)` thread ko do second ke liye rok deta hai. Woh page ko nahi dekhta. Fee 200 millisecond mein aa jaaye to bhi test baaki 1800 millisecond sota rehta hai. Suite lambi ho jaati hai, aur lambai koi jankari nahi deti. Ulti taraf fee 2000 millisecond ke baad aaye to `findElement` pehle chal chuka hota hai. Element missing hota hai, aur exception yeh nahi kehta ki aap fee ka wait kar rahe the. Woh sirf kehta hai ki us pal par node nahi mila. Product dono runs mein wahi ho sakta hai. Ek run mein network tez thi, doosri mein tez nahi thi. Sleep ka result badal jaata hai. Isliye sleep is kaam ka galat tool hai. Woh clock hai, condition nahi.
 
-Loop ka shape seedha hai. Result pehle `timeout` rakho. Tick 1 se timeout tak chalo. Har tick par poocho ki element dikh raha hai ya nahi. Dikhe to result `visible` karo aur loop tod do. Na dikhe to agla tick. Loop khatam ho aur result ab bhi `timeout` ho to element kabhi nahi dikha. Yeh if hai, magic pause nahi. Aap state dete ho. Program state se faisla karta hai.
+Sleep ka doosra nuksaan yeh hai ki number guess hota hai. Aaj 2000 kaafi hai, kal page par ek animation aur add ho jaaye to wahi number chhota pad jaata hai. Aap number badha kar 5000 kar doge to har pass wali run bhi paanch second kho degi. Koi aisa number nahi jo jaldi wale din ko sasta rakhe aur der wale din ko safe rakhe. Condition wala wait yahi farak mitaata hai.
 
-### Tick 2 par visible, timeout 5
+### WebDriverWait poll karta hai
 
-Pehli check mein element tick 2 par visible hota hai. Timeout 5 hai. Tick 1 par abhi hidden hai, isliye loop aage badhta hai. Tick 2 par condition sach ho jaati hai. Result `visible` ban jaata hai aur `break` baaki ticks ko chhod deta hai. Tick 3, 4, aur 5 chalte hi nahi. Wahi wajah hai ki condition wali wait sasti padti hai jab element jaldi aa jaaye. Aapne limit 5 rakhi thi, par kaam 2 par khatam ho gaya. Limit sirf ceiling hai. Woh har baar poori kharch nahi hoti.
+`WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5))` driver ko yaad rakhta hai aur limit paanch second rakhta hai. `Duration` `java.time` se aata hai. Purana constructor jo `long` second maangta tha, Selenium 4 mein pehli choice nahi raha. `until` ek `ExpectedCondition` leta hai. Selenium 4 ki `WebDriverWait` default mein har 500 millisecond par condition dobara chalati hai. Condition true hote hi `until` element return kar deta hai, chahe paanch second mein se sirf aadha second bita ho. Aap jaldi wale din ka time nahi khote.
 
-Agar element tick 1 par hi dikh jaaye to loop pehli look par ruk jaata hai. Timeout 5 phir bhi source mein likha rehta hai, par use kharch nahi hota. Yeh baat fixed sleep ke ult hai. Sleep ko jaldi khatam hone ka koi signal nahi milta. Woh apna poora number kharch karta hai, chahe button pehli look par hi maujood ho.
+Jab tak fee DOM mein nahi, finder `NotFoundException` phenk sakta hai. `WebDriverWait` us exception ko poll ke dauran ignore karta hai, taaki pehli miss par wait toot na jaaye. Sleep ke baad wali `findElement` yeh ignore nahi karti. Woh turant fail ho jaati hai. Yahi wajah hai ki wait missing element ko limit tak dhoondhta rehta hai, aur seedha find ek pal ki miss par ruk jaata hai.
 
-### Chhupa element, timeout 3
+### Visible, sirf present nahi
 
-Doosri check mein element kabhi visible nahi hota. Flag false rehta hai. Timeout 3 hai. Tick 1, 2, aur 3 teeno par condition jhooth rehti hai. Break nahi chalta. Loop apni limit par khatam hota hai. Result wahi rehta hai jo shuru mein rakha tha, `timeout`. Teen looks ke baad check ruk jaati hai. Woh promise hai. Bina timeout ke loop hamesha ke liye ghoom sakta hai, aur suite kabhi aage nahi badhti. Timeout isliye failure ka cap hai, success ka number nahi.
+`ExpectedConditions.visibilityOfElementLocated(By.id("fee"))` tab true hota hai jab element mile aur dikhe. DOM mein hona kaafi nahi. `presenceOfElementLocated` node milte hi true ho jaata hai, chahe woh `hidden` ho. Chhupi hui fee ka `getText` khaali ho sakta hai, ya purana number ho sakta hai. User ko fee dikhni chahiye, isliye condition visibility hai. Id wahi `By.id("fee")` hai jo locator chapter mein seekha. Wait naya `By` nahi banata. Woh purane `By` ko time deta hai.
 
-Timeout bahut chhota ho to dheemi machine par sachcha button bhi fail dikhta hai. Timeout bahut bada ho to missing element der tak chhupa rehta hai aur log wait karte rehte hain. Condition success decide karti hai. Timeout sirf yeh decide karta hai ki kitni der tak poochte rahna hai. Dono numbers alag kaam karte hain. Unhe ek hi number mat banao.
+Paanch second tak fee visible na ho to `until` `TimeoutException` throw karta hai. Message mein condition ka naam hota hai aur `By` ka naam hota hai. Aap log mein dekh lete ho ki wait `fee` ki visibility ka tha, kisi aur button ka nahi. Sleep ka fail aisa message nahi likhta. Isliye timeout padhna sasta hai, aur sleep ka `NoSuchElementException` andaaza chhod jaata hai.
 
-### Fixed sleep dono taraf se galat hai
+### Timeout ko lamba mat banao
 
-Fixed sleep ek number ke liye rukta hai, state ke liye nahi. Sleep 5 tab bhi 5 kharch karta hai jab element tick 2 par aa chuka ho. Suite dheeli ho jaati hai, kyunki har check bekaar ke ticks bhi jeeti hai. Ulti taraf yeh hai. Machine ko 6 chahiye aur sleep 5 hai to click tab hota hai jab element abhi chhupa hai. Check fail ho jaati hai, chahe thodi der baad button aa jaata. Sleep ne na time bachaya, na dheemi machine ko cover kiya. Isliye woh dono complaints ek saath laata hai.
+Paanch second is lesson ki limit hai, kyunki fee ek chhoti row hai. Limit ko bees second kar doge to har sach mein missing fee bees second suite ko rokegi. Timeout ka matlab yeh nahi ki product theek hai. Timeout ka matlab yeh hai ki condition itni der mein true nahi hui. Product ne fee hatayi ho to timeout sahi fail hai. Us fail ko sleep se chhupana bug ko chhupata hai. Wait tabhi kaam ka hai jab element aana product ka wada ho. Wada toota ho to exception rehna chahiye.
 
-Condition wali wait in dono ko alag rakhti hai. Jaldi visible ho to jaldi rukti hai. Dheemi machine par timeout tak poochti rehti hai. Is lesson ka pehla program wahi pehli complaint dikhata hai, bina sleep ke. Visible tick 2 hai, timeout 5 hai, print `visible` hai. Doosra program doosri sima dikhata hai. Element chhupa hai, timeout 3 hai, print `timeout` hai. Koi sleep call source mein nahi hai. Agla chapter page object hai. Wahan yeh wait action ke andar rahega. Yahan sirf faisla hai.
+`until` jo `WebElement` lautaata hai, usi par `getText` chalao. Doosri `findElement` turant baad phir se race khol deti hai. Wait ne jo element diya, wahi padho.
 
-Explicit wait ek element ki ek condition hai. Yahi model hai. Implicit wait driver par ek default hota hai jo har find par lagta hai. Interview mein dono naam aate hain. Default har find ko dheela kar sakta hai, chahe us find ko wait chahiye hi na ho. Is lesson mein aap ek condition aur ek timeout dekhte ho. Wahi explicit soch hai.
-
-| | Condition wait | Fixed sleep |
+| | WebDriverWait | Thread.sleep |
 | --- | --- | --- |
-| Kya hai | State sach ho ya timeout aaye | Ek fixed number tak rukna |
-| Syntax | Tick par visible check, phir break | Poora number hamesha kharch |
-| Kab use karo | Element late aa sakta hai | Is lesson mein use mat karo |
-| Speed ya memory | Tick 2 par ruk jaati hai | Poora pause, dheemi machine par bhi fail |
-| Common pitfall | Timeout itna chhota ki sachcha button fail ho | Jaldi element par bhi poora wait |
+| Kya hai | Condition ka poll, true hote hi aage | Fixed gap, page ko nahi dekhta |
+| Syntax | `new WebDriverWait(driver, Duration.ofSeconds(5))` | `Thread.sleep(2000)` |
+| Kab use karo | Jab element der se dikhe | Is chapter mein use mat karo |
+| Speed ya memory | Jaldi true ho to bacha hua time nahi sota | Har run poora gap soti hai |
+| Common pitfall | Limit itni lambi ki missing fee suite rok de | Kabhi jaldi, kabhi der, result hil jaaye |
 
-Condition wait chuno. Woh tab rukti hai jab element visible ho, aur tab bhi rukti hai jab timeout aa jaaye aur element na dikhe.
+Fee ke liye `WebDriverWait` chuno, kyunki woh visibility true hote hi aage badhta hai aur timeout par `By` ka naam likhta hai. `Thread.sleep` page ko dekhta hi nahi.
 
 ## Example
 
-Pehla program tick 2 aur timeout 5 leta hai. Print se pehle guess karo.
+`FeeWait` wahi do lines use karti hai. `driver` pichhli class ke session se aata hai.
 
-```java EarlyVisible.java run
-public class EarlyVisible {
-    public static void main(String[] args) {
-        // visible at tick 2, timeout 5, so the wait ends as visible
-        int visibleAt = 2;
-        int timeout = 5;
-        String result = "timeout";
-        int tick = 1;
-        while (tick <= timeout) {
-            if (tick == visibleAt) {
-                result = "visible";
-                break;
-            }
-            tick = tick + 1;
-        }
-        System.out.println(result);
+```java
+import java.time.Duration;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+public class FeeWait {
+    public WebElement fee(WebDriver driver) {
+        // poll until the fee is visible, or time out at 5 seconds
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("fee")));
     }
 }
 ```
 
-**Expected output**
+Sleep wali line yahi kaam galat tool se karti hai. Use check mein mat chhodna.
+
+```java
+Thread.sleep(2000);
+driver.findElement(By.id("fee")).getText();
+```
+
+Fee paanch second tak chhupi rahe to kaun sa exception aayega? Pehle guess karo. Neeche ki line sample hai.
 
 ```output
-visible
+org.openqa.selenium.TimeoutException: Expected condition failed: waiting for visibility of element located by By.id: fee (tried for 5 second(s) with 500 milliseconds interval)
 ```
 
-Tick 1 par `visibleAt` se match nahi hota. Tick 2 par match hota hai. Result `visible` ban jaata hai aur break loop chhod deta hai. Tick 3 se 5 tak ka code chalta hi nahi. Isliye print `visible` hai, `timeout` nahi. Koi browser start nahi hua. Yeh command output nahi hai.
+`until` ne har 500 millisecond par visibility dekhi. Paanch second mein fee dikhi nahi, isliye `TimeoutException` aaya. Message `By.id: fee` likhta hai, taaki log yeh na kahe ki koi bhi element missing tha. Fee do second mein dikh jaati to `until` turant `WebElement` de deta, aur bacha hua time nahi sota. `Thread.sleep(2000)` dono cases mein do second rokta, aur der wali run par `NoSuchElementException` de sakta hai bina wait ka naam likhe.
 
-Doosra program element ko chhupa rakhta hai. Timeout 3 hai. Print se pehle guess karo.
-
-```java StayHidden.java run
-public class StayHidden {
-    public static void main(String[] args) {
-        // the element stays hidden, so timeout 3 ends the wait
-        int timeout = 3;
-        boolean shown = false;
-        String result = "timeout";
-        int tick = 1;
-        while (tick <= timeout) {
-            if (shown) {
-                result = "visible";
-                break;
-            }
-            tick = tick + 1;
-        }
-        System.out.println(result);
-    }
-}
-```
-
-**Expected output**
-
-```output
-timeout
-```
-
-`shown` false rehta hai, isliye if kabhi nahi chalta. Tick 1, 2, aur 3 khatam hote hain. Result shuru wala `timeout` hi rehta hai. Limit ne check ko rok diya. Element missing nahi bola gaya, kyunki yeh lesson sirf visible ya timeout print karti hai. Koi sleep call nahi hai. Koi browser start nahi hota.
-
-Khud try karo. Visible tick 6 ho aur timeout 5 ho. Pehla program kya print karega?
+Khud try karo. Fee DOM mein hai par `hidden` hai. `presenceOfElementLocated` true ho jaayega ya `visibilityOfElementLocated`?
 
 :::answer
-`timeout`. Tick 6 timeout 5 ke baad aata hai. Loop tick 5 par ruk jaata hai, aur `visibleAt` se match kabhi nahi hota. Bada sleep isko nahi bachata. Condition timeout ke andar sach honi chahiye.
+`presenceOfElementLocated` true ho jaayega, kyunki node maujood hai. `visibilityOfElementLocated` true nahi hoga, kyunki element dikhta nahi. User ko fee dikhni chahiye, isliye `FeeWait` visibility maangta hai. Chhupe node par `getText` jaldi padhna galat number de sakta hai.
 :::
 
 ## Common mistakes
 
-- Fixed sleep lagana aur sochna ki bada number dheemi machine ko bhi cover kar lega.
-- Element tick 2 par aa chuka ho aur phir bhi poora pause kharch karna.
-- Timeout ko success ka number samajhna. Woh sirf cap hai.
-- Timeout itna chhota rakhna ki sachcha late button bhi fail ho jaaye.
-- Hidden aur missing ko ek shabd bol dena, phir developer ko galat jagah bhej dena.
+- `Thread.sleep` ko har click ke baad laga dena, aur number ko guess par badhate rehna.
+- `presenceOfElementLocated` se kaam chala lena jab fee `hidden` ho aur user use dekh hi na sake.
+- Wait se mila hua element chhod kar turant doosri `findElement` kar dena.
+- Timeout ko bees second kar dena, taaki missing fee har run ko rok de.
+- Sleep ke `NoSuchElementException` ko product ka bug maan lena, bina yeh dekhe ki read jaldi ho gayi.
 
 ## Summary
 
-- **Condition.** Wait tab rukti hai jab state sach ho, ya jab timeout poora ho jaaye.
-- **Jaldi visible.** Tick 2 par element aa jaaye aur timeout 5 ho to baaki ticks chalte hi nahi.
-- **Timeout.** Element chhupa rahe aur limit 3 ho to print timeout hai, loop hamesha nahi ghoomta.
-- **Fixed sleep.** Woh poora number kharch karta hai, aur dheemi machine par phir bhi jaldi fail ho jaata hai.
-- **Koi browser nahi.** Yeh chapter ticks ginta hai. Koi sleep call nahi, koi Chrome nahi.
+- **Sleep.** `Thread.sleep` fixed gap rokta hai aur page ki condition nahi dekhta.
+- **Wait.** `new WebDriverWait(driver, Duration.ofSeconds(5))` paanch second tak poll karta hai.
+- **Visible.** `visibilityOfElementLocated(By.id("fee"))` tab true hota hai jab fee dikhe.
+- **Timeout.** Time khatam ho to `TimeoutException` message mein wahi `By` likhta hai.
+- **Element.** `until` jo element de, usi par aage ka `getText` chalao.
 
-Agla chapter Page Object hai. Wahan locator aur action ek class mein rahenge, aur test sirf action ko call karega.
+Agle chapter mein Page Object aayega, jahan locators test se nikal kar page class mein jaate hain.
 
 ## Practice
 
-1. Element tick 2 par visible hota hai aur timeout 5 hai. Result kya hai, aur tick 4 kyun nahi chalta?
+1. Fee do second mein dikh jaaye aur sleep `2000` ho. Wait aur sleep mein time ka farak kya hai?
 
 :::answer
-Result `visible` hai. Tick 2 par condition sach ho jaati hai aur break loop tod deta hai. Tick 3, 4, aur 5 chalte hi nahi. Timeout 5 ceiling hai. Woh tabhi poora chalta hai jab element usse pehle na dikhe.
+`WebDriverWait` condition true hote hi return kar deta hai, isliye lagbhag do second par ruk jaata hai aur bacha hua limit nahi sota. `Thread.sleep(2000)` hamesha do second rokta hai, chahe fee pehle aa chuki ho. Der wali run par sleep se pehle ka `findElement` miss kar sakta hai. Wait us miss ko poll ke dauran ignore karta hai.
 :::
 
-2. Element har tick par chhupa hai aur timeout 3 hai. Fixed sleep 3 se yeh alag kyun hai?
+2. `TimeoutException` ki line mein `By.id: fee` kyun likha hota hai?
 
 :::answer
-Print `timeout` hai, kyunki condition kabhi sach nahi hui. Fixed sleep 3 bhi teen ticks kharch karta, par woh state nahi poochta. Agar element tick 1 par dikh jaaye to condition wait ruk jaati hai aur sleep phir bhi poora number kharch karta hai.
+`until` wahi condition fail karti hai jo aapne di thi, `visibilityOfElementLocated(By.id("fee"))`. Message us `By` ko likhta hai taaki log bataye ki fee ki visibility nahi aayi. `Thread.sleep` ke baad ka `NoSuchElementException` yeh naam wait ki tarah nahi likhta. Isliye timeout padh kar aap jaante ho kaun si condition khatam hui.
 :::
 
 ## Interview Q&A
 
 :::qa
-Wait aur fixed sleep mein farak kya hai?
+Thread.sleep explicit wait kyun nahi hai?
 ---
-Wait tab rukti hai jab condition sach ho, ya jab timeout aa jaaye. Fixed sleep ek number kharch karta hai, chahe element pehle se wahan ho. Machine us number se dheemi ho to sleep phir bhi jaldi kaam kar jaata hai aur check fail ho jaati hai. Isliye sleep suite ko dheela bhi banata hai aur galat bhi.
+`Thread.sleep` ek fixed gap rokta hai aur page ko nahi dekhta. Element jaldi aaye to test bekaar sota hai. Element der se aaye to `findElement` pehle chal jaata hai aur `NoSuchElementException` aa jaata hai. Product wahi reh sakta hai, phir bhi result badal jaata hai. `WebDriverWait` condition ko poll karta hai aur true hote hi aage badhta hai.
 :::
 
 :::qa
-Timeout success kyun nahi hai?
+WebDriverWait ka constructor Selenium 4 mein kya leta hai?
 ---
-Timeout sirf yeh cap hai ki loop kitni der tak poochta rahe. Success tab hai jab element visible ho. Pehle program mein timeout 5 hai aur result visible hai, kyunki tick 2 par condition sach ho gayi. Doosre program mein timeout 3 result khud hai, kyunki element chhupa hi raha. Dono numbers ka kaam alag hai.
+`new WebDriverWait(driver, Duration.ofSeconds(5))` driver aur `java.time.Duration` leta hai. Paanch second limit hai. Default poll lagbhag 500 millisecond ka hai. Purana `long` wala constructor pehli choice nahi raha. `until` tab return karta hai jab condition true ho, aur limit ke baad `TimeoutException` throw karta hai.
 :::
 
 :::qa
-Explicit wait kya hai?
+visibilityOfElementLocated aur presence mein farak kya hai?
 ---
-Explicit wait ek element ki ek condition hai, ek timeout ke saath. Is lesson ka loop wahi model hai. Implicit wait driver par default hota hai aur har find par lag sakta hai, chahe us find ko rukaav chahiye na ho. Interview mein bolo ki aap condition ko us element par lagate ho jise aap dekhna chahte ho.
+`visibilityOfElementLocated(By.id("fee"))` tab true hota hai jab element mile aur dikhe. `presenceOfElementLocated` node milte hi true ho jaata hai, chahe woh hidden ho. Chhupi fee ka text khaali ya purana ho sakta hai. User ko number dikhna chahiye, isliye fee par visibility wali condition likho.
 :::
 
 :::qa
-Yeh chapter browser kyun nahi kholta?
+TimeoutException sleep ke fail se kaise alag hai?
 ---
-Ticks source mein likhe hain, isliye result har run par same rehta hai. Koi Chrome start nahi hota aur koi sleep call nahi chalti. Print visible ya timeout hai. Yeh command output nahi hai. Asli driver baad mein yahi faisla karega, lekin yeh page us jar ko import nahi karti.
+Timeout ka message kehta hai ki visibility ki condition `By.id: fee` par paanch second tak true nahi hui, aur poll 500 millisecond tha. Sleep ke baad ka `NoSuchElementException` sirf itna kehta hai ki us pal node nahi mila. Pehla message batata hai ki aap kis `By` ka wait kar rahe the. Doosra message yeh nahi batata.
 :::

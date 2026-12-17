@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="REST Assured — API Testing with Postman &amp; REST Assured" data-title-en="REST Assured — API Testing with Postman &amp; REST Assured" data-desc-hi="REST Assured Java library hai jo request bhejti hai aur test method mein response check karti hai. Yeh page given, when, then ko plain methods se model karti hai." data-desc-en="REST Assured is a Java library that sends a request and checks the response in the test method. This page models given, when, and then with plain methods." data-chapter="true">
+<html lang="hi" data-title-hi="REST Assured — API Testing with Postman &amp; REST Assured" data-title-en="REST Assured — API Testing with Postman &amp; REST Assured" data-desc-hi="REST Assured Java library hai jo request bhejti hai aur test method mein status aur body check karti hai. Chain given, when, aur then se padhi jaati hai." data-desc-en="REST Assured is a Java library that sends a request and checks the status and the body in the test method. The chain is read as given, when, and then." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>REST Assured — API Testing with Postman &amp; REST Assured</title>
-  <meta name="description" content="REST Assured Java library hai jo request bhejti hai aur test method mein response check karti hai. Yeh page given, when, then ko plain methods se model karti hai.">
+  <meta name="description" content="REST Assured Java library hai jo request bhejti hai aur test method mein status aur body check karti hai. Chain given, when, aur then se padhi jaati hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,193 +88,163 @@
       <h1><span class="lang-hi">REST Assured</span><span class="lang-en">REST Assured</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 4 of 10</p>
-      <p class="lede">REST Assured Java library hai jo request bhejti hai aur test method mein response check karti hai. Yeh page given, when, then ko plain methods se model karti hai.</p>
+      <p class="lede">REST Assured Java library hai jo request bhejti hai aur test method mein status aur body check karti hai. Chain given, when, aur then se padhi jaati hai.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=rest-assured">rest-assured</a> <a class="tag" href="../../../search/?tag=given-when-then">given-when-then</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-teen-shabd-teen-kaam-hain">Teen shabd teen kaam hain</a></li><li><a href="#hi-200-aur-meera-phir-500-pe-fail">200 aur Meera, phir 500 pe fail</a></li><li><a href="#hi-chain-ko-magic-mat-samjho">Chain ko magic mat samjho</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-teen-calls-ek-chain-hain">Teen calls ek chain hain</a></li><li><a href="#hi-200-aur-naam-alag-blame-rakhte-hain">200 aur naam alag blame rakhte hain</a></li><li><a href="#hi-library-test-classpath-pe-aati-hai">Library test classpath pe aati hai</a></li><li><a href="#hi-fail-ka-pehla-hissa-report-mein-aata-hai">Fail ka pehla hissa report mein aata hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Postman ki script alag language mein hoti hai, aur Java test usi check ko method mein maangta hai. Bina naam ke aap setup, call, aur assert ko ek line mein mila dete ho. Given path rakhta hai, when action hai, aur then check hai. Teen alag methods hain taaki 500 ka fail setup ko blame na kare. Asli job mein chain isi order mein padhi jaati hai, isliye status 200 aur name Meera then pe aate hain, given pe nahi.</p>
+<p>Java test ko request aur uska check ek hi method mein chahiye. Setup, call, aur assert ko bina naam ke ek lambi line mein mila doge to fail ki jagah gayab ho jaati hai. Given base address rakhta hai, when path padhta hai, aur then status ke saath name check karta hai. Asli job mein tester yahi chain upar se neeche padhta hai, isliye 200 aur Meera then pe aate hain. Interviewer poochta hai ki number galat ho to blame setup pe jaata hai ya check pe.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>REST Assured ek Java library hai jo request bhejti hai aur response ko test method mein check karti hai. English mein ise REST Assured kehte hain. Given setup hai. When action hai. Then assert hai. Is page pe yeh teen kaam plain methods hain, kyunki jar is classpath pe nahi hai. Chhota example: path <code>/cards/1</code> pe status 200 aata hai aur name Meera print hota hai. Status 500 pe then fail kehta hai. Asli chain text fence mein hai. Woh compile nahi hoti, aur build kisi server ko call nahi karti.</p>
+<p>REST Assured ek Java library hai jo HTTP request bhejti hai aur response ko test method mein check karti hai. English mein ise REST Assured kehte hain. Teen calls ek chain banate hain. Given setup hai. When action hai. Then assert hai.</p>
+<p>Chhota example base <code>https://example.com</code> rakhta hai, path <code>/cards/1</code> padhta hai, status 200 maangta hai, aur JSON path <code>name</code> ko Meera se milata hai. Status ek sawal hai. Naam doosra sawal hai. Dono <code>then()</code> pe likhe jaate hain, taaki galat naam wala 200 pass na ban jaaye. Path body nahi hai. Path batata hai kaun sa card maanga gaya.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-teen-shabd-teen-kaam-hain"><a href="#hi-teen-shabd-teen-kaam-hain">Teen shabd teen kaam hain</a></h3>
-<p>Given woh cheez hai jo call se pehle tay hai. Is page pe woh path <code>/cards/1</code> hai. Path body nahi hai. Path batata hai kaun sa card maanga gaya. When action hai. Yahan action get hai, matlab padhna, banana nahi. Then check hai. Status 200 hona chahiye, aur name Meera hona chahiye. Teen methods isliye alag hain kyunki ek method mein teeno milenge to fail ki line yeh nahi kehti ki path galat tha, action galat tha, ya assert galat tha. Alag method ka return alag sawal hai. <code>givenPath</code> string deta hai. <code>whenGet</code> number deta hai. <code>thenName</code> naam deta hai. Aap beech ki value print kar sakte ho.</p>
-<p>Library in teen ko ek chain mein likhti hai. Chain padhne mein chhoti hai, aur debug mein lambi hai, kyunki beech ki value screen pe nahi aati jab tak aap tod ke na dekho. Is page pe methods tod kar dikhte hain. Wajah yeh hai ki jar is classpath pe nahi hai. <code>import io.restassured</code> likhoge to compile fail hoga. Isliye koi import nahi hai. Plain Java methods wahi naam rakhte hain jo chain ke hisse hain.</p>
-<h3 id="hi-200-aur-meera-phir-500-pe-fail"><a href="#hi-200-aur-meera-phir-500-pe-fail">200 aur Meera, phir 500 pe fail</a></h3>
-<p>Pehla program path deta hai, status nikalta hai, aur naam print karta hai. Path <code>/cards/1</code> ho to status 200 hai, kyunki yeh model us id ko found maanta hai. Status 200 ho to naam Meera hai. Do lines hain: number, phir naam. Dono then ke facts hain. Doosra program status 500 leta hai. 200 ke alawa har status fail hai, is sample mein 500. 500 ka matlab server fail hua. Then use pass nahi kehta. Setup theek ho sakta hai aur phir bhi then fail ho. Yahi wajah hai ki fail <code>thenStatus</code> ke andar hai, <code>givenPath</code> ke andar nahi.</p>
-<p>Asli line yeh hai. Yeh example hai. Jar is classpath pe nahi hai, isliye yeh Java fence nahi hai aur execute nahi hoti.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>given().when().get(&quot;/cards/1&quot;).then().statusCode(200);</code></pre></figure>
-<p><code>given()</code> setup shuru karta hai. <code>when()</code> action shuru karta hai. <code>get</code> path padhta hai. <code>then()</code> check shuru karta hai. <code>statusCode(200)</code> exact number maangta hai. Is page ka <code>whenGet</code> socket nahi kholta. Woh path string compare karta hai aur 200 lautaata hai. Build kisi server ko call nahi karti. <code>/cards/1</code> ek lesson path hai, live host nahi.</p>
-<h3 id="hi-chain-ko-magic-mat-samjho"><a href="#hi-chain-ko-magic-mat-samjho">Chain ko magic mat samjho</a></h3>
-<p>Fresher chain ko ek spell samajhta hai. Teen shabd teen sentences hain. Given ke bina when ko pata nahi hota kya maanga gaya. When ke bina then ko number nahi milta. Then ke bina aap sirf path print karte ho aur use pass keh dete ho. Order isliye fixed hai. Aap then ko given se pehle nahi chala sakte, kyunki check ko status chahiye aur status action se aata hai. Model mein <code>main</code> pehle given call karta hai, phir when, phir then. Wahi order chain ka hai.</p>
-<p>500 pe fail isliye zaroori hai taaki aap sirf happy path na dekho. Library happy path aur fail dono ko same then mein likhti hai. Expected 200 hai. Actual 500 hai. Result fail hai. Message is page pe ek shabd hai. Asli library expected aur actual dono dikha sakti hai. Woh detail baad ka nahi, yahin itna hai ki 500 pass nahi hai. Doosra program wahi dikhata hai.</p>
-<table><thead><tr><th></th><th>Plain methods</th><th>REST Assured chain</th></tr></thead><tbody><tr><td>Kya hai</td><td>given, when, then ke naam wale methods</td><td>Library jo request bhejti hai aur check karti hai</td></tr><tr><td>Syntax</td><td><code>givenPath</code>, <code>whenGet</code>, <code>thenName</code></td><td><code>given().when().get(&quot;/cards/1&quot;).then().statusCode(200)</code></td></tr><tr><td>Kab use karo</td><td>Jab jar classpath pe na ho</td><td>Jab library project mein lagi ho</td></tr><tr><td>Speed ya memory</td><td>Sirf method call, koi socket nahi</td><td>Asli call ka time</td></tr><tr><td>Common pitfall</td><td>Chain ko ek spell samajhna</td><td><code>io.restassured</code> import karna jab jar na ho</td></tr></tbody></table>
-<p>Is page pe plain methods chuno, kyunki jar is classpath pe nahi hai aur build kisi server ko call nahi karti. Chain tab chuno jab library sach mein lagi ho.</p>
+<h3 id="hi-teen-calls-ek-chain-hain"><a href="#hi-teen-calls-ek-chain-hain">Teen calls ek chain hain</a></h3>
+<p><code>given()</code> request ki taiyari shuru karta hai. <code>baseUri</code> host aur scheme rakhta hai, jaise <code>https://example.com</code>. Path is call mein nahi hota, kyunki host kai tests mein same rehta hai aur path har card pe badalta hai. <code>when()</code> action shuru karta hai. <code>get(&quot;/cards/1&quot;)</code> us card ko padhta hai. Yeh naya card nahi banata. <code>then()</code> response aane ke baad check shuru karta hai. <code>statusCode(200)</code> exact number maangta hai. <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> JSON path <code>name</code> padhta hai aur Hamcrest se value milata hai.</p>
+<p>Order isliye fixed hai kyunki then ko response chahiye, response when se aata hai, aur when ko base given se chahiye. Aap then ko given se pehle nahi chala sakte. Har dot pehle wala object lautata hai, isliye aap line tod sakte ho aur padhne wala phir bhi upar se neeche chalta hai. Beech ki value tab screen pe aati hai jab aap <code>extract()</code> lagate ho. Is chapter ka check extract nahi maangta. Woh <code>then()</code> pe rukta hai, kyunki sawal result ka hai, beech ki copy ka nahi.</p>
+<p><code>equalTo</code> wahi value maangta hai jo aap likhte ho. Meera aur meera alag hain, kyunki letter ka case bhi value ka hissa hai. Server chhote letters bheje to matcher fail karta hai, aur yeh fail sahi hai jab contract bade M se Meera likhta hai. Path <code>/cards/1</code> ko body mat samjho. <code>name</code> response ke andar ka field hai. Dono ko ek string mein jodoge to aap address ko naam padh loge.</p>
+<h3 id="hi-200-aur-naam-alag-blame-rakhte-hain"><a href="#hi-200-aur-naam-alag-blame-rakhte-hain">200 aur naam alag blame rakhte hain</a></h3>
+<p>Server 500 de to <code>statusCode(200)</code> fail hota hai. Host sahi ho sakta hai aur path sahi ho sakta hai. Fail check pe hota hai, base pe nahi. Isliye aap given ko tab blame nahi karte jab number galat ho. Server 200 de aur naam Asha ho to status wala hissa pass hota hai aur <code>body</code> wala hissa fail hota hai. Message path <code>name</code> likhta hai. Aap poori body ko aankh se mat padho jab matcher expected aur actual dikha de. Matcher Meera maangta hai aur Asha paata hai, to ticket field ka hai.</p>
+<p>Dono checks ek hi <code>then()</code> pe isliye hain taaki pehla green doosre bug ko chhupa na sake. Sirf <code>statusCode(200)</code> likhoge to galat naam nikal jaayega. Sirf naam likhoge to 500 ke saath purana naam pass ban sakta hai, kyunki server ne purani copy bhej di aur khud fail ho gaya. Chain dono maangti hai. <code>log().all()</code> request ki copy dikha sakta hai. Woh check nahi hai. Log ko assert ki jagah mat rakho, kyunki log hamesha green nahi hota aur assert hota hai.</p>
+<h3 id="hi-library-test-classpath-pe-aati-hai"><a href="#hi-library-test-classpath-pe-aati-hai">Library test classpath pe aati hai</a></h3>
+<p>Maven do artifacts lagata hai, aur dono ka version 5.5.0 hai. <code>io.rest-assured:rest-assured</code> chain deta hai. <code>io.rest-assured:json-schema-validator</code> schema check ke liye hai, aur woh agle chapter mein kaam aayega. Scope <code>test</code> hota hai, kyunki yeh jars app ke users tak nahi jaate. Woh sirf test run mein chahiye. Dono ka version alag rakhoge to schema ki class chain ke saath compile nahi hogi. Is chapter ki chain schema class call nahi karti. Pom mein woh jar isliye hai taaki version ek jagah likha rahe.</p>
+<p>Static import <code>io.restassured.RestAssured.given</code> ke bina <code>given()</code> compile nahi hota. Static import <code>org.hamcrest.Matchers.equalTo</code> ke bina <code>equalTo</code> compile nahi hota. Hamcrest REST Assured ke saath aata hai, isliye uska alag version mat badlo. Method <code>@Test</code> ke neeche rehta hai, taaki runner use ek baar call kare. Runner ka poora lifecycle Test Frameworks course mein aayega. Yahan itna kaafi hai ki method tab chalti hai jab test run ho, aur chain us method ke andar likhi ho.</p>
+<h3 id="hi-fail-ka-pehla-hissa-report-mein-aata-hai"><a href="#hi-fail-ka-pehla-hissa-report-mein-aata-hai">Fail ka pehla hissa report mein aata hai</a></h3>
+<p>500 aur galat naam dono fail hain, aur ticket alag hota hai. 500 pe aap server ki taraf dekhte ho. Galat naam pe aap field <code>name</code> ki taraf dekhte ho. Chain pehli tooti hui expectation likhti hai. Do checks ek saath tooten to pehli line status ki ho sakti hai aur doosri naam ki. Report mein dono lines rakho. Sirf shabd fail developer ko path nahi deta, isliye message ka path copy karo.</p>
+<p>Host <code>example.com</code> is lesson ka address hai. Apne project mein base badal sakte ho, par is page ka sample isi host pe likha hai. Path <code>/cards/1</code> bhi lesson path hai. Assert ke letters Meera contract se aate hain, collection ke title se nahi. Title badlega to chain nahi badalti, kyunki expected value method ke andar likhi hai.</p>
+<table><thead><tr><th></th><th>REST Assured chain</th><th>Manual socket</th></tr></thead><tbody><tr><td>Kya hai</td><td>Library jo request bhejti hai aur <code>then()</code> pe check karti hai</td><td><code>HttpURLConnection</code> jisme aap status khud padhte ho</td></tr><tr><td>Syntax</td><td><code>given().baseUri(...).when().get(...).then()</code></td><td><code>openConnection</code>, phir <code>getResponseCode</code></td></tr><tr><td>Kab use karo</td><td>Jab status aur JSON path ek test mein chahiye</td><td>Jab project mein yeh library ho hi nahi</td></tr><tr><td>Speed ya memory</td><td>Ek call, phir matcher</td><td>Ek call, phir aapka compare</td></tr><tr><td>Common pitfall</td><td><code>statusCode</code> ko <code>given()</code> pe likh dena</td><td>Number pass ho aur naam na dekha jaaye</td></tr></tbody></table>
+<p>Is course mein chain chuno, kyunki status aur naam ek <code>then()</code> pe rehte hain aur fail field ka naam rakhta hai. Manual socket tab chuno jab jar project mein ho hi nahi.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program path, status, aur naam ko teen methods se chalata hai. Output se pehle guess karo: kaun sa number aayega, aur kaun sa naam.</p>
-<figure class="code"><figcaption><span>CardChain.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CardChain {
-    <span class="tok-k">static</span> String givenPath() {
-        <span class="tok-k">return</span> <span class="tok-s">&quot;/cards/1&quot;</span>;
-    }
+<p>Pom mein dono jars version 5.5.0 pe hain, aur scope test hai.</p>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;io.rest-assured&lt;/groupId&gt;
+    &lt;artifactId&gt;rest-assured&lt;/artifactId&gt;
+    &lt;version&gt;5.5.0&lt;/version&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;io.rest-assured&lt;/groupId&gt;
+    &lt;artifactId&gt;json-schema-validator&lt;/artifactId&gt;
+    &lt;version&gt;5.5.0&lt;/version&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre></figure>
+<p>Neeche wali chain is chapter ka main example hai. <code>given</code> base rakhta hai, <code>when</code> card 1 padhta hai, aur <code>then</code> status 200 ke saath name Meera maangta hai. JUnit 5 method ko call karta hai. Us runner ka detail Test Frameworks course mein aayega.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
 
-    <span class="tok-k">static</span> <span class="tok-k">int</span> whenGet(String path) {
-        <span class="tok-k">if</span> (<span class="tok-s">&quot;/cards/1&quot;</span>.equals(path)) {
-            <span class="tok-k">return</span> <span class="tok-n">200</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">404</span>;
-    }
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
 
-    <span class="tok-k">static</span> String thenName(<span class="tok-k">int</span> status) {
-        <span class="tok-k">if</span> (status == <span class="tok-n">200</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;Meera&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;missing&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// plain methods stand in for given, when, and then</span>
-        String path = givenPath();
-        <span class="tok-k">int</span> status = whenGet(path);
-        System.out.println(status);
-        System.out.println(thenName(status));
+<span class="tok-k">class</span> ReadCardTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> nameIsMeera() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">200</span>).body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Meera&quot;</span>));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
-Meera</code></pre></figure>
-<p>Path <code>/cards/1</code> hai, isliye <code>whenGet</code> 200 deta hai. Status 200 hai, isliye <code>thenName</code> Meera deta hai. Doosri line naam hai, status nahi. Koi socket nahi khula. Jar is classpath pe nahi hai.</p>
-<p>Doosra program status 500 ko then pe deta hai. Output se pehle guess karo: pass aayega ya fail.</p>
-<figure class="code"><figcaption><span>StatusFail.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StatusFail {
-    <span class="tok-k">static</span> String thenStatus(<span class="tok-k">int</span> status) {
-        <span class="tok-k">if</span> (status == <span class="tok-n">200</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a status of 500 fails the then step</span>
-        System.out.println(thenStatus(<span class="tok-n">500</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
-<p>Status 500 hai, expected 200 hai, isliye then fail kehta hai. Given theek ho sakta tha. Fail check pe hai. Build kisi server ko call nahi karti, aur text fence ki chain execute nahi hui.</p>
-<p>Khud try karo. <code>thenStatus(500)</code> kya print karta hai, aur <code>whenGet</code> kisi host ko call karta hai ya nahi?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Print fail hai, kyunki 500 expected 200 nahi hai. <code>whenGet</code> path string compare karta hai aur number lautaata hai. Woh socket nahi kholta. Jar is classpath pe nahi hai. Build kisi server ko call nahi karti.</p></div></details>
+<p>Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>status 200
+name Meera</code></pre></figure>
+<p><code>baseUri</code> host set karta hai, isliye <code>get</code> sirf path likhta hai. <code>statusCode(200)</code> pehla assert hai. <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> doosra assert hai. Dono pass hon to method khatam hoti hai aur runner use pass kehta hai. Naam Asha ho to doosra assert fail hota hai, chahe status 200 ho. Status 500 ho to pehla assert fail hota hai, chahe naam Meera ho.</p>
+<p>Khud try karo. Status 200 hai aur JSON path <code>name</code> ki value Asha hai. Kaun sa matcher fail karta hai, aur given kyun blame nahi hota?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> fail hota hai, kyunki Asha Meera nahi hai. <code>statusCode(200)</code> pass rehta hai. Base aur path theek ho sakte hain. Blame <code>then()</code> ke naam wale check pe hai, <code>given()</code> pe nahi.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li><code>import io.restassured</code> likhna. Jar is classpath pe nahi hai, compile fail hoga.</li><li>Given, when, aur then ko ek hi method mein mila dena, taaki fail ki jagah gayab ho jaaye.</li><li>Chain ki text line ko is page ka run samajhna. Woh example hai.</li><li>Status 500 ko pass kehna, kyunki method chala.</li><li>Path ko body samajhna. <code>/cards/1</code> woh card hai jo maanga gaya, response ka naam nahi.</li></ul>
+<ul><li><code>given()</code> ke upar <code>statusCode</code> likh dena. Status response ka hissa hai, setup ka nahi.</li><li>Sirf <code>statusCode(200)</code> rakhna aur <code>name</code> chhod dena, taaki Asha pass ban jaaye.</li><li>Meera aur meera ko same maan lena. <code>equalTo</code> case bhi dekhta hai.</li><li>Static import bhool jaana, phir <code>given</code> aur <code>equalTo</code> compile nahi hote.</li><li>Dono artifacts ka version alag rakhna. Schema ki class baad mein chain se alag pad jaati hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Library.</strong> REST Assured request bhejti hai aur test method mein response check karti hai.</li><li><strong>Teen shabd.</strong> Given setup hai, when action hai, aur then check hai.</li><li><strong>Model.</strong> Is page pe plain methods hain. Jar is classpath pe nahi hai.</li><li><strong>Lines.</strong> Pehla program 200 aur Meera print karta hai. 500 pe then fail kehta hai.</li><li><strong>Call nahi.</strong> Chain text mein hai. Build kisi server ko call nahi karti.</li></ul>
-<p>Agla chapter Status and Body hai. Wahan 200 aur galat state do alag checks hain.</p>
+<ul><li><strong>Library.</strong> REST Assured request bhejti hai aur response ko test method ke <code>then()</code> pe check karti hai.</li><li><strong>Teen calls.</strong> Given base rakhta hai, when path padhta hai, aur then status aur name maangta hai.</li><li><strong>Dono asserts.</strong> Status 200 aur name Meera ek saath chahiye, warna galat field green ho jaati hai.</li><li><strong>Version.</strong> <code>rest-assured</code> aur <code>json-schema-validator</code> dono 5.5.0 hain, scope test hai.</li><li><strong>Blame.</strong> Galat number ya galat naam <code>then()</code> pe fail hota hai, base pe nahi.</li></ul>
+<p>Agla chapter Status and Body hai. Wahan ek chain status, name, aur fee teenon ko saath check karti hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li><code>/cards/1</code> pe kaun se do lines print hoti hain, aur kaun sa method naam deta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pehli line 200 hai aur doosri Meera hai. <code>whenGet</code> status deta hai kyunki path mila. <code>thenName</code> Meera deta hai kyunki status 200 hai. <code>givenPath</code> sirf path string deta hai. Teen methods teen kaam hain.</p></div></details>
-<ol start="2"><li>Status 500 pe then kya kehta hai, aur jar kahan hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Then fail kehta hai, kyunki expected 200 hai aur actual 500 hai. Jar is classpath pe nahi hai, isliye <code>io.restassured</code> import nahi hai. Text fence ki chain example hai. Build kisi server ko call nahi karti.</p></div></details>
+<ol><li><code>get(&quot;/cards/1&quot;)</code> ke baad kaun se do asserts likhe jaate hain, aur woh kis call pe hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>statusCode(200)</code> aur <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> likhe jaate hain. Dono <code>then()</code> pe hain. Given sirf base rakhta hai. When sirf path padhta hai. Check response aane ke baad chalta hai.</p></div></details>
+<ol start="2"><li>Server naam Asha bheje aur status 200 ho. Method pass hoti hai ya fail, aur wajah kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Method fail hoti hai. <code>equalTo(&quot;Meera&quot;)</code> Asha ko accept nahi karta. Status wala assert pass ho sakta hai. Naam wala assert chain ko fail karta hai, isliye galat field chhupti nahi.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>REST Assured kya karti hai?</summary><div class="qa__a prose"><p>REST Assured ek Java library hai jo request bhejti hai aur response ko test method mein check karti hai. Given setup hai, when action hai, aur then assert hai. Is page pe woh teen kaam plain methods hain, kyunki jar is classpath pe nahi hai. Import <code>io.restassured</code> yahan compile nahi hoga.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Given, when, aur then alag kyun hain?</summary><div class="qa__a prose"><p>Given path tay karta hai, when action chalata hai, aur then status ya naam check karta hai. Ek method mein teeno milenge to fail ki line yeh nahi kehti ki path galat tha ya assert galat tha. <code>main</code> pehle given call karta hai, phir when, phir then. Wahi order chain ka hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Status 500 fail kyun hai jab method chal gaya?</summary><div class="qa__a prose"><p>Method ka chalna pass nahi hai. Then expected 200 maangta hai. Actual 500 hai, isliye result fail hai. 500 ka matlab server fail hua. Setup theek ho sakta hai aur check phir bhi fail ho. Fail <code>thenStatus</code> ke andar hai, given ke andar nahi.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Asli chain is page pe kyun execute nahi hoti?</summary><div class="qa__a prose"><p>Line <code>given().when().get(&quot;/cards/1&quot;).then().statusCode(200)</code> text fence mein hai. Jar is classpath pe nahi hai, isliye yeh Java file nahi hai aur <code>io.restassured</code> import nahi hai. <code>whenGet</code> path compare karta hai. Build kisi server ko call nahi karti, isliye output har machine pe same rehta hai.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>REST Assured chain kya karti hai?</summary><div class="qa__a prose"><p>REST Assured HTTP request bhejti hai aur response ko test method mein check karti hai. <code>given()</code> base address rakhta hai, <code>when().get</code> path padhta hai, aur <code>then()</code> status aur JSON path check karta hai. Is lesson mein status 200 hai aur name Meera hai. Dono asserts ek hi then pe rehte hain.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Given, when, aur then alag kyun hain?</summary><div class="qa__a prose"><p>Given woh cheez hai jo call se pehle tay hai, jaise host. When action hai, jaise GET. Then assert hai, jo response aane ke baad chalta hai. Ek line mein teeno milenge to fail ki line yeh nahi kehti ki path galat tha ya naam galat tha. Order tabhi chalega jab response pehle aa chuka ho.</p></div></details>
+<details class="note qa" id="hi-q3"><summary><code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> kya compare karta hai?</summary><div class="qa__a prose"><p>Yeh JSON path <code>name</code> ki value ko Meera se milata hai. Hamcrest <code>equalTo</code> wahi letters maangta hai, aur chhote meera ko alag maanta hai. Path <code>/cards/1</code> is compare mein nahi aata. Path batata hai kaun sa card maanga gaya. Naam response ke andar ka field hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Dono jars ka scope test kyun hai?</summary><div class="qa__a prose"><p><code>rest-assured</code> aur <code>json-schema-validator</code> version 5.5.0 test run mein chahiye, app ke users ko nahi. Scope test unhe test classpath pe rakhta hai. Dono ka version same rakho, warna schema ki class chain ke saath match nahi karti. Is chapter ki chain schema class call nahi karti. Version pom mein ek jagah likha rehta hai.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../postman-tests/"><span>Pichla</span><strong>Postman Tests</strong></a><a class="pager__next" href="../status-and-body/"><span>Agla</span><strong>Status and Body</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 4 of 10</p>
-      <p class="lede">REST Assured is a Java library that sends a request and checks the response in the test method. This page models given, when, and then with plain methods.</p>
+      <p class="lede">REST Assured is a Java library that sends a request and checks the status and the body in the test method. The chain is read as given, when, and then.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=rest-assured">rest-assured</a> <a class="tag" href="../../../search/?tag=given-when-then">given-when-then</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-three-words-are-three-jobs">Three words are three jobs</a></li><li><a href="#en-200-and-meera-then-fail-on-500">200 and Meera, then fail on 500</a></li><li><a href="#en-do-not-treat-the-chain-as-a-spell">Do not treat the chain as a spell</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-three-calls-are-one-chain">Three calls are one chain</a></li><li><a href="#en-200-and-the-name-keep-separate-blame">200 and the name keep separate blame</a></li><li><a href="#en-the-library-lands-on-the-test-classpath">The library lands on the test classpath</a></li><li><a href="#en-the-first-broken-part-belongs-in-the-report">The first broken part belongs in the report</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>A Postman script lives in another language, and a Java test wants the same check inside a method. Without names you mix setup, the call, and the assert on one line. Given keeps the path, when is the action, and then is the check. Three methods stay apart so a fail on 500 does not blame the setup. Where you'll see this in a real job: the chain is read in that order, so status 200 and the name Meera arrive on then, not on given.</p>
+<p>A Java test needs the request and the check in one method. If you mix setup, the call, and the assert on one long line, the fail loses its place. Given keeps the base address, when reads the path, and then checks the status and the name. Where you'll see this in a real job, a tester reads that chain from top to bottom, so 200 and Meera sit on then. An interviewer asks whether a wrong number blames the setup or the check.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>REST Assured is a Java library that sends a request and checks the response in the test method. The English term is REST Assured. Given is the setup. When is the action. Then is the assert. On this page those three jobs are plain methods, because the jar is not on this classpath. Tiny example: the path <code>/cards/1</code> gets status 200, and the name Meera is printed. Status 500 makes then say fail. The real chain is in a text fence. It does not compile here, and the build does not call a server.</p>
+<p>REST Assured is a Java library that sends an HTTP request and checks the response in the test method. The English term is REST Assured. Three calls make one chain. Given is the setup. When is the action. Then is the assert.</p>
+<p>A small example keeps the base <code>https://example.com</code>, reads the path <code>/cards/1</code>, asks for status 200, and matches the JSON path <code>name</code> to Meera. The status is one question. The name is a second question. Both are written on <code>then()</code>, so a 200 with the wrong name does not become a pass. The path is not the body. The path says which card was requested.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-three-words-are-three-jobs"><a href="#en-three-words-are-three-jobs">Three words are three jobs</a></h3>
-<p>Given is what is fixed before the call. On this page that is the path <code>/cards/1</code>. The path is not the body. The path says which card was asked for. When is the action. Here the action is get, which means read, not create. Then is the check. The status should be 200, and the name should be Meera. The three methods stay apart because one method that holds all three cannot say whether the path was wrong, the action was wrong, or the assert was wrong. Each return is its own question. <code>givenPath</code> returns a string. <code>whenGet</code> returns a number. <code>thenName</code> returns a name. You can print the value in the middle.</p>
-<p>The library writes the three words as one chain. The chain is short to read and long to debug, because the middle value stays off the screen until you break the line. On this page the methods are already broken apart. The reason is that the jar is not on this classpath. If you write <code>import io.restassured</code>, the compile fails. There is no import. Plain Java methods keep the same names as the parts of the chain.</p>
-<h3 id="en-200-and-meera-then-fail-on-500"><a href="#en-200-and-meera-then-fail-on-500">200 and Meera, then fail on 500</a></h3>
-<p>The first program gives the path, takes the status, and prints the name. If the path is <code>/cards/1</code>, the status is 200, because this model treats that id as found. If the status is 200, the name is Meera. There are two lines: the number, then the name. Both are facts for then. The second program takes status 500. Every status other than 200 is fail, and this sample uses 500. 500 means the server failed. Then does not call that a pass. The setup can be fine and then can still fail. That is why the fail lives inside <code>thenStatus</code>, not inside <code>givenPath</code>.</p>
-<p>The real line is below. It is an example. The jar is not on this classpath, so this is not a Java fence and it is not executed.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>given().when().get(&quot;/cards/1&quot;).then().statusCode(200);</code></pre></figure>
-<p><code>given()</code> starts the setup. <code>when()</code> starts the action. <code>get</code> reads the path. <code>then()</code> starts the check. <code>statusCode(200)</code> asks for the exact number. <code>whenGet</code> on this page does not open a socket. It compares the path string and returns 200. The build does not call a server. <code>/cards/1</code> is a lesson path, not a live host.</p>
-<h3 id="en-do-not-treat-the-chain-as-a-spell"><a href="#en-do-not-treat-the-chain-as-a-spell">Do not treat the chain as a spell</a></h3>
-<p>A chain is three sentences, not one spell. Without given, when does not know what was asked. Without when, then has no number. Without then, you print the path and call it a pass. The order stays fixed for that reason. You cannot run then before given, because the check needs a status and the status comes from the action. In the model, <code>main</code> calls given first, then when, then then. That is the order of the chain.</p>
-<p>A fail on 500 matters so you do not only watch the happy path. The library writes the happy path and the fail in the same then. Expected is 200. Actual is 500. The result is fail. The message on this page is one word. A real library can show both expected and actual. The point here is that 500 is not a pass. The second program shows that.</p>
-<table><thead><tr><th></th><th>Plain methods</th><th>REST Assured chain</th></tr></thead><tbody><tr><td>What it is</td><td>Methods named given, when, and then</td><td>A library that sends a request and checks it</td></tr><tr><td>Syntax</td><td><code>givenPath</code>, <code>whenGet</code>, <code>thenName</code></td><td><code>given().when().get(&quot;/cards/1&quot;).then().statusCode(200)</code></td></tr><tr><td>When to use</td><td>When the jar is not on the classpath</td><td>When the library is in the project</td></tr><tr><td>Speed or memory</td><td>A method call only, no socket</td><td>The time of a real call</td></tr><tr><td>Common pitfall</td><td>Treating the chain as one spell</td><td>Importing <code>io.restassured</code> when the jar is absent</td></tr></tbody></table>
-<p>Pick the plain methods on this page, because the jar is not on this classpath and the build does not call a server. Pick the chain when the library is actually installed.</p>
+<h3 id="en-three-calls-are-one-chain"><a href="#en-three-calls-are-one-chain">Three calls are one chain</a></h3>
+<p><code>given()</code> starts the request setup. <code>baseUri</code> keeps the host and the scheme, such as <code>https://example.com</code>. The path does not belong in that call, because the host stays the same across tests and the path changes per card. <code>when()</code> starts the action. <code>get(&quot;/cards/1&quot;)</code> reads that card. It does not create a card. <code>then()</code> starts the check after the response arrives. <code>statusCode(200)</code> asks for the exact number. <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> reads the JSON path <code>name</code> and matches the value with Hamcrest.</p>
+<p>The order stays fixed because then needs the response, the response comes from when, and when needs the base from given. You cannot run then before given. Each dot returns the previous object, so you can break the line and a reader still walks from top to bottom. The middle value reaches the screen when you call <code>extract()</code>. The check in this chapter does not need extract. It stops on <code>then()</code>, because the question is the result, not a copy of the middle.</p>
+<p><code>equalTo</code> asks for the value you wrote. Meera and meera differ, because letter case is part of the value. If the server sends small letters, the matcher fails, and that fail is right when the contract writes Meera with a capital M. Do not treat the path <code>/cards/1</code> as the body. <code>name</code> is a field inside the response. If you join them into one string, you will read the address as the name.</p>
+<h3 id="en-200-and-the-name-keep-separate-blame"><a href="#en-200-and-the-name-keep-separate-blame">200 and the name keep separate blame</a></h3>
+<p>If the server returns 500, <code>statusCode(200)</code> fails. The host can be right and the path can be right. The fail is on the check, not on the base. You do not blame given when the number is wrong. If the server returns 200 and the name is Asha, the status part passes and the <code>body</code> part fails. The message names the path <code>name</code>. Do not read the whole body by eye when the matcher can show expected and actual. The matcher asks for Meera and finds Asha, so the ticket is about the field.</p>
+<p>Both checks sit on one <code>then()</code> so the first green does not hide the second bug. If you write only <code>statusCode(200)</code>, the wrong name slips through. If you write only the name, a 500 can still carry an old name and look like a pass, because the server sent a stale copy and then failed. The chain asks for both. <code>log().all()</code> can show a copy of the request. That is not the check. Do not put the log in the place of the assert, because a log is not green by itself and an assert is.</p>
+<h3 id="en-the-library-lands-on-the-test-classpath"><a href="#en-the-library-lands-on-the-test-classpath">The library lands on the test classpath</a></h3>
+<p>Maven adds two artifacts, and both use version 5.5.0. <code>io.rest-assured:rest-assured</code> supplies the chain. <code>io.rest-assured:json-schema-validator</code> is for a schema check, and the next chapter uses it. The scope is <code>test</code>, because these jars do not ship to the users of the app. They are needed only when the tests run. If the two versions differ, the schema class will not compile with the chain. The chain in this chapter does not call the schema class. The jar is in the pom so the version is written in one place.</p>
+<p>Without the static import <code>io.restassured.RestAssured.given</code>, <code>given()</code> does not compile. Without the static import <code>org.hamcrest.Matchers.equalTo</code>, <code>equalTo</code> does not compile. Hamcrest arrives with REST Assured, so do not pin a different Hamcrest version. The method sits under <code>@Test</code> so the runner calls it once. The full runner lifecycle comes in the Test Frameworks course. Here it is enough that the method runs when the test runs, and that the chain is written inside that method.</p>
+<h3 id="en-the-first-broken-part-belongs-in-the-report"><a href="#en-the-first-broken-part-belongs-in-the-report">The first broken part belongs in the report</a></h3>
+<p>A 500 and a wrong name are both fails, and the tickets differ. On 500 you look at the server. On a wrong name you look at the field <code>name</code>. The chain writes the first expectation that broke. If two checks break together, the first line can be the status and the second line can be the name. Keep both lines in the report. The single word fail does not give the developer a path, so copy the path from the message.</p>
+<p>The host <code>example.com</code> is the address for this lesson. You can change the base in your own project, but the sample on this page is written for this host. The path <code>/cards/1</code> is a lesson path too. The letters Meera come from the contract, not from a collection title. If the title changes, the chain does not change, because the expected value is written inside the method.</p>
+<table><thead><tr><th></th><th>REST Assured chain</th><th>Manual socket</th></tr></thead><tbody><tr><td>What it is</td><td>A library that sends the request and checks it on <code>then()</code></td><td><code>HttpURLConnection</code>, where you read the status yourself</td></tr><tr><td>Syntax</td><td><code>given().baseUri(...).when().get(...).then()</code></td><td><code>openConnection</code>, then <code>getResponseCode</code></td></tr><tr><td>When to use</td><td>When one test needs the status and a JSON path</td><td>When the project does not have this library</td></tr><tr><td>Speed or memory</td><td>One call, then a matcher</td><td>One call, then your own compare</td></tr><tr><td>Common pitfall</td><td>Writing <code>statusCode</code> on <code>given()</code></td><td>Letting the number pass and never reading the name</td></tr></tbody></table>
+<p>In this course, pick the chain, because the status and the name stay on one <code>then()</code> and the fail keeps the field name. Pick a manual socket when the jar is not in the project.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program runs the path, the status, and the name through three methods. Before the output, guess which number arrives, and which name.</p>
-<figure class="code"><figcaption><span>CardChain.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CardChain {
-    <span class="tok-k">static</span> String givenPath() {
-        <span class="tok-k">return</span> <span class="tok-s">&quot;/cards/1&quot;</span>;
-    }
+<p>The pom pins both jars at version 5.5.0, and the scope is test.</p>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;io.rest-assured&lt;/groupId&gt;
+    &lt;artifactId&gt;rest-assured&lt;/artifactId&gt;
+    &lt;version&gt;5.5.0&lt;/version&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;io.rest-assured&lt;/groupId&gt;
+    &lt;artifactId&gt;json-schema-validator&lt;/artifactId&gt;
+    &lt;version&gt;5.5.0&lt;/version&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre></figure>
+<p>The chain below is the main example of this chapter. <code>given</code> keeps the base, <code>when</code> reads card 1, and <code>then</code> asks for status 200 and the name Meera. JUnit 5 calls the method. The detail of that runner comes in the Test Frameworks course.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
 
-    <span class="tok-k">static</span> <span class="tok-k">int</span> whenGet(String path) {
-        <span class="tok-k">if</span> (<span class="tok-s">&quot;/cards/1&quot;</span>.equals(path)) {
-            <span class="tok-k">return</span> <span class="tok-n">200</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">404</span>;
-    }
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
 
-    <span class="tok-k">static</span> String thenName(<span class="tok-k">int</span> status) {
-        <span class="tok-k">if</span> (status == <span class="tok-n">200</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;Meera&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;missing&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// plain methods stand in for given, when, and then</span>
-        String path = givenPath();
-        <span class="tok-k">int</span> status = whenGet(path);
-        System.out.println(status);
-        System.out.println(thenName(status));
+<span class="tok-k">class</span> ReadCardTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> nameIsMeera() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">200</span>).body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Meera&quot;</span>));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
-Meera</code></pre></figure>
-<p>The path is <code>/cards/1</code>, so <code>whenGet</code> returns 200. The status is 200, so <code>thenName</code> returns Meera. The second line is the name, not the status. No socket opened. The jar is not on this classpath.</p>
-<p>The second program gives status 500 to then. Before the output, guess whether the line is pass or fail.</p>
-<figure class="code"><figcaption><span>StatusFail.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StatusFail {
-    <span class="tok-k">static</span> String thenStatus(<span class="tok-k">int</span> status) {
-        <span class="tok-k">if</span> (status == <span class="tok-n">200</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a status of 500 fails the then step</span>
-        System.out.println(thenStatus(<span class="tok-n">500</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
-<p>The status is 500 and the expected status is 200, so then says fail. Given could have been fine. The fail is on the check. The build does not call a server, and the chain in the text fence was not executed.</p>
-<p>Try it yourself. What does <code>thenStatus(500)</code> print, and does <code>whenGet</code> call a host?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The print is fail, because 500 is not the expected 200. <code>whenGet</code> compares the path string and returns a number. It does not open a socket. The jar is not on this classpath. The build does not call a server.</p></div></details>
+<p>The result below is a sample, and this page does not call a server.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>status 200
+name Meera</code></pre></figure>
+<p><code>baseUri</code> sets the host, so <code>get</code> writes only the path. <code>statusCode(200)</code> is the first assert. <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> is the second assert. If both pass, the method ends and the runner calls it a pass. If the name is Asha, the second assert fails, even when the status is 200. If the status is 500, the first assert fails, even when the name is Meera.</p>
+<p>Try it yourself. The status is 200 and the JSON path <code>name</code> is Asha. Which matcher fails, and why is given not to blame?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> fails, because Asha is not Meera. <code>statusCode(200)</code> can still pass. The base and the path can be fine. The blame is on the name check inside <code>then()</code>, not on <code>given()</code>.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Writing <code>import io.restassured</code>. The jar is not on this classpath, so the compile fails.</li><li>Mixing given, when, and then into one method, so the place of the fail disappears.</li><li>Treating the text line of the chain as a run on this page. It is an example.</li><li>Calling status 500 a pass because the method ran.</li><li>Treating the path as the body. <code>/cards/1</code> is the card that was asked for, not the name in the response.</li></ul>
+<ul><li>Writing <code>statusCode</code> above <code>given()</code>. The status is part of the response, not part of the setup.</li><li>Keeping only <code>statusCode(200)</code> and dropping <code>name</code>, so Asha becomes a pass.</li><li>Treating Meera and meera as the same value. <code>equalTo</code> checks case too.</li><li>Forgetting the static imports, so <code>given</code> and <code>equalTo</code> do not compile.</li><li>Pinning two different versions. The schema class later drifts away from the chain.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Library.</strong> REST Assured sends a request and checks the response in the test method.</li><li><strong>Three words.</strong> Given is setup, when is the action, and then is the check.</li><li><strong>Model.</strong> This page uses plain methods. The jar is not on this classpath.</li><li><strong>Lines.</strong> The first program prints 200 and Meera. Then says fail on 500.</li><li><strong>No call.</strong> The chain is in text. The build does not call a server.</li></ul>
-<p>The next chapter is Status and Body. A 200 and a wrong state are two separate checks there.</p>
+<ul><li><strong>Library.</strong> REST Assured sends the request and checks the response on <code>then()</code> inside the test method.</li><li><strong>Three calls.</strong> Given keeps the base, when reads the path, and then asks for the status and the name.</li><li><strong>Both asserts.</strong> Status 200 and the name Meera belong together, or a wrong field turns green.</li><li><strong>Version.</strong> <code>rest-assured</code> and <code>json-schema-validator</code> are both 5.5.0, with test scope.</li><li><strong>Blame.</strong> A wrong number or a wrong name fails on <code>then()</code>, not on the base.</li></ul>
+<p>The next chapter is Status and Body. There one chain checks the status, the name, and the fee together.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>Which two lines print for <code>/cards/1</code>, and which method returns the name?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The first line is 200 and the second is Meera. <code>whenGet</code> returns the status because the path matched. <code>thenName</code> returns Meera because the status is 200. <code>givenPath</code> only returns the path string. Three methods do three jobs.</p></div></details>
-<ol start="2"><li>What does then say for status 500, and where is the jar?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Then says fail, because the expected status is 200 and the actual status is 500. The jar is not on this classpath, so there is no <code>io.restassured</code> import. The chain in the text fence is an example. The build does not call a server.</p></div></details>
+<ol><li>Which two asserts are written after <code>get(&quot;/cards/1&quot;)</code>, and which call holds them?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>statusCode(200)</code> and <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> are written there. Both sit on <code>then()</code>. Given only keeps the base. When only reads the path. The check runs after the response arrives.</p></div></details>
+<ol start="2"><li>The server sends the name Asha and status 200. Does the method pass or fail, and why?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The method fails. <code>equalTo(&quot;Meera&quot;)</code> does not accept Asha. The status assert can pass. The name assert fails the chain, so the wrong field does not stay hidden.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does REST Assured do?</summary><div class="qa__a prose"><p>REST Assured is a Java library that sends a request and checks the response in the test method. Given is the setup, when is the action, and then is the assert. On this page those three jobs are plain methods, because the jar is not on this classpath. An import of <code>io.restassured</code> would not compile here.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why are given, when, and then separate?</summary><div class="qa__a prose"><p>Given fixes the path, when runs the action, and then checks the status or the name. If one method holds all three, the fail line cannot say whether the path was wrong or the assert was wrong. <code>main</code> calls given first, then when, then then. That is the order of the chain.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why is status 500 a fail when the method ran?</summary><div class="qa__a prose"><p>A method that ran is not a pass. Then asks for 200. The actual status is 500, so the result is fail. 500 means the server failed. The setup can be fine and the check can still fail. The fail lives inside <code>thenStatus</code>, not inside given.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is the real chain not executed on this page?</summary><div class="qa__a prose"><p>The line <code>given().when().get(&quot;/cards/1&quot;).then().statusCode(200)</code> sits in a text fence. The jar is not on this classpath, so this is not a Java file and there is no <code>io.restassured</code> import. <code>whenGet</code> compares the path. The build does not call a server, so the output stays the same on every machine.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>What does a REST Assured chain do?</summary><div class="qa__a prose"><p>REST Assured sends an HTTP request and checks the response in the test method. <code>given()</code> keeps the base address, <code>when().get</code> reads the path, and <code>then()</code> checks the status and a JSON path. In this lesson the status is 200 and the name is Meera. Both asserts stay on one then.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why are given, when, and then separate?</summary><div class="qa__a prose"><p>Given is what is fixed before the call, such as the host. When is the action, such as GET. Then is the assert, and it runs after the response arrives. If one line holds all three, the fail line cannot say whether the path was wrong or the name was wrong. The order works only after the response is already there.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> compare?</summary><div class="qa__a prose"><p>It matches the value at the JSON path <code>name</code> to Meera. Hamcrest <code>equalTo</code> asks for those letters, and it treats a lowercase meera as different. The path <code>/cards/1</code> is not part of this compare. The path says which card was requested. The name is a field inside the response.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is the scope of both jars test?</summary><div class="qa__a prose"><p><code>rest-assured</code> and <code>json-schema-validator</code> at version 5.5.0 are needed when tests run, not by the users of the app. Test scope keeps them on the test classpath. Keep both versions the same, or the schema class will not match the chain. The chain in this chapter does not call the schema class. The version stays written in one place in the pom.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../postman-tests/"><span>Previous</span><strong>Postman Tests</strong></a><a class="pager__next" href="../status-and-body/"><span>Next</span><strong>Status and Body</strong></a></nav>
     </div>

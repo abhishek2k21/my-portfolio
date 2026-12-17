@@ -2,175 +2,162 @@
 title: "API versioning"
 slug: api-versioning
 section: spring
-description: "Version purane client ko purani shape deta hai, aur naye client ko naya field. v9 404 hai."
+description: "v1 sirf fee deta hai. v2 fee aur tax deta hai. Jis version par method mapped nahi hai, uska sample status 404 hai."
 tags: ["versioning", "v1", "v2"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Purana phone app tab bana tha jab card sirf fee dikhata tha. Naya app tax bhi padhta hai. Ek hi body mein tax jod do to purana app toot sakta hai, ya galat total dikha sakta hai. Version purani shape ko zinda rakhta hai jab tak koi client use call kare. Interviewer teen jagah version likhna, aur v1 kab hatana hai, yeh dono sunna chahta hai. Asli job mein v1 `fee:40` deta hai, v2 `fee:40 tax:4` deta hai, aur v9 404 deta hai.
+Purana phone app tab bana tha jab card sirf fee dikhata tha. Naya app tax bhi padhta hai. Ek hi body mein tax jod doge to purana app toot sakta hai, ya fee ko hi total maan sakta hai. Version purani shape ko zinda rakhta hai jab tak koi client use call kare. Interviewer path, header, aur query teeno poochta hai. Asli job mein `/v1/cards/{id}` sirf fee deta hai, `/v2/cards/{id}` fee aur tax deta hai, aur `/v9/cards/{id}` par koi method mapped nahi hai.
 
 ## Definition
 
-Version ek naam hai jo response ki shape lock karta hai. Purana client purani shape padhta rehta hai. Naya client naya field padhta hai. English mein is naam ko API version kehte hain.
+Version ek naam hai jo response ki shape lock karta hai. English mein ise API version kehte hain. Purana client purani shape padhta rehta hai. Naya client naya field padhta hai. v1 woh shape hai jisme sirf fee hai. v2 woh shape hai jisme fee aur tax dono hain. Dono mappings ek saath reh sakti hain, kyunki unke path alag hain.
 
-v1 woh shape hai jisme sirf fee hai. v2 woh shape hai jisme fee aur tax dono hain. Dono clients ek saath chal sakte hain, kyunki unke path alag hain.
-
-Chhota example: v1 `fee:40` print karta hai. v2 `fee:40 tax:4` print karta hai.
+Chhota example: v1 `{"fee":40}` lautata hai. v2 `{"fee":40,"tax":4}` lautata hai.
 
 ## How it works
 
-### Purani shape, naya field
+### Purani shape aur naya field
 
-v1 ki line `fee:40` hai. Us line mein tax ka shabd nahi hai. Purana client wahi line padhta hai aur fee 40 dikhata hai. v2 ki line `fee:40 tax:4` hai. Naya client tax 4 padh kar total bana sakta hai. Dono lines ek hi card ki hain. Farq yeh hai ki naya field purani line mein nahi ghusta.
+v1 ki body mein sirf `fee` hai. Tax ka naam us JSON mein hai hi nahi. Purana client wahi number padhta hai aur fee `40` dikhata hai. v2 ki body mein `fee` aur `tax` dono hain. Naya client tax `4` padh kar total bana sakta hai. Dono ek hi card ki baat karte hain. Farq yeh hai ki naya field purani body mein ghusaya nahi gaya.
 
-Tax ko v1 mein daalna isliye galat hai kyunki aap nahi jaante purana app unknown field ignore karta hai ya use reject karta hai. Ignore kare to woh tax ke bina total dikha sakta hai. Reject kare to screen fail ho jaati hai. Version andaaza hata deta hai. Purana client v1 call karta hai. Naya client v2 call karta hai. Dono ko wohi text milta hai jiske liye woh bane the.
+Tax ko v1 mein daalna isliye risk hai kyunki aap nahi jaante purana app unknown field ignore karta hai ya use reject karta hai. Ignore kare to woh tax ke bina total dikha sakta hai. Reject kare to screen fail ho jaati hai. Version andaaza hata deta hai. Purana client `/v1/cards/{id}` call karta hai. Naya client `/v2/cards/{id}` call karta hai. Dono ko wohi text milta hai jiske liye woh bane the.
 
-### Teen jagah version likhte hain
+`@GetMapping("/v1/cards/{id}")` method `FeeOnly` return karti hai. Record mein sirf `fee` hai. `@GetMapping("/v2/cards/{id}")` method `FeeTax` return karti hai. Record mein `fee` aur `tax` hain. Path ka `{id}` dono mein card ko kehta hai. Id body mein nahi hai, isliye v1 sach mein sirf fee hai. Jackson record ke fields ko JSON ke names banata hai. Extra field method mein likhe bina JSON mein nahi aata.
 
-Pehli jagah path prefix hai. `/v1/cards` aur `/v2/cards` alag paths hain. Class pe `@RequestMapping("/v1/cards")` purani method hai. `@RequestMapping("/v2/cards")` nayi method hai. RequestMappingHandlerMapping path se method chunta hai. Log mein `/v1` ya `/v2` dikhta hai. Gateway bhi isi path se route kar sakti hai. Pitfall yeh hai ki v2 ke andar ka link ab bhi `/v1` pe jaaye, ya client bina prefix ke `/cards` call kare aur 404 paaye. Prefix har URL pe hona chahiye.
+### Jo version mapped nahi, uska status 404 hai
 
-Doosri jagah Accept header hai. Path ek rehta hai, `/cards`. Client `Accept: application/vnd.cards.v1+json` ya `application/vnd.cards.v2+json` bhejta hai. Method pe `@GetMapping(path = "/cards", produces = "application/vnd.cards.v2+json")` likha hota hai. ContentNegotiationManager us method ko chunta hai jiska produces header se mile. Pitfall yeh hai ki client `Accept: */*` bhej de, ya header bhool jaaye. Default aap jaan kar chuno. Warna jawab 406 ho sakta hai. Yeh programs 406 print nahi karte. Woh version string pe branch karte hain, path wale tareeke ki tarah.
+`/v9/cards/c1` ke liye koi `@GetMapping` nahi hai. Spring us path par method nahi chunta. Sample status `404` hai. Yeh kisi method ka return nahi hai. Koi `v9` method `404` return karke version ko jhootha naam nahi deta. Mapping ki kami hi jawab hai. Client ko pata chal jaata hai ki yeh version is API par hai hi nahi.
 
-Teesri jagah query parameter hai. `/cards?version=1` path ko ek rakhta hai aur version sawal ke nishaan ke baad rakhta hai. `@RequestParam("version")` woh key padhta hai. Pitfall yeh hai ki client parameter chhod de. Chup default yeh chhupa deta hai ki kaun si shape gayi. Jo cache sirf path ko key banaye, woh har version ke liye ek hi body rakh sakta hai. Query aazmaane mein aasan hai aur bhoolne mein bhi aasan hai.
+v1 tab hatao jab koi client use call na kare. Tab tak dono methods rehte hain. Naya field chahiye ho to purani mapping mat todo. Nayi mapping jodo. Purani mapping ka source band rehta hai, aur naya record naya field rakhta hai. Isliye v1 ka `FeeOnly` v2 ke `tax` se nahi badalta.
 
-### v9 aur v1 hatana
+### Path, header, aur query
 
-v9 kabhi publish nahi hua. Uski koi method nahi hai. Jawab 404 hai. v9 ko v2 mat bana dena. Galat client ke haath mein naya field toote hue client se bura hai. 404 saaf kehta hai ki yeh version hai hi nahi. Program 2 sirf `v9` bhejta hai aur `404` print karta hai. Server start nahi hota.
+Path version URL mein likhta hai. `/v1/cards/{id}` log, bookmark, aur mapping teeno mein dikhta hai. `@GetMapping` seedha us path par baithta hai. Fresher use padh leta hai. Galat version `v9` mapped nahi hota, isliye `404` milta hai. Koi chhupa default nahi hai.
 
-v2 ship karna v1 ko delete nahi karta. Aap `/v1/cards` ki calls ginte ho. Log, counter, ya changelog, teeno mein se ek likha hua record chahiye. Jab koi client v1 call na kare, tab aap date likhte ho, jo count dekha woh zero, aur kisne check kiya. Us likhi hui line ke baad v1 ki method hat-ti hai. Jab tak woh line na ho, v1 rehta hai aur `fee:40` deta hai, tax ke bina. Hatne ke baad v1 bhi 404 hai, v9 jaisa. Zubaan ka faisla agle insaan tak nahi pahunchta. Likha hua note hi rok hai.
+Header version URL ko same rakhta hai. Client `Api-Version: 1` bhejta hai, aur path `/cards/{id}` rehta hai. Har call par header jaana chahiye. Header bhool jaaye to server ko default chahiye, aur default chhupi version ban jaati hai. Cache bhi header ko key mein bhool sakti hai, isliye purani body naye client ko mil sakti hai. Yeh powerful hai jab URL badalna mana ho. Fresher API ke liye yeh pehli choice nahi hai.
 
-| | path prefix /v1 | Accept header | query parameter |
+Query version `?version=1` path ke baad lagta hai. Link share karte waqt query gir sakti hai. Cache query ko kaate to phir se galat shape mil sakti hai. Missing query ko bhi default chahiye. Default phir se chhupi version hai. Test mein query dikhti hai, par production link mein log use chhod dete hain.
+
+| | Path | Header | Query |
 | --- | --- | --- | --- |
-| Kya hai | Version URL ka hissa hai | Version header mein hai, path ek hai | Version `?` ke baad hai |
-| Syntax | `@RequestMapping("/v1/cards")` | `produces` aur `Accept` | `@RequestParam("version")` |
-| Kab use karo | Log aur gateway mein version dikhe | Ek URL, kai shapes | Jaldi aazmana ho |
-| Speed ya memory | Har version ka apna URL | Header miss ho to 406 | Cache path pe ek body rakh sakta hai |
-| Common pitfall | Link prefix bhool jaaye | `Accept: */*` galat shape | Parameter gir jaaye |
+| Kya hai | Version URL ke path mein | Version header mein | Version query mein |
+| Syntax | `/v1/cards/{id}` | `Api-Version: 1` | `/cards/{id}?version=1` |
+| Kab use karo | Fresher API, URL se saaf | Jab path same rakhna ho | Jab purana path na badle |
+| Speed ya memory | Seedha mapping | Har call par header padhna | Query string parse hoti hai |
+| Common pitfall | Purana path jaldi hata dena | Header bhool kar chhupa default | Query kat jaaye aur shape badal jaaye |
 
-Kaun sa chunoon? Path prefix chuno kyunki version URL mein dikhta hai, v9 kisi method se nahi milta, aur program us anjaan string pe 404 print kar sakta hai.
+Fresher API ke liye path chuno, kyunki version URL mein dikhta hai aur `@GetMapping` seedha us path par rehti hai.
+
+Yeh page server start nahi karti.
 
 ## Example
 
-Pehle v1, phir v2. Dono lines guess karo. Pehli line mein tax nahi hona chahiye.
+`/v1/cards/c1` ki body mein tax hoga ya sirf fee, yeh pehle guess karo.
 
-```java CardVersions.java run
-public class CardVersions {
-    public static void main(String[] args) {
-        // v1 keeps fee only; v2 adds the extra field for a new client
-        System.out.println(body("v1"));
-        System.out.println(body("v2"));
+```java
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+
+record FeeOnly(int fee) {}
+
+record FeeTax(int fee, int tax) {}
+
+@RestController
+class CardVersions {
+    @GetMapping("/v1/cards/{id}")
+    FeeOnly v1(@PathVariable String id) {
+        return new FeeOnly(40);
     }
 
-    static String body(String version) {
-        if ("v1".equals(version)) {
-            return "fee:40";
-        }
-        if ("v2".equals(version)) {
-            return "fee:40 tax:4";
-        }
-        return "404";
+    @GetMapping("/v2/cards/{id}")
+    FeeTax v2(@PathVariable String id) {
+        return new FeeTax(40, 4);
     }
 }
 ```
 
-**Expected output**
+Neeche ka JSON sample hai, dono mapped methods ki body ka.
 
 ```output
-fee:40
-fee:40 tax:4
+{"fee":40}
+{"fee":40,"tax":4}
 ```
 
-Pehli line v1 hai. `fee:40` mein tax ka shabd nahi hai. Purana client yahi padhta hai. Doosri line v2 hai. `tax:4` naya field hai. `v1` wali branch jaldi return karti hai, isliye naya field usme judta nahi. Koi server in strings ko HTTP pe nahi bhejta.
+Pehli line v1 hai. `FeeOnly` mein sirf `fee` hai, isliye tax JSON mein nahi aaya. Doosri line v2 hai. `FeeTax` fee `40` aur tax `4` rakhta hai. `{id}` dono path par card ko kehta hai. Id body mein nahi hai. Purana client pehli line padh sakta hai. Naya client doosri line se tax nikaal sakta hai.
 
-Ab version v9. Ek line guess karo.
-
-```java UnknownVersion.java run
-public class UnknownVersion {
-    public static void main(String[] args) {
-        // v9 was never published, so the answer is 404
-        System.out.println(answer("v9"));
-    }
-
-    static String answer(String version) {
-        if ("v1".equals(version) || "v2".equals(version)) {
-            return "200";
-        }
-        return "404";
-    }
-}
-```
-
-**Expected output**
+Ab path `/v9/cards/c1` hai. Koi method is path par mapped hai ya status `404` hai, yeh pehle guess karo.
 
 ```output
 404
 ```
 
-`v9` na v1 hai na v2, isliye `404` hai. Method v2 ki shape guess nahi karti. Anjaan version ko tax wali line dena galat client ko naya field de deta. 404 kehta hai version hai hi nahi.
+`v9` ke liye `@GetMapping` likha hi nahi gaya. Koi method is request ko nahi leta. Status `404` us kami ka sample hai. Yeh kisi `return 404` ka result nahi hai. v1 aur v2 mapped hain, isliye unka status is sample mein `404` nahi hai.
 
-Khud try karo. v2 ship ho chuka hai aur log mein `/v1/cards` ab bhi dikhta hai. Kya v1 hata sakte ho?
+Khud try karo. Tax ko v1 ke `FeeOnly` mein jod doge to purana client kya risk uthata hai?
 
 :::answer
-Nahi. v1 tab hataate ho jab koi client use call na kare. Log ab bhi `/v1/cards` dikha raha hai, isliye purani shape `fee:40` rehti hai, tax ke bina. Date, zero count, aur checker ka naam likhe bina method mat hatao. v9 alag hai, kyunki woh kabhi publish hua hi nahi.
+Purana client unknown field ko ignore kar sakta hai aur tax ke bina total dikha sakta hai, ya field ko reject karke screen fail kar sakta hai. Aap us app ka code nahi jaante. v1 ko `FeeOnly` par chhod do. Tax v2 ke `FeeTax` mein rehta hai. Naya client `/v2/cards/{id}` call karta hai.
 :::
 
 ## Common mistakes
 
-- v2 ke tax ko v1 ki line mein jod dena. Purana client woh shabd expect nahi karta.
-- v9 ko v2 maan lena. Anjaan version 404 hai, naya field nahi.
-- v2 ship hote hi v1 hata dena, jabki log mein purani calls ab bhi hain.
-- v1 hatane ka faisla sirf zabaan pe rakhna. Date aur zero count likhe bina agla insaan galat delete kar deta hai.
-- Query ya `Accept: */*` pe chup default rakhna. Kaun si shape gayi, yeh chhup jaata hai.
+- Tax ko v1 ki body mein jod dena. Purana client toot sakta hai ya galat total dikha sakta hai.
+- `v9` ke liye ek method likh kar `404` return karna. Unknown version mapped hi nahi hota.
+- Header ya query ka default chhupa kar purani shape naye client ko de dena.
+- v1 ko tab hata dena jab koi client ab bhi use call karta ho.
+- Path version ko header version se is liye badal dena ki URL same dikhe, jab fresher ko path seedha dikhta hai.
 
 ## Summary
 
-- **Do shapes.** v1 sirf `fee:40` hai. v2 `fee:40 tax:4` hai. Purani line mein tax nahi hai.
-- **Path.** `/v1` aur `/v2` alag mappings hain, aur log mein version dikhta hai.
-- **Header aur query.** Accept ek URL rakhta hai. Query `version` bhoolne par chup default chhodta hai.
-- **v9.** Jo version publish hi nahi hua woh 404 hai, v2 ki shape nahi.
-- **Retire.** v1 tab hatao jab koi client call na kare, aur date aur zero count likh do.
+- **v1.** `/v1/cards/{id}` `FeeOnly` lautata hai, aur JSON mein sirf fee `40` hota hai.
+- **v2.** `/v2/cards/{id}` `FeeTax` lautata hai, fee `40` aur tax `4` ke saath.
+- **404.** `/v9/cards/{id}` par koi method mapped nahi hai, isliye sample status `404` hai.
+- **Path.** Fresher API version URL mein rakhti hai, taaki mapping seedha dikhe.
+- **Purana client.** v1 tab tak rehta hai jab tak koi client us shape ko call karta hai.
 
-Agla chapter Spring Data JPA hai.
+Agla chapter Spring Data JPA hai, jahan repository method naam se row dhoondhti hai.
 
 ## Practice
 
-1. `CardVersions` ki pehli line kya hai, aur usme tax kyun nahi hai?
+1. `/v1/cards/c1` aur `/v2/cards/c1` ki body mein kaun se fields hain?
 
 :::answer
-Pehli line `fee:40` hai. `v1` wali branch wahi return karti hai aur naya field jodti nahi. Tax sirf doosri line pe hai, jo `v2` hai. Purana client pehli line padh sakta hai. Dono lines ek program mein hain, lekin shapes alag hain.
+v1 mein sirf `fee` hai, value `40`. `FeeOnly` tax rakhta hi nahi, isliye JSON mein tax nahi aata. v2 mein `fee` `40` aur `tax` `4` hain. Dono path ka `{id}` card ko kehta hai. Id body ka field nahi hai. Purana client v1 padhta hai. Naya client v2 padhta hai.
 :::
 
-2. `UnknownVersion` `v9` pe kya print karta hai, aur v2 kyun nahi?
+2. `/v9/cards/c1` ka status `404` kyun hai, jab koi method yeh number return nahi karta?
 
 :::answer
-Print `404` hai. `v9` na v1 hai na v2, isliye koi published shape nahi milti. v2 ki tax wali line dena anjaan client ko naya field de deta. 404 saaf kehta hai ki yeh version hai hi nahi. Server start nahi hota.
+Is path par `@GetMapping` hai hi nahi. Request kisi method tak pahunchti nahi. `404` us kami ka status hai, kisi `v9` method ka return nahi. v1 aur v2 mapped hain, isliye woh apni body dete hain. Unknown version ko jhootha method mat do.
 :::
 
 ## Interview Q&A
 
 :::qa
-Version kyun rakhte hain jab naya field chahiye?
+v1 aur v2 alag kyun hain?
 ---
-Purana client fee:40 ke liye bana tha. Naya client tax bhi padhta hai. Tax ko akeli body mein jodna purane app ko tod sakta hai, ya galat total dikha sakta hai. v1 purani line rakhta hai, bina tax ke. v2 nayi line rakhta hai. Dono clients apni shape call karte hain.
+v1 sirf fee lock karta hai, taaki purana client wahi shape padhta rahe. v2 fee aur tax lock karta hai, taaki naya client tax `4` padh sake. Tax ko v1 mein daaloge to purana app unknown field ko ignore ya reject kar sakta hai. Alag `@GetMapping` alag record return karta hai. Dono tab tak saath rehte hain jab tak purana client call karta hai.
 :::
 
 :::qa
-Path prefix, Accept header, aur query mein farak kya hai?
+Unknown version 404 kyun hai?
 ---
-Path prefix /v1/cards version ko URL mein rakhta hai, isliye log aur gateway use dekhte hain. Accept header path ek rakhta hai aur produces se method chunta hai. Header miss ho to 406 ho sakta hai. Query version ko ? ke baad rakhti hai aur client use chhod sakta hai. Is chapter ka program path wale branch pe chalta hai.
+`/v9/cards/{id}` par koi method mapped nahi hai. Framework us path ke liye method nahi chunta. Sample status `404` hai. Yeh kisi method ka `return` nahi hai. v9 ko ek method de kar `404` return karoge to version mapped lagta hai. Sahi signal yeh hai ki woh path hai hi nahi.
 :::
 
 :::qa
-v9 404 kyun hai, v2 kyun nahi?
+Fresher API ke liye path, header, ya query mein se kya chuno?
 ---
-v9 kabhi publish nahi hua, isliye uski koi method nahi hai. Use v2 maan lena anjaan client ko tax wala field de deta hai. 404 kehta hai version hai hi nahi. UnknownVersion wahi shabd print karta hai. Koi server us call ko socket pe nahi sunta.
+Path chuno. `/v1/cards/{id}` URL, log, aur `@GetMapping` mein dikhta hai. Header `Api-Version` har call par chahiye, aur bhool jaaye to chhupa default ban jaata hai. Query `?version=1` link se gir sakti hai. Fresher ko path seedha dikhta hai. Header tab lo jab path badalna mana ho.
 :::
 
 :::qa
-v1 kab hatate ho?
+v1 kab hatate hain?
 ---
-v2 ship hote hi nahi. Aap /v1/cards ki calls ginte ho. Jab koi client call na kare, tab date, zero count, aur checker ka naam likhte ho. Us note ke baad method hat-ti hai. Note se pehle v1 fee:40 deta rehta hai, tax ke bina. Zubaan ka faisla agle insaan tak nahi pahunchta.
+Jab koi client `/v1/cards/{id}` call na kare. Usse pehle purani mapping rehti hai, kyunki tax wala v2 purane app ka contract nahi hai. Naya field nayi mapping par aata hai. Purane `FeeOnly` mein tax mat jodo. Log se dekh lo ki v1 ki call ab bhi aa rahi hai ya nahi.
 :::

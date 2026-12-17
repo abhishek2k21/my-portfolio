@@ -4,7 +4,7 @@ slug: reports
 section: testing-cicd
 description: "A report counts pass, fail, and skip. Fail means the check ran and the result was wrong. Skip means the check did not run. A green count with skips can hide work."
 tags: ["report", "fail", "skip"]
-code: java
+code: none
 template: concept
 ---
 
@@ -16,13 +16,13 @@ If you only look at a green count, two checks can be missing and you still say p
 
 A report counts pass, fail, and skip. Fail means the check ran and the result was wrong. Skip means the check did not run. The English names are pass, fail, and skip. A green count with skips can hide work.
 
-Tiny example: pass 2, fail 0, skip 0 is a clean lesson row. On pass 2, fail 1, skip 1 the program also says `read-the-fail`. These are lesson counts, not a measurement.
+Tiny example: pass 2, fail 0, skip 0 is a clean lesson row. On pass 2, fail 1, skip 1 you read the failure first. These are lesson counts, not a measurement.
 
 ## How it works
 
 ### Fail ran, and it was wrong
 
-Fail is written when the check ran and the actual result was different from the expected one. The check did its work. The result was wrong. That is why fail is the most important line in the report. Hide it and the bug never reaches the report. In this lesson the second row has fail 1. One check ran and was wrong. The program prints `read-the-fail` after that row, so you do not stop on the green pass 2. Pass 2 does not say everything is fine. Pass only counts the checks that ran and were right. Fail is a separate column.
+Fail is written when the check ran and the actual result was different from the expected one. The check did its work. The result was wrong. That is why fail is the most important line in the report. Hide it and the bug never reaches the report. In this lesson the second row has fail 1. One check ran and was wrong. You read the failure before you stop on the green pass 2. Pass 2 does not say everything is fine. Pass only counts the checks that ran and were right. Fail is a separate column.
 
 ### Skip did not run
 
@@ -30,11 +30,11 @@ Skip happens when the check did not run at all. An assumption was false, or a li
 
 ### A clean row still says all three
 
-The first lesson row is pass 2, fail 0, skip 0. In these lesson numbers, no work is hidden. Fail is zero and skip is zero. You still read the skip column. If the column is missing, you do not know whether it was zero or the report left it out. That is why a clean row still prints three lines. 2, 0, and 1 are lesson counts. No suite ran here. This is not a week on a company's dashboard. You are learning the shape: pass, fail, skip, and when there is a fail you read the fail first.
+The first lesson row is pass 2, fail 0, skip 0. In these lesson numbers, no work is hidden. Fail is zero and skip is zero. You still read the skip column. If the column is missing, you do not know whether it was zero or the report left it out. That is why a clean row still writes three counts. 2, 0, and 1 are lesson counts. This is not a week on a company's dashboard. You are learning the shape: pass, fail, skip, and when there is a fail you read the fail first.
 
 ### The order you say it in
 
-Read the mixed row in the order the program prints it. First `pass 2`. Stop. Then `fail 1`. That is why the line is `read-the-fail`. Then `skip 1`. If you stop on pass, you drop two facts: one check came out wrong, and one check did not run. The clean row uses the same order, with zeros. Saying zero is different from saying the column was missing. You say fail zero, skip zero. You do not say the report never had a fail column. The lesson counts are small so you remember the shape. 2 and 1 are not a team's total for a week. A large number here would make a reader think of a measurement. That is why the program prints the same small counts the definition uses.
+Read the mixed row in this order. First pass. Stop. Then fail. Then skip. If you stop on pass, you drop two facts: one check came out wrong, and one check did not run. The clean row uses the same order, with zeros. Saying zero is different from saying the column was missing. You say fail zero, skip zero. You do not say the report never had a fail column. The lesson counts are small so you remember the shape. 2 and 1 are not a team's total for a week. A large number here would make a reader think of a measurement. That is why the counts stay the small numbers from the definition.
 
 | | Fail | Skip |
 | --- | --- | --- |
@@ -44,59 +44,29 @@ Read the mixed row in the order the program prints it. First `pass 2`. Stop. The
 | Speed or memory | One check that ran | No run |
 | Common pitfall | Hiding it under pass 2 | Calling a skip a pass |
 
-Read the fail line first, because that is where a check ran and the result was wrong. Skip stays separate, and it does not become a pass. Do not make pass 2 the headline. A headline stops the reader before skip and fail. The program does not print a headline. It prints the lines, and the last line says which one to read.
+Read the fail line first, because that is where a check ran and the result was wrong. Skip stays separate, and it does not become a pass. Do not make pass 2 the headline. A headline stops the reader before skip and fail. The headline is not only pass. The XML keeps failure and skipped in separate elements, so the reading order starts at the fail.
 
 Pass 2, fail 0, skip 0, fail 1, and skip 1 are lesson counts. Do not call them a company's report.
 
 ## Example
 
-The first program prints a clean lesson row. What will the third line be?
+The Surefire file below is a lesson sample. Guess the name of the failing testcase. The counts are lesson numbers: tests 4, failures 1, skipped 1, so pass is 2.
 
-```java CleanReport.java run
-public class CleanReport {
-    public static void main(String[] args) {
-        // a lesson report with nothing skipped and nothing failed
-        System.out.println("pass 2");
-        System.out.println("fail 0");
-        System.out.println("skip 0");
-    }
-}
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="desk.ui.LoginTest" tests="4" failures="1" skipped="1" errors="0">
+  <testcase name="headingAfterSignIn" classname="desk.ui.LoginTest"/>
+  <testcase name="cardTitle" classname="desk.ui.LoginTest"/>
+  <testcase name="blankEmail" classname="desk.ui.LoginTest">
+    <failure message="expected Cards but was Login">expected Cards but was Login</failure>
+  </testcase>
+  <testcase name="slowCard" classname="desk.ui.LoginTest">
+    <skipped/>
+  </testcase>
+</testsuite>
 ```
 
-**Expected output**
-
-```output
-pass 2
-fail 0
-skip 0
-```
-
-Pass is 2, fail is 0, skip is 0. All three are lesson counts. Skip zero is shown so the column does not stay hidden. No suite ran on this page. This is not a measured company report.
-
-The second program prints a mixed row. What will the last line be?
-
-```java MixedReport.java run
-public class MixedReport {
-    public static void main(String[] args) {
-        // a fail ran and was wrong; a skip did not run
-        System.out.println("pass 2");
-        System.out.println("fail 1");
-        System.out.println("skip 1");
-        System.out.println("read-the-fail");
-    }
-}
-```
-
-**Expected output**
-
-```output
-pass 2
-fail 1
-skip 1
-read-the-fail
-```
-
-Pass 2 is still there. Fail 1 means one check ran and was wrong. Skip 1 means one check did not run. The last line is `read-the-fail`, so you do not stop on pass 2 and call it green. This is a lesson row, not a live dashboard.
+`headingAfterSignIn` and `cardTitle` have no failure and no skipped child, so they passed. `blankEmail` contains `<failure>`, so it failed. `slowCard` contains `<skipped/>`, so it did not run. Pass 2, fail 1, and skip 1 are lesson counts. This is not a weekly report from a company. Read the failure first. Do not stop on the green tests attribute. A clean row is different: `failures="0"` and `skipped="0"`. Zero has to be written, because a missing attribute does not tell the reader whether skip was zero or the report left it out.
 
 Try it yourself. You read only `pass 2` and you drop fail 1 and skip 1. What are you hiding?
 
@@ -117,8 +87,8 @@ You are hiding one wrong result and one check that did not run. Pass 2 is only t
 - **Three counts.** A report counts pass, fail, and skip. One does not stand in for another.
 - **Fail.** The check ran and the result was wrong. Read this line first.
 - **Skip.** The check did not run. A skip is not a pass.
-- **Green trap.** On pass 2, fail 1, skip 1 the program says `read-the-fail`.
-- **Lesson counts.** 2, 0, and 1 are lesson numbers. No suite ran here.
+- **Green trap.** On pass 2, fail 1, skip 1, read the `<failure>` first. A green count alone is not enough.
+- **Lesson counts.** 2, 0, and 1 are lesson numbers. The XML attributes hold those counts.
 
 The next chapter is The Test Pyramid. There the lesson shape for unit, API, and UI is 70, 20, 10, and that shape is not a law.
 
@@ -133,7 +103,7 @@ Fail means the check ran and the result was wrong. Skip means the check did not 
 2. Why does the skip line still print on pass 2, fail 0, skip 0?
 
 :::answer
-Showing skip 0 says the column is present and its value is zero. Drop the column and the reader does not know whether it was zero or the report hid the skip. These are lesson counts. No suite ran on this page.
+Showing skip 0 says the column is present and its value is zero. Drop the column and the reader does not know whether it was zero or the report hid the skip. These are lesson counts. The XML attributes hold these numbers.
 :::
 
 ## Interview Q&A
@@ -153,7 +123,7 @@ Pass means the result was right. Skip means the check did not run, so no result 
 :::qa
 When does read-the-fail show up?
 ---
-When the lesson row is pass 2, fail 1, and skip 1. Pass 2 alone looks green. Fail 1 says one check ran and was wrong. The program prints the last line read-the-fail so you read the fail first. This is not a live dashboard. The counts are a lesson.
+When the lesson row is pass 2, fail 1, and skip 1. Pass 2 alone looks green. Fail 1 says one check ran and was wrong. You read the failure element first. This is not a live dashboard. The counts are a lesson.
 :::
 
 :::qa

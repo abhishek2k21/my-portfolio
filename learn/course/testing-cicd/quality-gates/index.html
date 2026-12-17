@@ -103,58 +103,26 @@
 <h3 id="hi-gate-ek-chuna-hua-check-padhta-hai"><a href="#hi-gate-ek-chuna-hua-check-padhta-hai">Gate ek chuna hua check padhta hai</a></h3>
 <p>Gate har file nahi padhta. Woh woh check padhta hai jo aapne chuna, is lesson mein tests. Tests ka word <code>pass</code>, <code>fail</code>, ya <code>not-run</code> ho sakta hai. Gate in teen ko alag rakhta hai. Agar aap doosra check baad mein jodna chaaho, use alag rule chahiye. Is page pe sirf tests hain, taaki ek rule saaf dikhe. Merge ka matlab hai code ko agle hisse mein jaane dena. Gate us jaane ko rokta hai jab word pass na ho. Koi git server yahan nahi chal raha. Program sirf word print karta hai.</p>
 <h3 id="hi-fail-block-hai"><a href="#hi-fail-block-hai">Fail block hai</a></h3>
-<p>Tests <code>fail</code> hon to program <code>block</code> print karta hai. Wajah wahi hai jo stage mein thi: galat check ke baad aage badhna galat code ko aage le jaata hai. Gate stage se ek kadam aage hai. Stage pipeline rokta hai. Gate merge rokta hai. Dono ka idea same hai, jagah alag hai. Is page pe Jenkins nahi chal raha aur koi merge button nahi hai. Aap fixed string <code>fail</code> se <code>block</code> dekhte ho. Fail ko warning mat banao jo merge hone de. Warning chhup jaati hai. Block rukta hai.</p>
+<p>Tests <code>fail</code> hon to program <code>block</code> print karta hai. Wajah wahi hai jo stage mein thi: galat check ke baad aage badhna galat code ko aage le jaata hai. Gate stage se ek kadam aage hai. Stage pipeline rokta hai. Gate merge rokta hai. Dono ka idea same hai, jagah alag hai. Aap word <code>fail</code> se <code>block</code> dekhte ho. Fail ko warning mat banao jo merge hone de. Warning chhup jaati hai. Block rukta hai.</p>
 <h3 id="hi-not-run-pass-nahi-hai"><a href="#hi-not-run-pass-nahi-hai">Not-run pass nahi hai</a></h3>
 <p>Tests <code>not-run</code> hon to bhi <code>block</code> hai. Yeh is chapter ka naya hissa hai. Not-run ka matlab check chala hi nahi. Report wale chapter mein ise skip kaha gaya tha. Gate ke liye skip aur not-run dono ka matlab yahi hai: result bana hi nahi. Result bina pass nahi hota. Isliye gate use pass nahi maanta. Sirf word <code>pass</code> line <code>pass</code> deta hai. Program doosri file pehle not-run pe <code>block</code> print karta hai, phir pass pe <code>pass</code>. Dono lines isliye hain taaki aap dekh sako ki block default hai aur pass ek khaas word hai. Khaali report, gayab job, ya skip, teeno not-run ki tarah padhe jaate hain is lesson mein. Unhe green mat likho.</p>
 <h3 id="hi-ek-fail-kaafi-hai"><a href="#hi-ek-fail-kaafi-hai">Ek fail kaafi hai</a></h3>
 <p>Gate average nahi nikalta. Teen checks mein se do pass hon aur ek fail, to word pass nahi banta. Is lesson mein program ek hi check dikhata hai, tests, taaki rule saaf rahe. Wahi rule kai checks pe lagta hai: koi ek chosen check pass na ho, merge rukta hai. Khali string bhi pass nahi hai. <code>&quot;&quot;</code> word <code>pass</code> ke barabar nahi. Not-run, skip, aur khali, teeno block hain. Report ka green count gate ko dhokha de sakta hai agar us count mein skip chhupa ho. Gate count nahi padhta. Gate word padhta hai. Word pass ke alawa sab block hai. Isliye doosra program do cases print karta hai, ek block aur ek pass, taaki aap dekh sako pass kitna patla rule hai. Koi server is word ko merge button se nahi jodta. Yeh page sirf rule hai.</p>
 <table><thead><tr><th></th><th>Pass</th><th>Fail</th><th>Not-run</th></tr></thead><tbody><tr><td>Kya hai</td><td>Chuna hua check sahi nikla</td><td>Check chala, result galat</td><td>Check chala hi nahi</td></tr><tr><td>Syntax</td><td><code>pass</code></td><td><code>block</code></td><td><code>block</code></td></tr><tr><td>Kab use karo</td><td>Merge jaane de</td><td>Merge roko</td><td>Merge roko</td></tr><tr><td>Speed ya memory</td><td>Ek chala hua sahi check</td><td>Ek chala hua galat check</td><td>Koi run nahi</td></tr><tr><td>Common pitfall</td><td>Har green count ko pass kehna</td><td>Fail ko warning bana dena</td><td>Not-run ko pass likh dena</td></tr></tbody></table>
-<p>Sirf <code>pass</code> pe gate kholo, kyunki fail aur not-run dono ka matlab hai ki chuna hua check pass nahi hua. Agar report pass 2 dikhaye aur skip 1 chhupa de, gate phir bhi word maangta hai. Word pass na mile to block rehta hai. Count ka green hona gate ko nahi kholta. Yahi wajah hai ki program strings compare karta hai, totals nahi.</p>
-<p>Yeh words lesson rules hain. Koi company ki pipeline yahan merge nahi kar rahi. Koi server start nahi hota.</p>
+<p>Sirf <code>pass</code> pe gate kholo, kyunki fail aur not-run dono ka matlab hai ki chuna hua check pass nahi hua. Agar report pass 2 dikhaye aur skip 1 chhupa de, gate phir bhi word maangta hai. Word pass na mile to block rehta hai. Count ka green hona gate ko nahi kholta. Yahi wajah hai ki gate words compare karta hai, totals nahi.</p>
+<p>Yeh words lesson rules hain. Koi company ki pipeline yahan merge nahi kar rahi.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program tests fail dekhta hai. Line kya hogi?</p>
-<figure class="code"><figcaption><span>GateFail.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GateFail {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a failed test blocks the merge</span>
-        String tests = <span class="tok-s">&quot;fail&quot;</span>;
-        <span class="tok-k">if</span> (tests.equals(<span class="tok-s">&quot;fail&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>block</code></pre></figure>
-<p>Tests <code>fail</code> hain, isliye line <code>block</code> hai. Merge nahi hota, is lesson ke rule mein. Yeh kisi server ka button nahi hai. Fixed string hai. Gate average nahi nikalta, isliye ek fail kaafi hai. Doosre checks ka pass is line ko pass nahi bana deta.</p>
-<p>Doosra program not-run aur pass dono dekhta hai. Pehli line kya hogi, aur doosri?</p>
-<figure class="code"><figcaption><span>GateCases.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GateCases {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// not-run blocks; only the word pass opens the gate</span>
-        String missed = <span class="tok-s">&quot;not-run&quot;</span>;
-        String clean = <span class="tok-s">&quot;pass&quot;</span>;
-        <span class="tok-k">if</span> (missed.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
-        }
-        <span class="tok-k">if</span> (clean.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>block
-pass</code></pre></figure>
-<p>Pehli line <code>block</code> hai kyunki <code>not-run</code> pass nahi hai. Doosri line <code>pass</code> hai kyunki word exactly <code>pass</code> hai. Sirf yahi word gate kholta hai. Koi network nahi khuli. Khali string bhi is program mein pass nahi banti, kyunki woh <code>pass</code> ke barabar nahi hoti.</p>
-<p>Khud try karo. Tests ka word <code>skip</code> ho to doosre program jaisa check use pass kyun nahi maanta?</p>
+<p>Neeche wali lines ek lesson sample hain. <code>not-run</code> pe kaun sa word hai, yeh guess karo.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>tests fail -&gt; block
+tests not-run -&gt; block
+tests pass -&gt; pass</code></pre></figure>
+<p>Tests <code>fail</code> hain, isliye line <code>block</code> hai. Merge nahi hota, is lesson ke rule mein. Gate average nahi nikalta, isliye ek fail kaafi hai. Doosre checks ka pass is line ko pass nahi bana deta. <code>not-run</code> bhi <code>block</code> hai, kyunki woh word <code>pass</code> nahi hai. Sirf exact word <code>pass</code> gate kholta hai. Khali string bhi pass nahi banti, kyunki woh <code>pass</code> ke barabar nahi hoti.</p>
+<p>Khud try karo. Tests ka word <code>skip</code> ho to gate use pass kyun nahi maanta?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>skip</code> word <code>pass</code> nahi hai, isliye line <code>block</code> hogi. Skip aur not-run dono ka matlab check chala nahi. Result bana hi nahi, isliye gate pass nahi deta. Sirf exact word pass merge ko is lesson mein jaane deta hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>Tests fail hone pe bhi merge ko jaane dena.</li><li>Not-run ko pass likh dena. Check chala hi nahi.</li><li>Skip ko gate ke liye pass maan lena. Result hai hi nahi.</li><li>Green count ko gate ka pass keh dena jab usme skips hon.</li><li>Is page ke <code>block</code> ko kisi company ki live pipeline keh dena. Yeh lesson rule hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Gate.</strong> Chuna hua check pass na ho to merge rukta hai. Is lesson mein check tests hai.</li><li><strong>Fail.</strong> Tests fail hon to line <code>block</code> hai. Warning se kaam nahi chalta.</li><li><strong>Not-run.</strong> Tests not-run hon to bhi <code>block</code> hai. Chala hi nahi, woh pass nahi.</li><li><strong>Only pass.</strong> Word <code>pass</code> hi doosri line <code>pass</code> deta hai. Baaki block hai.</li><li><strong>No server.</strong> Koi merge server yahan nahi chal raha. Words fixed strings hain.</li></ul>
+<ul><li><strong>Gate.</strong> Chuna hua check pass na ho to merge rukta hai. Is lesson mein check tests hai.</li><li><strong>Fail.</strong> Tests fail hon to line <code>block</code> hai. Warning se kaam nahi chalta.</li><li><strong>Not-run.</strong> Tests not-run hon to bhi <code>block</code> hai. Chala hi nahi, woh pass nahi.</li><li><strong>Only pass.</strong> Word <code>pass</code> hi doosri line <code>pass</code> deta hai. Baaki block hai.</li><li><strong>Only the word.</strong> Gate totals nahi padhta. Sirf exact word <code>pass</code> merge ko jaane deta hai.</li></ul>
 <p>Agla kaam SDET project Desk suite hai. Wahan ek UI check aur ek API check ek main mein chalenge, phir gate dono words padhega.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Tests <code>fail</code> aur tests <code>not-run</code> dono pe gate kya karta hai?</li></ol>
@@ -178,13 +146,13 @@ pass</code></pre></figure>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-gate-reads-one-chosen-check">The gate reads one chosen check</a></li><li><a href="#en-fail-is-a-block">Fail is a block</a></li><li><a href="#en-not-run-is-not-a-pass">Not-run is not a pass</a></li><li><a href="#en-one-fail-is-enough">One fail is enough</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>If a merge happens while tests are fail, the wrong code moves into the next person's branch, and a gate is the rule that stops that merge. Without a gate, a fail in the report stays a line, not a stop. An interviewer asks why not-run is not a pass, and why a skip is not a pass when the check did not run. Where you'll see this in a real job: a gate reads the checks you chose, and the merge stops when one of them is not pass. No server merges anything on this page, and you read the rule in plain Java.</p>
+<p>If a merge happens while tests are fail, the wrong code moves into the next person's branch, and a gate is the rule that stops that merge. Without a gate, a fail in the report stays a line, not a stop. An interviewer asks why not-run is not a pass, and why a skip is not a pass when the check did not run. Where you'll see this in a real job: a gate reads the checks you chose, and the merge stops when one of them is not pass. You read the rule as the words pass, fail, and not-run.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
 <p>A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass. The English name for this rule is quality gate. Block means the merge stops. Pass means the chosen check came out right.</p>
 <p>Tiny example: when tests are <code>fail</code>, the line is <code>block</code>. When tests are <code>not-run</code>, the line is also <code>block</code>. The line is <code>pass</code> only when tests are <code>pass</code>.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
 <h3 id="en-the-gate-reads-one-chosen-check"><a href="#en-the-gate-reads-one-chosen-check">The gate reads one chosen check</a></h3>
-<p>The gate does not read every file. It reads the check you chose, tests in this lesson. The word for tests can be <code>pass</code>, <code>fail</code>, or <code>not-run</code>. The gate keeps the three apart. If you want to add another check later, it needs its own rule. This page has only tests, so one rule stays clear. A merge means letting the code move into the next part. The gate stops that move when the word is not pass. No git server is running here. The program only prints a word.</p>
+<p>The gate does not read every file. It reads the check you chose, tests in this lesson. The word for tests can be <code>pass</code>, <code>fail</code>, or <code>not-run</code>. The gate keeps the three apart. If you want to add another check later, it needs its own rule. This page has only tests, so one rule stays clear. A merge means letting the code move into the next part. The gate stops that move when the word is not pass. The lesson keeps the three words apart.</p>
 <h3 id="en-fail-is-a-block"><a href="#en-fail-is-a-block">Fail is a block</a></h3>
 <p>When tests are <code>fail</code>, the program prints <code>block</code>. The reason is the same one the stage had: moving on after a wrong check carries the wrong code forward. The gate is one step past the stage. The stage stops a pipeline. The gate stops a merge. The idea is the same, and the place is different. Jenkins is not running on this page, and there is no merge button. You see <code>block</code> from the fixed string <code>fail</code>. Do not turn a fail into a warning that still allows the merge. A warning gets missed. A block stops.</p>
 <h3 id="en-not-run-is-not-a-pass"><a href="#en-not-run-is-not-a-pass">Not-run is not a pass</a></h3>
@@ -193,51 +161,19 @@ pass</code></pre></figure>
 <p>The gate does not take an average. If two of three checks are pass and one is fail, the word pass is not earned. In this lesson the program shows one check, tests, so the rule stays clear. The same rule applies to many checks: if any one chosen check is not pass, the merge stops. An empty string is not pass either. <code>&quot;&quot;</code> is not equal to the word <code>pass</code>. Not-run, skip, and empty are all block. A green count in a report can fool the gate if a skip is hiding inside that count. The gate does not read the count. The gate reads the word. Everything other than the word pass is block. That is why the second program prints two cases, one block and one pass, so you can see how narrow pass is. No server joins this word to a merge button. This page is only the rule.</p>
 <table><thead><tr><th></th><th>Pass</th><th>Fail</th><th>Not-run</th></tr></thead><tbody><tr><td>What it is</td><td>The chosen check came out right</td><td>The check ran, the result was wrong</td><td>The check did not run</td></tr><tr><td>Syntax</td><td><code>pass</code></td><td><code>block</code></td><td><code>block</code></td></tr><tr><td>When to use</td><td>Let the merge move</td><td>Stop the merge</td><td>Stop the merge</td></tr><tr><td>Speed or memory</td><td>One check that ran and was right</td><td>One check that ran and was wrong</td><td>No run</td></tr><tr><td>Common pitfall</td><td>Calling every green count a pass</td><td>Turning a fail into a warning</td><td>Writing not-run as pass</td></tr></tbody></table>
 <p>Open the gate only on <code>pass</code>, because fail and not-run both mean the chosen check did not pass.</p>
-<p>These words are lesson rules. No company's pipeline is merging here. No server starts.</p>
+<p>These words are lesson rules. No company's pipeline is merging here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program looks at tests that are fail. What will the line be?</p>
-<figure class="code"><figcaption><span>GateFail.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GateFail {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a failed test blocks the merge</span>
-        String tests = <span class="tok-s">&quot;fail&quot;</span>;
-        <span class="tok-k">if</span> (tests.equals(<span class="tok-s">&quot;fail&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>block</code></pre></figure>
-<p>Tests are <code>fail</code>, so the line is <code>block</code>. The merge does not happen, in this lesson's rule. This is not a button on a server. It is a fixed string.</p>
-<p>The second program looks at both not-run and pass. What will the first line be, and the second?</p>
-<figure class="code"><figcaption><span>GateCases.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GateCases {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// not-run blocks; only the word pass opens the gate</span>
-        String missed = <span class="tok-s">&quot;not-run&quot;</span>;
-        String clean = <span class="tok-s">&quot;pass&quot;</span>;
-        <span class="tok-k">if</span> (missed.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
-        }
-        <span class="tok-k">if</span> (clean.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;block&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>block
-pass</code></pre></figure>
-<p>The first line is <code>block</code> because <code>not-run</code> is not pass. The second line is <code>pass</code> because the word is exactly <code>pass</code>. That is the only word that opens the gate. No network opened.</p>
-<p>Try it yourself. If the tests word is <code>skip</code>, why does a check like the second program not treat it as pass?</p>
+<p>The lines below are a lesson sample. Guess the word for <code>not-run</code>.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>tests fail -&gt; block
+tests not-run -&gt; block
+tests pass -&gt; pass</code></pre></figure>
+<p>Tests are <code>fail</code>, so the line is <code>block</code>. The merge does not happen, in this lesson's rule. The gate does not take an average, so one fail is enough. A pass on the other checks does not turn this line into pass. <code>not-run</code> is also <code>block</code>, because that word is not <code>pass</code>. Only the exact word <code>pass</code> opens the gate. An empty string is not a pass either, because it is not equal to <code>pass</code>.</p>
+<p>Try it yourself. If the tests word is <code>skip</code>, why does the gate not treat it as pass?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>skip</code> is not the word <code>pass</code>, so the line is <code>block</code>. Skip and not-run both mean the check did not run. No result was produced, so the gate does not give pass. Only the exact word pass lets the merge move in this lesson.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Letting the merge move when tests are fail.</li><li>Writing not-run as pass. The check did not run.</li><li>Treating a skip as pass for the gate. There is no result.</li><li>Calling a green count the gate's pass when that count includes skips.</li><li>Calling this page's <code>block</code> a company's live pipeline. It is a lesson rule.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Gate.</strong> The merge stops when the chosen check did not pass. In this lesson the check is tests.</li><li><strong>Fail.</strong> When tests are fail, the line is <code>block</code>. A warning does not do this job.</li><li><strong>Not-run.</strong> When tests are not-run, the line is still <code>block</code>. It did not run, so it is not a pass.</li><li><strong>Only pass.</strong> Only the word <code>pass</code> makes the second line <code>pass</code>. Everything else is block.</li><li><strong>No server.</strong> No merge server is running here. The words are fixed strings.</li></ul>
+<ul><li><strong>Gate.</strong> The merge stops when the chosen check did not pass. In this lesson the check is tests.</li><li><strong>Fail.</strong> When tests are fail, the line is <code>block</code>. A warning does not do this job.</li><li><strong>Not-run.</strong> When tests are not-run, the line is still <code>block</code>. It did not run, so it is not a pass.</li><li><strong>Only pass.</strong> Only the word <code>pass</code> makes the second line <code>pass</code>. Everything else is block.</li><li><strong>Only the word.</strong> The gate does not read totals. Only the exact word <code>pass</code> lets the merge move.</li></ul>
 <p>The next piece of work is the SDET project Desk suite. There one UI check and one API check will run in one main, and then a gate will read both words.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>What does the gate do for tests <code>fail</code> and for tests <code>not-run</code>?</li></ol>

@@ -4,7 +4,7 @@ slug: test-pyramid
 section: testing-cicd
 description: "Pyramid kehta hai zyada checks chhote aur tez hon, kam API se guzrein, aur sab se kam UI chalayein. 70, 20, 10 lesson shape hai, law nahi."
 tags: ["pyramid", "unit", "ui"]
-code: java
+code: none
 template: concept
 ---
 
@@ -16,7 +16,7 @@ Agar zyada checks UI chalayein, to ek chhoti change pe poori screen dubara chala
 
 Test pyramid yeh kehta hai ki zyada checks chhote aur tez hon, kam checks API se guzrein, aur sab se kam checks UI chalayein. English mein ise test pyramid kehte hain. Picture 70, 20, 10 ek lesson shape hai, law nahi.
 
-Chhota example: program `unit 70`, `api 20`, `ui 10`, aur word `lesson` print karta hai. UI 70 aur unit 10 ho to word `warn` hai. 70, 20, aur 10 lesson numbers hain, measurement nahi.
+Chhota example: lesson sample `unit 70`, `api 20`, `ui 10`, aur word `lesson` dikhata hai. UI 70 aur unit 10 ho to word `warn` hai. 70, 20, aur 10 lesson numbers hain, measurement nahi.
 
 ## How it works
 
@@ -30,7 +30,7 @@ API check request bhejta hai aur response padhta hai. Woh unit se bada rasta hai
 
 ### UI sab se kam kyun
 
-UI check screen chalata hai. Woh sab se mehnga time hai, kyunki window, click, aur wait sab aate hain. Is page pe koi browser nahi khulta. Aap sirf count ka idea padhte ho. Lesson mein UI 10 hai. Agar UI 70 ho aur unit 10, to picture ulti ho gayi. Program `warn` kehta hai. Warn law ka fine nahi hai. Warn yeh kehta hai ki shape lesson se ulti hai: dheeme checks zyada hain, tez checks kam. Aap phir bhi 70, 20, 10 ko company ka target nahi kehte. Woh lesson picture hai. Koi team 60, 30, 10 chun sakti hai. Idea yahi rehta hai ki UI sab se chhota hissa ho.
+UI check screen chalata hai. Woh sab se mehnga time hai, kyunki window, click, aur wait sab aate hain. Aap count ka idea padhte ho. Lesson mein UI 10 hai. Agar UI 70 ho aur unit 10, to picture ulti ho gayi. Signal `warn` hai. Warn law ka fine nahi hai. Warn yeh kehta hai ki shape lesson se ulti hai: dheeme checks zyada hain, tez checks kam. Aap phir bhi 70, 20, 10 ko company ka target nahi kehte. Woh lesson picture hai. Koi team 60, 30, 10 chun sakti hai. Idea yahi rehta hai ki UI sab se chhota hissa ho.
 
 ### 70 quota nahi hai
 
@@ -50,60 +50,21 @@ Unit ko sab se bada hissa chuno, kyunki woh tez hai aur bug ko method ke paas pa
 
 ## Example
 
-Pehla program lesson shape print karta hai. Aakhri line kya hogi?
-
-```java PyramidLesson.java run
-public class PyramidLesson {
-    public static void main(String[] args) {
-        // lesson shape: many unit checks, fewer API, fewest UI
-        System.out.println("unit 70");
-        System.out.println("api 20");
-        System.out.println("ui 10");
-        System.out.println("lesson");
-    }
-}
-```
-
-**Expected output**
+Neeche wali lines ek lesson sample hain. UI ka number kya hai, yeh guess karo. 70, 20, aur 10 lesson numbers hain.
 
 ```output
-unit 70
-api 20
-ui 10
-lesson
+unit 70 lesson
+api 20 lesson
+ui 10 lesson
+warn when ui 70 and unit 10
 ```
 
-Unit 70 sab se bada hai. API 20 beech mein hai. UI 10 sab se chhota hai. Word `lesson` kehta hai ki yeh picture hai, law nahi. 70, 20, aur 10 lesson numbers hain, kisi company ka mix nahi.
+Unit 70 sab se bada hai. API 20 beech mein hai. UI 10 sab se chhota hai. Word `lesson` kehta hai ki yeh picture hai, law nahi. 70, 20, aur 10 kisi company ka mix nahi. Jab UI 70 ho aur unit 10 ho, line `warn` hai. Picture ulti hai: dheema hissa bada hai, tez hissa chhota. Yeh law todne ka fine nahi hai. Yeh lesson ka signal hai.
 
-Doosra program UI 70 aur unit 10 dekhta hai. Word kya hoga?
-
-```java PyramidWarn.java run
-public class PyramidWarn {
-    public static void main(String[] args) {
-        // a UI-heavy count warns in this lesson
-        int ui = 70;
-        int unit = 10;
-        if (ui == 70 && unit == 10) {
-            System.out.println("warn");
-        } else {
-            System.out.println("lesson");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-warn
-```
-
-UI 70 hai aur unit 10 hai, isliye line `warn` hai. Picture ulti hai: dheema hissa bada hai, tez hissa chhota. Yeh law todne ka fine nahi hai. Yeh lesson ka signal hai. Koi browser nahi khula.
-
-Khud try karo. Unit 70, API 20, UI 10 pe doosra program `warn` kyun nahi kehta?
+Khud try karo. Unit 70, API 20, UI 10 pe word `warn` kyun nahi hota?
 
 :::answer
-Doosra program tab warn kehta hai jab ui 70 ho aur unit 10 ho. Lesson shape mein ui 10 hai aur unit 70 hai, isliye woh condition true nahi hoti. Pehla program word lesson print karta hai. 70, 20, 10 lesson numbers hain, law nahi.
+warn tab hota hai jab ui 70 ho aur unit 10 ho. Lesson shape mein ui 10 hai aur unit 70 hai, isliye woh pair ulta nahi hai. Sample un lines pe lesson kehta hai. 70, 20, 10 lesson numbers hain, law nahi.
 :::
 
 ## Common mistakes
@@ -120,7 +81,7 @@ Doosra program tab warn kehta hai jab ui 70 ho aur unit 10 ho. Lesson shape mein
 - **Lesson shape.** Unit 70, API 20, UI 10, aur word lesson. Yeh law nahi hai.
 - **Unit.** Seedha method, screen nahi. Isliye yeh sab se bada hissa hai is picture mein.
 - **API.** Beech ka rasta hai. Do hisse milte hain, screen nahi chalti.
-- **Warn.** UI 70 aur unit 10 pe program `warn` kehta hai. Picture ulti hai.
+- **Warn.** UI 70 aur unit 10 pe signal `warn` hai. Picture ulti hai.
 
 Agla chapter Quality Gates hai. Wahan merge tab rukta hai jab chuna hua check pass na ho, aur not-run ko pass nahi kahenge.
 

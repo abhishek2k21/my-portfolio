@@ -63,20 +63,16 @@ name="${1:-demo}"
 echo "hello ${name}"
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 hello demo
 ```
 
-Pehli line mein pipefail nahi hai. Doosri line lagati hai. `set -e` yahan nahi hai, taaki echo chal sake. Neeche ka text example output hai, live server nahi.
+Pehli line mein pipefail nahi hai. Doosri line lagati hai. `set -e` yahan nahi hai, taaki echo chal sake. 
 
 ```bash pipefail.sh
 bash -c 'false | true; echo no-pipefail:$?'
 bash -c 'set -o pipefail; false | true; echo pipefail:$?'
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 no-pipefail:0

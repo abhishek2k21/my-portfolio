@@ -2,179 +2,170 @@
 title: "Spring MVC"
 slug: spring-mvc
 section: spring
-description: "Spring MVC takes one request, picks a method, and returns a view name or a body."
-tags: ["mvc", "dispatcher", "controller"]
-code: java
+description: "A Controller returns the view name home and puts Meera on the Model. A RestController writes the card object as the body."
+tags: ["mvc", "controller", "restcontroller"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-One request sometimes asks for a page and sometimes asks for plain text, and the two answers leave in different shapes. Treat a view name as a body and the caller receives the page name, not the card text. Treat a body as a view name and the server looks for a file named Meera and the page is missing. An interviewer wants the difference between DispatcherServlet, `@Controller`, and `@RestController`. Where you'll see this in a real job: path home returns the view home, and path missing returns 404, with no new server.
+One request asks for a page, and another asks for the card object. Treat the view name as the body and the caller receives the text `home`, not the card. Treat the card object as a view name and that object cannot become the name of a page. An interviewer asks for the difference between a view name and a body. Where you'll see this in a real job, `/home` returns the view name `home` and puts `Meera` on the Model, and `/cards/{id}` writes the card object into the body.
 
 ## Definition
 
-Spring MVC carries one HTTP request to one method. The method returns either a view name or a body. The English name for this flow is Spring MVC. The object that takes every request first is called DispatcherServlet.
+Spring MVC carries a request to one method. The front object that takes every request first and picks the method is named DispatcherServlet. The method returns either a view name or a body. In English the view name is the string used to find the page. The body is the object the caller reads directly. `@Controller` gives the view name. `@RestController` writes the return value into the body.
 
-A view name is the string used to find a page. A body is the text the caller reads directly. `@Controller` returns a view name. `@ResponseBody` and `@RestController` write the return value into the body. The string itself does not say which one it is. The annotation does.
-
-Tiny example: path home returns the view home. Path missing returns 404.
+A small example: `/home` returns the string `home` and puts the name `Meera` on the Model. `/cards/c1` returns the card object.
 
 ## How it works
 
-### One servlet takes every request
+### The view name is the name of the page
 
-The embedded server listens on a socket. It does not hand each request straight to a method. It hands the request to DispatcherServlet. That is one servlet object. Its job is to choose a method. The card rule is not written inside it.
+A `@Controller` class takes the request that wants a page. `@GetMapping("/home")` binds GET `/home` to the method `home`. The method takes a `Model`. `model.addAttribute("name", "Meera")` puts `name` into the page's data. The return `"home"` is the view name. It is not the text of the body. When the page is built, that name is looked up, and the attribute `Meera` sits on that page. The caller receives HTML, not the string `home`.
 
-The choice has three steps. First the servlet reads the path and the HTTP method, such as GET and `/home`. Then RequestMappingHandlerMapping looks at the methods that carry a mapping. The method that matches both the path and the HTTP method is the one that runs. HandlerAdapter calls that method. You do not turn the method into a new servlet. The servlet stays one.
+If you write the return value straight into the response, the caller has the word `home`, not a page. The annotation tells that difference. The string itself does not say whether it is a name or text. `@Controller` treats it as a name. That is why the method returns a `String` and the body is still not `home`.
 
-A separate HttpServlet for every path would mean a new class and a new `doGet` for every screen. DispatcherServlet is registered once. A new path is a new method. The container does not know that method. The mapping does. When no method matches, the call never starts. A catch inside the controller does not see that 404, because the catch runs only after the method has started. Program 1 prints that word. No server starts.
+The Model is not the method's return value. It is the bag the page's data goes into. `Meera` is not joined into the return string. It sits on the attribute `name`. The page template reads that attribute. Writing the whole template is not this chapter's job. The difference here is that the name is `home` and the data is `Meera`.
 
-### A view name and a body do different work
+### The body is the card object
 
-The method returns a `String`. A `String` does not say whether it is a page name or the caller's text. The annotation says that.
+A `@RestController` class writes the object directly. `@GetMapping("/cards/{id}")` binds GET to the path. The method returns a `Card`, the id from the path, holder `Meera`, fee `40`. That object becomes the body. The caller reads the JSON `{"id":"c1","holder":"Meera","fee":40}`. No view name is looked up. `Card` is not the name of a page.
 
-With `@Controller` on the class, the `String` is a logical view name. `home` is not HTML. A ViewResolver looks up a page by that name. InternalResourceViewResolver joins a prefix and a suffix to build a file path. ModelAndView is the same idea in one object: the view name, and the values the page will print later. The program prints only the name.
+If this same method sits on `@Controller` and returns a `Card`, the return value cannot become a view name. A page looks up a string name. An object cannot stand in for that name. That is why the card API uses `@RestController`. The request that wants a page uses `@Controller`. Do not join both on one annotation.
 
-With `@ResponseBody` on the method, the return value is the body. The ViewResolver is not called. StringHttpMessageConverter writes that `String` into the response bytes. `@RestController` puts both `@Controller` and `@ResponseBody` on the class, so every method writes a body. The course already uses `@RestController` when the caller wants text. This chapter does not run that sample again.
+Under `@RestController` a string becomes the body too. If the method returns `"home"`, the caller receives the text `home`, not a page. That is why the page method stays on `@Controller`. The annotation changes the meaning of the return value. The name of the class does not change that meaning.
 
-The fork exists because a page needs a template and an API caller wants the value. Return `Meera` under `@Controller` and the resolver looks for a view named Meera. When the page is absent, the caller does not receive that string as the body. Return `home` under `@RestController` and the caller receives the letters home, not a page. The return type is `String` both times. The annotation makes the choice.
+### One front object picks the method
 
-Program 1 returns the view name `home` for path `home`. Path `missing` has no method, so the result is `404`. Program 2 keeps `Meera` from `writeBody`, with no suffix. `viewFile` builds `card.html`. Add the suffix in one place. Put `.html` in the method and again in the resolver, and the lookup looks for `card.html.html`.
+Every request passes through that one front object. It reads the path and the HTTP method, such as GET and `/home`, or GET and `/cards/c1`. Then it looks at the methods that have a mapping. The method that matches both the path and the HTTP method is the one that is picked. You do not build a new servlet for every path. One object does the picking. The card's rule is not written inside it. The rule lives in the method.
 
-### An HttpServlet writes the bytes itself
+On `/home`, `home` is picked, with view name `home` and `Meera` on the Model. On `/cards/c1`, `card` is picked, with the card object as the body. On `/missing` there is no mapping. A separate sample of that path is not this chapter's topic. The difference between the two mapped paths is enough here: a name, and a body.
 
-`jakarta.servlet.http.HttpServlet` is the raw type. You override `doGet`, write text with `response.getWriter`, and set the status yourself. That flow has no view name. One servlet, one pattern. DispatcherServlet is the front object in that same family. Controller methods are not servlets. Choose a raw HttpServlet when Spring MVC is not on that request. Text in this course stays on `@RestController`. A page stays on `@Controller`.
+| | @Controller | @RestController |
+| --- | --- | --- |
+| What it is | Returns a view name | Turns an object or text into the body |
+| Syntax | `return "home"` and a `Model` | `return new Card(...)` |
+| When to use | A page, with data on the Model | The card's JSON for the caller |
+| Speed or memory | A page is built | The object is written directly |
+| Common pitfall | Treating a card object as a view name | Treating the string `home` as a page |
 
-| | @Controller | @RestController | HttpServlet |
-| --- | --- | --- | --- |
-| What it is | The method returns a view name | The return value is written into the body | You write the response yourself |
-| Syntax | `@Controller`, return `"home"` | `@RestController` or `@ResponseBody` | `extends HttpServlet`, `doGet` |
-| When to use | An HTML page from a template | A caller that reads text | When Spring MVC is not on that request |
-| Performance or memory | A view lookup reads a template | The lookup is skipped, bytes go out directly | No lookup, you write the routing |
-| Common pitfall | Treating the string as the body | Expecting a page | A new servlet for every path |
+Choose `@Controller` when you want a page, and choose `@RestController` when you want the card object directly, because the first gives a view name and the second writes the body.
 
-Which one should you pick? Pick `@RestController` for an API because the caller reads the body, pick `@Controller` for a page because it needs a template, and pick HttpServlet when Spring MVC is not on that request.
+This page does not start a server.
 
 ## Example
 
-Path home and path missing. Guess both lines before the output.
+Guess whether `/home` gives the caller the text `home`, or the view name `home` with `Meera` on the Model, before you read the result.
 
-```java ViewDispatch.java run
-public class ViewDispatch {
-    public static void main(String[] args) {
-        // path home returns the view name; a missing path is 404
-        System.out.println(dispatch("home"));
-        System.out.println(dispatch("missing"));
-    }
+```java
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 
-    static String dispatch(String path) {
-        if ("home".equals(path)) {
-            return "home";
-        }
-        return "404";
+@Controller
+class HomeController {
+    @GetMapping("/home")
+    String home(Model model) {
+        model.addAttribute("name", "Meera");
+        return "home";
     }
 }
 ```
 
-**Expected output**
+The result below is a sample.
 
 ```output
-home
-404
+view home
+name Meera
 ```
 
-The first line is the view name `home`. A method was chosen, and the return value is the logical name of a page, not HTML. The second line is `404`. There is no branch for `missing`, so no handler is found. DispatcherServlet does not call a method for a path like that either. No port opens here. Both words are prints from `main`, so the choice is visible.
+`@Controller` treats the return as a view name. The string `home` is the name of the page. `addAttribute` puts the name `Meera` on the Model. The caller does not receive the word `home` as the body. The page is built from that name, and `Meera` is the data for that page.
 
-Now the body and the page file. The first line is the body. The second is the view file. Guess them.
+Now `/cards/c1`. Guess whether the body will be the card object or a view name, before you read the next result.
 
-```java BodyVersusView.java run
-public class BodyVersusView {
-    public static void main(String[] args) {
-        // a body keeps the value; a view name becomes the page file
-        System.out.println(writeBody("Meera"));
-        System.out.println(viewFile("card"));
-    }
+```java
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
 
-    static String writeBody(String value) {
-        return value;
-    }
+record Card(String id, String holder, int fee) {}
 
-    static String viewFile(String name) {
-        return name + ".html";
+@RestController
+class CardController {
+    @GetMapping("/cards/{id}")
+    Card card(@PathVariable String id) {
+        return new Card(id, "Meera", 40);
     }
 }
 ```
 
-**Expected output**
-
 ```output
-Meera
-card.html
+{"id":"c1","holder":"Meera","fee":40}
 ```
 
-`writeBody("Meera")` returns `Meera`. The letters stay as they are, because a body writer does not add a suffix. That is what `@ResponseBody` does. `viewFile("card")` returns `card.html`. That is the page file name, not text sent to the caller as a body. If this return sat under `@RestController`, the client would read the letters `card.html` and no file would open. The annotation is what says which line is the body and which line is the page.
+`@RestController` turns `Card` into the body. The id `c1` comes from the path. The holder is `Meera` and the fee is `40`. No view name `Card` is looked up. The caller reads this object. On `@Controller` this same return cannot become the name of a page.
 
-Try it yourself. What does `writeBody("home")` return, and what does `viewFile("home")` return?
+Try it yourself. Change `CardController` to `@Controller` and have the method return `"home"`. What does the caller receive, a page or text?
 
 :::answer
-`writeBody("home")` returns `home`. That is body text. `viewFile("home")` returns `home.html`. That is a page file. Both contain the letters home, and the jobs differ. `@ResponseBody` keeps the first line. `@Controller` looks up a page the way the second line does.
+`@Controller` treats the string as a view name, so `"home"` is the name of the page and not the text of the body. Under `@RestController` that same string would be the body text `home`, not a page. The card object is the body on `@RestController`. Do not turn it into a view name on `@Controller`.
 :::
 
 ## Common mistakes
 
-- Treating a `@Controller` `String` as the body. The resolver looks for a page, and the caller does not get the raw text.
-- Expecting an HTML page from `@RestController`. The caller receives the text of the return value, not a template.
-- Expecting 200 on a path that has no method. That result is `404`, and a catch inside the method does not run.
-- Turning every controller into its own HttpServlet. One DispatcherServlet handles the mappings.
-- Adding the suffix in the method and again in the resolver. The lookup looks for `card.html.html`.
+- Returning `"home"` from `@RestController` and expecting a page. The caller receives the text `home`.
+- Returning a `Card` from `@Controller` and expecting JSON. A view name is a string.
+- Joining `Meera` into the return string. It stays on the Model attribute `name`.
+- Building a new servlet for every path. One front object picks the method.
+- Mixing the view name and the body on one annotation. The page and the card want different classes.
 
 ## Summary
 
-- **Front servlet.** DispatcherServlet takes every request and chooses one method from the mappings.
-- **View name.** A `String` from `@Controller` is the logical name of a page, not body text.
-- **Body.** `@ResponseBody` and `@RestController` write the return value into the response.
-- **Missing path.** A path with no method is `404`, because the method is never called.
-- **Raw servlet.** An HttpServlet writes the bytes itself when Spring MVC is not on that request.
+- **View name.** `@Controller` on `/home` returns the string `home`, and that is the name of the page.
+- **Model.** `addAttribute` puts the name `Meera` there, not inside the return string.
+- **Body.** `@RestController` turns `Card` into a JSON body, id `c1`, holder `Meera`, fee `40`.
+- **Annotation.** The same string is a name on `@Controller` and text for the body on `@RestController`.
+- **Picking.** One front object picks the method from the path and the HTTP method.
 
-The next chapter is Path and request params.
+The next chapter is Path and request params, where a piece of the URL and the query arrive separately.
 
 ## Practice
 
-1. What does `ViewDispatch` print for path `missing`, and why does the method not run?
+1. What does `HomeController.home` return, and where does `Meera` stay?
 
 :::answer
-The print is `404`. There is no branch other than `home`, so no handler is found. DispatcherServlet does not call a method for a path like that either. A catch inside the controller does not run, because the method never starts. The program prints that word without starting a server.
+The method returns the string `home`. `@Controller` treats it as a view name, not as the text of the body. `Meera` stays on the Model from `model.addAttribute("name", "Meera")`. It is not joined into the return value. The page is built from that name and reads the attribute `name`.
 :::
 
-2. The class is `@Controller` and the method returns `Meera`. What does the caller receive?
+2. What does the caller read when `CardController` returns a `Card` on `@RestController`?
 
 :::answer
-The caller does not receive a body `Meera`. The return value is a view name, so the resolver looks for a page named Meera. When the page is absent, the raw string is still not the body. The body is written when `@ResponseBody` or `@RestController` is present. The text API in this course uses that annotation.
+The caller reads the JSON body, `{"id":"c1","holder":"Meera","fee":40}`. The object does not become a view name. The id comes from the path. The holder and the fee are set inside the method. On `@Controller` this same object cannot become the name of a page, so the card class is a `@RestController`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does DispatcherServlet do?
----
-It is the front servlet. Every HTTP request arrives there first. RequestMappingHandlerMapping chooses a method from the path and the HTTP method, and HandlerAdapter calls that method. When no method matches, the result is 404 and your method never runs. This chapter prints that choice and does not start a server.
-:::
-
-:::qa
 What is the difference between @Controller and @RestController?
 ---
-A String from @Controller is a logical view name. A ViewResolver looks up a page by that name. @RestController also places @ResponseBody on the class, so the return value is written into the body and the view lookup does not run. Both can return a String. The annotation says whether that string is a name or text. The text API in this course uses @RestController.
+`@Controller` returns a view name. `/home` gives the string `home` and puts `Meera` on the Model. `@RestController` writes the return value into the body. `Card` becomes JSON and reaches the caller. The same string `home` is text for the body on Rest and the name of the page on Controller. The annotation tells the meaning, not the string.
 :::
 
 :::qa
-Why is a missing path 404, and not 200?
+Why is Meera not inside the return value?
 ---
-200 is what you get when a method returns in the normal way. missing has no mapping, so HandlerAdapter never calls a method. A catch written inside the controller does not run. The second line of ViewDispatch prints 404. That word is the name of the status, not a packet on a socket.
+`home` is the view name. `Meera` is the page's data. `model.addAttribute("name", "Meera")` puts it on the Model. Join the name and the data in the return string and the page name becomes `home Meera`, which is not a template. The name stays separate. The data stays on the attribute.
 :::
 
 :::qa
-When would you write a raw HttpServlet, and how does DispatcherServlet relate to it?
+Why can a card object not become a view name?
 ---
-You write an HttpServlet when Spring MVC is not on that request and you want to write the bytes yourself with response.getWriter. There is no view name there, and each path is its own servlet. DispatcherServlet is itself a servlet, the front one. Your controller methods are not servlets. The text in this course stays on @RestController.
+A view name is a string, such as `home`. `Card` is an object, with an id, a holder, and a fee. `@Controller` cannot look that object up as the name of a page. `@RestController` turns it into the body. That is why the page class and the card class keep different annotations. Both jobs do not fall out of one return type.
+:::
+
+:::qa
+How does a request reach a method?
+---
+One front object takes every request. It reads the path and the HTTP method, such as GET `/home` or GET `/cards/c1`. Then it picks the method with the matching mapping. `/home` gives the view name. `/cards/c1` gives the card body. You do not build a separate servlet for every path. The rule is written inside the method.
 :::

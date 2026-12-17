@@ -2,169 +2,153 @@
 title: "JMeter Plan Shape"
 slug: jmeter
 section: performance-testing
-description: "JMeter plan mein thread group, sampler, aur listener hota hai. GUI yahan open nahi hai. Path ke bina sampler reject hota hai."
+description: "JMeter plan ek XML file hai. Thread group 10 threads aur 5 second ramp rakhta hai, sampler GET /cards/1 bhejta hai, aur result file result.jtl mein save hoti hai."
 tags: ["jmeter", "sampler", "thread-group"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Plan ka screenshot buttons dikhata hai, aur woh yeh nahi kehta ki users kaun se hain, request kaun si hai, aur result kahan save hua. Bina in teen naam ke aap graph padh nahi sakte, kyunki aap yeh nahi jaante ki graph kis sawal ka hai. Interviewer thread group, sampler, aur listener alag-alag poochta hai, aur yeh bhi poochta hai ki path khali ho to kya karna hai. Asli job mein review plan file ka hota hai jo repo mein rehti hai. GUI ka screenshot us file ki jagah nahi leta, aur is page pe GUI open nahi hai.
+Graph akela yeh nahi batata ki kitne threads chale, kaun sa URL maanga gaya, aur rows kis file mein girin. Bina plan file ke aap 180 ms ko kisi bhi request ka number bana dete ho. Interviewer thread group, sampler, aur listener alag poochta hai, aur non-GUI command bhi poochta hai. Asli job mein `desk.jmx` repo mein rehti hai, aur job wahi file CLI se chalati hai. Yeh page JMeter start nahi karta.
 
 ## Definition
 
-JMeter plan ke teen hisse hain: thread group, sampler, aur listener. Thread group users hai. Sampler request hai. Listener result save karta hai. English mein in teen ko thread group, sampler, aur listener kehte hain. GUI is page pe open nahi hai. Aap naam seekhte ho, buttons nahi.
-
-Chhota example: sampler ka path khali string hai. Program `reject` print karta hai. Path ke bina yeh pata nahi chalta ki request checkout thi ya home page. Save hui row baad mein padhi nahi ja sakti.
+JMeter test plan ek XML file hai jo load test ka shape rakhti hai. English mein ise test plan kehte hain. Thread group threads ka count aur ramp rakhta hai. HTTP sampler ek request likhta hai. Result collector samples ko file mein save karta hai. Chhota example: `num_threads` 10 hai, `ramp_time` 5 hai, request GET `https://example.com/cards/1` hai, aur file `result.jtl` hai. 10, 5, aur baad ka p95 lesson numbers hain.
 
 ## How it works
 
-### Thread group users hai
+### CLI plan ko GUI ke bina chalati hai
 
-Thread group isliye pehla hissa hai kyunki bina count ke sampler yeh nahi kehta ki sawal kitna bada hai. Ek request ek functional check ho sakti hai. Kai scripts ek saath wahi request bhejein, tab performance ka sawal banta hai. Thread group woh count rakhta hai. Woh khud request nahi bhejta. Woh sirf yeh kehta hai kitni scripts chalengi. Is page pe koi number thread group ke andar measure nahi hua. Agar aap baad mein count likho, use lesson assumption kaho. Yeh kisi company ka traffic nahi hai. GUI band hone ka matlab yeh nahi ki hissa gayab hai. Hissa ka naam file mein rehta hai. Aap wahi naam bolte ho.
+JMeter ki window plan likhne ke liye hoti hai. Job window nahi khol sakti, kyunki window ek insaan ka click maangti hai. Isliye command non-GUI mode use karti hai. `-n` ka matlab window band hai. `-t desk.jmx` plan file ka path hai. `-l result.jtl` har sample ki row us file mein likhta hai. `-e -o report` us file se HTML report folder banata hai. Char flags isliye ek saath hain kyunki run, log, aur report alag kaam hain. Sirf `-n -t` chalaoge to test chal sakta hai aur padhne ko file na bache. Report folder khali tab banta hai jab jtl pehle se maujood ho. Isliye `-l` `-e` se pehle aata hai.
 
-### Sampler request hai, aur path zaroori hai
-
-Sampler ek request hai. Request tab adhoori hai jab path khali ho. Path woh hissa hai jo kehta hai kaun sa URL chalna hai. Checkout aur home page alag sawal hain. Dono ko ek khali sampler mein daal doge to result row yeh nahi bata payegi ki kaun sa sawal poocha gaya. Isliye khali path pe program `reject` kehta hai. Reject ka matlab plan save karne layak nahi hai. Aap pehle path likhte ho, phir baaki plan ki baat karte ho. Sampler response bhi nahi padhta yahan. Woh kaam listener ki saved row ka hai. Sampler ka kaam request ka shape likhna hai: method aur path. Method ke bina bhi request adhoori hoti hai, par is page ka program sirf path check karta hai, kyunki path hi woh hissa hai jo do pages ko alag karta hai.
-
-### Listener result save karta hai
-
-Listener request nahi bhejta. Woh row save karta hai taaki baad mein samples, errors, aur time padhe ja sakein. Bina listener ke run ho sakta hai aur padhne ke liye kuch na bache. Tab aap yaad se bolte ho ki tez tha. Yaad ek feeling hai. Saved row wahi rehti hai. Isliye teen hisse ek set hain. Thread group count deta hai, sampler request deta hai, listener row rakhta hai. Ek gayab ho to sawal badal jata hai. Listener graph bana sakta hai, par is page pe graph nahi hai. Aap sirf yeh seekhte ho ki result ko save karna plan ka hissa hai, baad ka optional kaam nahi.
-
-Neeche ka outline example hai. Yeh woh file nahi hai jise JMeter ne khola ho. GUI yahan open nahi hai, aur koi plan run nahi hua.
-
-```text
-thread group: users
-sampler: GET /checkout
-listener: save the row
+```sh
+jmeter -n -t desk.jmx -l result.jtl -e -o report
 ```
 
-### Order file mein kyun hai
+`desk.jmx` ka naam lesson ka naam hai. Aap apni file ka naam rakh sakte ho, par command ka shape yahi rehta hai. Report folder pehle se bhara ho to JMeter us path ko overwrite karne se rokta hai. Isliye job nayi run se pehle purana `report` folder hata deti hai. Yeh detail command ke flags se aati hai, kisi graph ke rang se nahi.
 
-Teen naam usi order mein hain jis order mein aap plan padhte ho. Pehle yeh jaano kitni scripts hain, phir yeh jaano request ka path kya hai, phir yeh jaano row kahan save hogi. Ulta padhoge to aap result ko dekh kar count guess karoge. Guess plan ko ulta padhna hai. Order file ka hissa hai. GUI is order ko buttons mein chhupa sakti hai. Text fence use chhupata nahi. Isliye outline upar se neeche padha jaata hai. Koi number is outline mein measure nahi hua. `/checkout` lesson path hai. Use company ke traffic se mat jodo.
+### Thread group count aur ramp alag rakhta hai
 
-| | Thread group | Sampler | Listener |
+`ThreadGroup.num_threads` kitne threads ek saath kaam karenge, yeh number hai. Is lesson mein woh 10 hai. 10 ka matlab das log nahi hai. Das threads hain jo wahi sampler chalate hain. `ThreadGroup.ramp_time` un das ko kitni second mein shuru kare, yeh number hai. Is lesson mein woh 5 hai. Ramp isliye hai kyunki das threads ek hi millisecond mein start hon to sawal spike ban jaata hai, jabki aapne chhota steady load poocha tha. 5 second ka matlab har aadhe second ke kareeb ek naya thread aata hai. Scheduler yahan false hai, kyunki duration alag property hai aur is fragment ka sawal count aur ramp hai. 10 aur 5 lesson numbers hain, kisi company ka traffic nahi.
+
+Loop yahan ek baar hai. Ek loop isliye kaafi hai kyunki chapter ka sawal request ka shape hai, ghante ka hold nahi. Agar loops 1 ki jagah bahut bada number ho, to samples 10 se kahin zyada ho jaate hain aur summary ka matlab badal jaata hai. Aap loop tab badalte ho jab sawal badalna ho.
+
+### Sampler URL ko chaar hisson mein likhta hai
+
+HTTP sampler ek request hai. JMeter URL ko ek lambi string ki tarah nahi rakhta. Protocol, domain, path, aur method alag properties hain, kyunki report ko pata hona chahiye ki kaun sa hissa badla. Is fragment mein protocol `https` hai, domain `example.com` hai, path `/cards/1` hai, aur method `GET` hai. GET isliye hai kyunki card padhna hai, naya card banana nahi. Path khali chhodoge to row save ho jaayegi aur baad mein yeh nahi pata chalega ki home page maanga gaya ya card. Domain alag isliye hai taaki aap path same rakh kar host badal sako. `example.com` lesson host hai. Aap baad mein apna host likhte ho. Sampler response ka time khud decide nahi karta. Time sample ke baad aata hai, request ke shape ke baad nahi.
+
+### Result collector row ko yaad nahi rehne deta
+
+Result collector request nahi bhejta. Woh har sample ki row `result.jtl` mein likhta hai. `-l` aur collector ka filename same rakho, warna ek command ek file likhe aur collector doosri. HTML report usi jtl ko padhti hai. Bina collector ya bina `-l` ke run khatam ho sakti hai aur aapke paas sirf ek feeling reh jaati hai ki tez tha. Feeling har reader pe badalti hai. File wahi rehti hai. Listener ka purana naam bhi yahi kaam hai: result save karna. Is fragment mein class `ResultCollector` hai aur test name `Summary` hai. Graph ki zaroorat tab padti hai jab rows pehle se file mein hon.
+
+| | Thread group | HTTP sampler | Result collector |
 | --- | --- | --- | --- |
-| Kya hai | Users ka count | Ek request | Saved result |
-| Syntax | `thread-group` | `sampler` plus a path | `listener` |
-| Kab use karo | Sawal ka size likhna ho | Kaun sa path hai yeh likhna ho | Row baad mein padhni ho |
-| Speed ya memory | Khud request nahi bhejta | Ek path, ek request | Row rakhta hai, request nahi |
-| Common pitfall | Count ko company traffic keh dena | Path khali chhod dena | Run ko yaad se pass keh dena |
+| Kya hai | Threads ka count aur ramp | Ek HTTP request | Samples ki file |
+| Syntax | `num_threads` 10, `ramp_time` 5 | GET `https://example.com/cards/1` | `filename` `result.jtl` |
+| Kab use karo | Sawal ka size likhna ho | Kaun sa URL hai yeh likhna ho | Rows baad mein padhni hon |
+| Speed ya memory | Khud request nahi bhejta | Ek path, ek method | Rows rakhta hai, request nahi |
+| Common pitfall | 10 ko company traffic keh dena | Path khali chhod dena | Run ko yaad se pass keh dena |
 
-Teeno rakho, kyunki count, request, aur saved row alag kaam hain. Ek ke bina plan ka sawal adhoora reh jaata hai.
+Teeno rakho, kyunki count, request, aur saved rows alag kaam hain. Ek gayab ho to report ka sawal adhoora reh jaata hai.
 
-Is page ka koi number measured result nahi hai. Outline mein `/checkout` ek lesson path hai. JMeter ne use khola nahi. Aap shape pehchante ho. Aap dashboard claim nahi karte.
+Lesson summary yeh hai: 10 samples, 0 errors, p95 180 ms. Yeh kisi company ka measurement nahi hai. 180 ms isliye ek number hai taaki aap column ka naam seekho. p95 ka matlab hai ki 95 percent in lesson samples ka time 180 ms ya usse kam tha. Har thread ne 180 wait kiya, yeh line yeh nahi kehti. Errors 0 ka matlab is lesson row mein koi sample fail nahi hua. Time aur errors alag columns hain. Dono ko ek word tez mat banao.
 
 ## Example
 
-Pehla program teen naam print karta hai. Output se pehle guess karo: pehli line kya hai?
+Plan ka hissa neeche hai. Thread group pehle aata hai, sampler uske hash tree mein aata hai, collector usi tree mein result file ka naam rakhta hai. Aap in elements ko `desk.jmx` ke test plan ke neeche paste kar sakte ho.
 
-```java PlanParts.java run
-public class PlanParts {
-    public static void main(String[] args) {
-        // three parts of a JMeter plan, named without the GUI
-        System.out.println("thread-group");
-        System.out.println("sampler");
-        System.out.println("listener");
-    }
-}
+```xml
+<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Readers">
+  <stringProp name="ThreadGroup.num_threads">10</stringProp>
+  <stringProp name="ThreadGroup.ramp_time">5</stringProp>
+  <boolProp name="ThreadGroup.scheduler">false</boolProp>
+</ThreadGroup>
+<hashTree>
+  <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Get card">
+    <stringProp name="HTTPSampler.domain">example.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/cards/1</stringProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+  </HTTPSamplerProxy>
+  <hashTree/>
+  <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary">
+    <stringProp name="filename">result.jtl</stringProp>
+  </ResultCollector>
+  <hashTree/>
+</hashTree>
 ```
 
-**Expected output**
+`num_threads` 10 lesson count hai. `ramp_time` 5 lesson seconds hain. Path `/cards/1` card number 1 maangta hai. Collector `result.jtl` likhta hai, wahi naam jo `-l` flag use karta hai.
+
+Neeche wali summary ek lesson sample hai. Errors kitne hain, yeh guess karo.
 
 ```output
-thread-group
-sampler
-listener
+summary = 10 samples, 0 errors, p95 180 ms
 ```
 
-Pehli line users ka hissa hai. Doosri request hai. Teesri saved result hai. Program GUI nahi kholta. Woh sirf teen naam us order mein rakhta hai jis order mein aap plan padhte ho: pehle count, phir request, phir row.
+Samples 10 hain, kyunki lesson mein 10 threads aur ek loop hai. Errors 0 hain. p95 180 ms hai. Teeno numbers lesson summary ke hain. Inhe company ke dashboard ka hafte ka result mat kaho. Command `-e -o report` isi jtl se folder banati hai.
 
-Doosra program khali path dekhta hai. Path `""` hai. Line kya hogi?
-
-```java SamplerPath.java run
-public class SamplerPath {
-    public static void main(String[] args) {
-        // a sampler with no path is rejected
-        String path = "";
-        if (path.isEmpty()) {
-            System.out.println("reject");
-        } else {
-            System.out.println("keep");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-reject
-```
-
-`isEmpty` true hai, isliye line `reject` hai. `keep` tab hota jab path mein kuch ho. Khali path isliye reject hai kyunki saved row baad mein yeh nahi bata payegi ki request kaun si thi. Yeh JMeter ka live error dialog nahi hai. Yeh lesson ka rule hai, plain Java mein.
-
-Khud try karo. Path `"/checkout"` ho to program kaun si line print karega, aur kyun?
+Khud try karo. Ramp time 0 kar do aur threads 10 hi rehne do. Sawal kaun sa ban jaata hai?
 
 :::answer
-Path khali nahi hai, isliye line `keep` hogi. Sampler ke paas path hai, to request ka shape likha ja sakta hai. Yeh phir bhi JMeter ka run nahi hai. GUI open nahi hai. `keep` sirf itna kehta hai ki path maujood hai.
+Das threads ek hi pal mein start ho jaate hain. Steady load ki jagah sawal spike jaisa ho jaata hai, chahe path wahi `/cards/1` ho. Ramp 5 isliye alag property hai taaki start dheere ho. 0 aur 5 dono lesson numbers hain.
 :::
 
 ## Common mistakes
 
-- GUI ke buttons ko plan ka plan maan lena. Plan teen naam hai, screenshot nahi.
-- Sampler ko path ke bina save karna. Khali path `reject` hai.
-- Listener ko optional sochna. Bina saved row ke result yaad reh jaata hai.
-- Thread group ke count ko kisi company ka traffic keh dena. Is page pe measurement nahi hai.
-- Teeno naam ek hi word "plan" mein mila dena. Interview teen alag poochta hai.
+- Sirf GUI ka screenshot rakhna aur `desk.jmx` repo mein na rakhna.
+- `num_threads` 10 ko kisi company ka live traffic keh dena.
+- Sampler ka path khali chhod dena, taaki row yeh na kahe ki card maanga gaya.
+- `-l` ka naam aur collector ka `filename` alag rakh dena.
+- p95 180 ms ko har user ka wait keh dena. Yeh lesson summary ka percentile hai.
 
 ## Summary
 
-- **Teen hisse.** Plan mein thread group, sampler, aur listener hota hai. GUI is page pe open nahi hai.
-- **Thread group.** Yeh users hai, matlab kitni scripts chalengi. Yeh khud request nahi bhejta.
-- **Sampler.** Yeh request hai. Path khali ho to plan `reject` hota hai, kyunki row baad mein nahi padhi ja sakti.
-- **Listener.** Yeh result save karta hai. Bina uske run yaad ban kar reh jaata hai.
-- **Example outline.** Text fence ek example hai. Yeh woh file nahi hai jise JMeter ne khola ho.
+- **Command.** `jmeter -n -t desk.jmx -l result.jtl -e -o report` plan chalati hai aur report folder banati hai.
+- **Thread group.** `num_threads` 10 hai aur `ramp_time` 5 hai. Dono lesson numbers hain.
+- **Sampler.** GET `https://example.com/cards/1` protocol, domain, path, aur method mein likha hai.
+- **Collector.** `ResultCollector` rows `result.jtl` mein likhta hai, taaki report ke paas file ho.
+- **Lesson summary.** 10 samples, 0 errors, p95 180 ms ek lesson sample hai, company ka measurement nahi.
 
-Agla chapter k6 Script Shape hai. Wahan aap function aur options alag karoge, aur 10 virtual users ko lesson option kahoge.
+Agla chapter k6 hai. Wahan ek script `vus` aur `duration` options mein rakhti hai aur `k6 run script.js` se chalti hai.
 
 ## Practice
 
-1. Thread group, sampler, aur listener ka kaam ek-ek line mein kya hai?
+1. `jmeter -n -t desk.jmx -l result.jtl -e -o report` mein `-n`, `-l`, aur `-e -o` alag-alag kya karte hain?
 
 :::answer
-Thread group users ka count rakhta hai. Sampler ek request hai, aur uske paas path hona chahiye. Listener result ki row save karta hai. Teeno alag hain. GUI is page pe open nahi hai, aur outline example text hai, woh file nahi jise JMeter ne khola ho.
+`-n` window ke bina chalata hai. `-t` plan file `desk.jmx` hai. `-l` samples `result.jtl` mein likhta hai. `-e -o report` us file se HTML report folder banata hai. Bina `-l` ke report ke paas rows nahi hoti. 10 samples wali summary ek lesson sample hai.
 :::
 
-2. Sampler ka path khali ho to program kya print karta hai, aur wajah kya hai?
+2. Thread group mein `ramp_time` 5 kyun hai jab `num_threads` pehle se 10 hai?
 
 :::answer
-Program `reject` print karta hai. Khali path yeh nahi kehta ki request checkout thi ya home page. Saved row baad mein galat sawal padh legi. Path likhne ke baad hi sampler rehne layak hai. Yeh JMeter ka live dialog nahi hai.
+10 threads ka count hai. 5 un threads ko start karne ki der hai, second mein. Bina ramp ke das threads ek pal mein shuru ho jaate hain aur sawal spike ban sakta hai. Dono lesson numbers hain. Sampler phir bhi GET `/cards/1` hi rehta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-JMeter plan ke teen hisse kaun se hain?
+JMeter plan ke teen hisse kaun se hain, aur command kaun si hai?
 ---
-Thread group, sampler, aur listener. Thread group users hai, matlab kitni scripts chalengi. Sampler request hai, aur uske paas path hota hai. Listener result save karta hai taaki baad mein row padhi ja sake. GUI is page pe open nahi hai. Aap naam bolte ho, buttons nahi.
+Thread group threads ka count aur ramp rakhta hai. HTTP sampler ek request hai, is lesson mein GET https://example.com/cards/1. Result collector rows result.jtl mein likhta hai. Command jmeter -n -t desk.jmx -l result.jtl -e -o report hai. -n window band rakhta hai taaki job wahi file chala sake.
 :::
 
 :::qa
-Sampler ka path khali kyun nahi chhodte?
+num_threads 10 aur ramp_time 5 ka matlab kya hai?
 ---
-Path yeh kehta hai kaun si request chali. Checkout aur home page alag sawal hain. Khali path pe dono ek jaise dikhte hain, isliye lesson `reject` kehta hai. Saved row baad mein yeh nahi bata payegi ki sawal kya tha. Pehle path likho, phir plan ki baaki baat karo.
+10 das threads hain, das log nahi. 5 woh seconds hain jinmein yeh threads start hote hain, taaki sab ek millisecond mein na uthen. Dono is lesson ke numbers hain. Inhe kisi company ke traffic ka measurement mat kaho. Sampler alag hai, woh URL likhta hai.
 :::
 
 :::qa
-Listener request kyun nahi bhejta?
+Sampler path khali kyun nahi chhodte?
 ---
-Listener ka kaam row save karna hai. Request sampler bhejta hai. Agar listener bhi request bhejne lage, to aap yeh nahi bata paoge ki result kahan se aaya. Bina listener ke run ho sakta hai aur padhne ko kuch na bache. Tab tez ek yaad reh jaati hai, saved row nahi.
+Path yeh kehta hai ki kaun sa card maanga gaya. Khali path pe home page aur /cards/1 ek jaise dikhte hain, aur saved row baad mein galat sawal padh leti hai. Is fragment mein path /cards/1 hai, method GET hai, domain example.com hai. Protocol https alag property hai kyunki JMeter URL ko hisson se jodta hai.
 :::
 
 :::qa
-Is page pe JMeter kyun start nahi hota?
+Result collector request kyun nahi bhejta?
 ---
-Is page ka sawal plan ka shape hai, button ka dabana nahi. GUI open nahi hai. Text fence ka outline example hai. Woh file nahi hai jise JMeter ne khola ho. Aap thread group, sampler, aur listener pehchante ho. Live graph is chapter ka result nahi hai.
+Collector ka kaam sample ki row file mein rakhna hai. Request HTTP sampler bhejta hai. Agar collector bhi request bheje, to aap yeh nahi bata paoge ki time kahan se aaya. result.jtl woh file hai jise -l flag aur HTML report dono padhte hain. Bina file ke 180 ms sirf ek yaad reh jaati hai.
 :::

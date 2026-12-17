@@ -84,8 +84,6 @@ networks:
 docker compose up -d
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 Network shop created
 Container web started

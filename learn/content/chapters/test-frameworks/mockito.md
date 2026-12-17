@@ -2,179 +2,167 @@
 title: "Mockito"
 slug: mockito
 section: test-frameworks
-description: "Fake notifier send ki calls ginta hai. Ek send pe count 1 hota hai. Jo send chhoot gaya woh miss kehta hai. Stub 40 lautaata hai."
-tags: ["mockito", "fake", "verify"]
-code: java
+description: "MockitoExtension @Mock Mailer banata hai. when(mailer.fee()).thenReturn(40) stub hai. verify(mailer).send(\"Meera\") call check karta hai."
+tags: ["mockito", "mock", "verify"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Asli mailer network kholta hai. Server band ho to test fail ho jata hai, chahe code ne `send` call kiya ho. Count ko network nahi chahiye, sirf call ka hisaab chahiye. Interviewer `Mockito.when` aur `verify` poochta hai, aur yeh bhi ki stub aur fake alag kyun hain. Asli job mein ek `send` count ko 1 karta hai, aur jo raasta `send` bhool gaya woh `miss` print karta hai, shopper ko bataye bina.
+Asli mail server test mein chalaoge to har run email bhej degi, aur fee network pe depend karegi. Bina mock ke aap `Mailer` ko `null` chhod dete ho aur `fee()` pe test gir jaata hai. Interviewer poochta hai ki `when` aur `verify` alag kya karte hain. Asli job mein mail ka test stub se fee 40 leta hai aur `send("Meera")` verify karta hai, aur yeh page in tests ko start nahi karta.
 
 ## Definition
 
-Test double padosi ki jagah khada hota hai. Fake notifier calls ginta hai. Stub fixed value lautaata hai, jaise 40. Mockito woh doubles banata hai. `Mockito.when` return value set karta hai. `verify` poochta hai ki call hui ya nahi. English mein inhe test double, fake, stub, aur Mockito kehte hain. Is page pe chhoti class hai, kyunki Mockito ka jar classpath pe nahi hai.
-
-Chhota example: `send()` ek baar, count 1. `send()` kabhi nahi, print `miss`. Fee wala stub hamesha 40 deta hai.
+Mockito ek library hai jo interface ka mock banati hai aur uski calls record karti hai. English mein ise mock kehte hain. `@ExtendWith(MockitoExtension.class)` test se pehle mock taiyaar karta hai. `@Mock Mailer mailer` field ko mock se bharta hai. `when(mailer.fee()).thenReturn(40)` fee ka jawab 40 rakhta hai. `verify(mailer).send("Meera")` dekhta hai ki `send` Meera ke saath hui. Library `mockito-junit-jupiter` `5.14.2` hai. `@Test` alag se `junit-jupiter` `5.11.4` se aata hai, kyunki Mockito annotation khud runner nahi hai.
 
 ## How it works
 
-### Asli mailer is test ka subject nahi
+### Extension mock ko null nahi rehne deti
 
-Asli mailer socket kholta hai aur letter bhejta hai. Woh dheema hai aur tab bhi fail hota hai jab aapka logic theek ho aur server down ho. Is test ka fact yeh hai ki `send` ek baar hua, yeh nahi ki mail server zinda hai. Isliye padosi ko double se badal do. Jo class aap test kar rahe ho, use double mat banao. Use asli chalne do, aur padosi ko fake do. Agar aap khud usi class ko stub kar do, aap stub ko test kar rahe ho, logic ko nahi. Shopper ko batana logic hai. Letter ka server padosi hai.
+`@Mock` akela field ko bhar nahi deta. Koi cheez test se pehle Mockito ko bolti hai ki annotations padho. Woh cheez `MockitoExtension` hai. `@ExtendWith(MockitoExtension.class)` class pe lagta hai, method pe nahi, kyunki saare tests ko wahi setup chahiye. Extension har test se pehle naya mock banati hai. `mailer` `null` nahi rehta. Bina extension ke `mailer.fee()` `NullPointerException` pe girta hai, aur woh fail galat sawal hai. Aap stub nahi, null pakad rahe hote ho.
 
-### Fake count karta hai, `verify` yahi poochta hai
+`Mailer` ek interface hai. `fee` int lautati hai. `send` naam leti hai aur kuch nahi lautati. Mock asli class nahi hai. Woh Mockito ki banayi hui class hai jo calls yaad rakhti hai. Asli SMTP server start nahi hota. Test sirf yeh poochta hai ki aapne fee padi aur Meera ko send kaha.
 
-Fake ke paas `calls` hai. `send()` use ek se badhata hai. Ek call ke baad count 1 hai. Agar code `send` bhool gaya, count 0 rehta hai aur print `miss` hai. Wajah yeh hai ki shopper ko pata hi nahi chala. Baaki numbers theek dikhen to bhi yeh miss hai. Asli line `verify(notifier).send()` hai. Woh test ko fail karti hai jab call nahi hui. Hamara `if` wahi sawal hai, word `miss` ke saath, taaki `main` na mare. Text fence mein `verify` hai. Java file Mockito import nahi karti. Ek fake, ek fact. Email ka text, time, aur fee isi check mein mat jodna. Yeh page count aur miss print karta hai.
+### when jawab rakhta hai, verify call padhta hai
 
-### Stub 40 lautaata hai, `Mockito.when` yahi set karta hai
+`when(mailer.fee()).thenReturn(40)` stub hai. Jab test `mailer.fee()` call kare, mock 40 lautata hai. 40 lesson number hai, kisi company ki rate card nahi. Bina `when` ke `fee()` default 0 lautati hai, kyunki int ka default 0 hai. 0 bhi ek number hai. Aap use 40 se alag tabhi pakadte ho jab stub likha ho. `thenReturn` usi call pe lagta hai jo `when` ke andar hai. Doosri method pe yeh stub nahi lagta. `send` ka stub alag hota, aur yahan `send` ka stub hai hi nahi, kyunki `send` kuch lautati nahi. Use `verify` dekhta hai.
 
-Stub count nahi rakhta. Woh jawab deta hai. `fee()` hamesha 40 deta hai. Asli line `Mockito.when(rate.fee()).thenReturn(40)` hai. Use tab karo jab test ko number chahiye aur yeh matter nahi karta ki method kitni baar chali. Fee page ka hisaab 40 maangta hai. Asli rate service dheemi hai ya band hai. Stub woh number de deta hai. Fake tab hai jab fact call khud hai. Stub tab hai jab fact kisi aur number pe tikta hai aur padosi sirf jawab hai. Dono ko ek object mein mila doge to sawal dhundhlane lagta hai: kya aap calls gin rahe ho, ya 40 dekh rahe ho. Alag rakho.
+`verify(mailer).send("Meera")` kehta hai ki `send` ek baar Meera ke saath hui. Call hui hi nahi, to verify fail hota hai. Call `"Meera"` ki jagah `"Asha"` se hui, to verify fail hota hai, kyunki argument match nahi karta. `verify` count bhi dekh sakta hai. Default ek call hai. Do baar `send` karoge to default verify fail ho sakta hai. Is test mein `send` ek baar hai.
 
-### Miss alag line hai
+Order yeh hai: pehle stub, phir call, phir verify. Stub ke bina call galat number laati hai. Call ke bina verify ke paas dekhne ko kuch nahi. `assertEquals(40, mailer.fee())` stub ka jawab check karta hai. `verify` side effect check karta hai. Dono alag sawal hain. Fee sahi ho aur send na ho, to pehla assert pass ho sakta hai aur verify fail. Report dono ko alag dikhati hai jab woh alag lines hon.
 
-Ek `send` wali line `1` print karti hai. Doosri line naye notifier pe hai, jisme `send` hua hi nahi, isliye `miss`. Dono ek saath isliye hain taaki aap dekh sako ki count tabhi badhta hai jab call ho. `verify` bhi yahi do sawal pooch sakta hai: call hui, ya call nahi honi chahiye thi. Yahan doosra sawal `miss` hai. Real network wala test alag, dheema check hai. Use is chapter ke program mein mat milaao. Woh server maangta hai. Yeh program sirf yaad rakhta hai ki call hui ya nahi, aur stub kya number deta hai.
+### pom do libraries jodta hai
 
-| | Asli mailer | Fake jo ginta hai | Stub jo 40 deta hai |
-| --- | --- | --- | --- |
-| Kya hai | Sach mein letter bhejta hai | `send` ki calls ka count | Fixed number, count nahi |
-| Syntax | Network call | `verify(notifier).send()` | `Mockito.when(rate.fee()).thenReturn(40)` |
-| Kab use karo | Jab server khud fact ho | Jab fact yeh ho ki call hui | Jab fact ko 40 chahiye |
-| Speed ya memory | Dheema, server pe tikta hai | Ek int, network nahi | Ek return, network nahi |
-| Common pitfall | Server down ko logic ki galti maan lena | Text, time, aur fee ek hi check mein | Jis class ko test kar rahe ho use stub kar dena |
+`org.mockito:mockito-junit-jupiter:5.14.2` extension aur Mockito core laata hai. `@Test` usme nahi hai. `@Test` `junit-jupiter` `5.11.4` se aata hai, jo pichhli classes mein tha. Dono test scope pe rehti hain. Sirf Mockito lagaoge to `@Test` compile nahi hoga. Sirf JUnit lagaoge to `MockitoExtension` nahi milegi. Version `5.14.2` pin hai taaki `when` aur `verify` ka package same rahe. `org.mockito.Mockito` se static import `when` aur `verify` laata hai. Poora naam har line pe likhoge to stub aur check chhup jaate hain.
 
-Fake chuno jab fact yeh ho ki `send` hua. Stub chuno jab 40 chahiye aur padosi subject nahi. Asli mailer is check mein mat kholo, kyunki network is sawal ka hissa nahi hai.
+| | when / thenReturn | verify |
+| --- | --- | --- |
+| Kya hai | Call ka jawab | Call hui ya nahi |
+| Syntax | `when(mailer.fee()).thenReturn(40)` | `verify(mailer).send("Meera")` |
+| Kab use karo | Method kuch lautati ho | Method ka side effect dekhna ho |
+| Speed ya memory | Ek stub, koi network nahi | Recorded calls padhna |
+| Common pitfall | Stub bhool kar 0 ko 40 maan lena | Argument `"Asha"` ko Meera maan lena |
+
+Dono rakho jab test fee bhi padhta hai aur send bhi karta hai. Sirf stub se aap yeh nahi jaante ki `send` hui. Sirf verify se aap fee ka number nahi jaante.
+
+`verify` call ko dubara nahi chalata. Woh pehle se record ki hui call padhta hai. Isliye `send("Meera")` verify se pehle likhi hai. Ulta order ho to record khali rehta hai aur verify fail hota hai, chahe aap agle line pe send kar do. Mock har call ka method naam aur argument rakhta hai. Fee ki do calls, ek stub ke andar `when` ki aur ek `assertEquals` ki, dono record hoti hain. `when` wali call stub lagane ke liye hoti hai. Assert wali call jawab check karti hai. `verify` yahan `fee` ko nahi dekh raha. Woh sirf `send` dekh raha hai. Aap `verify(mailer).fee()` tab likhte jab fee ka hona bhi fact ho. Is test mein fee ka fact number 40 hai, call count nahi.
+
+Extension ke bina `@Mock` likhna annotation ko sajawat bana deta hai. Field null rehti hai. Pehli line `fee()` pe girti hai. Isliye class pe `@ExtendWith` pehle aata hai, field baad mein.
 
 ## Example
 
-Pehla program ek send ginta hai aur ek miss dikhata hai. Output se pehle guess karo: do lines kya hongi.
+Test neeche hai. Interface usi file mein hai taaki copy ek jagah rahe.
 
-```java FakeNotifier.java run
-public class FakeNotifier {
-    static class Notifier {
-        int calls;
+```java
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-        void send() {
-            calls = calls + 1;
-        }
+@ExtendWith(MockitoExtension.class)
+class MailCheck {
+    @Mock
+    Mailer mailer;
+
+    @Test
+    void feeAndSend() {
+        when(mailer.fee()).thenReturn(40);
+        assertEquals(40, mailer.fee());
+        mailer.send("Meera");
+        verify(mailer).send("Meera");
     }
+}
 
-    public static void main(String[] args) {
-        // a fake counts send calls; a missed send prints miss
-        Notifier sent = new Notifier();
-        sent.send();
-        System.out.println(sent.calls);
-        Notifier missed = new Notifier();
-        if (missed.calls == 0) {
-            System.out.println("miss");
-        } else {
-            System.out.println(missed.calls);
-        }
-    }
+interface Mailer {
+    int fee();
+    void send(String name);
 }
 ```
 
-**Expected output**
+`when` fee ko 40 deta hai. `assertEquals` wahi 40 maangta hai. `send("Meera")` call hai. `verify` us call ko Meera ke saath dekhta hai.
+
+```xml
+<dependency>
+  <groupId>org.mockito</groupId>
+  <artifactId>mockito-junit-jupiter</artifactId>
+  <version>5.14.2</version>
+  <scope>test</scope>
+</dependency>
+```
+
+Neeche wali lines ek lesson sample hain. Verify kya maangta hai, yeh guess karo.
 
 ```output
-1
-miss
+feeAndSend: pass
+verify send Meera: pass
 ```
 
-Pehla notifier `send` ek baar karta hai, isliye `1`. Doosra `send` kabhi nahi karta, isliye `miss`. Dono alag objects hain. Count share nahi hota. Asli lines text mein yeh hain.
+Dono pass hain, is lesson sample mein. Fee 40 stub se aayi. Send Meera ke saath hui. Yeh kisi company ka mail log nahi hai. `send("Asha")` hota to verify fail hota.
 
-```text
-Mockito.when(rate.fee()).thenReturn(40);
-verify(notifier).send();
-```
-
-Doosra program stub hai. Output se pehle guess karo: kaun sa number print hoga.
-
-```java FeeStub.java run
-public class FeeStub {
-    static class Rate {
-        int fee() {
-            return 40;
-        }
-    }
-
-    public static void main(String[] args) {
-        // a stub returns a fixed fee instead of calling a real service
-        Rate rate = new Rate();
-        System.out.println(rate.fee());
-    }
-}
-```
-
-**Expected output**
-
-```output
-40
-```
-
-`fee()` hamesha 40 deta hai. Calls nahi ginta. Yahi stub hai. `Mockito.when` asli code mein wahi 40 set karta hai. Is class ko test mat samajhna. Yeh padosi ka jawab hai.
-
-Khud try karo. `sent.send()` do baar ho aur `missed` pe `send` na ho. Pehli line kya hogi?
+Khud try karo. `when` line hata do aur `assertEquals(40, mailer.fee())` rehne do. `fee()` kya lautati hai?
 
 :::answer
-Pehli line `2` hogi, kyunki har `send` count mein ek jodta hai. Doosri line phir bhi `miss` hai, kyunki doosra object alag hai aur uspe call nahi hui. `verify` bhi poochta hai call hui ya nahi. Woh network nahi kholta.
+Int ka default 0 hai, isliye fee() 0 lautati hai. assertEquals 40 maangta hai, isliye woh fail hota hai. verify tab bhi send("Meera") dekh sakta hai, kyunki send ka stub zaroori nahi tha. Stub aur verify alag hain. Extension ke bina mailer null rehta.
 :::
 
 ## Common mistakes
 
-- Asli mailer ko is test mein kholna, taaki server down logic ki tarah dikhe.
-- Jis class ko test kar rahe ho use hi stub kar dena.
-- Fake se text, time, aur fee ek saath maang lena.
-- Do notifiers ka count share kar lena, taaki miss wale pe 1 dikhe.
-- `Mockito.when` aur `verify` ko Java file mein import karna jab jar nahi hai.
+- `@ExtendWith(MockitoExtension.class)` bhoolna, taaki `@Mock` null rahe.
+- `when` na likhna aur 0 ko fee 40 maan lena.
+- `verify(mailer).send("Meera")` ko `"Asha"` se pass maan lena.
+- Sirf stub rakhna aur `send` hui ya nahi yeh na dekhna.
+- `mockito-junit-jupiter` `5.14.2` ki jagah version khali chhod dena.
 
 ## Summary
 
-- **Fake.** `send` calls ginta hai. Ek call pe count 1 hai.
-- **Miss.** Call na ho to print `miss` hai. `verify` yahi sawal hai.
-- **Stub.** `fee()` 40 deta hai. `Mockito.when` wahi number set karta hai.
-- **Padosi.** Double padosi ki jagah hai. Subject ki class stub nahi hoti.
-- **Network.** Asli mailer is check mein nahi khulta. Server is fact ka hissa nahi.
+- **Extension.** `MockitoExtension` `@Mock Mailer` ko null nahi rehne deti.
+- **Stub.** `when(mailer.fee()).thenReturn(40)` fee ka jawab 40 rakhta hai.
+- **Assert.** `assertEquals(40, mailer.fee())` us stub ko check karta hai.
+- **Verify.** `verify(mailer).send("Meera")` argument ke saath call maangta hai.
+- **Library.** `mockito-junit-jupiter` `5.14.2` extension laati hai. `@Test` JUnit se aata hai.
 
 Agla course Performance Testing hai. Wahan load, stress, soak, aur spike ka sawal shuru hota hai.
 
 ## Practice
 
-1. Code ne `send` nahi kiya. Fake kya print kare, aur `verify` kya poochta hai?
+1. `when(mailer.fee()).thenReturn(40)` aur `verify(mailer).send("Meera")` alag kya dekhte hain?
 
 :::answer
-Print `miss` hai, kyunki `calls` 0 hai. `verify(notifier).send()` yahi poochta hai ki call hui. Nahi hui to test fail hota hai. Asli mailer yahan nahi khulta, isliye server down is line ko nahi badalta.
+when fee ka jawab 40 rakhta hai. assertEquals us number ko check karta hai. verify dekhta hai ki send Meera ke saath hui. Bina when ke int default 0 hota hai. Bina send ke verify fail hota hai. Dono lines alag sawal hain, ek stub aur ek recorded call.
 :::
 
-2. Fee ka hisaab 40 maangta hai aur rate service band hai. Fake count chahiye ya stub?
+2. `@ExtendWith` hata do to pehli call pe kya hota hai?
 
 :::answer
-Stub. `Mockito.when(rate.fee()).thenReturn(40)` number de deta hai. Fact yeh nahi ki rate kitni baar chali. Fact hisaab hai. Count wala fake tab hai jab `send` hua ya nahi, yahi sawal ho. Dono ko ek object mein mat milao.
+@Mock field null rehti hai, kyunki koi extension use Mockito se nahi bharti. mailer.fee() NullPointerException pe girti hai. Yeh stub ka fail nahi hai. Class pe MockitoExtension lagao, phir when aur verify chalte hain. Har test se pehle naya mock banta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Fake notifier kya ginta hai?
+Mockito test mein Mailer ko kaise banata hai?
 ---
-Woh `send` ki calls ginta hai. Ek `send` ke baad count 1 hai. Call na ho to count 0 rehta hai aur yeh page `miss` print karta hai. Asli line `verify(notifier).send()` hai. Woh network nahi kholti. Server down ko logic ki galti nahi banne deti, kyunki server is fact mein hai hi nahi.
+Class pe @ExtendWith(MockitoExtension.class) hota hai. Field pe @Mock Mailer mailer hota hai. Extension har test se pehle mock banati hai, isliye mailer null nahi rehta. Mailer interface hai, asli mail server nahi. when(mailer.fee()).thenReturn(40) jawab rakhta hai. Library mockito-junit-jupiter 5.14.2 hai.
 :::
 
 :::qa
-`Mockito.when` aur `verify` alag kya karte hain?
+when aur verify mein farak kya hai?
 ---
-`Mockito.when(rate.fee()).thenReturn(40)` return set karta hai. Yeh stub hai. `verify(notifier).send()` poochta hai ki call hui. Yeh fake wala sawal hai. Stub tab hai jab test ko number chahiye. Verify tab hai jab fact khud call hai. Dono ek object pe ek saath ho sakte hain, par is page pe alag programs hain taaki sawal alag dikhe.
+when stub hai. fee() 40 lautati hai, jo aapne thenReturn mein likha. verify recorded call padhta hai. verify(mailer).send("Meera") tab pass hota hai jab send ek baar Meera ke saath hui ho. Fee sahi ho aur send na ho, to assert pass ho sakta hai aur verify fail. Dono ko alag lines pe rakho.
 :::
 
 :::qa
-Asli mailer is test mein kyun nahi?
+Bina when ke fee() kya lautati hai?
 ---
-Asli mailer socket kholta hai. Woh dheema hai aur server down pe fail hota hai chahe `send` call sahi ho. Is chapter ka fact call hai, server nahi. Fake count rakhta hai. Jo test sach mein letter bhejta hai, woh alag dheema check hai. Use yahan mat milao.
+Int ka default 0 hai. Mock 0 lautata hai jab aap stub na likho. assertEquals(40, mailer.fee()) tab fail hota hai. 0 ko 40 mat samajhna. thenReturn usi method pe lagta hai jo when ke andar hai. send ka alag stub yahan nahi hai, kyunki send kuch lautati nahi. Use verify dekhta hai.
 :::
 
 :::qa
-Subject ki class ko stub kyun nahi karte?
+verify "Asha" pe fail kyun hota hai jab send Meera maangta hai?
 ---
-Stub padosi ka jawab hai. Subject woh class hai jiska logic aap dekh rahe ho. Use stub kar doge to aap stub ko pass karoge, logic ko nahi. Fee 40 padosi de. `send` ka count padosi gine. Shopper ko batane wala faisla asli code kare, aur miss tab dikhe jab woh faisla call bhool jaye.
+verify argument match karta hai. send("Asha") send("Meera") nahi hai. Test ne jo naam manga, wahi call honi chahiye. Default verify ek call maangta hai. Do baar send bhi default se alag ho sakta hai. Is test mein send ek baar hai aur naam Meera hai. Galat naam ko pass mat likho.
 :::

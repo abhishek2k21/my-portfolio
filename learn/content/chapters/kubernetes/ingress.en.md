@@ -86,7 +86,7 @@ demo-web   <none>   shop.example.com    <none>    80      10s
 
 CLASS `<none>` means this file sets no class. ADDRESS `<none>` means no controller has given an address. The object exists. Traffic arrives when a controller reads the rule.
 
-The backend port is the Service port `80`, not the container port `8080`. The text below is example output. kubectl is not running here.
+The backend port is the Service port `80`, not the container port `8080`.
 
 ```output
 Host: shop.example.com

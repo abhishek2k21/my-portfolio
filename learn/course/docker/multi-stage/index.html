@@ -131,7 +131,6 @@ EXPOSE 8080
 ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]</code></pre></figure>
 <p>Final history mein <code>mvn</code> nahi hona chahiye. Sizes example hain. Neeche ka text example output hai, live server nahi.</p>
 <figure class="code"><figcaption><span>history-final.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker history demo-api:1</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>IMAGE          CREATED BY                                      SIZE
 abc123def456   ENTRYPOINT [&quot;java&quot; &quot;-jar&quot; &quot;app.jar&quot;]            0B
 789abc012def   USER appuser                                     0B
@@ -206,7 +205,6 @@ EXPOSE 8080
 ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]</code></pre></figure>
 <p>Final history should not show <code>mvn</code>. The sizes are examples. The text below is example output, not a live server.</p>
 <figure class="code"><figcaption><span>history-final.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker history demo-api:1</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>IMAGE          CREATED BY                                      SIZE
 abc123def456   ENTRYPOINT [&quot;java&quot; &quot;-jar&quot; &quot;app.jar&quot;]            0B
 789abc012def   USER appuser                                     0B

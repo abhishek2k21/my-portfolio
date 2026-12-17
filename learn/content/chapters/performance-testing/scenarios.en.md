@@ -4,7 +4,7 @@ slug: scenarios
 section: performance-testing
 description: "A scenario is one path run at a chosen count. The path stays the same. The count changes the question. 10, 50, 100, and 20 are lesson numbers."
 tags: ["scenario", "load", "soak"]
-code: java
+code: none
 template: concept
 ---
 
@@ -30,11 +30,11 @@ Checkout with 10 scripts and checkout with 100 scripts are the same path and a d
 
 ### Soak is the same path at one count
 
-Soak is not a new path. Soak is the same checkout, held at a count of 20. The count does not climb. The question is time, not size. Hours do not run on this page. The program only prints the line `soak checkout 20` so you can see that the path is the same and the count is one number. 20 is a lesson number too. If you move the count from 10 to 100 inside a soak, it is no longer a soak. It became another scenario, one where the size is also changing. Keep the name separate. Do not change the path unless you mean to write a new question.
+Soak is not a new path. Soak is the same checkout, held at a count of 20. The count does not climb. The question is time, not size. The soak line `soak checkout 20` keeps the path the same and holds the count at one number. 20 is a lesson number too. If you move the count from 10 to 100 inside a soak, it is no longer a soak. It became another scenario, one where the size is also changing. Keep the name separate. Do not change the path unless you mean to write a new question.
 
 ### The lesson word is on the same line
 
-The word `lesson` is not in a footnote. It is on the same line as the count. A footnote falls off when someone copies. A person pastes one line onto a slide, `checkout 100`, and 100 becomes a measured peak. With lesson on the same line, the label travels with the copy. That is why the three lines and the soak line all carry a label, and the soak line also says soak, so the time question stays visible next to the size question. Do not read 20 as a step between 10 and 100. A soak does not climb. 10, 50, and 100 change the size. 20 holds one count. All four numbers are lesson assumptions. A tool did not produce them.
+The word `lesson` is not in a footnote. It is on the same line as the count. A footnote falls off when someone copies. A person pastes one line onto a slide, `checkout 100`, and 100 becomes a measured peak. With lesson on the same line, the label travels with the copy. That is why the three lines and the soak line all carry a label, and the soak line also says soak, so the time question stays visible next to the size question. Do not read 20 as a step between 10 and 100. A soak does not climb. 10, 50, and 100 change the size. 20 holds one count. All four numbers are lesson assumptions.
 
 | | Same path, new count | New path and new count |
 | --- | --- | --- |
@@ -46,51 +46,20 @@ The word `lesson` is not in a footnote. It is on the same line as the count. A f
 
 Pick the same path and a new count when you are reading a question about size, because then only the count changed and the path is as it was.
 
-10, 50, 100, and 20 on this page are lesson assumptions. Do not turn them into a number from a company's sale day. No tool started here.
+10, 50, 100, and 20 on this page are lesson assumptions. Do not turn them into a number from a company's sale day.
 
 ## Example
 
-The first program prints checkout at three counts. Each line has lesson. What will the third line be?
-
-```java CheckoutCounts.java run
-public class CheckoutCounts {
-    public static void main(String[] args) {
-        // one path at three lesson counts
-        System.out.println("checkout 10 lesson");
-        System.out.println("checkout 50 lesson");
-        System.out.println("checkout 100 lesson");
-    }
-}
-```
-
-**Expected output**
+The lines below are a lesson sample. Guess the count on the third line.
 
 ```output
 checkout 10 lesson
 checkout 50 lesson
 checkout 100 lesson
+soak checkout 20 lesson
 ```
 
-The path is `checkout` on all three lines. The count is 10, then 50, then 100. The word `lesson` is on every line. 10, 50, and 100 are lesson numbers, not a measurement. The program does not start a load tool. It only shows that the path stays the same and the count changes the question.
-
-The second program holds the same path for a soak. The count is 20. What will the line be?
-
-```java SoakHold.java run
-public class SoakHold {
-    public static void main(String[] args) {
-        // the same path held at one lesson count
-        System.out.println("soak checkout 20");
-    }
-}
-```
-
-**Expected output**
-
-```output
-soak checkout 20
-```
-
-The line says soak, the path is checkout, and the count is 20. The count is not climbing. 20 is a lesson number. This is not a run of many hours. It is the label that the same path is held at one count.
+The path is `checkout` on the first three lines. The count is 10, then 50, then 100. The word `lesson` is on every line. 10, 50, and 100 are lesson numbers, not a measurement. The path stays the same and the count changes the question. The fourth line says soak, the path is checkout, and the count is 20. The count is not climbing. 20 is a lesson number too. It is the label that the same path is held at one count.
 
 Try it yourself. Keep checkout at 50 and drop the word lesson. What can a reader get wrong?
 
@@ -127,7 +96,7 @@ The path is checkout in both, so the identity of the scenario is the same. The c
 2. Why does the count not climb in `soak checkout 20`?
 
 :::answer
-Soak holds the same path at one count. The question is time, not a changing size. 20 is a lesson number. If the count moved from 10 to 100, that would become a new scenario. This page does not run for hours. The line is only a label.
+Soak holds the same path at one count. The question is time, not a changing size. 20 is a lesson number. If the count moved from 10 to 100, that would become a new scenario. The line is only a label.
 :::
 
 ## Interview Q&A
@@ -147,7 +116,7 @@ When two changes happen together, the result does not say which change made thin
 :::qa
 Why do you not call 10, 50, and 100 a peak?
 ---
-All three are lesson numbers. No tool ran here, and no company's traffic was measured. The word lesson is on every line so the number alone does not look like a measurement. When a team gives a real target, the count changes. Until then you say checkout at this count, lesson.
+All three are lesson numbers. They were not measured from a company's traffic. The word lesson is on every line so the number alone does not look like a measurement. When a team gives a real target, the count changes. Until then you say checkout at this count, lesson.
 :::
 
 :::qa

@@ -74,8 +74,6 @@ The dot is the context. `-t` sets the name. The text below is example output, no
 docker build -t demo-api:1 .
 ```
 
-The text below is example output, not a live server.
-
 ```output
 Successfully tagged demo-api:1
 ```

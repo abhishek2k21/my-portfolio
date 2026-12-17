@@ -2,152 +2,148 @@
 title: "Flaky Tests"
 slug: flaky-tests
 section: ui-automation
-description: "A flaky test passes and fails with no product change. The usual causes are a fixed sleep, an animation, or shared data. Read the failure first."
-tags: ["flaky", "shared-data", "sleep"]
-code: java
+description: "A flaky test passes and fails with no product change. Thread.sleep moves it. WebDriverWait ties it to a condition."
+tags: ["flaky", "sleep", "wait"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-When the same build passes once and fails once, the product did not change and the check did. A fixed sleep, an animation, and shared data are three usual causes. An interviewer asks why a green rerun does not prove the product is fine. Where you'll see this in a real job, two checks add to one shared counter and the second check fails. No browser starts in this chapter, and you read the failure before you rerun.
+If the same build passes once and fails once, the product did not change, and the check moved. `Thread.sleep(2000)` sometimes ends before the fee and sometimes waits for nothing. An interviewer asks why a green rerun does not prove the product is fine. Where you'll see this in a real job, the failure line is read first, and then `WebDriverWait` replaces the sleep. Write the reason before the rerun, or the same movement comes back the next day.
 
 ## Definition
 
-A flaky test is a check that passes and fails with no product change. That wobble is what English calls flaky. The product stays the same. Whatever moves outside the check is what changes the result.
+A flaky test is the check that sometimes passes and sometimes fails with no product change. That movement is called flaky. The product stays the same. Whatever moves outside the check is what changes the result.
 
-A small example is a shared counter. Two checks each add one, the total becomes 2, and the print is `fail` because the expected value was 1. When each check keeps its own number, the print is `pass` then `pass`. No browser starts.
+The small example is the fee. After `Thread.sleep(2000)`, `findElement(By.id("fee"))` sometimes reads `80` and sometimes throws `NoSuchElementException`. Either way the product still shows 80. `WebDriverWait` polls until `visibilityOfElementLocated(By.id("fee"))`, so the result follows the condition, not a guess on the clock.
 
 ## How it works
 
-### The product did not change
+### The product did not change, the result did
 
-The first test of a flake is this: the build is the same, the code is the same, and the result is different. If the product had changed, both runs would show the new bug, or the check would pass every time after the fix. Here one run fails and the next passes, with no commit in between. That means the check trusted something else. That something was not the product. No browser starts in this chapter. The numbers are in the source. There is no command output. The print is fixed, so the model itself is not flaky.
+The first test of flaky is this: the build is the same, the code is the same, and the result is different. If the product had changed, both runs would show the same new bug, or the check would pass every time after the fix. Here one run fails and the next passes, with no commit. The check trusted something that was not the product. Three such things are common. A fixed sleep is sometimes enough and sometimes not. During an animation the element is visible but still moving, so the click lands on the old spot. On a shared row two checks use one coupon, and the second check asks for the old value and fails. The code in this chapter shows the first cause, sleep, because you can count it on the line.
 
-There are three usual causes. A fixed sleep is sometimes long enough and sometimes not. In an animation the element is visible but still moving, so the click lands on the old spot. In shared data two checks use one number, one row, or one coupon. The first check changes it. The second still expects the old value and fails. In all three the product can stay the same.
+A green rerun does not prove the product is fine. It showed that on this run the fee arrived inside two seconds. The earlier failure was still true. It said that two seconds were not enough. The rerun does not erase that sentence. Read the failure first for that reason. If you delete the print and run again, the miss at `2` seconds disappears, and the ticket closes. The same sleep comes back the next day.
 
-### Why the shared counter fails
+### Why sleep is the wrong tool
 
-The first program starts `shared` at 0. The first check adds 1. The second check adds 1 again. The total is 2. The check wanted the number to be 1 after the add, the way a single check would. `shared == 1` is false, so the print is `fail`. The product changed nothing. The second add changed the data. That is the flake, without a clock, so you can count it.
+`SleepFee` presses the button `show-fee`, sleeps for two seconds, then asks the text of `By.id("fee")` to be `80`. If the fee arrives in 200 milliseconds, the test still sleeps for two seconds. If the fee arrives after 2000 milliseconds, `findElement` has already run. The exception does not say you were waiting for the fee. It says the node was not there at that instant. On both runs the product was going to show the same `80`. The only difference was time. That is the flake.
 
-If you rerun at once and the counter happens to reset, the print can be pass. That green does not prove the product is fine. It shows that the data was clean on this run. The earlier fail was still true. It said two checks were sharing one number. A green rerun does not erase that sentence. Say it this way: a rerun that goes green does not prove the product is fine.
+Raising the number to `5000` is not the cure. Every passing run loses five seconds, and tomorrow one more animation makes that number too small again. There is no fixed gap that stays cheap on a fast day and safe on a slow day. Sleep is a clock. The fee's visibility is a condition. A clock cannot take the place of a condition.
 
-### Read the failure first
+### WebDriverWait ties the flake to a condition
 
-Read the fail line before you rerun. Here the line is `fail` and the reason is a total of 2. If you clear the print and run again, the 2 is gone. The log only has the new pass. The ticket gets closed. The same share comes back the next day. Reading is cheap. A rerun is expensive when the reason was never written down.
+`WaitFee` does the same click, then builds `new WebDriverWait(driver, Duration.ofSeconds(5))`. `until(ExpectedConditions.visibilityOfElementLocated(By.id("fee")))` returns when the fee is visible. If it shows early, the leftover time is not slept. If it shows late, the poll, about 500 milliseconds, keeps ignoring the miss until the limit. `assertEquals("80", fee.getText())` runs on the element the wait returned. A second `findElement` opens the race again.
 
-The second program shows a value of its own. Inside `check`, `own` starts at 0, adds 1, and matches 1. Each call has a new local. The first call is `pass`. The second call is `pass` too, because it does not see the first value. The two checks no longer share. The product is still the same. The difference is the scope of the data. The shared field lived outside the method. The own field lives inside the method.
+If the fee is still not visible at five seconds, `TimeoutException` arrives, and the message writes `By.id: fee`. That failure is not a flake when the product removed the fee. It is the right failure, because the condition never became true. A flake is when the same condition is sometimes met in time and sometimes missed after a sleep. The wait brings both runs onto one rule: be visible, or say timeout.
 
-### Sleep and animation are flakes too
+### Read the line before the rerun
 
-A fixed sleep is a flake because the machine's speed is not the same on every run. Sometimes the element arrives during the sleep and the check passes. Sometimes it arrives later and the check fails. The product did not change. In an animation the button is visible but still sliding. The click hits a box that is now empty. Sometimes the animation has already finished and the click lands. Then it is green. Again, green does not prove the product is fine.
+If the first line of the failure is `NoSuchElementException` and the code has `Thread.sleep(2000)`, the cause is the sleep. Deleting that line and looking at green is not a cause. If `WaitFee` still fails once, read the message. A timeout means the fee was absent. A text other than `80` means the product's number changed. Those are different questions. Sleep had mixed them into one exception.
 
-This lesson's program does not show those two with a clock, because a clock can move on every run. The shared counter shows the same point with fixed numbers. Write the cause: sleep, animation, or shared data. Then remove that cause. Look at a rerun after that, not before. No browser starts. There is no sleep call here.
-
-| | Shared counter | Own value |
+| | Thread.sleep | WebDriverWait |
 | --- | --- | --- |
-| What it is | Two checks add to one int | Each check keeps a local |
-| Syntax | `shared = shared + 1` twice | `own = 0` inside the method |
-| When to use | To show the fail in this lesson | When each check should stand alone |
-| Speed or memory | One int, but the total is 2 and it fails | One int per call, and both pass |
-| Common pitfall | Treating a green rerun as proof about the product | Leaving the field outside the method |
+| What it is | A fixed gap that does not look at the page | A poll of visibility |
+| Syntax | `Thread.sleep(2000)` | `new WebDriverWait(driver, Duration.ofSeconds(5))` |
+| When you use it | Do not use it in this chapter | When the fee shows up late |
+| Speed or memory | Every run sleeps the whole gap, and can still miss | If it is true early, the leftover time is not slept |
+| Common pitfall | Treating a green rerun as proof of the product | A limit so long that a missing fee stops the suite |
 
-Pick an own value when two checks must not change each other's data. The shared counter fails in this lesson. A rerun that goes green does not prove the product is fine.
+For a fee flake, pick `WebDriverWait`, because the result follows visibility. `Thread.sleep` passes and throws `NoSuchElementException` on the same product.
 
 ## Example
 
-The first program adds twice on one counter. Guess the print before you read it.
+`SleepFee` is the test that moves.
 
-```java SharedCount.java run
-public class SharedCount {
-    public static void main(String[] args) {
-        // two checks add to one shared counter, so the expected 1 fails
-        int shared = 0;
-        shared = shared + 1;
-        shared = shared + 1;
-        if (shared == 1) {
-            System.out.println("pass");
-        } else {
-            System.out.println("fail");
-        }
+```java
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class SleepFee {
+    private WebDriver driver;
+
+    @Test
+    void feeShowsUp() throws Exception {
+        driver.findElement(By.id("show-fee")).click();
+        Thread.sleep(2000);
+        assertEquals("80", driver.findElement(By.id("fee")).getText());
     }
 }
 ```
 
-**Expected output**
+`WaitFee` does the same check with a condition.
 
-```output
-fail
-```
+```java
+import java.time.Duration;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-After two adds, `shared` is 2. The expected value was 1, so the print is `fail`. The product did not change. The data was shared. No browser started. This is not command output.
+public class WaitFee {
+    private WebDriver driver;
 
-The second program gives each check its own number. Guess both lines before you read them.
-
-```java OwnCount.java run
-public class OwnCount {
-    static String check() {
-        int own = 0;
-        own = own + 1;
-        if (own == 1) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // each check keeps its own value, so both pass
-        System.out.println(check());
-        System.out.println(check());
+    @Test
+    void feeShowsUp() {
+        driver.findElement(By.id("show-fee")).click();
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        WebElement fee = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("fee")));
+        assertEquals("80", fee.getText());
     }
 }
 ```
 
-**Expected output**
+If the fee arrives after two seconds, what does the sleep give, and what does the wait do? Guess first. Both lines are samples.
 
 ```output
-pass
-pass
+org.openqa.selenium.NoSuchElementException: no such element: By.id: fee
+WaitFee.feeShowsUp PASSED
 ```
 
-Each call starts `own` at 0 and takes it to 1. Both lines are `pass`. The first call does not touch the second. No browser starts. This is the fix for the shared counter, not a rerun.
+The first line is `SleepFee`. `Thread.sleep(2000)` ended, the fee was not there yet, and `findElement` did not find the node. The product did not change `80`. The second line is `WaitFee`. `until` polled until visibility, `getText` returned `80`, and the assert stayed quiet. On the next run, if the fee arrives early, `SleepFee` can pass too. That green does not prove the product is fine. The wait keeps one rule at both speeds.
 
-Try it yourself. Add three checks on the shared counter, and keep the expected value at 1. What prints?
+Try it yourself. The fee never becomes visible within five seconds. Is `WaitFee` a flake or a real failure?
 
 :::answer
-`fail`. Three adds make a total of 3, and 3 is never 1. More checks push the share further away. The fix is that each check keeps its own number. One green rerun does not prove that total is fine.
+It is a real failure. `TimeoutException` says the visibility of `By.id: fee` never became true within five seconds. The product did not show the fee, so the result is not moving. A flake is when the same code passes and fails with no product change. Sleep does that. A timeout says the same thing on the next run.
 :::
 
 ## Common mistakes
 
-- Rerunning at once without reading the failure.
-- Treating a green rerun as proof that the product is fine.
-- Treating a fixed sleep as the cure for a flake. It is a cause.
-- Leaving two checks on one counter, one row, or one coupon.
-- Clicking during an animation and calling the motion a product bug.
+- Leaving `Thread.sleep(2000)` after every click, then hiding the flake by raising the number.
+- Seeing a green rerun and deleting the old `NoSuchElementException`.
+- Dropping the element the wait returned and calling `findElement` again at once.
+- Stretching the timeout to twenty seconds, so a missing fee stops every run.
+- Treating an animation or a shared row as sleep. Those are different outside causes, not a clock.
 
 ## Summary
 
-- **Flaky.** The check passes and fails with no product change.
-- **Three causes.** A fixed sleep, an animation, and shared data. The program shows shared data.
-- **Fail.** Two checks add to one counter, the total is 2, and the print is `fail`.
-- **Own value.** Each check keeps its own 1, so the print is `pass` then `pass`.
-- **Rerun.** A rerun that goes green does not prove the product is fine. Read the failure first.
+- **Flaky.** A check that passes and fails with no product change is flaky.
+- **Sleep.** `Thread.sleep(2000)` pauses for a fixed gap and does not look at the fee.
+- **Miss.** A late fee throws `NoSuchElementException`, with no product change.
+- **Wait.** `WebDriverWait` polls until visibility and reads `80` from that element.
+- **Rerun.** A green rerun does not make the old failure false. Read the line first.
 
-The next chapter is Cross-Browser Checks. There the same case is written against several browser names.
+The next chapter is Cross-Browser, where the browser name is written with the result.
 
 ## Practice
 
-1. Two checks each add one to a shared counter, and the expected value is 1. What is the result, and why is the product not at fault?
+1. The fee sometimes arrives before two seconds and sometimes after. Why is `SleepFee` flaky?
 
 :::answer
-The print is `fail`, because the total is 2. The product did not change. The second check added one more on top of the first value. A green rerun can show pass when the counter resets. That does not prove the product is fine.
+On both runs the product is going to show the same `80`. `Thread.sleep(2000)` does not look at the page. The early run passes. The late run throws `NoSuchElementException` on `findElement(By.id("fee"))`. The code and the product are the same, and the result is different. That is the flake.
 :::
 
-2. Each check starts its own `own` at 0. What do two calls print?
+2. Why does a green rerun not prove that `SleepFee` is fine?
 
 :::answer
-`pass` then `pass`. Each call's local reaches 1 and matches 1. The second call does not see the first number. That is the fix for the share. No browser starts.
+Green this time says the fee arrived inside two seconds. The earlier failure said two seconds were not enough. Both can be true, because sleep is not a condition. `WaitFee` waits for visibility, so early and late both land on one rule. Read the failure line before the rerun.
 :::
 
 ## Interview Q&A
@@ -155,23 +151,23 @@ The print is `fail`, because the total is 2. The product did not change. The sec
 :::qa
 What is a flaky test?
 ---
-A flaky test is a check that passes and fails with no product change. The build and the code stay the same. The result changes because the check trusted a sleep, an animation, or shared data. The product is at fault when every run shows the same fail. One wobble is still only a suspect flake.
+A flaky test is the check that sometimes passes and sometimes fails with no product change. The build stays the same and the result changes. `Thread.sleep(2000)` is one such cause, because the fee sometimes arrives inside the gap and sometimes after it. A green rerun does not prove the product is fine. It only showed that this run had enough time.
 :::
 
 :::qa
-Why does the shared counter fail?
+Which wait do you write instead of Thread.sleep?
 ---
-Two checks each add one to the same int. After the first, the number is 1. The second makes it 2. The check wanted 1, so the print is fail. When each check keeps its own local, both pass. The product is the same in both programs. The difference is the scope of the data.
+`new WebDriverWait(driver, Duration.ofSeconds(5))` and `until(ExpectedConditions.visibilityOfElementLocated(By.id("fee")))`. On an early fee the wait does not sleep the leftover time. On a late fee it polls, and it does not throw `NoSuchElementException` at once. `assertEquals("80", fee.getText())` runs on that same element. After the limit, `TimeoutException` writes the `By` name.
 :::
 
 :::qa
-Why does a green rerun not prove the product is fine?
+How is TimeoutException different from a flake?
 ---
-A green rerun only says the check passed on this run. It does not erase the earlier fail. The counter may have reset, the animation may have stopped this time, or the sleep may have been long enough this time. Read the fail line first and write the cause. Look at a rerun after that. Do not treat it as proof.
+A timeout arrives when the fee is never shown within five seconds. That result stays the same on the next run, when the product removed the fee. A flake is when the sleep check sometimes passes and sometimes misses, with no product change. A timeout is a real failure. Sleep is a moving failure. Do not mix the two in one ticket.
 :::
 
 :::qa
-Why are a fixed sleep and an animation flakes?
+Why not rerun before reading the failure?
 ---
-The machine's speed is not the same on every run, so a fixed sleep sometimes catches the element and sometimes does not. In an animation the button is visible but still moving, and the click lands on the old spot. Sometimes the click lands. In both, the product can stay the same. This lesson's program does not run a clock. The shared counter shows the same point with fixed numbers.
+The rerun can go green when the fee arrives early this time. The log keeps only the new pass, and the old `NoSuchElementException` disappears. The ticket closes. The same `Thread.sleep(2000)` comes back the next day. Read the failure line first, replace the sleep with `WebDriverWait`, and then run it.
 :::

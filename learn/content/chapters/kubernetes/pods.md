@@ -88,7 +88,7 @@ demo-web   1/1     Running   0          12s
 
 `1/1` ka matlab ek manga hua container ready hai. AGE sample number hai.
 
-`describe` status word se aage reason dikhata hai. Neeche ka text example output hai. kubectl yahan nahi chal raha.
+`describe` status word se aage reason dikhata hai.
 
 ```output
 Name:         demo-web

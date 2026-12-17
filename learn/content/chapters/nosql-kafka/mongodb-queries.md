@@ -157,7 +157,7 @@ Name aur price rehte hain. Chef aur spice hat jaate hain. Full line mein chaar f
 :::qa
 Filter aur projection alag kaise hain?
 ---
-Filter rows choosta hai. Asha ki do rows aati hain aur Kabir ki nahi. Projection fields choosti hai. Idli se name aur price rehte hain, chef aur spice nahi. Galat filter sum 290 bana deta hai. Galat projection extra naam bhej deti hai ya amount hata kar sum tod deti hai. Dono bugs alag hain.
+Filter rows chunta hai. Asha ki do rows aati hain aur Kabir ki nahi. Projection fields chunti hai. Idli se name aur price rehte hain, chef aur spice nahi. Galat filter sum 290 bana deta hai. Galat projection extra naam bhej deti hai ya amount hata kar sum tod deti hai. Dono bugs alag hain.
 :::
 
 :::qa

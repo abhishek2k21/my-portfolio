@@ -60,22 +60,18 @@ Looking from `~/demo` is the practice. `4242` is a tutorial PID. Confirm CMD fir
 ps -ef
 ```
 
-The text below is example output, not a live server.
-
 ```output
 UID          PID    PPID  C STIME TTY          TIME CMD
 dev         4242    4100  0 10:00 ?        00:00:00 demo-worker
 ```
 
-Send `-15` first. When the signal is delivered, often nothing is printed. The text below is example output, not a live server.
+Send `-15` first. When the signal is delivered, often nothing is printed. 
 
 ```bash stop-demo.sh
 ps -p 4242 -o pid,stat,cmd
 kill -15 4242
 ps -p 4242 -o pid,stat,cmd
 ```
-
-The text below is example output, not a live server.
 
 ```output
   PID STAT CMD

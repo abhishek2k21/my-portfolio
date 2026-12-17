@@ -61,14 +61,12 @@ git push -u origin feature/menu
 gh pr create --base main --head feature/menu --title "Add dal" --body "Demo change for review."
 ```
 
-The text below is example output, not a live server.
-
 ```output
 branch 'feature/menu' set up to track 'origin/feature/menu'.
 https://github.com/demo-org/demo-repo/pull/12
 ```
 
-This is the shape of a workflow. This site does not start the job. The text below is example output, not a live server.
+This is the shape of a workflow. This site does not start the job. 
 
 ```yaml check.yaml
 name: check
@@ -85,8 +83,6 @@ jobs:
       - name: unit
         run: echo demo
 ```
-
-The text below is example output, not a live server.
 
 ```output
 unit

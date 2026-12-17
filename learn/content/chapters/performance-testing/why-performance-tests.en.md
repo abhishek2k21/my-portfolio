@@ -4,7 +4,7 @@ slug: why-performance-tests
 section: performance-testing
 description: "A performance test asks how the system behaves under a chosen load. The 100 users and the 1 percent on this page are lesson numbers, not a measurement."
 tags: ["performance", "load", "stress"]
-code: java
+code: none
 template: concept
 ---
 
@@ -22,7 +22,7 @@ Tiny example: the lesson question for load is the line `100 users, error rate un
 
 ### The question comes before the tool
 
-A performance test starts when the question is already written. The question has two parts: how many users, and which limit. Users here are not people. Users are scripts that send a request. A tool calls them a virtual user. So 100 users means 100 scripts. No tool starts on this page. You only learn the shape of the question. A graph is useful when you already know what pass means. Without a limit, the word fast becomes a feeling, and a feeling changes for every reader.
+A performance test starts when the question is already written. The question has two parts: how many users, and which limit. Users here are not people. Users are scripts that send a request. A tool calls them a virtual user. So 100 users means 100 scripts. You learn the shape of the question. A graph is useful when you already know what pass means. Without a limit, the word fast becomes a feeling, and a feeling changes for every reader.
 
 ### Load is the expected count
 
@@ -30,7 +30,7 @@ Load means you hold the expected count steady. The expected count is the number 
 
 ### Stress goes past the limit
 
-Stress goes past the expected count. The reason is that you want to see the first thing that breaks. The break can be an error, a timeout, or a very slow response. Stress is not the daily test. The daily question is load, small and repeatable. You run stress when you are looking for the limit. Adding more users after errors climb makes that question muddy. You stop first and see which signal broke. That run does not happen on this page. You only keep the name separate so the report does not answer the wrong question.
+Stress goes past the expected count. The reason is that you want to see the first thing that breaks. The break can be an error, a timeout, or a very slow response. Stress is not the daily test. The daily question is load, small and repeatable. You run stress when you are looking for the limit. Adding more users after errors climb makes that question muddy. You stop first and see which signal broke. You keep the name separate so the report does not answer the wrong question.
 
 ### Soak is time, and a spike is a jump
 
@@ -50,49 +50,16 @@ Every number on this page is a lesson assumption. 100 users and an error rate un
 
 ## Example
 
-The first program prints four names, one question on each line. Before the output, guess: what is the first name?
-
-```java LoadKinds.java run
-public class LoadKinds {
-    public static void main(String[] args) {
-        // four names, one performance question each
-        System.out.println("load");
-        System.out.println("stress");
-        System.out.println("soak");
-        System.out.println("spike");
-    }
-}
-```
-
-**Expected output**
+The four lines below are a lesson sample. 100 users and 1 percent are lesson numbers. Guess the name on the first line.
 
 ```output
-load
-stress
-soak
-spike
+load: 100 users, error rate under 1 percent
+stress: past that count
+soak: hold the count
+spike: jump the count
 ```
 
-The first line is `load`, the question at the expected count. The second is `stress`, past that count. The third is `soak`, a long time. The fourth is `spike`, a sudden jump. The program does not start a tool. It only keeps the four names apart so you do not fold them into one word.
-
-The second program prints the lesson question for load. 100 and 1 percent are lesson numbers, not a measurement. What will the whole line be?
-
-```java LoadQuestion.java run
-public class LoadQuestion {
-    public static void main(String[] args) {
-        // lesson question for load, not a measured result
-        System.out.println("100 users, error rate under 1 percent");
-    }
-}
-```
-
-**Expected output**
-
-```output
-100 users, error rate under 1 percent
-```
-
-The line has the count and the error-rate limit. Both are lesson numbers. This is not a table from a run, and it is not a company's traffic. If you write only `100 users`, the limit disappears and fast becomes a feeling again.
+The first line is `load`, the question at the expected count, and the error-rate limit sits on that same line. The second is `stress`, past that count. The third is `soak`, a long time. The fourth is `spike`, a sudden jump. The four names stay apart so you do not fold them into one word. 100 and 1 percent are lesson numbers. This is not a company's traffic. If you write only `100 users`, the limit disappears and fast becomes a feeling again.
 
 Try it yourself. The load count is 40 and the error-rate limit stays at 1 percent. What is the line, and what kind of number is 40?
 
@@ -149,7 +116,7 @@ Load holds the expected count steady. Stress goes past that count. Soak holds th
 :::qa
 Why can you not call 100 users and 1 percent a result?
 ---
-Both are lesson numbers on this page. No tool ran here, and no company's traffic was measured. You say that in this lesson the load question is 100 users and an error rate under 1 percent. When a team gives a real target, the number changes. Until then the label stays lesson.
+Both are lesson numbers on this page. They were not measured from a company's traffic. You say that in this lesson the load question is 100 users and an error rate under 1 percent. When a team gives a real target, the number changes. Until then the label stays lesson.
 :::
 
 :::qa

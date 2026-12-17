@@ -90,7 +90,7 @@
       <p class="kicker"><a href="../">Docker</a> · Chapter 6 of 8</p>
       <p class="lede">Compose ek YAML se kai containers, network, aur volume start karta hai. depends_on ready ka wait nahi karta.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=docker">docker</a> <a class="tag" href="../../../search/?tag=compose">compose</a> <a class="tag" href="../../../search/?tag=yaml">yaml</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-services-naam-aur-project">Services, naam, aur project</a></li><li><a href="#hi-dependson-ready-kyun-nahi">depends_on ready kyun nahi</a></li><li><a href="#hi-up-down-aur-ek-host">up, down, aur ek host</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -135,7 +135,6 @@ networks:
   shop:</code></pre></figure>
 <p><code>depends_on</code> ki list yahan <code>service_started</code> jaisa order hai. Healthy alag <code>healthcheck</code> maangta hai. Neeche ka text example output hai, live server nahi.</p>
 <figure class="code"><figcaption><span>compose-up.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker compose up -d</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Network shop created
 Container web started
 Container api started</code></pre></figure>
@@ -213,7 +212,6 @@ networks:
   shop:</code></pre></figure>
 <p>The <code>depends_on</code> list here is start order, like <code>service_started</code>. Healthy needs a separate <code>healthcheck</code>. The text below is example output, not a live server.</p>
 <figure class="code"><figcaption><span>compose-up.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker compose up -d</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Network shop created
 Container web started
 Container api started</code></pre></figure>

@@ -54,6 +54,24 @@ One saved request does not remember an order. Save create alone, read alone, and
 }
 ```
 
+The read request has its own shape. The method is GET and the url is card 1.
+
+```json
+{
+  "name": "read",
+  "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+      "raw": "https://example.com/cards/1",
+      "protocol": "https",
+      "host": ["example", "com"],
+      "path": ["cards", "1"]
+    }
+  }
+}
+```
+
 | | Collection | Folder |
 | --- | --- | --- |
 | What it is | A named list of requests | The requests for one job |
@@ -175,7 +193,7 @@ A runner reads the list from top to bottom. There is no hidden sort. Create is f
 :::
 
 :::qa
-Why does delete first print reject, and did Postman run?
+Why does the request JSON write the method and the url?
 ---
-Delete needs a card to remove, and create has not run, so the method returns reject. The Postman window does not open here. The JSON is only a shape. The build does not call a server, so every machine prints the same three names and the same reject.
+The folder name calls the list. It does not say the call is GET or that the path is `/cards/1`. The method and the url stay inside the request, so the next person can read the same card. The name read is not enough, because a name does not state the behaviour.
 :::

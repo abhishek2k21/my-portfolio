@@ -4,7 +4,7 @@ slug: scenarios
 section: performance-testing
 description: "Scenario ek path hai jo chune hue count pe chalta hai. Path same rehta hai. Count sawal badalta hai. 10, 50, 100, aur 20 lesson numbers hain."
 tags: ["scenario", "load", "soak"]
-code: java
+code: none
 template: concept
 ---
 
@@ -30,7 +30,7 @@ Path scenario ki identity hai. Checkout ka matlab cart se order tak ki request h
 
 ### Soak wahi path, ek count
 
-Soak naya path nahi hai. Soak wahi checkout hai, count 20 pe ruka hua. Count climb nahi karta. Sawal time ka hai, size ka nahi. Is page pe ghante nahi chalte. Program sirf line `soak checkout 20` print karta hai taaki aap dekh sako ki path wahi hai aur count ek hai. 20 bhi lesson number hai. Agar aap soak mein count 10 se 100 tak badalte ho, to woh soak nahi raha. Woh doosra scenario ban gaya, jismein size bhi badal raha hai. Naam alag rakho. Path alag mat karo jab tak aap jaan boojh kar naya sawal na likho.
+Soak naya path nahi hai. Soak wahi checkout hai, count 20 pe ruka hua. Count climb nahi karta. Sawal time ka hai, size ka nahi. Soak ki line `soak checkout 20` path ko wahi rakhti hai aur count ko ek hi number pe rakhti hai. 20 bhi lesson number hai. Agar aap soak mein count 10 se 100 tak badalte ho, to woh soak nahi raha. Woh doosra scenario ban gaya, jismein size bhi badal raha hai. Naam alag rakho. Path alag mat karo jab tak aap jaan boojh kar naya sawal na likho.
 
 ### Lesson word usi line pe
 
@@ -46,51 +46,20 @@ Word `lesson` footnote mein nahi hai. Woh usi line pe hai jis pe count hai. Foot
 
 Same path aur naya count chuno jab aap size ka sawal padh rahe ho, kyunki tab sirf count badla hai aur path pehle jaisa hai.
 
-Is page ke 10, 50, 100, aur 20 lesson assumptions hain. Inhe kisi company ke sale day ka number mat banao. Koi tool yahan start nahi hua.
+Is page ke 10, 50, 100, aur 20 lesson assumptions hain. Inhe kisi company ke sale day ka number mat banao.
 
 ## Example
 
-Pehla program checkout ko teen counts pe print karta hai. Har line pe lesson hai. Teesri line kya hogi?
-
-```java CheckoutCounts.java run
-public class CheckoutCounts {
-    public static void main(String[] args) {
-        // one path at three lesson counts
-        System.out.println("checkout 10 lesson");
-        System.out.println("checkout 50 lesson");
-        System.out.println("checkout 100 lesson");
-    }
-}
-```
-
-**Expected output**
+Neeche wali lines ek lesson sample hain. Teesri line ka count kya hai, yeh guess karo.
 
 ```output
 checkout 10 lesson
 checkout 50 lesson
 checkout 100 lesson
+soak checkout 20 lesson
 ```
 
-Path teenon lines pe `checkout` hai. Count 10, phir 50, phir 100 hai. Word `lesson` har line pe hai. 10, 50, aur 100 lesson numbers hain, measurement nahi. Program koi load tool start nahi karta. Woh sirf yeh dikhata hai ki path same hai aur count sawal badalta hai.
-
-Doosra program wahi path soak ke liye rakhta hai. Count 20 hai. Line kya hogi?
-
-```java SoakHold.java run
-public class SoakHold {
-    public static void main(String[] args) {
-        // the same path held at one lesson count
-        System.out.println("soak checkout 20");
-    }
-}
-```
-
-**Expected output**
-
-```output
-soak checkout 20
-```
-
-Line soak kehti hai, path checkout hai, count 20 hai. Count climb nahi kar raha. 20 lesson number hai. Yeh ghante ka run nahi hai. Yeh label hai ki same path ek count pe held hai.
+Path pehli teen lines pe `checkout` hai. Count 10, phir 50, phir 100 hai. Word `lesson` har line pe hai. 10, 50, aur 100 lesson numbers hain, measurement nahi. Path same hai aur count sawal badalta hai. Chauthi line soak kehti hai, path checkout hai, count 20 hai. Count climb nahi kar raha. 20 bhi lesson number hai. Yeh label hai ki same path ek count pe held hai.
 
 Khud try karo. Checkout ko 50 pe hi rakho aur word lesson hata do. Line padhne wala kya galat samajh sakta hai?
 
@@ -127,7 +96,7 @@ Path dono mein checkout hai, isliye scenario ki identity same hai. Count 10 se 1
 2. `soak checkout 20` mein count climb kyun nahi karta?
 
 :::answer
-Soak wahi path ko ek count pe pakadta hai. Sawal time ka hai, size badalne ka nahi. 20 lesson number hai. Agar count 10 se 100 tak badle, to woh naya scenario ban jaata hai. Is page pe ghante ka run nahi hota. Line sirf label hai.
+Soak wahi path ko ek count pe pakadta hai. Sawal time ka hai, size badalne ka nahi. 20 lesson number hai. Agar count 10 se 100 tak badle, to woh naya scenario ban jaata hai. Line sirf label hai.
 :::
 
 ## Interview Q&A
@@ -147,7 +116,7 @@ Do changes ek saath hon to result yeh nahi kehta ki dheera kis change ki wajah s
 :::qa
 10, 50, aur 100 ko peak kyun nahi kehte?
 ---
-Teeno lesson numbers hain. Koi tool yahan chala nahi, aur koi company ka traffic measure nahi hua. Word lesson har line pe hai taaki number akela measurement na lage. Jab team real target de, tab count badalta hai. Tab tak aap kehte ho checkout at this count, lesson.
+Teeno lesson numbers hain. Kisi company ka traffic measure hoke yeh numbers nahi bane. Word lesson har line pe hai taaki number akela measurement na lage. Jab team real target de, tab count badalta hai. Tab tak aap kehte ho checkout at this count, lesson.
 :::
 
 :::qa

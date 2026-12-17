@@ -2,146 +2,146 @@
 title: "Locators"
 slug: locators
 section: ui-automation
-description: "Locator woh string hai jo ek element dhoondhti hai. Pehle stable id, phir data-test, phir chhota CSS, phir text."
+description: "Locator woh By hai jo ek element dhoondhta hai. Pehle By.id, phir data-test wala cssSelector. Absolute XPath reject hota hai."
 tags: ["locator", "css", "xpath"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Bina locator ke script login button tak pahunchti hi nahi. Browser tool se copy kiya hua absolute path agle din toot jaata hai, kyunki beech mein ek div aa jaaye to har index khisak jaata hai. Interviewer order poochta hai: stable id, phir data-test, phir chhota CSS, phir text. Asli job mein login button ka id team khud rakhti hai, aur check wahi chhoti string use karti hai. Is chapter mein koi browser start nahi hota, aur program sirf woh string chunta hai aur print karta hai.
+Bina locator ke `findElement` ko pata nahi hota ki kaun sa button chahiye, isliye script login tak pahunchti hi nahi. Browser tool se copy kiya hua absolute path agle din toot jaata hai, kyunki beech mein ek div aa jaaye to har index khisak jaata hai. Interviewer yeh order poochta hai: pehle stable id, phir data-test, phir chhota CSS, phir text. Asli job mein team login button ka id khud rakhti hai, aur check `By.id` se usi button ko pakadti hai. Galat By do buttons se match kar jaata hai, aur click galat jagah pad jaata hai.
 
 ## Definition
 
-Locator woh string hai jo page par ek element ko dhoondhti hai. English mein isi string ko locator kehte hain. Yeh click nahi hai aur yeh button ka visible text bhi nahi hai. Yeh sirf woh pata hai jisse find ek element tak jaati hai.
+Locator woh `By` hai jo page par ek element ko dhoondhta hai. English mein isi object ko locator kehte hain. Yeh click nahi hai, aur yeh button par dikhta hua text bhi nahi hai. Yeh woh pata hai jise `findElement` ek element tak le jaata hai.
 
-Chhota example login button hai. Jab id maujood ho to string `css #login-button` hoti hai. Jab woh id missing ho to agla string `css [data-test=login]` hota hai. Dono mein se ek string usi ek button ko chunti hai. Doosra element is string se match nahi hona chahiye.
+Chhota example login button hai. Id stable ho to call `By.id("login-button")` hoti hai. Id missing ho to call `By.cssSelector("[data-test=login]")` hoti hai. `By.xpath("/html/body/div[1]/div[2]/button")` woh absolute path hai jise yeh chapter reject karta hai, kyunki ek inserted div us path ko purane slot par bhej deta hai.
 
 ## How it works
 
-### Ek string sirf ek element ke liye
+### findElement pehla match lautaata hai
 
-Find string ko page par lagati hai. Jo element milta hai, agla kaam usi par hota hai. Agar string do buttons se mil jaaye to click ko chunna padta hai, aur woh galat button daba sakta hai. Isliye string itni tight honi chahiye ki ek hi element bache. HTML ka rule hai ki ek page par ek id ek hi baar aaye. `login-button` doosre button par copy nahi hota. Is chapter mein koi browser start nahi hota. Yahan koi command output nahi hai, kyunki Chrome khulta hi nahi. Program fixed string print karta hai, aur wahi output har run par same rehta hai.
+`driver.findElement` `By` ko page par lagata hai aur pehla match lautaata hai. Agla kaam, jaise `click` ya `sendKeys`, usi `WebElement` par hota hai. Agar `By` do buttons se mil jaaye to pehla element aa sakta hai, aur click galat button daba sakta hai. Isliye `By` itna tight hona chahiye ki ek hi element bache. HTML ka rule yeh hai ki ek page par ek id ek hi baar aaye. `login-button` doosre button par copy nahi hota. Class style ke liye hoti hai, aur kai elements par same class reh sakti hai. Id ka contract alag hai: ek page, ek naam. Test us contract par tabhi tik sakti hai jab naam kal bhi wahi rahe.
 
-Locator ko user ke kaam se jodo, page ke accident se nahi. Login karna kaam hai. Upar wala teesra div accident hai. Accident kal badal jaata hai. Kaam wahi rehta hai. Jo string accident par tiki ho, woh agle layout par galat element pakad leti hai. Jo string kaam par tiki ho, woh layout ke wrapper se bach jaati hai.
+Locator ko user ke kaam se jodo. Page ke accident se mat jodo. Login karna kaam hai. Upar wala teesra div accident hai. Accident kal badal jaata hai, aur kaam wahi rehta hai. Jo `By` accident par tika ho, woh agle layout par galat element pakad leta hai. Jo `By` kaam par tika ho, woh wrapper div se bach jaata hai.
 
-### Pehle stable id kyun
+### By.id pehli choice kyun hai
 
-Order ki pehli choice stable id hai. Stable ka matlab yeh hai ki team ne woh naam jaan boojh kar rakha hai. Build har load par naya random id nahi banati. `#login-button` parents ka naam nahi leta. Designer upar ek wrapper div daal de to bhi id wahi rehti hai. Button wahi element rehta hai. String nahi tootti. Random id, jaise `button-9f3a`, agle build mein badal jaati hai. Syntax id wala hone se woh stable nahi ban jaati. Id tabhi pehli choice hai jab kal bhi wahi naam rahe.
+`By.id("login-button")` element ki apni pehchaan maangta hai. Is call mein parent ka naam nahi hai. Designer upar ek wrapper div daal de to bhi id wahi rehti hai, aur button wahi element rehta hai. Call nahi tootti. Random id, jaise `button-9f3a`, agle build mein badal jaati hai. Sirf id wali call us naam ko stable nahi banaati. Id tab pehli choice hai jab team ne naam jaan boojh kar rakha ho, aur build har load par naya id na banaye. Jab product id ko generate kare, tab test ko us id par zor nahi dena chahiye. Tab agla `By` aata hai.
 
-Id isliye pehli hai kyunki woh element ki apni pehchaan hai. Class style ke liye hoti hai aur kai elements par same class ho sakti hai. Id ka contract alag hai. Ek page, ek naam. Test us contract par tik sakti hai. Jab product woh contract tod de aur id ko generate kare, tab test ko id par zor nahi dena chahiye. Tab agla step aata hai.
+Id isliye pehli hai kyunki woh element ki property hai, layout ki list nahi. `findElement` us id ko seedha dhoondhta hai. Woh root se har div ko gin kar neeche nahi utarta. Ek naya banner upar aa jaaye to id wahi rehti hai. Index wala raasta us banner par khisak jaata hai. Yahi farak interview mein bolna hai.
 
-### Data-test, chhota CSS, phir text
+### data-test aur chhota CSS
 
-Jab id missing ho, ya id random ho, agla string `data-test` hai. Kai teams `data-testid` likhti hain. Dono attribute hain. Yeh style ki class nahi hai. Designer class ka naam badal sakta hai, aur test phir bhi attribute se button dhoondh leti hai. Lesson mein attribute ki value `login` hai, isliye string `css [data-test=login]` hai. CSS isliye kyunki id aur attribute dono ek hi chhoti likhaai mein aa jaate hain. `#login-button` id ke liye hai. `[data-test=login]` attribute ke liye hai. Dono seedhe padh lete hain.
+Jab id missing ho, ya id random ho, agla call `By.cssSelector("[data-test=login]")` hai. Kai teams `data-testid` likhti hain. Dono attribute hain. Yeh style ki class nahi hain. Designer class ka naam badal sakta hai, aur test phir bhi attribute se button dhoondh leti hai. Attribute ki value `login` isliye hai taaki woh user ke kaam ko bole, `div3` jaise slot ko nahi. CSS isliye hai kyunki id aur attribute dono ek hi chhoti call mein aa jaate hain. `By.id` id ke liye seedha method hai. `By.cssSelector` attribute ke liye seedha method hai. Dono ko padh kar element ka naam samajh aa jaata hai.
 
-Chhota CSS woh hai jo element ka apna naam le. Lamba CSS jo har div ko gin kar neeche utre, absolute path jitna hi kamzor hai. Index wala CSS, jaise `div:nth-child(3)`, tab badal jaata hai jab upar ek banner aa jaaye. Login button ka index nahi hona chahiye. List ka order alag sawal hai. Woh tab theek hai jab check order hi dekh rahi ho. Login ek fixed button hai, list ka teesra item nahi.
+Chhota CSS woh hota hai jo element ka apna naam leta hai. Lamba CSS har div ko gin kar neeche utarta hai, aur absolute path jitna hi kamzor hota hai. `div:nth-child(3)` tab badal jaata hai jab upar ek banner aa jaaye. Login button ka index nahi hona chahiye. List ka order alag sawal hai. Woh tab theek hai jab check order hi dekh rahi ho. Login ek fixed button hai, list ka teesra item nahi.
 
-Text aakhri choice hai. Button par likha `Login` badal kar `Sign in` ho sakta hai. Do buttons par same word ho sakta hai, jaise do jagah `Submit`. Text tab lo jab product ka wada hi woh words hon. Matlab button ko `Login` kehna hi check ka hissa ho. Copy badalti hai, isliye text order mein aakhri hai. Pehle id aur data-test try karo. Text se shuru mat karo.
+Text aakhri choice hai. `By.linkText("Login")` tab lo jab product ka wada hi woh words hon. Button par likha `Login` badal kar `Sign in` ho sakta hai. Do buttons par same word ho sakta hai, jaise do jagah `Submit`. Copy badalti hai, isliye text order mein aakhri hai. Pehle id aur data-test try karo. Text se shuru mat karo.
 
-### Absolute XPath ek inserted div par toot-ti hai
+### Absolute XPath ek inserted div par tootta hai
 
-Absolute XPath `/html/body/div[1]/div[2]/button` jaisa hota hai. Har step ek child ka index hai. Beech mein ek div insert ho to uske baad ka har index ek slot khisak jaata hai. Button product mein wahi kaam karta rehta hai. String purane slot par pahunchti hai. Woh slot ab banner ho sakta hai, ya khaali wrapper. Isliye path toot-ti hai. Button nahi toota. Browser ka tool aksar yahi lamba path de deta hai. Copy karna aasaan hai. Agle din ka fail bhi aasaan hai.
+`By.xpath("/html/body/div[1]/div[2]/button")` root se har child ka index likhta hai. Har step ek slot hai. Beech mein ek div insert ho to uske baad ka har index ek slot khisak jaata hai. Button product mein wahi kaam karta rehta hai. XPath purane slot par pahunchta hai. Woh slot ab banner ho sakta hai, ya khaali wrapper. Path toot jaata hai. Button nahi toota. Browser ka tool aksar yahi lamba path de deta hai. Copy karna aasaan hai, aur agle din ka fail bhi aasaan hai.
 
-Relative form `//` se shuru ho sakti hai. Woh root se har parent nahi likhti. Phir bhi is lesson mein id aur data-test ke liye CSS chhota aur seedha hai. Absolute path ko check mein mat bhejo. Agar review mein `/html` dikhe to ruk jao aur id ya data-test maango. Index wala CSS bhi usi wajah se rukna chahiye. Dono parent ke slot par tikte hain, element ke naam par nahi.
+Relative form `//` se shuru ho sakti hai. Woh root se har parent nahi likhti. Phir bhi is chapter mein id aur data-test ke liye `By.id` aur `By.cssSelector` chhote aur seedhe hain. Absolute path ko check mein mat bhejo. Review mein `/html` dikhe to ruk jao aur id ya `data-test` maango. Index wala CSS bhi usi wajah se rukna chahiye. Dono parent ke slot par tikte hain, element ke naam par nahi.
 
-| | Stable id | Absolute XPath |
+| | By.id | Absolute XPath |
 | --- | --- | --- |
 | Kya hai | Element ki apni pehchaan | Root se har child ka index |
-| Syntax | `css #login-button` | `/html/body/div[1]/button` |
-| Kab use karo | Id kal bhi wahi ho | Is lesson mein use mat karo |
+| Syntax | `By.id("login-button")` | `By.xpath("/html/body/div[1]/div[2]/button")` |
+| Kab use karo | Id kal bhi wahi ho | Is chapter mein use mat karo |
 | Speed ya memory | Ek attribute ka check | Root se har step, lambi string |
 | Common pitfall | Random generated id | Beech mein div aate hi tootna |
 
-Stable id chuno jab woh maujood ho aur random na ho. Ek inserted div us string ko nahi todta. Absolute XPath usi div par toot jaati hai.
+Stable id ho to `By.id` chuno, kyunki ek inserted div us call ko nahi todta. Absolute XPath usi div par toot jaata hai.
 
 ## Example
 
-Pehla program tab chalta hai jab id maujood ho. Print se pehle guess karo: kaun si string aayegi?
+`By` class `selenium-java` 4.27.0 ke andar aati hai. Neeche ki dependency us jar ko project mein laati hai.
 
-```java IdLocator.java run
-public class IdLocator {
-    public static void main(String[] args) {
-        // an id exists, so the locator is the css id
-        boolean hasId = true;
-        String locator = "css [data-test=login]";
-        if (hasId) {
-            locator = "css #login-button";
-        }
-        System.out.println(locator);
+```xml
+<dependency>
+  <groupId>org.seleniumhq.selenium</groupId>
+  <artifactId>selenium-java</artifactId>
+  <version>4.27.0</version>
+</dependency>
+```
+
+`LoginLocators` do calls dikhati hai. Pehli call stable id leti hai. Doosri call tab aati hai jab id missing ho. Teesri line woh absolute path hai jise check commit nahi karti. `driver` pehle se session ke paas hai. Session ka class agle chapter mein aayega.
+
+```java
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+
+public class LoginLocators {
+    public WebElement loginButton(WebDriver driver) {
+        // stable id, one element on the page
+        return driver.findElement(By.id("login-button"));
+    }
+
+    public WebElement loginWhenIdIsMissing(WebDriver driver) {
+        return driver.findElement(By.cssSelector("[data-test=login]"));
+    }
+
+    public By rejectedAbsolutePath() {
+        return By.xpath("/html/body/div[1]/div[2]/button");
     }
 }
 ```
 
-**Expected output**
+Id wale element ka attribute print karna ho to `getAttribute` usi `WebElement` par chalta hai.
+
+```java
+WebElement button = driver.findElement(By.id("login-button"));
+System.out.println(button.getAttribute("id"));
+```
+
+Print se pehle guess karo: kaun sa naam aayega? Neeche ka text sample hai.
 
 ```output
-css #login-button
+login-button
 ```
 
-`hasId` true hai. If ke andar string badal kar `css #login-button` ho jaati hai. Data-test wali line tab rehti jab if na chale. Yahan if chali, isliye print id wali string hai. Koi browser start nahi hua. Yeh command output nahi hai. Yeh program ka fixed print hai.
+`findElement` ne `By.id("login-button")` se button pakda, aur `getAttribute("id")` ne wahi naam diya. `By.cssSelector("[data-test=login]")` tab chalti hai jab yeh id page par ho hi nahi. `rejectedAbsolutePath` `/html` se shuru hota hai, isliye test us method ko call nahi karti. Ek naya div us path ke beech aa jaaye to xpath purane slot par chala jaata hai, aur id wali call wahi button pakadti rehti hai.
 
-Doosra program tab chalta hai jab id missing ho. Print se pehle guess karo.
-
-```java MissingId.java run
-public class MissingId {
-    public static void main(String[] args) {
-        // the id is missing, so the locator falls back to data-test
-        boolean hasId = false;
-        String locator = "css [data-test=login]";
-        if (hasId) {
-            locator = "css #login-button";
-        }
-        System.out.println(locator);
-    }
-}
-```
-
-**Expected output**
-
-```output
-css [data-test=login]
-```
-
-`hasId` false hai. If skip ho jaati hai. Jo string pehle se `locator` mein thi, wahi print hoti hai. Woh `css [data-test=login]` hai. Dono programs ka farak sirf boolean hai. Order wahi hai jo upar likha hai. Id ho to id. Id na ho to data-test. Text aur absolute path dono programs mein aate hi nahi.
-
-Khud try karo. `hasId` true ho aur koi data-test attribute bhi ho. Program 1 kaun si string print karega?
+Khud try karo. Page par `login-button` id bhi hai aur `data-test=login` bhi hai. Kaun si call pehle chalegi?
 
 :::answer
-`css #login-button`. Id maujood hai, isliye pehli choice wahi rehti hai. Data-test tab aata hai jab id missing ho. Dono attributes ek saath hon to bhi id jeetti hai, kyunki order mein woh pehle hai.
+`By.id("login-button")` pehle chalegi. Id maujood hai aur stable hai, isliye woh pehli choice rehti hai. `By.cssSelector("[data-test=login]")` tab aati hai jab id missing ho ya har build mein badal jaaye. Dono attributes ek saath hon to bhi id jeetti hai.
 :::
 
 ## Common mistakes
 
-- Browser tool se `/html/body/...` copy kar lena aur use hi locator maan lena.
-- Random id par test tikana, sirf isliye ki syntax `#` se shuru hoti hai.
+- Browser tool se `/html/body/...` copy kar lena aur use hi `By.xpath` bana dena.
+- Random id par `By.id` tika dena, sirf isliye ki call id wali hai.
 - Do `Submit` buttons par text locator laga dena, bina yeh dekhe ki doosra button bhi wahi word dikhata hai.
 - `div:nth-child` se login button chunna. Upar banner aate hi index badal jaata hai.
-- Ek hi string se do elements match hone dena, phir click par bharosa kar dena.
+- Ek hi `By` se do elements match hone dena, phir `click` par bharosa kar dena.
 
 ## Summary
 
-- **Ek string.** Locator woh string hai jo ek element ko dhoondhti hai, click ka poora kaam nahi.
-- **Pehli choice.** Stable id pehle aati hai, kyunki wrapper div us naam ko nahi todta.
-- **Doosri choice.** Id missing ho to `data-test` aata hai, aur CSS us attribute ko chhota likhta hai.
-- **Aakhri choice.** Text tab aata hai jab words khud check hon. Copy badalte hi woh toot sakta hai.
-- **Absolute path.** Root se likha hua index path ek inserted div par khisak jaata hai.
+- **Ek By.** Locator woh object hai jo `findElement` ko ek element tak le jaata hai.
+- **Pehli choice.** `By.id("login-button")` stable id maangta hai, aur wrapper div us naam ko nahi todta.
+- **Doosri choice.** Id missing ho to `By.cssSelector("[data-test=login]")` attribute se button dhoondhta hai.
+- **Aakhri choice.** Text tab aata hai jab words khud check hon, kyunki copy badal sakti hai.
+- **Reject.** Absolute `By.xpath` root se index likhta hai aur ek inserted div par khisak jaata hai.
 
-Agla chapter Selenium Setup hai. Wahan aap ek session ka shape dekhenge, bina Chrome khole.
+Agle chapter mein Selenium setup aayega, jahan session `ChromeDriver` se banta hai.
 
 ## Practice
 
-1. Login button par stable id `login-button` hai, aur page ke root se ek lamba path bhi copy ho sakta hai. Check kaun si string rakhe, aur kyun?
+1. Login button par stable id `login-button` hai, aur koi absolute path bhi copy ho sakta hai. Check kaun si call rakhe?
 
 :::answer
-`css #login-button`. Id stable hai, isliye woh pehli choice hai. Absolute path beech ke div par toot jaati hai. Data-test tab chahiye jab yeh id missing ho ya har build mein badal jaaye.
+`driver.findElement(By.id("login-button"))`. Id stable hai, isliye woh pehli choice hai. `By.xpath("/html/body/div[1]/div[2]/button")` beech ke div par toot jaata hai. `By.cssSelector("[data-test=login]")` tab chahiye jab yeh id missing ho ya har build mein badal jaaye.
 :::
 
-2. Id missing hai. Button par `data-test=login` hai, aur screen par text `Login` bhi dikhta hai. Agli string kya hai?
+2. Id missing hai. Button par `data-test=login` hai, aur screen par text `Login` bhi dikhta hai. Agli call kya hai?
 
 :::answer
-`css [data-test=login]`. Id gayi, isliye data-test aata hai. Text uske baad aata hai, kyunki copy badal sakti hai aur doosra button bhi `Login` keh sakta hai.
+`driver.findElement(By.cssSelector("[data-test=login]"))`. Id gayi, isliye data-test aata hai. Text uske baad aata hai, kyunki copy badal sakti hai aur doosra button bhi `Login` keh sakta hai. Absolute xpath is row mein aata hi nahi.
 :::
 
 ## Interview Q&A
@@ -149,23 +149,23 @@ Agla chapter Selenium Setup hai. Wahan aap ek session ka shape dekhenge, bina Ch
 :::qa
 Locator kya hai, aur yeh click se alag kaise hai?
 ---
-Locator woh string hai jo ek element ko dhoondhti hai. Click uske baad ka kaam hai. Bina string ke find ko pata hi nahi hota ki kaun sa button chahiye. Interview mein pehle string bolo, phir action. Dono ko ek shabd mat banao.
+Locator woh `By` hai jo ek element ko dhoondhta hai. `findElement` us `By` ko page par lagata hai aur `WebElement` lautaata hai. Click uske baad ka kaam hai. Bina `By` ke driver ko pata nahi hota ki kaun sa button chahiye. Interview mein pehle `By.id` bolo, phir action.
 :::
 
 :::qa
 Id, data-test, CSS, aur text ka order kyun hai?
 ---
-Stable id element ki apni pehchaan hai aur wrapper se nahi tootti. Id missing ya random ho to data-test aata hai, kyunki team ne woh attribute test ke liye rakha hota hai. Chhota CSS in dono ko seedha likhta hai. Text aakhri hai, kyunki copy badalti hai aur do buttons par same word ho sakta hai.
+Stable id element ki apni pehchaan hai aur wrapper se nahi tootti, isliye `By.id("login-button")` pehle aata hai. Id missing ya random ho to `By.cssSelector("[data-test=login]")` aata hai, kyunki team ne woh attribute test ke liye rakha hota hai. Chhota CSS in dono ko seedha likhta hai. Text aakhri hai, kyunki copy badalti hai aur do buttons par same word ho sakta hai.
 :::
 
 :::qa
-Absolute XPath ek naye div par kyun toot jaati hai?
+Absolute XPath ek naye div par kyun toot jaata hai?
 ---
-Absolute path root se har child ka index likhta hai. Beech mein ek div insert ho to uske baad ka har index ek slot khisak jaata hai. Button wahi rehta hai, lekin string purane slot par chali jaati hai. Isliye review mein `/html` dikhe to id ya data-test maango.
+`By.xpath("/html/body/div[1]/div[2]/button")` root se har child ka index likhta hai. Beech mein ek div insert ho to uske baad ka har index ek slot khisak jaata hai. Button wahi rehta hai, lekin xpath purane slot par chala jaata hai. Review mein `/html` dikhe to `By.id` ya data-test wala `cssSelector` maango.
 :::
 
 :::qa
-Random id par CSS id locator kyun kaafi nahi?
+Random id par By.id kyun kaafi nahi?
 ---
-`#` wala syntax tabhi mazboot hai jab naam kal bhi wahi ho. Build jo har load par naya id banaye, woh stable id nahi hai. Test agle run mein purana naam dhoondhti rahegi aur element missing lagega. Us case mein data-test ya koi jaan boojh kar rakha hua attribute lo.
+`By.id` tab mazboot hai jab naam kal bhi wahi ho. Build jo har load par naya id banaye, woh stable id nahi hai. Test agle run mein purana naam dhoondhti rahegi aur element missing lagega. Us case mein `By.cssSelector("[data-test=login]")` lo, ya koi aur attribute jo team ne jaan boojh kar rakha ho.
 :::

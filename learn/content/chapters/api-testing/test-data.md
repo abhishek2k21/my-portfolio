@@ -2,174 +2,175 @@
 title: "Test Data"
 slug: test-data
 section: api-testing
-description: "Test data woh row hai jise check use karta hai. Har case apni row lata hai. Shared row agle case ko pehle case pe tika deti hai."
-tags: ["test-data", "rows"]
-code: java
+description: "Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai."
+tags: ["test-data", "csvsource"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Ek shared naam Meera pe pehla case pass ho jaata hai. Doosra case Asha expect karta hai aur wahi naam padh leta hai, phir fail ya jhootha pass aata hai. Row case ke saath aani chahiye. Meera fee 40 ek row hai, aur Asha fee 50 doosri row hai. Asli job mein doosra test pehle test ka data padh kar flaky ho jaata hai, isliye har call apna name aur apna fee laati hai.
+Ek shared id pe pehla test card banata hai aur doosra test wahi id padh leta hai. Pehla test skip ho to doosre ke paas id 0 ya purana number reh jaata hai. Phir GET galat card maangta hai, aur naam Asha ki jagah Meera aa jaati hai. Har row apna id, apna name, aur apna fee laati hai. Asli job mein shared id suite ko flaky bana deti hai, isliye doosra test pehle test ka id nahi padhta. Interviewer poochta hai ki order badalne se result kyun nahi badalna chahiye.
 
 ## Definition
 
-Test data woh row hai jise check compare karta hai. English mein ise test data kehte hain. Har case apni row lata hai. Shared row agle case ko pehle case pe tika deti hai. Is page pe pehli row Meera aur fee 40 hai. Doosri row Asha aur fee 50 hai. Dono alag calls hain, aur dono pass kehti hain. Doosra program doosre case ko pehle case ka naam Meera padhata hai, jab expected Asha hai, isliye line fail hai. Chhota example: do pass lines, phir ek fail. Build kisi server ko call nahi karti.
+Test data woh row hai jise check compare karta hai. English mein ise test data kehte hain. Har case apni row lata hai. Shared id agle case ko pehle case pe tika deta hai.
+
+Is page pe `@CsvSource` do rows deta hai. Pehli row id 1, name Meera, aur fee 40 hai. Doosri row id 2, name Asha, aur fee 50 hai. REST Assured har row pe `/cards/` usi id se padhti hai. Doosra test pehle test ke response se id nahi nikalta. Chhota example do cards aur do calls dikhata hai, aur static id nahi rakhta.
 
 ## How it works
 
-### Row check ke andar aati hai, bahar se nahi
+### Row method ke argument mein aati hai
 
-Check ko name aur fee chahiye. Woh values call ke arguments hon to case khud complete hai. Aap `check("Meera", 40)` aur `check("Asha", 50)` ko alag chala sakte ho. Pehli call doosri ko nahi chhuti. Order badal bhi do to dono pass rehte hain, kyunki expected usi call ke andar hai. Shared variable ulta karta hai. Pehla case `saved` mein Meera likh deta hai. Doosra case `saved` padhta hai, apna Asha nahi. Expected Asha hai, actual Meera hai, result fail hai. Yahi dependence hai. Doosra case pehle case ke bina sach nahi bol sakta.
+`@ParameterizedTest` method ko har row pe ek baar chalata hai. `@CsvSource` woh rows text mein rakhta hai. `"1, Meera, 40"` pehli row hai. `"2, Asha, 50"` doosri row hai. JUnit columns ko `int id`, `String name`, aur `int fee` mein baantta hai. Method ke andar `get("/cards/" + id)` usi row ka card maangta hai. `body("name", equalTo(name))` usi row ka naam maangta hai. `body("fee", equalTo(fee))` usi row ka fee maangta hai.
 
-Dependence isliye buri hai kyunki pehla case skip ho to doosra ka data gayab ho jaata hai. Ya pehla case naam badal de to doosra bina galti ke fail ho jaata hai. Report yeh kehti hai doosra test toota, asal mein data shared tha. Apni row is jhoot ko rokti hai. Har call wohi values laati hai jinpe uska assert likha hai.
+Arguments isliye hain kyunki expected usi call ke andar hai. Aap rows ka order badal do to har call phir bhi apna card check karti hai. Pehli row doosri ko chhuti nahi. Id 2 kabhi id 1 ki body nahi padhti. Yahi azadi flake rokti hai. Shared field ulta karta hai. Pehla test id ko static mein likh deta hai. Doosra test us static ko padhta hai. Pehla test chala hi nahi, to static 0 hota hai ya pichhli run ki value rehti hai. GET galat path pe chali jaati hai.
 
-### Do rows, do fees
+### Doosra test pehle test ka id kyun nahi padhta
 
-Meera ka fee 40 hai. Asha ka fee 50 hai. Ek hi fee dono pe laga doge to doosra case pehle ka number padhega. Woh bhi shared data hai, sirf naam jaisa. Is page pe fee bhi argument hai. `check` pehle Meera aur 40 ko pass kehta hai, phir Asha aur 50 ko. Koi teesra combination pass nahi hai. Meera ke saath 50 fail hoga, kyunki woh row hai hi nahi. Program woh call nahi chalata. Do pass lines dikhati hain ki do complete rows hain.
+Pehla test POST karke naya id pa sakta hai, jaise 17. Woh 17 sirf us response mein hai. Use `savedId` mein rakhoge to doosra test `get("/cards/" + savedId)` karega. Doosra test akela chale to `savedId` khali hota hai. Suite ka order badle to doosra test pehle chal sakta hai, aur id abhi bani hi nahi. Pass bhi jhoot ho sakta hai. Aap card 1 check kar rahe ho jab row card 2 kehti hai, aur naam kebhi mil jaaye to green galat card ka hota hai.
 
-Static field `saved` doosre program mein pehle case ka naam hai. `runSecond` expected Asha rakhta hai aur `saved` se compare karta hai. Meera Asha nahi hai, isliye fail. Method Asha ko argument mein nahi leti. Wahi bug hai. Fix yeh hota ki doosra case `"Asha"` khud laaye, `saved` se na padhe. Pehla program wahi fix dikhata hai, doosra bug.
+Fail bhi galat test ko blame karta hai. Report kehti hai doosra test toota, asal mein data pehle test ka tha. Apni row yeh blame rokti hai. Csv ki doosri line id 2 khud likhti hai. Use pehli line ke response ki zaroorat nahi hoti. Isliye doosra test pehle test ka id nahi padhta. Dono tests ek dusre ke bina sach bolte hain.
 
-### Shared row agla case chura leti hai
+Fee bhi row ka hissa hai. Meera ke saath 40 hai. Asha ke saath 50 hai. Ek hi `fee` field dono rows padhen to doosri row pehli ka number le aayegi. Woh bhi shared data hai. Number ko argument mein rakho, class ke field mein nahi rakhte. Aadhi row shared aur aadhi apni, yeh bhi dependence hai. Is page ki har row teen columns poori laati hai.
 
-Ek row tab theek hai jab ek hi case ho. Do cases hon to do rows hon. Loop ek array of rows chala sakta hai, har index apna name aur apna fee. Woh bhi apni row hai, shared scalar nahi. Is page pe loop nahi hai. Do seedhe calls hain, taaki aap dekh sako ki values call pe likhi hain. Class ka static naam un calls ke beech nahi hai.
+### Static id wala shape mat chalao
 
-Build kisi server ko call nahi karti. Rows strings aur ints hain. Koi database inhe store nahi karta. Model yahi dikhata hai ki dependence code mein dikhti hai, network ke timing mein nahi. Asli suite mein shared row kabhi pass hoti hai aur kabhi fail, kyunki pehla test kabhi chalta hai kabhi nahi. Yahan fail fixed hai, taaki aap dependence ko ek line mein dekh sako.
+Galat shape do `@Test` methods rakhta hai. Pehla POST karta hai aur `extract().path("id")` se `savedId` bharta hai. Doosra us id pe GET karta hai aur naam Asha maangta hai, jab pehle card ka naam Meera tha. Do galtiyan ek saath hain. Id shared hai, aur expected doosre card ka hai. Csv shape in dono ko hata deta hai. Id, name, aur fee ek line mein hain. Koi extract doosre test ko khila nahi raha.
 
-Fee bhi naam ki tarah case ka hissa hai. Meera ke saath 40 hai, Asha ke saath 50. Agar dono calls ek hi `fee` variable padhen jo pehle 40 tha aur baad mein kisi ne 50 kar diya, to pehla case doosri dafa fail ho jaayega bina apni galti ke. Isliye number bhi argument hai, class ka field nahi. Aap row ko ek saath likho: naam aur fee ek call mein. Aadhi row shared aur aadhi apni, yeh bhi dependence hai. Doosra program sirf naam share karta hai, fee nahi, taaki ek bug saaf dikhe. Pehla program dono hisson ko apna rakhta hai. Wahi aadat har nayi row pe lagu karo, chahe row teen ho ya chaar.
+`extract` tab theek hai jab usi test ko id chahiye, jaise pehle POST karo aur usi method mein GET karo. Doosre test ko woh id mat do. Do methods ka shared static order pe tika hai. Parameterized method order pe nahi tikta. Yahi farak interview mein bolo. Runner methods ko alag alag chala sakta hai. Aapka data us order ke bina poora hona chahiye.
 
-| | Apni row | Shared row |
+| | Apni row | Shared id |
 | --- | --- | --- |
-| Kya hai | Case apna name aur fee laata hai | Doosra case pehle ka naam padhta hai |
-| Syntax | `check("Asha", 50)` | `saved` jo Meera hai |
-| Kab use karo | Jab do cases alag hon | Kabhi nahi, jab doosra case ho |
-| Speed ya memory | Do chhoti calls | Ek static, agla case uspe tika |
-| Common pitfall | Dono fees ko ek number banana | Doosre case ko pehle ke naam pe pass kehna |
+| Kya hai | Har call apna id, name, aur fee laati hai | Doosra test pehle test ka id padhta hai |
+| Syntax | `@CsvSource` ki alag line | `static int savedId` |
+| Kab use karo | Jab do cards alag hon | Kabhi nahi, jab doosra test ho |
+| Speed ya memory | Ek method, do chhoti calls | Ek static, agla test uspe tika |
+| Common pitfall | Dono fees ko ek number banana | Akela chalne pe purana id padh lena |
 
-Apni row chuno, kyunki doosra case pehle case ke skip hone pe bhi apna Asha rakhta hai. Shared row tab toot jaati hai jab pehla naam badal jaaye.
+Apni row chuno, kyunki doosra test pehle test ke skip hone pe bhi id 2 rakhta hai. Shared id tab tootti hai jab pehla test na chale.
 
 ## Example
 
-Pehla program do alag rows chalata hai. Output se pehle guess karo: dono lines pass hongi ya koi fail.
+`@CsvSource` do cards deta hai. Har row apni GET chalati hai.
 
-```java OwnRows.java run
-public class OwnRows {
-    static String check(String name, int fee) {
-        if (name.equals("Meera") && fee == 40) {
-            return "pass";
-        }
-        if (name.equals("Asha") && fee == 50) {
-            return "pass";
-        }
-        return "fail";
-    }
+```java
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 
-    public static void main(String[] args) {
-        // each case brings its own row
-        System.out.println(check("Meera", 40));
-        System.out.println(check("Asha", 50));
-    }
-}
-```
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
-**Expected output**
-
-```output
-pass
-pass
-```
-
-Pehli call Meera aur 40 hai, isliye pass. Doosri call Asha aur 50 hai, isliye pass. Dono rows alag hain. Build kisi server ko call nahi karti.
-
-Doosra program doosre case ko pehle case ka naam padhata hai. Output se pehle guess karo: pass aayega ya fail.
-
-```java SharedName.java run
-public class SharedName {
-    static String saved = "Meera";
-
-    static String runSecond() {
-        String expected = "Asha";
-        if (saved.equals(expected)) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // the second case reads the first case's name
-        System.out.println(runSecond());
+class CardRowsTest {
+    @ParameterizedTest
+    @CsvSource({
+        "1, Meera, 40",
+        "2, Asha, 50"
+    })
+    void eachRowIsItsOwnCard(int id, String name, int fee) {
+        given().baseUri("https://example.com")
+            .when().get("/cards/" + id)
+            .then().statusCode(200)
+                .body("name", equalTo(name))
+                .body("fee", equalTo(fee));
     }
 }
 ```
 
-**Expected output**
+Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti.
 
 ```output
-fail
+row 1 name Meera fee 40
+row 2 name Asha fee 50
 ```
 
-`saved` Meera hai aur expected Asha hai. Doosra case pehle ka naam padhta hai, isliye fail. Apna Asha argument mein aata hi nahi. Yahi dependence hai.
+Pehli call path `/cards/1` padhti hai aur Meera ke saath fee 40 milati hai. Doosri call path `/cards/2` padhti hai aur Asha ke saath fee 50 milati hai. Doosri call pehli call ka id nahi janti. Order ulat do to bhi har path apni row se banta hai.
 
-Khud try karo. Doosra case `saved` padhe aur expected Asha ho. Result kya hai? Asha ko apni call mein bhejo to pehla program kya kehta hai?
+Galat shape doosre test ko pehle test ka id deta hai. Ise mat chalao.
+
+```java
+static int savedId;
+
+@Test
+void createsFirstCard() {
+    savedId = given().baseUri("https://example.com")
+        .contentType("application/json")
+        .body("{\"name\":\"Meera\",\"fee\":40}")
+        .when().post("/cards")
+        .then().statusCode(201)
+        .extract().path("id");
+}
+
+@Test
+void readsWhatTheFirstTestSaved() {
+    given().baseUri("https://example.com")
+        .when().get("/cards/" + savedId)
+        .then().body("name", equalTo("Asha"));
+}
+```
+
+`readsWhatTheFirstTestSaved` tab chalti hai jab `createsFirstCard` pehle `savedId` bhar de. Akela chale to path galat id pe jaata hai. Expected Asha hai, jabki pehle POST ne Meera banaya. Doosra test pehle test ka id isliye nahi padhna chahiye.
+
+Khud try karo. Doosri row id 2 aur name Asha hai. Woh pehli row ka id 1 kyun nahi leti?
 
 :::answer
-Shared read pe result fail hai, kyunki Meera Asha nahi hai. Apni call `check("Asha", 50)` pass kehti hai, kyunki row usi call mein hai. Doosra case pehle case ke naam pe nahi tikna chahiye.
+Id 2 usi `@CsvSource` line mein likha hai. Method `get("/cards/" + id)` argument se path banata hai, static se nahi banata. Pehli row skip ho to doosri row phir bhi id 2 rakhti hai. Shared `savedId` yeh nahi kar pata.
 :::
 
 ## Common mistakes
 
-- Doosre case ko pehle case ka static naam padhane dena.
+- Doosre test ko `savedId` se pehle test ka id padhane dena.
 - Meera aur Asha ke liye ek hi fee rakhna.
-- Shared row ke fail ko doosre test ki galti kehna, jab data pehle case ka hai.
-- Ek hi case ki row ko do cases ke liye kaafi maan lena.
-- Rows ko server se maangna. Build kisi server ko call nahi karti.
+- Shared id ke fail ko doosre test ki galti kehna, jab data pehle test ka hai.
+- `extract().path("id")` ko doosre test tak pahuncha dena.
+- Row ka order badalne ko result ka badalna samajhna, jab har row poori ho.
 
 ## Summary
 
-- **Row.** Test data woh name aur fee hai jise check compare karta hai.
-- **Apni row.** Meera fee 40 aur Asha fee 50 do alag calls hain, dono pass.
-- **Shared.** Doosra case pehle ka naam Meera padhe to expected Asha pe fail hai.
-- **Dependence.** Pehla case skip ho to doosre ke paas apna data nahi bachta.
-- **Model.** Values arguments hain. Build kisi server ko call nahi karti.
+- **Row.** Test data id, name, aur fee hai jo `@CsvSource` har call ko deta hai.
+- **Do cards.** Id 1 Meera fee 40 hai, aur id 2 Asha fee 50 hai. Dono apni GET hain.
+- **Id mat lo.** Doosra test pehle test ka id nahi padhta, kyunki akela chalne pe woh id gayab hoti hai.
+- **Poori line.** Fee bhi argument hai, class ka field nahi hota.
+- **Order.** Rows ka order badalne se path nahi badalta, kyunki id usi line mein hai.
 
-Agla chapter API Contracts hai. Wahan fields aur allowed values aate hain jinpe client tikta hai.
+Agla chapter API Contracts hai. Wahan required keys aur state ki allowed list aati hai.
 
 ## Practice
 
-1. Meera fee 40 aur Asha fee 50 pe kaun si lines aati hain?
+1. `@CsvSource` ki doosri row kaun sa path padhti hai, aur kaun sa naam maangti hai?
 
 :::answer
-Dono lines pass hain. Pehli row Meera aur 40 hai. Doosri row Asha aur 50 hai. Har call apni values laati hai. Ek shared naam unke beech nahi hai.
+Path `/cards/2` hai, kyunki id 2 hai. Naam Asha hai aur fee 50 hai. `equalTo(name)` aur `equalTo(fee)` usi row ke arguments se aate hain. Pehli row ka id 1 is call mein nahi aata.
 :::
 
-2. Doosra case pehle case ka naam Meera padhe aur expected Asha ho, to result kya hai?
+2. `savedId` pehle test se aaye aur doosra test use padhe. Akela doosra test kya galat karta hai?
 
 :::answer
-Result fail hai. `saved` Meera hai aur expected Asha hai. Doosra case apna naam nahi laaya. Fix `check("Asha", 50)` jaisi apni row hai. Shared field dependence banati hai.
+Uske paas apna id nahi hota. Static 0 ho sakta hai ya purani run ki value ho sakti hai. GET galat card maangti hai. Expected Asha tab bhi pehle card ke Meera se mil sakta hai, ya path toot sakta hai. Row apna id khud laati hai, isliye yeh dependence nahi chahiye.
 :::
 
 ## Interview Q&A
 
 :::qa
-Test data kya hai?
+Test data REST Assured ke saath kaise aata hai?
 ---
-Test data woh row hai jise check compare karta hai. Is page pe ek row Meera aur fee 40 hai, doosri Asha aur fee 50 hai. Har case apni row lata hai. Shared row agle case ko pehle case pe tika deti hai. Build kisi server ko call nahi karti. Values arguments hain.
+`@CsvSource` har row ko text mein rakhta hai, aur `@ParameterizedTest` method ko us row pe ek baar chalata hai. Is page pe pehli row id 1, Meera, fee 40 hai. Doosri row id 2, Asha, fee 50 hai. `get("/cards/" + id)` usi id ko path mein lagata hai. Body matchers usi name aur fee ko maangte hain. Koi static id beech mein nahi hai.
 :::
 
 :::qa
-Do alag rows pass kyun kehti hain?
+Doosra test pehle test ka id kyun nahi padhta?
 ---
-Pehli call name Meera aur fee 40 compare karti hai, jo usi row ke expected hain. Doosri call Asha aur 50 compare karti hai. Dono complete hain, isliye dono pass hain. Order badalne se result nahi badalta, kyunki koi call doosri ka static nahi padhti.
+Pehle test ka id tab banta hai jab pehla test chalta hai. Use `savedId` mein rakhoge to doosra test us field pe tik jaata hai. Doosra test akela chale to id gayab hota hai ya purana hota hai. GET galat card check karti hai. Pass jhoot ho sakta hai, kyunki aap card 1 padh rahe ho aur row card 2 kehti hai. Csv ki line id khud likhti hai.
 :::
 
 :::qa
-Shared naam fail kyun karta hai?
+Fee alag column kyun hai?
 ---
-Pehla case naam Meera `saved` mein chhod deta hai. Doosra case expected Asha rakhta hai aur `saved` padhta hai. Meera Asha nahi hai, isliye result fail hai. Doosra case apna argument nahi laaya. Report doosre test ko blame karti hai, jab data pehle case ka tha.
+Meera ka fee 40 hai aur Asha ka fee 50 hai. Ek shared number doosri row ko pehli ka fee de deta hai. Woh bhi dependence hai, sirf id jaisi. `equalTo(fee)` argument padhta hai, class ka field nahi hota. Aadhi row apni aur aadhi shared, yeh bhi flake hai. Har line teen columns poori rakhti hai.
 :::
 
 :::qa
-Pehla case skip ho to shared row kya karti hai?
+`extract().path("id")` kab theek hai?
 ---
-Doosre case ke paas apna naam nahi hota, kyunki woh pehle case ka static padhta hai. Skip pe data gayab ho sakta hai, ya purana naam reh sakta hai. Apni row is dependence ko hata deti hai. `check("Asha", 50)` pehle case ke bina bhi Asha rakhta hai.
+Woh usi test mein theek hai jab POST aur GET ek hi method mein hon. Doosre test ko woh id mat do. Do `@Test` methods ka static order pe tikta hai, aur runner order badal sakta hai. Parameterized row order ke bina poori rehti hai. Shared id wala doosra test naam Asha maangta hai us card pe jo Meera ka ho sakta hai.
 :::

@@ -67,20 +67,16 @@ chmod 754 ~/demo/deploy.sh
 ls -l ~/demo/deploy.sh
 ```
 
-The text below is example output, not a live server.
-
 ```output
 -rw-r--r-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh
 -rwxr-xr-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh
 ```
 
-`umask` shows the process, not the mode of a file. The text below is example output, not a live server.
+`umask` shows the process, not the mode of a file. 
 
 ```bash show-umask.sh
 umask
 ```
-
-The text below is example output, not a live server.
 
 ```output
 0022

@@ -123,6 +123,20 @@
     }
   ]
 }</code></pre></figure>
+<p>Read request ka shape alag hai. Method GET hai aur url card 1 hai.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;name&quot;: &quot;read&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;header&quot;: [],
+    &quot;url&quot;: {
+      &quot;raw&quot;: &quot;https://example.com/cards/1&quot;,
+      &quot;protocol&quot;: &quot;https&quot;,
+      &quot;host&quot;: [&quot;example&quot;, &quot;com&quot;],
+      &quot;path&quot;: [&quot;cards&quot;, &quot;1&quot;]
+    }
+  }
+}</code></pre></figure>
 <table><thead><tr><th></th><th>Collection</th><th>Folder</th></tr></thead><tbody><tr><td>Kya hai</td><td>Requests ki named list</td><td>Ek job ke requests ka group</td></tr><tr><td>Syntax</td><td><code>info.name</code> desk-cards</td><td>Andar create, read, delete</td></tr><tr><td>Kab use karo</td><td>Jab poori list ka naam chahiye</td><td>Jab ek job ka order chalana ho</td></tr><tr><td>Speed ya memory</td><td>Ek chhoti JSON file</td><td>Teen naam, order likha hua</td></tr><tr><td>Common pitfall</td><td>Naam ko check samajh lena</td><td>Delete ko create se pehle rakhna</td></tr></tbody></table>
 <p>Order ke liye folder chuno, kyunki folder ka order hi run ka order hai. Collection us list ka naam hai, check nahi.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
@@ -174,7 +188,7 @@ delete</code></pre></figure>
 <details class="note qa" id="hi-q1"><summary>Postman collection kya hai?</summary><div class="qa__a prose"><p>Collection requests ki named list hai. Is page pe naam desk-cards hai. Yeh test plan nahi hai, aur yeh status ka check bhi nahi hai. Plan yeh kehta hai ki kaun sa folder chalega. Collection woh requests rakhti hai jinhe aap ek naam se bulata ho.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Folder ek job ko kaise group karta hai?</summary><div class="qa__a prose"><p>Folder ek job ke requests ko ek saath rakhta hai. Cards folder mein create, read, aur delete hain. Doosra job alag folder maangta hai. Ek folder mein do jobs mila doge to order ka matlab khatam ho jaata hai, kyunki reader ko pata nahi chalta kaun si line kis kaam ki hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Folder ka order run ka order kyun hai?</summary><div class="qa__a prose"><p>Runner list ko upar se neeche padhta hai. Koi hidden sort nahi hai. Create pehle hai kyunki card banta hai. Read baad mein hai kyunki id create se aati hai. Delete aakhir mein hai kyunki card pehle banna chahiye. Delete upar ho to agli run pehle delete karti hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Delete pehle ho to reject kyun aata hai, aur Postman chali?</summary><div class="qa__a prose"><p>Delete ko hatane ke liye card chahiye, aur create abhi chala hi nahi, isliye method reject lautaata hai. Postman ki window yahan nahi khulti. JSON sirf shape hai. Build kisi server ko call nahi karti, isliye har machine pe wahi teen naam aur wahi reject aate hain.</p></div></details></div>
+<details class="note qa" id="hi-q4"><summary>Request JSON mein method aur url kyun likhte ho?</summary><div class="qa__a prose"><p>Folder ka naam list ko bulata hai. Woh yeh nahi kehta ki call GET hai ya path <code>/cards/1</code> hai. Request ke andar method aur url likhe rehte hain, isliye doosra insaan wahi card padh sakta hai. Sirf naam read kaafi nahi hai, kyunki naam behaviour nahi batata.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../http-for-testers/"><span>Pichla</span><strong>HTTP for Testers</strong></a><a class="pager__next" href="../postman-tests/"><span>Agla</span><strong>Postman Tests</strong></a></nav>
     </div>
@@ -214,6 +228,20 @@ delete</code></pre></figure>
       ]
     }
   ]
+}</code></pre></figure>
+<p>The read request has its own shape. The method is GET and the url is card 1.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;name&quot;: &quot;read&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;header&quot;: [],
+    &quot;url&quot;: {
+      &quot;raw&quot;: &quot;https://example.com/cards/1&quot;,
+      &quot;protocol&quot;: &quot;https&quot;,
+      &quot;host&quot;: [&quot;example&quot;, &quot;com&quot;],
+      &quot;path&quot;: [&quot;cards&quot;, &quot;1&quot;]
+    }
+  }
 }</code></pre></figure>
 <table><thead><tr><th></th><th>Collection</th><th>Folder</th></tr></thead><tbody><tr><td>What it is</td><td>A named list of requests</td><td>The requests for one job</td></tr><tr><td>Syntax</td><td><code>info.name</code> desk-cards</td><td>create, read, delete inside</td></tr><tr><td>When to use</td><td>When the whole list needs a name</td><td>When one job needs an order</td></tr><tr><td>Speed or memory</td><td>One small JSON file</td><td>Three names, with the order written</td></tr><tr><td>Common pitfall</td><td>Treating the name as the check</td><td>Placing delete before create</td></tr></tbody></table>
 <p>Pick the folder when order matters, because the folder order is the run order. The collection is the name of the list, not the check.</p>
@@ -266,7 +294,7 @@ delete</code></pre></figure>
 <details class="note qa" id="en-q1"><summary>What is a Postman collection?</summary><div class="qa__a prose"><p>A collection is a named list of requests. On this page the name is desk-cards. It is not a test plan, and it is not a status check. A plan says which folder this round will run. A collection holds the requests you call by one name.</p></div></details>
 <details class="note qa" id="en-q2"><summary>How does a folder group one job?</summary><div class="qa__a prose"><p>A folder keeps the requests for one job together. The cards folder holds create, read, and delete. A second job needs its own folder. If you mix two jobs in one folder, the order stops meaning anything, because a reader cannot tell which line belongs to which job.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why is folder order the run order?</summary><div class="qa__a prose"><p>A runner reads the list from top to bottom. There is no hidden sort. Create is first because the card is made. Read comes later because the id comes from create. Delete is last because the card has to exist first. If delete moves to the top, the next run deletes first.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why does delete first print reject, and did Postman run?</summary><div class="qa__a prose"><p>Delete needs a card to remove, and create has not run, so the method returns reject. The Postman window does not open here. The JSON is only a shape. The build does not call a server, so every machine prints the same three names and the same reject.</p></div></details></div>
+<details class="note qa" id="en-q4"><summary>Why does the request JSON write the method and the url?</summary><div class="qa__a prose"><p>The folder name calls the list. It does not say the call is GET or that the path is <code>/cards/1</code>. The method and the url stay inside the request, so the next person can read the same card. The name read is not enough, because a name does not state the behaviour.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../http-for-testers/"><span>Previous</span><strong>HTTP for Testers</strong></a><a class="pager__next" href="../postman-tests/"><span>Next</span><strong>Postman Tests</strong></a></nav>
     </div>

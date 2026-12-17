@@ -121,7 +121,7 @@ In char numbers ko ek table mein mat gholo. Pehli query course ki hai. Doosri qu
 - SQLite CI hai. Postgres aur MySQL 8 OVER jaante hain. MySQL 5.7 window pe rukta hai.
 - Har script naya database leti hai. Doosri script pehli ki course table nahi dekhti.
 
-Agla chapter Oracle hai. Uske baad JDBC Java ko database se jodta hai.
+Agla chapter Oracle types hai. Uske baad sequence, pagination, aur phir JDBC.
 
 ## Practice
 

@@ -454,19 +454,75 @@
       "status": "ready"
     },
     {
-      "slug": "design-patterns",
-      "title": "Design patterns",
-      "titleEn": "Design Patterns",
-      "summary": "Pattern ordinary classes ke shape ka naam hai. Strategy price 100 pe 85 aur 100 deta hai.",
-      "summaryEn": "A pattern is a name for a shape of ordinary classes. Strategy turns a price of 100 into 85 and 100.",
+      "slug": "strategy",
+      "title": "Strategy",
+      "titleEn": "Strategy",
+      "summary": "Strategy price 100 pe 85 aur 100 deta hai. Naya rule caller ki line nahi kholta.",
+      "summaryEn": "Strategy turns a price of 100 into 85 and 100. A new rule does not edit the caller.",
       "status": "ready"
     },
     {
-      "slug": "java-8-to-21",
-      "title": "Java 8 se 21",
-      "titleEn": "Java 8 to 21",
-      "summary": "Java 8 lambdas laaya. Java 11, 17, aur 21 LTS hain. Har release ke tools alag hain.",
-      "summaryEn": "Java 8 added lambdas. Java 11, 17, and 21 are the LTS releases. Each release added its own tools.",
+      "slug": "builder",
+      "title": "Builder",
+      "titleEn": "Builder",
+      "summary": "Builder size aur cheese ko naam ke saath bharta hai aur medium cheese deta hai.",
+      "summaryEn": "The builder fills size and cheese by name and returns medium cheese.",
+      "status": "ready"
+    },
+    {
+      "slug": "factory",
+      "title": "Factory",
+      "titleEn": "Factory",
+      "summary": "Factory veg ya egg lautaata hai. Caller new VegThali nahi likhta.",
+      "summaryEn": "The factory returns veg or egg. The caller does not write new VegThali.",
+      "status": "ready"
+    },
+    {
+      "slug": "singleton",
+      "title": "Singleton",
+      "titleEn": "Singleton",
+      "summary": "Eager singleton class load pe ek shared object banata hai. Tests wahi state dekhte hain.",
+      "summaryEn": "An eager singleton creates one shared object at class load. Tests see that same state.",
+      "status": "ready"
+    },
+    {
+      "slug": "observer",
+      "title": "Observer",
+      "titleEn": "Observer",
+      "summary": "Ek drop do subscribers ko batata hai. Print mail aur sms hai.",
+      "summaryEn": "One drop tells two subscribers. The print is mail and sms.",
+      "status": "ready"
+    },
+    {
+      "slug": "java-11",
+      "title": "Java 11",
+      "titleEn": "Java 11",
+      "summary": "Blank string empty nahi hoti. isBlank true hai, isEmpty false hai, strip meera deta hai.",
+      "summaryEn": "A blank string is not empty. isBlank is true, isEmpty is false, and strip returns meera.",
+      "status": "ready"
+    },
+    {
+      "slug": "pattern-instanceof",
+      "title": "Pattern instanceof",
+      "titleEn": "Pattern instanceof",
+      "summary": "instanceof String name variable name ko bind karta hai aur Meera print karta hai.",
+      "summaryEn": "instanceof String name binds the variable name and prints Meera.",
+      "status": "ready"
+    },
+    {
+      "slug": "virtual-threads",
+      "title": "Virtual threads",
+      "titleEn": "Virtual threads",
+      "summary": "Do virtual threads join ke baad total 2 dete hain. Print thread ke andar se nahi hota.",
+      "summaryEn": "Two virtual threads total 2 after join. The print is not inside the thread.",
+      "status": "ready"
+    },
+    {
+      "slug": "sequenced-collections",
+      "title": "Sequenced collections",
+      "titleEn": "Sequenced collections",
+      "summary": "getFirst Meera hai, getLast Asha hai, reversed ka pehla Asha hai.",
+      "summaryEn": "getFirst is Meera, getLast is Asha, and the first of reversed is Asha.",
       "status": "ready"
     },
     {

@@ -1,165 +1,197 @@
 ---
-title: "ActiveMQ aur JMS"
+title: "ActiveMQ"
 slug: activemq
 section: nosql-kafka
-description: "Queue har message ek consumer ko deta hai. Topic har connected subscriber ko deta hai. Interview ab bhi JMS kehta hai. Koi broker process nahi chal raha."
+description: "JMS queue ek message ek consumer ko deta hai. Topic har pehle se subscribed consumer ko open deta hai."
 tags: ["activemq", "jms", "queue", "topic"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Do workers ek queue par hon to `fee` ek ko jaaye aur `tax` doosre ko. Dono ko dono messages doge to bill do baar banega. `open` har us subscriber ko chahiye jo abhi juda hai, aur baad mein aane wale ko purana `open` nahi milta. Interviewer queue aur topic alag maangta hai, aur naam JMS bolta hai. Asli job mein ek queue har message ek consumer ko deti hai, aur topic sirf connected logon ko copy deta hai.
+Do workers ek queue par hon to `fee` unmein se ek ko milna chahiye, warna bill do baar ban sakta hai. `open` har us consumer ko chahiye jo send se pehle subscribe kar chuka ho. Interviewer queue aur topic ko alag poochta hai, aur naam aksar JMS bolta hai. Asli job mein `desk.billing` ek message ek consumer ko deti hai, aur `desk.status` har connected subscriber ko `open` ki copy deti hai.
 
 ## Definition
 
-ActiveMQ ek JMS broker hai. Queue har message ek consumer ko deta hai. Topic har message har us subscriber ko deta hai jo pehle se connected hai. Interview ab bhi isko JMS kehte hain. Naya naam Jakarta Messaging hai. English mein queue point-to-point hai aur topic publish-subscribe hai.
+ActiveMQ ek JMS broker hai. Queue har message ek consumer ko deta hai. Topic har message un consumers ko deta hai jo pehle se subscribe kar chuke hain. English mein queue ko point-to-point kehte hain aur topic ko publish-subscribe kehte hain. Interview ab bhi JMS kehta hai. Naya package naam Jakarta Messaging hai. Is chapter ka client classic `javax.jms` calls dikhata hai.
 
-Chhota example: ek queue, do messages, do consumers. Print `A:fee` aur `B:tax` hai. Ek topic publish `open` dono connected subscribers ko `A:open` aur `B:open` deta hai.
+Chhota example: queue `desk.billing` par body `fee` ek consumer tak jaati hai. Topic `desk.status` par body `open` do pehle se jude consumers dono ko milti hai.
 
 ## How it works
 
-### Queue ek ko deta hai
+### Connection, session, aur destination
 
-JMS queue point-to-point hai. Do messages `fee` aur `tax` hain. Do consumers A aur B hain. A ko `fee` milta hai. B ko `tax` milta hai. Ek message do consumers ko nahi jaata. Yeh ActiveMQ queue ka rule hai, aur RabbitMQ queue bhi ek consumer ko ek message deta hai. Farak yeh hai ki RabbitMQ exchange aur binding se route karta hai. ActiveMQ queue ka interview sentence seedha hai: ek message, ek consumer.
+`ActiveMQConnectionFactory` broker ka URL leti hai. `tcp://localhost:61616` classic OpenWire port hai. `createConnection` connection banata hai. `connection.start()` delivery shuru karta hai. Start ke bina consumer `receive` par wait karta rehta hai, chahe producer message bhej chuka ho. Start isliye producer se pehle ya receive se pehle hona chahiye. Is sample mein start session se pehle hai.
 
-Dono consumers ko dono messages de doge to `fee` do baar process ho sakta hai. Assignment isliye ek-ek hai. Kafka consumer group bhi partitions split karta hai, par log rehta hai. Yahan message ek consumer ke lene ke baad queue se hat jaata hai. Naya worker purana `fee` replay nahi karega. Replay chahiye to log. Ek kaam ek haath ko dena ho to queue.
+`createSession(false, Session.AUTO_ACKNOWLEDGE)` do cheezein set karta hai. `false` ka matlab session transacted nahi hai, isliye har send apna message turant broker ko deta hai. `AUTO_ACKNOWLEDGE` ka matlab `receive` safal hote hi session us delivery ko acknowledge kar deta hai. Aap yahan `basicAck` khud nahi likhte. RabbitMQ wala manual ack pichhle chapter ka rule hai. Yahan session mode ack ka kaam karta hai.
 
-### Topic connected logon ko deta hai
+Destination do tarah ki hoti hai. `createQueue("desk.billing")` queue banata hai. `createTopic("desk.status")` topic banata hai. Producer `createProducer` se us destination par banta hai. `createTextMessage("fee")` body ko text message banata hai. `send` use broker tak pahunchata hai. Consumer `createConsumer` se usi destination par lagta hai. `receive(1000)` ek second tak message ka wait karta hai. Time khatam ho aur message na ho to `null` aata hai.
 
-JMS topic publish-subscribe hai. Ek publish `open` hai. A aur B dono pehle se connected hain, isliye dono ko `open` milta hai. Yeh copy hai, split nahi. Queue hota to ek ko `open` milta aur doosra khali rehta. Topic tab lo jab har online subscriber ko wahi khabar chahiye, jaise ek status. Queue tab lo jab kaam baantna ho.
+### Queue ek consumer ko deta hai
 
-Late subscriber purana topic message nahi dekhta, jab tak durable subscription pehle se set na ho. Yeh chapter durable subscription nahi banata. Jo subscriber publish ke waqt connected hai, use copy milti hai. Jo baad mein aata hai, use woh purana `open` nahi milta. Durable ka matlab hai broker us subscriber ka naam yaad rakhe aur disconnect ke dauran message rakhe. Woh setup alag hai. Yahan dono pehle se jude hain, isliye dono lines `open` hain.
+Queue point-to-point hai. Ek `fee` do consumers ko nahi milta. Broker unmein se ek ko message deta hai. Doosra consumer usi `fee` ko nahi dekhta. Do messages hon to woh do deliveries hain, aur har delivery ek consumer leta hai. Dono ko dono messages de doge to `fee` do baar process ho sakta hai. Isliye queue tab lo jab kaam ek haath ko dena ho.
 
-### JMS aur Jakarta Messaging
+Message queue par tab tak rukta hai jab tak koi consumer use le. Consumer baad mein connect kare, tab bhi pending `fee` use mil sakta hai, jab tak message expire na ho. Yeh topic se bada farak hai. Topic purana `open` late subscriber ko apne aap nahi deta.
 
-Purana naam JMS hai, Java Message Service. Naya naam Jakarta Messaging hai. Interview ab bhi JMS bolta hai. Dono ek hi idea hain: queue ek ko, topic sab connected ko. ActiveMQ us broker ka naam hai jo yeh do destinations rakhta hai. RabbitMQ JMS broker nahi hai. Woh exchange, binding, aur ack se kaam karta hai. Queue ka result milta-julta hai. Route ka tarika alag hai. Topic ka result ActiveMQ topic aur RabbitMQ fanout mein milta hai, jab subscribers pehle se bound hon. RabbitMQ topic exchange pattern hai. ActiveMQ topic destination hai. Naam milte hain, object alag hai.
+Sample mein ek consumer `desk.billing` par `fee` padhta hai. Doosra consumer usi message ki doosri copy print nahi karta, kyunki copy banti hi nahi. Arrays mein `A:fee` aur `B:fee` rakhna yeh rule nahi dikhata. Asli client `receive` se ek body lata hai.
 
-| | ActiveMQ queue | ActiveMQ topic | RabbitMQ |
-| --- | --- | --- | --- |
-| Kya hai | Ek message, ek consumer | Har connected subscriber ko copy | Exchange, binding, phir queue |
-| Syntax | `A:fee` aur `B:tax` | `A:open` aur `B:open` | ack ke baad empty |
-| Kab use karo | Do workers, kaam alag | Jo online hai use `open` chahiye | Key ya pattern se route |
-| Speed ya memory | Lene ke baad message hat-ta hai | Copies sirf abhi ke subscribers | Ack message hata deta hai |
-| Common pitfall | Dono ko dono messages | Late subscriber purana `open` maange | Ise replay log keh dena |
+### Topic tabhi deta hai jab subscriber pehle se juda ho
 
-Kaun sa chunoon? Kaam do workers mein ek-ek dena ho to ActiveMQ queue, ya RabbitMQ queue jab route key se ho. Har connected subscriber ko wahi khabar deni ho to ActiveMQ topic. Purana message baad wale ko chahiye to durable subscription, aur yeh chapter use nahi banata. Replay log chahiye to Kafka.
+Topic publish-subscribe hai. `createConsumer` topic par subscribe karta hai. Dono consumers send se pehle ban chuke hain, isliye dono `open` paate hain. Yeh split nahi hai. Yeh do copies hain. Queue hota to ek consumer `open` leta aur doosra `null` dekh sakta tha. Topic tab lo jab har online listener ko wahi khabar chahiye, jaise ek status.
 
-Comment `concept-model` hai. Do arrays hain. Koi ActiveMQ process nahi chal raha. Koi JMS connection nahi khuli. Durable subscription ka code nahi hai.
+Send se pehle subscribe na ho to woh consumer `open` miss kar deta hai. Broker use uske liye rok kar nahi rakhta. Durable subscription alag setup hai, jisme broker subscriber ka naam yaad rakhta hai. Yeh chapter durable subscription nahi banata. Yahan dono consumers pehle se lage hain, isliye dono lines `open` hain.
+
+`AUTO_ACKNOWLEDGE` har consumer ki apni copy par lagta hai. Ek consumer ka receive doosri copy ko acknowledge nahi karta. Dono ko apna `receive` chahiye. Ek hi `receive` doosre subscriber ki body nahi lautata.
+
+| | Queue | Topic |
+| --- | --- | --- |
+| Kya hai | Ek message ek consumer ko | Har subscribed consumer ko copy |
+| Syntax | `createQueue("desk.billing")` | `createTopic("desk.status")` |
+| Kab use karo | `fee` ek worker process kare | `open` har online listener sun le |
+| Speed ya memory | Ek delivery, phir message queue se hat jaata hai | Har subscriber ko alag copy |
+| Common pitfall | Dono consumers ko wahi `fee` dena | Send ke baad subscribe karna |
+
+Kaam ek consumer ko dena ho to queue chuno, aur har pehle se jude listener ko wahi khabar deni ho to topic chuno, kyunki queue ek delivery deta hai aur topic copy deta hai.
+
+Yeh page broker start nahi karti.
 
 ## Example
 
-Ek queue do messages rakhti hai. A ko dono milenge ya ek, guess karo.
+Queue `desk.billing` par ek `fee` jaata hai. `receive` `fee` dikhayega ya doosri copy bhi banegi, yeh pehle guess karo.
 
-```java QueueSplitDemo.java run
-public class QueueSplitDemo {
-    public static void main(String[] args) {
-        // concept-model: one queue, two consumers, each message goes to one of them.
-        String[] messages = {"fee", "tax"};
-        String[] consumers = {"A", "B"};
-        for (int i = 0; i < messages.length; i++) {
-            System.out.println(consumers[i] + ":" + messages[i]);
-        }
+```java
+import javax.jms.Connection;
+import javax.jms.ConnectionFactory;
+import javax.jms.MessageConsumer;
+import javax.jms.MessageProducer;
+import javax.jms.Queue;
+import javax.jms.Session;
+import javax.jms.TextMessage;
+import org.apache.activemq.ActiveMQConnectionFactory;
+
+public class QueueFee {
+    public static void main(String[] args) throws Exception {
+        ConnectionFactory factory = new ActiveMQConnectionFactory("tcp://localhost:61616");
+        Connection connection = factory.createConnection();
+        connection.start();
+        Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
+        Queue queue = session.createQueue("desk.billing");
+        MessageProducer producer = session.createProducer(queue);
+        MessageConsumer consumer = session.createConsumer(queue);
+        producer.send(session.createTextMessage("fee"));
+        TextMessage message = (TextMessage) consumer.receive(1000);
+        System.out.println(message.getText());
     }
 }
 ```
 
-A ki line `fee` hai ya `tax`? Guess karo.
-**Expected output**
+Neeche ka result sample hai.
 
 ```output
-A:fee
-B:tax
+fee
 ```
 
-A ko pehla message `fee` milta hai. B ko doosra `tax`. Koi consumer dono nahi leta. Yeh point-to-point hai. RabbitMQ queue bhi ek message ek consumer ko deta hai. Yahan exchange print nahi hua. Sirf split hua.
+Factory `tcp://localhost:61616` se banti hai. `start` delivery kholta hai. Session transacted nahi hai, aur mode `AUTO_ACKNOWLEDGE` hai. Producer `fee` queue `desk.billing` par bhejta hai. Ek consumer `receive` se wahi text padhta hai. Doosra consumer is code mein hai hi nahi, kyunki yeh message usi ek delivery ka hai. Doosra haath isi `fee` ko nahi dekhega.
 
-Ek topic publish `open` hai. B ko `open` milega ya khali, guess karo.
+Topic par do consumers pehle se subscribed hain. Dono `open` paayenge ya sirf ek, yeh pehle guess karo.
 
-```java TopicFanDemo.java run
-public class TopicFanDemo {
-    public static void main(String[] args) {
-        // concept-model: one topic publish reaches both connected subscribers.
-        String message = "open";
-        String[] subscribers = {"A", "B"};
-        for (String name : subscribers) {
-            System.out.println(name + ":" + message);
-        }
+```java
+import javax.jms.Connection;
+import javax.jms.ConnectionFactory;
+import javax.jms.MessageConsumer;
+import javax.jms.MessageProducer;
+import javax.jms.Session;
+import javax.jms.TextMessage;
+import javax.jms.Topic;
+import org.apache.activemq.ActiveMQConnectionFactory;
+
+public class TopicOpen {
+    public static void main(String[] args) throws Exception {
+        ConnectionFactory factory = new ActiveMQConnectionFactory("tcp://localhost:61616");
+        Connection connection = factory.createConnection();
+        connection.start();
+        Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
+        Topic topic = session.createTopic("desk.status");
+        MessageConsumer first = session.createConsumer(topic);
+        MessageConsumer second = session.createConsumer(topic);
+        MessageProducer producer = session.createProducer(topic);
+        producer.send(session.createTextMessage("open"));
+        TextMessage left = (TextMessage) first.receive(1000);
+        TextMessage right = (TextMessage) second.receive(1000);
+        System.out.println(left.getText());
+        System.out.println(right.getText());
     }
 }
 ```
 
-Doosri line `B:open` hai ya `B:tax`? Guess karo.
-**Expected output**
-
 ```output
-A:open
-B:open
+open
+open
 ```
 
-Ek publish dono connected subscribers ko gaya. A aur B dono `open` dekhte hain. Yeh copy hai. Queue hota to ek hi line hoti. Late subscriber is list mein nahi hai. Durable subscription nahi bani, isliye baad wala yeh `open` nahi dekhega. Koi broker process nahi chala.
+`first` aur `second` send se pehle `createConsumer` se jude hain. Producer `open` topic `desk.status` par bhejta hai. Dono `receive` apni copy padhte hain. Lines dono `open` hain. Yeh queue jaisa split nahi hai. Jo consumer send ke baad banta, use yeh purana `open` nahi milta.
 
-Khud try karo. C publish ke baad connect ho, durable subscription ke bina. C `open` dekhega?
+Khud try karo. `desk.billing` par do consumers hon aur ek `fee` jaaye. Kitne consumers `fee` print karenge?
 
 :::answer
-Nahi. Topic purana message us subscriber ko nahi deta jo publish ke waqt connected nahi tha, jab tak durable subscription set na ho. Yeh chapter woh subscription nahi banata. A aur B pehle se jude the, isliye unhe `open` mila. C ko nahi milega.
+Ek consumer print karega. Queue ek message ek consumer ko deta hai. Doosra consumer usi `fee` ki copy nahi paata. Topic hota to dono `fee` print karte, agar dono send se pehle subscribe kar chuke hote. Yahan destination queue hai, isliye delivery ek hai.
 :::
 
 ## Common mistakes
 
-- Queue par dono consumers ko `fee` aur `tax` dono de dena. Ek message ek consumer ka hai.
-- Topic ko queue samajhna. `open` dono connected ko milta hai, ek ko nahi.
-- Late subscriber ko purana `open` dene ki ummeed. Durable subscription is chapter mein nahi bani.
-- JMS aur Jakarta Messaging ko do alag products keh dena. Naya naam hai, idea wahi hai.
-- ActiveMQ topic ko RabbitMQ topic exchange keh dena. Ek destination hai, doosra pattern hai.
+- Queue par do consumers ko wahi `fee` de dena. Bill do baar ban sakta hai.
+- Topic consumer ko send ke baad banana. Woh `open` miss kar deta hai.
+- `connection.start()` bhool jaana. `receive` message ke aane par bhi khali wait karta rehta hai.
+- `AUTO_ACKNOWLEDGE` ko RabbitMQ ke `basicAck` jaisa manual call samajh lena. Yahan session `receive` ke baad acknowledge karta hai.
+- Durable subscription ke bina late subscriber ko purana `open` dene ki ummeed rakhna.
 
 ## Summary
 
-- **Queue.** `A:fee` aur `B:tax`. Do messages, do consumers, ek-ek.
-- **Topic.** Ek publish `open` dono connected subscribers ko milta hai, `A:open` aur `B:open`.
-- **Late.** Baad mein aaya subscriber purana message nahi dekhta. Durable subscription yahan nahi bani.
-- **Naam.** Interview JMS kehta hai. Naya naam Jakarta Messaging hai. ActiveMQ woh broker hai.
-- **Route.** RabbitMQ exchange se route karta hai. ActiveMQ queue seedha ek consumer ko deta hai.
+- **Queue.** `desk.billing` par `fee` ek consumer ko milta hai, aur doosra consumer wahi message nahi dekhta.
+- **Topic.** `desk.status` par do pehle se jude consumers dono `open` paate hain.
+- **Start.** `connection.start()` delivery kholta hai, isliye `receive` message dekh sakta hai.
+- **Session.** `createSession(false, Session.AUTO_ACKNOWLEDGE)` transacted nahi hai, aur receive ke baad acknowledge hota hai.
+- **Late listener.** Send ke baad bana consumer purana topic message apne aap nahi paata.
 
-Yeh course yahin khatam hota hai. DevOps path Git, Linux aur DevOps ke saath aage badhti hai.
+Yeh course yahin khatam hota hai, aur DevOps path par agla course Git, Linux and DevOps hai.
 
 ## Practice
 
-1. Ek queue, do consumers, messages `fee` aur `tax`. Kaun kya leta hai?
+1. `desk.billing` par ek `fee` send ho aur ek consumer `receive` kare. Print kya hai, aur doosra consumer wahi body kyun nahi paata?
 
 :::answer
-A `fee` leta hai. B `tax` leta hai. Print `A:fee` aur `B:tax` hai. Ek message do consumers ko nahi jaata. Dono ko dono de doge to kaam do baar ho sakta hai.
+Print `fee` hai. Queue is message ko ek consumer ko deta hai. Doosra consumer usi delivery ki copy nahi dekhta. Do consumers ko dono ko `fee` dena bill ko do baar chala sakta hai. Topic par copy tab banti hai jab destination topic ho aur subscriber pehle se juda ho.
 :::
 
-2. Ek topic publish `open` do connected subscribers ko kya deta hai?
+2. Topic par `second` consumer send ke baad bane to `open` use kyun nahi milta?
 
 :::answer
-Dono ko `open`. Print `A:open` aur `B:open` hai. Yeh copy hai, split nahi. Jo subscriber baad mein aata hai, use yeh purana message nahi milta, kyunki durable subscription nahi bani.
+Topic message un consumers ko jaata hai jo send se pehle subscribe kar chuke hon. Baad mein bana consumer us purane `open` ke liye line mein nahi hai. Durable subscription is chapter mein banti nahi hai. Dono lines `open` tab hain jab `first` aur `second` dono `createConsumer` send se pehle call ho chuka ho.
 :::
 
 ## Interview Q&A
 
 :::qa
-ActiveMQ queue aur topic mein farak kya hai?
+JMS queue aur topic mein farak kya hai?
 ---
-Queue har message ek consumer ko deta hai. Do messages par A ko fee milta hai aur B ko tax. Topic har message har us subscriber ko deta hai jo pehle se connected hai. Ek publish open A aur B dono ko milta hai. Queue kaam baantne ke liye hai. Topic online logon ko wahi khabar dene ke liye hai. Late subscriber purana topic message nahi dekhta.
+Queue ek message ek consumer ko deta hai. `desk.billing` par `fee` ek `receive` mein aata hai, aur doosra consumer wahi body nahi dekhta. Topic har us consumer ko copy deta hai jo pehle se subscribed hai. `desk.status` par `open` dono consumers ko milta hai. Queue kaam ek haath ko deta hai. Topic status har online listener ko deta hai.
 :::
 
 :::qa
-JMS aur Jakarta Messaging alag products hain?
+connection.start session se pehle kyun hai?
 ---
-Nahi. JMS purana naam hai, Java Message Service. Naya naam Jakarta Messaging hai. Interview ab bhi JMS bolta hai. Idea wahi hai: queue ek ko, topic sab connected ko. ActiveMQ us broker ka naam hai jo yeh destinations rakhta hai. Yeh chapter koi connection nahi kholta. Print shape hai.
+`start` delivery kholta hai. Bina start ke consumer `receive` par wait karta rehta hai, chahe `fee` ya `open` broker tak pahunch chuka ho. Is sample mein `connection.start()` session banane se pehle call hota hai. Producer baad mein `send` karta hai, aur `receive` tab message dekh sakta hai.
 :::
 
 :::qa
-RabbitMQ is queue se alag kaise hai?
+AUTO_ACKNOWLEDGE kya karta hai?
 ---
-Dono ek message ek consumer ko de sakte hain. RabbitMQ exchange aur binding se route karta hai, phir ack par message hatata hai. ActiveMQ queue ka interview sentence seedha hai, bina exchange ke. RabbitMQ topic exchange pattern hai. ActiveMQ topic destination hai, har connected subscriber ko copy. Naam milte hain, object alag hai.
+`createSession` ka doosra argument `Session.AUTO_ACKNOWLEDGE` hai. `receive` jab message lautata hai, session us delivery ko acknowledge kar deta hai. Aap alag `basicAck` nahi likhte. Pehla argument `false` hai, isliye session transacted nahi hai aur send turant broker ko jaata hai. Topic par har consumer apni copy khud receive karta hai.
 :::
 
 :::qa
-Late subscriber purana open kyun nahi dekhta?
+Do consumers topic par open kyun dono paate hain?
 ---
-Topic message un subscribers ko jaata hai jo publish ke waqt connected hon. C baad mein aaye to purana open uske paas nahi hai. Durable subscription broker ko naam yaad rakhne deti hai aur disconnect ke dauran message rakhti hai. Yeh chapter woh subscription nahi banata. A aur B pehle se jude the, isliye unhe open mila.
+Dono `createConsumer` send se pehle topic `desk.status` par lagte hain. Producer `open` bhejta hai. Topic har subscribed consumer ko copy deta hai, isliye dono `receive` `open` laute hain. Queue hota to ek hi consumer body leta. Jo consumer send ke baad subscribe kare, use yeh purana `open` nahi milta.
 :::

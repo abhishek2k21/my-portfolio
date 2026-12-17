@@ -2,178 +2,157 @@
 title: "A Playwright Flow"
 slug: playwright-flow
 section: ui-automation
-description: "Playwright in Java finds an element and checks it, and it waits before the action by default. The jar is not here."
-tags: ["playwright", "auto-wait", "locator"]
-code: java
+description: "A Playwright flow clicks a locator and asks assertThat for the text Meera. The click waits by itself."
+tags: ["playwright", "locator", "auto-wait"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-In Selenium the wait is often a separate line, and if you forget that line the click happens too early. Playwright waits before the action on its own, and it still fails when the expected text is missing. An interviewer asks why auto-wait is the default and why Selenium needs an explicit wait more often. Where you'll see this in a real job, the login button can arrive late, and the click should not happen before it is visible. No browser starts in this chapter, and the Playwright jar is not here.
+In Selenium you write the `WebDriverWait` for the fee yourself. In Playwright the click keeps that wait inside, so forgetting a separate `until` is harder. Without that wait, a late button takes the click at the wrong moment. An interviewer asks how auto-wait differs from an explicit wait. Where you'll see this in a real job, a Java login flow is written with `page.locator("#login-button").click()` and `assertThat(...).hasText("Meera")`. When the text arrives late, `hasText` retries. It is not a one-instant `getText`.
 
 ## Definition
 
-Playwright in Java also finds an element and checks it, and it waits before the action by default. That default is what English calls auto-wait. Selenium needs an explicit wait more often, because its click does not pause that long on its own.
+A Playwright flow is the try block that opens a browser, builds a page, opens a URL, clicks through a locator, and checks the text. That pause is called auto-wait. The action does not move on until the locator is fit for the click.
 
-A small example is three lines: `auto-wait`, then `visible`, then `pass`. The second program prints `fail` when the expected text is missing. The real call `page.locator("#login").click()` sits in a text fence. It is not compiled.
+The small example is login. `Playwright.create()` opens the session. `chromium().launch()` returns the browser. `page.navigate` opens the login URL. `page.locator("#login-button").click()` presses the button. `assertThat(page.locator("#name")).hasText("Meera")` asks for the name.
 
 ## How it works
 
-### The wait is inside the action
+### The try block opens the session and closes it
 
-Playwright waits for the element to be visible before the click. You do not write a separate sleep. The first program prints three lines for that reason. `auto-wait` is first because the pause happens before the action. `visible` is second because the condition became true. `pass` is third because the actual text `Login` matches the expected `Login`. The order says the wait did not vanish. It hid inside the name of the click.
+`Playwright.create()` builds the library session. It is `AutoCloseable`, so `try (Playwright playwright = Playwright.create())` calls `close` on its own at the end. Close also stops the browsers. Selenium's `finally` and `driver.quit` are not a separate line here, because close covers that job. Leave `create` outside `try` and forget `close`, and the browser process stays up. That is the same reason `quit` existed in Selenium. Here the syntax is try-with-resources.
 
-In Selenium you often write that pause yourself. The loop in the waits chapter was an explicit wait. Forget it and the click lands on a button that is still hidden. In Playwright there is less room to forget, because the wait travels with the action. There is still a timeout. This is not a pause that lasts forever. If the element never shows, the action fails. The second program in this lesson is that failure, told through the text. No browser starts in this chapter. There is no command output. The lines are the program's fixed print.
+`playwright.chromium().launch()` opens Chromium. This example passes no options, so launch stays at the default. When CI should not open a window, `new BrowserType.LaunchOptions().setHeadless(true)` is passed into that call. On a first machine the browsers are downloaded, through the Playwright CLI `install`. After that, this class runs. `browser.newPage()` returns an empty page. `navigate` loads the URL on that page. A locator is useful only after that load.
 
-### The real call is in a fence
+### The locator waits before the click
 
-The real call joins the locator and the click on one line. `#login` is the string that finds the element. `click` is the action. Auto-wait is hidden inside that click, not in a separate method name. The fence below is the shape. It is not a `.java` file, and this build did not compile it. The Playwright jar is not on the classpath, so no file imports `com.microsoft.playwright`. You run this line on your machine. Not in this build.
+`page.locator("#login-button")` does not look up the element yet. It keeps a description. `click` runs that description. Before the click, the library checks that the element is visible, has stopped moving, and is enabled. Those three facts are known as actionability. If one of them is not true, the click retries, up to the default timeout of 30 seconds. As soon as they are true, the click lands. Selenium's `findElement` does not wait like that. It asks for the node at that instant, and if the node is missing it throws `NoSuchElementException`. In Selenium you write that wait yourself with `WebDriverWait`, as on the fee with `Duration.ofSeconds(5)`.
 
-```text
-page.locator("#login").click();
-```
+Auto-wait is the default so you do not copy `until` before every click. The timeout is 30 seconds so a slow page does not break on a tiny limit. If you want the fee's five second limit, `page.setDefaultTimeout(5000)` is a separate line. Do not leave it on every page without a reason, and do not call a slow page a product failure because you forgot the timeout. The message says the locator did not become actionable before the timeout.
 
-The fence is not command output. If you run it on your machine, what the terminal shows is not this chapter's output. Here the programs print `auto-wait`, `visible`, `pass`, or `fail`. Those words are the lesson model of that one line. The model runs without the jar. The real line runs in your project, with the jar.
+### hasText retries too
 
-### Missing text is not a pass
+`assertThat` comes from `com.microsoft.playwright.assertions.PlaywrightAssertions`. AssertJ's `assertThat` will not do this job, because it has no `hasText` for a locator. The wrong static import shows a different method at compile time. `hasText("Meera")` does not read once and give up. It retries until the text matches, inside that same default timeout. Selenium's `getText` reads one instant. A late Meera can still be Register or empty at that instant, which is why the Selenium flow wrote the wait separately. Playwright's assert waits by itself.
 
-The second program keeps actual as an empty string and expected as `Login`. `equals` is false, so the print is `fail`. The auto-wait can already have finished, and if the letters are still missing there is no pass. The wait asked for the element. The assert asked for the text. They are different questions. The first program carries both through to pass, because the text is present. The second shows only fail so the missing-text result stays clear. An empty string is this lesson's model. No screen was read.
+When the text matches, `hasText` stays quiet. When it does not match, the assertion error shows the expected `Meera` and the text that arrived. Printing `textContent` after that is useless, because the exception leaves the try and `close` still runs. On a pass, `textContent` returns the same `Meera` the assert accepted.
 
-Do not fold missing text into the timeout completely. Timeout means it did not show for long enough. Missing text means the element was treated as present, but the words are not the ones you asked for. An empty line in place of Login is still a fail. Register would fail too, as it did in the previous chapter. Here expected is `Login` and actual is empty. Write the reason in the report. A bare fail is thin later, but this program keeps the result short so the difference shows.
+### Do not mix the two tools in one flow
 
-### Selenium needs the line more often
+This class has no Selenium `WebDriverWait`. Join both in one method and the two timeouts cover each other, and the failure line does not say which wait ended. A new Java UI check that wants the wait built in takes the Playwright locator. An older suite that is already on Selenium keeps `WebDriverWait`, because the named condition, such as the fee's visibility, is already written there. One flow keeps one kind of wait.
 
-A Selenium click does not pause as long on its own as a Playwright click. That is why an explicit wait is written more often on Selenium. On Playwright that separate line is less common, because the default sits in the action. Both tools find an element and check it. The difference is where the wait lives, not what the check is for. Say that in an interview. The tool's name does not make the wait disappear. In the report, write that auto-wait happened, then visible, then pass. Writing only click is incomplete when the failure is about timing.
-
-Both tools have a timeout. Playwright's default number belongs to your project. Do not invent it here. This lesson does not count ticks. That was the previous chapter. Here the decision is three words, or one fail. The print is fixed because no clock runs and no browser starts.
-
-| | Playwright auto-wait | Selenium explicit wait |
+| | Playwright locator | Selenium explicit wait |
 | --- | --- | --- |
-| What it is | The default pause before the action | The condition you write |
-| Syntax | `page.locator("#login").click()` | A separate wait, then the click |
-| When to use | When the tool is Playwright | When the tool is Selenium |
-| Speed or memory | If it is visible early, the action returns early | Forget the wait line and the click is early |
-| Common pitfall | Thinking there is no timeout | The wait is gone, then the click is at the wrong time |
+| What it is | The wait inside the click and the assert | The `WebDriverWait` you write |
+| Syntax | `page.locator("#login-button").click()` | `new WebDriverWait(driver, Duration.ofSeconds(5))` |
+| When you use it | When the action should wait by itself | When you must name the condition, such as the fee's visibility |
+| Speed or memory | Moves on when true, default timeout 30s | Your timeout, 5s on the fee, poll 500ms |
+| Common pitfall | Calling a slow page a failure before 30s | `findElement` with no wait, an exception on a late element |
 
-On Playwright, pick auto-wait, because the action already waits. On Selenium, write the explicit wait more often yourself. In both, missing text is still a fail.
+For this login flow, pick the Playwright locator, because both `click` and `hasText` wait until the button is ready and the text is Meera. Keep Selenium's explicit wait when the suite is already on Selenium and the condition must be written by name.
 
 ## Example
 
-The first program prints the wait, visible, and pass. Guess the third line before you read it.
+The dependency is `playwright` 1.49.0. `assertThat` comes from the Playwright assertions.
 
-```java AutoWaitPass.java run
-public class AutoWaitPass {
+```xml
+<dependency>
+  <groupId>com.microsoft.playwright</groupId>
+  <artifactId>playwright</artifactId>
+  <version>1.49.0</version>
+</dependency>
+```
+
+```java
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+public class LoginPlay {
     public static void main(String[] args) {
-        // the action waits first, then the login text matches
-        System.out.println("auto-wait");
-        System.out.println("visible");
-        String actual = "Login";
-        String expected = "Login";
-        if (actual.equals(expected)) {
-            System.out.println("pass");
-        } else {
-            System.out.println("fail");
+        // click waits, then the name must be Meera
+        try (Playwright playwright = Playwright.create()) {
+            Browser browser = playwright.chromium().launch();
+            Page page = browser.newPage();
+            page.navigate("https://example.com/login");
+            page.locator("#login-button").click();
+            assertThat(page.locator("#name")).hasText("Meera");
+            System.out.println(page.locator("#name").textContent());
         }
     }
 }
 ```
 
-**Expected output**
+What does the pass print? Guess first. The text below is a sample.
 
 ```output
-auto-wait
-visible
-pass
+Meera
 ```
 
-The first two lines always arrive in this order. The text `Login` matches the expected word, so the third line is `pass`. No browser started. This is not command output. The real click is in the fence above, and it was not compiled here.
+`create` builds the session. `launch` opens Chromium. `newPage` and `navigate` open the login URL. `locator("#login-button").click()` waits until the button is ready, then clicks. `hasText("Meera")` retries until the text arrives. On a pass, `textContent` writes `Meera`. When the `try` ends, Playwright calls `close`, so there is no separate `quit`. If the text never becomes Meera, `hasText` throws an assertion error and println does not run.
 
-The second program keeps the expected text missing. Guess the print before you read it.
-
-```java MissingText.java run
-public class MissingText {
-    public static void main(String[] args) {
-        // the expected text is missing, so the check fails
-        String actual = "";
-        String expected = "Login";
-        if (actual.equals(expected)) {
-            System.out.println("pass");
-        } else {
-            System.out.println("fail");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-fail
-```
-
-Actual is empty. Expected is `Login`. `equals` is false, so the only print is `fail`. Even after a wait, missing letters do not earn a pass. No browser starts. The difference between the programs is whether the text is there.
-
-Try it yourself. Actual is `Login` and expected is `Login`, but you remove the first two lines. What remains, and why should auto-wait not disappear?
+Try it yourself. Import AssertJ's `assertThat`. Why will `hasText` be missing?
 
 :::answer
-Only `pass` remains. The result is right, but the report no longer shows that the wait happened first and the element was visible. On a timing failure those two lines say the pause ran. That is why the first program keeps three lines.
+AssertJ's `assertThat` knows strings and collections, not Playwright's `Locator`. `hasText` lives on `PlaywrightAssertions.assertThat`. With the wrong static import that method does not appear at compile time. Import it from `com.microsoft.playwright.assertions.PlaywrightAssertions`.
 :::
 
 ## Common mistakes
 
-- Writing a fixed sleep on Playwright too, when the action already waits.
-- Thinking auto-wait has no timeout.
-- Treating missing text as a pass because the click line was written.
-- Importing `com.microsoft.playwright` in a `.java` file in this build. The jar is not here.
-- Reporting only `click` and hiding auto-wait when the failure is about timing.
+- Treating the `locator` as the element before `click`. The description runs when the action arrives.
+- Importing AssertJ's `assertThat`, then searching for `hasText`.
+- Adding Selenium's `WebDriverWait` in this same method, so two timeouts get tangled.
+- Leaving `Playwright.create()` outside `try` and forgetting `close`.
+- Replacing the default 30 seconds with 1 second on every check, and calling a slow page a bug.
 
 ## Summary
 
-- **Auto-wait.** Playwright waits before the action on its own. The first line is that name.
-- **Visible and pass.** When the text `Login` matches, `pass` comes after `visible`.
-- **Missing text.** When the expected word is absent, the print is `fail`, even if the wait already ran.
-- **Selenium.** It needs an explicit wait more often, because the click does not pause that long on its own.
-- **Fence.** `page.locator("#login").click()` is the real shape. This build does not compile it.
+- **Session.** `try (Playwright.create())` opens the browser and calls `close` at the end.
+- **Page.** `chromium().launch()`, `newPage`, and `navigate` reach the login URL.
+- **Click.** `page.locator("#login-button").click()` waits until the button is ready.
+- **Text.** `assertThat(...).hasText("Meera")` retries until the text matches.
+- **One wait.** This flow does not add Selenium's `WebDriverWait`.
 
-The next chapter is Framework Shape. There pages, tests, data, and config each do a different job.
+The next chapter is Framework Shape, where pages, tests, data, and config are separate folders.
 
 ## Practice
 
-1. Why does the first program print three lines, not only `pass`?
+1. Why does `click` not ask for the element at that instant?
 
 :::answer
-`auto-wait` says the pause happened before the action. `visible` says the condition became true. `pass` says the text `Login` matched. Pass alone hides the timing. The report needs all three when the question is about the wait.
+`page.locator("#login-button")` is a description. `click` runs it when the element is visible, has stopped moving, and is enabled. If one fact is missing, the click retries for up to 30 seconds. Selenium's `findElement` does not do that. It asks for the node at that instant. Playwright's wait is inside the action.
 :::
 
-2. Actual is empty and expected is `Login`. What is the result?
+2. What difference do `hasText` and Selenium's `getText` keep?
 
 :::answer
-`fail`. `equals` does not match an empty string to `Login`. Auto-wait does not turn that result into a pass. The wait and the text are different questions. No browser starts. This program prints only fail.
+`getText` returns the visible text of one instant. A late Meera is missing at that instant. `hasText("Meera")` retries until the timeout and stays quiet on a match. If it does not match, the assertion error shows both expected and actual. Do not join the two in one flow.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is Playwright auto-wait?
+What does Playwright auto-wait do?
 ---
-Auto-wait is the default pause that runs before the action. The click waits until the element is visible, then it does the work. You do not write a separate sleep. There is still a timeout. If the element never shows, the action fails. In this chapter that shows up as three words: auto-wait, visible, pass.
+`page.locator("#login-button").click()` checks, before the click, that the element is visible, stable, and enabled. The click lands as soon as that is true. If it is not true, the click retries up to the default timeout of 30 seconds. You do not write a separate `WebDriverWait`. The locator stays a description until the action, not an instant element.
 :::
 
 :::qa
-Why does Selenium need an explicit wait more often?
+Which assertThat is this?
 ---
-A Selenium click does not pause as long on its own as a Playwright click. That is why you often write the condition yourself. Forget that line and the click lands on a hidden button. In Playwright the pause is inside the action, so the separate line is less common. Both tools check the page. The difference is where the wait lives.
+`assertThat` comes from `com.microsoft.playwright.assertions.PlaywrightAssertions`. `hasText("Meera")` runs on the locator and retries until the text matches. AssertJ's `assertThat` does not know this method. The wrong import means compile time never shows `hasText`. On a pass the method stays quiet. On a failure both expected and actual arrive.
 :::
 
 :::qa
-Why is missing text still a fail after the wait?
+Why is try-with-resources in the place of quit?
 ---
-The wait asks whether the element showed. The assert asks whether the words match what you expected. An empty actual does not match Login, so the print is fail. Auto-wait cannot take the place of pass. The two questions should stay separate in the report.
+`Playwright.create()` is `AutoCloseable`. When the `try` block ends, `close` runs, and close stops the browsers. In Selenium that same job is `driver.quit` in `finally`. Leave `create` outside the try and forget close, and the process stays up. This example has no separate quit line.
 :::
 
 :::qa
-Why does this chapter not compile the real click line?
+When do you not add Selenium's explicit wait to this flow?
 ---
-The Playwright jar is not on the classpath, so an import would not compile here. The real shape is in a text fence: page.locator("#login").click(). You run it on your machine, not in this build. No browser starts here. The program only prints auto-wait, visible, pass, or fail. This is not command output.
+`WebDriverWait` is the right tool when you want to name the condition, such as the fee's visibility for five seconds. A Playwright locator waits by itself inside `click` and `hasText`. If both waits sit in one method, the two timeouts get tangled and the failure line does not say which wait ended. One flow keeps one kind of wait.
 :::

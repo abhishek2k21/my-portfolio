@@ -2,190 +2,152 @@
 title: "Profiling"
 slug: profiling
 section: java-core
-description: "A profiler samples a running program and shows which method spent the time."
-tags: ["profiler", "jfr", "sampling"]
-code: java
+description: "A profiler samples a running process. Width on a flame graph is samples, and a heap dump shows retained objects."
+tags: ["profiler", "jfr", "jcmd"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-On a slow page anyone can change a method, and often that method was not the slow one. A profiler samples a running program and shows which method was on the stack, so you change that method. Without a sample you are only guessing. Where you'll see this in a real job: the profile comes first, and the edit comes after. A laptop profile is not a production load, because many requests arrive together there and the hot method can change.
+On a slow page any method can be the one you change, and often that method was not even on the stack. A profiler looks at a running process from time to time and records which method was on the stack. You read the method that is wide in the samples. Without a sample you are guessing. Where you'll see this in a real job: `jps` gives you the process id first, then `jcmd` and `asprof` attach to that `<pid>`. This page does not invent an id.
 
 ## Definition
 
-A profiler stops a running program from time to time and looks at which method was running. The English term is profiler. The method that shows up in more samples spent more of the time. You change that method. A guess spends the time on a method that was not even on the stack.
-
-Tiny example: `80` samples are labeled `add` and `20` are labeled `io`. The first program counts that fixed list and prints `add:80` then `io:20`. It does not sample a live process. The numbers stay the same on every run.
+A profiler stops a running program from time to time and records which method was on the stack. The English name is profiler. A frame that appears in more samples is wide on a flame graph. A heap dump is a snapshot of the objects that are still reachable, which means they are retained. Tiny example: `jps` lists processes, and the later commands use the `<pid>` you copied from that list. The number is not written on this page.
 
 ## How it works
 
-### A sample writes who is on the stack
+### jps gives the id, and jcmd talks to that id
 
-A sampling profiler stops the program many times a second and writes down the method on the stack. That write is a sample. If `add` is in `80` samples and `io` is in `20`, more of the time went to `add`. You change `add`. You do not guess at `io`. Java Flight Recorder, also called JFR, is that kind of sampler and it can record events too. async-profiler takes samples by interrupting the process. VisualVM, `jcmd`, and Java Flight Recorder are tools you run outside this page. `jcmd` can start a JFR recording on a process you own. This page does not start those tools.
+`jps` writes the Java processes on this machine and their ids. You copy that number. In the later commands, `<pid>` stands in for that number. This page does not write a number such as `4242`, because that would be a measurement that never happened here. `jcmd <pid> Thread.print` writes the stacks of that process, in the style of `jstack`. Each thread name arrives, then the frames from top to bottom. The frame on top is the method that was running. The frame below it is the method that called it.
 
-The first program does not attach to a live process. It puts the label `add` on a list `80` times and the label `io` `20` times, then counts them. That is a fixed account in the shape of a sample report. A real sampler looks at a running method. Here the list is written in advance, so the output does not change.
+`jcmd <pid> GC.heap_info` gives a short summary of the heap regions. It does not write every object's name. It says which region holds the heap's accounting. Retained objects need a dump. `jcmd <pid> GC.heap_dump filename=lesson.hprof` writes that file. An object stays in the dump when some reference can reach it from a GC root. A root is a thread, a static field, or a hold of that kind. An object that no root can reach is not retained, and it is not the dump's question. The chain shows which object holds which, so the collector cannot free it.
 
-### A short method can hide between samples
+### JFR and asprof take samples
 
-The sampler is asleep between two samples. A method that starts and finishes between those two never appears in the report. That is why a sample can miss a very short method. `cold` runs once. It can stay invisible. `hot` runs one thousand times, so the chance it is on the stack is much higher. The second program counts those calls. The loop goes from `0` through `999`, each call adds `1`, so `hot` is `1000`. `cold` adds `1` once. This does not measure time. Raw `nanoTime` is not printed because that number changes every run and the output fence would not match.
+`jcmd <pid> JFR.start duration=30s filename=lesson.jfr` writes a thirty-second recording into `lesson.jfr`. Java Flight Recorder can keep both events and stacks. The file opens later in JDK Mission Control. `asprof -d 30 -f flame.html <pid>` is async-profiler. `-d 30` is a thirty-second sample. `-f flame.html` writes an HTML flame graph. Both commands attach to the same `<pid>` that `jps` gave you. The duration is not part of the file name. It says how long to record.
 
-### Instrumentation and a hand timer
+A sampling profiler is asleep between two samples. A method that starts and finishes between those two samples does not appear in the report. A very short method can be missed. A miss does not mean the method never ran. It means the sample was not on the stack at that moment. A method that runs a thousand times has many chances to be seen. A method that runs once can stay hidden.
 
-Instrumentation rewrites a method so every entry and every exit is recorded. A short method is not missed, because there is no wait for the next sample. The cost is that the rewrite itself takes time. The numbers you read are not the numbers of the untouched program. Use it when you need a count of every call and you can accept the extra time.
+### A wide frame is more samples
 
-A hand timer is code you insert yourself, often `nanoTime` around one region. It answers only the interval you wrapped. A method you forgot is not in the report at all. This page does not give the raw number. The programs give call counts, which stay the same on every run.
+On a flame graph each row is one level of the stack. The bottom is often the thread's root. Above a caller sits the callee. Left to right is not a clock. Width is the count of samples for that frame. A wide frame was on the stack in more samples. A narrow frame was in fewer samples. A method can be wide because it ran many times, not because one call was long. Do not read color as a verdict. async-profiler uses color to show the kind of frame, such as Java, native, or kernel. Red does not mean a mistake. Read the width.
 
-### A laptop is not a production load
+The two frames in the sample are `Fee.add` and `Card.load`. `Fee.add` is on top, so it was running at the moment of the sample. `Card.load` is below it, so it called `Fee.add`. This is the shape of one sample. It is not a percentage this page measured. Do not turn these two names into `80` and `20`. The real count comes from the run you attached to.
 
-A laptop is one machine, one user, and one quiet program. A production load means many requests at once. A method that looks hot on the laptop can be quiet under that load, and a method that waits can become the hot one. The report is about the run you measured. It is not a fact about every machine. Run VisualVM, `jcmd`, and Java Flight Recorder on the machine whose load is the question, and run them outside this page.
+A heap dump is the opposite question from a flame graph. A flame graph is a sample of time, on method names. A dump is a snapshot of memory, on object references. You want both when the page is slow and memory is also full. Do not change only the wide method when the dump says the retained objects are somewhere else. Do not read only the dump when the CPU sample is stuck on one method.
 
-| | Sampling profiler | Instrumentation | Hand timer |
-| --- | --- | --- | --- |
-| What it is | Writes the stack from time to time. JFR and async-profiler do this | Rewrites a method so every entry and exit is recorded | One interval you wrapped yourself |
-| Syntax | JFR, async-profiler, VisualVM, `jcmd` | A record inside the method | A count, not raw `nanoTime` |
-| When to use | See which method spent the time, without rewriting the program | You need a count of every call | One region you chose |
-| Performance or memory | Small pauses, and a short method can be missed | Writes every call and adds its own time | Only the wrapped region |
-| Common pitfall | Reading a miss as "it never ran" | Treating the numbers as the untouched program | A forgotten method, or printing raw `nanoTime` |
+| | Flame graph | Heap dump |
+| --- | --- | --- |
+| What it is | A picture of stack samples. Width is more samples | A snapshot of retained objects, the ones reachable from roots |
+| Syntax | `asprof -d 30 -f flame.html <pid>`, or a JFR `.jfr` file | `jcmd <pid> GC.heap_dump filename=lesson.hprof` |
+| When you use it | You want the method that was on the stack | You want the object that holds the memory |
+| Speed or memory | Small signals. A short method between samples can be missed | It pauses the process and writes a large file. `GC.heap_info` is only a summary |
+| Common pitfall | Reading width as one long call, or reading color as a mistake | Treating the summary as the full object list |
 
-Which one should you pick? Pick a sampling profiler when you want to see which method spent the time, because the program is not rewritten. The programs on this page are a hand count, because JFR does not start here and raw `nanoTime` is not printed.
+Which one should you pick? When you want a method name, pick the flame graph, because a wide frame is more samples. When you want an object reference, pick the heap dump, because `GC.heap_info` tells you the regions and not the objects.
 
 ## Example
 
-The list has `80` labels `add` and `20` labels `io`. Guess before the output: what are the two lines?
+Take the id first. Then stacks, the heap summary, JFR, and the flame graph attach to that same `<pid>`.
 
-```java SampleCount.java run
-import java.util.ArrayList;
-import java.util.List;
-
-public class SampleCount {
-    public static void main(String[] args) {
-        // count a fixed list of eighty add labels and twenty io labels
-        List<String> labels = new ArrayList<>();
-        for (int i = 0; i < 80; i = i + 1) {
-            labels.add("add");
-        }
-        for (int i = 0; i < 20; i = i + 1) {
-            labels.add("io");
-        }
-        int add = 0;
-        int io = 0;
-        for (String label : labels) {
-            if (label.equals("add")) {
-                add = add + 1;
-            } else {
-                io = io + 1;
-            }
-        }
-        System.out.println("add:" + add);
-        System.out.println("io:" + io);
-    }
-}
+```sh
+jps
 ```
 
-**Expected output**
+```sh
+jcmd <pid> Thread.print
+```
+
+```sh
+jcmd <pid> GC.heap_info
+```
+
+```sh
+jcmd <pid> JFR.start duration=30s filename=lesson.jfr
+```
+
+```sh
+asprof -d 30 -f flame.html <pid>
+```
+
+The dump file comes from a separate command. `GC.heap_info` is not a stand-in for that file.
+
+```sh
+jcmd <pid> GC.heap_dump filename=lesson.hprof
+```
+
+The two frames below are a sample.
 
 ```output
-add:80
-io:20
+"main" #1
+        at Fee.add(Fee.java:12)
+        at Card.load(Card.java:4)
 ```
 
-The first loop puts `add` on the list `80` times. The second loop puts `io` on the list `20` times. The third loop counts with `equals`. `add:80` is the first line. `io:20` is the second. This is not a live sample. The list is fixed, so the numbers do not change. A real report comes from VisualVM, `jcmd`, or Java Flight Recorder, outside this page.
+`Fee.add` is on top and `Card.load` is below it. The top frame was running at the moment of the sample. The frame below called it. This is not a measurement of a `<pid>`. These two lines only show the shape. A real `Thread.print` has more threads as well. A flame graph merges stacks like these into width. A wide `Fee.add` means that frame was in more samples, not that one call was long by itself.
 
-`hot` adds `1` one thousand times. `cold` adds once. Guess before the output: what is the `hot` line?
-
-```java HotCold.java run
-public class HotCold {
-    public static void main(String[] args) {
-        // hot adds one a thousand times; cold adds once
-        int hot = 0;
-        for (int i = 0; i < 1000; i = i + 1) {
-            hot = hot(hot);
-        }
-        int cold = cold(0);
-        System.out.println("hot:" + hot);
-        System.out.println("cold:" + cold);
-    }
-
-    static int hot(int value) {
-        return value + 1;
-    }
-
-    static int cold(int value) {
-        return value + 1;
-    }
-}
-```
-
-**Expected output**
-
-```output
-hot:1000
-cold:1
-```
-
-The loop runs `1000` times. Each time `hot` adds `1`, so the first line is `hot:1000`. `cold` runs once, so the line is `cold:1`. You can count the loop. There is no `nanoTime` here. A count is not time. A sampler can miss `cold` because it is very short and it runs once. `hot` runs so many times that a sample can see it. This program counts that chance. It does not measure time.
-
-Try it yourself. If the loop runs `3` times, what is the `hot` line, and what does `cold` stay?
+Try it yourself. Why does `GC.heap_info` not name a retained object, and why is the width of a flame graph not a left-to-right clock?
 
 :::answer
-The `hot` line is `hot:3`, because each call adds `1` and the loop runs three times. `cold:1` stays as it is, because `cold` still runs once. This is a count, not time. Raw `nanoTime` is not printed in this run, because it changes every time.
+`GC.heap_info` is a summary of regions. The object's name and the chain that holds it live in the `GC.heap_dump` file. Width on a flame graph is the count of samples. Left to right is not time. A wide frame was on the stack in more samples. A narrow frame was in fewer samples. Color is not a verdict of a mistake.
 :::
 
 ## Common mistakes
 
-- Changing the method you suspect before any profile. Show which method was on the stack first.
-- Reading a missed short method as a method that never ran.
-- Treating instrumentation numbers as the time of the untouched program. The rewrite takes time of its own.
-- Printing raw `nanoTime`. It changes every run, so this page prints a count.
-- Treating a laptop profile as a production load. Many requests at once can change the hot method.
+- Writing a made-up number in place of `<pid>`, as if this page had measured it.
+- Reading the width of a flame graph as one long call. Width is samples.
+- Reading color as a speed mistake. Read the width.
+- Treating `GC.heap_info` as the full object list. Retained objects are in the dump file.
+- Reading a short method that finished between samples as "it never ran". A sample can miss it.
 
 ## Summary
 
-- **Sample.** A profiler stops a running program and writes the stack, so you change the method that spent the time.
-- **Counts.** A fixed list prints `add:80` and `io:20`, and this is not a live sampler.
-- **Miss.** A sample can skip a very short method. `hot` runs `1000` times, and `cold` runs once.
-- **Two other tools.** Instrumentation writes every call and adds time. A hand timer sees only the wrapped region, not raw `nanoTime`.
-- **Run outside.** VisualVM, `jcmd`, and Java Flight Recorder run outside this page, and a laptop is not a production load.
+- **pid.** `jps` lists Java processes. The later commands use `<pid>`, not a made-up number.
+- **Stacks.** `jcmd <pid> Thread.print` writes frames. In the sample, `Fee.add` is above `Card.load`.
+- **Flame.** `asprof -d 30 -f flame.html <pid>` writes HTML. A wide frame is more samples.
+- **JFR.** `JFR.start duration=30s filename=lesson.jfr` writes a thirty-second recording.
+- **Heap.** `GC.heap_info` is a summary. `GC.heap_dump` writes retained objects, the ones reachable from roots.
 
-The next chapter is Spring kya hai, in the Spring Boot course.
+The next chapter is in the Spring Boot course, and it starts under the name Spring kya hai.
 
 ## Practice
 
-1. What are the two lines of `SampleCount`, and why does this program not sample a live process?
+1. Where does `<pid>` go after `jps`, and why is no number written on this page?
 
 :::answer
-The lines are `add:80` and `io:20`. The list holds `add` eighty times and then `io` twenty times. The program counts those labels. It does not attach to a live process, so the numbers stay the same on every run. A real sample comes from VisualVM, jcmd, or Java Flight Recorder, and those tools run outside this page.
+You copy the id that `jps` shows into `jcmd` and `asprof`. `<pid>` stands in for that copy. This page has no number, because no process was attached here. A made-up id can send the command to the wrong process. Read the list first, then use that id.
 :::
 
-2. `cold` runs once and `hot` runs one thousand times. Which of them can a sampler miss, and why?
+2. What do the two sample frames say, and why is a wide `Fee.add` not one long call?
 
 :::answer
-A sampler can miss `cold`. It can start and finish between two samples, and then it is not in the report. `hot` runs one thousand times, so the chance it shows up on the stack is higher. The second program does not measure time. It counts calls: `hot:1000` and `cold:1`. Raw nanoTime is not printed here.
+`Fee.add` is on top, so it was running at the moment of the sample. `Card.load` is below, so it called `Fee.add`. This is the shape of one sample, not a percentage. A wide frame means the method was on the stack in more samples. It is not the length of one call. Many short calls also make a frame wide.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does a profiler do, and why do you not change a method from a guess?
+What do jps, Thread.print, and GC.heap_info each give you?
 ---
-A profiler stops a running program many times and writes the method on the stack into a sample. The method with more samples spent more of the time. You change that method. Without a sample you can touch a method that is not slow at all. The first program counts 80 add labels and 20 io labels so the account stays fixed.
+jps writes the Java processes and their ids. You copy that number into the place of pid. jcmd pid Thread.print writes stacks, in the style of jstack. jcmd pid GC.heap_info gives a short summary of the heap regions. It does not name every retained object. The object chain is in the heap dump. This page has no made-up pid.
 :::
 
 :::qa
-How can a sample miss a short method?
+What does the width of a flame graph measure?
 ---
-The sampler is asleep between two samples. A method that starts and finishes in that gap never appears in the report. cold runs once, so it can be missed. hot runs one thousand times, so the chance it is seen is higher. This page counts those calls and does not measure time. Raw nanoTime changes every run, so it is not printed.
+Width is the count of samples for that frame. A wide frame was on the stack in more samples. A narrow frame was in fewer samples. Left to right is not a clock. A method can be wide from many short calls. Do not read color as a mistake. async-profiler uses color to show a kind such as Java, native, or kernel. Read the width.
 :::
 
 :::qa
-How do a sampling profiler, instrumentation, and a hand timer differ?
+What is a retained object in a heap dump?
 ---
-A sampling profiler, such as JFR or async-profiler, writes the stack from time to time and can miss a short method. Instrumentation records every entry, but the rewrite adds its own time. A hand timer sees only the region you wrapped, and a forgotten method never shows. The timer on this page is a count, not raw nanoTime. VisualVM, jcmd, and Java Flight Recorder run outside this page.
+A retained object is one that is still reachable from a GC root. A root is a hold such as a thread or a static field. The dump shows the chain that keeps the collector from freeing the object. jcmd pid GC.heap_dump filename=lesson.hprof writes that file. GC.heap_info is only a summary of regions. Do not read one as the other.
 :::
 
 :::qa
-Why is a laptop profile not a production load?
+How can JFR and asprof miss a sample?
 ---
-A laptop is one user and one quiet program. A production load is many requests at once. A method that looks hot on the laptop can be quiet under that load, and a method that waits can become the hot one. The report is about the run you measured. Run VisualVM, jcmd, or Java Flight Recorder on the machine whose load is the question. This page does not start those tools.
+jcmd pid JFR.start duration=30s filename=lesson.jfr records for thirty seconds. asprof -d 30 -f flame.html pid samples for the same number of seconds and writes HTML. Both look at the stack from time to time. A method that starts and finishes between two samples does not appear in the report. A miss does not mean the method never ran. It means the sample was not on the stack at that moment.
 :::

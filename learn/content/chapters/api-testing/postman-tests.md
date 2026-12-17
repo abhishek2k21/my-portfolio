@@ -2,144 +2,119 @@
 title: "Postman Tests"
 slug: postman-tests
 section: api-testing
-description: "Postman test request pe ka script hai jo status aur ek field check karta hai. Collection ka naam woh check nahi hai."
-tags: ["postman", "test"]
-code: java
+description: "Postman test request ke response pe chalne wali JavaScript hai. Woh status 200 aur name Meera check karti hai, collection ka title nahi dekhti."
+tags: ["postman", "test-script"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Collection ka naam desk-cards ho sakta hai aur body mein naam Asha ho sakta hai. Naam dekh kar aap pass likh dete ho, kyunki list ka title Meera jaisa lagta hai. Script request pe chalti hai, title pe nahi. Status 200 aur field Meera dono ek saath chahiye. Asli job mein galat field wala 200 green collection ke peeche chhup jaata hai, isliye test apna expected naam khud likhta hai.
+Collection ka naam desk-cards ho sakta hai aur body mein naam Asha ho sakta hai. Title dekh kar aap pass likh dete ho, kyunki list Meera jaisi lagti hai. Script request ke response pe chalti hai, folder ke title pe nahi chalti. Status 200 aur field Meera dono chahiye. Asli job mein galat field wala 200 green collection ke peeche chhup jaata hai, isliye script apna expected naam khud likhti hai. Interviewer poochta hai ki `pm.test` collection ke naam se alag kyun hai.
 
 ## Definition
 
-Postman test woh script hai jo request ke response pe chalti hai. English mein ise test script kehte hain. Yeh status code aur ek field check karti hai. Collection ka naam woh check nahi hai. Is page pe status 200 aur name Meera ho to result pass hai. Name Asha ho aur expected name Meera ho to result fail hai, chahe status 200 ho. Chhota example: `test(200, "Meera")` pass kehta hai. `test(200, "Asha", "Meera")` fail kehta hai. Neeche ki Postman line example hai. Woh yahan execute nahi hoti.
+Postman test woh JavaScript hai jo request ke response pe chalti hai. English mein ise test script kehte hain. Yeh status code aur ek JSON field check karti hai. Collection ka naam woh check nahi hai.
+
+Chhota example `pm.test` se status 200 maangta hai, aur `pm.expect` name ko Meera se milata hai. Dono lines Tests tab mein usi request pe likhi jaati hain. Name Asha ho aur expected Meera ho to expect fail hota hai, chahe status 200 ho. Script Postman ke sandbox mein chalti hai. Yeh Java method nahi hai.
 
 ## How it works
 
 ### Script request pe hai, collection pe nahi
 
-Collection ka naam list ko bulata hai. Woh response nahi padhta. Aap folder ko desk-cards keh sakte ho aur body mein Asha aa sakti hai. Dono facts alag hain. Test script us request pe lagti hai jiska response aaya. Script do sawal poochti hai. Status kya hai. Name field kya hai. Dono sahi hon to pass. Ek bhi alag ho to fail. Sirf status 200 pass nahi hai, kyunki 200 ke saath galat naam aa sakta hai. Sirf naam Meera bhi pass nahi hai, kyunki status 500 ho to server fail hua aur naam purani copy ho sakti hai. Isliye method dono ko ek if mein rakhta hai. Pehla tootne pe doosra bhi pass nahi kehlata.
+Collection ka naam list ko bulata hai. Woh response nahi padhta. Aap folder ko desk-cards keh sakte ho aur body mein Asha aa sakti hai. Dono facts alag hain. Test script us request pe lagti hai jiska response aaya. `pm` Postman ka sandbox object hai. `pm.test` check ka naam rakhta hai aur function ko response ke baad chalata hai. Function ke andar `pm.response.to.have.status(200)` exact number maangta hai. Number alag ho to yeh test fail hota hai aur naam `status is 200` report mein dikhta hai.
 
-Collection title ko expected value mat banao. Title badal sakta hai jab aap folder ka naam saaf karo. Body ka naam tab bhi Meera hona chahiye. Expected naam script ke andar likha hai, title se copy nahi hota. Isliye doosra program expected ko alag argument mein leta hai. Asha actual hai. Meera expected hai. Barabar nahi, isliye fail.
+`pm.expect(pm.response.json().name).to.eql("Meera")` body ko JSON mein padhta hai aur path `name` ko Meera se milata hai. `eql` Chai ka deep equal hai, jo Postman sandbox ke saath aata hai. Meera aur meera alag hain, kyunki letters exact hone chahiye. `json()` tab fail hota hai jab body JSON na ho. Pehle status dekho, phir parse. Parse ki galti ko naam ki galti mat kaho.
 
-### Line example hai, chalti nahi
+Sirf status 200 pass nahi hai, kyunki 200 ke saath galat naam aa sakta hai. Sirf naam Meera bhi pass nahi hai, kyunki status 500 ho to server fail hua aur naam purani copy ho sakti hai. Isliye dono lines script mein hain. Pehla test number ka hai. Doosri line field ki hai. Collection ka title inme se kisi compare mein aata hi nahi.
 
-Asli Postman line status ko 200 se compare karti hai. Yeh text fence mein hai, Java file mein nahi, kyunki Postman yahan nahi chalti. `pm` Postman ka object hai. `pm.response.code` status number hai. `eql(200)` barabar maangta hai. Yeh page us line ko execute nahi karti. Java method wahi faisla karta hai: status 200 aur name Meera. Build kisi server ko call nahi karti. Numbers aur naam method ke arguments hain. Host down ho to bhi output nahi badalta, kyunki koi host hai hi nahi.
+### eql poori value maangta hai
 
-```text
-pm.expect(pm.response.code).to.eql(200);
-```
+`to.eql("Meera")` wahi value maangta hai jo aapne likhi. Asha ke letters Meera se nahi milte, isliye expect assertion error deta hai. Status wala `pm.test` us body pe pass ho sakta hai. Reader sirf pehli green line dekh kar ruk jaata hai, isliye doosri line bhi Tests tab mein honi chahiye. Ek collection green ka matlab har field sahi hai, yeh nahi hota. Matlab yeh hai ki jin scripts ne fail nahi kiya, woh pass hain. Field wali script na ho to Asha chhup jaati hai.
 
-Yeh line sirf status dekhti hai. Is page ka method status ke saath name bhi dekhta hai, kyunki sirf 200 galat naam ko chhod deta hai. Asli script mein doosri line name field pe hoti. Woh agla detail yahin hai, alag library nahi. Aap `name` ko `"Meera"` se compare karte ho. Collection ka naam us compare mein aata hi nahi.
+Expected naam script ke andar likha hai, title se copy nahi hota. Title badal sakta hai jab aap folder ka naam saaf karo. Body ka naam tab bhi Meera hona chahiye. Title ko expected banaoge to rename test ko tod dega, chahe response sahi ho. Doosra insaan script padh kar expected jaanta hai, folder ke naam se nahi jaanta.
 
-Dono shartein ek if mein isliye hain taaki pehla green doosre bug ko chhupa na sake. Status 200 true ho aur name Asha ho, to poora if false hai aur method fail lautaata hai. Agar do alag if hon aur pehla pass print kar de, reader doosri line se pehle ruk jaata hai. Ek result ek faisla hai. Pass ka matlab dono mile. Fail ka matlab kam se kam ek alag hai. Is page pe fail ka reason prose mein hai: actual Asha hai, expected Meera hai. Output ek shabd rakhta hai taaki aap result ko pehle dekho, phir wajah ko text mein. Script ka naam bhi behaviour se rakho, collection ke title se nahi. `status and name` ek test hai. Desk-cards ek list hai. Dono ko ek green row mat banao.
+Sandbox browser ka page nahi hai. `pm.response` usi request ka jawab hai jo abhi chali. Doosri request ka JSON yahan nahi aata. Aap `pm.response.json().name` ko pichhli request se mat jodo. Har request apni script rakhti hai. Shared global mein naam rakhoge to doosri request pehli ka Meera padh legi, jaise shared id agle chapter se pehle wala bug hai. Global tab use karo jab aap jaan kar ek value aage bhej rahe ho, aur uska naam report mein likho.
 
-### Fail ka shabd kaam ka hai
+### Fail ka message field batata hai
 
-Pass ka matlab dono facts mile. Fail ka matlab kam se kam ek fact alag hai. Is page pe fail ek shabd hai, kyunki doosra program naam ka farak dikhata hai aur status 200 hi rehta hai. Aap dekh sakte ho ki 200 ne case ko nahi bachaya. Agar method sirf status dekhe, Asha wala call bhi pass ho jaata. Woh bug hai. Isliye name compare if ke andar hai, status ke baad. `equals` letters dekhta hai. Meera aur Asha alag letters hain. Case bhi matter karta hai. `"meera"` aur `"Meera"` is page pe same nahi maane jaate, kyunki expected exact hai. Program chhoti Meera nahi bhejta. Rule yeh hai ki expected wahi ho jo contract kehta hai, folder ka title nahi.
+Pass ka matlab dono facts mile, jab dono lines likhi hon. Fail ka matlab kam se kam ek fact alag hai. Status 200 ho aur name Asha ho to pehli line pass rehti hai aur `eql` fail hota hai. Message expected Meera aur actual Asha likhta hai. Sirf shabd fail developer ko path nahi deta. `pm.test` ka pehla argument wahi naam hai jo report mein dikhega, isliye use `status is 200` jaisa rakho, desk-cards jaisa nahi rakhte.
+
+`pm.expect` ko `pm.test` ke andar bhi likh sakte ho, taaki fail usi naam se dikhe. Is page ki doosri line bahar hai, jaise sample dikhata hai, aur woh phir bhi chalti hai kyunki sandbox poori script padhta hai. Bahar wali line ka naam report mein kam saaf hota hai. Aadat yeh rakho ki har expect ek `pm.test` ke andar ho. Sample dono shapes dikhata hai taaki aap status wali line aur name wali line alag pehchaan sako.
 
 | | Test script | Collection name |
 | --- | --- | --- |
 | Kya hai | Response pe status aur field ka check | Requests ki list ka title |
-| Syntax | status `200` aur name `Meera` | desk-cards |
+| Syntax | `pm.test` aur `pm.expect(...).to.eql` | desk-cards |
 | Kab use karo | Jab jawab sahi hai ya nahi yeh poochna ho | Jab list ko dhoondhna ho |
-| Speed ya memory | Do compare, koi call nahi | Ek string, check nahi |
+| Speed ya memory | Do compare, usi response pe | Ek string, check nahi |
 | Common pitfall | Sirf status 200 ko pass kehna | Title ko expected name maan lena |
 
 Check ke liye script chuno, kyunki woh status aur field dono dekhti hai. Collection ka naam sirf list ko bulata hai.
 
 ## Example
 
-Pehla program status 200 aur name Meera dekhta hai. Output se pehle guess karo: pass aayega ya fail.
+Yeh script is chapter ka main example hai. Pehli line status 200 maangti hai. Doosri line name Meera maangti hai.
 
-```java MeeraPass.java run
-public class MeeraPass {
-    static String test(int status, String name) {
-        if (status == 200 && "Meera".equals(name)) {
-            return "pass";
-        }
-        return "fail";
-    }
+```js
+pm.test("status is 200", function () {
+  pm.response.to.have.status(200);
+});
+pm.expect(pm.response.json().name).to.eql("Meera");
+```
 
-    public static void main(String[] args) {
-        // the script checks status and the name, not the collection title
-        System.out.println(test(200, "Meera"));
-    }
+Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti. Body mein name Asha hai aur status 200 hai.
+
+```json
+{
+  "name": "Asha",
+  "fee": 40
 }
 ```
 
-**Expected output**
-
 ```output
-pass
+status is 200 passed
+AssertionError: expected 'Asha' to deeply equal 'Meera'
 ```
 
-Status 200 hai aur name Meera hai, isliye dono shartein true hain aur line pass hai. Collection ka title is call mein hai hi nahi. Build kisi server ko call nahi karti. Text fence ki `pm.expect` line yahan nahi chali.
+`pm.response.to.have.status(200)` pass hota hai, kyunki number 200 hai. `to.eql("Meera")` fail hota hai, kyunki Asha Meera nahi hai. Collection ka title is script mein hai hi nahi. Fee 40 is fail ko nahi rokta, kyunki expect sirf `name` padhta hai. Name Meera ho aur status 200 ho to dono lines pass hoti hain.
 
-Doosra program actual naam Asha rakhta hai aur expected naam Meera. Output se pehle guess karo: 200 hone pe bhi pass hoga ya fail.
-
-```java AshaFail.java run
-public class AshaFail {
-    static String test(int status, String name, String expected) {
-        if (status == 200 && expected.equals(name)) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // the name is Asha and the expected name is Meera
-        System.out.println(test(200, "Asha", "Meera"));
-    }
-}
-```
-
-**Expected output**
-
-```output
-fail
-```
-
-Status 200 hai, phir bhi name Asha expected Meera se nahi milta. Method fail lautaata hai. Sirf status dekhte to yeh pass ban jaata. Script field ko chhodti nahi. Postman yahan execute nahi hui.
-
-Khud try karo. Status 200 ho, actual name Asha ho, aur expected name Meera ho. Result kya hai, aur collection ka title usme kyun nahi aata?
+Khud try karo. Status 500 ho aur name Meera ho. Kaun si line fail hoti hai, aur title usme kyun nahi aata?
 
 :::answer
-Result fail hai. Asha aur Meera alag letters hain, chahe status 200 ho. Collection ka title list ka naam hai. Woh expected field nahi hai. Script request ke response pe chalti hai, folder ke title pe nahi.
+`pm.test("status is 200")` fail hota hai, kyunki number 500 hai. Name Meera doosri line ko pass kara sakta hai. Title desk-cards expected value nahi hai. Script response ke facts padhti hai, folder ka naam nahi padhti.
 :::
 
 ## Common mistakes
 
 - Collection ke naam ko pass maan lena, jab body ka name alag ho.
-- Sirf status 200 check karna aur name field chhod dena.
+- Sirf status 200 check karna aur `pm.expect` chhod dena.
 - Expected naam title se copy karna, script mein likhne ki jagah.
-- `pm.expect` line ko is page ka run samajhna. Woh example hai, execute nahi hoti.
-- Meera aur meera ko same maan lena, jab expected exact letters maangta hai.
+- `pm.response.json()` ko tab chalana jab body JSON hi na ho, aur use naam ki galti kehna.
+- Meera aur meera ko same maan lena. `eql` exact value maangta hai.
 
 ## Summary
 
-- **Script.** Postman test request pe chalti hai aur status ke saath ek field dekhti hai.
-- **Naam nahi.** Collection ka title check nahi hai. Expected naam script ke andar hota hai.
-- **Pass.** Status 200 aur name Meera dono milen to result pass hai.
-- **Fail.** Name Asha ho aur expected Meera ho to 200 bhi fail hai.
-- **Example line.** `pm.expect` text mein hai. Build kisi server ko call nahi karti.
+- **Script.** Postman test request ke response pe chalti hai, Tests tab mein.
+- **Status.** `pm.test` number 200 maangta hai aur report mein apna naam dikhata hai.
+- **Name.** `pm.expect(...name).to.eql("Meera")` field ko Meera se milata hai.
+- **Asha.** Status 200 ke saath name Asha expect ko fail karta hai.
+- **Title nahi.** Collection ka naam expected value nahi hai. Woh list ko bulata hai.
 
-Agla chapter REST Assured hai. Wahan given, when, aur then plain methods se model hote hain.
+Agla chapter REST Assured hai. Wahan yahi status aur name Java chain `given`, `when`, aur `then` se likhe jaate hain.
 
 ## Practice
 
-1. Status 200 aur name Meera pe result kya hai, aur title usme kahan hai?
+1. Sample script status aur name ko kaise check karti hai?
 
 :::answer
-Result pass hai, kyunki status 200 hai aur name Meera hai. Collection ka title is call mein aata hi nahi. Script response ke do facts dekhti hai. List ka naam un facts mein se ek nahi hai.
+`pm.test("status is 200")` ke andar `pm.response.to.have.status(200)` number maangta hai. `pm.expect(pm.response.json().name).to.eql("Meera")` JSON name ko Meera se milata hai. Dono request ki script hain. Collection ka title in calls mein nahi aata.
 :::
 
-2. Status 200 aur name Asha, expected Meera, pe result kya hai?
+2. Status 200 hai aur name Asha hai. Kaun si line pass hoti hai, aur kaun si fail?
 
 :::answer
-Result fail hai. Asha expected Meera se nahi milta. Status 200 case ko nahi bachata. Sirf status wala check yahan galat hota, kyunki galat naam pass ban jaata. Script dono shartein maangti hai.
+Status wali `pm.test` pass hoti hai. `to.eql("Meera")` fail hoti hai, kyunki Asha Meera nahi hai. Message expected Meera aur actual Asha dikhata hai. Sirf status wala test is bug ko green chhod deta.
 :::
 
 ## Interview Q&A
@@ -147,23 +122,23 @@ Result fail hai. Asha expected Meera se nahi milta. Status 200 case ko nahi bach
 :::qa
 Postman test kya check karta hai?
 ---
-Postman test woh script hai jo request ke response pe status aur ek field check karti hai. Is page pe status 200 aur name Meera pass hain. Collection ka naam us check mein nahi aata. Title list ko bulata hai. Expected value script ke andar likhi hoti hai.
+Postman test woh JavaScript hai jo request ke response pe status aur ek field check karti hai. `pm.test` status 200 maangta hai. `pm.expect(pm.response.json().name).to.eql("Meera")` name ko Meera se milata hai. Collection ka naam us check mein nahi aata. Title list ko bulata hai. Expected value script ke andar likhi hoti hai.
 :::
 
 :::qa
 Status 200 aur name Asha fail kyun hai?
 ---
-Expected name Meera hai aur actual name Asha hai. Letters nahi milte, isliye method fail lautaata hai. Status 200 akela pass nahi hai, kyunki galat field uske saath aa sakti hai. Dono shartein ek if mein hain, taaki pehla green doosre bug ko na chhupa de.
+Expected name Meera hai aur actual name Asha hai. `eql` poori value maangta hai, isliye assertion error aata hai. Status wala `pm.test` pass ho sakta hai, kyunki number 200 hai. Sirf status wala check galat naam ko chhupa deta hai. Dono lines Tests tab mein hon to pehli green doosre bug ko nahi chhupati.
 :::
 
 :::qa
-`pm.expect` line is page pe kyun nahi chalti?
+`pm.test` ka naam report mein kyun dikhta hai?
 ---
-Woh asli Postman syntax ka example hai. `pm.response.code` status hai aur `eql(200)` barabar maangta hai. Postman yahan execute nahi hoti, isliye line text fence mein hai, Java import mein nahi. Java method wahi faisla plain arguments se karta hai. Build kisi server ko call nahi karti.
+Pehla argument check ka label hai. Fail hone pe report `status is 200` dikhati hai, desk-cards nahi dikhati. Naam behaviour se rakho, folder ke title se nahi rakhte. `pm.expect` ko isi function ke andar likhoge to field ka fail bhi usi label se dikhega. Bahar wali line chalti hai, par uska naam report mein kam saaf hota hai.
 :::
 
 :::qa
 Collection ka naam expected name kyun nahi ban sakta?
 ---
-Collection ka naam badal sakta hai jab aap folder ko saaf karte ho. Body ka name tab bhi Meera hona chahiye. Title ko expected banaoge to rename test ko tod dega, chahe response sahi ho. Expected script mein likho. List ka naam alag kaam karta hai.
+Collection ka naam badal sakta hai jab aap folder ko saaf karte ho. Body ka name tab bhi Meera hona chahiye. Title ko expected banaoge to rename test ko tod dega, chahe response sahi ho. Expected `eql` ke andar likho. List ka naam alag kaam karta hai. Woh response padhta hi nahi.
 :::

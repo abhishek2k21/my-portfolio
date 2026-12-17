@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Data-Driven Tests — Test Frameworks: JUnit 5 &amp; TestNG" data-title-en="Data-Driven Tests — Test Frameworks: JUnit 5 &amp; TestNG" data-desc-hi="Ek method teen rows chalata hai: 2+2=4, 0+5=5, aur 3+3=6. Teen lines pass hain. Copy kiye hue teen methods wahi rule teen jagah rakhte hain." data-desc-en="One method runs three rows: 2+2=4, 0+5=5, and 3+3=6. Three lines say pass. Three copied methods keep the same rule in three places." data-chapter="true">
+<html lang="hi" data-title-hi="Data-Driven Tests — Test Frameworks: JUnit 5 &amp; TestNG" data-title-en="Data-Driven Tests — Test Frameworks: JUnit 5 &amp; TestNG" data-desc-hi="ParameterizedTest ek method ko teen CsvSource rows deta hai: 2,2,4 aur 0,5,5 aur 3,3,6. Har row alag invocation hai." data-desc-en="ParameterizedTest gives one method three CsvSource rows: 2,2,4 and 0,5,5 and 3,3,6. Each row is its own invocation." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Data-Driven Tests — Test Frameworks: JUnit 5 &amp; TestNG</title>
-  <meta name="description" content="Ek method teen rows chalata hai: 2+2=4, 0+5=5, aur 3+3=6. Teen lines pass hain. Copy kiye hue teen methods wahi rule teen jagah rakhte hain.">
+  <meta name="description" content="ParameterizedTest ek method ko teen CsvSource rows deta hai: 2,2,4 aur 0,5,5 aur 3,3,6. Har row alag invocation hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,231 +88,130 @@
       <h1><span class="lang-hi">Data-Driven Tests</span><span class="lang-en">Data-Driven Tests</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Test Frameworks: JUnit 5 &amp; TestNG</a> · Chapter 3 of 6</p>
-      <p class="lede">Ek method teen rows chalata hai: 2+2=4, 0+5=5, aur 3+3=6. Teen lines pass hain. Copy kiye hue teen methods wahi rule teen jagah rakhte hain.</p>
+      <p class="lede">ParameterizedTest ek method ko teen CsvSource rows deta hai: 2,2,4 aur 0,5,5 aur 3,3,6. Har row alag invocation hai.</p>
       <ul class="meta">
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=parameterized">parameterized</a> <a class="tag" href="../../../search/?tag=rows">rows</a> <a class="tag" href="../../../search/?tag=junit">junit</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-rule-rehta-hai-numbers-badalte-hain">Rule rehta hai, numbers badalte hain</a></li><li><a href="#hi-teen-copies-alag-ho-jati-hain">Teen copies alag ho jati hain</a></li><li><a href="#hi-buri-row-sirf-apni-line-fail-karti-hai">Buri row sirf apni line fail karti hai</a></li><li><a href="#hi-csvsource-asli-list-hai"><code>@CsvSource</code> asli list hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-ek-method-teen-invocations">Ek method, teen invocations</a></li><li><a href="#hi-csvsource-comma-se-values-banata-hai">CsvSource comma se values banata hai</a></li><li><a href="#hi-fail-row-ka-naam-kehta-hai">Fail row ka naam kehta hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Teen copy kiye methods mein ek hi rule teen jagah rehta hai. Check badlo to ek copy chhoot jati hai aur do pass rehte hain. Interviewer poochta hai ki ek method kai rows kyun chalata hai aur har row alag fact kyun hai. Asli job mein fee ki teen rows ek hi jod ka check share karti hain, aur buri row apni line pe fail hoti hai, poore method ko andha kiye bina.</p>
+<p>Wahi jod teen methods mein copy karoge to ek row ka expected badlega aur doosri row purana number pakde rahegi. Report teen jagah same fact dikhati hai, aur aap bhool jaate ho kaun si copy update hui. Interviewer poochta hai ki <code>@ParameterizedTest</code> aur <code>@CsvSource</code> alag kya karte hain. Asli job mein fee ki table ek method se chalti hai, aur har row apna pass ya fail laati hai, aur yeh page in tests ko start nahi karta.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Data-driven test ek method hai jo har row pe ek baar chalta hai. Har row inputs aur expected result hai. English mein ise parameterized test kehte hain. JUnit 5 <code>@ParameterizedTest</code> aur <code>@CsvSource</code> se rows deta hai. Is page pe rows ek array mein hain, kyunki woh jar classpath pe nahi hai. Method ek hai. Rows teen hain.</p>
-<p>Chhota example: <code>2 + 2</code> expected 4, <code>0 + 5</code> expected 5, <code>3 + 3</code> expected 6. Teen lines <code>pass</code> hain. Rule jod hai. Numbers badalte hain.</p>
+<p>Data-driven test ek method hai jo kai rows se chalta hai. English mein ise parameterized test kehte hain. <code>@ParameterizedTest</code> runner ko kehta hai ki yeh method ek baar nahi, har row pe chale. <code>@CsvSource</code> woh rows deta hai. Chhota example: <code>&quot;2,2,4&quot;</code>, <code>&quot;0,5,5&quot;</code>, aur <code>&quot;3,3,6&quot;</code> teen rows hain. Method <code>adds</code> left, right, aur sum leta hai aur <code>assertEquals(sum, left + right)</code> check karta hai. Har row apni invocation hai, isliye ek galat sum doosri row ko nahi rokta.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-rule-rehta-hai-numbers-badalte-hain"><a href="#hi-rule-rehta-hai-numbers-badalte-hain">Rule rehta hai, numbers badalte hain</a></h3>
-<p>Method woh fact hai jo nahi badalta: left aur right ka jod expected ke barabar hai. Row woh fact hai jo badalta hai: kaun se numbers. <code>2, 2, 4</code> pehli row hai. <code>0, 5, 5</code> doosri. <code>3, 3, 6</code> teesri. Zero alag method isliye nahi hai kyunki zero koi naya rule nahi hai. Woh sirf ek row hai. Teen rows isliye hain taaki aap dekh sako ki chhote numbers, zero, aur barabar jod ek hi check se guzarte hain. Naya rule, jaise text ka compare, is table mein mat daalo. Alag rule ka shape alag hota hai. Ek table ek sawal.</p>
-<h3 id="hi-teen-copies-alag-ho-jati-hain"><a href="#hi-teen-copies-alag-ho-jati-hain">Teen copies alag ho jati hain</a></h3>
-<p>Teen methods <code>twoPlusTwo</code>, <code>zeroPlusFive</code>, aur <code>threePlusThree</code> wahi <code>if</code> dohraate hain. Output bhi teen <code>pass</code> hai. Dikhta wahi hai. Farq tab aata hai jab check badle. Aap teen jagah edit karte ho aur ek chhoot jati hai. Chhoti copy pass rehti hai, naya rule fail hona chahiye tha. Ek method ka matlab ek jagah. Row ka number badlo, <code>if</code> ek baar badlo. Copy isliye shuru hoti hai kyunki pehli do tests chhoti lagti hain. Teesri aate aate rule fisal chuka hota hai. Page doosra program wahi copies dikhata hai, taaki aap output same dekho aur jagah teen dekho.</p>
-<h3 id="hi-buri-row-sirf-apni-line-fail-karti-hai"><a href="#hi-buri-row-sirf-apni-line-fail-karti-hai">Buri row sirf apni line fail karti hai</a></h3>
-<p>Is sample ki teenon rows sahi hain, isliye teen <code>pass</code> hain. Tarika phir bhi alag rakhta hai. Agar doosri row expected 9 hota aur jod 5 hota, doosri line <code>fail</code> kehti aur pehli aur teesri <code>pass</code> rehti. Wajah yeh hai ki loop har row ko alag call karta hai. Ek return poori table ko nahi rokta, kyunki agla row agla <code>println</code> hai. Copy wale teen methods bhi alag fail de sakte hain, par aapko teen bodies padhni padti hain yeh dekhne ke liye ki rule wahi hai. Rows mein rule ek baar likha hai. Fail ki line row ka number ya numbers dikha sakti hai. Is page pe sab <code>pass</code> hain, isliye numbers print nahi hue. Alag line phir bhi har row ki hai.</p>
-<h3 id="hi-csvsource-asli-list-hai"><a href="#hi-csvsource-asli-list-hai"><code>@CsvSource</code> asli list hai</a></h3>
-<p>Asli JUnit rows ko text mein likhta hai. <code>@ParameterizedTest</code> method ko har row pe chalata hai. <code>@CsvSource</code> woh rows hai: <code>&quot;2, 2, 4&quot;</code> aur uske saath do aur. Annotation Java file mein import nahi hai. Text fence mein hai. Array uska stand-in hai jo <code>javac</code> se chalta hai. Print ka order rows ka order hai, taaki output tikka rahe. Seekh order nahi hai. Seekh yeh hai ki har row usi rule ka ek case hai. Row ulta karoge to lines ka order badlega aur sample tootega. Nayi class mein naya order likh sakte ho. Yahan teen rows isi order mein band hain.</p>
-<table><thead><tr><th></th><th>Teen copy methods</th><th>Ek method aur rows</th></tr></thead><tbody><tr><td>Kya hai</td><td>Wahi if teen jagah</td><td>Ek if, teen rows</td></tr><tr><td>Syntax</td><td>Teen method, teen naam</td><td><code>@ParameterizedTest</code> aur <code>@CsvSource</code></td></tr><tr><td>Kab use karo</td><td>Jab rule sach mein alag ho</td><td>Jab sirf numbers badlen</td></tr><tr><td>Speed ya memory</td><td>Teen bodies, ek edit chhoot sakti hai</td><td>Ek body, har row ek line</td></tr><tr><td>Common pitfall</td><td>Teesri copy purana rule reh jaye</td><td>Do alag rules ek table mein</td></tr></tbody></table>
-<p>Ek method aur rows chuno jab rule wahi ho aur numbers badlen, kyunki ek edit har row ko theek karti hai. Alag rule ko copy mat kaho. Uske liye alag method hai.</p>
+<h3 id="hi-ek-method-teen-invocations"><a href="#hi-ek-method-teen-invocations">Ek method, teen invocations</a></h3>
+<p><code>@Test</code> ek method ko ek baar chalata hai. <code>@ParameterizedTest</code> use har row ke liye alag invocation banata hai. Teen rows ka matlab teen dafe method chalta hai, teen alag arguments ke saath. Har invocation ka result alag hota hai. Ek row fail ho to doosri row phir bhi chalti hai, kyunki woh alag invocation hai. Ek hi method ke andar doosra <code>assertEquals</code> pehli failure pe ruk jaata hai. Row alag hone se yeh rukna sirf usi row tak rehta hai. Report row ke arguments dikhati hai, isliye aap dekhte ho ki <code>0,5,5</code> toota ya <code>3,3,6</code>.</p>
+<p>Method ka body ek hi rehta hai. Aap rule ek jagah likhte ho: sum <code>left + right</code> hona chahiye. Teesri row ka expected badalna ho to aap string badalte ho, body nahi. Copy kiye hue teen methods mein aap teen jagah <code>+</code> rakhte ho. Ek jagah koi <code>-</code> likh de to do rows naye rule pe hon aur teesri purane pe. Parameterized test yeh phatne se bachata hai.</p>
+<h3 id="hi-csvsource-comma-se-values-banata-hai"><a href="#hi-csvsource-comma-se-values-banata-hai">CsvSource comma se values banata hai</a></h3>
+<p><code>@CsvSource({&quot;2,2,4&quot;, &quot;0,5,5&quot;, &quot;3,3,6&quot;})</code> ek array of strings hai. Har string ek row hai. JUnit comma pe kaat kar teen values banata hai aur unhe method ke parameters mein daalta hai. <code>int left</code>, <code>int right</code>, <code>int sum</code> usi order mein hain. Pehli value left hai, doosri right, teesri sum. Order method ke signature se aata hai, naam se nahi. Aap columns ki heading nahi likhte, isliye order yaad rakhna padta hai. <code>&quot;2,2,4&quot;</code> ka matlab left 2, right 2, sum 4 hai. <code>&quot;0,5,5&quot;</code> zero plus five hai. <code>&quot;3,3,6&quot;</code> teen plus teen hai.</p>
+<p>Quotes isliye hain kyunki poori row ek Java string hai. Comma string ke andar hai, array ke separator ki tarah nahi. Bina quotes ke annotation compile nahi hota. Khali row mat daalna. Khali string teen ints nahi banati aur invocation fail hoti hai, fact galat hone se pehle hi.</p>
+<p><code>junit-jupiter</code> <code>5.11.4</code> aggregator <code>junit-jupiter-params</code> bhi laata hai. <code>@ParameterizedTest</code> aur <code>@CsvSource</code> us params jar mein rehte hain. Sirf <code>junit-jupiter-api</code> lagao ge to yeh do imports nahi milenge. Aggregator isliye kaafi hai kyunki woh api, engine, aur params ek saath laata hai. Scope test rehta hai.</p>
+<h3 id="hi-fail-row-ka-naam-kehta-hai"><a href="#hi-fail-row-ka-naam-kehta-hai">Fail row ka naam kehta hai</a></h3>
+<p>Assertion wahi <code>assertEquals</code> hai jo pichhle chapter mein tha. Expected <code>sum</code> hai, actual <code>left + right</code> hai. Row <code>&quot;2,2,4&quot;</code> pe 4 aur 4 barabar hain. Row galat ho, jaise <code>&quot;2,2,5&quot;</code>, to us invocation ka message expected 5 aur actual 4 dikhata hai. Doosri rows isse nahi rukti. Yahi fayda hai teen alag methods se. Teen methods mein bhi aap teen results dekh sakte ho, par rule teen jagah hota hai. Yahan rule ek hai aur results teen hain.</p>
+<p>Runner har invocation ko alag test ki tarah report karta hai. Ek row ka fail poori class ko red karta hai, par doosri rows ki line pass rehti hai. Aap sirf fail wali row ka string badalte ho. Body tab chhedte ho jab rule badle, jaise plus ki jagah koi aur hisaab. Teen rows is chapter ke liye kaafi hain. Das rows bhi isi method mein aa sakti hain, jab tak har string teen ints banaye.</p>
+<p>Display name default mein arguments dikhata hai. Aap alag naam tab likhte ho jab columns ka matlab arguments se saaf na ho. Is chapter mein 2, 2, aur 4 khud saaf hain. Extra naam zaroori nahi.</p>
+<table><thead><tr><th></th><th>ParameterizedTest</th><th>Teen copy methods</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek method, kai rows</td><td>Wahi rule teen jagah</td></tr><tr><td>Syntax</td><td><code>@CsvSource({&quot;2,2,4&quot;, &quot;0,5,5&quot;, &quot;3,3,6&quot;})</code></td><td>Teen <code>@Test</code> methods</td></tr><tr><td>Kab use karo</td><td>Inputs badlen, rule same ho</td><td>Har method ka fact alag ho</td></tr><tr><td>Speed ya memory</td><td>Teen invocations, ek body</td><td>Teen bodies, teen edits</td></tr><tr><td>Common pitfall</td><td>Column ka order ulta kar dena</td><td>Ek copy mein purana expected chhod dena</td></tr></tbody></table>
+<p>Rows ke liye <code>@ParameterizedTest</code> chuno, kyunki rule ek jagah rehta hai aur har row apna result laati hai. Alag fact ho to alag <code>@Test</code> rakho, jaisa jod aur exception alag the.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program ek method se teen rows chalata hai. Output se pehle guess karo: teen lines kya hongi.</p>
-<figure class="code"><figcaption><span>RowChecks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RowChecks {
-    <span class="tok-k">static</span> String check(<span class="tok-k">int</span> left, <span class="tok-k">int</span> right, <span class="tok-k">int</span> expected) {
-        <span class="tok-k">int</span> actual = left + right;
-        <span class="tok-k">if</span> (actual == expected) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail: expected &quot;</span> + expected + <span class="tok-s">&quot; got &quot;</span> + actual;
-    }
+<p>Method neeche hai. Teen rows <code>CsvSource</code> mein hain.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> org.junit.jupiter.params.ParameterizedTest;
+<span class="tok-k">import</span> org.junit.jupiter.params.provider.CsvSource;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one method runs three rows: 2+2, 0+5, and 3+3</span>
-        <span class="tok-k">int</span>[][] rows = {
-            {<span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>},
-            {<span class="tok-n">0</span>, <span class="tok-n">5</span>, <span class="tok-n">5</span>},
-            {<span class="tok-n">3</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>}
-        };
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : rows) {
-            System.out.println(check(row[<span class="tok-n">0</span>], row[<span class="tok-n">1</span>], row[<span class="tok-n">2</span>]));
-        }
+<span class="tok-k">class</span> AddRows {
+    <span class="tok-a">@ParameterizedTest</span>
+    <span class="tok-a">@CsvSource</span>({<span class="tok-s">&quot;2,2,4&quot;</span>, <span class="tok-s">&quot;0,5,5&quot;</span>, <span class="tok-s">&quot;3,3,6&quot;</span>})
+    <span class="tok-k">void</span> adds(<span class="tok-k">int</span> left, <span class="tok-k">int</span> right, <span class="tok-k">int</span> sum) {
+        assertEquals(sum, left + right);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass
-pass</code></pre></figure>
-<p>Pehli row <code>2 + 2</code> aur 4 hai. Doosri <code>0 + 5</code> aur 5 hai. Teesri <code>3 + 3</code> aur 6 hai. Teenon <code>pass</code> hain kyunki jod expected se milta hai. Asli annotations text mein yeh hain.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>@ParameterizedTest
-@CsvSource({
-  &quot;2, 2, 4&quot;,
-  &quot;0, 5, 5&quot;,
-  &quot;3, 3, 6&quot;
-})
-void adds(int left, int right, int expected) {
-}</code></pre></figure>
-<p>Doosra program wahi teen facts teen methods mein rakhta hai. Output se pehle guess karo: kya lines phir bhi teen <code>pass</code> hain.</p>
-<figure class="code"><figcaption><span>CopiedChecks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CopiedChecks {
-    <span class="tok-k">static</span> String twoPlusTwo() {
-        <span class="tok-k">if</span> (<span class="tok-n">2</span> + <span class="tok-n">2</span> == <span class="tok-n">4</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">static</span> String zeroPlusFive() {
-        <span class="tok-k">if</span> (<span class="tok-n">0</span> + <span class="tok-n">5</span> == <span class="tok-n">5</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">static</span> String threePlusThree() {
-        <span class="tok-k">if</span> (<span class="tok-n">3</span> + <span class="tok-n">3</span> == <span class="tok-n">6</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// three copied methods repeat the same kind of check</span>
-        System.out.println(twoPlusTwo());
-        System.out.println(zeroPlusFive());
-        System.out.println(threePlusThree());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass
-pass</code></pre></figure>
-<p>Output milta hai. Jagah nahi milti. Teen bodies hain, teen jagah galti chhoot sakti hai. Rows wale program mein <code>if</code> ek hai. Yahi farak hai. <code>pass</code> same hone se copies sahi tarika nahi ban jati.</p>
-<p>Khud try karo. Doosri row expected 9 ho aur jod 5 rahe. Teen lines kya hongi?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pehli <code>pass</code>, doosri <code>fail: expected 9 got 5</code>, teesri <code>pass</code>. Loop agli row ko nahi rokta. Copy wale program mein sirf <code>zeroPlusFive</code> badlega, aur doosri body chhoot sakti hai. Ek method mein expected 9 ek hi jagah likha jata hai.</p></div></details>
+<p>Pehli row 2 aur 2 ko 4 se milati hai. Doosri 0 aur 5 ko 5 se. Teesri 3 aur 3 ko 6 se. Body teenon ke liye wahi hai.</p>
+<p>Neeche wali lines ek lesson sample hain. Teesri row ka sum kya hai, yeh guess karo.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>adds(2, 2, 4): pass
+adds(0, 5, 5): pass
+adds(3, 3, 6): pass</code></pre></figure>
+<p>Teen invocations pass hain, is lesson sample mein. Har line arguments dikhati hai, isliye row ka naam alag hai. Yeh kisi company ki table nahi hai. Ek row ka expected galat ho to sirf us line ka result fail hota hai.</p>
+<p>Khud try karo. Teesri row ko <code>&quot;3,3,7&quot;</code> kar do. Kaun si invocation fail hoti hai, aur pehli do kyun chalti rehti hain?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>adds(3, 3, 7) fail hoti hai, kyunki 3 + 3 actual 6 hai aur expected 7 hai. Pehli do rows alag invocations hain. Unka assert apna hai, isliye woh pass rehti hain. Body ek hi hai. Sirf us ek string ka sum badla.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Wahi <code>if</code> teen methods mein copy karna, phir ek edit chhod dena.</li><li>Jod aur text compare ko ek hi row table mein daalna.</li><li>Zero ko alag rule maan kar alag method bana dena.</li><li>Buri row pe poori table ka loop rok dena, taaki baaki rows chhup jayein.</li><li><code>@CsvSource</code> ko Java import bana dena jab jar classpath pe nahi hai.</li></ul>
+<ul><li>Teen methods copy karke ek mein purana expected chhod dena.</li><li><code>@CsvSource</code> ki row se quotes hata dena.</li><li><code>left</code>, <code>right</code>, aur <code>sum</code> ka order method se alag soch lena.</li><li>Sirf <code>junit-jupiter-api</code> lagana aur params ke imports bhool jaana.</li><li>Ek row ke fail ko poori table ka rukna samajh lena.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Ek method.</strong> Rule ek baar likha hai. Rows numbers badalti hain.</li><li><strong>Teen rows.</strong> <code>2+2=4</code>, <code>0+5=5</code>, aur <code>3+3=6</code> teen <code>pass</code> dete hain.</li><li><strong>Alag line.</strong> Buri row sirf apni line fail karti hai. Baaki <code>pass</code> rehte hain.</li><li><strong>Copy.</strong> Teen methods wahi output de sakte hain aur teen jagah fisal sakte hain.</li><li><strong><code>@CsvSource</code>.</strong> Asli list text mein hoti hai. Yahan array woh list hai.</li></ul>
-<p>Agla chapter Parallel Runs hai. Wahan do checks ek saath chalte hain, apna result alag rakhte hain, aur print <code>a</code> phir <code>b</code> hota hai.</p>
+<ul><li><strong>Ek method.</strong> <code>adds</code> rule ek baar likhta hai: sum left plus right hai.</li><li><strong>Rows.</strong> <code>@CsvSource({&quot;2,2,4&quot;, &quot;0,5,5&quot;, &quot;3,3,6&quot;})</code> teen invocations deta hai.</li><li><strong>Order.</strong> Pehli value left hai, doosri right, teesri expected sum.</li><li><strong>Alag result.</strong> Ek row fail ho to doosri row phir bhi chalti hai.</li><li><strong>Library.</strong> <code>junit-jupiter</code> <code>5.11.4</code> params jar bhi laata hai, jahan yeh annotations rehte hain.</li></ul>
+<p>Agla chapter Parallel Runs hai. Wahan har test apna result store karta hai, shared counter nahi.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li>Teen copy methods <code>pass</code> dete hain. Phir bhi rows wala method kyun rakhen?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Output ab milta hai. Kal check badlega to teen bodies mein se ek purani reh sakti hai. Rows mein <code>if</code> ek hai, isliye ek edit har row ko lagti hai. <code>0 + 5</code> naya rule nahi, sirf ek row hai.</p></div></details>
-<ol start="2"><li><code>@CsvSource</code> ki teesri row <code>3, 3, 6</code> hai. Method kitni baar chalti hai, aur har baar kya same hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Method teen baar chalti hai, har row pe ek baar. Jo same hai woh rule hai: jod expected ke barabar ho. Jo badalta hai woh left, right, aur expected hain. Teeno rows <code>pass</code> kehti hain kyunki <code>3 + 3</code> 6 hai, <code>2 + 2</code> 4 hai, aur <code>0 + 5</code> 5 hai.</p></div></details>
+<ol><li><code>&quot;0,5,5&quot;</code> method ke teen parameters mein kaise baant-ti hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>CsvSource comma pe kaat kar teen values banata hai. left 0 hai, right 5 hai, sum 5 hai. assertEquals(5, 0 + 5) check karta hai. Order method ke signature se aata hai. Quotes isliye hain kyunki poori row ek string hai. Yeh teen copy methods nahi hain.</p></div></details>
+<ol start="2"><li>Row <code>&quot;2,2,5&quot;</code> fail ho to <code>&quot;3,3,6&quot;</code> kyun rukti nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Har row alag invocation hai. 2 + 2 actual 4 hai aur expected 5 hai, isliye sirf woh invocation fail hoti hai. 3 + 3 expected 6 se milta hai, isliye woh pass rehti hai. Ek hi method ke andar doosra assert pehli failure pe ruk jaata. Rows par yeh rukna nahi lagta.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Data-driven test kya hai?</summary><div class="qa__a prose"><p>Ek method hai jo har row pe ek baar chalta hai. Row inputs aur expected result hai. JUnit 5 ise <code>@ParameterizedTest</code> aur <code>@CsvSource</code> se likhta hai. Is page pe array wahi rows hai, kyunki jar nahi hai. <code>2+2=4</code>, <code>0+5=5</code>, aur <code>3+3=6</code> teen <code>pass</code> dete hain. Rule ek hai, numbers teen hain.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Teen copy methods same output de to bura kya hai?</summary><div class="qa__a prose"><p>Aaj output milta hai, isliye galti chhupi rehti hai. Kal <code>if</code> badlega to teen jagah edit karni padegi aur ek chhoot sakti hai. Chhoti copy pass rehti hai jab naya rule fail maangta hai. Ek method ek jagah hai. Row sirf numbers badalti hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Buri row baaki rows ko kyun nahi rokti?</summary><div class="qa__a prose"><p>Loop har row ko alag call karta hai aur alag line print karta hai. Doosri row fail ho to pehli aur teesri <code>pass</code> reh sakti hain. Poora method ek return pe ruk jaye to baaki cases chhup jaate hain. Is sample mein teenon sahi hain, isliye teen <code>pass</code> dikhte hain. Tarika phir bhi har row ko alag rakhta hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Zero wali row alag method kyun nahi hai?</summary><div class="qa__a prose"><p><code>0 + 5</code> wahi rule hai jo <code>2 + 2</code> hai. Zero koi naya sawal nahi hai. Alag method tab banta hai jab rule badle, jaise exception ya text. Yahan expected 5 hai aur jod 5 hai, isliye line <code>pass</code> hai. Teen rows ek table mein isliye hain taaki zero bhi usi check se guzre.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>ParameterizedTest aur CsvSource alag kya karte hain?</summary><div class="qa__a prose"><p>ParameterizedTest runner ko kehta hai ki method har row pe chale, ek baar nahi. CsvSource woh rows deta hai. Is example mein rows 2,2,4 aur 0,5,5 aur 3,3,6 hain. Method adds left, right, aur sum leta hai. assertEquals(sum, left + right) har invocation pe chalta hai. Rule body mein ek baar hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Teen copy methods ki jagah parameterized test kab chunte ho?</summary><div class="qa__a prose"><p>Jab rule same ho aur inputs badlen. Ek body mein left plus right likha rehta hai. Expected sirf row ki string mein badalta hai. Teen copies mein ek jagah purana number reh sakta hai. Jab facts alag hon, jaise fee aur exception, tab alag Test methods rehne chahiye. Rows us case ke liye hain jahan sirf numbers badalte hain.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Column ka order galat ho to kaun si value sum ban jaati hai?</summary><div class="qa__a prose"><p>Method ke parameters ka order hi column ka order hai. left pehle hai, right doosra hai, sum teesra hai. Row 2,2,4 mein teesri value expected sum hai. Agar aap sum ko pehli jagah padho, to 2 expected ban jaata hai aur assert galat compare karta hai. CsvSource heading nahi likhta. Order aap signature se padhte ho.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>junit-jupiter-api akela in annotations ke liye kyun kaafi nahi?</summary><div class="qa__a prose"><p>ParameterizedTest aur CsvSource junit-jupiter-params jar mein rehte hain. Sirf api lagane se woh imports milte nahi. junit-jupiter 5.11.4 aggregator api, engine, aur params ek saath laata hai. Scope test rehta hai. Aggregator isliye likhte hain taaki params alag se bhool na jaaye.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../assertions/"><span>Pichla</span><strong>Assertions</strong></a><a class="pager__next" href="../parallel-runs/"><span>Agla</span><strong>Parallel Runs</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Test Frameworks: JUnit 5 &amp; TestNG</a> · Chapter 3 of 6</p>
-      <p class="lede">One method runs three rows: 2+2=4, 0+5=5, and 3+3=6. Three lines say pass. Three copied methods keep the same rule in three places.</p>
+      <p class="lede">ParameterizedTest gives one method three CsvSource rows: 2,2,4 and 0,5,5 and 3,3,6. Each row is its own invocation.</p>
       <ul class="meta">
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=parameterized">parameterized</a> <a class="tag" href="../../../search/?tag=rows">rows</a> <a class="tag" href="../../../search/?tag=junit">junit</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-rule-stays-the-numbers-change">The rule stays, the numbers change</a></li><li><a href="#en-three-copies-drift-apart">Three copies drift apart</a></li><li><a href="#en-a-bad-row-fails-only-its-own-line">A bad row fails only its own line</a></li><li><a href="#en-csvsource-is-the-real-list"><code>@CsvSource</code> is the real list</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-one-method-three-invocations">One method, three invocations</a></li><li><a href="#en-csvsource-builds-values-from-commas">CsvSource builds values from commas</a></li><li><a href="#en-a-failure-names-the-row">A failure names the row</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Three copied methods keep one rule in three places. Change the check and one copy is missed while the other two still pass on the next edit. An interviewer asks why one method runs many rows and why each row is its own fact. Where you'll see this in a real job: three fee rows share one add check, and a bad row fails on its own line without blinding the whole method.</p>
+<p>Copy the same sum into three methods and one row's expected value can change while another row keeps the old number. The report shows the same fact in three places, and you forget which copy was updated. An interviewer asks what <code>@ParameterizedTest</code> and <code>@CsvSource</code> do apart from each other. Where you'll see this in a real job: a fee table runs from one method, and each row brings its own pass or fail, and this page does not start these tests.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>A data-driven test is one method that runs once per row. Each row is the inputs plus the expected result. The English term is a parameterized test. JUnit 5 supplies the rows with <code>@ParameterizedTest</code> and <code>@CsvSource</code>. On this page the rows sit in an array, because that jar is not on the classpath. The method is one. The rows are three.</p>
-<p>Tiny example: <code>2 + 2</code> expects 4, <code>0 + 5</code> expects 5, and <code>3 + 3</code> expects 6. Three lines say <code>pass</code>. The rule is the sum. The numbers change.</p>
+<p>A data-driven test is one method that runs from many rows. The English name is parameterized test. <code>@ParameterizedTest</code> tells the runner to call this method once per row, not once in total. <code>@CsvSource</code> supplies those rows. Tiny example: <code>&quot;2,2,4&quot;</code>, <code>&quot;0,5,5&quot;</code>, and <code>&quot;3,3,6&quot;</code> are three rows. The method <code>adds</code> takes left, right, and sum, and checks <code>assertEquals(sum, left + right)</code>. Each row is its own invocation, so one wrong sum does not stop the next row.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-rule-stays-the-numbers-change"><a href="#en-the-rule-stays-the-numbers-change">The rule stays, the numbers change</a></h3>
-<p>The method is the fact that does not change: the sum of left and right equals expected. The row is the fact that changes: which numbers. <code>2, 2, 4</code> is the first row. <code>0, 5, 5</code> is the second. <code>3, 3, 6</code> is the third. Zero is not its own method, because zero is not a new rule. It is only a row. Three rows are here so you can see a small pair, a zero, and an equal pair go through one check. Do not put a new rule, such as a text compare, in this table. A different rule has a different shape. One table, one question.</p>
-<h3 id="en-three-copies-drift-apart"><a href="#en-three-copies-drift-apart">Three copies drift apart</a></h3>
-<p>The three methods <code>twoPlusTwo</code>, <code>zeroPlusFive</code>, and <code>threePlusThree</code> repeat the same <code>if</code>. The output is also three <code>pass</code> lines. It looks the same. The difference shows up when the check changes. You edit three places and miss one. The missed copy still passes, and the new rule should have failed. One method means one place. Change a row's number, and change the <code>if</code> once. Copies start because the first two tests look small. By the third, the rule has already slipped. The second program on this page shows those copies, so you can see the same output and three places.</p>
-<h3 id="en-a-bad-row-fails-only-its-own-line"><a href="#en-a-bad-row-fails-only-its-own-line">A bad row fails only its own line</a></h3>
-<p>All three rows in this sample are right, so you see three <code>pass</code> lines. The shape still keeps them apart. If the second row expected 9 and the sum was 5, the second line would say <code>fail</code> and the first and third would stay <code>pass</code>. The reason is that the loop calls each row on its own. One return does not stop the whole table, because the next row is the next <code>println</code>. Three copied methods can also fail apart, but you have to read three bodies to know the rule is the same. In the rows, the rule is written once. A fail line can show the row's numbers. On this page every line is <code>pass</code>, so the numbers are not printed. Each row still has its own line.</p>
-<h3 id="en-csvsource-is-the-real-list"><a href="#en-csvsource-is-the-real-list"><code>@CsvSource</code> is the real list</a></h3>
-<p>Real JUnit writes the rows as text. <code>@ParameterizedTest</code> runs the method once per row. <code>@CsvSource</code> is those rows: <code>&quot;2, 2, 4&quot;</code> and the two beside it. The annotation is not imported in the Java file. It is in a text fence. The array is the stand-in that <code>javac</code> can compile. The print order is the row order, so the output stays fixed. The lesson is not the order. The lesson is that each row is one case of the same rule. Reverse a row and the line order changes, and the sample breaks. A new class can use a new order. Here the three rows are fixed in this order.</p>
-<table><thead><tr><th></th><th>Three copied methods</th><th>One method with rows</th></tr></thead><tbody><tr><td>What it is</td><td>The same if in three places</td><td>One if, three rows</td></tr><tr><td>Syntax</td><td>Three methods, three names</td><td><code>@ParameterizedTest</code> and <code>@CsvSource</code></td></tr><tr><td>When to use</td><td>When the rules really differ</td><td>When only the numbers change</td></tr><tr><td>Speed or memory</td><td>Three bodies, and one edit can be missed</td><td>One body, one line per row</td></tr><tr><td>Common pitfall</td><td>The third copy keeps the old rule</td><td>Two different rules in one table</td></tr></tbody></table>
-<p>Pick one method with rows when the rule is the same and the numbers change, because one edit fixes every row. Do not call a different rule a copy. That one needs its own method.</p>
+<h3 id="en-one-method-three-invocations"><a href="#en-one-method-three-invocations">One method, three invocations</a></h3>
+<p><code>@Test</code> runs one method once. <code>@ParameterizedTest</code> builds a separate invocation for each row. Three rows mean the method runs three times, with three different arguments. Each invocation has its own result. If one row fails, the other rows still run, because each one is a separate invocation. A second <code>assertEquals</code> inside one method stops at the first failure. A separate row keeps that stop inside that row only. The report shows the arguments of the row, so you can see whether <code>0,5,5</code> broke or <code>3,3,6</code> broke.</p>
+<p>The body of the method stays in one place. You write the rule once: the sum should be <code>left + right</code>. When the expected value of the third row must change, you change the string, not the body. Three copied methods keep <code>+</code> in three places. Write <code>-</code> in one of them and two rows follow the new rule while the third follows the old one. A parameterized test avoids that split.</p>
+<h3 id="en-csvsource-builds-values-from-commas"><a href="#en-csvsource-builds-values-from-commas">CsvSource builds values from commas</a></h3>
+<p><code>@CsvSource({&quot;2,2,4&quot;, &quot;0,5,5&quot;, &quot;3,3,6&quot;})</code> is an array of strings. Each string is one row. JUnit splits on the comma, builds three values, and passes them into the method parameters. <code>int left</code>, <code>int right</code>, and <code>int sum</code> are in that order. The first value is left, the second is right, and the third is sum. The order comes from the method signature, not from a name. You do not write a heading for the columns, so you have to remember the order. <code>&quot;2,2,4&quot;</code> means left 2, right 2, sum 4. <code>&quot;0,5,5&quot;</code> is zero plus five. <code>&quot;3,3,6&quot;</code> is three plus three.</p>
+<p>The quotes exist because the whole row is one Java string. The comma is inside the string, not a separator of the array. Without the quotes the annotation does not compile. Do not add an empty row. An empty string does not become three ints, and the invocation fails before the fact can be wrong.</p>
+<p><code>junit-jupiter</code> <code>5.11.4</code> as an aggregator also brings <code>junit-jupiter-params</code>. <code>@ParameterizedTest</code> and <code>@CsvSource</code> live in that params jar. Depend only on <code>junit-jupiter-api</code> and these two imports will be missing. The aggregator is enough because it brings the api, the engine, and params together. The scope stays test.</p>
+<h3 id="en-a-failure-names-the-row"><a href="#en-a-failure-names-the-row">A failure names the row</a></h3>
+<p>The assertion is the same <code>assertEquals</code> from the previous chapter. Expected is <code>sum</code>, and actual is <code>left + right</code>. On the row <code>&quot;2,2,4&quot;</code>, 4 and 4 match. If a row is wrong, such as <code>&quot;2,2,5&quot;</code>, that invocation's message shows expected 5 and actual 4. The other rows do not stop because of it. That is the gain over three separate methods. Three methods can also show three results, but the rule lives in three places. Here the rule is one and the results are three.</p>
+<p>The default display name shows the arguments. You write a different name when the meaning of the columns is not clear from the arguments. In this chapter, 2, 2, and 4 are already clear. An extra name is not required.</p>
+<table><thead><tr><th></th><th>ParameterizedTest</th><th>Three copied methods</th></tr></thead><tbody><tr><td>What it is</td><td>One method, many rows</td><td>The same rule in three places</td></tr><tr><td>Syntax</td><td><code>@CsvSource({&quot;2,2,4&quot;, &quot;0,5,5&quot;, &quot;3,3,6&quot;})</code></td><td>Three <code>@Test</code> methods</td></tr><tr><td>When to use</td><td>The inputs change and the rule stays</td><td>Each method has a different fact</td></tr><tr><td>Speed or memory</td><td>Three invocations, one body</td><td>Three bodies, three edits</td></tr><tr><td>Common pitfall</td><td>Reversing the column order</td><td>Leaving an old expected value in one copy</td></tr></tbody></table>
+<p>Choose <code>@ParameterizedTest</code> for rows, because the rule stays in one place and each row brings its own result. When the facts differ, keep a separate <code>@Test</code>, the way the sum and the exception were separate.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program runs three rows through one method. Guess the three lines before you read the output.</p>
-<figure class="code"><figcaption><span>RowChecks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RowChecks {
-    <span class="tok-k">static</span> String check(<span class="tok-k">int</span> left, <span class="tok-k">int</span> right, <span class="tok-k">int</span> expected) {
-        <span class="tok-k">int</span> actual = left + right;
-        <span class="tok-k">if</span> (actual == expected) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail: expected &quot;</span> + expected + <span class="tok-s">&quot; got &quot;</span> + actual;
-    }
+<p>The method is below. The three rows are in <code>CsvSource</code>.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> org.junit.jupiter.params.ParameterizedTest;
+<span class="tok-k">import</span> org.junit.jupiter.params.provider.CsvSource;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one method runs three rows: 2+2, 0+5, and 3+3</span>
-        <span class="tok-k">int</span>[][] rows = {
-            {<span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>},
-            {<span class="tok-n">0</span>, <span class="tok-n">5</span>, <span class="tok-n">5</span>},
-            {<span class="tok-n">3</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>}
-        };
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : rows) {
-            System.out.println(check(row[<span class="tok-n">0</span>], row[<span class="tok-n">1</span>], row[<span class="tok-n">2</span>]));
-        }
+<span class="tok-k">class</span> AddRows {
+    <span class="tok-a">@ParameterizedTest</span>
+    <span class="tok-a">@CsvSource</span>({<span class="tok-s">&quot;2,2,4&quot;</span>, <span class="tok-s">&quot;0,5,5&quot;</span>, <span class="tok-s">&quot;3,3,6&quot;</span>})
+    <span class="tok-k">void</span> adds(<span class="tok-k">int</span> left, <span class="tok-k">int</span> right, <span class="tok-k">int</span> sum) {
+        assertEquals(sum, left + right);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass
-pass</code></pre></figure>
-<p>The first row is <code>2 + 2</code> and 4. The second is <code>0 + 5</code> and 5. The third is <code>3 + 3</code> and 6. All three say <code>pass</code> because the sum matches expected. The real annotations are this text.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>@ParameterizedTest
-@CsvSource({
-  &quot;2, 2, 4&quot;,
-  &quot;0, 5, 5&quot;,
-  &quot;3, 3, 6&quot;
-})
-void adds(int left, int right, int expected) {
-}</code></pre></figure>
-<p>The second program keeps the same three facts in three methods. Guess whether the lines are still three <code>pass</code> lines, before you read the output.</p>
-<figure class="code"><figcaption><span>CopiedChecks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CopiedChecks {
-    <span class="tok-k">static</span> String twoPlusTwo() {
-        <span class="tok-k">if</span> (<span class="tok-n">2</span> + <span class="tok-n">2</span> == <span class="tok-n">4</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">static</span> String zeroPlusFive() {
-        <span class="tok-k">if</span> (<span class="tok-n">0</span> + <span class="tok-n">5</span> == <span class="tok-n">5</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">static</span> String threePlusThree() {
-        <span class="tok-k">if</span> (<span class="tok-n">3</span> + <span class="tok-n">3</span> == <span class="tok-n">6</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// three copied methods repeat the same kind of check</span>
-        System.out.println(twoPlusTwo());
-        System.out.println(zeroPlusFive());
-        System.out.println(threePlusThree());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass
-pass</code></pre></figure>
-<p>The output matches. The places do not. There are three bodies, so a mistake can be missed in three places. In the row program the <code>if</code> is one. That is the difference. The same <code>pass</code> does not make the copies the right shape.</p>
-<p>Try it yourself. The second row expects 9 and the sum stays 5. What are the three lines?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The first is <code>pass</code>, the second is <code>fail: expected 9 got 5</code>, and the third is <code>pass</code>. The loop does not stop the next row. In the copied program only <code>zeroPlusFive</code> would change, and the second body can be missed. In one method, expected 9 is written in one place.</p></div></details>
+<p>The first row matches 2 and 2 with 4. The second matches 0 and 5 with 5. The third matches 3 and 3 with 6. The body is the same for all three.</p>
+<p>The lines below are a lesson sample. Guess the sum of the third row.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>adds(2, 2, 4): pass
+adds(0, 5, 5): pass
+adds(3, 3, 6): pass</code></pre></figure>
+<p>Three invocations pass in this lesson sample. Each line shows the arguments, so the row has its own name. This is not a table from a company. If one row's expected value is wrong, only that line's result fails.</p>
+<p>Try it yourself. Change the third row to <code>&quot;3,3,7&quot;</code>. Which invocation fails, and why do the first two still run?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>adds(3, 3, 7) fails, because 3 + 3 is the actual value 6 and the expected value is 7. The first two rows are separate invocations. Each assert is its own, so they stay passing. The body is still one. Only the sum in that one string changed.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Copying the same <code>if</code> into three methods, then missing one edit.</li><li>Putting an add and a text compare in the same row table.</li><li>Treating zero as a new rule and giving it its own method.</li><li>Stopping the whole table's loop on a bad row, so the other rows hide.</li><li>Turning <code>@CsvSource</code> into a Java import when the jar is not on the classpath.</li></ul>
+<ul><li>Copying three methods and leaving an old expected value in one of them.</li><li>Removing the quotes from a <code>@CsvSource</code> row.</li><li>Treating the order of <code>left</code>, <code>right</code>, and <code>sum</code> as different from the method.</li><li>Depending only on <code>junit-jupiter-api</code> and forgetting the params imports.</li><li>Treating one row's failure as a stop for the whole table.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>One method.</strong> The rule is written once. The rows change the numbers.</li><li><strong>Three rows.</strong> <code>2+2=4</code>, <code>0+5=5</code>, and <code>3+3=6</code> give three <code>pass</code> lines.</li><li><strong>Own line.</strong> A bad row fails only its line. The others stay <code>pass</code>.</li><li><strong>Copies.</strong> Three methods can print the same output and slip in three places.</li><li><strong><code>@CsvSource</code>.</strong> The real list is text. Here the array is that list.</li></ul>
-<p>The next chapter is Parallel Runs. Two checks run at the same time, each keeps its own result, and the print is <code>a</code> then <code>b</code>.</p>
+<ul><li><strong>One method.</strong> <code>adds</code> writes the rule once: the sum is left plus right.</li><li><strong>Rows.</strong> <code>@CsvSource({&quot;2,2,4&quot;, &quot;0,5,5&quot;, &quot;3,3,6&quot;})</code> supplies three invocations.</li><li><strong>Order.</strong> The first value is left, the second is right, and the third is the expected sum.</li><li><strong>Separate result.</strong> If one row fails, the other rows still run.</li><li><strong>Library.</strong> <code>junit-jupiter</code> <code>5.11.4</code> also brings the params jar, where these annotations live.</li></ul>
+<p>The next chapter is Parallel Runs. There each test stores its own result, not a shared counter.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>Three copied methods say <code>pass</code>. Why keep the method with rows anyway?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The output matches today. Tomorrow the check will change, and one of the three bodies can stay old. In the rows the <code>if</code> is one, so one edit hits every row. <code>0 + 5</code> is not a new rule. It is only a row.</p></div></details>
-<ol start="2"><li>The third <code>@CsvSource</code> row is <code>3, 3, 6</code>. How many times does the method run, and what stays the same each time?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The method runs three times, once per row. What stays the same is the rule: the sum equals expected. What changes is left, right, and expected. All three rows say <code>pass</code> because <code>3 + 3</code> is 6, <code>2 + 2</code> is 4, and <code>0 + 5</code> is 5.</p></div></details>
+<ol><li>How does <code>&quot;0,5,5&quot;</code> split across the three parameters?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>CsvSource splits on the comma and builds three values. left is 0, right is 5, and sum is 5. assertEquals(5, 0 + 5) does the check. The order comes from the method signature. The quotes exist because the whole row is one string. These are not three copied methods.</p></div></details>
+<ol start="2"><li>If the row <code>&quot;2,2,5&quot;</code> fails, why does <code>&quot;3,3,6&quot;</code> not stop?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Each row is a separate invocation. 2 + 2 is the actual value 4 and the expected value is 5, so only that invocation fails. 3 + 3 matches the expected value 6, so that row stays a pass. A second assert inside one method stops at the first failure. Rows do not share that stop.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is a data-driven test?</summary><div class="qa__a prose"><p>It is one method that runs once per row. A row is the inputs plus the expected result. JUnit 5 writes it with <code>@ParameterizedTest</code> and <code>@CsvSource</code>. On this page an array holds those rows, because the jar is absent. <code>2+2=4</code>, <code>0+5=5</code>, and <code>3+3=6</code> give three <code>pass</code> lines. The rule is one. The numbers are three.</p></div></details>
-<details class="note qa" id="en-q2"><summary>If three copied methods print the same output, what is wrong?</summary><div class="qa__a prose"><p>The output matches today, so the mistake stays hidden. Tomorrow the <code>if</code> changes and you must edit three places, and one can be missed. The missed copy still passes when the new rule should fail. One method is one place. A row only changes the numbers.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does a bad row not stop the other rows?</summary><div class="qa__a prose"><p>The loop calls each row on its own and prints a separate line. If the second row fails, the first and third can stay <code>pass</code>. If the whole method returns on the first miss, the other cases hide. In this sample all three are right, so you see three <code>pass</code> lines. The shape still keeps each row apart.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is the zero row not its own method?</summary><div class="qa__a prose"><p><code>0 + 5</code> is the same rule as <code>2 + 2</code>. Zero is not a new question. A separate method is for a new rule, such as an exception or text. Here expected is 5 and the sum is 5, so the line is <code>pass</code>. The three rows share one table so zero goes through the same check.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>What do ParameterizedTest and CsvSource each do?</summary><div class="qa__a prose"><p>ParameterizedTest tells the runner to call the method once per row, not once in total. CsvSource supplies those rows. In this example the rows are 2,2,4 and 0,5,5 and 3,3,6. The method adds takes left, right, and sum. assertEquals(sum, left + right) runs on every invocation. The rule sits once in the body.</p></div></details>
+<details class="note qa" id="en-q2"><summary>When do you choose a parameterized test instead of three copied methods?</summary><div class="qa__a prose"><p>Choose it when the rule stays the same and the inputs change. One body keeps left plus right. The expected value changes only in the row string. In three copies, an old number can remain in one place. When the facts differ, such as a fee and an exception, separate Test methods should remain. Rows are for the case where only the numbers change.</p></div></details>
+<details class="note qa" id="en-q3"><summary>If the column order is wrong, which value becomes the sum?</summary><div class="qa__a prose"><p>The order of the method parameters is the order of the columns. left is first, right is second, and sum is third. In the row 2,2,4 the third value is the expected sum. If you read the sum from the first place, 2 becomes the expected value and the assert compares the wrong pair. CsvSource does not write a heading. You read the order from the signature.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is junit-jupiter-api alone not enough for these annotations?</summary><div class="qa__a prose"><p>ParameterizedTest and CsvSource live in the junit-jupiter-params jar. Depend only on the api and those imports are missing. junit-jupiter 5.11.4 as an aggregator brings the api, the engine, and params together. The scope stays test. You write the aggregator so the params jar is not forgotten.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../assertions/"><span>Previous</span><strong>Assertions</strong></a><a class="pager__next" href="../parallel-runs/"><span>Next</span><strong>Parallel Runs</strong></a></nav>
     </div>

@@ -82,7 +82,7 @@ Events:
 
 `insufficient cpu` request fit nahi hui. Image pull is event mein nahi hai. Node ka naam sample nahi, kyunki schedule hua hi nahi. `worker-1` yahan mat assume karo.
 
-Crash ke baad previous log alag hota hai. Neeche ka text example output hai. kubectl yahan nahi chal raha.
+Crash ke baad previous log alag hota hai.
 
 ```output
 current: 

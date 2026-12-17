@@ -2,179 +2,172 @@
 title: "Page Object"
 slug: page-object
 section: ui-automation
-description: "Page object ek page ke locators aur actions ek class mein rakhta hai. Test action call karta hai, locator nahi."
-tags: ["page-object", "locator", "action"]
-code: java
+description: "Page object ek class hai jisme locators fields hain aur signIn findElement, sendKeys, aur click chalata hai. Test sirf page.signIn call karta hai."
+tags: ["page-object", "locator", "selenium"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Locator string har test mein copy ho to button ka id badalte hi das jagah edit hoti hai. Test ko user ka kaam dikhna chahiye, html ka pata nahi. Interviewer poochta hai ki locator kahan rehta hai aur test method us string ko kyun nahi pakadta. Asli job mein login screen ka sign in ek method hai, aur cart ka total doosri class mein rehta hai. Is chapter mein koi browser start nahi hota, aur sign in Chrome nahi kholta.
+Locator agar test method ke andar pada ho to button ka id badalte hi har test edit maangta hai. Do screens ek hi class mein hon to login ka change cart ke total ko bhi chhed deta hai. Interviewer poochta hai ki test `By` kyun nahi dekhta. Asli job mein `LoginPage` locators rakhti hai, aur test sirf `page.signIn("Meera")` call karta hai. Id ek file mein badalti hai, expected doosri file mein rehta hai.
 
 ## Definition
 
-Page object woh class hai jo ek page ke locators aur us page ke actions ek jagah rakhti hai. English mein isi class ko page object kehte hain. Test action ko call karta hai. Test locator string nahi pakadta.
+Page object woh class hai jo ek screen ke locators aur us screen ke actions ek jagah rakhti hai. English mein ise page object kehte hain. Constructor `WebDriver` leta hai, kyunki session pehle se bana hota hai. Locators fields hain. Actions methods hain.
 
-Chhota example login hai. `LoginPage.signIn("Meera")` `signed-in Meera` print karta hai. Doosri class `CartPage` hai. `total` `40` deta hai. Test ko `css #cart-total` pata nahi hota. Dono classes ek file mein hain, aur public class ka naam file se milta hai.
+Chhota example `LoginPage` hai. `nameField` `By.id("name")` hai aur `loginButton` `By.id("login-button")` hai. `signIn` un fields par `findElement`, `sendKeys`, aur `click` chalata hai. Test method ke andar sirf `page.signIn("Meera")` hota hai.
 
 ## How it works
 
-### Ek page, ek class
+### Fields locators hain, methods kaam hain
 
-Ek screen ke fields aur buttons usi class mein rehte hain. Login page naam, password, aur button rakhti hai. Is lesson mein sirf `signIn` dikhta hai, taaki idea ek method mein samajh aaye. Method ka naam user ki bhasha mein hai. `signIn` theek hai. `clickCssName` kharab hai, kyunki woh html bolta hai. Test padhte waqt aapko kaam dikhna chahiye, DOM nahi. Agar naam html hai to page object apna kaam haar gaya.
+Locator ek `By` field hai, method ke andar likhi hui nayi string nahi. Field isliye hai taaki do methods same button ko do tarah se na likhen. `nameField` aur `loginButton` `final` hain, kyunki is screen par woh pata badalta nahi. Badlega to ek assignment badlegi. `signIn` pehle name field dhoondhta hai, `sendKeys` se naam bharta hai, phir login button dhoondhta hai aur `click` karta hai. Order wahi hai jo user karta hai: naam, phir button. Method ka naam `signIn` hai, `clickByIdLoginButton` nahi. Test ko HTML ka naam nahi chahiye. Test ko kaam chahiye.
 
-Class ke andar locator ek local string hai. `signIn` use karke dekhta hai ki string `css ` se shuru hoti hai aur naam khaali nahi hai. Phir woh `signed-in` aur naam jod kar lautata hai. Test method yeh string dekhta hi nahi. Woh sirf `LoginPage.signIn("Meera")` likhta hai. Id kal badle to aap ek class badalte ho. Das tests jinme string paste thi, das jagah badalte. Wahi bachat hai. Is chapter mein koi browser start nahi hota. `signIn` window nahi kholta. Yeh command output nahi hai. Print lesson ka fixed result hai.
+`findElement` page class ke andar rehta hai. Test use call nahi karta. Is split ki wajah yeh hai ki id ek product ka faisla hai aur expected ek check ka faisla hai. Dono ek method mein mil jaayen to fail ki line yeh nahi kehti ki button gaya ya naam galat tha. Page class button ka pata jaanti hai. Test jaanta hai ki Meera sign in karti hai.
 
-### Test locator nahi pakadta
+### Constructor driver leta hai, banata nahi
 
-Public class ka naam file se milta hai. `LoginSign.java` mein public class `LoginSign` hai. `LoginPage` public nahi hai, isliye woh usi file mein reh sakti hai. Java ek file mein ek hi public type maanti hai. Page class ko public bana doge to doosri public class us file mein compile nahi hogi. Is lesson mein dono ek saath hain taaki aap padh sako ki string kahan hai aur test kahan hai. Test class ke `main` mein `css` shabd hai hi nahi.
+`public LoginPage(WebDriver driver)` session ko field mein rakh leta hai. Page khud `new ChromeDriver` nahi karti. Session setup chapter ka kaam tha. Page us session ko use karti hai. Agar constructor apna driver banaye to har `new LoginPage` naya browser khol degi, aur test ka `quit` galat process par pad sakta hai. Ek test ek driver banata hai, phir jitni pages chahiye unhe wahi driver deta hai. Do pages ek session share karti hain, kyunki user bhi ek hi window mein login se cart tak jaata hai.
 
-Yeh split isliye hai ki change ka type alag ho. Button ka id badla to page class badli. Expected naam badla to test badla. Agar dono ek method mein hon to har chhota design change test ko bhi chhed deta hai. Reviewer ko farak dikhna chahiye. Locator ki line page class mein hai. Naam ki line test mein hai. Koi browser in lines se start nahi hota.
+Field `private` hai. Test `driver` ko page ke bahar se chhed nahi sakta. Locator fields bhi `private` hain. Test `nameField` ko directly `findElement` nahi kara sakta. Agar field public ho to test purani aadat se `By` pakad lega, aur page object ka faayda khatam ho jaayega. Action method hi bahar ka darwaza hai.
 
-### Doosri page, doosri class
+### Test sirf signIn call karta hai
 
-Cart login nahi hai. Uska total login ke method mein mat daalo. `CartPage` doosri class hai. `total` locator `css #cart-total` ko class ke andar rakhta hai aur lesson value `40` lautata hai. Test `CartPage.total()` print karta hai. Use yeh nahi pata ki field ka pata kya tha. Agar total galat ho to aap page class kholte ho. Test ko locator dhoondhne ki zaroorat nahi. `40` do prices ka hisaab nahi hai jo test kare. Page class woh number jaanti hai. Test sirf number maangta hai.
+```java
+void meeraSignsIn(WebDriver driver) {
+    LoginPage page = new LoginPage(driver);
+    page.signIn("Meera");
+}
+```
 
-Ek class mein poora app daal doge to woh class har screen ki malik ban jaati hai. Login ka button badle to cart wale methods bhi usi file mein hilte hain. Do classes isliye hain ki do screens ka change alag rahe. Is file mein public class `CartTotal` hai. `CartPage` usi file mein hai, public nahi. Wahi rule jo login file mein tha.
+Is method mein `By` nahi hai. `sendKeys` nahi hai. `click` nahi hai. Sirf `page.signIn("Meera")` hai. `new LoginPage(driver)` page ko session deta hai, woh action nahi hai. Id `login-button` se badal kar `sign-in` ho jaaye to edit `LoginPage` ki field mein hota hai. `meeraSignsIn` waisa hi rehta hai, kyunki Meera ka naam nahi badla. Yahi sasta change hai. Ulta split mehnga hai: har test apni copy of `By.id("login-button")` rakhe to ek id das files tod deti hai.
 
-### Action ke andar chhupa kaam
+Doosri screen doosri class hai. Cart ka total `LoginPage` par mat rakho. Cart ka locator cart ki class mein rehta hai, aur login ka locator login ki class mein. Ek class do screens jaanne lage to naam `signIn` aur `total` ek list ban jaate hain, aur naya insaan dhoondhta reh jaata hai. Class ka naam screen ka naam ho.
 
-Asli driver par `signIn` ke andar locator, wait, aur click honge. Wait pichhla chapter hai. Yahan if kaafi hai, kyunki koi browser start nahi hota. Idea yahi hai ki woh teen cheezein test ke bahar rehain. Test `signed-in Meera` padhta hai. Woh yeh nahi padhta ki kaun sa div tha. Khali naam par method `stay` lauta sakta hai. Is program mein naam `Meera` hai, isliye woh raasta nahi chalta. Aap dekh sakte ho ki action result deta hai, locator nahi.
+### Expected page class mein nahi jaata
 
-Page class ko chhota rakho. Ek method ek kaam kare. `signIn` sign in kare. Total alag method hai, alag page par. Agar ek method locator bhi print kare aur total bhi nikale to test phir se html dekhne lagta hai. Method ka return user ki bhasha mein ho. `signed-in Meera` padh kar pata chalta hai kaun andar aaya. `css #name` padh kar pata nahi chalta.
+`signIn` naam bhejta hai aur button dabata hai. Woh yeh decide nahi karta ki Meera sahi expected hai. Expected test ka hai, ya flow chapter ka assert hai. Page ko expected de doge to har naya naam page class badlega. Page ko action do. Result ki tulna test kare. Is chapter ka test method assert bhi nahi karta, taaki split saaf dikhe: test page se kaam maangta hai, page driver se element maangta hai.
 
-| | Page class | Locator test mein |
+Khaali naam bhi page ka faisla ho sakta hai, jaise `sendKeys` se pehle blank ko rok dena. Woh rule screen ka hai, test ka copy nahi. Phir bhi blank ko chhupane ke liye test ko skip mat banana. Woh baat data wali chapter ki hai. Yahan itna hai ki rule ek jagah rahe.
+
+| | Page class | Test method |
 | --- | --- | --- |
-| Kya hai | Ek page ke locators aur actions | Har test mein paste ki hui string |
-| Syntax | `LoginPage.signIn("Meera")` | Test ke andar `css #name` |
-| Kab use karo | Jab ek se zyada test us page ko chhuen | Is lesson mein mat rakho |
-| Speed ya memory | String ek jagah, ek edit | Wahi string har test mein, har edit mein |
-| Common pitfall | Poora app ek class mein daal dena | Id badalte hi das tests tod dena |
+| Kya hai | Ek screen ke locators aur actions | Kaam ki call |
+| Syntax | `driver.findElement(nameField).sendKeys(who)` | `page.signIn("Meera")` |
+| Kab use karo | Id ya button badle | Expected naam badle |
+| Speed ya memory | Ek edit, baaki tests bach jaate hain | Locator ki copy har file mein ho to har file badalti hai |
+| Common pitfall | Expected text page mein daal dena | `By.id` seedha test mein likh dena |
 
-Page class chuno. Test action call karta hai aur locator string nahi pakadta. Id ek jagah badalti hai.
+Locator ke liye page class chuno, kyunki ek id ka change ek field mein samaana chahiye. Test `page.signIn("Meera")` rakhe, `By` nahi.
 
 ## Example
 
-Pehla program Meera ko sign in karta hai. Print se pehle guess karo.
+`LoginPage` constructor, fields, aur `signIn` ek saath dikhati hai.
 
-```java LoginSign.java run
-class LoginPage {
-    static String signIn(String name) {
-        String locator = "css #name";
-        if (locator.startsWith("css ") && name.length() > 0) {
-            return "signed-in " + name;
-        }
-        return "stay";
+```java
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class LoginPage {
+    private final WebDriver driver;
+    private final By nameField = By.id("name");
+    private final By loginButton = By.id("login-button");
+
+    public LoginPage(WebDriver driver) {
+        this.driver = driver;
     }
-}
 
-public class LoginSign {
-    public static void main(String[] args) {
-        // the test calls signIn and does not hold the locator
-        System.out.println(LoginPage.signIn("Meera"));
+    public void signIn(String who) {
+        // type the name, then press the login button
+        driver.findElement(nameField).sendKeys(who);
+        driver.findElement(loginButton).click();
     }
 }
 ```
 
-**Expected output**
+Test alag class mein hai. Uske method mein page se ek hi kaam manga jaata hai.
+
+```java
+import org.openqa.selenium.WebDriver;
+
+public class LoginCheck {
+    void meeraSignsIn(WebDriver driver) {
+        LoginPage page = new LoginPage(driver);
+        page.signIn("Meera");
+    }
+}
+```
+
+`signIn("Meera")` andar kaun se do calls karegi? Pehle guess karo. Neeche ki lines un calls ka sample hain.
 
 ```output
-signed-in Meera
+sendKeys Meera
+click login-button
 ```
 
-`LoginPage` locator rakhti hai. Naam `Meera` khaali nahi hai, aur string `css ` se shuru hoti hai, isliye return `signed-in Meera` hai. `LoginSign` sirf call karti hai. Uske `main` mein locator shabd nahi hai. Koi browser start nahi hua. Yeh command output nahi hai.
+`meeraSignsIn` ne `By` nahi likha. Usne `LoginPage` ko wahi `driver` diya jo session ka hai, phir `signIn("Meera")` call kiya. `signIn` ne `nameField` par `findElement` kiya aur `sendKeys("Meera")` kiya, phir `loginButton` par `findElement` kiya aur `click` kiya. Id badlegi to `loginButton` ki field badlegi. Test method ki line wahi rahegi.
 
-Doosra program cart ka total maangta hai. Number se pehle guess karo. Test locator jaanta hai ya nahi, yeh bhi dekho.
-
-```java CartTotal.java run
-class CartPage {
-    static int total() {
-        String locator = "css #cart-total";
-        int price = 40;
-        if (locator.equals("css #cart-total")) {
-            return price;
-        }
-        return 0;
-    }
-}
-
-public class CartTotal {
-    public static void main(String[] args) {
-        // the test prints the total and does not know the locator
-        System.out.println(CartPage.total());
-    }
-}
-```
-
-**Expected output**
-
-```output
-40
-```
-
-`CartPage.total` locator se match karke `40` lautata hai. `CartTotal` woh number print karta hai. Public class ke `main` mein `css` nahi hai. Doosri screen doosri class hai. Login page is file mein hai hi nahi. Koi browser start nahi hota. `40` lesson ka total hai, kisi live cart ka bill nahi.
-
-Khud try karo. `signIn("")` kya lautayega, aur locator kahan rahega?
+Khud try karo. `login-button` badal kar `sign-in` ho jaaye. Kaun si file edit hogi, `LoginPage` ya `LoginCheck`?
 
 :::answer
-`stay`. Naam ki length 0 hai, isliye `signed-in` wala return nahi chalta. Locator phir bhi `LoginPage` ke andar rehta hai. Test use tab bhi nahi pakadta. Khaali naam page class ka faisla hai, test ka nahi.
+`LoginPage` ki field `loginButton` edit hogi, `By.id("sign-in")` ke saath. `LoginCheck` edit nahi hogi, kyunki usme sirf `page.signIn("Meera")` hai. Us method ko id ka pata hi nahi. Cart ki screen is edit mein aati hi nahi, kyunki uska locator doosri class mein hai.
 :::
 
 ## Common mistakes
 
-- Test method ke andar `css #name` likh dena, page class ke bajaye.
-- Method ka naam `clickCssName` rakhna, taaki test html padhe.
+- Test method ke andar `By.id("login-button")` likh dena, page ki field ke bajaye.
+- Method ka naam `clickByIdLoginButton` rakhna, taaki test HTML padhe.
+- Constructor mein `new ChromeDriver` kar dena, taaki har page naya session khol de.
+- Locator field ko public chhod dena, taaki test seedha `findElement` kar le.
 - Cart ka total `LoginPage` par rakh dena. Do screens ek class mein ulajh jaati hain.
-- Dono classes ko public bana dena. Ek file mein ek hi public type chalti hai.
-- `signIn` ko browser ka start samajh lena. Yeh chapter koi window nahi kholta.
 
 ## Summary
 
-- **Ek class.** Page object ek page ke locators aur actions ek class mein rakhta hai.
-- **Test ka kaam.** Test `signIn` call karta hai. Woh locator string nahi pakadta.
-- **Meera.** `LoginPage.signIn("Meera")` `signed-in Meera` print karta hai.
-- **Doosri page.** `CartPage.total` `40` deta hai, aur test `css #cart-total` nahi jaanta.
-- **Ek public.** Public class ka naam file se milta hai. Page class usi file mein public nahi hoti.
+- **Ek screen.** Page object us screen ke locators aur actions ek class mein rakhta hai.
+- **Fields.** `nameField` aur `loginButton` `By.id` fields hain, method ke andar nayi string nahi.
+- **signIn.** `signIn` `findElement`, `sendKeys`, aur `click` isi order mein chalata hai.
+- **Test.** `meeraSignsIn` sirf `page.signIn("Meera")` call karta hai.
+- **Driver.** Constructor session leta hai. Woh khud `ChromeDriver` nahi banata.
 
-Agla chapter A Selenium Flow hai. Wahan ek check session se lekar quit tak chalti hai.
+Agle chapter mein A Selenium Flow aayega, jahan ek class session se lekar `getText` tak chalti hai.
 
 ## Practice
 
-1. `css #name` kis class mein hai, `LoginSign` mein ya `LoginPage` mein? Test kya print karta hai?
+1. `By.id("name")` kis class mein hai, aur test kya call karta hai?
 
 :::answer
-Locator `LoginPage` mein hai. `LoginSign` sirf `signIn("Meera")` call karti hai aur `signed-in Meera` print karti hai. Public class ke main mein woh string hai hi nahi. Id badle to edit page class mein hota hai.
+`By.id("name")` `LoginPage` ki field `nameField` hai. Test `page.signIn("Meera")` call karta hai. `LoginCheck` ke method mein `findElement` nahi hai. Id badle to edit field mein hota hai, test ki line mein nahi.
 :::
 
-2. Cart ka test `40` kyun print karta hai bina locator jaane?
+2. Page ka constructor `WebDriver` kyun leta hai, `ChromeDriver` khud kyun nahi banata?
 
 :::answer
-`CartPage.total` locator ko class ke andar rakhta hai aur lesson value `40` lautata hai. `CartTotal` sirf woh number print karta hai. Test ko `css #cart-total` pata nahi. Total galat ho to aap page class kholte ho, test nahi.
+Session pehle se bana hota hai, aur ek test ek driver rakhta hai. Page usi driver ko use karti hai taaki login aur agla page ek window share karen. Constructor `new ChromeDriver` kare to har page naya process khol degi, aur `quit` galat session par pad sakta hai. Driver test ka hai. Page uska istemal karti hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Page object kya hai?
+Page object kya rakhta hai, aur test kya rakhta hai?
 ---
-Page object ek class hai jo ek page ke locators aur us page ke actions rakhti hai. Test action ko call karta hai, jaise signIn. Test locator string nahi pakadta. Id badle to ek class badalti hai, har test nahi. Method ka naam user ke kaam jaisa hota hai, html jaisa nahi.
+Page object ek screen ke `By` fields aur action methods rakhta hai. `LoginPage.signIn` `findElement`, `sendKeys`, aur `click` chalata hai. Test sirf `page.signIn("Meera")` call karta hai. Id badle to page ki ek field badalti hai. Test tab tak nahi badalta jab tak Meera ka kaam na badle.
 :::
 
 :::qa
-Test locator kyun nahi pakadta?
+Locators fields kyun hain, method ke andar string kyun nahi?
 ---
-Locator page class ke andar rehta hai taaki design ka change ek jagah ho. Test expected result rakhta hai, jaise signed-in Meera ya total 40. Agar string test mein ho to id badalte hi har copy todni padti hai. Reviewer ko bhi dikhna chahiye ki locator ki line aur result ki line alag hain.
+Do methods same button ko do strings se likh den to ek id badalne par dono jagah edit chhoot sakti hai. Field ek assignment hai. `nameField` aur `loginButton` `final` hain, kyunki pata screen ka hissa hai. `signIn` un fields ko use karta hai. Test fields ko dekhta hi nahi, isliye woh private hain.
 :::
 
 :::qa
-Login aur cart alag classes kyun hain?
+Constructor driver kyun leta hai?
 ---
-Woh do screens hain. Cart ka total login ke method mein daal doge to ek class poore app ki malik ban jaati hai. Login ka button badle to cart ke methods bhi usi file mein hilte hain. Alag class ka matlab alag change hai. Is lesson mein har page class apni file ki public test class ke saath hai.
+`new LoginPage(driver)` maujood session ko page ke paas rakh deta hai. Page `new ChromeDriver` nahi karti, kyunki naya driver naya process hai. Ek test ek session kholta hai aur jitni pages chahiye unhe wahi driver deta hai. User bhi ek window mein ek screen se doosri screen par jaata hai. Do driver do window hain.
 :::
 
 :::qa
-Public class ka naam file se kyun milta hai?
+Do screens ek class mein kyun nahi rakhte?
 ---
-Java ek source file mein ek hi public type rakhti hai, aur uska naam file ke naam jaisa hona chahiye. Page class public nahi hai, isliye woh usi file mein reh sakti hai. Dono ko public bana doge to file compile nahi hogi. Is chapter mein koi browser start nahi hota. Classes sirf lesson ka result deti hain.
+Login ka locator aur cart ka total alag screens hain. Ek class dono ko jaanne lage to `signIn` aur `total` ek list ban jaate hain. Login ka id badle to cart ki file bhi review mein aa jaati hai. `LoginPage` login rakhe. Cart ki class cart rakhe. Test dono ko call kare, dono ko store na kare.
 :::

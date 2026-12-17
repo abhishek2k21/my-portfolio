@@ -57,8 +57,6 @@ Write what was unclear
 Next week: receipt
 ```
 
-The text below is example output, not a live server.
-
 ```output
 week plan: status ships now
 year plan: checkout waits until December

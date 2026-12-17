@@ -28,7 +28,7 @@ Chhota example `ImageId` ko `ami-placeholder` rakhta hai. Yeh asli AMI id nahi h
 
 ### Naam tag security nahi hai
 
-`TagSpecifications` instance pe `Name` `demo-web` lagata hai taaki console mein dhundh sako. `demo-web` kisi company ki machine ka naam nahi hai. Apna instance banao to naam badal dena, lekin pehle JSON ka shape samajh lo. Tags labels hain. Galat security group ya public IP alag se sochna. Is sample mein security group id jaan boojh kar nahi hai, kyunki woh id account ke andar banti hai aur main use invent nahi karunga.
+`TagSpecifications` instance pe `Name` `demo-web` lagata hai taaki console mein dhundh sako. `demo-web` kisi company ki machine ka naam nahi hai. Apna instance banao to naam badal dena, lekin pehle JSON ka shape samajh lo. Tags labels hain. Galat security group ya public IP alag se sochna. Is sample mein security group id jaan boojh kar nahi hai, kyunki woh id account ke andar banti hai aur yahan woh id nahi hai.
 
 Region, jaise ek jagah ka naam, account id nahi hota. Is JSON mein region field bhi nahi hai, kyunki bahut si calls region URL se leti hain. Catalog us region ka hota hai jahan aap kaam kar rahe ho. Sample ko ek region se jod kar mat padhna. 12 digit ki account id yahan likhi nahi hai. Agar kisi sample mein aisa number dikhe to woh is lesson ke bahar ki galti hai.
 
@@ -36,7 +36,7 @@ Region, jaise ek jagah ka naam, account id nahi hota. Is JSON mein region field 
 
 SSH key pair login ke liye hota hai, lekin private key is JSON mein nahi hai. Private key download hote hi sirf aapke paas rehti hai. Use git mein commit mat karna. Sample mein `KeyName` field hi nahi, taaki koi fake key name official na lage. Password se EC2 login ko roz ka tarika mat banao. Key file mein bhi nahi likhi jaati. User data script baad mein likho to usme secret mat daalna. User data log mein dikh sakta hai.
 
-JSON strict hai: double quotes, koi trailing comma nahi. Pehli field jo badlegi woh `ImageId` hai, aur woh catalog se aayegi. Phir `InstanceType`. Tag ka `Value` bhi badlega. `MinCount` 1 hi rehne do jab tak ek machine seekh rahe ho. Example output sirf itna kehta hai ki shape valid hai. Usme instance id nahi hai, kyunki maine `i-` se koi id invent nahi ki. Jab aap CLI chalaoge tab id aayegi. Use is page pe wapas paste mat karna.
+JSON strict hai: double quotes, koi trailing comma nahi. Pehli field jo badlegi woh `ImageId` hai, aur woh catalog se aayegi. Phir `InstanceType`. Tag ka `Value` bhi badlega. `MinCount` 1 hi rehne do jab tak ek machine seekh rahe ho. Example output sirf itna kehta hai ki shape valid hai. Usme instance id nahi hai, kyunki sample `i-` se koi id nahi rakhta. Jab aap CLI chalaoge tab id aayegi. Use is page pe wapas paste mat karna.
 
 ### Stop aur terminate alag hain
 

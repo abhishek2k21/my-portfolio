@@ -90,7 +90,7 @@
       <p class="kicker"><a href="../">Kubernetes</a> · Chapter 10 of 10</p>
       <p class="lede">Pehle context aur status, phir events, logs, previous logs, aur Forbidden pe can-i. Secret ki value mat chapo.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=kubernetes">kubernetes</a> <a class="tag" href="../../../search/?tag=kubectl">kubectl</a> <a class="tag" href="../../../search/?tag=debug">debug</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-context-phir-status-word">Context, phir status word</a></li><li><a href="#hi-events-logs-aur-previous">Events, logs, aur previous</a></li><li><a href="#hi-port-forward-aur-rbac">port-forward aur RBAC</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -133,7 +133,7 @@ rules:
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Events:
   Warning  FailedScheduling  0/1 nodes are available: insufficient cpu</code></pre></figure>
 <p><code>insufficient cpu</code> request fit nahi hui. Image pull is event mein nahi hai. Node ka naam sample nahi, kyunki schedule hua hi nahi. <code>worker-1</code> yahan mat assume karo.</p>
-<p>Crash ke baad previous log alag hota hai. Neeche ka text example output hai. kubectl yahan nahi chal raha.</p>
+<p>Crash ke baad previous log alag hota hai.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>current: 
 previous: process exited on startup</code></pre></figure>
 <p><code>current</code> khali hai. <code>previous</code> reason dikhata hai. <code>auth can-i get pods</code> is sample role pe <code>yes</code> hai. <code>delete</code> pe <code>no</code> hoga, kyunki verb list mein nahi hai. Dono lines example hain.</p>
@@ -204,7 +204,7 @@ rules:
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Events:
   Warning  FailedScheduling  0/1 nodes are available: insufficient cpu</code></pre></figure>
 <p><code>insufficient cpu</code> means the request did not fit. The image pull is not in this event. There is no node name in the sample, because scheduling never happened. Do not assume <code>worker-1</code> here.</p>
-<p>After a crash, the previous log is different. The text below is example output. kubectl is not running here.</p>
+<p>After a crash, the previous log is different.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>current: 
 previous: process exited on startup</code></pre></figure>
 <p><code>current</code> is empty. <code>previous</code> shows the reason. <code>auth can-i get pods</code> is <code>yes</code> for this sample role. <code>delete</code> would be <code>no</code>, because that verb is not in the list. Both lines are examples.</p>

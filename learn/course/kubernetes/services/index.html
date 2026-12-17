@@ -130,7 +130,7 @@ spec:
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
 demo-web   ClusterIP   10.96.12.20   &lt;none&gt;        80/TCP    15s</code></pre></figure>
 <p><code>10.96.12.20</code> sample shape hai. Aapka cluster dusra address de sakta hai. EXTERNAL-IP <code>&lt;none&gt;</code> hai, kyunki type ClusterIP hai. In numbers ko public address mat samajhna.</p>
-<p>Endpoints tab bharte hain jab ready pods ka label match kare. Neeche ka text example output hai. kubectl yahan nahi chal raha.</p>
+<p>Endpoints tab bharte hain jab ready pods ka label match kare.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       ENDPOINTS
 demo-web   10.244.0.8:8080,10.244.0.9:8080</code></pre></figure>
 <p>Port <code>8080</code> targetPort hai, Service ka <code>80</code> nahi. Do addresses ka matlab do ready pods hain. Teesra pod abhi ready na ho to list mein nahi aata. <code>10.244.0.8</code> sample pod IP hai, kisi company ka node nahi.</p>
@@ -198,7 +198,7 @@ spec:
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
 demo-web   ClusterIP   10.96.12.20   &lt;none&gt;        80/TCP    15s</code></pre></figure>
 <p><code>10.96.12.20</code> is a sample shape. Your cluster can assign a different address. EXTERNAL-IP is <code>&lt;none&gt;</code> because the type is ClusterIP. Do not treat these numbers as a public address.</p>
-<p>Endpoints fill in when ready pods match the label. The text below is example output. kubectl is not running here.</p>
+<p>Endpoints fill in when ready pods match the label.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME       ENDPOINTS
 demo-web   10.244.0.8:8080,10.244.0.9:8080</code></pre></figure>
 <p>Port <code>8080</code> is the targetPort, not the Service port <code>80</code>. Two addresses mean two ready pods. A third pod that is not ready yet stays off the list. <code>10.244.0.8</code> is a sample pod IP, not a company node.</p>

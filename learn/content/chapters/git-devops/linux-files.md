@@ -66,8 +66,6 @@ printf 'rice\n' > ~/demo/menu.txt
 ls -la ~/demo
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 total 12
 drwxr-xr-x 2 dev dev 4096 Dec  6 10:00 .
@@ -75,13 +73,11 @@ drwxr-xr-x 3 dev dev 4096 Dec  6 10:00 ..
 -rw-r--r-- 1 dev dev    5 Dec  6 10:00 menu.txt
 ```
 
-Quotes star ko shell se bachate hain. Neeche ka text example output hai, live server nahi.
+Quotes star ko shell se bachate hain. 
 
 ```bash find-txt.sh
 find ~/demo -type f -name '*.txt'
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 /home/dev/demo/menu.txt

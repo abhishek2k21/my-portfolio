@@ -2,169 +2,153 @@
 title: "JMeter Plan Shape"
 slug: jmeter
 section: performance-testing
-description: "A JMeter plan has a thread group, a sampler, and a listener. The GUI is not open here. A sampler with no path is rejected."
+description: "A JMeter plan is an XML file. The thread group holds 10 threads and a 5 second ramp, the sampler sends GET /cards/1, and the result file is result.jtl."
 tags: ["jmeter", "sampler", "thread-group"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-A screenshot of a plan shows buttons, and it does not say who the users are, which request ran, or where the result was saved. Without those three names you cannot read a graph, because you do not know which question the graph answers. An interviewer asks for the thread group, the sampler, and the listener as separate parts, and also asks what to do when the path is empty. Where you'll see this in a real job: the review is of the plan file that lives in the repo. A screenshot of the GUI does not replace that file, and the GUI is not open on this page.
+A graph by itself does not say how many threads ran, which URL was requested, or which file kept the rows. Without the plan file you can attach 180 ms to any request. An interviewer asks for the thread group, the sampler, and the listener as separate parts, and also asks for the non-GUI command. Where you'll see this in a real job: `desk.jmx` lives in the repo, and the job runs that file from the CLI. This page does not start JMeter.
 
 ## Definition
 
-A JMeter plan has three parts: a thread group, a sampler, and a listener. The thread group is the users. The sampler is the request. The listener saves the result. The English names are thread group, sampler, and listener. The GUI is not open on this page. You learn the names, not the buttons.
-
-Tiny example: the sampler path is an empty string. The program prints `reject`. Without a path you cannot tell whether the request was checkout or the home page. A saved row cannot be read later.
+A JMeter test plan is an XML file that holds the shape of a load test. The English name is test plan. The thread group holds the thread count and the ramp. The HTTP sampler writes one request. The result collector saves samples to a file. Tiny example: `num_threads` is 10, `ramp_time` is 5, the request is GET `https://example.com/cards/1`, and the file is `result.jtl`. 10, 5, and the later p95 are lesson numbers.
 
 ## How it works
 
-### The thread group is the users
+### The CLI runs the plan without the window
 
-The thread group is the first part because, without a count, the sampler does not say how big the question is. One request can be a functional check. The performance question starts when many scripts send that same request together. The thread group holds that count. It does not send the request itself. It only says how many scripts will run. No number inside a thread group was measured on this page. If you write a count later, call it a lesson assumption. It is not a company's traffic. A closed GUI does not delete the part. The name of the part stays in the file. That is the name you say.
+The JMeter window is for writing the plan. A job cannot open that window, because a window waits for a person to click. That is why the command uses non-GUI mode. `-n` means the window stays closed. `-t desk.jmx` is the path of the plan file. `-l result.jtl` writes each sample row into that file. `-e -o report` builds an HTML report folder from that file. The four flags sit together because the run, the log, and the report are different jobs. If you pass only `-n -t`, the test can finish and leave nothing to read. The report folder is built from a jtl that already exists, so `-l` comes before `-e`.
 
-### The sampler is the request, and the path is required
-
-The sampler is one request. The request is incomplete when the path is empty. The path is the part that says which URL should run. Checkout and the home page are different questions. If you put both into one empty sampler, the result row cannot say which question was asked. That is why the program says `reject` on an empty path. Reject means the plan is not ready to save. You write the path first, then you talk about the rest of the plan. The sampler does not read the response here. That reading belongs to the row the listener saved. The sampler's job is to write the shape of the request: a method and a path. A request is also incomplete without a method, but the program on this page checks only the path, because the path is the part that separates two pages.
-
-### The listener saves the result
-
-The listener does not send the request. It saves the row so that later you can read samples, errors, and time. Without a listener the run can happen and leave nothing to read. Then you say from memory that it was fast. Memory is a feeling. A saved row stays. That is why the three parts are one set. The thread group gives the count, the sampler gives the request, and the listener keeps the row. If one is missing, the question changes. A listener can draw a graph, but this page has no graph. You only learn that saving the result is part of the plan, not an optional later chore.
-
-The outline below is an example. It is not a file JMeter opened. The GUI is not open here, and no plan ran.
-
-```text
-thread group: users
-sampler: GET /checkout
-listener: save the row
+```sh
+jmeter -n -t desk.jmx -l result.jtl -e -o report
 ```
 
-### Why the order is in the file
+`desk.jmx` is the name in this lesson. You can name your own file, but the shape of the command stays the same. If the report folder already has files, JMeter refuses to overwrite that path. A job removes the old `report` folder before a new run. That detail comes from the flags, not from the colour of a graph.
 
-The three names are in the order you read a plan. First you learn how many scripts there are, then you learn the path of the request, then you learn where the row will be saved. Read them backward and you guess the count from the result. A guess is reading the plan backward. The order is part of the file. A GUI can hide this order inside buttons. The text fence does not hide it. That is why the outline is read from top to bottom. No number in this outline was measured. `/checkout` is a lesson path. Do not join it to a company's traffic.
+### The thread group keeps count and ramp apart
 
-| | Thread group | Sampler | Listener |
+`ThreadGroup.num_threads` is how many threads will do the work together. In this lesson that number is 10. 10 does not mean ten people. It means ten threads that run the same sampler. `ThreadGroup.ramp_time` is how many seconds those ten take to start. In this lesson that number is 5. The ramp exists because ten threads that start in the same millisecond turn the question into a spike, when you asked for a small steady load. Five seconds means a new thread arrives about every half second. The scheduler is false here, because duration is a different property and this fragment asks about count and ramp. 10 and 5 are lesson numbers, not a company's traffic.
+
+The loop here runs once. One loop is enough because the question in this chapter is the shape of the request, not an hour-long hold. If loops is a huge number instead of 1, the samples climb far past 10 and the summary means something else. You change the loop when you mean to change the question.
+
+### The sampler writes the URL in four parts
+
+The HTTP sampler is one request. JMeter does not keep the URL as one long string. Protocol, domain, path, and method are separate properties, because the report should be able to say which part changed. In this fragment the protocol is `https`, the domain is `example.com`, the path is `/cards/1`, and the method is `GET`. GET is the method because the test reads a card and does not create one. Leave the path empty and a row still gets saved, but later you cannot tell whether the call asked for the home page or the card. The domain is separate so you can keep the path and change the host. `example.com` is the lesson host. You write your own host later. The sampler does not decide the response time. Time arrives with the sample, after the shape of the request.
+
+### The result collector does not leave the row as a memory
+
+The result collector does not send the request. It writes each sample row into `result.jtl`. Keep the `-l` name and the collector filename the same, or one command writes one file and the collector writes another. The HTML report reads that jtl. Without a collector or without `-l`, the run can finish and leave you with a feeling that it was fast. A feeling changes for every reader. The file stays. The older name listener is this same job: save the result. In this fragment the class is `ResultCollector` and the test name is `Summary`. A graph is useful after the rows are already in a file.
+
+| | Thread group | HTTP sampler | Result collector |
 | --- | --- | --- | --- |
-| What it is | The count of users | One request | The saved result |
-| Syntax | `thread-group` | `sampler` plus a path | `listener` |
-| When to use | You are writing the size of the question | You are writing which path it is | You need the row later |
-| Speed or memory | It does not send the request | One path, one request | It keeps the row, it does not send |
-| Common pitfall | Calling the count a company's traffic | Leaving the path empty | Calling the run a pass from memory |
+| What it is | Thread count and ramp | One HTTP request | The sample file |
+| Syntax | `num_threads` 10, `ramp_time` 5 | GET `https://example.com/cards/1` | `filename` `result.jtl` |
+| When to use | You are writing the size of the question | You are writing which URL it is | You need the rows later |
+| Speed or memory | It does not send the request | One path, one method | It keeps rows, it does not send |
+| Common pitfall | Calling 10 a company's traffic | Leaving the path empty | Calling the run a pass from memory |
 
-Keep all three, because the count, the request, and the saved row are different jobs. Without one of them the plan's question stays incomplete.
+Keep all three, because the count, the request, and the saved rows are different jobs. If one is missing, the report's question stays incomplete.
 
-No number on this page is a measured result. `/checkout` in the outline is a lesson path. JMeter did not open it. You recognize the shape. You do not claim a dashboard.
+The lesson summary is 10 samples, 0 errors, p95 180 ms. It is not a measurement from a company. 180 ms is a number so you can learn the column name. p95 means 95 percent of these lesson samples took 180 ms or less. The line does not say every thread waited 180. Errors 0 means no sample failed in this lesson row. Time and errors are separate columns. Do not fold both into the one word fast.
 
 ## Example
 
-The first program prints three names. Before the output, guess: what is the first line?
+The plan fragment is below. The thread group comes first, the sampler sits in its hash tree, and the collector in that same tree names the result file. You can paste these elements under the test plan in `desk.jmx`.
 
-```java PlanParts.java run
-public class PlanParts {
-    public static void main(String[] args) {
-        // three parts of a JMeter plan, named without the GUI
-        System.out.println("thread-group");
-        System.out.println("sampler");
-        System.out.println("listener");
-    }
-}
+```xml
+<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Readers">
+  <stringProp name="ThreadGroup.num_threads">10</stringProp>
+  <stringProp name="ThreadGroup.ramp_time">5</stringProp>
+  <boolProp name="ThreadGroup.scheduler">false</boolProp>
+</ThreadGroup>
+<hashTree>
+  <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Get card">
+    <stringProp name="HTTPSampler.domain">example.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/cards/1</stringProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+  </HTTPSamplerProxy>
+  <hashTree/>
+  <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary">
+    <stringProp name="filename">result.jtl</stringProp>
+  </ResultCollector>
+  <hashTree/>
+</hashTree>
 ```
 
-**Expected output**
+`num_threads` 10 is the lesson count. `ramp_time` 5 is the lesson seconds. The path `/cards/1` asks for card number 1. The collector writes `result.jtl`, the same name the `-l` flag uses.
+
+The summary below is a lesson sample. Guess how many errors it shows.
 
 ```output
-thread-group
-sampler
-listener
+summary = 10 samples, 0 errors, p95 180 ms
 ```
 
-The first line is the users. The second is the request. The third is the saved result. The program does not open a GUI. It only keeps the three names in the order you read a plan: count, then request, then row.
+There are 10 samples, because the lesson has 10 threads and one loop. Errors are 0. p95 is 180 ms. All three numbers belong to the lesson summary. Do not call them a week of results from a company dashboard. The flags `-e -o report` build a folder from this jtl.
 
-The second program looks at an empty path. The path is `""`. What will the line be?
-
-```java SamplerPath.java run
-public class SamplerPath {
-    public static void main(String[] args) {
-        // a sampler with no path is rejected
-        String path = "";
-        if (path.isEmpty()) {
-            System.out.println("reject");
-        } else {
-            System.out.println("keep");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-reject
-```
-
-`isEmpty` is true, so the line is `reject`. `keep` happens when the path has something in it. An empty path is a reject because the saved row could not say later which request it was. This is not a live error dialog from JMeter. It is the lesson rule, in plain Java.
-
-Try it yourself. If the path is `"/checkout"`, which line does the program print, and why?
+Try it yourself. Set the ramp time to 0 and leave the threads at 10. Which question does that become?
 
 :::answer
-The path is not empty, so the line is `keep`. The sampler has a path, so the shape of the request can be written. This is still not a JMeter run. The GUI is not open. `keep` only says that a path is present.
+Ten threads start in the same instant. The question starts to look like a spike, even though the path is still `/cards/1`. Ramp 5 is a separate property so the start stays gradual. 0 and 5 are both lesson numbers.
 :::
 
 ## Common mistakes
 
-- Treating the GUI buttons as the plan. The plan is three names, not a screenshot.
-- Saving a sampler with no path. An empty path is `reject`.
-- Thinking the listener is optional. Without a saved row the result stays a memory.
-- Calling the thread group's count a company's traffic. This page has no measurement.
-- Folding the three names into the one word plan. An interview asks for three separate parts.
+- Keeping only a screenshot of the window and leaving `desk.jmx` out of the repo.
+- Calling `num_threads` 10 a company's live traffic.
+- Leaving the sampler path empty, so the row cannot say that a card was requested.
+- Giving `-l` one name and the collector `filename` another name.
+- Calling p95 180 ms the wait of every user. It is the percentile in the lesson summary.
 
 ## Summary
 
-- **Three parts.** A plan has a thread group, a sampler, and a listener. The GUI is not open on this page.
-- **Thread group.** This is the users, meaning how many scripts will run. It does not send the request itself.
-- **Sampler.** This is the request. An empty path makes the plan `reject`, because the row cannot be read later.
-- **Listener.** This saves the result. Without it the run stays a memory.
-- **Example outline.** The text fence is an example. It is not a file JMeter opened.
+- **Command.** `jmeter -n -t desk.jmx -l result.jtl -e -o report` runs the plan and builds the report folder.
+- **Thread group.** `num_threads` is 10 and `ramp_time` is 5. Both are lesson numbers.
+- **Sampler.** GET `https://example.com/cards/1` is written as protocol, domain, path, and method.
+- **Collector.** `ResultCollector` writes rows to `result.jtl`, so the report has a file.
+- **Lesson summary.** 10 samples, 0 errors, and p95 180 ms are a lesson sample, not a company measurement.
 
-The next chapter is k6 Script Shape. There you will separate the function from the options, and you will call 10 virtual users a lesson option.
+The next chapter is k6. There a script keeps `vus` and `duration` in options and runs with `k6 run script.js`.
 
 ## Practice
 
-1. What does the thread group, the sampler, and the listener each do, in one line?
+1. In `jmeter -n -t desk.jmx -l result.jtl -e -o report`, what do `-n`, `-l`, and `-e -o` each do?
 
 :::answer
-The thread group holds the count of users. The sampler is one request, and it needs a path. The listener saves the result row. The three are separate. The GUI is not open on this page, and the outline is example text, not a file JMeter opened.
+`-n` runs without the window. `-t` is the plan file `desk.jmx`. `-l` writes samples to `result.jtl`. `-e -o report` builds an HTML report folder from that file. Without `-l` the report has no rows. The summary of 10 samples is a lesson sample.
 :::
 
-2. What does the program print when the sampler path is empty, and why?
+2. Why is `ramp_time` 5 in the thread group when `num_threads` is already 10?
 
 :::answer
-The program prints `reject`. An empty path does not say whether the request was checkout or the home page. The saved row would later be read as the wrong question. A sampler is ready to keep only after the path is written. This is not a live dialog from JMeter.
+10 is the count of threads. 5 is how many seconds those threads take to start. Without a ramp, ten threads begin in one instant and the question can become a spike. Both are lesson numbers. The sampler is still GET `/cards/1`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What are the three parts of a JMeter plan?
+What are the three parts of a JMeter plan, and what is the command?
 ---
-The thread group, the sampler, and the listener. The thread group is the users, meaning how many scripts will run. The sampler is the request, and it has a path. The listener saves the result so the row can be read later. The GUI is not open on this page. You say the names, not the buttons.
+The thread group holds the thread count and the ramp. The HTTP sampler is one request, GET https://example.com/cards/1 in this lesson. The result collector writes rows to result.jtl. The command is jmeter -n -t desk.jmx -l result.jtl -e -o report. The flag -n keeps the window closed so a job can run the same file.
+:::
+
+:::qa
+What do num_threads 10 and ramp_time 5 mean?
+---
+10 is ten threads, not ten people. 5 is the number of seconds those threads take to start, so they do not all wake in one millisecond. Both numbers belong to this lesson. Do not call them a measurement of a company's traffic. The sampler is separate, and it writes the URL.
 :::
 
 :::qa
 Why do you not leave the sampler path empty?
 ---
-The path says which request ran. Checkout and the home page are different questions. On an empty path they look the same, so the lesson says `reject`. The saved row could not say later what the question was. Write the path first, then talk about the rest of the plan.
+The path says which card was requested. On an empty path the home page and /cards/1 look the same, and the saved row is later read as the wrong question. In this fragment the path is /cards/1, the method is GET, and the domain is example.com. Protocol https is its own property because JMeter builds the URL from parts.
 :::
 
 :::qa
-Why does the listener not send the request?
+Why does the result collector not send the request?
 ---
-The listener's job is to save the row. The sampler sends the request. If the listener also sent requests, you could not say where the result came from. Without a listener the run can happen and leave nothing to read. Then fast stays a memory, not a saved row.
-:::
-
-:::qa
-Why does JMeter not start on this page?
----
-The question on this page is the shape of a plan, not pressing a button. The GUI is not open. The outline in the text fence is an example. It is not a file JMeter opened. You recognize the thread group, the sampler, and the listener. A live graph is not the result of this chapter.
+The collector's job is to keep the sample row in a file. The HTTP sampler sends the request. If the collector also sent requests, you could not say where the time came from. result.jtl is the file that both the -l flag and the HTML report read. Without that file, 180 ms stays only a memory.
 :::

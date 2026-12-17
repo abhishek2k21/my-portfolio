@@ -2,172 +2,158 @@
 title: "Cross-Browser Checks"
 slug: cross-browser
 section: ui-automation
-description: "A cross-browser check runs the same case on more than one browser and records the name. A layout gap is a difference you can see."
-tags: ["browser", "webkit", "layout"]
-code: java
+description: "A cross-browser check runs the same case with separate Chrome and Firefox options. The name is written with the result. The matrix is a lesson list."
+tags: ["browser", "firefox", "chrome"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-A pass on one browser leaves the other engines as a guess, and a guess is not a layout. An interviewer asks why the name is recorded and how you recognise a webkit fail by eye. Where you'll see this in a real job, the same login case wants a separate line for chrome, firefox, and webkit. No browser starts in this chapter. These are lesson rows, not a lab run, and there is no command output.
+A pass on one browser leaves the other engine as a guess, and a guess is not a layout. Without a name, a failure does not say whether it was Firefox or WebKit. An interviewer asks why `ChromeOptions` and `FirefoxOptions` differ, and why clipped text is a failure. Where you'll see this in a real job, the same login case asks for its own line on every name. This matrix is a lesson list. Each row keeps both the name and the result.
 
 ## Definition
 
-A cross-browser check runs the same case on more than one browser and records each browser's name. That is the English term: cross-browser check. A layout gap is a difference you can see. It is not a guess.
+A cross-browser check is the case that runs on more than one browser and writes each browser's name with the result. That check is called a cross-browser check. A layout gap is a difference you can see, such as the last letters cut off a button.
 
-A small example is three lesson rows: `chrome pass`, `firefox pass`, `webkit pass`. In the second matrix webkit is `webkit fail`, because the button text is clipped. The name stays on the row so the result is not a bare pass. No browser starts.
+The small example is two option classes. `ChromeOptions` has `setBrowserName("chrome")` and `--headless=new`. `FirefoxOptions` has `setBrowserName("firefox")` and `-headless`. On the lesson list chrome passes, firefox passes, and webkit fails because the Login text is clipped.
 
 ## How it works
 
-### The name is recorded
+### The name stays with the result
 
-The same case runs against three names so a fail stays tied to an engine. Write only `pass` and later you will not know whether it was firefox or webkit. The first program gives three lines in a fixed order. `chrome pass`, then `firefox pass`, then `webkit pass`. The order is the array order in the source. A random order would make the report look flaky, while the case stayed the same. No browser starts in this chapter. These are lesson rows, not a lab run. No engine launched. There is no command output. The print is the program's fixed result.
+Write only `pass` and later you will not know whether it was Firefox or WebKit. Without a name, the place of the bug becomes a guess. If the button is whole on Chrome and the last letters are cut on WebKit, the row writes `webkit`. Without the name you can only say that it is sometimes cut. That fact cannot be found again. The row has both the name and the result, so the same engine can be opened next time.
 
-The name matters because a bug without a name becomes a guess. If the button is whole on chrome and the last letters are cut off on webkit, you write webkit. Without the name you can only say it was cut off sometimes. That does not reproduce. The row has both the name and the result.
+The order is the list's order: chrome, then firefox, then webkit. A random order makes the report look like it moved, while the case is the same. This matrix is a lesson list. The three lines of this list are written in the source so the name and the result are read together.
+
+### ChromeOptions and FirefoxOptions are different classes
+
+`ChromeOptions chrome = new ChromeOptions()` builds Chrome's bag. `chrome.setBrowserName("chrome")` writes the name on the capability, so the report and a grid both see that name. `chrome.addArguments("--headless=new")` is Chrome's new headless mode. `new ChromeDriver(chrome)` builds the session from that bag.
+
+`FirefoxOptions firefox = new FirefoxOptions()` is Firefox's bag. `firefox.setBrowserName("firefox")` writes the name. `firefox.addArguments("-headless")` is Firefox's headless argument. Do not copy Chrome's `--headless=new` onto Firefox. The engine does not read it, and the session can open in the wrong mode. `new FirefoxDriver(firefox)` is a separate process. One driver does not run both browsers.
+
+`setBrowserName` is a call so the name is visible in the code, not only hidden in the class name. The `ChromeOptions` constructor often sets the name to chrome already. The explicit call still tells a review that this row is chrome. A wrong string, such as `setBrowserName("edge")` on Chrome options, confuses the session. The class and the name should say the same engine.
 
 ### A layout gap is visible
 
-A layout gap is a difference you can see. In this lesson the button text is clipped on webkit. The last letters are cut off. That is why the second program prints `webkit fail`. Chrome and firefox stay `pass`, because the text is whole on those rows. This is not a guess that webkit is always different. It is one lesson row that states the clipped text. If you did not see the text, do not write the fail. Do not call a guess a gap.
+A layout gap is a difference you can see. On this lesson list the webkit row fails, because the button text is clipped. The last letters are cut off. Chrome and firefox pass, because `Login` is whole on those rows. This is not a guess that WebKit is always different. It is one row that records clipped text. If you did not see the text, do not write a failure. Do not call a guess a gap.
 
-Clipped means the box is too small and the words are cut off at the edge. The product click can still happen. The check here is about the text being visible, not about the click. If the user cannot read the whole word `Login`, the layout fails, even when the id is right. The locator can be fine and the gap can still be there. They are different bugs. In this matrix the locator did not change. Only the webkit row changed.
+Clipped means the box is small and the words are cut at the edge. The click can still happen. The check here is about the text being visible. If the user cannot read the whole word `Login`, the layout fails, even when the id is right. The locator can be fine and a gap can still exist. Those are different bugs. On this list the locator did not change. Only the webkit row changed.
 
-### This is not a lab run
+### Make the case stable on one browser first
 
-Do not read the three names as chrome, firefox, and webkit opening on this machine. No process started. The rows are written in the source so the output stays the same on every run. In a real lab each name would be its own session. The setup chapter is about a session. No session is created here. You learn to write the name with the result, and a gap is a fail only when you can see it.
+Run three engines together only when the flow has stopped moving on one of them. Otherwise a flake gets a browser's name, and you treat it as layout. The previous chapter was the flake from sleep. Here the name is for layout. Let `LoginFlow` pass on chrome first, then write the same case on `FirefoxOptions`. The WebKit row is a failure when you have seen the cut letters.
 
-Make the case stable on one browser first. Then write the same case against the next name. Run three engines together only when the flow no longer wobbles on one. Otherwise a flake picks up a browser name. The previous chapter was the flake. Here the name is for layout, not for timing. The matrix is fixed so the print does not move.
+A Safari or WebKit session is not `FirefoxDriver` in this snippet. The name is on the list so the clipped text has a place to be written. This Selenium code shows the Chrome and Firefox options. The third name is a row on the list.
 
-### A guess and a difference you saw
-
-A guess says webkit is different, so it will probably fail. A difference you saw says the last letters of the button are cut off, so this row fails. The first program does not guess. It writes three passes because the first lesson matrix has no clipped text. The second program fails only the row where the clip is stated. The other two stay pass. One gap does not fail the whole matrix.
-
-In the report write the name, the result, and a short word for the gap. `webkit fail` is the name and the result. The clip is in the prose. The program does not measure a pixel, because no browser starts. The lesson row only says the text is clipped. Pixels come later, when you look at a real screen.
-
-| | Row with a name | One browser and a guess |
+| | ChromeOptions | FirefoxOptions |
 | --- | --- | --- |
-| What it is | Each engine's name and pass or fail | One result, and a guess for the rest |
-| Syntax | A line such as `chrome pass` | Only `pass` |
-| When to use | When the same case is on several browsers | When only one engine is stable so far |
-| Speed or memory | Three lesson rows, no process | One row is cheap and proves nothing about the others |
-| Common pitfall | Tying a fail to an engine without the name | Calling webkit a fail without looking |
+| What it is | The bag for a Chrome session | The bag for a Firefox session |
+| Syntax | `setBrowserName("chrome")` and `--headless=new` | `setBrowserName("firefox")` and `-headless` |
+| When you use it | When the row's name is chrome | When the row's name is firefox |
+| Speed or memory | Its own process, its own window | A separate process, and the Chrome argument does not belong here |
+| Common pitfall | Writing the name edge on the Chrome bag | Copying `--headless=new` onto Firefox |
 
-Pick the row with a name. A layout gap is a fail when the text is visibly clipped. A guess is not a row.
+Pick the options from the row's name, because a Chrome argument does not do the same job on Firefox. Write both results on the list with their names.
 
 ## Example
 
-The first program passes three lesson rows. Guess the order before you read it.
+Two bags, two drivers.
 
-```java MatrixPass.java run
-public class MatrixPass {
-    public static void main(String[] args) {
-        // lesson rows: the same case passes on three browsers
-        String[] names = {"chrome", "firefox", "webkit"};
-        for (String name : names) {
-            System.out.println(name + " pass");
-        }
+```java
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
+
+public class BrowserChoice {
+    public WebDriver chrome() {
+        ChromeOptions chrome = new ChromeOptions();
+        chrome.setBrowserName("chrome");
+        chrome.addArguments("--headless=new");
+        return new ChromeDriver(chrome);
+    }
+
+    public WebDriver firefox() {
+        FirefoxOptions firefox = new FirefoxOptions();
+        firefox.setBrowserName("firefox");
+        firefox.addArguments("-headless");
+        return new FirefoxDriver(firefox);
     }
 }
 ```
 
-**Expected output**
+What will the login button's text be written as on the three names? Guess first. This matrix is a lesson list.
 
-```output
-chrome pass
-firefox pass
-webkit pass
-```
-
-The array order is the print order. All three are `pass` because this matrix has no clip. No browser started. This is not a lab run. This is not command output.
-
-The second program keeps clipped text on webkit. Guess the webkit line before you read it.
-
-```java WebkitClip.java run
-public class WebkitClip {
-    public static void main(String[] args) {
-        // webkit clips the button text, so that lesson row fails
-        String[] names = {"chrome", "firefox", "webkit"};
-        for (String name : names) {
-            if (name.equals("webkit")) {
-                System.out.println("webkit fail");
-            } else {
-                System.out.println(name + " pass");
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
+```text
 chrome pass
 firefox pass
 webkit fail
 ```
 
-Chrome and firefox stay pass. Webkit is `webkit fail` because the button text is clipped. That is a lesson gap you can see, not a guess. No browser starts. This is not a lab run.
+`chrome()` sets `setBrowserName("chrome")` and `--headless=new`. `firefox()` sets `setBrowserName("firefox")` and `-headless`. The first two rows of the list pass, because `Login` is whole. `webkit fail` is there because the text is clipped on that row. The locator on all three rows is the same `By.id("login-button")`. The failure is the layout, not the id. Do not write the third row from a guess. Write the failure when the cut letters are visible.
 
-Try it yourself. The clip is on firefox and the text is whole on webkit. What are the second and third lines?
+Try it yourself. Put `--headless=new` on the Firefox options. Which class went wrong?
 
 :::answer
-The second line is `firefox fail` and the third is `webkit pass`. The fail sits on the name where the text is visibly cut off. Webkit does not fail because its name is webkit. A gap is a difference you can see.
+`FirefoxOptions` went wrong. Firefox's headless argument is `-headless`. `--headless=new` is Chrome's new mode. `setBrowserName("firefox")` keeps the name right, but the argument belongs to the other engine. On the Chrome row that same `--headless=new` is right, next to `chrome.setBrowserName("chrome")`.
 :::
 
 ## Common mistakes
 
-- Writing only `pass` and leaving out the browser name.
-- Calling webkit a fail without looking, because you heard it is different.
-- Treating these lesson rows as a lab run. No browser starts.
-- Folding a layout gap and a flake into one bug. A clip is visible. A flake is timing.
-- Failing the chrome and firefox rows too because webkit failed.
+- Writing the result and leaving off the browser name.
+- Copying `--headless=new` onto `FirefoxOptions`.
+- Calling `setBrowserName("edge")` on Chrome options, while the driver is `ChromeDriver`.
+- Writing webkit as a failure without seeing clipped text.
+- Still having a flake on one browser and calling it layout on all three names.
 
 ## Summary
 
-- **Name.** A cross-browser check runs the same case on more than one browser and records the name.
-- **Three passes.** The first matrix is `chrome pass`, `firefox pass`, `webkit pass`.
-- **Clip.** When the button text is clipped on webkit, the line is `webkit fail`.
-- **Not a guess.** A layout gap is a difference you can see. Something you only heard is not a gap.
-- **Lesson rows.** This is not a lab run. No browser starts and no engine launches.
+- **Name.** The browser name is written with every result, or the failure cannot be found again.
+- **Chrome.** `ChromeOptions` has `setBrowserName("chrome")` and `--headless=new`.
+- **Firefox.** `FirefoxOptions` has `setBrowserName("firefox")` and `-headless`.
+- **List.** This matrix is a lesson list: chrome pass, firefox pass, webkit fail.
+- **Gap.** The WebKit failure is when the letters of `Login` look cut, not from a guess.
 
-The next chapter is Test Reporting. There the line names the check, pass or fail, and where to look.
+The next chapter is Test Reporting, where the failure line keeps the test name and the message.
 
 ## Practice
 
-1. The case passes on three browsers. What are the three lines, and why is this not a lab?
+1. Why is the headless argument different for Chrome and Firefox in `BrowserChoice`?
 
 :::answer
-`chrome pass`, `firefox pass`, and `webkit pass`. The order is fixed. No browser starts. The rows are written in the source, so this is a lesson matrix, not a lab run. The name is there so the result stays tied to the engine.
+Chrome's new headless is `--headless=new`, on `chrome.addArguments`. Firefox's argument is `-headless`, on `firefox.addArguments`. Do not copy one string onto the other engine. `setBrowserName` keeps the name separate, `chrome` or `firefox`, so the row stays tied to that engine.
 :::
 
-2. The button text is clipped on webkit. It is whole on chrome and firefox. Which line fails?
+2. When do you write webkit fail on the lesson list?
 
 :::answer
-`webkit fail`. The other two stay `pass`. The clip is visible, so this is a layout gap. The name webkit alone is not the reason for the fail. One gap does not fail the whole matrix.
+When the last letters of `Login` look cut on the button. That is a layout gap, because the user cannot read the whole word. If the text is whole, do not write a failure. Chrome and firefox pass on this list, because the text is whole on those rows. The name has to stay on the row, or the failure is not tied to WebKit.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is a cross-browser check?
+Why do you write the name in a cross-browser check?
 ---
-A cross-browser check runs the same case on more than one browser and writes the browser name with each result. In this lesson the names are chrome, firefox, and webkit. If you write only pass, you will not know the engine later. This chapter prints lesson rows. No browser starts.
+A bare pass does not say whether it was Firefox or WebKit. If the text is clipped on one engine, the row carries that engine's name, such as `webkit fail`. Without the name you cannot say how to open the bug again. Chrome and Firefox run from different options, and the list keeps each name's result.
+:::
+
+:::qa
+What is the difference between ChromeOptions and FirefoxOptions?
+---
+`ChromeOptions` has `setBrowserName("chrome")` and `addArguments("--headless=new")`, then `new ChromeDriver`. `FirefoxOptions` has `setBrowserName("firefox")` and `addArguments("-headless")`, then `new FirefoxDriver`. Chrome's headless argument is not copied onto Firefox. One driver does not run both browsers. The class and `setBrowserName` should name the same engine.
 :::
 
 :::qa
 What is a layout gap?
 ---
-A layout gap is a difference you can see, not a guess. In this lesson the button text is clipped on webkit, the last letters are cut off, so the line is webkit fail. Chrome and firefox stay pass. The locator can be fine and the text can still be cut. Those are different bugs.
+A layout gap is a difference you can see. On this lesson list the `Login` text is clipped on webkit, so the row fails. The click can still happen and the id can still be right. If the user cannot read the whole word, this is a layout failure, not a locator failure. Do not call a guess a gap. Write the failure when the letters look cut.
 :::
 
 :::qa
-Why are these rows not a lab run?
+When do you run three browsers together?
 ---
-No chrome, firefox, or webkit process starts. The name and the result are written in the source so the print stays the same on every run. In a real lab each name would be its own session. Here you learn to write the name with the result. This is not command output.
-:::
-
-:::qa
-Why not call webkit a fail without looking?
----
-The name alone is not a gap. The fail is there when the button text is visibly clipped, or some other difference shows to the eye. In the first matrix webkit passes because there is no clip. A guess sends the report to the wrong engine. Look, then write it with the name.
+When the flow has stopped moving on one browser. Let the case pass on chrome first, then move the same case onto Firefox options. If a flake is still there, it picks up a browser's name and you treat it as layout. This matrix is a lesson list. The WebKit row is there when the clipped text was visible.
 :::

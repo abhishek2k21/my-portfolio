@@ -95,7 +95,7 @@ demo-web   3/3     3            3           20s
 
 `3/3` ka matlab teen replicas ready hain. UP-TO-DATE `3` ka matlab teen pods current template pe hain. AVAILABLE `3` ka matlab teen traffic le sakte hain, jab probe ready ho. Sample mein probe nahi hai, isliye start hote hi available gin sakte hain.
 
-Pod naam aapne file mein nahi likhe. Neeche ka text example output hai. kubectl yahan nahi chal raha.
+Pod naam aapne file mein nahi likhe.
 
 ```output
 NAME                        READY   STATUS    RESTARTS   AGE

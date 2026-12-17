@@ -57,8 +57,6 @@ In review: empty
 Done: empty
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 in progress: 1 card
 pull receipt: no

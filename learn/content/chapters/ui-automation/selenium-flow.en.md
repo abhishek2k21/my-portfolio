@@ -2,188 +2,158 @@
 title: "A Selenium Flow"
 slug: selenium-flow
 section: ui-automation
-description: "One Selenium check is session, open, find, act, assert, and quit. Login passes. Register fails."
+description: "One class opens a session, loads a URL, clicks a button, checks the name with getText, and quits."
 tags: ["selenium", "flow", "assert"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-A click by itself does not say whether the button was Login or Register. Without an assert, the wrong screen can still look like a pass. An interviewer asks for the six steps, and why quit still runs on a failure. Where you'll see this in a real job, the login button's text has to be Login, and Register fails that check. No browser starts in this chapter, and the text is written in the source.
+Separate snippets do not show that the session, the click, and the assert run on one driver. Write `quit` only after the assert and the process stays up on a failure. An interviewer asks what `getText` reads and what `assertEquals` does when the text is Register. Where you'll see this in a real job, a login flow is one class from `get` through `quit`, and the passing line is the name that was shown. When Register appears, the assert stops and the print does not run.
 
 ## Definition
 
-One Selenium check is a chain of six steps: session, open, find, act, assert, and quit. That order is what English calls a Selenium flow. The session starts the conversation. Open brings the URL. Find looks for the element. Act clicks or types. Assert reads the result. Quit closes the session.
+A Selenium flow is the one class that builds a session, opens a URL, finds an element, clicks, checks the visible text, and ends the session. That path is called an end to end flow. The steps in the middle share one `driver`.
 
-A small example is the login button. When the text is `Login`, the print after the steps is `pass`. When the text is `Register`, the print is `fail`. Both programs write the same six names first. No browser starts.
+The small example is `LoginFlow`. It builds a `ChromeDriver` with `--headless=new`, opens the login URL with `driver.get`, clicks `By.id("login-button")`, reads the name with `getText`, and checks it with `assertEquals("Meera", shown)`. `driver.quit` sits in `finally`.
 
 ## How it works
 
-### Six steps in one order
+### The order is fixed for a reason
 
-The session comes first because find needs a place. Open comes next because without a URL there is no page. Find applies the locator. That locator is the string from the earlier chapter. Act does the work on that element, such as a click. Assert reads whether what showed was what you expected. Quit is the last step so the process does not stay up. No browser starts in this chapter. The step names are printed. Chrome does not open. There is no command output. The text is a fixed string, not a word read off a screen.
+Without a session, `get` has no browser. Without `get`, the page has no button. Without the button, the click does nothing. Without the click, the name text never arrives, on this lesson's page. Without `getText` you have only clicked, and you do not know whether the screen says Meera or Register. Without `quit` the process stays up. That is why `LoginFlow` writes this order in one method: options, driver, `get`, `findElement` and `click`, `getText`, `assertEquals`, `quit`.
 
-Reverse the order and the work cannot run. Assert before act has no new result to read. Find before open has nowhere to get an element. Put quit in the middle and the later steps run on a closed session. Both programs always write the same six lines first. The seventh line is the result. It is not a step name. It is pass or fail.
+The page object had hidden these steps inside `signIn`. The flow chapter opens them so you can see that the read after the click is its own step. A later suite will call `signIn`. Here one class shows the whole path, because a wrong order the first time makes the later split wrong too. There is no `sendKeys` in this flow. The lesson page shows the name as text after the click.
 
-### Assert is separate from the click
+### getText reads what is visible
 
-Act only says the click happened. The click can land on the Register button too. The check's question is whether the button text is `Login`. Assert is that question. In the first program the text is `Login`, so `equals` is true and the print is `pass`. In the second program the text is `Register`. `equals` is false and the print is `fail`. Assume the click happened in both. The difference is the assert. Without an assert both programs would look like a pass, because both did the act. That is a false green.
+`driver.findElement(By.id("name")).getText()` returns the element's visible text. The value typed into an input is not what sits here. That value comes from `getAttribute("value")`, and this flow is not that read. After the click the page shows the name as text, so `getText` is the right read. When Meera is shown, the string is `Meera`. When Register is shown, the string is `Register`. Both are the product's text. The test does not guess.
 
-The text compare uses `equals`. The letters have to match. Lower case `login` and `Login` are different. In this lesson the expected word is `Login`, with a capital L. Register does not match it, so the fail is direct. No browser reads the text here. You put the string in the source so the output stays the same on every run.
+`assertEquals("Meera", shown)` takes the expected value first and the actual value second. Reverse them and the message reads backwards too. On a failure JUnit 5 throws `org.opentest4j.AssertionFailedError`. The message looks like `expected: <Meera> but was: <Register>` when the actual text is Register. On a pass there is no exception, and the next line `System.out.println(shown)` prints `Meera`. On a failure println never runs, because the exception leaves the method before it.
 
-### Quit even on a failure
+### finally saves quit from the failure
 
-A failure means the check is done with the session, not that the process has stopped. Quit should come after both results. In this print, quit is inside the six steps, and pass or fail is the line after them. While you read, you see the whole flow first, then the result. In a real run, quit comes after the assert, and it still comes on a failure. The lesson shows that same point. Do not keep quit only on the pass line. The Register program also prints quit, then fail.
+If `assertEquals` throws, the rest of `try` is skipped. `finally` still runs, so `driver.quit()` ends the session on a failure too. If you write `quit` after println, and not in `finally`, the Register run leaves the process up. The next class can read the old window. The end of the flow is clean only when both the pass and the fail reach `quit`.
 
-The session is the same session as the setup chapter. There is no new driver line here. The flow joins those steps into one check. The page object was the previous chapter. There, `signIn` can hide these steps inside. The test still reads the assert result. In this file the steps are open so the order is visible.
+One `driver` covers the whole class. Do not build a second `ChromeDriver` in the middle. A new driver is a new window, and the click in the first window will not match the text in the second. `getCurrentUrl` is not this flow's assert. The URL can be right while the text is Register, and the check should still fail, because the user reads the name, not the URL.
 
-### Pass and fail are different bugs
+### A pass is one line, a fail is an exception
 
-`pass` means the text was `Login`. `fail` means the text was `Register`. Do not put both on one ticket. The Register failure might be the wrong button in the product, or the wrong expected word. Read the actual text first. Here the actual text is written in the source, so the reason is clear. On a real screen the actual text is what is written on the element. In this lesson that string is `Register`. A bad locator fails at find. Here the find step is printed, and there is no separate error, because the text was found. Assert did not match it to Login.
+The pass sample is `Meera`, because println writes the string the assert accepted. The fail sample is the first line of the exception. Do not collapse both into the single word `pass` or `fail`. A bare word hides what the actual text was. The exception writes the actual text. Tomorrow someone can read the log and see both Meera and Register, without calling you.
 
-If you skip quit on a failure, the next check can see the Register screen and steal a pass from it. The last step of the flow is always quit, closing before you trust the next check. In the print the result is the last line so you see it at once. The closing name is the line above it.
-
-| | Full flow | Click only |
+| | quit in finally | quit after println |
 | --- | --- | --- |
-| What it is | Session through quit, with assert in the middle | Act, with no result |
-| Syntax | Six names, then pass or fail | One click line |
-| When to use | When the button text is the check | Not enough in this lesson |
-| Speed or memory | Quit releases the process | The session can stay open |
-| Common pitfall | Keeping quit only on pass | Register still looks green |
+| What it is | The end of the session, which still runs on a failure | An end that runs only on a pass |
+| Syntax | `finally { driver.quit(); }` | `driver.quit()` after `println` |
+| When you use it | The end of every flow | Never, once an assert can throw |
+| Speed or memory | The process does not stay up on a failure | The process stays up on a failure |
+| Common pitfall | Calling get on the same driver after quit | The Register run leaves the window open |
 
-Pick the full flow. Assert asks for the text `Login`, and quit still runs on a failure. A click alone turns the wrong button into a pass.
+Pick `quit` in `finally`, because `assertEquals` throws on Register and a `quit` after println never runs on that run.
 
 ## Example
 
-The first program keeps the button text as Login. Guess the last line before you read it.
+`LoginFlow` does the session, `get`, find, click, `getText`, the assert, and `quit` in one class.
 
-```java LoginPass.java run
-public class LoginPass {
+```java
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class LoginFlow {
     public static void main(String[] args) {
-        // button text is Login, so the check passes after the six steps
-        String[] steps = {"session", "open", "find", "act", "assert", "quit"};
-        for (String step : steps) {
-            System.out.println(step);
-        }
-        String text = "Login";
-        if (text.equals("Login")) {
-            System.out.println("pass");
-        } else {
-            System.out.println("fail");
+        // one session: open, click, read the visible name, quit
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new");
+        WebDriver driver = new ChromeDriver(options);
+        try {
+            driver.get("https://example.com/login");
+            driver.findElement(By.id("login-button")).click();
+            String shown = driver.findElement(By.id("name")).getText();
+            assertEquals("Meera", shown);
+            System.out.println(shown);
+        } finally {
+            driver.quit();
         }
     }
 }
 ```
 
-**Expected output**
+If the text is Meera, which line prints, and if the text is Register, which error arrives? Guess first. Both blocks are samples.
 
 ```output
-session
-open
-find
-act
-assert
-quit
-pass
+Meera
 ```
-
-The loop writes the six names in that order. The text `Login` matches the expected word, so the last line is `pass`. No browser started. The text is a source string. This is not command output.
-
-The second program runs the same steps, but the text is Register. Guess the last line before you read it.
-
-```java RegisterFail.java run
-public class RegisterFail {
-    public static void main(String[] args) {
-        // button text is Register, so the login check fails
-        String[] steps = {"session", "open", "find", "act", "assert", "quit"};
-        for (String step : steps) {
-            System.out.println(step);
-        }
-        String text = "Register";
-        if (text.equals("Login")) {
-            System.out.println("pass");
-        } else {
-            System.out.println("fail");
-        }
-    }
-}
-```
-
-**Expected output**
 
 ```output
-session
-open
-find
-act
-assert
-quit
-fail
+org.opentest4j.AssertionFailedError: expected: <Meera> but was: <Register>
 ```
 
-The steps match the first program, including quit. `Register` does not match `Login`, so the line is `fail`. The act already happened. The assert stopped it from counting as success. No browser starts. The only difference between the files is the text string.
+The first sample is when `getText` returns `Meera`. `assertEquals` stays quiet, and println writes that name. The second sample is when `getText` returns `Register`. The assert throws, println does not run, and the message shows both expected and actual. Behind both samples, `finally` calls `driver.quit()`. The driver is not used for a second `get`.
 
-Try it yourself. The text is `login`, with a small L. What is the last line?
+Try it yourself. Reverse the `assertEquals` arguments, actual first and expected second. Which word does the Register message show first?
 
 :::answer
-`fail`. `equals` checks the letters and the case. `login` and `Login` are different. The steps are still six, including quit. A case difference is an assert failure, not a passing click.
+The message takes expected and actual from the argument order. `assertEquals(shown, "Meera")` shows Register as expected and Meera as actual. The reader understands the bug backwards. Keep expected first: `assertEquals("Meera", shown)`. `getText` is the actual, because it came from the screen.
 :::
 
 ## Common mistakes
 
-- Treating the click as the pass, without matching the text to `Login`.
-- Keeping quit only on the pass line, and skipping it on the Register run.
-- Changing the step order, such as act before find.
-- Treating `login` and `Login` as the same word.
-- Thinking this chapter opened Chrome. The text is in the source, not on a screen.
+- Putting `quit` after println, so the assert's exception skips it.
+- Reading the input's `value` attribute instead of `getText`, when the lesson's name is visible text.
+- Putting the actual first and the expected second in `assertEquals`.
+- Building a second `new ChromeDriver` in the middle, so the click and the text are on different windows.
+- Hiding a failure behind the bare word `fail`, with no Register actual.
 
 ## Summary
 
-- **Six steps.** One check is session, open, find, act, assert, and quit.
-- **Assert.** It reads the text. A click alone can pass Register too.
-- **Login.** When the text is `Login`, `pass` comes after the six lines.
-- **Register.** When the text is `Register`, the same steps run and the last line is `fail`.
-- **Quit.** Closing still happens on a failure, so the next check does not see the old screen.
+- **One class.** `LoginFlow` runs from the options through `quit` on one driver.
+- **Click.** `findElement(By.id("login-button")).click()` presses login.
+- **Text.** `getText` reads the name shown after the click.
+- **Assert.** `assertEquals("Meera", shown)` throws `AssertionFailedError` on Register.
+- **Finally.** `driver.quit` ends the session after both a pass and a fail.
 
-The next chapter is A Playwright Flow. There the wait is applied before the action on its own.
+The next chapter is A Playwright Flow, where the locator waits by itself.
 
 ## Practice
 
-1. The button text is `Login`. What are the last two printed lines, and which step comes just before them?
+1. What is the order of steps in `LoginFlow`, from `get` through the print?
 
 :::answer
-The last two lines are `quit` and `pass`. Assert comes just before quit. Pass is there because the text matches `Login`. Quit is the step before the result, so the session looks closed.
+`driver.get` opens the login URL, then the click hits `By.id("login-button")`, then `getText` on `By.id("name")` lands in `shown`, then `assertEquals("Meera", shown)` runs, and on a pass println writes `Meera`. `quit` is in `finally`, not on an open line after the print.
 :::
 
-2. The text is `Register` and there is no assert. Why does the flow still demand a fail?
+2. Why does println not run when the text is Register?
 
 :::answer
-Act can happen on Register too, so a click alone would look green. Assert asks for `Login`, and `Register` does not match, so the line is `fail`. Quit is still printed. Do not call the wrong button a pass.
+`assertEquals("Meera", shown)` throws `AssertionFailedError`, and the message is `expected: <Meera> but was: <Register>`. The exception leaves the method before println. `finally` still calls `driver.quit()`, so the process does not stay up. The print happens only when the actual text is Meera.
 :::
 
 ## Interview Q&A
 
 :::qa
-What are the steps in one Selenium check?
+Which steps sit in one Selenium flow class?
 ---
-The steps are session, open, find, act, assert, and quit. The session starts the conversation, open brings the URL, find looks for the element, act does the work, assert reads the result, and quit closes the session. Reverse the order and a later step has no page or no element. This chapter prints those names. No browser starts.
+`--headless=new` goes on `ChromeOptions`, `new ChromeDriver(options)` starts the session, `driver.get` opens the URL, `findElement` clicks, `getText` reads the visible name, and `assertEquals` matches it to Meera. `driver.quit` in `finally` ends the session. One driver runs the whole path.
 :::
 
 :::qa
-Why is assert separate from the click?
+Why is getText the read for the assert?
 ---
-A click only says the action happened. It can land on the Register button too. Assert asks whether the text is Login. Login prints pass and Register prints fail. Without an assert both clicks look like a pass. That is a false green.
+`getText` returns the element's visible text, the text the user reads after the click. In this lesson the name is text, not an input value. When Meera arrives the assert stays quiet and println writes it. When Register arrives the assert writes the actual text in the message and throws. A URL check cannot take the place of that name.
 :::
 
 :::qa
-Why does quit still run on a failure?
+Why does the argument order of assertEquals matter?
 ---
-A failure does not close the session by itself. The process can stay up, and the next check can read the Register screen. Quit is part of both results. In this print quit is one of the six names, and pass or fail comes after it. In a real run the close happens after the assert, including on a failure.
+The first argument is expected and the second is actual. `assertEquals("Meera", shown)` writes `expected: <Meera> but was: <Register>` on a failure. Reverse the arguments and Register looks expected while Meera looks actual. The person reading the log will write the bug backwards. Always keep expected first, and the `getText` result second.
 :::
 
 :::qa
-Why does this flow not open a browser?
+How does quit still run on a failure?
 ---
-The button text is written in the source so the output stays the same on every run. The Selenium jar is not on the classpath, so no driver is imported. The program prints the steps and pass or fail. This is not command output. You will run a real session on your machine. This build does not.
+When `assertEquals` throws, the rest of `try` is skipped, including println. `finally` still runs after that, so `driver.quit()` ends the session on the Register run too. Write `quit` after println and that line never runs. The process stays up and the next class can read the old window.
 :::

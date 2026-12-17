@@ -56,8 +56,6 @@ Hits one shopper a year
 Every shopper is blocked by a different bug today
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 severity: high
 priority: medium

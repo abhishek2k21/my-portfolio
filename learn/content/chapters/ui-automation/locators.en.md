@@ -2,146 +2,146 @@
 title: "Locators"
 slug: locators
 section: ui-automation
-description: "A locator is the string that finds one element. Prefer a stable id, then data-test, then a short CSS, then text."
+description: "A locator is the By that finds one element. Start with By.id, then a data-test cssSelector. Reject an absolute XPath."
 tags: ["locator", "css", "xpath"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Without a locator, the script never reaches the login button. An absolute path copied from the browser tool breaks the next day, because one inserted div shifts every index after it. An interviewer asks for the order: a stable id, then data-test, then a short CSS, then text. Where you'll see this in a real job, the login button keeps an id the team chose, and the check uses that short string. No browser starts in this chapter, and the program only chooses the string and prints it.
+Without a locator, `findElement` does not know which button you want, so the script never reaches login. An absolute path copied from the browser tool breaks the next day, because a new div shifts every index after it. An interviewer asks for this order: a stable id, then data-test, then a short CSS selector, then text. Where you'll see this in a real job, the team keeps an id on the login button, and the check uses `By.id` to hold that same button. A loose By can match two buttons, and the click lands in the wrong place.
 
 ## Definition
 
-A locator is the string that finds one element on the page. That is the English term: locator. It is not the click, and it is not the words painted on the button. It is only the address the find uses to reach one element.
+A locator is the `By` that finds one element on the page. That object is called a locator. It is not the click, and it is not the text painted on the button. It is the address that `findElement` follows to one element.
 
-A small example is the login button. When an id exists, the string is `css #login-button`. When that id is missing, the next string is `css [data-test=login]`. One of those strings selects that one button. A second element should not match the same string.
+The small example is the login button. When the id is stable, the call is `By.id("login-button")`. When the id is missing, the call is `By.cssSelector("[data-test=login]")`. `By.xpath("/html/body/div[1]/div[2]/button")` is the absolute path this chapter rejects, because one inserted div sends that path to the old slot.
 
 ## How it works
 
-### One string for one element
+### findElement returns the first match
 
-Find applies the string to the page. The next action uses the element that matches. If the string matches two buttons, the click has to choose, and it can press the wrong one. The string should be tight enough that one element remains. HTML says one id appears once on a page. `login-button` is not copied onto a second button. No browser starts in this chapter. There is no command output, because Chrome never opens. The program prints a fixed string, and that output is the same on every run.
+`driver.findElement` applies the `By` on the page and returns the first match. The next action, such as `click` or `sendKeys`, runs on that `WebElement`. If the `By` matches two buttons, the first element can come back, and the click can press the wrong button. The `By` should be tight enough that one element remains. HTML says one id appears once on a page. `login-button` is not copied onto a second button. A class is for style, and many elements can share one class. An id has a different contract: one page, one name. A test can rely on that contract only when the name is still the same tomorrow.
 
-Tie the locator to the user's job, not to an accident of the page. Signing in is the job. The third div above the button is an accident. The accident changes. The job stays. A string that depends on the accident grabs the wrong element on the next layout. A string that depends on the job survives a wrapper.
+Tie the locator to the user's job, not to an accident of the page. Logging in is the job. The third div above the button is the accident. The accident changes tomorrow, and the job stays. A `By` that stands on the accident grabs the wrong element on the next layout. A `By` that stands on the job survives a wrapper div.
 
-### Why a stable id comes first
+### Why By.id comes first
 
-The first choice is a stable id. Stable means the team chose the name on purpose. The build does not mint a new random id on every load. `#login-button` does not name the parents. A designer can wrap the button in a div, and the id is still the same. The button is still that element. The string does not break. A random id, such as `button-9f3a`, changes on the next build. The `#` syntax does not make that id stable. An id is the first choice only when the name will still be there tomorrow.
+`By.id("login-button")` asks for the element's own name. The call does not include the parent. A designer can add a wrapper div above the button, and the id stays, so the button stays the same element. The call does not break. A random id, such as `button-9f3a`, changes on the next build. An id-shaped call does not make that name stable. An id is the first choice only when the team chose the name on purpose, and the build does not mint a new id on every load. When the product generates the id, the test should not lean on it. The next `By` comes in.
 
-An id comes first because it is the element's own identity. A class is for style, and many elements can share one class. The id contract is different. One page, one name. A check can rely on that contract. When the product breaks the contract and generates the id, the check should stop insisting on it. The next step is the one that follows.
+The id comes first because it is a property of the element, not a list of the layout. `findElement` looks that id up directly. It does not count every div from the root. A new banner above the form leaves the id alone. An index path slides when that banner appears. That is the difference to say in an interview.
 
-### Data-test, a short CSS, then text
+### data-test and a short CSS selector
 
-When the id is missing, or the id is random, the next string is `data-test`. Some teams write `data-testid`. Both are attributes. They are not style classes. A designer can rename a class, and the check can still find the button by the attribute. In this lesson the attribute value is `login`, so the string is `css [data-test=login]`. CSS is the form because an id and an attribute both fit in one short spelling. `#login-button` is the id. `[data-test=login]` is the attribute. Both are easy to read.
+When the id is missing, or the id is random, the next call is `By.cssSelector("[data-test=login]")`. Many teams write `data-testid`. Both are attributes, not style classes. A designer can rename a class, and the test still finds the button by the attribute. The value `login` names the user's job, not a slot like `div3`. CSS is the form because an id and an attribute both fit in one short call. `By.id` is the direct method for an id. `By.cssSelector` is the direct method for an attribute. You can read either call and see the element's name.
 
-A short CSS names the element itself. A long CSS that counts every div on the way down is as weak as an absolute path. An index CSS, such as `div:nth-child(3)`, changes when a banner appears above the button. A login button should not be an index. The order of a list is a different question. An index is fine only when the check is about that order. Login is a fixed button, not item three of a list.
+A short CSS selector names the element itself. A long CSS selector that counts every div on the way down is as weak as an absolute path. `div:nth-child(3)` changes when a banner appears above the form. The login button should not be an index. Order in a list is a different question. An index is fine when the check is about that order. Login is a fixed button, not the third item in a list.
 
-Text is the last choice. The word `Login` on the button can become `Sign in`. Two buttons can show the same word, such as two places that both say `Submit`. Use text when the product promise is those words. That means the check itself cares that the button says `Login`. Copy changes, so text is last in the order. Try the id and the data-test first. Do not start with the text.
+Text is the last choice. Take `By.linkText("Login")` when the product's promise is those words. The label `Login` can become `Sign in`. Two buttons can show the same word, such as `Submit` in two places. Copy changes, so text is last in the order. Try the id and data-test first. Do not start with text.
 
-### Absolute XPath breaks when a div is inserted
+### An absolute XPath breaks on an inserted div
 
-An absolute XPath looks like `/html/body/div[1]/div[2]/button`. Each step is a child index. Insert one div in the middle and every index after it shifts by one slot. The button still does the same job in the product. The string arrives at the old slot. That slot may now be a banner, or an empty wrapper. The path breaks. The button does not. The browser tool often hands you this long path. Copying it is easy. Tomorrow's failure is easy too.
+`By.xpath("/html/body/div[1]/div[2]/button")` writes the index of every child from the root. Each step is a slot. Insert one div in the middle and every later index shifts by one slot. The button still does the same job in the product. The XPath arrives at the old slot. That slot can now be a banner, or an empty wrapper. The path breaks. The button does not break. The browser tool often offers this long path. Copying it is easy, and tomorrow's failure is easy too.
 
-A relative form can start with `//`. It does not write every parent from the root. For an id and a data-test, CSS is still the short form in this lesson. Do not send an absolute path into the check. If a review shows `/html`, stop and ask for an id or a data-test. An index CSS should stop you for the same reason. Both depend on a parent's slot, not on the element's name.
+A relative form can start with `//`. It does not name every parent from the root. Even then, `By.id` and `By.cssSelector` are shorter and clearer for an id and for data-test in this chapter. Do not ship the absolute path in a check. If a review shows `/html`, stop and ask for an id or for `data-test`. An indexed CSS selector should stop for the same reason. Both stand on a parent's slot, not on the element's name.
 
-| | Stable id | Absolute XPath |
+| | By.id | Absolute XPath |
 | --- | --- | --- |
-| What it is | The element's own identity | A child index from the root |
-| Syntax | `css #login-button` | `/html/body/div[1]/button` |
-| When to use | The id will still be there | Do not use it in this lesson |
+| What it is | The element's own name | An index of every child from the root |
+| Syntax | `By.id("login-button")` | `By.xpath("/html/body/div[1]/div[2]/button")` |
+| When you use it | The id will still be there tomorrow | Do not use it in this chapter |
 | Speed or memory | One attribute check | Every step from the root, a long string |
-| Common pitfall | A random generated id | It breaks when a div is inserted |
+| Common pitfall | A random generated id | It breaks as soon as a div is inserted |
 
-Pick the stable id when it exists and is not random. One inserted div does not break that string. An absolute XPath breaks on that same div.
+When the id is stable, pick `By.id`, because one inserted div does not break that call. An absolute XPath breaks on that same div.
 
 ## Example
 
-The first program runs when an id exists. Guess the string before the print.
+The `By` class lives in `selenium-java` 4.27.0. The dependency below brings that jar into the project.
 
-```java IdLocator.java run
-public class IdLocator {
-    public static void main(String[] args) {
-        // an id exists, so the locator is the css id
-        boolean hasId = true;
-        String locator = "css [data-test=login]";
-        if (hasId) {
-            locator = "css #login-button";
-        }
-        System.out.println(locator);
+```xml
+<dependency>
+  <groupId>org.seleniumhq.selenium</groupId>
+  <artifactId>selenium-java</artifactId>
+  <version>4.27.0</version>
+</dependency>
+```
+
+`LoginLocators` shows two calls. The first call takes the stable id. The second call is for the day the id is missing. The third method is the absolute path a check does not commit. `driver` already belongs to a session. The session class comes in the next chapter.
+
+```java
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+
+public class LoginLocators {
+    public WebElement loginButton(WebDriver driver) {
+        // stable id, one element on the page
+        return driver.findElement(By.id("login-button"));
+    }
+
+    public WebElement loginWhenIdIsMissing(WebDriver driver) {
+        return driver.findElement(By.cssSelector("[data-test=login]"));
+    }
+
+    public By rejectedAbsolutePath() {
+        return By.xpath("/html/body/div[1]/div[2]/button");
     }
 }
 ```
 
-**Expected output**
+When you want the id attribute of that element, `getAttribute` runs on the same `WebElement`.
+
+```java
+WebElement button = driver.findElement(By.id("login-button"));
+System.out.println(button.getAttribute("id"));
+```
+
+Guess the name before you read the print. The text below is a sample.
 
 ```output
-css #login-button
+login-button
 ```
 
-`hasId` is true. Inside the if, the string becomes `css #login-button`. The data-test line stays only when the if does not run. Here the if runs, so the print is the id string. No browser started. This is not command output. It is the program's fixed print.
+`findElement` took the button with `By.id("login-button")`, and `getAttribute("id")` returned that same name. `By.cssSelector("[data-test=login]")` runs when this id is not on the page at all. `rejectedAbsolutePath` starts at `/html`, so the test does not call that method. A new div in the middle of that path sends the xpath to the old slot, and the id call still holds the same button.
 
-The second program runs when the id is missing. Guess the print before you read it.
-
-```java MissingId.java run
-public class MissingId {
-    public static void main(String[] args) {
-        // the id is missing, so the locator falls back to data-test
-        boolean hasId = false;
-        String locator = "css [data-test=login]";
-        if (hasId) {
-            locator = "css #login-button";
-        }
-        System.out.println(locator);
-    }
-}
-```
-
-**Expected output**
-
-```output
-css [data-test=login]
-```
-
-`hasId` is false. The if is skipped. The string already stored in `locator` is the one that prints. That string is `css [data-test=login]`. The only difference between the programs is the boolean. The order is the one above. An id, then data-test. Text and an absolute path never appear in these two programs.
-
-Try it yourself. `hasId` is true, and a data-test attribute is also present. Which string does program 1 print?
+Try it yourself. The page has both the id `login-button` and `data-test=login`. Which call runs first?
 
 :::answer
-`css #login-button`. The id exists, so it stays the first choice. Data-test is used when the id is missing. When both attributes are present, the id still wins, because it comes first in the order.
+`By.id("login-button")` runs first. The id is present and stable, so it stays the first choice. `By.cssSelector("[data-test=login]")` arrives when the id is missing or changes on every build. When both attributes exist together, the id still wins.
 :::
 
 ## Common mistakes
 
-- Copying `/html/body/...` from the browser tool and treating that path as the locator.
-- Relying on a random id only because the syntax starts with `#`.
-- Using a text locator on two `Submit` buttons without checking that the other button shows the same word.
+- Copying `/html/body/...` from the browser tool and turning that string into `By.xpath`.
+- Leaning on `By.id` for a random id, only because the call is an id call.
+- Pointing a text locator at two `Submit` buttons, without checking that the other button shows the same word.
 - Choosing the login button with `div:nth-child`. A banner above it changes the index.
-- Letting one string match two elements, then trusting the click.
+- Letting one `By` match two elements, then trusting `click`.
 
 ## Summary
 
-- **One string.** A locator is the string that finds one element, not the whole click.
-- **First choice.** A stable id comes first, because a wrapper div does not break that name.
-- **Second choice.** When the id is missing, `data-test` is next, and CSS writes that attribute in a short form.
-- **Last choice.** Text comes last, when the words themselves are the check. It breaks when the copy changes.
-- **Absolute path.** An index path written from the root shifts when a div is inserted.
+- **One By.** A locator is the object that leads `findElement` to one element.
+- **First choice.** `By.id("login-button")` asks for a stable id, and a wrapper div does not break that name.
+- **Second choice.** When the id is missing, `By.cssSelector("[data-test=login]")` finds the button by the attribute.
+- **Last choice.** Text arrives when the words themselves are the check, because copy can change.
+- **Reject.** An absolute `By.xpath` writes indexes from the root and shifts when a div is inserted.
 
-The next chapter is Selenium Setup. You will see the shape of one session, without opening Chrome.
+The next chapter is Selenium setup, where the session is built with `ChromeDriver`.
 
 ## Practice
 
-1. The login button has a stable id `login-button`, and a long path from the page root can also be copied. Which string should the check keep, and why?
+1. The login button has a stable id `login-button`, and an absolute path can also be copied. Which call does the check keep?
 
 :::answer
-`css #login-button`. The id is stable, so it is the first choice. An absolute path breaks when a div is inserted in the middle. Data-test is for the case where this id is missing or changes on every build.
+`driver.findElement(By.id("login-button"))`. The id is stable, so it is the first choice. `By.xpath("/html/body/div[1]/div[2]/button")` breaks on a div in the middle. `By.cssSelector("[data-test=login]")` is needed when this id is missing or changes on every build.
 :::
 
-2. The id is missing. The button has `data-test=login`, and the screen also shows the text `Login`. What is the next string?
+2. The id is missing. The button has `data-test=login`, and the screen also shows the text `Login`. What is the next call?
 
 :::answer
-`css [data-test=login]`. The id is gone, so data-test is next. Text comes after that, because the copy can change and another button can also say `Login`.
+`driver.findElement(By.cssSelector("[data-test=login]"))`. The id is gone, so data-test comes next. Text comes after that, because copy can change and another button can also say `Login`. The absolute xpath does not belong on this row.
 :::
 
 ## Interview Q&A
@@ -149,23 +149,23 @@ The next chapter is Selenium Setup. You will see the shape of one session, witho
 :::qa
 What is a locator, and how is it different from a click?
 ---
-A locator is the string that finds one element. The click is the action after that. Without the string, find does not know which button you want. In an interview, say the string first, then the action. Do not fold both into one word.
+A locator is the `By` that finds one element. `findElement` applies that `By` on the page and returns a `WebElement`. The click is the action after that. Without a `By`, the driver does not know which button you want. In an interview, say `By.id` first, then the action.
 :::
 
 :::qa
 Why is the order id, then data-test, then CSS, then text?
 ---
-A stable id is the element's own identity, and a wrapper does not break it. When the id is missing or random, data-test is next, because the team put that attribute there for the check. A short CSS writes both of those in a direct form. Text is last, because copy changes and two buttons can share a word.
+A stable id is the element's own name and does not break on a wrapper, so `By.id("login-button")` comes first. When the id is missing or random, `By.cssSelector("[data-test=login]")` comes next, because the team kept that attribute for the test. A short CSS selector writes both of those directly. Text is last, because copy changes and two buttons can share one word.
 :::
 
 :::qa
-Why does an absolute XPath break when a new div is inserted?
+Why does an absolute XPath break when a new div appears?
 ---
-An absolute path writes a child index from the root. Insert one div in the middle and every index after it shifts by one slot. The button stays, but the string goes to the old slot. If a review shows `/html`, ask for an id or a data-test.
+`By.xpath("/html/body/div[1]/div[2]/button")` writes the index of every child from the root. Insert one div in the middle and every later index shifts by one slot. The button stays, but the xpath walks to the old slot. If a review shows `/html`, ask for `By.id` or for a data-test `cssSelector`.
 :::
 
 :::qa
-Why is a CSS id locator not enough when the id is random?
+Why is By.id not enough on a random id?
 ---
-The `#` syntax is solid only when the name will still be there tomorrow. A build that mints a new id on every load does not have a stable id. The check keeps looking for the old name, and the element looks missing. In that case take data-test, or another attribute the team chose on purpose.
+`By.id` is strong only when the name will still be there tomorrow. An id that the build mints on every load is not a stable id. The test keeps looking for the old name and the element looks missing. In that case take `By.cssSelector("[data-test=login]")`, or another attribute the team chose on purpose.
 :::

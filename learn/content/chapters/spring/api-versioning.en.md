@@ -2,175 +2,162 @@
 title: "API versioning"
 slug: api-versioning
 section: spring
-description: "A version keeps the old shape for an old client and adds a new field for a new client. v9 is 404."
+description: "v1 returns only the fee. v2 returns the fee and the tax. A version with no mapped method has sample status 404."
 tags: ["versioning", "v1", "v2"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-The old phone app was built when the card showed only the fee. The new app also reads tax. Add tax to the only body and the old app can break, or it can show the wrong total. A version keeps the old shape alive while any client still calls it. An interviewer wants both parts: the three places a version can live, and when v1 may be removed. Where you'll see this in a real job: v1 returns `fee:40`, v2 returns `fee:40 tax:4`, and v9 returns 404.
+The old phone app was built when the card showed only the fee. The new app also reads the tax. Add tax to the same body and the old app can break, or it can treat the fee as the whole total. A version keeps the old shape alive while any client still calls it. An interviewer asks about path, header, and query. Where you'll see this in a real job, `/v1/cards/{id}` returns only the fee, `/v2/cards/{id}` returns the fee and the tax, and no method is mapped on `/v9/cards/{id}`.
 
 ## Definition
 
-A version is a name that locks the shape of a response. An old client keeps reading the old shape. A new client reads the new field. The English name for this is an API version.
+A version is a name that locks the shape of the response. In English it is called an API version. The old client keeps reading the old shape. The new client reads the new field. v1 is the shape that holds only the fee. v2 is the shape that holds both the fee and the tax. Both mappings can live together, because their paths differ.
 
-v1 is the shape that has only the fee. v2 is the shape that has both the fee and the tax. Both clients can run at the same time, because their paths differ.
-
-Tiny example: v1 prints `fee:40`. v2 prints `fee:40 tax:4`.
+A small example: v1 returns `{"fee":40}`. v2 returns `{"fee":40,"tax":4}`.
 
 ## How it works
 
-### The old shape, and the new field
+### The old shape and the new field
 
-The v1 line is `fee:40`. That line does not contain the word tax. The old client reads that line and shows fee 40. The v2 line is `fee:40 tax:4`. The new client can read tax 4 and build a total. Both lines are the same card. The difference is that the new field does not enter the old line.
+The v1 body holds only `fee`. The name tax is not in that JSON. The old client reads that number and shows fee `40`. The v2 body holds both `fee` and `tax`. The new client can read tax `4` and build a total. Both talk about the same card. The difference is that the new field was not pushed into the old body.
 
-Putting tax into v1 is wrong because you do not know whether the old app ignores an unknown field or rejects it. If it ignores the field, it can show a total with no tax. If it rejects the field, the screen fails. A version removes the guess. The old client calls v1. The new client calls v2. Each receives the text it was built for.
+Putting tax into v1 is a risk because you do not know whether the old app ignores an unknown field or rejects it. If it ignores the field, it can show a total without the tax. If it rejects the field, the screen fails. The version removes that guess. The old client calls `/v1/cards/{id}`. The new client calls `/v2/cards/{id}`. Each receives the text it was built for.
 
-### Three places to write the version
+`@GetMapping("/v1/cards/{id}")` returns `FeeOnly`. The record holds only `fee`. `@GetMapping("/v2/cards/{id}")` returns `FeeTax`. The record holds `fee` and `tax`. The path `{id}` names the card in both. The id is not in the body, so v1 really is only the fee. Jackson turns the record fields into JSON names. An extra field does not appear in the JSON unless the method writes it.
 
-The first place is a path prefix. `/v1/cards` and `/v2/cards` are different paths. `@RequestMapping("/v1/cards")` on a class is the old method. `@RequestMapping("/v2/cards")` is the new method. RequestMappingHandlerMapping chooses the method from the path. A log shows `/v1` or `/v2`. A gateway can route on that same path. The pitfall is a link inside v2 that still points at `/v1`, or a client that calls `/cards` with no prefix and receives 404. The prefix has to be on every URL.
+### A version that is not mapped has status 404
 
-The second place is an Accept header. The path stays one, `/cards`. The client sends `Accept: application/vnd.cards.v1+json` or `application/vnd.cards.v2+json`. The method is written `@GetMapping(path = "/cards", produces = "application/vnd.cards.v2+json")`. ContentNegotiationManager chooses the method whose produces value matches the header. The pitfall is a client that sends `Accept: */*`, or forgets the header. Choose the default on purpose. Otherwise the answer can be 406. These programs do not print 406. They branch on the version string, the way a path does.
+There is no `@GetMapping` for `/v9/cards/c1`. Spring does not pick a method for that path. The sample status is `404`. This is not a method's return value. No `v9` method returns `404` and pretends the version has a name. The missing mapping is the answer. The client learns that this version is not on this API.
 
-The third place is a query parameter. `/cards?version=1` keeps one path and puts the version after the question mark. `@RequestParam("version")` reads that key. The pitfall is a client that drops the parameter. A silent default hides which shape went out. A cache that keys only the path can store one body for every version. A query is easy to try and easy to forget.
+Remove v1 when no client calls it. Until then both methods stay. When you need a new field, do not break the old mapping. Add a new mapping. The old mapping's source stays closed, and the new record holds the new field. That is why `FeeOnly` on v1 does not grow v2's `tax`.
 
-### v9, and removing v1
+### Path, header, and query
 
-v9 was never published. It has no method. The answer is 404. Do not turn v9 into v2. A new field in the wrong client's hands is a broken client. 404 says plainly that this version does not exist. Program 2 sends only `v9` and prints `404`. No server starts.
+A path version is written in the URL. `/v1/cards/{id}` shows up in the log, in a bookmark, and in the mapping. `@GetMapping` sits directly on that path. A fresher can read it. A wrong version such as `v9` is not mapped, so the status is `404`. There is no hidden default.
 
-Shipping v2 does not delete v1. You count calls to `/v1/cards`. A log, a counter, or a changelog needs one written record. When no client calls v1, you write the date, the count you saw, which is zero, and who checked. After that written line, the v1 method comes off. Until that line exists, v1 stays and returns `fee:40`, with no tax. After removal, v1 is also 404, like v9. A spoken decision does not reach the next person. The written note is the guard.
+A header version keeps the URL the same. The client sends `Api-Version: 1`, and the path stays `/cards/{id}`. The header must go on every call. Forget the header and the server needs a default, and the default becomes a hidden version. A cache can also forget the header in its key, so an old body can reach a new client. This is useful when the URL must not change. It is not the first choice for a fresher API.
 
-| | path prefix /v1 | Accept header | query parameter |
+A query version hangs `?version=1` after the path. The query can fall off when someone shares a link. If a cache strips the query, the wrong shape comes back again. A missing query also needs a default. The default is a hidden version again. The query is visible in a test, and people drop it from a production link.
+
+| | Path | Header | Query |
 | --- | --- | --- | --- |
-| What it is | The version is part of the URL | The version is in a header, one path | The version is after `?` |
-| Syntax | `@RequestMapping("/v1/cards")` | `produces` and `Accept` | `@RequestParam("version")` |
-| When to use | The version shows in logs and a gateway | One URL, many shapes | A quick trial |
-| Performance or memory | Each version has its own URL | A missed header can be 406 | A cache can keep one body for the path |
-| Common pitfall | A link forgets the prefix | `Accept: */*` picks the wrong shape | The parameter falls off |
+| What it is | The version in the URL path | The version in a header | The version in the query |
+| Syntax | `/v1/cards/{id}` | `Api-Version: 1` | `/cards/{id}?version=1` |
+| When to use | A fresher API, visible in the URL | When the path must stay the same | When the old path must not change |
+| Speed or memory | A direct mapping | The header is read on every call | The query string is parsed |
+| Common pitfall | Deleting the old path too early | A forgotten header and a hidden default | The query is stripped and the shape changes |
 
-Which one should you pick? Pick the path prefix because the version is visible in the URL, v9 matches no method, and the program can print 404 for a version string it does not know.
+Choose the path for a fresher API, because the version is visible in the URL and `@GetMapping` sits directly on that path.
+
+This page does not start a server.
 
 ## Example
 
-First v1, then v2. Guess both lines. The first line must not contain tax.
+Guess whether the body of `/v1/cards/c1` holds the tax or only the fee, before you read the result.
 
-```java CardVersions.java run
-public class CardVersions {
-    public static void main(String[] args) {
-        // v1 keeps fee only; v2 adds the extra field for a new client
-        System.out.println(body("v1"));
-        System.out.println(body("v2"));
+```java
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+
+record FeeOnly(int fee) {}
+
+record FeeTax(int fee, int tax) {}
+
+@RestController
+class CardVersions {
+    @GetMapping("/v1/cards/{id}")
+    FeeOnly v1(@PathVariable String id) {
+        return new FeeOnly(40);
     }
 
-    static String body(String version) {
-        if ("v1".equals(version)) {
-            return "fee:40";
-        }
-        if ("v2".equals(version)) {
-            return "fee:40 tax:4";
-        }
-        return "404";
+    @GetMapping("/v2/cards/{id}")
+    FeeTax v2(@PathVariable String id) {
+        return new FeeTax(40, 4);
     }
 }
 ```
 
-**Expected output**
+The JSON below is a sample of the bodies of the two mapped methods.
 
 ```output
-fee:40
-fee:40 tax:4
+{"fee":40}
+{"fee":40,"tax":4}
 ```
 
-The first line is v1. `fee:40` does not contain the word tax. The old client reads that. The second line is v2. `tax:4` is the new field. The `v1` branch returns early, so the new field is not joined into it. No server sends these strings over HTTP.
+The first line is v1. `FeeOnly` holds only `fee`, so tax does not appear in the JSON. The second line is v2. `FeeTax` holds fee `40` and tax `4`. `{id}` names the card on both paths. The id is not in the body. The old client can read the first line. The new client can take the tax from the second line.
 
-Now version v9. Guess the one line.
-
-```java UnknownVersion.java run
-public class UnknownVersion {
-    public static void main(String[] args) {
-        // v9 was never published, so the answer is 404
-        System.out.println(answer("v9"));
-    }
-
-    static String answer(String version) {
-        if ("v1".equals(version) || "v2".equals(version)) {
-            return "200";
-        }
-        return "404";
-    }
-}
-```
-
-**Expected output**
+Now the path is `/v9/cards/c1`. Guess whether a method is mapped on this path or the status is `404`, before you read the next result.
 
 ```output
 404
 ```
 
-`v9` is neither v1 nor v2, so the result is `404`. The method does not guess the v2 shape. Giving an unknown version the tax line hands a new field to the wrong client. 404 says the version does not exist.
+No `@GetMapping` was written for `v9`. No method takes this request. Status `404` is the sample of that gap. It is not the result of some `return 404`. v1 and v2 are mapped, so their status in this sample is not `404`.
 
-Try it yourself. v2 has shipped, and the log still shows `/v1/cards`. Can you remove v1?
+Try it yourself. If you add tax to v1's `FeeOnly`, what risk does the old client take?
 
 :::answer
-No. You remove v1 only when no client calls it. The log still shows `/v1/cards`, so the old shape stays `fee:40`, with no tax. Do not remove the method until the date, the zero count, and the checker's name are written down. v9 is different, because it was never published.
+The old client can ignore the unknown field and show a total without the tax, or it can reject the field and fail the screen. You do not know that app's code. Leave v1 on `FeeOnly`. The tax stays in v2's `FeeTax`. The new client calls `/v2/cards/{id}`.
 :::
 
 ## Common mistakes
 
-- Adding v2's tax into the v1 line. The old client does not expect that word.
-- Treating v9 as v2. An unknown version is 404, not the new field.
-- Removing v1 the day v2 ships, while the log still shows old calls.
-- Keeping the removal decision only in speech. Without a date and a zero count, the next person deletes the wrong method.
-- Leaving a silent default on a query or on `Accept: */*`. Which shape went out stays hidden.
+- Adding tax to the v1 body. The old client can break or show the wrong total.
+- Writing a method for `v9` that returns `404`. An unknown version is not mapped at all.
+- Hiding a default for a missing header or query and handing the old shape to a new client.
+- Removing v1 while some client still calls it.
+- Switching a path version to a header version just so the URL looks the same, when a fresher can read the path directly.
 
 ## Summary
 
-- **Two shapes.** v1 is only `fee:40`. v2 is `fee:40 tax:4`. The old line has no tax.
-- **Path.** `/v1` and `/v2` are different mappings, and the version shows in the log.
-- **Header and query.** Accept keeps one URL. A forgotten `version` query leaves a silent default.
-- **v9.** A version that was never published is 404, not the v2 shape.
-- **Retire.** Remove v1 only when no client calls it, and write the date and the zero count.
+- **v1.** `/v1/cards/{id}` returns `FeeOnly`, and the JSON holds only fee `40`.
+- **v2.** `/v2/cards/{id}` returns `FeeTax`, with fee `40` and tax `4`.
+- **404.** No method is mapped on `/v9/cards/{id}`, so the sample status is `404`.
+- **Path.** A fresher API keeps the version in the URL, so the mapping is visible.
+- **Old client.** v1 stays until no client calls that shape.
 
-The next chapter is Spring Data JPA.
+The next chapter is Spring Data JPA, where a repository method finds a row from its name.
 
 ## Practice
 
-1. What is the first line of `CardVersions`, and why does it contain no tax?
+1. Which fields are in the body of `/v1/cards/c1` and of `/v2/cards/c1`?
 
 :::answer
-The first line is `fee:40`. The `v1` branch returns that and does not add the new field. Tax is only on the second line, which is `v2`. An old client can read the first line. Both lines are in one program, and the shapes differ.
+v1 holds only `fee`, value `40`. `FeeOnly` does not hold tax, so tax does not appear in the JSON. v2 holds `fee` `40` and `tax` `4`. The `{id}` on both paths names the card. The id is not a body field. The old client reads v1. The new client reads v2.
 :::
 
-2. What does `UnknownVersion` print for `v9`, and why is it not v2?
+2. Why is the status of `/v9/cards/c1` `404`, when no method returns that number?
 
 :::answer
-The print is `404`. `v9` is neither v1 nor v2, so no published shape matches. Handing out the v2 tax line would give a new field to an unknown client. 404 says plainly that this version does not exist. No server starts.
+There is no `@GetMapping` on this path. The request never reaches a method. `404` is the status of that gap, not the return of a `v9` method. v1 and v2 are mapped, so they return their bodies. Do not give an unknown version a fake method.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why keep a version when a new field is needed?
+Why are v1 and v2 separate?
 ---
-The old client was built for fee:40. The new client also reads tax. Adding tax to the only body can break the old app, or it can show the wrong total. v1 keeps the old line, with no tax. v2 keeps the new line. Each client calls its own shape.
+v1 locks only the fee, so the old client keeps reading that shape. v2 locks the fee and the tax, so the new client can read tax `4`. Put tax into v1 and the old app can ignore or reject the unknown field. A separate `@GetMapping` returns a separate record. Both stay together while the old client still calls.
 :::
 
 :::qa
-What is the difference between a path prefix, an Accept header, and a query?
+Why is an unknown version a 404?
 ---
-A path prefix puts the version in /v1/cards, so logs and a gateway can see it. An Accept header keeps one path and chooses the method with produces. A missed header can be 406. A query puts version after the question mark, and the client can drop it. The program in this chapter branches the way a path does.
+No method is mapped on `/v9/cards/{id}`. The framework does not pick a method for that path. The sample status is `404`. That is not a method's `return`. If you add a v9 method that returns `404`, the version looks mapped. The honest signal is that the path does not exist.
 :::
 
 :::qa
-Why is v9 a 404, and not v2?
+For a fresher API, do you choose path, header, or query?
 ---
-v9 was never published, so it has no method. Treating it as v2 would hand the tax field to an unknown client. 404 says the version does not exist. UnknownVersion prints that word. No server listens for that call on a socket.
+Choose the path. `/v1/cards/{id}` shows up in the URL, in the log, and on `@GetMapping`. The header `Api-Version` is required on every call, and a miss becomes a hidden default. The query `?version=1` can fall off a link. A fresher can read the path directly. Choose a header when the path must not change.
 :::
 
 :::qa
 When do you remove v1?
 ---
-Not on the day v2 ships. You count calls to /v1/cards. When no client calls it, you write the date, the zero count, and the name of the person who checked. The method comes off after that note. Before the note, v1 still returns fee:40, with no tax. A spoken decision does not reach the next person.
+When no client calls `/v1/cards/{id}`. Until then the old mapping stays, because v2 with tax is not the old app's contract. A new field arrives on a new mapping. Do not add tax to the old `FeeOnly`. Check the log to see whether v1 calls are still arriving.
 :::

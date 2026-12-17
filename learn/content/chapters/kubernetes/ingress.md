@@ -86,7 +86,7 @@ demo-web   <none>   shop.example.com    <none>    80      10s
 
 CLASS `<none>` ka matlab is file mein class nahi hai. ADDRESS `<none>` ka matlab kisi controller ne address nahi diya. Object maujood hai. Traffic tab aayega jab controller rule padhe.
 
-Backend Service ka port `80` hai, container ka `8080` nahi. Neeche ka text example output hai. kubectl yahan nahi chal raha.
+Backend Service ka port `80` hai, container ka `8080` nahi.
 
 ```output
 Host: shop.example.com

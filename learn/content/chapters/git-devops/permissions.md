@@ -67,20 +67,16 @@ chmod 754 ~/demo/deploy.sh
 ls -l ~/demo/deploy.sh
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 -rw-r--r-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh
 -rwxr-xr-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh
 ```
 
-`umask` process dikhata hai, file ka mode nahi. Neeche ka text example output hai, live server nahi.
+`umask` process dikhata hai, file ka mode nahi. 
 
 ```bash show-umask.sh
 umask
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 0022

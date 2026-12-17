@@ -153,7 +153,7 @@ The first line is `paid 0`. 100 is not greater than 100, so the whole balance is
 - **Shared method.** Bike and cab share `fare`, and for 4 km they return 30 and 88.
 - **Caller.** A `RideKind` variable does not ask the class name with an `if`. The object's body runs.
 
-The next chapter is SOLID, where one class keeps one job.
+The next chapter is SRP and OCP. One class keeps one job, and a new rule is a new class.
 
 ## Practice
 

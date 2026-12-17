@@ -60,20 +60,16 @@ Image tab choose karo jab aapko template chahiye, aur container tab jab aapko pr
 docker pull nginx:1.27
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 1.27: Pulling from library/nginx
 Status: Downloaded newer image for nginx:1.27
 ```
 
-`docker ps` sirf running containers dikhata hai. ID aur time aapki machine pe alag honge. Neeche ka text example output hai, live server nahi.
+`docker ps` sirf running containers dikhata hai. ID aur time aapki machine pe alag honge. 
 
 ```bash list-containers.sh
 docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 NAMES   IMAGE        STATUS

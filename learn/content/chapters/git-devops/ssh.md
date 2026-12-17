@@ -64,8 +64,6 @@ ssh-keygen -t ed25519 -C "you@example.com" -f ~/demo/demo_key -N ""
 ls -l ~/demo/demo_key ~/demo/demo_key.pub
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 Generating public/private ed25519 key pair.
 Your identification has been saved in /home/dev/demo/demo_key
@@ -74,7 +72,7 @@ Your public key has been saved in /home/dev/demo/demo_key.pub
 -rw-r--r-- 1 dev dev  96 Dec  6 10:20 /home/dev/demo/demo_key.pub
 ```
 
-Yeh file `~/demo` mein banti hai. Asli `~/.ssh/config` overwrite nahi hoti. Neeche ka text example output hai, live server nahi.
+Yeh file `~/demo` mein banti hai. Asli `~/.ssh/config` overwrite nahi hoti. 
 
 ```bash ssh-config-demo.sh
 cat > ~/demo/ssh-config-demo <<'EOF'
@@ -86,8 +84,6 @@ Host demo
 EOF
 cat ~/demo/ssh-config-demo
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 Host demo

@@ -2,172 +2,181 @@
 title: "TestNG"
 slug: testng
 section: test-frameworks
-description: "TestNG is a second framework. Priority is an order number. A group is a name you can include. Priority 1, smoke, runs before priority 2."
+description: "A TestNG method carries @Test(priority = 1, groups = \"smoke\"). Priority is an order number. A group is a selection, like JUnit @Tag."
 tags: ["testng", "priority", "groups"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-A JUnit 5 tag and a TestNG group are both names, but priority is TestNG's order number. Miss that split and you will write `priority=1` on a JUnit method and the compile will fail. An interviewer asks what a group includes and why a smaller priority number runs first. Where you'll see this in a real job: the smoke check is priority 1 and the slow check is priority 2, so the print is `smoke` then `slow`, even when the array wrote slow first.
+If the smoke suite should hold only two methods and the whole suite still runs, the slow tests eat time on every push. Without an order number you guess the order from the method name, and a rename changes the order. An interviewer asks what TestNG `priority` and `groups` are, and where JUnit `@Tag` matches them. Where you'll see this in a real job: the smoke group stays small and the slow group runs apart, and this page does not start these tests.
 
 ## Definition
 
-TestNG is a second test framework. A priority is an order number on a method. A group is a name you can include in a run. The English terms are TestNG, priority, and group. JUnit 5 uses a tag for a name and asks for method order in a different way. On this page plain Java prints the name with the smaller number first, because the TestNG jar is not on the classpath.
-
-Tiny example: slow is stored at priority 2, and smoke at priority 1. The print is `smoke`, then `slow`. If the group `smoke` is included, only `smoke` remains.
+TestNG is a test framework that lets you write an order and a group name on a method. The English name for the order is priority, and the name for the label is group. `@Test(priority = 1, groups = "smoke")` puts a method in the smoke group and gives it priority 1. Tiny example: `homeStatus` has priority 1 and `cardStatus` has priority 2. Both use the group `"smoke"`. In JUnit the same selection is `@Tag("smoke")`, without a priority.
 
 ## How it works
 
 ### Priority is an order number
 
-In this model the smaller number runs first. Smoke is 1. Slow is 2. Slow is written into the array first, on purpose. The print is still `smoke` then `slow`, because the read starts at index 1 and index 2 comes after. Source order is not run order. The number is. Real TestNG also schedules a lower priority first. The default is 0. The annotation is `@Test(priority = 1)`. It is in a text fence, not an import. Use a priority when smoke really should appear before slow, such as a long check later. Do not use a priority so the second test can read the first test's data. Both checks pass alone. The number is only the order of the report.
+A smaller `priority` runs first. `priority = 1` comes before `priority = 2`. This number does not come from the method name. You see `homeStatus` before `cardStatus` because 1 is smaller than 2, not because the name `c` comes before `h`. A rename keeps the order as long as the number stays the same. The default priority is 0. If two methods share a number, TestNG does not promise their order against each other. That is why 1 and 2 are written apart.
 
-### A group is a name
+Priority is useful when the product order is real, such as home opening before the card. Priority is not a lock that hides data. `homeStatus` calls its own `statusOf("home")`. It does not read a field from `cardStatus`. The JUnit rule still holds: a fact should not stand on the order. TestNG gives the number because some suites run in a reading order. The number does not make a wrong fact pass.
 
-A group is membership, not a clock. The `groups` name says this method is in the smoke set or the slow set. A run can include only `smoke` and skip slow. The reason is that you want a short check before a push, not the whole long suite. A group does not set the order by itself. Priority sets the order. A group says who showed up. Do not make them one word. If you treat `smoke` as a priority, you cannot filter by name. If you treat priority as a group, nothing is left that means "run this first". The second program includes only `smoke`, so `slow` does not print.
+### A group is a name you can select
 
-### A JUnit 5 tag and its order are different
+`groups = "smoke"` puts a label on the method. You can tell the suite to run only smoke. The slow tests are not in this group, so they do not arrive in this run. The label exists because the class name does not say which method is fast. A method can carry two groups, such as `groups = {"smoke", "home"}`. One group is enough in this chapter, so the selection stays plain. Do not leave the group as an empty string. An empty name matches no filter, and the method looks missing.
 
-JUnit 5's `@Tag("smoke")` is a name, close to a TestNG group. You can include that name. JUnit does not put `priority=1` on `@Test`. Method order is a separate annotation, `@TestMethodOrder`, plus `@Order`. The default is not "the number you had in mind". The structure chapter already said a fact should not depend on order. That rule still holds here. TestNG priority gives a direct number when you want smoke to show before slow. In JUnit the same intent uses the order annotation on its own, not as a parameter inside `@Test`. The tool changed. The one-fact rule did not.
+Surefire runs TestNG when the dependency `org.testng:testng:7.10.2` is on the test scope. The version is pinned so the shape of the annotation stays the same. If JUnit and TestNG share one `pom`, Surefire needs a provider. The project in this chapter keeps TestNG. The JUnit `@Tag` is here for the comparison, not as a second engine to run.
 
-### Priority does not carry data
+### A JUnit tag does not set an order
 
-Smoke does not build a row for slow. Each one keeps its own name. If slow passes only when smoke set a field, priority will not save it. There is no shuffle here, and the dependency is still a bug. Priority is only the order of the lines: the smaller number first. A group is only the set: this name is in, or it is not. One run can use both. Smoke group, priority 1. Slow group, priority 2. Include both and the print is `smoke` then `slow`. Include only smoke and slow never arrives, even if its number is smaller. Membership first, then the order of whoever remains. That is the model.
+In JUnit, `@Tag("smoke")` is also a label. Maven Surefire can select that tag with `groups`. The difference is that a tag is not a priority. JUnit does not give a method an order number, because the first chapter keeps tests independent. TestNG gives both: a group for selection, and a priority for order. If you want smoke and you do not want an order, write the group and skip the priority. Writing both means that inside smoke, 1 still comes first and 2 comes after.
 
-| | JUnit 5 tag | TestNG group | TestNG priority |
-| --- | --- | --- | --- |
-| What it is | A name you can include | A name you can include | The smaller number first |
-| Syntax | `@Tag("smoke")` | `groups` of smoke or slow | `@Test(priority = 1)` |
-| When to use | When the set is on JUnit | When the set is on TestNG | When smoke should run before slow |
-| Speed or memory | A short run by name | A long suite can be skipped by name | A fixed order of two lines |
-| Common pitfall | Treating it as a priority | Treating it as a clock | Using it to hand data to the next test |
+`Assert.assertEquals` in TestNG takes the actual value first, then the expected value. In `Assert.assertEquals(statusOf("home"), 200)`, `statusOf("home")` is actual and 200 is expected. JUnit is the other way: `assertEquals(200, statusOf("home"))` puts expected first. This mix is the common mistake when you are reading both frameworks. The message reads backward if the order is wrong. The TestNG methods in this chapter write the actual value first.
 
-Pick a tag or a group when you need a name. Pick a TestNG priority when you need an order number. Do not carry data with a priority, because each test should pass alone.
+| | TestNG @Test | JUnit @Tag |
+| --- | --- | --- |
+| What it is | An order number and a group | Only a selection label |
+| Syntax | `@Test(priority = 1, groups = "smoke")` | `@Test` plus `@Tag("smoke")` |
+| When to use | You also need an order | You only need a smoke subset |
+| Speed or memory | A small group, fewer methods | The same idea, without priority |
+| Common pitfall | Passing data through priority | Treating a tag as an order number |
+
+If you need a group and you do not need an order, JUnit `@Tag` is enough. If you also need an order number, write TestNG `priority` on that same `@Test`.
+
+`statusOf` returns 200 for every page, in this lesson. It is not a network call. It is a number so the shape of the assert is visible. A real page would return its own status later. The fact here is that the annotation sits on the method and the assert sits inside the method.
 
 ## Example
 
-The first program stores slow first. Guess whether the first line is smoke or slow, before you read the output.
+The TestNG class is below. Both methods are smoke. The priorities differ.
 
-```java PriorityOrder.java run
-public class PriorityOrder {
-    public static void main(String[] args) {
-        // priority 1 runs before priority 2 in this model
-        String[] byPriority = new String[3];
-        byPriority[2] = "slow";
-        byPriority[1] = "smoke";
-        System.out.println(byPriority[1]);
-        System.out.println(byPriority[2]);
+```java
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+public class SmokeChecks {
+    @Test(priority = 1, groups = "smoke")
+    public void homeStatus() {
+        Assert.assertEquals(statusOf("home"), 200);
+    }
+
+    @Test(priority = 2, groups = "smoke")
+    public void cardStatus() {
+        Assert.assertEquals(statusOf("card"), 200);
+    }
+
+    static int statusOf(String page) {
+        return 200;
     }
 }
 ```
 
-**Expected output**
+`homeStatus` runs first because the priority is 1. `cardStatus` runs after it because the priority is 2. Both take 200 from `statusOf` and match it with the expected 200. In TestNG the actual value comes first.
 
-```output
-smoke
-slow
-```
+JUnit makes the same selection with a tag, without an order.
 
-Slow sits at index 2 and was assigned first. Smoke sits at index 1. The print starts at index 1, so `smoke` is first. Source order lost. The real annotations are this text.
+```java
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-```text
-@Test(priority = 1, groups = {"smoke"})
-public void smoke() {
-}
+class HomeTag {
+    @Test
+    @Tag("smoke")
+    void homeStatus() {
+        assertEquals(200, statusOf("home"));
+    }
 
-@Test(priority = 2, groups = {"slow"})
-public void slow() {
-}
-```
-
-The second program includes only the smoke group. Guess whether slow appears, before you read the output.
-
-```java GroupInclude.java run
-public class GroupInclude {
-    public static void main(String[] args) {
-        // a group is a name you can include
-        String[] names = {"slow", "smoke"};
-        String[] groups = {"slow", "smoke"};
-        String include = "smoke";
-        for (int i = 0; i < names.length; i++) {
-            if (groups[i].equals(include)) {
-                System.out.println(names[i]);
-            }
-        }
+    static int statusOf(String page) {
+        return 200;
     }
 }
 ```
 
-**Expected output**
+Here 200 is first, because this is JUnit. `@Tag("smoke")` puts the method in the smoke subset. There is no priority here.
 
-```output
-smoke
+The dependency is this.
+
+```xml
+<dependency>
+  <groupId>org.testng</groupId>
+  <artifactId>testng</artifactId>
+  <version>7.10.2</version>
+  <scope>test</scope>
+</dependency>
 ```
 
-Slow is first in the array. The include is `smoke`, so slow's line is skipped. The group did not change the order. It filtered membership. The priority program keeps both and orders them by number.
+The lines below are a lesson sample. Guess which method is first.
 
-Try it yourself. Both groups are included, smoke is priority 1, and slow is priority 2. What is the print?
+```output
+homeStatus priority 1 smoke: pass
+cardStatus priority 2 smoke: pass
+```
+
+`homeStatus` is first, then `cardStatus`. Both pass because `statusOf` returns 200. This is not a suite timing from a company. If a group filter keeps only smoke, these two methods are the ones in that run.
+
+Try it yourself. Change the priority of `cardStatus` from 2 to 0. Which method comes first?
 
 :::answer
-`smoke` then `slow`. Both are members, so nothing is skipped. The smaller number runs first, even if slow was written earlier in the array. If only smoke is included, the second line never arrives.
+0 is smaller than 1, so cardStatus comes first and homeStatus comes after it. Whether the name card comes before home is not the order. The order is the number. The group smoke stays on both. Data does not pass from one method to the other.
 :::
 
 ## Common mistakes
 
-- Writing `priority=1` on JUnit's `@Test`. That parameter is not there.
-- Treating a group as the order and a priority as the name.
-- Using a priority to hand data to the next test. Both should pass alone.
-- Treating source order as run order when the numbers say otherwise.
-- Importing the TestNG annotation in the Java file when the jar is absent.
+- Turning priority into a lock that hides data.
+- Writing JUnit's expected-first order in TestNG `assertEquals`.
+- Leaving the group empty and assuming the method is in smoke.
+- Treating `@Tag` as an order number.
+- Leaving the `testng` version unpinned.
 
 ## Summary
 
-- **Priority.** The smaller number is first. `smoke` is 1 and `slow` is 2.
-- **Group.** A name you can include. It is not a clock.
-- **Tag.** JUnit 5's name is `@Tag`. Priority is not on its `@Test`.
-- **Alone.** The order is for the report. Slow does not read smoke's field.
-- **Model.** There is no jar. Index 1 then index 2 is that number.
+- **Priority.** The smaller number runs first. 1 is home and 2 is the card.
+- **Group.** `groups = "smoke"` puts the method in the smoke subset.
+- **Own data.** Each method calls `statusOf` itself. It does not read the other field.
+- **JUnit tag.** `@Tag("smoke")` is a selection. It does not set a priority.
+- **Assert order.** TestNG writes the actual value first. JUnit writes expected first.
 
-The next chapter is Mockito. A fake notifier there counts calls, one `send` makes the count 1, and a missed send says `miss`.
+The next chapter is Mockito. There a `@Mock Mailer` returns 40 from `fee`, and `verify` checks `send("Meera")`.
 
 ## Practice
 
-1. The array stores slow at priority 2 first, then smoke at priority 1. What is the first word of the print?
+1. What do `priority = 1` and `groups = "smoke"` each do on the same annotation?
 
 :::answer
-`smoke`. The smaller number runs first. Slow being written first is not the run order. The second line is `slow`. Both pass alone. The number is only the order of the lines.
+priority is the order number. 1 runs before 2. groups is the name of the selection. A smoke filter keeps that method in the run. Both are written inside @Test. If the numbers match, the order is not promised. An empty group matches no filter.
 :::
 
-2. The include is only `slow`. Smoke is priority 1. What prints?
+2. Why is JUnit `@Tag("smoke")` not a TestNG priority?
 
 :::answer
-`slow`. The group first says who is in. Smoke is not in this run, even though its number is smaller. Priority is the order of the tests that remain. On an empty set the number prints nothing.
+A tag is only a label for a subset. JUnit does not give a method an order number, because tests should stay independent. You write a TestNG priority when the product order is real. A tag lets you select smoke. It does not run home before the card. The assert order is also different: JUnit keeps expected first.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does a TestNG priority do?
+What are priority and groups in TestNG?
 ---
-A priority is an order number. In this model the smaller number runs first, and real TestNG also schedules a lower priority first. Smoke is 1 and slow is 2, so the print is `smoke` then `slow` even if slow was written first. The annotation is `@Test(priority = 1)`. It is not a way to hand data to the next test.
+priority is an order number. The smaller number runs first, so homeStatus at priority 1 comes before cardStatus at priority 2. groups is a label, such as smoke. You can run only the methods with that label. Both are written on one @Test. The number does not come from the method name.
 :::
 
 :::qa
-What is the difference between a group and a priority?
+Where does JUnit @Tag match a TestNG group, and where does it not?
 ---
-A group is a name, such as smoke or slow. A run can include that name. A priority is a number that orders the tests that remain. A group is not a clock. A priority is not a set. Both can sit together: smoke group at priority 1, slow group at priority 2. If only smoke is included, slow never arrives.
+Both are names for a selection. @Tag("smoke") puts a method in the smoke subset, the way groups = "smoke" does. JUnit does not build an order from that tag. TestNG priority is a separate number that asks for an order. Write an order when the product order is real. Do not stand a fact on that number, because the other method keeps its own data.
 :::
 
 :::qa
-How is a JUnit 5 tag different from a TestNG group, and where is the order?
+Why is the order of assertEquals different in TestNG and JUnit?
 ---
-`@Tag("smoke")` is also a name you can include, like a group. JUnit does not put `priority=1` on `@Test`. Order comes from a separate annotation, `@TestMethodOrder` and `@Order`. The default is not the number you had in mind. The fact should still pass alone. Changing the tool does not change that rule.
+TestNG Assert.assertEquals takes the actual value first, then the expected value. In Assert.assertEquals(statusOf("home"), 200) the call is actual and 200 is expected. JUnit assertEquals(200, statusOf("home")) keeps expected first. Reverse the order and the failure message swaps the right value and the wrong value. When you read both frameworks, read the order from that library.
 :::
 
 :::qa
-Why does source order lose when slow is written first?
+What is the order of two smoke methods with the same priority?
 ---
-Because the run looks at the number, not at the order of the writes. Slow is stored at index 2 and smoke at index 1. The print starts at 1. If you treat source order as the truth, the sample becomes `slow` then `smoke`, and that is not this model's rule. The number is the order.
+TestNG does not promise an order against each other when the number matches. The default priority is 0. In this class 1 and 2 are different, so home is first and the card is second. Do not trust the alphabet of the names. The group keeps both in smoke, but the group is not an order. The order is only the priority number.
 :::

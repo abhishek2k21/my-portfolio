@@ -118,14 +118,12 @@
 <figure class="code"><figcaption><span>blob-id.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>printf 'hello\n' | git hash-object -w --stdin
 git cat-file -t ce013625030ba8dba906f756967f9e9ca394464a
 git cat-file -p ce013625030ba8dba906f756967f9e9ca394464a</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ce013625030ba8dba906f756967f9e9ca394464a
 blob
 hello</code></pre></figure>
-<p>Doosri command current branch ka naam aur root tree dikhati hai. Hashes aapke repo mein alag honge. Neeche ka text example output hai, live server nahi.</p>
+<p>Doosri command current branch ka naam aur root tree dikhati hai. Hashes aapke repo mein alag honge. </p>
 <figure class="code"><figcaption><span>show-tree.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git rev-parse --abbrev-ref HEAD
 git cat-file -p 'HEAD^{tree}'</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>main
 100644 blob a1b2c3d4e5f60718293a4b5c6d7e8f9012345678    README.md
 040000 tree 89abcdef0123456789abcdef0123456789abcdef    src</code></pre></figure>
@@ -182,14 +180,12 @@ git cat-file -p 'HEAD^{tree}'</code></pre></figure>
 <figure class="code"><figcaption><span>blob-id.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>printf 'hello\n' | git hash-object -w --stdin
 git cat-file -t ce013625030ba8dba906f756967f9e9ca394464a
 git cat-file -p ce013625030ba8dba906f756967f9e9ca394464a</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ce013625030ba8dba906f756967f9e9ca394464a
 blob
 hello</code></pre></figure>
-<p>The second command prints the current branch name and the root tree. The hashes will differ in your repo. The text below is example output, not a live server.</p>
+<p>The second command prints the current branch name and the root tree. The hashes will differ in your repo. </p>
 <figure class="code"><figcaption><span>show-tree.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git rev-parse --abbrev-ref HEAD
 git cat-file -p 'HEAD^{tree}'</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>main
 100644 blob a1b2c3d4e5f60718293a4b5c6d7e8f9012345678    README.md
 040000 tree 89abcdef0123456789abcdef0123456789abcdef    src</code></pre></figure>

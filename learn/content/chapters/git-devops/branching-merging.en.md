@@ -66,8 +66,6 @@ git merge --no-ff feature/menu
 git log --oneline --graph --decorate -3
 ```
 
-The text below is example output, not a live server.
-
 ```output
 Switched to branch 'main'
 Merge made by the 'ort' strategy.
@@ -80,13 +78,11 @@ Merge made by the 'ort' strategy.
 * c7d8e9f Start order service
 ```
 
-`--ff-only` fails when the two branches hold different commits. The text below is example output, not a live server.
+`--ff-only` fails when the two branches hold different commits. 
 
 ```bash ff-only.sh
 git merge --ff-only feature/menu
 ```
-
-The text below is example output, not a live server.
 
 ```output
 fatal: Not possible to fast-forward, aborting.

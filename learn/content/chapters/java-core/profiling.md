@@ -2,190 +2,152 @@
 title: "Profiling"
 slug: profiling
 section: java-core
-description: "Profiler chalte program ka sample leta hai aur dikhata hai kaun si method ne time liya."
-tags: ["profiler", "jfr", "sampling"]
-code: java
+description: "Profiler chalte process ka sample leta hai. Flame graph ki chaudi samples hai, aur heap dump retained objects dikhata hai."
+tags: ["profiler", "jfr", "jcmd"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Slow page pe koi bhi method badal sakta hai, aur aksar woh method slow hoti hi nahi. Profiler chalte program ke samples leta hai aur dikhata hai kaun si method stack pe thi, isliye aap usi method ko badalte ho. Bina sample ke aap andaza lagate ho. Asli job mein profile pehle aata hai, phir edit. Laptop ka profile production load nahi hai, kyunki wahan kai requests ek saath aati hain aur hot method badal sakti hai.
+Slow page pe koi bhi method badal sakta hai, aur aksar woh method stack pe thi hi nahi. Profiler chalte process ko beech beech mein dekhta hai aur likhta hai kaun si method stack pe thi. Aap usi method ko padhte ho jo samples mein wide hai. Bina sample ke aap andaza lagate ho. Asli job mein pehle `jps` se process ka id milta hai, phir `jcmd` aur `asprof` us `<pid>` pe lagte hain. Yeh page koi id nahi banata.
 
 ## Definition
 
-Profiler chalte program ko beech beech mein rok kar dekhta hai kaun si method chal rahi thi. English mein is tool ko profiler kehte hain. Jo method samples mein zyada dikhe, usne time zyada liya. Aap usi ko badalte ho. Andaza us method pe time barbaad karta hai jo stack pe thi hi nahi.
-
-Chhota example: `80` samples ka label `add` hai aur `20` ka label `io` hai. Pehla program wahi fixed list ginta hai aur `add:80` phir `io:20` print karta hai. Yeh live process ko sample nahi karta. Numbers har run same rehte hain.
+Profiler chalte program ko beech beech mein rok kar dekhta hai kaun si method stack pe thi. English mein is tool ko profiler kehte hain. Jo frame zyada samples mein ho, woh flame graph mein wide hota hai. Heap dump un objects ka snapshot hai jo ab bhi reachable hain, yaani retained hain. Chhota example: `jps` process list karta hai, aur baaki commands us `<pid>` ko use karti hain jo aapne list se copy kiya. Number is page pe likha nahi hai.
 
 ## How it works
 
-### Sample stack pe kaun hai yeh likhta hai
+### jps id deta hai, jcmd us id pe bolta hai
 
-Sampling profiler program ko ek second mein kai baar rokta hai aur stack pe jo method hai use likh leta hai. Woh likhai sample hai. `add` `80` samples mein ho aur `io` `20` mein, to time `add` pe zyada gaya. Aap `add` badalte ho, `io` pe andaza nahi lagate. Java Flight Recorder, jise JFR bhi kehte hain, aisa sampler hai aur events bhi likh sakta hai. async-profiler process ko interrupt karke sample leta hai. VisualVM, `jcmd`, aur Java Flight Recorder woh tools hain jo aap is page ke bahar chalate ho. `jcmd` us process pe JFR recording shuru kar sakta hai jo aapki hai. Yeh page un tools ko start nahi karta.
+`jps` is machine ke Java processes aur unke ids likhta hai. Aap woh number copy karte ho. Baaki commands mein `<pid>` us number ki jagah hai. Yeh page `4242` jaisa number nahi likhta, kyunki woh measurement hogi jo yahan hui hi nahi. `jcmd <pid> Thread.print` us process ke stacks likhta hai, `jstack` ki tarah. Har thread ka naam aata hai, phir frames upar se neeche. Upar wala frame woh method hai jo chal rahi thi. Neeche wala frame use call karne wali method hai.
 
-Pehla program live process se nahi judta. Woh `80` baar label `add` aur `20` baar label `io` ek list mein rakhta hai, phir ginta hai. Yeh sample report jaisa fixed hisaab hai. Asli sampler chalti method dekhta. Yahan list pehle se likhi hai, isliye output nahi badalta.
+`jcmd <pid> GC.heap_info` heap regions ki chhoti summary deta hai. Yeh har object ka naam nahi likhta. Yeh batata hai ki heap ka hisaab kis region mein pada hai. Retained objects dekhne ke liye dump chahiye. `jcmd <pid> GC.heap_dump filename=lesson.hprof` woh file likhta hai. Dump mein object tab rehta hai jab koi reference use GC root se pahuncha sake. Root thread, static field, ya aisa hi pakad hai. Jo object kisi root se na pahunche, woh retained nahi hai aur dump ka sawal nahi. Chain yeh dikhati hai kaun sa object kise pakde hai, isliye collector use free nahi kar pata.
 
-### Chhoti method samples ke beech chhup sakti hai
+### JFR aur asprof sample lete hain
 
-Sampler do samples ke beech soya rehta hai. Jo method un dono ke beech shuru ho kar khatam ho jaaye, woh report mein nahi aati. Isliye sample bahut chhoti method ko miss kar sakta hai. `cold` ek baar chalti hai. Woh invisible reh sakti hai. `hot` ek hazaar baar chalti hai, isliye stack pe dikhne ka mauka bahut zyada hai. Doosra program un calls ko ginta hai. Loop `0` se `999` tak hai, har call `1` jodti hai, isliye `hot` `1000` hai. `cold` ek baar `1` jodti hai. Yeh time nahi napta. Raw `nanoTime` isliye print nahi hota kyunki woh number har run badalta hai aur output fence toot jaata.
+`jcmd <pid> JFR.start duration=30s filename=lesson.jfr` tees second ki recording `lesson.jfr` mein likhta hai. Java Flight Recorder events aur stacks dono rakh sakta hai. File baad mein JDK Mission Control mein khulti hai. `asprof -d 30 -f flame.html <pid>` async-profiler hai. `-d 30` tees second ka sample hai. `-f flame.html` HTML flame graph likhta hai. Dono commands usi `<pid>` pe lagti hain jo `jps` ne diya. Duration file ke naam ka hissa nahi hai. Woh kitni der record karna hai woh kehti hai.
 
-### Instrumentation aur haath ka timer
+Sampling profiler do samples ke beech soya rehta hai. Jo method un dono ke beech shuru ho kar khatam ho jaaye, woh report mein nahi aati. Isliye bahut chhoti method miss ho sakti hai. Miss ka matlab yeh nahi ki method chali hi nahi. Matlab yeh hai ki sample us pal stack pe nahi thi. Jo method hazaar baar chalti hai, uske dikhne ka mauka zyada hai. Jo ek baar chalti hai, woh chhup sakti hai.
 
-Instrumentation method ko aisa likhta hai ki har entry aur exit record ho. Chhoti method miss nahi hoti, kyunki agle sample ka intezaar nahi hai. Keemat yeh hai ki rewrite khud time leti hai. Jo numbers aap padhte ho, woh untouched program ke numbers nahi hain. Use tab lo jab har call ka count chahiye aur extra time maan sake.
+### Wide frame zyada samples hai
 
-Hand timer woh code hai jo aap khud daalte ho, aksar ek hisse ke aas paas `nanoTime`. Woh sirf woh interval batata hai jise aapne wrap kiya. Jo method aap bhool gaye, woh report mein hai hi nahi. Yeh page raw number nahi deta. Programs call counts dete hain, jo har run same rehte hain.
+Flame graph mein har row stack ka ek level hai. Neeche aksar thread ka root hota hai. Upar caller ke upar callee hota hai. Left se right waqt ki ghadi nahi hai. Chaudi us frame ke samples ki ginti hai. Wide frame un samples mein zyada baar stack pe tha. Patla frame kam samples mein tha. Ek method isliye wide ho sakta hai kyunki woh kai baar chala, ek lambi call ki wajah se nahi. Color ko verdict mat padho. async-profiler color se frame ki tarah dikhata hai, jaise Java, native, ya kernel. Laal ka matlab galti nahi hai. Padho chaudi.
 
-### Laptop production load nahi hai
+Sample ke do frames `Fee.add` aur `Card.load` hain. `Fee.add` upar hai, isliye sample ke pal woh chal rahi thi. `Card.load` uske neeche hai, isliye usne `Fee.add` ko call kiya. Yeh ek sample ka shape hai. Yeh is page ka naapa hua percentage nahi hai. Aap in do naam ko `80` aur `20` mat banao. Asli ginti us run se aati hai jise aapne attach kiya.
 
-Laptop ek machine hai, ek user, aur ek shant program. Production load ka matlab hai kai requests ek saath. Jo method laptop pe hot dikhe, woh us load pe shant ho sakti hai, aur jo method wait karti hai woh hot ho sakti hai. Report us run ki hai jise aapne naapa. Woh har machine ka fact nahi. VisualVM, `jcmd`, aur Java Flight Recorder ko usi machine pe chalao jiska load sawal ho, aur unhe is page ke bahar chalao.
+Heap dump flame graph ka ulta sawal hai. Flame graph time ka sample hai, method ke naam pe. Dump memory ka snapshot hai, object ke reference pe. Dono ek saath chahiye tab, jab page slow bhi ho aur memory bhi bhare. Sirf wide method ko tab mat badlo jab dump kahe ki retained objects kahin aur hain. Sirf dump ko tab mat padho jab CPU sample kisi method pe atka ho.
 
-| | Sampling profiler | Instrumentation | Hand timer |
-| --- | --- | --- | --- |
-| Kya hai | Beech beech mein stack likhta hai. JFR aur async-profiler yahi hain | Har entry aur exit record karne ke liye method rewrite | Ek interval jo aapne khud wrap kiya |
-| Syntax | JFR, async-profiler, VisualVM, `jcmd` | Method ke andar record | Count, raw `nanoTime` nahi |
-| Kab use karo | Kaun si method ne time liya, program rewrite kiye bina | Har call ka count chahiye | Ek chuna hua hissa |
-| Speed ya memory | Chhoti rukavat, chhoti method miss ho sakti hai | Har call likhta hai, apna time jodta hai | Sirf wrapped hissa |
-| Common pitfall | Miss ko "kabhi chali hi nahi" padhna | Numbers ko untouched program samajhna | Bhooli method, ya raw `nanoTime` print karna |
+| | Flame graph | Heap dump |
+| --- | --- | --- |
+| Kya hai | Stack samples ki tasveer. Chaudi zyada samples hai | Retained objects ka snapshot, jo roots se reachable hain |
+| Syntax | `asprof -d 30 -f flame.html <pid>`, ya JFR ki `.jfr` file | `jcmd <pid> GC.heap_dump filename=lesson.hprof` |
+| Kab use karo | Kaun si method stack pe thi | Kaun sa object memory pakde hai |
+| Speed ya memory | Chhote signals. Beech ki chhoti method miss ho sakti hai | Process ko rok kar badi file likhta hai. `GC.heap_info` sirf summary hai |
+| Common pitfall | Chaudi ko ek lambi call padhna, ya color ko galti padhna | Summary ko poori object list samajhna |
 
-Kaun sa chunoon? Time kis method ne liya yeh dekhna ho to sampling profiler chuno, kyunki program rewrite nahi hota. Is page ke programs hand count hain, kyunki yahan JFR start nahi hota aur raw `nanoTime` print nahi hota.
+Kaun sa chunoon? Method ka naam chahiye to flame graph chuno, kyunki wide frame zyada samples hai. Object ka reference chahiye to heap dump chuno, kyunki `GC.heap_info` regions batata hai aur objects nahi.
 
 ## Example
 
-List mein `80` label `add` hain aur `20` label `io`. Output se pehle guess karo: do lines kya hongi?
+Pehle id lo. Phir stacks, heap summary, JFR, aur flame graph usi `<pid>` pe lagte hain.
 
-```java SampleCount.java run
-import java.util.ArrayList;
-import java.util.List;
-
-public class SampleCount {
-    public static void main(String[] args) {
-        // count a fixed list of eighty add labels and twenty io labels
-        List<String> labels = new ArrayList<>();
-        for (int i = 0; i < 80; i = i + 1) {
-            labels.add("add");
-        }
-        for (int i = 0; i < 20; i = i + 1) {
-            labels.add("io");
-        }
-        int add = 0;
-        int io = 0;
-        for (String label : labels) {
-            if (label.equals("add")) {
-                add = add + 1;
-            } else {
-                io = io + 1;
-            }
-        }
-        System.out.println("add:" + add);
-        System.out.println("io:" + io);
-    }
-}
+```sh
+jps
 ```
 
-**Expected output**
+```sh
+jcmd <pid> Thread.print
+```
+
+```sh
+jcmd <pid> GC.heap_info
+```
+
+```sh
+jcmd <pid> JFR.start duration=30s filename=lesson.jfr
+```
+
+```sh
+asprof -d 30 -f flame.html <pid>
+```
+
+Dump ki file alag command se banti hai. `GC.heap_info` us file ki jagah nahi hai.
+
+```sh
+jcmd <pid> GC.heap_dump filename=lesson.hprof
+```
+
+Neeche ke do frames ek sample hain.
 
 ```output
-add:80
-io:20
+"main" #1
+        at Fee.add(Fee.java:12)
+        at Card.load(Card.java:4)
 ```
 
-Pehle loop `add` `80` baar list mein daalta hai. Doosra loop `io` `20` baar daalta hai. Teesra loop `equals` se ginta hai. `add:80` pehli line hai. `io:20` doosri hai. Yeh live sample nahi hai. List fixed hai, isliye numbers nahi badalte. Asli report VisualVM, `jcmd`, ya Java Flight Recorder se aati hai, is page ke bahar.
+`Fee.add` upar hai aur `Card.load` neeche hai. Upar wala frame sample ke pal chal raha tha. Neeche wale ne use call kiya. Yeh `<pid>` ka measurement nahi hai. Yeh shape dikhane ki do lines hain. Asli `Thread.print` mein aur threads bhi hote hain. Flame graph inhi stacks ko chaudi mein jodta hai. Wide `Fee.add` ka matlab hai woh frame zyada samples mein tha, yeh nahi ki ek call apne aap lambi thi.
 
-`hot` ek hazaar baar `1` jodti hai. `cold` ek baar. Output se pehle guess karo: `hot` ki line kya hogi?
-
-```java HotCold.java run
-public class HotCold {
-    public static void main(String[] args) {
-        // hot adds one a thousand times; cold adds once
-        int hot = 0;
-        for (int i = 0; i < 1000; i = i + 1) {
-            hot = hot(hot);
-        }
-        int cold = cold(0);
-        System.out.println("hot:" + hot);
-        System.out.println("cold:" + cold);
-    }
-
-    static int hot(int value) {
-        return value + 1;
-    }
-
-    static int cold(int value) {
-        return value + 1;
-    }
-}
-```
-
-**Expected output**
-
-```output
-hot:1000
-cold:1
-```
-
-Loop `1000` baar chalta hai. Har baar `hot` `1` jodti hai, isliye pehli line `hot:1000` hai. `cold` ek baar chalti hai, isliye `cold:1` hai. Aap loop gin sakte ho. Yahan `nanoTime` nahi hai. Count time nahi hai. Sampler `cold` ko miss kar sakta hai kyunki woh bahut chhoti aur ek baar hai. `hot` itni baar chalti hai ki sample use dekh sake. Yeh program woh mauka ginta hai, time nahi.
-
-Khud try karo. Loop `3` baar chale to `hot` ki line kya hogi, aur `cold` kya rahegi?
+Khud try karo. `GC.heap_info` retained object ka naam kyun nahi deta, aur flame graph ki chaudi clock ka left-to-right kyun nahi hai?
 
 :::answer
-`hot` ki line `hot:3` hogi, kyunki har call `1` jodti hai aur loop teen baar hai. `cold:1` waisi hi rahegi, kyunki `cold` ek baar hi chalti hai. Yeh count hai, time nahi. Raw `nanoTime` is run mein print nahi hota, kyunki woh har baar badalta hai.
+`GC.heap_info` regions ki summary hai. Object ka naam aur use pakadne wali chain `GC.heap_dump` ki file mein hoti hai. Flame graph ki chaudi samples ki ginti hai. Left se right waqt nahi hai. Wide frame zyada samples mein stack pe tha. Patla frame kam samples mein tha. Color galti ka verdict nahi hai.
 :::
 
 ## Common mistakes
 
-- Bina profile ke jo method shaq pe ho use badal dena. Sample pehle dikhao kaun stack pe thi.
-- Miss hui chhoti method ko aisi method padhna jo kabhi chali hi nahi.
-- Instrumentation ke numbers ko untouched program ka time samajhna. Rewrite khud time leti hai.
-- Raw `nanoTime` print karna. Woh har run badalta hai, isliye yeh page count print karta hai.
-- Laptop ke profile ko production load maan lena. Kai requests ek saath hot method badal sakti hain.
+- `<pid>` ki jagah koi bana hua number likhna, jaise koi measurement jo is page ne li hi nahi.
+- Flame graph ki chaudi ko ek lambi call padhna. Chaudi samples hain.
+- Color ko tezi ki galti padhna. Chaudi padho.
+- `GC.heap_info` ko poori object list samajhna. Retained objects dump file mein hain.
+- Beech mein khatam hui chhoti method ko "chali hi nahi" padhna. Sample use miss kar sakta hai.
 
 ## Summary
 
-- **Sample.** Profiler chalte program ko rok kar stack likhta hai, taaki aap us method ko badlo jisne time liya.
-- **Counts.** Fixed list `add:80` aur `io:20` deti hai, aur yeh live sampler nahi hai.
-- **Miss.** Sample bahut chhoti method ko chhod sakta hai. `hot` `1000` baar chalti hai, `cold` ek baar.
-- **Do aur tools.** Instrumentation har call likhta hai aur time jodta hai. Hand timer sirf wrapped hissa dekhta hai, raw `nanoTime` nahi.
-- **Bahar chalao.** VisualVM, `jcmd`, aur Java Flight Recorder is page ke bahar chalte hain, aur laptop production load nahi hai.
+- **pid.** `jps` Java processes likhta hai. Baaki commands `<pid>` use karti hain, koi bana hua number nahi.
+- **Stacks.** `jcmd <pid> Thread.print` frames likhta hai. Sample mein `Fee.add` `Card.load` ke upar hai.
+- **Flame.** `asprof -d 30 -f flame.html <pid>` HTML likhta hai. Wide frame zyada samples hai.
+- **JFR.** `JFR.start duration=30s filename=lesson.jfr` tees second ki recording likhta hai.
+- **Heap.** `GC.heap_info` summary hai. `GC.heap_dump` retained objects likhta hai, jo roots se reachable hain.
 
-Agla chapter Spring Boot course ka hai, Spring kya hai.
+Agla chapter Spring Boot course mein hai, aur woh Spring kya hai ke naam se shuru hota hai.
 
 ## Practice
 
-1. `SampleCount` ki do lines kya hain, aur yeh program live process ko sample kyun nahi karta?
+1. `jps` ke baad `<pid>` kahan jaata hai, aur is page pe number kyun nahi likha?
 
 :::answer
-Lines `add:80` aur `io:20` hain. List mein pehle `add` assi baar hai aur phir `io` bees baar. Program un labels ko ginta hai. Yeh live process se nahi judta, isliye numbers har run same rehte hain. Asli sample VisualVM, jcmd, ya Java Flight Recorder se aata hai, aur woh tools is page ke bahar chalte hain.
+`jps` jo id dikhata hai use aap `jcmd` aur `asprof` mein copy karte ho. `<pid>` us copy ki jagah hai. Is page pe koi number nahi hai, kyunki yahan koi process attach nahi hua. Bana hua id galat process pe command laga sakta hai. Pehle list padho, phir wahi id use karo.
 :::
 
-2. `cold` ek baar chalti hai aur `hot` ek hazaar baar. Sampler inme se kise miss kar sakta hai, aur kyun?
+2. Sample ke do frames kya kehte hain, aur wide `Fee.add` ka matlab ek lambi call kyun nahi hai?
 
 :::answer
-Sampler `cold` ko miss kar sakta hai. Woh do samples ke beech shuru ho kar khatam ho sakti hai, aur report mein nahi aati. `hot` ek hazaar baar chalti hai, isliye stack pe dikhne ka mauka zyada hai. Doosra program time nahi napta. Woh calls ginta hai: `hot:1000` aur `cold:1`. Raw nanoTime yahan print nahi hota.
+`Fee.add` upar hai, isliye sample ke pal woh chal rahi thi. `Card.load` neeche hai, isliye usne use call kiya. Yeh ek sample ka shape hai, percentage nahi. Wide frame ka matlab hai woh method zyada samples mein stack pe tha. Woh ek hi call ki lambai nahi hai. Kai chhoti calls bhi frame ko wide bana deti hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-Profiler kya karta hai, aur aap method andaze se kyun nahi badalte?
+jps, Thread.print, aur GC.heap_info alag kya dete hain?
 ---
-Profiler chalte program ko kai baar rokta hai aur stack pe jo method hai use sample mein likhta hai. Jis method ke samples zyada hon, usne time zyada liya. Aap usi ko badalte ho. Bina sample ke aap us method ko chhoo sakte ho jo slow hai hi nahi. Pehla program 80 add labels aur 20 io labels ginta hai, taaki yeh hisaab fixed rahe.
+jps Java processes aur unke ids likhta hai. Aap woh number copy karke pid ki jagah rakhte ho. jcmd pid Thread.print stacks likhta hai, jstack ki tarah. jcmd pid GC.heap_info heap regions ki chhoti summary deta hai. Woh har retained object ka naam nahi likhta. Object ki chain heap dump mein hoti hai. Is page pe koi bana hua pid nahi hai.
 :::
 
 :::qa
-Sample chhoti method ko miss kaise kar sakta hai?
+Flame graph ki chaudi kya napti hai?
 ---
-Sampler do samples ke beech soya rehta hai. Jo method un dono samples ke beech shuru ho kar khatam ho, woh report mein nahi aati. cold ek baar chalti hai, isliye miss ho sakti hai. hot ek hazaar baar chalti hai, isliye dikhne ka mauka zyada hai. Yeh page un calls ko ginta hai aur time nahi napta. Raw nanoTime har run badalta hai, isliye print nahi hota.
+Chaudi us frame ke samples ki ginti hai. Wide frame zyada samples mein stack pe tha. Patla frame kam samples mein tha. Left se right waqt ki ghadi nahi hai. Ek method kai chhoti calls se bhi wide ho sakta hai. Color ko galti mat padho. async-profiler color se Java, native, ya kernel jaisi tarah dikhata hai. Padho chaudi.
 :::
 
 :::qa
-Sampling profiler, instrumentation, aur hand timer alag kaise hain?
+Heap dump retained object kya hai?
 ---
-Sampling profiler, jaise JFR ya async-profiler, beech beech mein stack likhta hai aur chhoti method miss kar sakta hai. Instrumentation har entry record karta hai, par rewrite apna time jodta hai. Hand timer sirf woh hissa dekhta hai jise aapne wrap kiya, aur bhooli method dikhti hi nahi. Is page ka timer count hai, raw nanoTime nahi. VisualVM, jcmd, aur Java Flight Recorder is page ke bahar chalte hain.
+Retained object woh hai jo GC root se ab bhi reachable hai. Root thread ya static field jaisi pakad hai. Dump woh chain dikhata hai jis ki wajah se collector object ko free nahi kar pata. jcmd pid GC.heap_dump filename=lesson.hprof woh file likhta hai. GC.heap_info sirf regions ki summary hai. Dono ko ek doosre ki jagah mat padho.
 :::
 
 :::qa
-Laptop ka profile production load kyun nahi hai?
+JFR aur asprof sample ko miss kaise karte hain?
 ---
-Laptop ek user aur ek shant program hai. Production load kai requests ek saath hai. Jo method laptop pe hot dikhe, woh us load pe shant ho sakti hai, aur wait wali method hot ho sakti hai. Report usi run ki hai jise aapne naapa. VisualVM, jcmd, ya Java Flight Recorder usi machine pe chalao jiska load sawal ho. Yeh page un tools ko start nahi karta.
+jcmd pid JFR.start duration=30s filename=lesson.jfr tees second record karta hai. asprof -d 30 -f flame.html pid utne hi second sample karke HTML likhta hai. Dono beech beech mein stack dekhte hain. Jo method do samples ke beech shuru ho kar khatam ho jaaye, woh report mein nahi aati. Miss ka matlab yeh nahi ki method chali hi nahi. Matlab sample us pal stack pe nahi thi.
 :::

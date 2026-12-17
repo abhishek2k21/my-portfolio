@@ -2,203 +2,142 @@
 title: "Data-Driven Tests"
 slug: data-driven
 section: test-frameworks
-description: "One method runs three rows: 2+2=4, 0+5=5, and 3+3=6. Three lines say pass. Three copied methods keep the same rule in three places."
+description: "ParameterizedTest gives one method three CsvSource rows: 2,2,4 and 0,5,5 and 3,3,6. Each row is its own invocation."
 tags: ["parameterized", "rows", "junit"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Three copied methods keep one rule in three places. Change the check and one copy is missed while the other two still pass on the next edit. An interviewer asks why one method runs many rows and why each row is its own fact. Where you'll see this in a real job: three fee rows share one add check, and a bad row fails on its own line without blinding the whole method.
+Copy the same sum into three methods and one row's expected value can change while another row keeps the old number. The report shows the same fact in three places, and you forget which copy was updated. An interviewer asks what `@ParameterizedTest` and `@CsvSource` do apart from each other. Where you'll see this in a real job: a fee table runs from one method, and each row brings its own pass or fail, and this page does not start these tests.
 
 ## Definition
 
-A data-driven test is one method that runs once per row. Each row is the inputs plus the expected result. The English term is a parameterized test. JUnit 5 supplies the rows with `@ParameterizedTest` and `@CsvSource`. On this page the rows sit in an array, because that jar is not on the classpath. The method is one. The rows are three.
-
-Tiny example: `2 + 2` expects 4, `0 + 5` expects 5, and `3 + 3` expects 6. Three lines say `pass`. The rule is the sum. The numbers change.
+A data-driven test is one method that runs from many rows. The English name is parameterized test. `@ParameterizedTest` tells the runner to call this method once per row, not once in total. `@CsvSource` supplies those rows. Tiny example: `"2,2,4"`, `"0,5,5"`, and `"3,3,6"` are three rows. The method `adds` takes left, right, and sum, and checks `assertEquals(sum, left + right)`. Each row is its own invocation, so one wrong sum does not stop the next row.
 
 ## How it works
 
-### The rule stays, the numbers change
+### One method, three invocations
 
-The method is the fact that does not change: the sum of left and right equals expected. The row is the fact that changes: which numbers. `2, 2, 4` is the first row. `0, 5, 5` is the second. `3, 3, 6` is the third. Zero is not its own method, because zero is not a new rule. It is only a row. Three rows are here so you can see a small pair, a zero, and an equal pair go through one check. Do not put a new rule, such as a text compare, in this table. A different rule has a different shape. One table, one question.
+`@Test` runs one method once. `@ParameterizedTest` builds a separate invocation for each row. Three rows mean the method runs three times, with three different arguments. Each invocation has its own result. If one row fails, the other rows still run, because each one is a separate invocation. A second `assertEquals` inside one method stops at the first failure. A separate row keeps that stop inside that row only. The report shows the arguments of the row, so you can see whether `0,5,5` broke or `3,3,6` broke.
 
-### Three copies drift apart
+The body of the method stays in one place. You write the rule once: the sum should be `left + right`. When the expected value of the third row must change, you change the string, not the body. Three copied methods keep `+` in three places. Write `-` in one of them and two rows follow the new rule while the third follows the old one. A parameterized test avoids that split.
 
-The three methods `twoPlusTwo`, `zeroPlusFive`, and `threePlusThree` repeat the same `if`. The output is also three `pass` lines. It looks the same. The difference shows up when the check changes. You edit three places and miss one. The missed copy still passes, and the new rule should have failed. One method means one place. Change a row's number, and change the `if` once. Copies start because the first two tests look small. By the third, the rule has already slipped. The second program on this page shows those copies, so you can see the same output and three places.
+### CsvSource builds values from commas
 
-### A bad row fails only its own line
+`@CsvSource({"2,2,4", "0,5,5", "3,3,6"})` is an array of strings. Each string is one row. JUnit splits on the comma, builds three values, and passes them into the method parameters. `int left`, `int right`, and `int sum` are in that order. The first value is left, the second is right, and the third is sum. The order comes from the method signature, not from a name. You do not write a heading for the columns, so you have to remember the order. `"2,2,4"` means left 2, right 2, sum 4. `"0,5,5"` is zero plus five. `"3,3,6"` is three plus three.
 
-All three rows in this sample are right, so you see three `pass` lines. The shape still keeps them apart. If the second row expected 9 and the sum was 5, the second line would say `fail` and the first and third would stay `pass`. The reason is that the loop calls each row on its own. One return does not stop the whole table, because the next row is the next `println`. Three copied methods can also fail apart, but you have to read three bodies to know the rule is the same. In the rows, the rule is written once. A fail line can show the row's numbers. On this page every line is `pass`, so the numbers are not printed. Each row still has its own line.
+The quotes exist because the whole row is one Java string. The comma is inside the string, not a separator of the array. Without the quotes the annotation does not compile. Do not add an empty row. An empty string does not become three ints, and the invocation fails before the fact can be wrong.
 
-### `@CsvSource` is the real list
+`junit-jupiter` `5.11.4` as an aggregator also brings `junit-jupiter-params`. `@ParameterizedTest` and `@CsvSource` live in that params jar. Depend only on `junit-jupiter-api` and these two imports will be missing. The aggregator is enough because it brings the api, the engine, and params together. The scope stays test.
 
-Real JUnit writes the rows as text. `@ParameterizedTest` runs the method once per row. `@CsvSource` is those rows: `"2, 2, 4"` and the two beside it. The annotation is not imported in the Java file. It is in a text fence. The array is the stand-in that `javac` can compile. The print order is the row order, so the output stays fixed. The lesson is not the order. The lesson is that each row is one case of the same rule. Reverse a row and the line order changes, and the sample breaks. A new class can use a new order. Here the three rows are fixed in this order.
+### A failure names the row
 
-| | Three copied methods | One method with rows |
+The assertion is the same `assertEquals` from the previous chapter. Expected is `sum`, and actual is `left + right`. On the row `"2,2,4"`, 4 and 4 match. If a row is wrong, such as `"2,2,5"`, that invocation's message shows expected 5 and actual 4. The other rows do not stop because of it. That is the gain over three separate methods. Three methods can also show three results, but the rule lives in three places. Here the rule is one and the results are three.
+
+The default display name shows the arguments. You write a different name when the meaning of the columns is not clear from the arguments. In this chapter, 2, 2, and 4 are already clear. An extra name is not required.
+
+| | ParameterizedTest | Three copied methods |
 | --- | --- | --- |
-| What it is | The same if in three places | One if, three rows |
-| Syntax | Three methods, three names | `@ParameterizedTest` and `@CsvSource` |
-| When to use | When the rules really differ | When only the numbers change |
-| Speed or memory | Three bodies, and one edit can be missed | One body, one line per row |
-| Common pitfall | The third copy keeps the old rule | Two different rules in one table |
+| What it is | One method, many rows | The same rule in three places |
+| Syntax | `@CsvSource({"2,2,4", "0,5,5", "3,3,6"})` | Three `@Test` methods |
+| When to use | The inputs change and the rule stays | Each method has a different fact |
+| Speed or memory | Three invocations, one body | Three bodies, three edits |
+| Common pitfall | Reversing the column order | Leaving an old expected value in one copy |
 
-Pick one method with rows when the rule is the same and the numbers change, because one edit fixes every row. Do not call a different rule a copy. That one needs its own method.
+Choose `@ParameterizedTest` for rows, because the rule stays in one place and each row brings its own result. When the facts differ, keep a separate `@Test`, the way the sum and the exception were separate.
 
 ## Example
 
-The first program runs three rows through one method. Guess the three lines before you read the output.
+The method is below. The three rows are in `CsvSource`.
 
-```java RowChecks.java run
-public class RowChecks {
-    static String check(int left, int right, int expected) {
-        int actual = left + right;
-        if (actual == expected) {
-            return "pass";
-        }
-        return "fail: expected " + expected + " got " + actual;
-    }
+```java
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-    public static void main(String[] args) {
-        // one method runs three rows: 2+2, 0+5, and 3+3
-        int[][] rows = {
-            {2, 2, 4},
-            {0, 5, 5},
-            {3, 3, 6}
-        };
-        for (int[] row : rows) {
-            System.out.println(check(row[0], row[1], row[2]));
-        }
+class AddRows {
+    @ParameterizedTest
+    @CsvSource({"2,2,4", "0,5,5", "3,3,6"})
+    void adds(int left, int right, int sum) {
+        assertEquals(sum, left + right);
     }
 }
 ```
 
-**Expected output**
+The first row matches 2 and 2 with 4. The second matches 0 and 5 with 5. The third matches 3 and 3 with 6. The body is the same for all three.
+
+The lines below are a lesson sample. Guess the sum of the third row.
 
 ```output
-pass
-pass
-pass
+adds(2, 2, 4): pass
+adds(0, 5, 5): pass
+adds(3, 3, 6): pass
 ```
 
-The first row is `2 + 2` and 4. The second is `0 + 5` and 5. The third is `3 + 3` and 6. All three say `pass` because the sum matches expected. The real annotations are this text.
+Three invocations pass in this lesson sample. Each line shows the arguments, so the row has its own name. This is not a table from a company. If one row's expected value is wrong, only that line's result fails.
 
-```text
-@ParameterizedTest
-@CsvSource({
-  "2, 2, 4",
-  "0, 5, 5",
-  "3, 3, 6"
-})
-void adds(int left, int right, int expected) {
-}
-```
-
-The second program keeps the same three facts in three methods. Guess whether the lines are still three `pass` lines, before you read the output.
-
-```java CopiedChecks.java run
-public class CopiedChecks {
-    static String twoPlusTwo() {
-        if (2 + 2 == 4) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    static String zeroPlusFive() {
-        if (0 + 5 == 5) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    static String threePlusThree() {
-        if (3 + 3 == 6) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // three copied methods repeat the same kind of check
-        System.out.println(twoPlusTwo());
-        System.out.println(zeroPlusFive());
-        System.out.println(threePlusThree());
-    }
-}
-```
-
-**Expected output**
-
-```output
-pass
-pass
-pass
-```
-
-The output matches. The places do not. There are three bodies, so a mistake can be missed in three places. In the row program the `if` is one. That is the difference. The same `pass` does not make the copies the right shape.
-
-Try it yourself. The second row expects 9 and the sum stays 5. What are the three lines?
+Try it yourself. Change the third row to `"3,3,7"`. Which invocation fails, and why do the first two still run?
 
 :::answer
-The first is `pass`, the second is `fail: expected 9 got 5`, and the third is `pass`. The loop does not stop the next row. In the copied program only `zeroPlusFive` would change, and the second body can be missed. In one method, expected 9 is written in one place.
+adds(3, 3, 7) fails, because 3 + 3 is the actual value 6 and the expected value is 7. The first two rows are separate invocations. Each assert is its own, so they stay passing. The body is still one. Only the sum in that one string changed.
 :::
 
 ## Common mistakes
 
-- Copying the same `if` into three methods, then missing one edit.
-- Putting an add and a text compare in the same row table.
-- Treating zero as a new rule and giving it its own method.
-- Stopping the whole table's loop on a bad row, so the other rows hide.
-- Turning `@CsvSource` into a Java import when the jar is not on the classpath.
+- Copying three methods and leaving an old expected value in one of them.
+- Removing the quotes from a `@CsvSource` row.
+- Treating the order of `left`, `right`, and `sum` as different from the method.
+- Depending only on `junit-jupiter-api` and forgetting the params imports.
+- Treating one row's failure as a stop for the whole table.
 
 ## Summary
 
-- **One method.** The rule is written once. The rows change the numbers.
-- **Three rows.** `2+2=4`, `0+5=5`, and `3+3=6` give three `pass` lines.
-- **Own line.** A bad row fails only its line. The others stay `pass`.
-- **Copies.** Three methods can print the same output and slip in three places.
-- **`@CsvSource`.** The real list is text. Here the array is that list.
+- **One method.** `adds` writes the rule once: the sum is left plus right.
+- **Rows.** `@CsvSource({"2,2,4", "0,5,5", "3,3,6"})` supplies three invocations.
+- **Order.** The first value is left, the second is right, and the third is the expected sum.
+- **Separate result.** If one row fails, the other rows still run.
+- **Library.** `junit-jupiter` `5.11.4` also brings the params jar, where these annotations live.
 
-The next chapter is Parallel Runs. Two checks run at the same time, each keeps its own result, and the print is `a` then `b`.
+The next chapter is Parallel Runs. There each test stores its own result, not a shared counter.
 
 ## Practice
 
-1. Three copied methods say `pass`. Why keep the method with rows anyway?
+1. How does `"0,5,5"` split across the three parameters?
 
 :::answer
-The output matches today. Tomorrow the check will change, and one of the three bodies can stay old. In the rows the `if` is one, so one edit hits every row. `0 + 5` is not a new rule. It is only a row.
+CsvSource splits on the comma and builds three values. left is 0, right is 5, and sum is 5. assertEquals(5, 0 + 5) does the check. The order comes from the method signature. The quotes exist because the whole row is one string. These are not three copied methods.
 :::
 
-2. The third `@CsvSource` row is `3, 3, 6`. How many times does the method run, and what stays the same each time?
+2. If the row `"2,2,5"` fails, why does `"3,3,6"` not stop?
 
 :::answer
-The method runs three times, once per row. What stays the same is the rule: the sum equals expected. What changes is left, right, and expected. All three rows say `pass` because `3 + 3` is 6, `2 + 2` is 4, and `0 + 5` is 5.
+Each row is a separate invocation. 2 + 2 is the actual value 4 and the expected value is 5, so only that invocation fails. 3 + 3 matches the expected value 6, so that row stays a pass. A second assert inside one method stops at the first failure. Rows do not share that stop.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is a data-driven test?
+What do ParameterizedTest and CsvSource each do?
 ---
-It is one method that runs once per row. A row is the inputs plus the expected result. JUnit 5 writes it with `@ParameterizedTest` and `@CsvSource`. On this page an array holds those rows, because the jar is absent. `2+2=4`, `0+5=5`, and `3+3=6` give three `pass` lines. The rule is one. The numbers are three.
+ParameterizedTest tells the runner to call the method once per row, not once in total. CsvSource supplies those rows. In this example the rows are 2,2,4 and 0,5,5 and 3,3,6. The method adds takes left, right, and sum. assertEquals(sum, left + right) runs on every invocation. The rule sits once in the body.
 :::
 
 :::qa
-If three copied methods print the same output, what is wrong?
+When do you choose a parameterized test instead of three copied methods?
 ---
-The output matches today, so the mistake stays hidden. Tomorrow the `if` changes and you must edit three places, and one can be missed. The missed copy still passes when the new rule should fail. One method is one place. A row only changes the numbers.
+Choose it when the rule stays the same and the inputs change. One body keeps left plus right. The expected value changes only in the row string. In three copies, an old number can remain in one place. When the facts differ, such as a fee and an exception, separate Test methods should remain. Rows are for the case where only the numbers change.
 :::
 
 :::qa
-Why does a bad row not stop the other rows?
+If the column order is wrong, which value becomes the sum?
 ---
-The loop calls each row on its own and prints a separate line. If the second row fails, the first and third can stay `pass`. If the whole method returns on the first miss, the other cases hide. In this sample all three are right, so you see three `pass` lines. The shape still keeps each row apart.
+The order of the method parameters is the order of the columns. left is first, right is second, and sum is third. In the row 2,2,4 the third value is the expected sum. If you read the sum from the first place, 2 becomes the expected value and the assert compares the wrong pair. CsvSource does not write a heading. You read the order from the signature.
 :::
 
 :::qa
-Why is the zero row not its own method?
+Why is junit-jupiter-api alone not enough for these annotations?
 ---
-`0 + 5` is the same rule as `2 + 2`. Zero is not a new question. A separate method is for a new rule, such as an exception or text. Here expected is 5 and the sum is 5, so the line is `pass`. The three rows share one table so zero goes through the same check.
+ParameterizedTest and CsvSource live in the junit-jupiter-params jar. Depend only on the api and those imports are missing. junit-jupiter 5.11.4 as an aggregator brings the api, the engine, and params together. The scope stays test. You write the aggregator so the params jar is not forgotten.
 :::

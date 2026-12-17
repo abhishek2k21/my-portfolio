@@ -118,14 +118,12 @@
 <p><code>~/demo</code> mein <code>main</code> pe merge adhoora hai aur <code>menu.txt</code> unmerged hai. <code>UU</code> ka matlab dono ne file badli. Neeche ka text example output hai, live server nahi.</p>
 <figure class="code"><figcaption><span>see-conflict.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git status --short
 git diff --check</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>UU menu.txt
 menu.txt:1: leftover conflict marker</code></pre></figure>
-<p>Markers hata chuke ho. <code>add</code> stage 0 likhta hai. Neeche ka text example output hai, live server nahi.</p>
+<p>Markers hata chuke ho. <code>add</code> stage 0 likhta hai. </p>
 <figure class="code"><figcaption><span>mark-resolved.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git add menu.txt
 git diff --check
 git merge --continue</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[main 9f8e7d6] Merge branch 'feature/menu'</code></pre></figure>
 <p>Pehla output unmerged path aur leftover marker dikhata hai. Doosra tab aata hai jab koi unmerged path na bache aur merge commit ban jaaye. Rebase ho to continue command alag hai.</p>
 <p>Khud try karo. File save karne ke baad bhi status unmerged kyun rehta hai, aur rebase pe theirs kaun hai?</p>
@@ -180,14 +178,12 @@ git merge --continue</code></pre></figure>
 <p>In <code>~/demo</code>, a merge on <code>main</code> is unfinished and <code>menu.txt</code> is unmerged. <code>UU</code> means both sides changed the file. The text below is example output, not a live server.</p>
 <figure class="code"><figcaption><span>see-conflict.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git status --short
 git diff --check</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>UU menu.txt
 menu.txt:1: leftover conflict marker</code></pre></figure>
-<p>The markers are already gone. <code>add</code> writes stage 0. The text below is example output, not a live server.</p>
+<p>The markers are already gone. <code>add</code> writes stage 0. </p>
 <figure class="code"><figcaption><span>mark-resolved.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git add menu.txt
 git diff --check
 git merge --continue</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[main 9f8e7d6] Merge branch 'feature/menu'</code></pre></figure>
 <p>The first output shows an unmerged path and a leftover marker. The second appears when no unmerged path remains and the merge commit is written. During a rebase the continue command is different.</p>
 <p>Try it yourself. Why does status stay unmerged after you save the file, and who is theirs during a rebase?</p>

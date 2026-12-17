@@ -2,188 +2,158 @@
 title: "A Selenium Flow"
 slug: selenium-flow
 section: ui-automation
-description: "Ek Selenium check session, open, find, act, assert, aur quit hai. Text Login ho to pass, Register ho to fail."
+description: "Ek class session kholti hai, URL laati hai, button click karti hai, getText se naam check karti hai, aur quit karti hai."
 tags: ["selenium", "flow", "assert"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Sirf click kar dena yeh nahi batata ki button Login tha ya Register. Assert ke bina galat screen bhi pass dikh sakti hai. Interviewer chhe steps poochta hai aur yeh bhi ki quit fail par bhi kyun aata hai. Asli job mein login button ka text Login hona chahiye, aur Register us check ko fail karta hai. Is chapter mein koi browser start nahi hota, aur text source mein likha hota hai.
+Alag alag snippets se yeh nahi dikhta ki session, click, aur assert ek hi driver par chalte hain. Assert ke baad hi `quit` likhoge to fail par process reh jaayega. Interviewer poochta hai ki `getText` kya padhta hai aur `assertEquals` Register par kya karta hai. Asli job mein login ka flow ek class mein `get` se lekar `quit` tak likha hota hai, aur pass wali line dikhta hua naam hoti hai. Register aaye to assert ruk jaata hai, print nahi hota.
 
 ## Definition
 
-Ek Selenium check chhe steps ka silyara hai: session, open, find, act, assert, aur quit. English mein isi order ko Selenium flow kehte hain. Session baat banata hai. Open URL laata hai. Find element dhoondhta hai. Act click ya type karta hai. Assert result padhta hai. Quit session band karta hai.
+Selenium flow woh ek class hai jo session banati hai, URL kholti hai, element dhoondhti hai, click karti hai, dikhta hua text check karti hai, aur session band karti hai. English mein ise end to end flow kehte hain. Beech ke steps ek hi `driver` par chalte hain.
 
-Chhota example login button hai. Text `Login` ho to steps ke baad print `pass` hai. Text `Register` ho to print `fail` hai. Dono programs wahi chhe naam pehle likhte hain. Koi browser start nahi hota.
+Chhota example `LoginFlow` hai. Woh `--headless=new` ke saath `ChromeDriver` banati hai, `driver.get` se login URL kholti hai, `By.id("login-button")` par click karti hai, `getText` se naam padhti hai, aur `assertEquals("Meera", shown)` se check karti hai. `finally` mein `driver.quit` hota hai.
 
 ## How it works
 
-### Chhe steps ek order mein
+### Order isliye fixed hai
 
-Session pehle hai kyunki find ko ek jagah chahiye. Open uske baad hai kyunki bina URL ke page hai hi nahi. Find locator lagata hai. Locator pehle chapter ki string hai. Act us element par kaam karta hai, jaise click. Assert padhta hai ki jo dikha woh expected tha ya nahi. Quit aakhri step hai taaki process reh na jaaye. Is chapter mein koi browser start nahi hota. Steps ke naam print hote hain. Chrome khulta nahi. Koi command output nahi hai. Text ek fixed string hai, screen se pada hua shabd nahi.
+Session ke bina `get` ke paas browser nahi hota. `get` ke bina page par button nahi hota. Button ke bina click bekaar hai. Click ke bina naam wala text aata hi nahi, is lesson ki page par. `getText` ke bina aap sirf click kar chuke hote ho, aur yeh nahi jaante ki screen par Meera hai ya Register. `quit` ke bina process reh jaata hai. Isliye `LoginFlow` yeh order ek method mein likhti hai: options, driver, `get`, `findElement` aur `click`, `getText`, `assertEquals`, `quit`.
 
-Order ulat doge to kaam chalta hi nahi. Assert se pehle act nahi hua to padhne ko naya result nahi milta. Find se pehle open nahi hua to element kahan se aayega. Quit ko beech mein rakh doge to baaki steps band session par chalenge. Isliye dono programs hamesha wahi chhe lines pehle likhte hain. Saatvi line result hai. Woh step ka naam nahi hai. Woh pass ya fail hai.
+Page object ne yeh steps chhupa kar `signIn` bana diye the. Flow chapter unhe khol kar dikhata hai, taaki aap dekh sako ki click ke baad ka padhna alag step hai. Baad ki suite `signIn` call karegi. Yahan ek class poora raasta dikhati hai, kyunki pehli dafa order galat ho to baad ka split bhi galat padhta hai. `sendKeys` is flow mein nahi hai. Lesson ki page click ke baad naam text ki tarah dikhati hai.
 
-### Assert click se alag hai
+### getText wahi padhta hai jo dikhta hai
 
-Act sirf yeh kehta hai ki click hua. Click Register button par bhi ho sakta hai. Check ka sawal yeh hai ki button ka text `Login` hai ya nahi. Assert wahi sawal hai. Pehle program mein text `Login` hai, isliye `equals` sach hai aur print `pass` hai. Doosre program mein text `Register` hai. `equals` jhooth hai aur print `fail` hai. Click dono mein ho chuka maan lo. Farq assert ka hai. Bina assert ke dono programs pass dikhte, kyunki dono ne act kar liya. Wahi galat green hai.
+`driver.findElement(By.id("name")).getText()` element ka visible text lautaata hai. Input ke andar type ki hui value yahan nahi padi. Woh value `getAttribute("value")` se aati hai, aur yeh flow woh read nahi hai. Yahan click ke baad page naam ko text bana kar dikhati hai, isliye `getText` sahi read hai. Meera dikhe to string `Meera` hai. Register dikhe to string `Register` hai. Dono product ke text hain. Test andaaza nahi lagati.
 
-Text compare `equals` se hota hai. Letters milne chahiye. `login` chhota aur `Login` bada alag hain. Is lesson mein expected word `Login` hai, capital L ke saath. Register usse match nahi karta, isliye fail seedha hai. Yahan koi browser text nahi padhta. Aap string source mein dete ho taaki output har run par same rahe.
+`assertEquals("Meera", shown)` pehla argument expected hai aur doosra actual hai. Order ulta karoge to message bhi ulta padhega. JUnit 5 fail par `org.opentest4j.AssertionFailedError` throw karta hai. Message `expected: <Meera> but was: <Register>` jaisa hota hai jab actual Register ho. Pass par exception nahi hoti, aur agli line `System.out.println(shown)` `Meera` print karti hai. Fail par println chalta hi nahi, kyunki exception usse pehle method se bahar nikal jaati hai.
 
-### Quit fail par bhi
+### finally quit ko fail se bachata hai
 
-Fail ka matlab session ki zaroorat khatam ho gayi, yeh nahi ki process band ho gaya. Quit dono results ke baad aana chahiye. Is print mein quit chhe steps ke andar hai, aur pass ya fail uske baad ki line hai. Padhte waqt aap pehle poora flow dekhte ho, phir result. Asli run mein quit assert ke baad aata hai, aur fail par bhi aata hai. Lesson wahi baat dikhati hai. Quit ko sirf pass wali line par mat rakho. Register wale program mein bhi quit print hota hai, phir fail.
+`assertEquals` throw kare to `try` ka baaki hissa skip ho jaata hai. `finally` phir bhi chalta hai, isliye `driver.quit()` fail par bhi session band karta hai. `quit` ko println ke baad likhoge, `try` ke bahar nahi, to Register wali run process chhod degi. Agli class purani window padh sakti hai. Flow ka ant tabhi saaf hai jab pass aur fail dono `quit` tak pahunchen.
 
-Session setup wale chapter ka hi session hai. Yahan nayi driver line nahi hai. Flow un steps ko ek check mein jodta hai. Page object pichhla chapter hai. Wahan `signIn` in steps ko andar chhupa sakta hai. Test phir bhi assert ka result padhega. Is file mein steps khule hain taaki order dikhe.
+Ek hi `driver` poori class mein hai. Beech mein naya `ChromeDriver` mat banao. Naya driver nayi window hai, aur pehli window ka click doosri window ke text se match nahi karega. `getCurrentUrl` is flow ka assert nahi hai. URL sahi ho aur text Register ho to bhi check fail honi chahiye, kyunki user naam padhta hai, URL nahi.
 
-### Pass aur fail alag bugs hain
+### Pass ek line hai, fail ek exception hai
 
-`pass` ka matlab text `Login` tha. `fail` ka matlab text `Register` tha. Dono ko ek hi ticket mat banao. Register wala fail product ka galat button ho sakta hai, ya galat expected word. Pehle actual text dekho. Yahan actual source mein likha hai, isliye wajah saaf hai. Asli screen par actual woh hota hai jo element par likha hai. Is lesson mein woh string `Register` hai. Locator galat ho to find hi fail hota. Yahan find step print hota hai, par alag error nahi, kyunki text mil gaya. Assert ne use Login se match nahi kiya.
+Pass ka sample `Meera` hai, kyunki println wahi string deta hai jo assert ne accept ki. Fail ka sample exception ki pehli line hai. Dono ko ek hi shabd `pass` ya `fail` mat bana dena. Shabd chhupa deta hai ki actual kya tha. Exception actual likhta hai. Kal koi log padhega to use Meera aur Register dono dikhenge, bina aapke phone ke.
 
-Agar aap fail par quit chhod do to agla check Register wali screen dekh sakta hai aur apna pass chura sakta hai. Isliye flow ka aakhri step hamesha quit hai, result se pehle band karna. Print mein result aakhri line hai taaki aap use turant dekho. Band karne ka naam usse upar hai.
-
-| | Poora flow | Sirf click |
+| | quit in finally | quit after println |
 | --- | --- | --- |
-| Kya hai | Session se quit tak, beech mein assert | Act, bina result ke |
-| Syntax | Chhe naam, phir pass ya fail | Ek click line |
-| Kab use karo | Jab button ka text check ho | Is lesson mein kaafi nahi |
-| Speed ya memory | Quit process chhodta hai | Session khula reh sakta hai |
-| Common pitfall | Quit sirf pass par rakhna | Register par bhi green dikh jaana |
+| Kya hai | Session ka ant jo fail par bhi chalta hai | Ant jo sirf pass par chalta hai |
+| Syntax | `finally { driver.quit(); }` | `println` ke baad `driver.quit()` |
+| Kab use karo | Har flow ka ant | Kabhi nahi, jab assert throw kar sake |
+| Speed ya memory | Fail par bhi process nahi rehta | Fail par process khada rehta hai |
+| Common pitfall | Quit ke baad usi driver par get | Register wali run window chhod deti hai |
 
-Poora flow chuno. Assert text `Login` maangta hai, aur quit fail par bhi chalta hai. Sirf click galat button ko bhi pass bana deta hai.
+`quit` ko `finally` mein chuno, kyunki `assertEquals` Register par throw karta hai aur println ke baad wala `quit` us run mein chalta hi nahi.
 
 ## Example
 
-Pehla program button ka text Login rakhta hai. Aakhri line se pehle guess karo.
+`LoginFlow` session, `get`, find, click, `getText`, assert, aur `quit` ek class mein karti hai.
 
-```java LoginPass.java run
-public class LoginPass {
+```java
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class LoginFlow {
     public static void main(String[] args) {
-        // button text is Login, so the check passes after the six steps
-        String[] steps = {"session", "open", "find", "act", "assert", "quit"};
-        for (String step : steps) {
-            System.out.println(step);
-        }
-        String text = "Login";
-        if (text.equals("Login")) {
-            System.out.println("pass");
-        } else {
-            System.out.println("fail");
+        // one session: open, click, read the visible name, quit
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new");
+        WebDriver driver = new ChromeDriver(options);
+        try {
+            driver.get("https://example.com/login");
+            driver.findElement(By.id("login-button")).click();
+            String shown = driver.findElement(By.id("name")).getText();
+            assertEquals("Meera", shown);
+            System.out.println(shown);
+        } finally {
+            driver.quit();
         }
     }
 }
 ```
 
-**Expected output**
+Text Meera ho to kaun si line print hogi, aur text Register ho to kaun sa error aayega? Pehle guess karo. Dono blocks sample hain.
 
 ```output
-session
-open
-find
-act
-assert
-quit
-pass
+Meera
 ```
-
-Loop chhe naam usi order mein likhta hai. Text `Login` expected se milta hai, isliye aakhri line `pass` hai. Koi browser start nahi hua. Text source ki string hai. Yeh command output nahi hai.
-
-Doosra program wahi steps chalata hai, par text Register hai. Aakhri line se pehle guess karo.
-
-```java RegisterFail.java run
-public class RegisterFail {
-    public static void main(String[] args) {
-        // button text is Register, so the login check fails
-        String[] steps = {"session", "open", "find", "act", "assert", "quit"};
-        for (String step : steps) {
-            System.out.println(step);
-        }
-        String text = "Register";
-        if (text.equals("Login")) {
-            System.out.println("pass");
-        } else {
-            System.out.println("fail");
-        }
-    }
-}
-```
-
-**Expected output**
 
 ```output
-session
-open
-find
-act
-assert
-quit
-fail
+org.opentest4j.AssertionFailedError: expected: <Meera> but was: <Register>
 ```
 
-Steps pehle program jaise hi hain, quit samet. `Register` `Login` se match nahi karta, isliye `fail` hai. Act ho chuka hai. Assert ne use rok diya. Koi browser start nahi hota. Dono files ka farak sirf text ki string hai.
+Pehla sample tab hai jab `getText` `Meera` de. `assertEquals` chup rehta hai, aur println wahi naam likhta hai. Doosra sample tab hai jab `getText` `Register` de. Assert throw karta hai, println nahi chalta, aur message expected aur actual dono dikhata hai. `finally` dono samples ke peeche `driver.quit()` chalata hai. Driver doosri baar `get` ke liye use nahi hota.
 
-Khud try karo. Text `login` ho, chhote L se. Aakhri line kya hogi?
+Khud try karo. `assertEquals` ke arguments ulta kar do, actual pehle aur expected baad mein. Register wali message kaun sa shabd pehle dikhayegi?
 
 :::answer
-`fail`. `equals` letters aur case dono dekhta hai. `login` aur `Login` alag hain. Steps phir bhi chhe honge, quit samet. Case ka farak bhi assert ka fail hai, click ka pass nahi.
+Message expected aur actual ko arguments ke order se leti hai. `assertEquals(shown, "Meera")` Register ko expected dikha degi aur Meera ko actual. Padhne wala ulta samjhega. Expected pehle rakho: `assertEquals("Meera", shown)`. `getText` actual hai, kyunki woh screen se aaya.
 :::
 
 ## Common mistakes
 
-- Click ko hi pass maan lena, bina text `Login` se milaye.
-- Quit ko sirf pass wali line par rakhna, Register wale run mein chhod dena.
-- Steps ka order badal dena, jaise find se pehle act.
-- `login` aur `Login` ko same maan lena.
-- Sochna ki is chapter ne Chrome khola. Text source mein hai, screen par nahi.
+- `quit` ko println ke baad rakhna, taaki assert ki exception use chhod de.
+- `getText` ki jagah input ki `value` attribute padhna, jab lesson ka naam visible text ho.
+- `assertEquals` mein actual ko pehle aur expected ko baad mein rakh dena.
+- Beech mein doosra `new ChromeDriver` bana dena, taaki click aur text alag windows par hon.
+- Fail ko sirf shabd `fail` se chhupa dena, bina Register actual ke.
 
 ## Summary
 
-- **Chhe steps.** Ek check session, open, find, act, assert, aur quit hai.
-- **Assert.** Woh text padhta hai. Sirf click Register ko bhi pass bana sakta hai.
-- **Login.** Text `Login` ho to chhe lines ke baad `pass` aata hai.
-- **Register.** Text `Register` ho to wahi steps chalte hain aur aakhri line `fail` hoti hai.
-- **Quit.** Band karna fail par bhi hota hai, taaki agla check purani screen na dekhe.
+- **Ek class.** `LoginFlow` options se lekar `quit` tak ek hi driver par chalti hai.
+- **Click.** `findElement(By.id("login-button")).click()` login dabata hai.
+- **Text.** `getText` woh naam padhta hai jo click ke baad dikhta hai.
+- **Assert.** `assertEquals("Meera", shown)` Register par `AssertionFailedError` deta hai.
+- **Finally.** `driver.quit` pass aur fail dono ke baad session band karta hai.
 
-Agla chapter A Playwright Flow hai. Wahan action se pehle wait khud lagti hai.
+Agle chapter mein A Playwright Flow aayega, jahan locator khud wait karta hai.
 
 ## Practice
 
-1. Button ka text `Login` hai. Print ki aakhri do lines kya hain, aur unse pehle kaun sa step aata hai?
+1. `LoginFlow` ke steps ka order kya hai, `get` se lekar print tak?
 
 :::answer
-Aakhri do lines `quit` aur `pass` hain. Quit se pehle assert aata hai. Pass isliye hai kyunki text `Login` se milta hai. Quit result se pehle ka step hai, taaki session band dikhe.
+`driver.get` login URL kholta hai, phir `By.id("login-button")` par click hota hai, phir `By.id("name")` ka `getText` string `shown` mein aata hai, phir `assertEquals("Meera", shown)` chalta hai, aur pass par println `Meera` likhta hai. `quit` `finally` mein hai, print ke baad ki khuli line par nahi.
 :::
 
-2. Text `Register` ho aur koi assert na ho. Flow kyun fail maangta hai?
+2. Text Register ho to println kyun nahi chalta?
 
 :::answer
-Act Register par bhi ho jaata hai, isliye sirf click green dikhayega. Assert `Login` maangta hai aur `Register` match nahi karta, isliye line `fail` hai. Quit phir bhi print hota hai. Galat button ko pass mat kehna.
+`assertEquals("Meera", shown)` `AssertionFailedError` throw karta hai, aur message `expected: <Meera> but was: <Register>` hota hai. Exception println se pehle method se bahar nikal jaati hai. `finally` phir bhi `driver.quit()` chalata hai, isliye process nahi rehta. Print tabhi hota hai jab actual Meera ho.
 :::
 
 ## Interview Q&A
 
 :::qa
-Ek Selenium check ke steps kya hain?
+Selenium flow ki ek class mein kaun se steps hote hain?
 ---
-Steps session, open, find, act, assert, aur quit hain. Session baat banata hai, open URL laata hai, find element dhoondhta hai, act kaam karta hai, assert result padhta hai, aur quit session band karta hai. Order ulat ho to baad ka step ke paas page ya element nahi hota. Is chapter mein yeh naam print hote hain. Koi browser start nahi hota.
+`ChromeOptions` par `--headless=new` lagta hai, `new ChromeDriver(options)` session banata hai, `driver.get` URL kholta hai, `findElement` click karta hai, `getText` visible naam padhta hai, aur `assertEquals` use Meera se milata hai. `finally` mein `driver.quit` session band karta hai. Ek hi driver poora raasta chalata hai.
 :::
 
 :::qa
-Assert click se alag kyun hai?
+getText assert ke liye kyun hai?
 ---
-Click sirf yeh kehta hai ki action hua. Woh Register button par bhi ho sakta hai. Assert poochta hai ki text Login hai ya nahi. Login par pass aata hai aur Register par fail. Bina assert ke dono click pass dikhte. Wahi galat green hai.
+`getText` element ka visible text lautaata hai, woh text jo user click ke baad padhta hai. Is lesson mein naam text hai, input ki value nahi. Meera aaye to assert chup rehta hai aur println wahi likhta hai. Register aaye to assert actual ko message mein likh kar throw karta hai. URL ka check is naam ki jagah nahi le sakta.
 :::
 
 :::qa
-Quit fail par bhi kyun chalta hai?
+assertEquals ke arguments ka order kyun matter karta hai?
 ---
-Fail session ko band nahi karta. Process khada reh sakta hai aur agla check Register wali screen padh sakta hai. Isliye quit dono results ka hissa hai. Is print mein quit chhe naam mein hai aur pass ya fail uske baad aata hai. Asli run mein band karna assert ke baad hota hai, fail par bhi.
+Pehla argument expected hai aur doosra actual hai. `assertEquals("Meera", shown)` fail par `expected: <Meera> but was: <Register>` likhta hai. Arguments ulta karoge to Register expected dikhega aur Meera actual. Log padhne wala ulta bug likhega. Expected hamesha pehle rakho, `getText` ka result baad mein.
 :::
 
 :::qa
-Yeh flow browser kyun nahi kholta?
+Fail par quit kaise chalta hai?
 ---
-Button ka text source mein likha hai, taaki output har run par same rahe. Classpath par Selenium ka jar nahi hai, isliye koi driver import nahi hota. Program steps aur pass ya fail print karta hai. Yeh command output nahi hai. Aap apni machine par asli session chalaoge. Yeh build nahi.
+`assertEquals` throw kare to `try` ka baaki hissa skip hota hai, println bhi. `finally` uske baad bhi chalta hai, isliye `driver.quit()` Register wali run mein bhi session band karta hai. `quit` ko println ke baad likhoge to woh line chalegi hi nahi. Process reh jaayega aur agli class purani window padh sakti hai.
 :::

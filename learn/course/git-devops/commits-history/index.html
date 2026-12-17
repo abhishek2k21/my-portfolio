@@ -119,17 +119,15 @@
 <p><code>~/demo</code> ek local repo hai jisme <code>main</code> aur <code>feature/menu</code> hon. Hashes aapke repo mein alag honge. Neeche ka text example output hai, live server nahi.</p>
 <figure class="code"><figcaption><span>read-log.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git log --oneline --graph --decorate -5
 git show --stat --oneline -1</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>* a1b2c3d (HEAD -&gt; main) Add menu cache
 * d4e5f6a Fix empty cart
 * c7d8e9f Start order service
 a1b2c3d Add menu cache
  menu.txt | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)</code></pre></figure>
-<p>Teen dots merge-base se feature tak diff karte hain. Neeche ka text example output hai, live server nahi.</p>
+<p>Teen dots merge-base se feature tak diff karte hain. </p>
 <figure class="code"><figcaption><span>diff-range.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git merge-base main feature/menu
 git diff main...feature/menu</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>c7d8e9f0123456789abcdef0123456789abcdef01
 diff --git a/menu.txt b/menu.txt
 index 1111111..2222222 100644
@@ -192,17 +190,15 @@ index 1111111..2222222 100644
 <p><code>~/demo</code> is a local repo that has <code>main</code> and <code>feature/menu</code>. The hashes will differ in your repo. The text below is example output, not a live server.</p>
 <figure class="code"><figcaption><span>read-log.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git log --oneline --graph --decorate -5
 git show --stat --oneline -1</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>* a1b2c3d (HEAD -&gt; main) Add menu cache
 * d4e5f6a Fix empty cart
 * c7d8e9f Start order service
 a1b2c3d Add menu cache
  menu.txt | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)</code></pre></figure>
-<p>Three dots diff from the merge base to the feature. The text below is example output, not a live server.</p>
+<p>Three dots diff from the merge base to the feature. </p>
 <figure class="code"><figcaption><span>diff-range.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git merge-base main feature/menu
 git diff main...feature/menu</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>c7d8e9f0123456789abcdef0123456789abcdef01
 diff --git a/menu.txt b/menu.txt
 index 1111111..2222222 100644

@@ -88,7 +88,7 @@ demo-web   1/1     Running   0          12s
 
 `1/1` means the one requested container is ready. AGE is a sample number.
 
-`describe` shows the reason past the status word. The text below is example output. kubectl is not running here.
+`describe` shows the reason past the status word.
 
 ```output
 Name:         demo-web

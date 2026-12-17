@@ -1,165 +1,197 @@
 ---
-title: "ActiveMQ and JMS"
+title: "ActiveMQ"
 slug: activemq
 section: nosql-kafka
-description: "A queue gives each message to one consumer. A topic gives each message to every subscriber already connected. Interviews still say JMS. No broker process is running."
+description: "A JMS queue gives one message to one consumer. A topic gives open to every consumer that already subscribed."
 tags: ["activemq", "jms", "queue", "topic"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-If two workers sit on one queue, `fee` should go to one and `tax` to the other. If you give both messages to both workers, the bill can be created twice. `open` should reach every subscriber who is connected now, and someone who arrives later does not get the old `open`. An interviewer asks for queue and topic as separate words, and still says the name JMS. Where you'll see this in a real job, one queue hands out one message at a time, and a topic copies only to the people who are connected.
+When two workers sit on one queue, `fee` should reach one of them, or the bill can be built twice. `open` should reach every consumer that subscribed before the send. An interviewer asks for queue and topic as separate ideas, and often still says JMS. Where you'll see this in a real job, `desk.billing` gives one message to one consumer, and `desk.status` gives a copy of `open` to every connected subscriber.
 
 ## Definition
 
-ActiveMQ is a JMS broker. A queue delivers each message to one consumer. A topic delivers each message to every subscriber already connected. Interviews still say JMS. The newer name is Jakarta Messaging. In English a queue is point-to-point and a topic is publish-subscribe.
+ActiveMQ is a JMS broker. A queue gives each message to one consumer. A topic gives each message to the consumers that already subscribed. In English a queue is point-to-point and a topic is publish-subscribe. Interviews still say JMS. The newer package name is Jakarta Messaging. The client in this chapter shows the classic `javax.jms` calls.
 
-A small example: one queue, two messages, two consumers. The print is `A:fee` and `B:tax`. One topic publish of `open` gives both connected subscribers `A:open` and `B:open`.
+A small example: the body `fee` on the queue `desk.billing` reaches one consumer. The body `open` on the topic `desk.status` reaches both consumers that were already attached.
 
 ## How it works
 
-### A queue gives the message to one
+### Connection, session, and destination
 
-A JMS queue is point-to-point. There are two messages, `fee` and `tax`. There are two consumers, A and B. A receives `fee`. B receives `tax`. One message does not go to two consumers. That is the ActiveMQ queue rule, and a RabbitMQ queue also gives one message to one consumer. The difference is that RabbitMQ routes through an exchange and a binding. The ActiveMQ queue sentence in an interview is direct: one message, one consumer.
+`ActiveMQConnectionFactory` takes the broker URL. `tcp://localhost:61616` is the classic OpenWire port. `createConnection` builds the connection. `connection.start()` begins delivery. Without start, a consumer keeps waiting on `receive` even after the producer has sent the message. Start belongs before the receive. In this sample, start comes before the session.
 
-If you give both messages to both consumers, `fee` can be processed twice. The assignment is one each for that reason. A Kafka consumer group also splits partitions, but the log stays. Here the message leaves the queue after one consumer takes it. A new worker will not replay the old `fee`. If you need replay, use a log. If one piece of work should go to one pair of hands, use a queue.
+`createSession(false, Session.AUTO_ACKNOWLEDGE)` sets two things. `false` means the session is not transacted, so each send gives its message to the broker at once. `AUTO_ACKNOWLEDGE` means the session acknowledges the delivery when `receive` returns successfully. You do not write `basicAck` here. The manual ack belongs to the RabbitMQ chapter. Here the session mode does that job.
 
-### A topic gives it to the people who are connected
+A destination has two shapes. `createQueue("desk.billing")` creates a queue. `createTopic("desk.status")` creates a topic. A producer is built with `createProducer` on that destination. `createTextMessage("fee")` turns the body into a text message. `send` carries it to the broker. A consumer is attached with `createConsumer` on the same destination. `receive(1000)` waits one second for a message. When the time ends and no message is there, the call returns `null`.
 
-A JMS topic is publish-subscribe. There is one publish, `open`. A and B are both already connected, so both receive `open`. That is a copy, not a split. A queue would give `open` to one and leave the other empty. Take a topic when every online subscriber should hear the same news, such as a status. Take a queue when the work should be split.
+### A queue gives the message to one consumer
 
-A late subscriber does not see the old topic message unless a durable subscription was set up. This chapter does not build one. The subscriber who is connected at publish time gets a copy. The one who arrives later does not get that old `open`. Durable means the broker remembers that subscriber's name and keeps messages during the disconnect. That setup is separate. Here both were already connected, so both lines are `open`.
+A queue is point-to-point. One `fee` does not reach two consumers. The broker gives the message to one of them. The other consumer does not see that same `fee`. Two messages are two deliveries, and each delivery is taken by one consumer. If you give both messages to both workers, `fee` can be processed twice. Choose a queue when the work should go to one hand.
 
-### JMS and Jakarta Messaging
+A message waits on the queue until some consumer takes it. A consumer that connects later can still receive a pending `fee`, until the message expires. That is a large difference from a topic. A topic does not hand the old `open` to a late subscriber on its own.
 
-The old name is JMS, Java Message Service. The newer name is Jakarta Messaging. Interviews still say JMS. They are one idea: a queue gives to one, and a topic gives to everyone connected. ActiveMQ is the name of a broker that keeps these two destinations. RabbitMQ is not a JMS broker. It works with an exchange, a binding, and an ack. The queue result is similar. The way of routing differs. The topic result is similar in an ActiveMQ topic and a RabbitMQ fanout, when the subscribers are already bound. A RabbitMQ topic exchange is a pattern. An ActiveMQ topic is a destination. The names match. The object differs.
+In the sample, one consumer reads `fee` from `desk.billing`. A second consumer does not print a second copy of that message, because no copy is made. Storing `A:fee` and `B:fee` in two arrays does not show this rule. A real client brings one body back from `receive`.
 
-| | ActiveMQ queue | ActiveMQ topic | RabbitMQ |
-| --- | --- | --- | --- |
-| What it is | One message, one consumer | A copy for every connected subscriber | Exchange, binding, then a queue |
-| Syntax | `A:fee` and `B:tax` | `A:open` and `B:open` | empty after the ack |
-| When to use | Two workers, separate work | Everyone online should hear `open` | Route by a key or a pattern |
-| Speed or memory | The message leaves after one take | Copies only for current subscribers | The ack removes the message |
-| Common pitfall | Giving both messages to both | A late subscriber expects the old `open` | Calling it a replay log |
+### A topic delivers only when the subscriber is already attached
 
-Which one should you pick? If the work should go one each to two workers, pick an ActiveMQ queue, or a RabbitMQ queue when the route is a key. If every connected subscriber should hear the same news, pick an ActiveMQ topic. If a later subscriber must see the old message, that needs a durable subscription, and this chapter does not build one. If you need a replay log, pick Kafka.
+A topic is publish-subscribe. `createConsumer` subscribes on the topic. Both consumers exist before the send, so both receive `open`. This is not a split. These are two copies. On a queue, one consumer would take `open` and the other could see `null`. Choose a topic when every online listener needs the same news, such as one status.
 
-The comment says `concept-model`. There are two arrays. No ActiveMQ process is running. No JMS connection is open. There is no durable subscription code.
+A consumer that subscribes after the send misses `open`. The broker does not hold it for that consumer. A durable subscription is a separate setup, in which the broker remembers the subscriber's name. This chapter does not create a durable subscription. Here both consumers are attached first, so both lines are `open`.
+
+`AUTO_ACKNOWLEDGE` applies to each consumer's own copy. One consumer's receive does not acknowledge the other copy. Each needs its own `receive`. One `receive` does not return the other subscriber's body.
+
+| | Queue | Topic |
+| --- | --- | --- |
+| What it is | One message to one consumer | A copy for every subscribed consumer |
+| Syntax | `createQueue("desk.billing")` | `createTopic("desk.status")` |
+| When to use | One worker processes `fee` | Every online listener hears `open` |
+| Speed or memory | One delivery, then the message leaves the queue | A separate copy for each subscriber |
+| Common pitfall | Giving the same `fee` to both consumers | Subscribing after the send |
+
+Choose a queue when one consumer should take the work, and choose a topic when every already attached listener should hear the same news, because a queue gives one delivery and a topic gives copies.
+
+This page does not start a broker.
 
 ## Example
 
-One queue holds two messages. Will A receive both, or one? Guess.
+One `fee` goes to the queue `desk.billing`. Guess whether `receive` will show `fee` or a second copy will also be built, before you read the result.
 
-```java QueueSplitDemo.java run
-public class QueueSplitDemo {
-    public static void main(String[] args) {
-        // concept-model: one queue, two consumers, each message goes to one of them.
-        String[] messages = {"fee", "tax"};
-        String[] consumers = {"A", "B"};
-        for (int i = 0; i < messages.length; i++) {
-            System.out.println(consumers[i] + ":" + messages[i]);
-        }
+```java
+import javax.jms.Connection;
+import javax.jms.ConnectionFactory;
+import javax.jms.MessageConsumer;
+import javax.jms.MessageProducer;
+import javax.jms.Queue;
+import javax.jms.Session;
+import javax.jms.TextMessage;
+import org.apache.activemq.ActiveMQConnectionFactory;
+
+public class QueueFee {
+    public static void main(String[] args) throws Exception {
+        ConnectionFactory factory = new ActiveMQConnectionFactory("tcp://localhost:61616");
+        Connection connection = factory.createConnection();
+        connection.start();
+        Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
+        Queue queue = session.createQueue("desk.billing");
+        MessageProducer producer = session.createProducer(queue);
+        MessageConsumer consumer = session.createConsumer(queue);
+        producer.send(session.createTextMessage("fee"));
+        TextMessage message = (TextMessage) consumer.receive(1000);
+        System.out.println(message.getText());
     }
 }
 ```
 
-Is A's line `fee` or `tax`? Guess.
-**Expected output**
+The result below is a sample.
 
 ```output
-A:fee
-B:tax
+fee
 ```
 
-A receives the first message, `fee`. B receives the second, `tax`. No consumer takes both. This is point-to-point. A RabbitMQ queue also gives one message to one consumer. No exchange printed here. Only the split did.
+The factory is built from `tcp://localhost:61616`. `start` opens delivery. The session is not transacted, and the mode is `AUTO_ACKNOWLEDGE`. The producer sends `fee` on the queue `desk.billing`. One consumer reads that text with `receive`. A second consumer is not in this code, because this message is one delivery. Another hand will not see this same `fee`.
 
-One topic publish is `open`. Will B receive `open`, or stay empty? Guess.
+Two consumers are already subscribed on the topic. Guess whether both will receive `open` or only one will, before you read the next result.
 
-```java TopicFanDemo.java run
-public class TopicFanDemo {
-    public static void main(String[] args) {
-        // concept-model: one topic publish reaches both connected subscribers.
-        String message = "open";
-        String[] subscribers = {"A", "B"};
-        for (String name : subscribers) {
-            System.out.println(name + ":" + message);
-        }
+```java
+import javax.jms.Connection;
+import javax.jms.ConnectionFactory;
+import javax.jms.MessageConsumer;
+import javax.jms.MessageProducer;
+import javax.jms.Session;
+import javax.jms.TextMessage;
+import javax.jms.Topic;
+import org.apache.activemq.ActiveMQConnectionFactory;
+
+public class TopicOpen {
+    public static void main(String[] args) throws Exception {
+        ConnectionFactory factory = new ActiveMQConnectionFactory("tcp://localhost:61616");
+        Connection connection = factory.createConnection();
+        connection.start();
+        Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
+        Topic topic = session.createTopic("desk.status");
+        MessageConsumer first = session.createConsumer(topic);
+        MessageConsumer second = session.createConsumer(topic);
+        MessageProducer producer = session.createProducer(topic);
+        producer.send(session.createTextMessage("open"));
+        TextMessage left = (TextMessage) first.receive(1000);
+        TextMessage right = (TextMessage) second.receive(1000);
+        System.out.println(left.getText());
+        System.out.println(right.getText());
     }
 }
 ```
 
-Is the second line `B:open` or `B:tax`? Guess.
-**Expected output**
-
 ```output
-A:open
-B:open
+open
+open
 ```
 
-One publish reached both connected subscribers. A and B both see `open`. This is a copy. A queue would have been one line. A late subscriber is not on this list. No durable subscription was built, so someone who arrives later will not see this `open`. No broker process ran.
+`first` and `second` are attached with `createConsumer` before the send. The producer sends `open` on the topic `desk.status`. Both `receive` calls read their own copy. Both lines are `open`. This is not a queue-style split. A consumer created after the send does not receive this old `open`.
 
-Try it yourself. C connects after the publish, without a durable subscription. Will C see `open`?
+Try it yourself. Two consumers sit on `desk.billing` and one `fee` is sent. How many consumers print `fee`?
 
 :::answer
-No. A topic does not give the old message to a subscriber who was not connected at publish time, unless a durable subscription was set up. This chapter does not build that subscription. A and B were already connected, so they received `open`. C will not.
+One consumer prints it. A queue gives one message to one consumer. The other consumer does not get a copy of that `fee`. On a topic both would print `fee`, if both had subscribed before the send. The destination here is a queue, so there is one delivery.
 :::
 
 ## Common mistakes
 
-- Giving both consumers both `fee` and `tax` on a queue. One message belongs to one consumer.
-- Treating a topic as a queue. `open` reaches both connected subscribers, not one.
-- Expecting a late subscriber to receive the old `open`. No durable subscription was built in this chapter.
-- Calling JMS and Jakarta Messaging two different products. The newer name is new. The idea is the same.
-- Calling an ActiveMQ topic a RabbitMQ topic exchange. One is a destination. The other is a pattern.
+- Giving the same `fee` to two consumers on a queue. The bill can be built twice.
+- Creating the topic consumer after the send. It misses `open`.
+- Forgetting `connection.start()`. `receive` keeps waiting even after the message has arrived.
+- Treating `AUTO_ACKNOWLEDGE` as a manual `basicAck` call like RabbitMQ. Here the session acknowledges after `receive`.
+- Expecting a late subscriber to receive the old `open` without a durable subscription.
 
 ## Summary
 
-- **Queue.** `A:fee` and `B:tax`. Two messages, two consumers, one each.
-- **Topic.** One publish of `open` reaches both connected subscribers, `A:open` and `B:open`.
-- **Late.** A subscriber who arrives later does not see the old message. No durable subscription was built here.
-- **Name.** Interviews say JMS. The newer name is Jakarta Messaging. ActiveMQ is that broker.
-- **Route.** RabbitMQ routes through an exchange. An ActiveMQ queue gives straight to one consumer.
+- **Queue.** On `desk.billing`, `fee` reaches one consumer, and another consumer does not see that message.
+- **Topic.** On `desk.status`, two consumers that were already attached both receive `open`.
+- **Start.** `connection.start()` opens delivery, so `receive` can see the message.
+- **Session.** `createSession(false, Session.AUTO_ACKNOWLEDGE)` is not transacted, and the acknowledge follows `receive`.
+- **Late listener.** A consumer created after the send does not receive the old topic message on its own.
 
-This course ends here. The DevOps path continues with Git, Linux and DevOps.
+This course ends here, and the next course on the DevOps path is Git, Linux and DevOps.
 
 ## Practice
 
-1. One queue, two consumers, messages `fee` and `tax`. Who takes what?
+1. One `fee` is sent on `desk.billing` and one consumer calls `receive`. What is printed, and why does another consumer not get that body?
 
 :::answer
-A takes `fee`. B takes `tax`. The print is `A:fee` and `B:tax`. One message does not go to two consumers. If you give both to both, the work can happen twice.
+The print is `fee`. The queue gives this message to one consumer. Another consumer does not see a copy of that delivery. Giving `fee` to both can run the bill twice. A copy appears on a topic when the destination is a topic and the subscriber was already attached.
 :::
 
-2. What does one topic publish of `open` give to two connected subscribers?
+2. Why does `second` miss `open` if that topic consumer is created after the send?
 
 :::answer
-Both receive `open`. The print is `A:open` and `B:open`. This is a copy, not a split. A subscriber who arrives later does not get this old message, because no durable subscription was built.
+A topic message goes to the consumers that subscribed before the send. A consumer created later is not in line for that old `open`. This chapter does not create a durable subscription. Both lines are `open` when `first` and `second` have both called `createConsumer` before the send.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between an ActiveMQ queue and a topic?
+What is the difference between a JMS queue and a topic?
 ---
-A queue gives each message to one consumer. On two messages, A receives fee and B receives tax. A topic gives each message to every subscriber already connected. One publish of open reaches both A and B. A queue is for splitting work. A topic is for giving the same news to people who are online. A late subscriber does not see the old topic message.
+A queue gives one message to one consumer. On `desk.billing`, `fee` arrives in one `receive`, and another consumer does not see that body. A topic gives a copy to every consumer that already subscribed. On `desk.status`, both consumers receive `open`. A queue gives the work to one hand. A topic gives a status to every online listener.
 :::
 
 :::qa
-Are JMS and Jakarta Messaging different products?
+Why does connection.start come before the session?
 ---
-No. JMS is the old name, Java Message Service. The newer name is Jakarta Messaging. Interviews still say JMS. The idea is the same: a queue gives to one, and a topic gives to everyone connected. ActiveMQ is the name of a broker that keeps these destinations. This chapter opens no connection. The print is the shape.
+`start` opens delivery. Without start, the consumer keeps waiting on `receive` even after `fee` or `open` has reached the broker. In this sample `connection.start()` is called before the session is created. The producer sends later, and `receive` can then see the message.
 :::
 
 :::qa
-How is RabbitMQ different from this queue?
+What does AUTO_ACKNOWLEDGE do?
 ---
-Both can give one message to one consumer. RabbitMQ routes through an exchange and a binding, then removes the message on ack. The ActiveMQ queue sentence in an interview is direct, without an exchange. A RabbitMQ topic exchange is a pattern. An ActiveMQ topic is a destination, a copy for every connected subscriber. The names match. The object differs.
+The second argument of `createSession` is `Session.AUTO_ACKNOWLEDGE`. When `receive` returns a message, the session acknowledges that delivery. You do not write a separate `basicAck`. The first argument is `false`, so the session is not transacted and the send goes to the broker at once. On a topic each consumer receives its own copy.
 :::
 
 :::qa
-Why does a late subscriber not see the old open?
+Why do both topic consumers receive open?
 ---
-A topic message goes to the subscribers who are connected at publish time. If C arrives later, the old open is not there. A durable subscription lets the broker remember the name and keep messages during a disconnect. This chapter does not build that subscription. A and B were already connected, so they received open.
+Both `createConsumer` calls attach to the topic `desk.status` before the send. The producer sends `open`. A topic gives a copy to every subscribed consumer, so both `receive` calls return `open`. On a queue only one consumer would take the body. A consumer that subscribes after the send does not receive this old `open`.
 :::

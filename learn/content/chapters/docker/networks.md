@@ -66,21 +66,17 @@ docker run -d --name web --network demo-net -p 127.0.0.1:8080:80 nginx:1.27
 docker run -d --name api --network demo-net demo-api:1
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 demo-net
 web
 api
 ```
 
-Yeh curl `web` container ke andar chalta hai. `localhost` yahan galat hota. Naam `api` sahi hai. Neeche ka text example output hai, live server nahi.
+Yeh curl `web` container ke andar chalta hai. `localhost` yahan galat hota. Naam `api` sahi hai. 
 
 ```bash curl-inside.sh
 docker exec web curl -sS -o /dev/null -w "%{http_code}\n" http://api:8080/health
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 200

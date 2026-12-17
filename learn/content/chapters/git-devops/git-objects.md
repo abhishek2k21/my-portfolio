@@ -62,22 +62,18 @@ git cat-file -t ce013625030ba8dba906f756967f9e9ca394464a
 git cat-file -p ce013625030ba8dba906f756967f9e9ca394464a
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 ce013625030ba8dba906f756967f9e9ca394464a
 blob
 hello
 ```
 
-Doosri command current branch ka naam aur root tree dikhati hai. Hashes aapke repo mein alag honge. Neeche ka text example output hai, live server nahi.
+Doosri command current branch ka naam aur root tree dikhati hai. Hashes aapke repo mein alag honge. 
 
 ```bash show-tree.sh
 git rev-parse --abbrev-ref HEAD
 git cat-file -p 'HEAD^{tree}'
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 main

@@ -28,7 +28,7 @@ A small example sets `ImageId` to `ami-placeholder`. That is not a real AMI id. 
 
 ### A name tag is not security
 
-`TagSpecifications` puts the name `demo-web` on the instance so you can find it in the console. `demo-web` is not a machine name from a company. When you create your own instance, change the name, but learn the JSON shape first. Tags are labels. A wrong security group or a public IP is a separate thought. This sample has no security group id on purpose, because that id is created inside an account and I will not invent one.
+`TagSpecifications` puts the name `demo-web` on the instance so you can find it in the console. `demo-web` is not a machine name from a company. When you create your own instance, change the name, but learn the JSON shape first. Tags are labels. A wrong security group or a public IP is a separate thought. This sample has no security group id on purpose, because that id is created inside an account and The sample does not include one.
 
 A region, a place name, is not an account id. This JSON has no region field either, because many calls take the region from the URL. The catalog belongs to the region where you are working. Do not tie the sample to one region as you read it. A 12-digit account id is not written here. If a sample ever shows such a number, that is a mistake outside this lesson.
 
@@ -36,7 +36,7 @@ A region, a place name, is not an account id. This JSON has no region field eith
 
 An SSH key pair is for login, but the private key is not in this JSON. Once the private key is downloaded, it stays with you. Do not commit it to git. The sample has no `KeyName` field, so a fake key name does not look official. Do not make a password the daily way to log in to EC2. The key is not written in the file either. If you write a user data script later, do not put a secret in it. User data can show up in a log.
 
-JSON is strict: double quotes, and no trailing comma. The first field you will change is `ImageId`, and it will come from the catalog. Then `InstanceType`. The tag `Value` will change too. Leave `MinCount` at 1 while you are learning one machine. The example output only says the shape is valid. It has no instance id, because I did not invent an id that starts with `i-`. When you run the CLI, an id will appear. Do not paste it back onto this page.
+JSON is strict: double quotes, and no trailing comma. The first field you will change is `ImageId`, and it will come from the catalog. Then `InstanceType`. The tag `Value` will change too. Leave `MinCount` at 1 while you are learning one machine. The example output only says the shape is valid. It has no instance id, because the sample has no id that starts with `i-`. When you run the CLI, an id will appear. Do not paste it back onto this page.
 
 ### Stop and terminate are different
 

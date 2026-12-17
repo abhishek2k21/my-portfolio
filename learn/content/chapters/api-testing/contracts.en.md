@@ -2,149 +2,149 @@
 title: "API Contracts"
 slug: contracts
 section: api-testing
-description: "A contract is the fields and the allowed values the client may rely on. A missing name is reported as missing name. The state mystery is rejected."
-tags: ["contract", "fields"]
-code: java
+description: "A contract is the required keys and the allowed states the client relies on. The state mystery is not in that list, so the check fails."
+tags: ["contract", "enum"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-The client reads the name and takes the next step because the state is paid. If the name is absent, the client breaks. If the state is mystery, the client treats it as paid and does the wrong work. The contract writes the list first: name is required, and state paid is allowed. Where you'll see this in a real job: the user breaks after a response changes, and the test runs only later, so a missing key and an unknown state are both rejects.
+The client reads the name and takes the next step from state paid or draft. If the name is missing, the client stops on null. If the state is mystery, the client treats it as paid and does the wrong work. A contract writes the list first, not after a sample body. Where you'll see this in a real job, the user breaks after the response changes, so an unknown state should fail in the test. An interviewer asks why `contains` does not make paid true.
 
 ## Definition
 
-A contract is the list of fields and the allowed values the client may rely on. The English term is contract. If a required key is absent, the client breaks. An unknown state breaks the client too, because that value is not on the list. On this page state paid is allowed, so the line is ok. If the name is absent, the line is `missing name`. If the state is mystery, the line is reject. Tiny example: three results, ok, then missing name, then reject. The build does not call a server.
+A contract is the list of required keys and allowed values the client can rely on. The English term is contract. If a required key is missing, the client breaks. A state outside the allowed values breaks the client too.
+
+On this page the name is required. The enum for state is `paid` and `draft`. Mystery is not in that enum, so the check fails. A small example keeps the required name and state in a schema file, and REST Assured matches the whole body with `matchesJsonSchemaInClasspath`. `contains("paid")` is not this check, because the text `not paid` hides those letters.
 
 ## How it works
 
-### The client relies on the list, not on a sample
+### The list is written before the sample
 
-A contract is not one sample response. A sample can show paid today and mystery tomorrow. The client writes code from that sample, and then the producer removes a key. A test built from the sample breaks only after the user has already broken. The contract is written first. On this page the client relies on two things. The name must be present. The state must be paid. Paid is ok in program 1. Without the name, program 2 says `missing name`. Mystery is not paid inside `stateCheck`, so the line is reject.
+A contract is not one sample response. The sample can show paid today and mystery tomorrow. The client remembers that sample and writes code, and then the producer sends a new state. A test that only saved yesterday's body catches mystery after the user has already broken. The contract is written first. This page has two things the client relies on. The name must be present, because the screen reads a word. The state must be only paid or draft, because the next step is written on those two values.
 
-Allowed values are a list because the client relies on the value of a field, not only on the key's name. The presence of name is one thing the client reads. State paid is the second. Mystery is not a third allowed value. It sits outside the list. Calling an outside value ok breaks the contract. Calling the inside value paid a reject also breaks the contract. Program 1 says ok for paid so the allowed side is visible.
+`card-contract.json` keeps name and state in `required`. The `enum` array on `state` is `paid` and `draft`. Paid passes. Draft passes too. Mystery fails. Both allowed values should be proved, not only the reject. If you run only mystery, you will not know that paid is still in the list. A happy body and an unknown body are both samples in this chapter.
 
-### A missing key and an unknown state break in different ways
+### The matcher asks for the whole value, not contains
 
-A missing name means the key is not there. The client will read `name` and find null. That is a crash, not a wrong state. That is why the line is `missing name`, not only reject. Reject is for the state, when the key is present and the value is not on the list. Mystery sits inside the state key. Do not call it missing. The developer should know whether to add the field or to remove the value. There are two methods: `nameCheck` and `stateCheck`. If you join both in one method, the first fail hides the second.
+`body(matchesJsonSchemaInClasspath("card-contract.json"))` matches the file to the whole body. The file lives on the classpath under `src/test/resources`, like the schema file in the previous chapter. The enum keyword reads the whole value of state. `paid` matches. `draft` matches. `mystery` is not in the list, so the validator fails.
 
-The state check says ok only for paid. A second allowed value is not printed on this page, because the sample is paid. Mystery is clearly outside. Earlier on this course, draft was the wrong expected value when paid was required. The question here is different: mystery is not on the contract list at all. The client cannot write a branch for it. Treating an unknown state as a default paid is the bug that reject stops.
+The same rule is written with Hamcrest, without a string contains. `body("name", notNullValue())` says the name is not null. `body("state", anyOf(equalTo("paid"), equalTo("draft")))` says the state is one of those two values. Mystery sits outside `anyOf`, so the matcher fails. `contains("paid")` is the wrong tool. A body with `"state":"not paid"` keeps those letters inside, and contains passes. The client does not treat `not paid` as paid. A whole-value `equalTo` or an enum stops that lie.
 
-### The list stays stable, and the body order does not
+A missing name and an unknown state break in different ways. A missing name means the key is not there. The client will read null. An unknown state means the key is present and the value is outside the enum. A developer should know whether to add the field or to remove the value. One word, fail, does not say that. The schema message writes the keyword: required, or enum. Copy that keyword into the report.
 
-A contract keeps the key name stable. Whether name arrives before state in the body, the client reads by key. The programs on this page do not split a whole body string. They take the fact directly: whether name is present, and which state it is. The reason is that a contract is a list of fields, not an order of bytes. A change of order does not break the contract. Removing a key does. A value that leaves the list does too.
+### Order is not the contract
 
-The build does not call a server. No schema file opens here. An earlier chapter's small checker looked at field types. Here the question is the client's list: which key is required, and which value is allowed. The ideas sit next to each other. The code stays apart, so missing name and reject stay on different lines.
+The client reads by key name, not by byte order. Name can arrive first or state can arrive first, and the contract stays fine while the required key is present and the state is in the enum. A change in order does not break the client. A removed key does. A value outside the list does too. That is why you do not `equalTo` the whole JSON string. The path and the schema read by key.
 
-| | Required key | Allowed value |
+Keep `additionalProperties` true when the client does not rely on an extra key. A new key, such as city, does not break the contract. Do not open the state enum the way you open city. The next step depends on state, so the list stays closed. The name can be Meera or Asha, and required passes as long as the type is string. State has an enum on top of the type, so every string does not pass. Mystery is a string, and it still fails. A type alone is not an allowed value.
+
+| | Required key | Allowed enum |
 | --- | --- | --- |
 | What it is | The client cannot run without this key | The client knows only these values |
-| Syntax | absent name prints `missing name` | state `paid` is ok, `mystery` is reject |
-| When to use | When the field must be read | When the next step depends on the state |
-| Speed or memory | One null check | One `equals` |
-| Common pitfall | Calling a missing key only reject | Treating an unknown state as paid |
+| Syntax | `name` inside `required` | `paid` and `draft` inside `enum` |
+| When to use | When the field must be read | When the next step depends on state |
+| Speed or memory | One missing-key check | One list, the whole value |
+| Common pitfall | Calling a missing key only an enum fail | Letting `not paid` pass through `contains("paid")` |
 
-Pick the required key when the field is absent, because the client will read null. Pick the allowed value when the state is outside the list, because mystery is not paid.
+Pick the required key when the field is absent, because the client will read null. Pick the allowed enum when the state is outside the list, because mystery is not paid or draft. Both live together in one schema file.
 
 ## Example
 
-The first program looks at state paid. Before the output, guess whether the line is ok or reject.
+The contract file keeps name required and keeps state to paid or draft.
 
-```java PaidContract.java run
-public class PaidContract {
-    static String check(String state) {
-        if (state.equals("paid")) {
-            return "ok";
-        }
-        return "reject";
-    }
+```json
+{
+  "type": "object",
+  "required": ["name", "state"],
+  "properties": {
+    "name": { "type": "string" },
+    "state": { "enum": ["paid", "draft"] }
+  },
+  "additionalProperties": true
+}
+```
 
-    public static void main(String[] args) {
-        // paid is a value the client may rely on
-        System.out.println(check("paid"));
+REST Assured matches that file to the body. Hamcrest writes the same enum with matchers.
+
+```java
+import static io.restassured.RestAssured.given;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static org.hamcrest.Matchers.anyOf;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
+
+import org.junit.jupiter.api.Test;
+
+class CardContractTest {
+    @Test
+    void nameAndStateStayInContract() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then()
+                .body(matchesJsonSchemaInClasspath("card-contract.json"))
+                .body("name", notNullValue())
+                .body("state", anyOf(equalTo("paid"), equalTo("draft")));
     }
 }
 ```
 
-**Expected output**
+The body below is a sample, and this page does not call a server. The state is mystery.
 
-```output
-ok
-```
-
-State paid is on the list, so the line is ok. The client may rely on this value. The build does not call a server.
-
-The second program removes the name and sends state mystery. Before the output, guess the first line, and guess the second line.
-
-```java BrokenContract.java run
-public class BrokenContract {
-    static String nameCheck(String name) {
-        if (name == null) {
-            return "missing name";
-        }
-        return "ok";
-    }
-
-    static String stateCheck(String state) {
-        if (state.equals("paid")) {
-            return "ok";
-        }
-        return "reject";
-    }
-
-    public static void main(String[] args) {
-        // a missing name and an unknown state both break the client
-        System.out.println(nameCheck(null));
-        System.out.println(stateCheck("mystery"));
-    }
+```json
+{
+  "name": "Meera",
+  "state": "mystery"
 }
 ```
 
-**Expected output**
-
 ```output
-missing name
-reject
+1 expectation failed.
+JSON path state doesn't match.
+Expected: "paid" or "draft"
+  Actual: mystery
+error: instance value ("mystery") not found in enum (possible values: ["paid","draft"])
 ```
 
-The first line is missing name, because the key is null. The second line is reject, because mystery is not paid. Both break the client, in different ways. One word, fail, would hide both.
+The name Meera satisfies required. The state mystery is not in the enum, so the schema fails and `anyOf` fails too. `contains("paid")` could still run on a body and hand out a false pass if the letters paid were hidden in the text. Here the whole value is compared. Paid or draft passes this same chain.
 
-Try it yourself. What prints when name is null? What prints when the state is mystery? What does the first program say when the state is paid?
+Try it yourself. The body is `{"state":"paid"}`, and the name is missing. Which part fails, and why is that different from mystery?
 
 :::answer
-A null name prints `missing name`. State mystery prints reject. State paid prints ok, because that is an allowed value. A missing key and an unknown state are different lines. The client breaks on both.
+`required` fails on name, because the key is absent. State paid is in the enum, so the enum still passes on that part. On mystery the key is present and the value is outside the list. The fix for a missing key and the fix for an unknown state differ.
 :::
 
 ## Common mistakes
 
-- Treating a sample response as the contract, then watching the client break on tomorrow's missing key.
-- Calling a missing name only reject, so the absent key stays hidden.
-- Treating state mystery as paid, because some default is wanted.
-- Joining the name check and the state check in one if, so the first fail hides the second.
-- Reading the contract from a live server. The build does not call a server.
+- Treating a sample response as the contract, then watching the client break on tomorrow's new state.
+- Checking state with `contains("paid")`, so `not paid` passes.
+- Treating mystery as a default paid.
+- Joining a missing name and an unknown state into one word, fail.
+- Opening the state enum only because `additionalProperties` is true.
 
 ## Summary
 
-- **Contract.** It is the list of fields and allowed values the client relies on.
-- **Paid.** State paid is allowed, so the first program prints ok.
-- **Missing.** If the name is absent, the line is `missing name`, not only reject.
-- **Unknown.** State mystery is not on the list, so the line is reject.
-- **Apart.** The two breaks differ. The build does not call a server.
+- **Contract.** A list of required keys and allowed values the client relies on.
+- **Enum.** State can only be `paid` or `draft`. Both pass.
+- **Mystery.** An unknown state is not in the list, so the schema and `anyOf` fail.
+- **Whole value.** `equalTo` and the enum ask for the whole state. `contains` passes a lie on letters.
+- **Separate breaks.** A missing name fails on required. Mystery fails on the enum.
 
-The next course is Test Frameworks, which is already open.
+The next course is Test Frameworks. The test runner runs these chains as methods there.
 
 ## Practice
 
-1. What is the result for state paid, and why may the client rely on it?
+1. What does the contract say for state paid and state draft?
 
 :::answer
-The result is ok. Paid is an allowed value on this page. The client can write the next step on that value. Mystery is not on the list, so paid and mystery are not one result.
+Both pass. The enum holds `paid` and `draft`. The client can write the next step on those two values. Mystery is not in that list, so paid and mystery are not one result.
 :::
 
-2. Which two lines arrive when the name is absent and the state is mystery?
+2. The body has state mystery and the name Meera. Why does the check fail?
 
 :::answer
-The first line is `missing name`, because the key is null. The second line is reject, because mystery is not paid. Both break the client. The fix for a missing key and the fix for an unknown state differ.
+Mystery is not `paid` or `draft`. The schema enum fails, and `anyOf(equalTo("paid"), equalTo("draft"))` fails too. The name can pass required. The state fail is separate. `contains` is not the right tool for this question.
 :::
 
 ## Interview Q&A
@@ -152,23 +152,23 @@ The first line is `missing name`, because the key is null. The second line is re
 :::qa
 What is an API contract?
 ---
-A contract is the list of fields and the allowed values the client may rely on. On this page name is required and state paid is allowed. A sample response is not the contract, because the producer can remove a key tomorrow. The list is written first. The build does not call a server.
+A contract is the list of required keys and allowed values the client can rely on. On this page the name is required and the enum for state is paid and draft. A sample response is not the contract, because the producer can send a new state tomorrow. The list is written first. REST Assured checks it with a schema file or with body matchers.
 :::
 
 :::qa
-Why are a missing name and state mystery different?
+Why does the state mystery fail?
 ---
-A missing name means the key is not there, so the client reads null and the line is `missing name`. Mystery means the key state is present and the value is not on the list, so the line is reject. Both break the client, and the fixes differ. One word, fail, does not say whether to add the field or to drop the value.
+The enum holds only paid and draft. Mystery is not a third value. The schema says the instance value was not found in the enum. `anyOf` fails it outside those two `equalTo` matchers as well. The client cannot write the next step on this state. Treating an unknown state as a default paid is the bug this check stops.
 :::
 
 :::qa
-Why is state paid ok?
+Why is `contains("paid")` not the contract?
 ---
-Paid is an allowed value. The client can write the next step on it. `check("paid")` returns ok. Mystery is not on that list, so `stateCheck` returns reject. Treating an unknown state as a default paid breaks the contract, because the client never promised that value.
+`contains` searches for letters, not for the whole value. A body can keep `not paid` and contains will pass. The client does not treat that text as paid. `equalTo("paid")` or an enum asks for the whole string. Mystery does not even hold the letters of paid, but the `not paid` lie slips through contains. That is why the main example is not contains.
 :::
 
 :::qa
-Why does a contract not rely on the order of the body?
+Why are a missing name and mystery different?
 ---
-The client reads by the key name, not by the order of bytes. Whether name arrives before state, the contract holds as long as the required key is present and the value is allowed. A change of order does not break the client. Removing a key does. The programs on this page take the fact directly. They do not depend on the order of a whole string.
+A missing name means the key is not there, so the client reads null and required fails. Mystery means the key state is present and the value is not in the enum, so the enum fails. Both break the client, and the fix differs. One word, fail, does not say whether to add the field or to remove the value. Write the keyword from the message in the report.
 :::

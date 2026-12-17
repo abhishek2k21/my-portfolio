@@ -99,7 +99,7 @@ Waiting for deployment "demo-web" rollout to finish: 1 out of 3 new replicas hav
 
 One new replica is updated, not three. It does not say the rollout finished. The old pods are still there. After readiness passes, a later line can say success.
 
-Undo asks for the previous revision. The text below is example output. kubectl is not running here.
+Undo asks for the previous revision.
 
 ```output
 deployment.apps/demo-web rolled back

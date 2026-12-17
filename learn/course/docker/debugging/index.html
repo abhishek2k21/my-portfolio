@@ -118,14 +118,12 @@
 <figure class="code"><figcaption><span>why-stopped.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker ps -a --filter name=web
 docker logs --tail 20 web
 docker inspect web --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}'</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAMES   STATUS
 web     Exited (137) 8 seconds ago
 Exception in thread &quot;main&quot; java.lang.IllegalStateException: demo
 status=exited exit=137 oom=false</code></pre></figure>
-<p>Yeh tab chalta hai jab container running ho. <code>cmdline</code> mein <code>java</code> hona chahiye. <code>sh -c</code> dikhe to <code>ENTRYPOINT</code> shell form hai. Neeche ka text example output hai, live server nahi.</p>
+<p>Yeh tab chalta hai jab container running ho. <code>cmdline</code> mein <code>java</code> hona chahiye. <code>sh -c</code> dikhe to <code>ENTRYPOINT</code> shell form hai. </p>
 <figure class="code"><figcaption><span>pid-one.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker exec web cat /proc/1/cmdline</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java -jar app.jar</code></pre></figure>
 <p>Pehla block exited status, ek exception, aur <code>oom=false</code> dikhata hai. Doosra PID 1 dikhata hai. Yeh page container nahi chala rahi.</p>
 <p>Khud try karo. Exit <code>137</code> aur <code>OOMKilled</code> false ka matlab kya hai, aur ruke container pe <code>exec</code> kyun fail hota hai?</p>
@@ -184,14 +182,12 @@ status=exited exit=137 oom=false</code></pre></figure>
 <figure class="code"><figcaption><span>why-stopped.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker ps -a --filter name=web
 docker logs --tail 20 web
 docker inspect web --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}'</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAMES   STATUS
 web     Exited (137) 8 seconds ago
 Exception in thread &quot;main&quot; java.lang.IllegalStateException: demo
 status=exited exit=137 oom=false</code></pre></figure>
-<p>This runs when the container is running. <code>cmdline</code> should show <code>java</code>. If you see <code>sh -c</code>, the <code>ENTRYPOINT</code> is shell form. The text below is example output, not a live server.</p>
+<p>This runs when the container is running. <code>cmdline</code> should show <code>java</code>. If you see <code>sh -c</code>, the <code>ENTRYPOINT</code> is shell form. </p>
 <figure class="code"><figcaption><span>pid-one.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker exec web cat /proc/1/cmdline</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java -jar app.jar</code></pre></figure>
 <p>The first block shows an exited status, one exception, and <code>oom=false</code>. The second shows PID 1. This page is not running a container.</p>
 <p>Try it yourself. What does exit <code>137</code> with <code>OOMKilled</code> false mean, and why does <code>exec</code> fail on a stopped container?</p>

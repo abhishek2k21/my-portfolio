@@ -57,8 +57,6 @@ In review: empty
 Done: empty
 ```
 
-The text below is example output, not a live server.
-
 ```output
 in progress: 1 card
 pull receipt: no

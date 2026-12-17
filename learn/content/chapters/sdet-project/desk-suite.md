@@ -2,192 +2,288 @@
 title: "The Desk Suite"
 slug: desk-suite
 section: sdet-project
-description: "Desk suite ek chhoti suite hai: ek UI check aur ek API check ek main mein, phir gate dono words padhta hai. Browser aur server start nahi hote."
-tags: ["sdet", "suite", "gate"]
-code: java
+description: "Desk suite ek copy karne layak project hai: LoginPage, headless LoginTest, CardApiTest, aur workflow jo push pe mvn -B test chalati hai."
+tags: ["sdet", "selenium", "rest-assured"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Alag-alag pages pe aapne stage, workflow, report, aur gate padhe, aur dikhaane ke liye ek chhoti jagah chahiye jahan woh ideas ek main mein milen. Bina is suite ke aap har idea ko alag file ki tarah bolte ho, aur interviewer poochta hai ki check aur gate kaise judte hain. Asli job mein aap ek chhoti suite dikhate ho: ek UI check, ek API check, aur ek gate jo dono words padhe. Aap company ki pipeline invent nahi karte. Is build mein browser aur server start nahi hote.
+Alag pages pe page object, API check, aur workflow padh chuke ho, aur interviewer ek hi repo maangta hai jismein teeno juden. Bina is project ke aap har idea ko alag file ki tarah bolte ho. Asli job mein chhoti suite resume ke saath jaati hai: login ka page object, heading ka UI test, aur card ka API test. Review wahi `pom.xml` kholta hai jo versions pin karti hai. Yeh page browser launch nahi karta.
 
 ## Definition
 
-Yeh project ek chhoti suite hai jo aap dikha sakte ho. Ek UI check aur ek API check ek main mein chalte hain, phir gate dono words padhta hai. Browser nahi khulta aur server start nahi hota. Wahi main hai jise ek CI stage bulayegi. English mein is suite ko Desk suite kehte hain.
-
-Chhota example: LoginPage ka action signed-in name `Meera` deta hai, isliye line `ui pass` hai. ApiCheck status 200 aur name `Meera` dekhta hai, isliye line `api pass` hai. Dono words `pass` hon to gate `gate pass` kehta hai. API word `fail` ho to `gate block`.
+Desk suite ek portfolio project hai jo aap repo mein copy kar sakte ho. English mein ise Desk suite kehte hain. `LoginPage` `WebDriver` leta hai aur `signIn` fields bharta hai. `LoginTest` headless Chrome kholta hai aur heading ka text assert karta hai. `CardApiTest` `GET /cards/1` pe status 200 aur name Meera maangta hai. Workflow push pe `mvn -B test` chalati hai. `signIn` string `"Meera"` return nahi karta. Woh `void` hai, aur heading ka text alag assert mein rehta hai.
 
 ## How it works
 
-### Folder pages
+### Folder test code ko alag rakhta hai
 
-Folder `pages` screen ka action rakhta hai. Class `LoginPage` ka method `open` signed-in name lautata hai. Is build mein woh name `Meera` hai, fixed string. Koi window nahi khulti. Action ka kaam yahi hai: UI check ko ek naam dena, taaki test page ke buttons na jaane. Aap baad mein real driver lagaoge to yahi method window khol sakta hai. Is page pe woh driver hai hi nahi. Driver woh library hai jo browser kholti hai. Abhi method sirf string `Meera` deta hai. Naam Meera isliye hai taaki UI check aur API check ek hi insaan ki baat karen. Do alag naam hon to aap yeh nahi jaante ki dono checks ek login ki baat kar rahe hain.
+Production code yahan nahi hai. Sab `src/test` ke andar hai, kyunki yeh suite hai, product nahi. Pages ka class `desk.pages` mein hai. UI test `desk.ui` mein hai. API test `desk.api` mein hai. Schema `src/test/resources` mein hai. `pom.xml` root pe hai. Workflow `.github/workflows/tests.yml` pe hai. Package alag isliye hain taaki UI test page ke buttons na jaane aur API test driver na jaane. Reader folder se sawal pehchaan leta hai.
 
-### Folder tests
+```text
+src/test/java/desk/pages/LoginPage.java
+src/test/java/desk/ui/LoginTest.java
+src/test/java/desk/api/CardApiTest.java
+src/test/resources/card-schema.json
+pom.xml
+.github/workflows/tests.yml
+```
 
-Folder `tests` woh main rakhta hai jo dono checks chalata hai. `UiAndApi` pehle `LoginPage` se naam leta hai. Naam `Meera` ho to woh `ui pass` print karta hai. Phir `ApiCheck` status aur name dekhta hai. Status 200 hai aur name `Meera` hai, dono fixed. Dono milen to line `api pass` hai. Koi HTTP call nahi hai. Server start nahi hota. Status ek int hai jo aapne likha, network se aaya number nahi. Yeh stand-in isliye hai kyunki build ko sirf JDK chahiye. Asli API check baad mein request bhej sakta hai. Yahan aap shape dikhate ho: UI word aur API word, ek main se.
+`card-schema.json` kehta hai ki card ek object hai aur `name` required string hai. API test us name ko `equalTo("Meera")` se check karta hai. Schema file contract ka shape hai. Test us field ko assert karta hai.
 
-### Folder ci, aur pichhle course ki files
+### LoginPage driver leti hai aur Meera return nahi karti
 
-Folder `ci` woh text rakhta hai jo suite ko bulata hai. Pichhle course mein Jenkins ka example text tha: `stage('test')` ke andar `sh 'java DeskSuite'`. Actions ki YAML ka naam `tests` tha, aur step wahi suite tha. Dono example text the. Jenkins nahi chal raha tha, aur koi runner start nahi hua tha. Desk suite mein wahi idea hai. Stage ya job isi main ko bulayegi jo aap machine pe khud chala sakte ho. Is page pe woh call do programs mein bati hai taaki checks aur gate alag dikhen. `UiAndApi` checks hain. `DeskGate` gate hai. Yeh kisi company ki pipeline nahi hai. Aap un files ko apni repo ka example kehte ho, kisi team ke live server ka log nahi.
+Constructor `WebDriver` leta hai aur use field mein rakhta hai. Page khud browser nahi banati. Test driver banata hai aur page ko deta hai. Isse aap wahi page doosre test mein doosre driver ke saath use kar sakte ho. `signIn` `void` hai. Woh teen `By.id` calls karti hai: `email`, `password`, aur `sign-in`. Pehli do pe `sendKeys` text bharta hai. Teesri pe `click` hota hai. Return string nahi hai, isliye `"Meera"` is method se nahi aata. Naam Meera API body ka fact hai, page object ka return nahi. Page object buttons jaanta hai. Test result jaanta hai. Dono ek method mein milenge to page object assert chhupane lagega.
 
-### Gate dono words padhta hai
+`By.id` isliye hai kyunki id page pe ek hoti hai. XPath lambi hoti hai aur layout badalte hi toot jaati hai. Id stable rehti hai jab front-end use jaan boojh kar rakhe. `sendKeys` existing text ke aage likhta hai. Khali field pe yeh poora email bharta hai. Pehle se text ho to aap `clear` bhi karte ho. Is lesson mein field khali hai, isliye `clear` nahi likha.
 
-`DeskGate` fixed strings padhta hai. UI word `pass` ho aur API word `pass` ho to line `gate pass` hai. API word `fail` ho to line `gate block` hai, chahe UI pass ho. Wajah wahi quality gate wali hai: ek hissa pass ho aur doosra fail, to suite pass nahi. Not-run yahan print nahi hota, kyunki dono programs ke words likhe hue hain. Network nahi khulti. Gate server se status nahi maangta. Woh wahi words padhta hai jo checks ne diye.
+### LoginTest headless options aur heading assert rakhta hai
 
-Agar aap baad mein real driver jodoge, to aap ek browser window khulte dekho ge, phir band. Is build mein woh window nahi hai. Dono programs milakar sirf chaar lines print karte hain: `ui pass`, `api pass`, `gate pass`, aur `gate block`.
+`ChromeOptions` pe `--headless=new` lagta hai. Headless ka matlab window ka picture nahi banta, par Chrome phir bhi page chalata hai. CI machine pe window hota hi nahi, isliye yeh argument wahan zaroori hai. `new ChromeDriver(options)` driver banata hai. `driver.get` login URL kholta hai. `new LoginPage(driver).signIn(...)` page ko wahi driver deta hai. Phir test `By.id("heading")` ka text padhta hai aur `assertEquals("Cards", heading)` maangta hai. Heading `"Cards"` hai, `"Meera"` nahi. Meera API ka name hai. UI ka fact screen ka title hai. `finally` mein `driver.quit()` hai, taaki fail pe bhi process band ho. Bina `quit` ke Chrome process latak sakta hai.
 
-| | UI check | API check |
+### CardApiTest status aur name maangta hai
+
+```java
+given().baseUri("https://example.com").when().get("/cards/1").then().statusCode(200).body("name", equalTo("Meera"));
+```
+
+`given` base URI rakhta hai. `when` GET karta hai. `then` status 200 aur body ka `name` Meera maangta hai. Teen hisse isliye alag hain taaki fail yeh kahe ki status galat tha ya name galat tha. `equalTo` Hamcrest se aata hai, jo REST Assured saath laati hai. Schema ki required field yahi `name` hai. Test usi field ko padhta hai.
+
+`pom.xml` chaar cheezein pin karti hai: `selenium-java` `4.27.0`, `rest-assured` `5.5.0`, `junit-jupiter` `5.11.4`, aur `maven-surefire-plugin` `3.5.2`. Scope test hai, kyunki yeh production jar nahi hai. Surefire `3.5.2` JUnit 5 ko test classpath pe dhoondh kar chalata hai. Version pin isliye hai taaki aaj aur kal same API rahe.
+
+Workflow `.github/workflows/tests.yml` push pe checkout karti hai, Temurin 21 lagati hai, aur `mvn -B test` chalati hai. `-B` batch mode hai, taaki koi prompt na aaye. Wahi command aap laptop pe chala sakte ho. Job aur laptop ek suite dekhte hain.
+
+| | LoginTest | CardApiTest |
 | --- | --- | --- |
-| Kya hai | LoginPage ka action | Status aur name |
-| Syntax | `ui pass` | `api pass` |
-| Kab use karo | Signed-in name Meera ho | Status 200 aur name Meera ho |
-| Speed ya memory | Is build mein koi window nahi | Is build mein koi network nahi |
-| Common pitfall | Driver ke bina window ka claim | 200 ko live server ka status kehna |
+| Kya hai | Screen ka heading check | Card API ka status aur name |
+| Syntax | `ChromeOptions` aur `assertEquals("Cards", heading)` | `given().baseUri(...).when().get("/cards/1")` |
+| Kab use karo | Login ke baad title dekhna ho | Body ka name Meera hona chahiye |
+| Speed ya memory | Browser ka start | Ek HTTP call |
+| Common pitfall | `signIn` se `"Meera"` return karana | Status 200 ko name ka pass maan lena |
 
-Dono checks ek main mein rakho, kyunki gate ko dono words ek saath chahiye. Ek ke bina suite adhoori hai.
+`mvn -B test` dono tests ek saath dhoondhti hai. Surefire `LoginTest` aur `CardApiTest` dono ko classpath pe dekhti hai, kyunki dono `@Test` hain. Ek fail ho to command non-zero exit deti hai aur workflow ki job fail hoti hai. Doosra test phir bhi apni report line likh sakta hai, kyunki Surefire methods ko alag chalata hai. Headless argument CI ke liye hai. Laptop pe aap wahi options rakh sakte ho, taaki local run aur job ek jaise Chrome se guzre.
 
-Yeh kisi company ki pipeline nahi hai. Jenkins aur Actions yahan start nahi hote. Numbers aur names lesson values hain.
+Dono rakho, kyunki screen ka title aur API ka name alag facts hain. Ek ke pass hone se doosra pass nahi banta.
 
 ## Example
 
-Pehla program UI aur API dono check karta hai. Do lines kya hongi?
+`LoginPage` constructor driver leti hai. `signIn` keys bhejti hai aur kuch return nahi karti.
 
-```java UiAndApi.java run
-public class UiAndApi {
-    public static void main(String[] args) {
-        // UI action and API check use fixed values, no browser and no server
-        String signedIn = new LoginPage().open();
-        if (signedIn.equals("Meera")) {
-            System.out.println("ui pass");
-        } else {
-            System.out.println("ui fail");
-        }
-        if (new ApiCheck().ok()) {
-            System.out.println("api pass");
-        } else {
-            System.out.println("api fail");
-        }
+```java
+package desk.pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class LoginPage {
+    private final WebDriver driver;
+
+    public LoginPage(WebDriver driver) {
+        this.driver = driver;
     }
-}
 
-class LoginPage {
-    String open() {
-        return "Meera";
-    }
-}
-
-class ApiCheck {
-    boolean ok() {
-        int status = 200;
-        String name = "Meera";
-        return status == 200 && name.equals("Meera");
+    public void signIn(String email, String password) {
+        driver.findElement(By.id("email")).sendKeys(email);
+        driver.findElement(By.id("password")).sendKeys(password);
+        driver.findElement(By.id("sign-in")).click();
     }
 }
 ```
 
-**Expected output**
+`LoginTest` headless options banata hai aur heading `"Cards"` maangta hai.
+
+```java
+package desk.ui;
+
+import desk.pages.LoginPage;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class LoginTest {
+    @Test
+    void headingAfterSignIn() {
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new");
+        WebDriver driver = new ChromeDriver(options);
+        try {
+            driver.get("https://example.com/login");
+            new LoginPage(driver).signIn("meera@example.com", "desk-pass");
+            String heading = driver.findElement(By.id("heading")).getText();
+            assertEquals("Cards", heading);
+        } finally {
+            driver.quit();
+        }
+    }
+}
+```
+
+`CardApiTest` status aur name check karta hai.
+
+```java
+package desk.api;
+
+import org.junit.jupiter.api.Test;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+
+class CardApiTest {
+    @Test
+    void cardNameIsMeera() {
+        given()
+            .baseUri("https://example.com")
+        .when()
+            .get("/cards/1")
+        .then()
+            .statusCode(200)
+            .body("name", equalTo("Meera"));
+    }
+}
+```
+
+Schema aur pom neeche hain.
+
+```json
+{
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "name": { "type": "string" }
+  }
+}
+```
+
+```xml
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>desk</groupId>
+  <artifactId>desk-suite</artifactId>
+  <version>1.0.0</version>
+  <dependencies>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>4.27.0</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>rest-assured</artifactId>
+      <version>5.5.0</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.11.4</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+```
+
+Workflow push pe wahi Maven command chalati hai.
+
+```yaml
+name: tests
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: mvn -B test
+```
+
+Neeche wali line ek lesson sample hai. UI heading kya maangta hai, yeh guess karo.
 
 ```output
-ui pass
-api pass
+LoginTest heading Cards: pass
+CardApiTest name Meera status 200: pass
 ```
 
-`open` `Meera` deta hai, isliye pehli line `ui pass` hai. Status 200 hai aur name `Meera` hai, isliye doosri line `api pass` hai. Browser nahi khula. Server start nahi hua. Dono values fixed hain.
+Heading `Cards` hai. API name `Meera` hai aur status 200 hai. `signIn` ne `"Meera"` return nahi kiya. Yeh kisi company ka live run nahi hai.
 
-Doosra program gate hai. Pehli line kya hogi, aur doosri, jab API word fail ho?
-
-```java DeskGate.java run
-public class DeskGate {
-    public static void main(String[] args) {
-        // both pass opens the gate; a failed api word blocks it
-        String uiPass = "pass";
-        String apiPass = "pass";
-        String apiFail = "fail";
-        if (uiPass.equals("pass") && apiPass.equals("pass")) {
-            System.out.println("gate pass");
-        } else {
-            System.out.println("gate block");
-        }
-        if (uiPass.equals("pass") && apiFail.equals("pass")) {
-            System.out.println("gate pass");
-        } else {
-            System.out.println("gate block");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-gate pass
-gate block
-```
-
-Pehli line `gate pass` hai kyunki dono words `pass` hain. Doosri `gate block` hai kyunki API word `fail` hai. UI pass us fail ko chhupa nahi sakta. Koi network nahi khuli. Is build ki chaar lines yahi hain, pichhle program ki do lines ke saath.
-
-Khud try karo. `LoginPage.open` agar `Rahul` de to pehli line kya hogi?
+Khud try karo. `signIn` ko `return "Meera"` kar do. Page object ka kaam kya bigadta hai?
 
 :::answer
-`Rahul` `Meera` nahi hai, isliye line `ui fail` hogi. API check ab bhi name Meera aur status 200 dekhta hai, isliye `api pass` reh sakta hai. Gate dono words padhega. UI fail ho to dono pass nahi rehte, isliye gate block hoga. Browser phir bhi nahi khulega.
+Page object assert ya naam chhupane lagta hai. Test heading khud nahi padhta, aur Meera page se aane lagti hai jabki Meera API body ka fact hai. signIn void rehna chahiye. Woh By.id se sendKeys aur click karta hai. Heading ka assert LoginTest mein rehta hai.
 :::
 
 ## Common mistakes
 
-- `ui pass` ko khuli hui browser window keh dena. Is build mein window nahi hai.
-- Status 200 ko live server ka jawab keh dena. Woh fixed int hai.
-- Sirf UI pass hone pe gate pass likh dena. API fail pe `gate block` hai.
-- Jenkins stage ko kisi company ki live pipeline keh dena. Woh pichhle course ka example text hai.
-- Chaar lines ke alawa koi output claim karna. Yahi is build ka print hai.
+- `signIn` se string `"Meera"` return karana.
+- Heading assert ko `"Meera"` bana dena, jabki UI fact `"Cards"` hai.
+- `driver.quit()` ko `finally` se bahar chhod dena.
+- Status 200 ko name ke pass ka substitute maan lena.
+- Workflow mein `mvn -B test` ki jagah koi local class chalana.
 
 ## Summary
 
-- **Suite.** Ek UI check aur ek API check ek main mein chalte hain. Browser aur server start nahi hote.
-- **Pages.** `LoginPage` signed-in name Meera deta hai. Real driver baad mein window khol sakta hai, phir band.
-- **Tests.** Status 200 aur name Meera pe line `api pass` hai. Koi network nahi hai.
-- **CI text.** Pichhla Jenkins stage aur Actions job isi main ko bulaenge. Dono example the, company pipeline nahi.
-- **Gate.** Dono words pass hon to `gate pass`. API word fail ho to `gate block`.
+- **Folders.** Page, UI test, API test, schema, pom, aur workflow alag path pe hain.
+- **LoginPage.** Constructor `WebDriver` leta hai. `signIn` `By.id` aur `sendKeys` use karta hai, aur `"Meera"` return nahi karta.
+- **LoginTest.** `ChromeOptions` headless hai. Assert heading text `"Cards"` maangta hai.
+- **CardApiTest.** `given().baseUri("https://example.com").when().get("/cards/1")` status 200 aur name Meera maangta hai.
+- **Workflow.** Push pe `mvn -B test` chalti hai. Surefire `3.5.2` tests dhoondhti hai.
 
-Yeh SDET track ka ant hai.
+Yeh SDET track yahin khatam hota hai.
 
 ## Practice
 
-1. `UiAndApi` ki do lines kya hain, aur browser kyun nahi khulta?
+1. `signIn` `"Meera"` kyun return nahi karta?
 
 :::answer
-Lines `ui pass` aur `api pass` hain. LoginPage Meera deta hai, aur ApiCheck status 200 aur name Meera dekhta hai. Dono fixed values hain. Browser tab khulega jab aap baad mein real driver jodoge, aur phir window band hogi. Is build mein woh driver hai hi nahi.
+signIn void hai. Woh email aur password By.id se sendKeys karta hai, phir sign-in click karta hai. Meera API response ka name hai, page object ka return nahi. UI test heading Cards assert karta hai. Page object buttons jaanta hai. Test result jaanta hai.
 :::
 
-2. API word `fail` ho aur UI word `pass` ho to gate kya print karta hai?
+2. Workflow push pe kaun si command chalati hai, aur pom kaun se versions pin karti hai?
 
 :::answer
-Line `gate block` hai. Gate tabhi `gate pass` kehta hai jab dono words pass hon. Ek fail poori suite ko rokta hai, quality gate wale rule ki tarah. Strings fixed hain. Koi network nahi khulti, aur yeh kisi company ki pipeline nahi hai.
+Command mvn -B test hai. -B batch mode hai. selenium-java 4.27.0 hai, rest-assured 5.5.0 hai, junit-jupiter 5.11.4 hai, aur maven-surefire-plugin 3.5.2 hai. Checkout aur Temurin 21 us command se pehle aate hain. Surefire in tests ko classpath pe dhoondh kar chalata hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Desk suite kya dikhati hai?
+Desk suite ke folders mein kya rehta hai?
 ---
-Ek chhoti suite: LoginPage signed-in Meera deta hai, ApiCheck status 200 aur name Meera dekhta hai, aur gate dono words padhta hai. Output ui pass aur api pass hai, phir gate pass aur, API fail pe, gate block. Browser aur server start nahi hote. Wahi main hai jise CI stage bulayegi. Yeh kisi company ki pipeline nahi hai.
+src/test/java/desk/pages/LoginPage.java page object hai. desk/ui/LoginTest.java headless UI test hai. desk/api/CardApiTest.java API test hai. src/test/resources/card-schema.json name ko required string kehta hai. pom.xml versions pin karti hai. .github/workflows/tests.yml push pe mvn -B test chalati hai.
 :::
 
 :::qa
-Folders pages, tests, aur ci ka kaam kya hai?
+LoginPage signIn kya karti hai, aur kya return nahi karti?
 ---
-pages screen ka action rakhta hai, is build mein bina window ke. tests woh main hai jo UI check aur API check ek saath chalata hai. ci woh stage aur workflow text rakhta hai jo pichhle course mein example the. Jenkins nahi chal raha tha aur runner start nahi hua tha. Teeno folders ek suite dikhane ke liye hain, live server ke liye nahi.
+Constructor WebDriver leta hai. signIn By.id se email aur password par sendKeys karti hai, phir sign-in par click karti hai. Method void hai. Woh string Meera return nahi karti. Meera API body ka name hai. UI test heading ka text Cards assert karta hai. Page object aur assert alag rehte hain.
 :::
 
 :::qa
-Real driver jodne pe aap kya dekhoge?
+LoginTest Chrome ko kaise headless banata hai?
 ---
-Driver woh library hai jo browser kholti hai. Is build mein woh hai hi nahi, isliye program sirf lines print karta hai. Baad mein driver jodoge to ek browser window khulegi, phir band hogi. Abhi chaar lines hain: ui pass, api pass, gate pass, aur gate block. Usse zyada output is build mein nahi hai.
+ChromeOptions banate ho aur addArguments("--headless=new") lagate ho. new ChromeDriver(options) usi options se driver banata hai. Headless ka matlab window ka picture nahi banta. finally mein driver.quit() process band karta hai, fail pe bhi. Assert assertEquals("Cards", heading) hai. Heading Meera nahi hai.
 :::
 
 :::qa
-Gate API fail pe block kyun karta hai jab UI pass ho?
+CardApiTest kaun si chain maangti hai?
 ---
-Quality gate chune hue checks padhta hai. Ek check pass ho aur doosra fail, to suite pass nahi. DeskGate fixed strings se yahi dikhata hai: dono pass hon to gate pass, API word fail ho to gate block. Network nahi khulti. Yeh company pipeline ka log nahi hai. Yeh track yahin khatam hota hai.
+given().baseUri("https://example.com").when().get("/cards/1").then().statusCode(200).body("name", equalTo("Meera")). given setup hai, when GET hai, then checks hain. Status 200 akela name ko pass nahi karta. equalTo Meera schema ki required field ko check karta hai. Dono asserts then pe hain.
 :::

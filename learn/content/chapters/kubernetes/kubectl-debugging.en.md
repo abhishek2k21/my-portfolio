@@ -82,7 +82,7 @@ Events:
 
 `insufficient cpu` means the request did not fit. The image pull is not in this event. There is no node name in the sample, because scheduling never happened. Do not assume `worker-1` here.
 
-After a crash, the previous log is different. The text below is example output. kubectl is not running here.
+After a crash, the previous log is different.
 
 ```output
 current: 

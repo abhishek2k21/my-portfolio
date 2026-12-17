@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Oracle types — SQL &amp; Databases" data-title-en="Oracle types — SQL &amp; Databases" data-desc-hi="Oracle text VARCHAR2 hai. Khali string wahan NULL ban kar save hoti hai. PostgreSQL aur MySQL use khali rakhte hain." data-desc-en="Oracle text is VARCHAR2. An empty string is stored as NULL there. PostgreSQL and MySQL keep it empty." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Oracle types — SQL &amp; Databases</title>
+  <meta name="description" content="Oracle text VARCHAR2 hai. Khali string wahan NULL ban kar save hoti hai. PostgreSQL aur MySQL use khali rakhte hain.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/" data-chapter-link="sql/dbms-basics"><span class="num">01</span><span class="nav-title"><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/sql-crud/" data-chapter-link="sql/sql-crud"><span class="num">02</span><span class="nav-title"><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/filtering-sorting/" data-chapter-link="sql/filtering-sorting"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filtering aur sorting</span><span class="lang-en">Filtering and sorting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/aggregation-groupby/" data-chapter-link="sql/aggregation-groupby"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/joins/" data-chapter-link="sql/joins"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/subqueries-cte/" data-chapter-link="sql/subqueries-cte"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Subqueries aur CTE</span><span class="lang-en">Subqueries and CTEs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/window-functions/" data-chapter-link="sql/window-functions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Window functions</span><span class="lang-en">Window functions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/keys-constraints/" data-chapter-link="sql/keys-constraints"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Keys aur constraints</span><span class="lang-en">Keys and constraints</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/indexes/" data-chapter-link="sql/indexes"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/transactions-acid/" data-chapter-link="sql/transactions-acid"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/normalization/" data-chapter-link="sql/normalization"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/views-stored-procedures/" data-chapter-link="sql/views-stored-procedures"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/query-optimization/" data-chapter-link="sql/query-optimization"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/project-college-office/" data-chapter-link="sql/project-college-office"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: College office</span><span class="lang-en">Project: College office</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-types/" aria-current="page" data-chapter-link="sql/oracle-types"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Oracle types</span><span class="lang-en">Oracle types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-sequences/" data-chapter-link="sql/oracle-sequences"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Oracle sequences</span><span class="lang-en">Oracle sequences</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-pagination/" data-chapter-link="sql/oracle-pagination"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Oracle pagination</span><span class="lang-en">Oracle pagination</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/jdbc/" data-chapter-link="sql/jdbc"><span class="num">18</span><span class="nav-title"><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/nosql-mongodb/" data-chapter-link="sql/nosql-mongodb"><span class="num">19</span><span class="nav-title"><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/redis/" data-chapter-link="sql/redis"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="sql/oracle-types">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Oracle types</span><span class="lang-en">Oracle types</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 15 of 20</p>
+      <p class="lede">Oracle text VARCHAR2 hai. Khali string wahan NULL ban kar save hoti hai. PostgreSQL aur MySQL use khali rakhte hain.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=varchar2">varchar2</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-limit-aur-naam">Limit aur naam</a></li><li><a href="#hi-khali-string-null-ban-jaati-hai">Khali string NULL ban jaati hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Jo <code>INSERT</code> SQLite par khali string rakhe, woh Oracle par NULL ban kar save ho sakti hai. <code>WHERE holder = ''</code> phir woh row nahi laata, kyunki NULL kisi text ke barabar nahi hota. Interviewer VARCHAR2 aur khali string alag poochta hai. Asli job mein Java shop ka purana schema <code>VARCHAR2(40)</code> likhta hai, aur missing naam <code>IS NULL</code> se dhoondha jaata hai. Copy ki hui query yahin par tut jaati hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Oracle par text ka type <code>VARCHAR2</code> hai. English mein ise <code>VARCHAR2</code> hi kehte hain. <code>VARCHAR2(40)</code> holder ko forty ki limit tak rakhta hai. Khali string, yani <code>''</code>, Oracle par NULL ban kar save hoti hai. PostgreSQL aur MySQL usi <code>''</code> ko khali string rakhte hain, length zero ke saath. NULL wahan alag hai, missing value, khali text nahi.</p>
+<p>Chhota example: <code>INSERT</code> mein <code>holder</code> ko <code>''</code> do. Oracle par <code>holder IS NULL</code> us row ko laata hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-limit-aur-naam"><a href="#hi-limit-aur-naam">Limit aur naam</a></h3>
+<p><code>VARCHAR2(n)</code> mein <code>n</code> length ki limit hai. Naam itna lamba nahi ho sakta jitni limit hai. Limit isliye likhi jaati hai taaki ek column mein poori kitaab na aa jaaye. Oracle ke paas <code>VARCHAR</code> naam bhi hai, par jo type aap naye column par likhte ho woh <code>VARCHAR2</code> hai. Purana <code>VARCHAR</code> future mein badal sakta hai, isliye shops <code>VARCHAR2</code> likhti hain. PostgreSQL <code>varchar(40)</code> ya <code>text</code> likhta hai. MySQL <code>VARCHAR(40)</code> likhta hai. Teeno text rakhte hain. Naam copy mat karo. <code>VARCHAR2</code> PostgreSQL par wahi type nahi hai. Script type par hi ruk jaati hai, data tak pahunchti hi nahi.</p>
+<p>Limit ka unit database ki setting par depend karta hai, bytes ya characters. Ek Hindi akshar ek byte nahi hota. <code>40</code> ko characters maan kar column banao jab naam mein <code>Meera</code> jaisi chhoti string ho, aur lamba pata ho to limit ko us pata ke hisaab se badhao. Galat unit se chhota naam bhi reject ho sakta hai. Yeh detail interview mein tab aati hai jab koi pooche <code>ORA</code> error length par kyun aaya. Yahan yaad yeh hai ki number ek limit hai, aur type ka naam <code>VARCHAR2</code> hai.</p>
+<p><code>NUMBER</code> is chapter ka text type nahi hai. Id ke liye sample <code>NUMBER</code> dikhata hai, kyunki Oracle integer ko aksar <code>NUMBER</code> kehta hai. Text ka sawal <code>holder</code> par hai. Id ko <code>VARCHAR2</code> mat banao sirf isliye ki doosra engine <code>text</code> use karta hai. Har column apna type rakhta hai.</p>
+<h3 id="hi-khali-string-null-ban-jaati-hai"><a href="#hi-khali-string-null-ban-jaati-hai">Khali string NULL ban jaati hai</a></h3>
+<p>Oracle <code>VARCHAR2</code> ki zero length ko NULL maan kar rakhta hai. <code>INSERT</code> mein <code>''</code> bhejo to column mein NULL jaata hai. <code>'' IS NULL</code> wahan true hai. <code>holder = ''</code> woh rows nahi laata, kyunki NULL kisi cheez ke barabar nahi, NULL ke bhi nahi. Barabar ka operator NULL par unknown hota hai, true nahi. Isliye check <code>IS NULL</code> se likho. <code>IS NOT NULL</code> woh rows laata hai jinme sach mein text hai.</p>
+<p>PostgreSQL <code>''</code> ko length 0 ki string rakhta hai. <code>'' IS NULL</code> wahan false hai. <code>holder = ''</code> khali rows laata hai. MySQL <code>VARCHAR</code> par bhi khali string NULL nahi hoti. <code>NULL</code> un dono engines par missing hai, aur <code>''</code> maujood khali text hai. Oracle yeh do cheezein alag nahi rakh pata, <code>VARCHAR2</code> par. Jo aap khali samajh kar bhejte ho, woh save hote hi missing ban jaata hai.</p>
+<p><code>WHERE holder &lt;&gt; ''</code> Oracle par NULL wali rows chhod deta hai. Comparison NULL par fail hota hai, isliye &quot;khali nahi&quot; un rows ko nahi chunta jinhe aap khali samajh rahe the. Woh pehle se NULL hain. PostgreSQL par <code>&lt;&gt; ''</code> khali string ko hata deta hai aur NULL ko bhi comparison se chhod deta hai, par khali string wahan maujood hoti hai. Yahi farak copy ki hui query ko galat report bana deta hai. Ek engine par do khali naam dikhte hain. Doosre par count zero hai, kyunki woh NULL hain aur <code>=</code> unhe nahi pakadta.</p>
+<p>Do NULL ek dusre ke barabar nahi hote. <code>holder = holder</code> bhi NULL row par true nahi hota. Join mein khali holder se do rows nahi milengi. Agar business ko &quot;naam nahi diya&quot; alag rakhna ho aur &quot;naam gayab&quot; alag, to Oracle par dono <code>''</code> se nahi likhe ja sakte. Ek ko NULL chhod do. Doosre ko ek space ya ek marker shabd do, aur us marker ko document karo. Space length zero nahi hai, isliye woh NULL nahi banta. Yeh marker khali string ka substitute hai, Oracle ki limit ki wajah se.</p>
+<table><thead><tr><th></th><th>Oracle</th><th>PostgreSQL</th><th>MySQL</th></tr></thead><tbody><tr><td>Kya hai</td><td><code>VARCHAR2</code> text, <code>''</code> NULL hai</td><td><code>varchar</code> khali string rakhta hai</td><td><code>VARCHAR</code> khali string rakhta hai</td></tr><tr><td>Syntax</td><td><code>VARCHAR2(40)</code></td><td><code>varchar(40)</code></td><td><code>VARCHAR(40)</code></td></tr><tr><td>Kab use karo</td><td>Oracle column</td><td>Postgres column</td><td>MySQL column</td></tr><tr><td>Speed ya memory</td><td>Limit ke andar text, NULL alag</td><td>Length 0 alag, NULL alag</td><td>Length 0 alag, NULL alag</td></tr><tr><td>Common pitfall</td><td><code>holder = ''</code> kuch nahi laata</td><td><code>VARCHAR2</code> yahan type nahi</td><td><code>''</code> ko NULL maan lena</td></tr></tbody></table>
+<p>Oracle par <code>VARCHAR2</code> likho aur khali text ko <code>IS NULL</code> se check karo, kyunki <code>''</code> wahan NULL ban kar save hoti hai.</p>
+<p>Yeh page is fact ko SQLite query se nahi dikhati, kyunki SQLite khali string ko NULL nahi banati.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p><code>holder</code> mein <code>''</code> jaaye to <code>IS NULL</code> us row ko laayega ya <code>=</code> use laayega, yeh pehle guess karo.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE cards (
+  id NUMBER,
+  holder VARCHAR2(40)
+);
+INSERT INTO cards (id, holder) VALUES (1, '');
+SELECT id FROM cards WHERE holder IS NULL;</code></pre></figure>
+<p>Neeche ka result sample hai, Oracle ke us insert ka.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><code>VARCHAR2(40)</code> holder ka type hai. <code>''</code> save hote hi NULL ban gaya. <code>IS NULL</code> row <code>1</code> laata hai. <code>holder = ''</code> yahi row nahi laata, kyunki NULL barabar nahi hota. Id <code>NUMBER</code> hai. Text ka sawal holder par hai.</p>
+<p>Doosri engine par wahi insert khali string rehti hai. <code>IS NULL</code> use kyun chhod dega, yeh pehle guess karo.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>INSERT INTO cards (id, holder) VALUES (1, '');
+SELECT id FROM cards WHERE holder = '';</code></pre></figure>
+<p>PostgreSQL aur MySQL <code>''</code> ko length zero ki string rakhte hain. <code>holder = ''</code> un par row <code>1</code> laata hai. <code>holder IS NULL</code> un par yeh row nahi laata, kyunki khali text missing nahi hai. Oracle par ulta hai. <code>=</code> wahan row nahi deta. <code>IS NULL</code> deta hai. Dono engines ka code yahan illustrative hai, taaki galat engine us farak ko ulat kar na dikhaye.</p>
+<p>Khud try karo. Oracle par <code>WHERE holder &lt;&gt; ''</code> khali insert ki row kyun nahi laata?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Insert <code>''</code> ko NULL bana chuka hai. <code>&lt;&gt;</code> NULL par true nahi hota, isliye row result mein nahi aati. <code>IS NULL</code> use laata hai. PostgreSQL par khali string <code>&lt;&gt; ''</code> se hat jaati hai, par woh row NULL nahi hoti. Oracle par khali aur missing ek hi cheez hain, <code>VARCHAR2</code> par.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>holder = ''</code> se khali naam dhoondhna. Oracle par woh comparison true nahi hota.</li><li><code>VARCHAR2</code> ko PostgreSQL par copy kar dena. Wahan type ka naam <code>varchar</code> ya <code>text</code> hai.</li><li>MySQL ki khali string ko NULL maan lena. MySQL <code>''</code> ko length zero rakhta hai.</li><li><code>WHERE holder &lt;&gt; ''</code> se &quot;khali hatao&quot; likhna. NULL rows us comparison se chhoot jaati hain.</li><li>Do alag matlab, gayab aur khali, dono ko <code>''</code> se likhna. Oracle dono ko NULL bana deta hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>VARCHAR2.</strong> Oracle text <code>VARCHAR2(n)</code> hai. <code>n</code> length ki limit hai.</li><li><strong>Khali string.</strong> <code>''</code> Oracle par NULL ban kar save hoti hai.</li><li><strong>Check.</strong> Khali holder <code>IS NULL</code> se milta hai. <code>holder = ''</code> use nahi laata.</li><li><strong>Doosre engines.</strong> PostgreSQL aur MySQL <code>''</code> ko khali string rakhte hain, NULL alag rehta hai.</li><li><strong>Comparison.</strong> <code>&lt;&gt; ''</code> NULL rows ko chhod deta hai, kyunki NULL barabar fail hota hai.</li></ul>
+<p>Agla chapter Oracle sequences hai, jahan naya id <code>sequence_name.NEXTVAL</code> se aata hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Oracle par <code>INSERT</code> holder <code>''</code> kare to <code>SELECT id FROM cards WHERE holder IS NULL</code> kya laata hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Row ka id <code>1</code> laata hai. <code>VARCHAR2</code> zero length ko NULL bana kar save karta hai, isliye <code>IS NULL</code> sach hai. <code>holder = ''</code> yahi row nahi laata. NULL kisi text ke barabar nahi hota, NULL ke bhi nahi. Check hamesha <code>IS NULL</code> se likho.</p></div></details>
+<ol start="2"><li>PostgreSQL par wahi <code>''</code> <code>IS NULL</code> kyun nahi hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>PostgreSQL khali string ko length zero ka text rakhta hai. <code>'' IS NULL</code> wahan false hai. <code>holder = ''</code> khali rows laata hai. MySQL <code>VARCHAR</code> bhi yahi karta hai. Oracle <code>VARCHAR2</code> par yeh do cheezein alag nahi rehti. <code>NULL</code> un engines par missing hai, khali text nahi.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Oracle par khali string kya banti hai?</summary><div class="qa__a prose"><p><code>VARCHAR2</code> ki zero length NULL ban kar save hoti hai. <code>INSERT</code> mein <code>''</code> bhejo to column NULL hai. <code>'' IS NULL</code> true hai. <code>holder = ''</code> row nahi laata, kyunki NULL kisi value ke barabar nahi hota. Khali naam <code>IS NULL</code> se dhoondho. PostgreSQL aur MySQL <code>''</code> ko khali string rakhte hain.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>VARCHAR2 aur varchar mein farak kya hai?</summary><div class="qa__a prose"><p>Oracle par jo type aap likhte ho woh <code>VARCHAR2(n)</code> hai. <code>n</code> limit hai. PostgreSQL <code>varchar(40)</code> likhta hai. MySQL <code>VARCHAR(40)</code> likhta hai. Teeno text rakhte hain, par naam copy mat karo. <code>VARCHAR2</code> PostgreSQL par wahi type nahi hai. Oracle ka purana <code>VARCHAR</code> naam shops use nahi karti, kyunki naya column <code>VARCHAR2</code> hota hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>holder &lt;&gt; '' khali rows kyun chhod deta hai?</summary><div class="qa__a prose"><p>Oracle par khali insert pehle se NULL hai. <code>&lt;&gt;</code> NULL par true nahi hota, isliye woh rows result se bahar reh jaati hain. Aap &quot;khali nahi&quot; dhoondh rahe the, par comparison missing value ko nahi chunta. <code>IS NULL</code> un rows ko laata hai. <code>IS NOT NULL</code> un rows ko laata hai jinme text hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Gayab naam aur khali naam Oracle par alag kaise rakhen?</summary><div class="qa__a prose"><p>Dono ko <code>''</code> se nahi likh sakte, kyunki dono NULL ban jaate hain. Ek matlab NULL rehne do. Doosra matlab ek marker shabd ya ek space se likho, kyunki space ki length zero nahi hai. Us marker ko document karo. PostgreSQL par yeh split <code>''</code> aur NULL se ho jaata hai. Oracle <code>VARCHAR2</code> par nahi hota.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-college-office/"><span>Pichla</span><strong>Project: College office</strong></a><a class="pager__next" href="../oracle-sequences/"><span>Agla</span><strong>Oracle sequences</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 15 of 20</p>
+      <p class="lede">Oracle text is VARCHAR2. An empty string is stored as NULL there. PostgreSQL and MySQL keep it empty.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=varchar2">varchar2</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-limit-and-the-name">The limit and the name</a></li><li><a href="#en-the-empty-string-becomes-null">The empty string becomes NULL</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>An <code>INSERT</code> that stores an empty string on SQLite can be saved as NULL on Oracle. <code>WHERE holder = ''</code> then does not bring that row back, because NULL is not equal to any text. An interviewer asks for <code>VARCHAR2</code> and the empty string as separate facts. Where you'll see this in a real job, an older Java shop schema writes <code>VARCHAR2(40)</code>, and a missing name is found with <code>IS NULL</code>. A copied query breaks at that point.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>On Oracle the text type is <code>VARCHAR2</code>. In English it is still called <code>VARCHAR2</code>. <code>VARCHAR2(40)</code> holds a holder up to a limit of forty. The empty string, written <code>''</code>, is stored as NULL on Oracle. PostgreSQL and MySQL keep that same <code>''</code> as an empty string, with length zero. NULL there is separate, a missing value, not empty text.</p>
+<p>A small example: pass <code>''</code> as <code>holder</code> in an <code>INSERT</code>. On Oracle, <code>holder IS NULL</code> brings that row back.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-limit-and-the-name"><a href="#en-the-limit-and-the-name">The limit and the name</a></h3>
+<p>In <code>VARCHAR2(n)</code> the <code>n</code> is a limit on the length. A name cannot grow past that limit. The limit is written so a column does not hold a whole book. Oracle also has the name <code>VARCHAR</code>, but the type you write on a new column is <code>VARCHAR2</code>. The older <code>VARCHAR</code> can change later, so shops write <code>VARCHAR2</code>. PostgreSQL writes <code>varchar(40)</code> or <code>text</code>. MySQL writes <code>VARCHAR(40)</code>. All three hold text. Do not copy the name. <code>VARCHAR2</code> is not that type on PostgreSQL. The script stops on the type and never reaches the data.</p>
+<p>The unit of the limit depends on a database setting, bytes or characters. One Hindi letter is not one byte. Treat <code>40</code> as characters when the name is a short string such as <code>Meera</code>, and raise the limit to fit a long address. The wrong unit can reject even a short name. That detail shows up in an interview when someone asks why a length error arrived. The point to keep here is that the number is a limit, and the type name is <code>VARCHAR2</code>.</p>
+<p><code>NUMBER</code> is not the text type of this chapter. The sample shows <code>NUMBER</code> for the id, because Oracle often calls an integer <code>NUMBER</code>. The text question sits on <code>holder</code>. Do not turn the id into <code>VARCHAR2</code> only because another engine uses <code>text</code>. Each column keeps its own type.</p>
+<h3 id="en-the-empty-string-becomes-null"><a href="#en-the-empty-string-becomes-null">The empty string becomes NULL</a></h3>
+<p>Oracle stores a zero-length <code>VARCHAR2</code> as NULL. Send <code>''</code> in an <code>INSERT</code> and NULL goes into the column. <code>'' IS NULL</code> is true there. <code>holder = ''</code> does not bring those rows back, because NULL is not equal to anything, not even NULL. The equality operator is unknown on NULL, not true. Write the check with <code>IS NULL</code>. <code>IS NOT NULL</code> brings the rows that really hold text.</p>
+<p>PostgreSQL keeps <code>''</code> as a string of length 0. <code>'' IS NULL</code> is false there. <code>holder = ''</code> brings the empty rows. On MySQL <code>VARCHAR</code>, an empty string is not NULL either. On both of those engines <code>NULL</code> is missing, and <code>''</code> is present empty text. Oracle cannot keep those two apart, on <code>VARCHAR2</code>. What you send thinking it is empty becomes missing as soon as it is saved.</p>
+<p><code>WHERE holder &lt;&gt; ''</code> leaves the NULL rows out on Oracle. The comparison fails on NULL, so &quot;not empty&quot; does not choose the rows you thought were empty. They are already NULL. On PostgreSQL <code>&lt;&gt; ''</code> removes the empty string and also drops NULL from the comparison, but the empty string exists there. That difference turns a copied query into the wrong report. One engine shows two empty names. The other shows a count of zero, because those values are NULL and <code>=</code> does not catch them.</p>
+<p>Two NULLs are not equal to each other. <code>holder = holder</code> is not true on a NULL row either. A join will not match two rows on an empty holder. If the business must keep &quot;no name was given&quot; apart from &quot;the name is missing&quot;, Oracle cannot write both with <code>''</code>. Leave one as NULL. Give the other a space or a marker word, and document that marker. A space does not have length zero, so it does not become NULL. That marker is a stand-in for the empty string, because of Oracle's limit.</p>
+<table><thead><tr><th></th><th>Oracle</th><th>PostgreSQL</th><th>MySQL</th></tr></thead><tbody><tr><td>What it is</td><td><code>VARCHAR2</code> text, <code>''</code> is NULL</td><td><code>varchar</code> keeps an empty string</td><td><code>VARCHAR</code> keeps an empty string</td></tr><tr><td>Syntax</td><td><code>VARCHAR2(40)</code></td><td><code>varchar(40)</code></td><td><code>VARCHAR(40)</code></td></tr><tr><td>When to use</td><td>An Oracle column</td><td>A Postgres column</td><td>A MySQL column</td></tr><tr><td>Speed or memory</td><td>Text within the limit, NULL apart</td><td>Length 0 apart, NULL apart</td><td>Length 0 apart, NULL apart</td></tr><tr><td>Common pitfall</td><td><code>holder = ''</code> brings nothing</td><td><code>VARCHAR2</code> is not the type here</td><td>Treating <code>''</code> as NULL</td></tr></tbody></table>
+<p>On Oracle write <code>VARCHAR2</code> and check empty text with <code>IS NULL</code>, because <code>''</code> is stored as NULL there.</p>
+<p>This page does not show this fact with a SQLite query, because SQLite does not turn an empty string into NULL.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>If <code>''</code> goes into <code>holder</code>, guess whether <code>IS NULL</code> will bring the row back or <code>=</code> will, before you read the result.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE cards (
+  id NUMBER,
+  holder VARCHAR2(40)
+);
+INSERT INTO cards (id, holder) VALUES (1, '');
+SELECT id FROM cards WHERE holder IS NULL;</code></pre></figure>
+<p>The result below is a sample of that insert on Oracle.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><code>VARCHAR2(40)</code> is the type of holder. <code>''</code> became NULL as soon as it was saved. <code>IS NULL</code> brings row <code>1</code>. <code>holder = ''</code> does not bring this row, because NULL is not equal. The id is <code>NUMBER</code>. The text question sits on holder.</p>
+<p>On the other engines that same insert stays an empty string. Guess why <code>IS NULL</code> would leave it out, before you read the next statement.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>INSERT INTO cards (id, holder) VALUES (1, '');
+SELECT id FROM cards WHERE holder = '';</code></pre></figure>
+<p>PostgreSQL and MySQL keep <code>''</code> as a string of length zero. <code>holder = ''</code> brings row <code>1</code> on them. <code>holder IS NULL</code> does not bring this row on them, because empty text is not missing. Oracle is the other way around. <code>=</code> does not return the row there. <code>IS NULL</code> does. The code for both engines is illustrative here, so the wrong engine does not flip that difference.</p>
+<p>Try it yourself. On Oracle, why does <code>WHERE holder &lt;&gt; ''</code> not bring back the row from the empty insert?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The insert has already turned <code>''</code> into NULL. <code>&lt;&gt;</code> is not true on NULL, so the row does not appear in the result. <code>IS NULL</code> brings it back. On PostgreSQL an empty string is removed by <code>&lt;&gt; ''</code>, but that row is not NULL. On Oracle, empty and missing are one thing, on <code>VARCHAR2</code>.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Looking for an empty name with <code>holder = ''</code>. On Oracle that comparison is not true.</li><li>Copying <code>VARCHAR2</code> onto PostgreSQL. The type name there is <code>varchar</code> or <code>text</code>.</li><li>Treating MySQL's empty string as NULL. MySQL keeps <code>''</code> at length zero.</li><li>Writing <code>WHERE holder &lt;&gt; ''</code> to mean &quot;drop the empty ones&quot;. NULL rows fall out of that comparison.</li><li>Writing both meanings, missing and empty, with <code>''</code>. Oracle turns both into NULL.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>VARCHAR2.</strong> Oracle text is <code>VARCHAR2(n)</code>. <code>n</code> is the length limit.</li><li><strong>Empty string.</strong> <code>''</code> is stored as NULL on Oracle.</li><li><strong>Check.</strong> An empty holder matches <code>IS NULL</code>. <code>holder = ''</code> does not bring it back.</li><li><strong>Other engines.</strong> PostgreSQL and MySQL keep <code>''</code> as an empty string, and NULL stays separate.</li><li><strong>Comparison.</strong> <code>&lt;&gt; ''</code> leaves NULL rows out, because equality fails on NULL.</li></ul>
+<p>The next chapter is Oracle sequences, where a new id comes from <code>sequence_name.NEXTVAL</code>.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>On Oracle, if an <code>INSERT</code> sets holder to <code>''</code>, what does <code>SELECT id FROM cards WHERE holder IS NULL</code> bring back?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It brings back the row id <code>1</code>. <code>VARCHAR2</code> stores a zero length as NULL, so <code>IS NULL</code> is true. <code>holder = ''</code> does not bring this row back. NULL is not equal to any text, not even NULL. Always write the check with <code>IS NULL</code>.</p></div></details>
+<ol start="2"><li>Why is that same <code>''</code> not <code>IS NULL</code> on PostgreSQL?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>PostgreSQL keeps an empty string as text of length zero. <code>'' IS NULL</code> is false there. <code>holder = ''</code> brings the empty rows. MySQL <code>VARCHAR</code> does the same. On Oracle <code>VARCHAR2</code> those two things do not stay apart. On those engines <code>NULL</code> is missing, not empty text.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does an empty string become on Oracle?</summary><div class="qa__a prose"><p>A zero-length <code>VARCHAR2</code> is stored as NULL. Send <code>''</code> in an <code>INSERT</code> and the column is NULL. <code>'' IS NULL</code> is true. <code>holder = ''</code> does not bring the row back, because NULL is not equal to any value. Look for an empty name with <code>IS NULL</code>. PostgreSQL and MySQL keep <code>''</code> as an empty string.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the difference between VARCHAR2 and varchar?</summary><div class="qa__a prose"><p>On Oracle the type you write is <code>VARCHAR2(n)</code>. <code>n</code> is the limit. PostgreSQL writes <code>varchar(40)</code>. MySQL writes <code>VARCHAR(40)</code>. All three hold text, but do not copy the name. <code>VARCHAR2</code> is not that type on PostgreSQL. Shops do not use Oracle's older <code>VARCHAR</code> name, because a new column is <code>VARCHAR2</code>.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does holder &lt;&gt; '' leave the empty rows out?</summary><div class="qa__a prose"><p>On Oracle the empty insert is already NULL. <code>&lt;&gt;</code> is not true on NULL, so those rows stay out of the result. You meant &quot;not empty&quot;, but the comparison does not choose a missing value. <code>IS NULL</code> brings those rows back. <code>IS NOT NULL</code> brings the rows that hold text.</p></div></details>
+<details class="note qa" id="en-q4"><summary>How do you keep a missing name and an empty name apart on Oracle?</summary><div class="qa__a prose"><p>You cannot write both with <code>''</code>, because both become NULL. Leave one meaning as NULL. Write the other meaning with a marker word or a space, because a space does not have length zero. Document that marker. On PostgreSQL the split is <code>''</code> versus NULL. It does not work that way on Oracle <code>VARCHAR2</code>.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-college-office/"><span>Previous</span><strong>Project: College office</strong></a><a class="pager__next" href="../oracle-sequences/"><span>Next</span><strong>Oracle sequences</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

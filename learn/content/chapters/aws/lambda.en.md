@@ -50,7 +50,7 @@ Choose Lambda for a small event call, because you do not patch a server, and you
 
 ### Five fields, three missing
 
-The fields are `FunctionName`, `Runtime`, `Handler`, `Timeout`, and `MemorySize`. There is no role, no VPC config, and no environment. It is this small so you see the function as an event plus limits. The example output says `role absent` and calls the numbers lesson choices. There is no request id, because a request id is created at invoke time. I do not invent one.
+The fields are `FunctionName`, `Runtime`, `Handler`, `Timeout`, and `MemorySize`. There is no role, no VPC config, and no environment. It is this small so you see the function as an event plus limits. The example output says `role absent` and calls the numbers lesson choices. There is no request id, because a request id is created at invoke time. The sample does not include one.
 
 Write a small handler first that logs an order id from the event, not a secret. Then attach a role that has only logs. Then a trigger. Put Lambda inside a VPC when it needs a private database, not on the first day. VPC config is not here. This file has no account id.
 
@@ -109,7 +109,7 @@ In the next course, Agile, Scrum and Jira, you will read how a team works and ho
 1. Why is a role ARN absent from the sample?
 
 :::answer
-A role ARN contains an account id. I do not invent one. Create your own role, then attach your own ARN. At the start, permission for logs is enough. Add S3 read when an object is truly required. Do not give action star. The sample leaves out the `Role` field.
+A role ARN contains an account id. The sample does not include one. Create your own role, then attach your own ARN. At the start, permission for logs is enough. Add S3 read when an object is truly required. Do not give action star. The sample leaves out the `Role` field.
 :::
 
 2. What does `index.handler` mean?

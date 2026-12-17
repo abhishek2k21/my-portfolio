@@ -4,7 +4,7 @@ slug: reading-results
 section: performance-testing
 description: "A result row has samples, errors, and a percentile. p95 means 95 percent of the lesson samples were at or under that time. An average can hide the tail."
 tags: ["p95", "average", "errors"]
-code: java
+code: none
 template: concept
 ---
 
@@ -16,13 +16,13 @@ An average folds many calls into one number, so five slow calls can hide under n
 
 A result row has samples, errors, and a percentile. p95 means 95 percent of the lesson samples were at or under that time. The average is the middle math of those samples, and it can hide a slow tail. The English term for this number is percentile, and the percentile in this lesson is p95.
 
-Tiny example: samples 100, errors 0, p95 200. That is a lesson row. On the other row the average is 50 and p95 is 800, so the program says `look-at-tail`. 50, 200, and 800 are lesson numbers, not a measurement.
+Tiny example: samples 100, errors 0, p95 200. That is a lesson row. On the other row the average is 50 and p95 is 800, so the reading rule is `look-at-tail`. 50, 200, and 800 are lesson numbers, not a measurement.
 
 ## How it works
 
 ### Samples and errors come first
 
-Samples are the calls the row is counting. Without a sample count, p95 does not say how many calls built that number. p95 on 10 samples is one story. p95 on 100 is another. In this lesson the samples are 100. Errors are the calls that failed. Zero errors means this row has no fail. Zero errors does not turn a slow tail into a pass. Time is a separate column. Errors are a separate column. Do not fold both into the one word fine. The 100 and the 0 on this page are lesson numbers. No tool ran here. You are reading the shape of a row, not a dashboard.
+Samples are the calls the row is counting. Without a sample count, p95 does not say how many calls built that number. p95 on 10 samples is one story. p95 on 100 is another. In this lesson the samples are 100. Errors are the calls that failed. Zero errors means this row has no fail. Zero errors does not turn a slow tail into a pass. Time is a separate column. Errors are a separate column. Do not fold both into the one word fine. The 100 and the 0 on this page are lesson numbers. You are reading the shape of a row, not a dashboard.
 
 ### p95 is the tail's number
 
@@ -30,11 +30,11 @@ p95 means 95 percent of the lesson samples were at or under that time. In this l
 
 ### An average can hide the tail
 
-On the second lesson row the average is 50 and p95 is 800. The average is small because most samples were fast. p95 is large because the tail is very slow. If you read only 50, you miss the tail. That is why the program prints `look-at-tail`. The rule is not that every large p95 is a production incident. The rule is that a small average and a large p95 together mean you look at the tail first. 50 and 800 are lesson numbers, not a measured result. You read them as a class row. On a real run you would compare your own table. That run is not on this page.
+On the second lesson row the average is 50 and p95 is 800. The average is small because most samples were fast. p95 is large because the tail is very slow. If you read only 50, you miss the tail. That is why you look at the tail first. The rule is not that every large p95 is a production incident. The rule is that a small average and a large p95 together mean you look at the tail first. 50 and 800 are lesson numbers, not a measured result. You read them as a class row. On a real run you would compare your own table.
 
 ### Do not hide errors behind time
 
-You still read p95 when errors are not zero, but you do not treat zero errors as a prize for speed. If a row has 4 errors and a small p95, the calls are failing fast. A fast fail is not a healthy tail. That is why the first program prints the errors line after the samples and before p95. The order says: how many calls, then how many were wrong, then the tail. The average is not in that order, because an average replaces the tail. The second file brings the average in only so you can see how far it can sit from p95. 50 and 800 are lesson numbers. You do not call them a company's week on a graph. You say that in this lesson row the average is small and the tail is large, so the word is look-at-tail.
+You still read p95 when errors are not zero, but you do not treat zero errors as a prize for speed. If a row has 4 errors and a small p95, the calls are failing fast. A fast fail is not a healthy tail. That is why the errors column sits after the samples and before p95. The order says: how many calls, then how many were wrong, then the tail. The average is not in that order, because an average replaces the tail. The second line brings the average in only so you can see how far it can sit from p95. 50 and 800 are lesson numbers. You do not call them a company's week on a graph. You say that in this lesson row the average is small and the tail is large, so the word is look-at-tail.
 
 | | Average | p95 |
 | --- | --- | --- |
@@ -50,58 +50,19 @@ Samples 100, errors 0, p95 200, average 50, and p95 800 are all lesson rows. Do 
 
 ## Example
 
-The first program prints one lesson row. What will the third line be?
-
-```java LessonRow.java run
-public class LessonRow {
-    public static void main(String[] args) {
-        // one lesson row: samples, errors, and p95
-        System.out.println("samples 100");
-        System.out.println("errors 0");
-        System.out.println("p95 200");
-    }
-}
-```
-
-**Expected output**
+The row below is a lesson sample. Guess the p95.
 
 ```output
-samples 100
-errors 0
-p95 200
+samples 100, errors 0, p95 200
+average 50, p95 800, look-at-tail
 ```
 
-The first line is 100 samples. The second is 0 errors. The third is p95 200. 100, 0, and 200 are lesson numbers, not a measurement. p95 means 95 percent of these lesson samples were at 200 or under. The line does not say every user waited 200.
+The first line is 100 samples, 0 errors, and p95 200. 100, 0, and 200 are lesson numbers, not a measurement. p95 means 95 percent of these lesson samples were at 200 or under. The line does not say every user waited 200. The second line has an average of 50 and a p95 of 800, both lesson numbers. The small average is hiding the tail, so the reading rule is `look-at-tail`. This is not a slow night at a company.
 
-The second program looks at an average of 50 and a p95 of 800. What will the word be?
-
-```java TailCheck.java run
-public class TailCheck {
-    public static void main(String[] args) {
-        // a small average beside a large p95 means look at the tail
-        int average = 50;
-        int p95 = 800;
-        if (average == 50 && p95 == 800) {
-            System.out.println("look-at-tail");
-        } else {
-            System.out.println("average-ok");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-look-at-tail
-```
-
-The average is 50 and p95 is 800, both lesson numbers. The small average is hiding the tail, so the line is `look-at-tail`. `average-ok` happens when this pair is not the row. This is not a slow night at a company. It is the reading rule.
-
-Try it yourself. The average is 50 and p95 is also 50. Which word does the program print, and why do you not call it a tail?
+Try it yourself. The average is 50 and p95 is also 50. Which word is the reading rule, and why do you not call it a tail?
 
 :::answer
-The condition asks for an average of 50 and a p95 of 800 together. p95 is 50, so the word is `average-ok`. The tail is not showing as separate, because p95 is the same as the average. These are still lesson numbers, not a measured result.
+look-at-tail applies when the average is small and p95 is large. p95 is also 50, so the word is `average-ok`. The tail is not showing as separate, because p95 is the same as the average. These are still lesson numbers, not a measured result.
 :::
 
 ## Common mistakes
@@ -117,7 +78,7 @@ The condition asks for an average of 50 and a p95 of 800 together. p95 is 50, so
 - **The row.** Samples, errors, and a percentile are separate columns. One does not cover another.
 - **p95.** 95 percent of the lesson samples were at that time or under. It is not every user's wait.
 - **Lesson row.** Samples 100, errors 0, and p95 200 are lesson numbers, not a measurement.
-- **The tail.** When the average is 50 and p95 is 800, the program says `look-at-tail`.
+- **The tail.** When the average is 50 and p95 is 800, the reading rule is `look-at-tail`.
 - **Average.** It is the middle math. Slow calls can hide under the fast samples.
 
 The next chapter is Finding the Slow Part. There you will read the signal first, such as p95 up, then name the part, and you will not guess a server.
@@ -130,10 +91,10 @@ The next chapter is Finding the Slow Part. There you will read the signal first,
 It means 95 percent of the lesson samples were at 200 or under. It does not mean every user waited 200. 200 is a lesson number, not a measured SLA from a company. Five percent of the samples can be over 200.
 :::
 
-2. What does the program print when the average is 50 and p95 is 800, and why?
+2. What is the reading rule when the average is 50 and p95 is 800, and why?
 
 :::answer
-The program prints `look-at-tail`. The average is small because most samples were fast. p95 is large because the tail is slow. If you read only 50, you miss the tail. 50 and 800 are lesson numbers, not a measured result.
+The reading rule is `look-at-tail`. The average is small because most samples were fast. p95 is large because the tail is slow. If you read only 50, you miss the tail. 50 and 800 are lesson numbers, not a measured result.
 :::
 
 ## Interview Q&A
@@ -147,7 +108,7 @@ p95 means 95 percent of the lesson samples were at that time or under. In this l
 :::qa
 How can an average hide a slow tail?
 ---
-An average folds fast samples and slow samples into one number. When most calls are fast, the average stays small, even if some calls are very slow. In this lesson the average is 50 and p95 is 800, so the program says look-at-tail. If you read only the average, the tail does not show in the report.
+An average folds fast samples and slow samples into one number. When most calls are fast, the average stays small, even if some calls are very slow. In this lesson the average is 50 and p95 is 800, so the reading rule is look-at-tail. If you read only the average, the tail does not show in the report.
 :::
 
 :::qa

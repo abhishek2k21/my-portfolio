@@ -2,153 +2,158 @@
 title: "Negative API Cases"
 slug: negative-cases
 section: api-testing
-description: "Negative case jaan kar kharab request bhejta hai aur 4xx expect karta hai, 200 nahi. Missing amount aur empty amount alag rows hain."
+description: "Negative case jaan kar kharab body bhejta hai aur 400 expect karta hai. Negative amount pe 200 aaye to assertion fail hoti hai."
 tags: ["negative", "validation"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Happy path amount 40 pe 200 dikhata hai. Kharab amount pe bhi 200 aa jaaye to aap use pass keh dete ho, kyunki number green hai. Negative case ulta expect karta hai: missing amount 400 hai, empty amount bhi 400 hai aur row alag hai, aur negative amount pe 200 aaye to result fail hai. Asli job mein galat input ka 200 paisa bana deta hai, isliye expected 4xx hota hai, success nahi.
+Happy path amount 40 pe 200 dikhata hai. Kharab amount pe bhi 200 aa jaaye to aap use pass keh dete ho, kyunki number green hai. Negative case ulta expect karta hai. Missing amount 400 hai, empty amount 400 hai, aur negative amount bhi 400 hai. Asli job mein galat input ka 200 galat fee bana deta hai, isliye expected 4xx hota hai, success nahi hota. Interviewer poochta hai ki 200 negative row pe fail kyun hai.
 
 ## Definition
 
-Negative case woh request hai jo jaan kar kharab bheji jaati hai. English mein ise negative case kehte hain. Expected result 4xx hai, 200 nahi. Server ko reject karna chahiye. Missing field aur empty field alag rows hain. Dono pe status 400 ho sakta hai, wajah alag hoti hai. Chhota example: amount key gayab ho to line 400 hai. Amount `""` ho to line phir 400 hai. Amount negative ho aur server 200 de to line fail hai. Build kisi server ko call nahi karti.
+Negative case woh request hai jo jaan kar kharab bheji jaati hai. English mein ise negative case kehte hain. Expected status 4xx hai, 200 nahi hota. Server ko reject karna chahiye. Missing field, empty field, aur negative number alag rows hain. Teeno pe status 400 ho sakta hai, aur wajah alag hoti hai.
+
+Chhota example teen POST hain. Body mein amount key na ho to `statusCode(400)` hai. Amount `""` ho to phir 400 hai. Amount `-1` ho to phir 400 hai. Agar negative amount pe server 200 de, to teesra test fail hota hai. Woh fail sahi hai, kyunki test ne galat accept pakda.
 
 ## How it works
 
-### Jaan kar kharab, expected bhi kharab
+### Jaan kar kharab, expected bhi reject
 
-Happy case sahi input bhejta hai aur 200 maangta hai. Negative case galat input bhejta hai aur 4xx maangta hai. Galat input pe 200 aana success nahi hai. Woh bug hai. Server ne woh cheez accept kar li jise use reject karna chahiye tha. Isliye doosra program 200 aur negative amount pe fail kehta hai. Pass tab hota jab status 400 se 499 ke beech ho. Program woh pass line print nahi karta. Woh fail wali line print karta hai, kyunki sawal yeh hai ki 200 negative amount ko bacha nahi sakta.
+Happy case sahi input bhejta hai aur 200 maangta hai. Negative case galat input bhejta hai aur 400 maangta hai. Galat input pe 200 aana success nahi hai. Woh bug hai. Server ne woh amount accept kar liya jise use reject karna chahiye tha. Isliye teesri chain `statusCode(400)` likhti hai. Actual 200 ho to message kehta hai expected 400 tha aur actual 200 hai. Aap us fail ko test ki galti mat kaho. Test ne product ko pakda.
 
-4xx family pehle chapter se aati hai. Yahan exact code 400 hai, kyunki validation client ki body pe hai. 404 missing id hai. 401 header hai. 400 field hai. Negative case ko 500 mat banao. Server toota nahi. Client ne kharab amount bheja, aur server ko saaf reject dena chahiye. Crash expected nahi hai. Saaf 400 expected hai.
+400 validation ka code hai. Client ne kharab body bheji, aur server ne use samajh kar mana kar diya. 404 missing id hai. 401 header hai. 500 server ka crash hai. Negative case ko 500 mat banao. Crash expected nahi hai. Saaf 400 expected hai. `contentType("application/json")` isliye lagta hai kyunki body JSON hai. Bina content type ke server 415 de sakta hai, aur aap samajh baithoge ki amount ka rule fail hua. 415 alag ticket hai. Use 400 wali row mein mat jodo.
 
-### Missing aur empty alag rows hain
+### Missing, empty, aur negative alag rows hain
 
-Missing ka matlab key amount body mein hai hi nahi. Empty ka matlab key hai aur value `""` hai. Dono pe method 400 lautaata hai. Number same hai, code alag hai. `missing` method key ke na hone ka model hai. `empty` method string ki length dekhta hai. Dono ko ek if mein jod doge to ticket yeh nahi kehta ki client ne field chhoda ya khaali string bheji. Fix alag hai. Chhoda hua field form pe add hota hai. Khaali string form pe reject hoti hai, key ke maujood hone ke baad.
+Missing ka matlab JSON mein `amount` key hai hi nahi. Body `{"name":"Meera"}` hai. Empty ka matlab key hai aur value `""` hai. Body `{"name":"Meera","amount":""}` hai. Negative ka matlab key hai aur number zero se chhota hai. Body `{"name":"Meera","amount":-1}` hai. Teeno chains `post("/cards")` karti hain aur `statusCode(400)` maangti hain. Number same ho sakta hai. Body alag hai, isliye row alag hai.
 
-Program do lines print karta hai, dono 400. Reader ko lagega farak nahi. Farak methods mein hai, output ke number mein nahi. Isliye prose row ka naam rakhti hai: pehli line missing, doosri empty. Report mein bhi naam likho, sirf 400 nahi. Sirf 400 assert karoge to empty bug missing jaisa dikhega. Developer galat jagah dekhega.
+Sirf 400 assert karoge aur body ka farak report mein nahi likhoge to developer galat jagah dekhega. Missing pe form field jodna hai. Empty pe khaali string reject karni hai, key ke maujood hone ke baad. Negative pe range rokni hai, taaki zero se chhota number fee na bane. Teen fixes hain. Ek status unhe ek bug bana deta hai jab aap row ka naam chhod dete ho.
 
-### Negative amount 200 nahi maangta
+Har test apni body string khud likhta hai. Ek shared string ko beech mein mat badlo. Pehla test string se amount hata de aur doosra test wahi string padhe, to empty wali row missing ban jaayegi. Aap samajhoge server ne khaali value reject ki, jab asal mein key gayab thi. Apni body is jhoot ko rokti hai.
 
-Amount `-1` zero se chhota hai. Fee ya amount negative nahi hona chahiye. Server 400 de to negative case pass hai. Server 200 de to case fail hai, kyunki expected 4xx tha aur actual 2xx aa gaya. `check` pehle yahi dekhta hai: amount negative hai aur status 200 hai, to fail. Doosri branch 4xx pe pass hai. `main` sirf pehli branch chalata hai. Aap dekhte ho ki green status negative row ko pass nahi banata.
+### 200 negative amount ko pass nahi banata
 
-Build kisi server ko call nahi karti. Amount method ke argument hain. Koi host in rows ko accept ya reject nahi karta. Model faisla likhta hai jo aap padh sakte ho. Asli server alag message de sakta hai. Lesson ka status fixed hai, taaki output badle nahi.
+Amount `-1` zero se chhota hai. Fee negative nahi honi chahiye. Server 400 de to negative case pass hai. Server 200 de to `statusCode(400)` fail hota hai. Sample result wahi failed assertion hai. Expected status code 400 tha. Actual 200 tha. Green number is test ko pass nahi karta, kyunki expected green nahi tha. Ulta sawal hai. Happy path 200 maangta hai. Yeh path 400 maangta hai. Ek hi assert dono ko nahi de sakta.
 
-Har negative row apna amount laati hai. Missing row key ke bina hai. Empty row khaali string ke saath hai. Negative row `-1` ke saath hai. Teenon ko ek shared amount mat do, warna doosri row pehli ki value padh legi aur aap samajhoge server ne reject kiya, jab asal mein data hi badal gaya tha. Row ka naam report mein likho: missing, empty, ya negative. Sirf 400 teenon ko ek bug bana deta hai. Developer pehle form ka field dekhe ya value ka range, yeh naam ke bina saaf nahi hota.
+Agar aap negative row ko happy method se chalaoge, 400 aate hi woh fail keh dega, kyunki usne 200 maanga tha. Yahan 400 expected hai. 200 unexpected hai. Dono ko ek folder mein milaoge to reader expected ulta padh lega. Test ka naam row ka naam hona chahiye, jaise missing, empty, ya negative. Naam `post card` teenon ko ek happy call bana deta hai.
 
-Happy path ko negative folder mein mat milaao. Happy path 200 maangta hai. Negative path 4xx maangta hai. Ek hi assert dono ko nahi de sakta. Agar aap negative row ko happy method se chalaoge, 400 aate hi woh fail keh dega, kyunki usne 200 maanga tha. Ulta sawal hai. Yahan 400 expected hai. 200 unexpected hai. Program 2 wahi ulta sawal print karta hai: 200 aur `-1` mil kar fail hain. 400 aur `-1` pass hote, aur woh line is page pe chhupi hai taaki aap galat green ko pehle dekho.
+| | Missing amount | Empty amount | Negative amount |
+| --- | --- | --- | --- |
+| Kya hai | Key `amount` hai hi nahi | Key hai aur value khaali string hai | Number zero se chhota hai |
+| Syntax | `{"name":"Meera"}` aur 400 | `amount` `""` aur 400 | `amount` `-1` aur 400 |
+| Kab use karo | Jab client field chhod de | Jab client khaali string bheje | Jab client minus number bheje |
+| Speed ya memory | Ek POST, chhoti body | Ek POST, khaali value | Ek POST, galat range |
+| Common pitfall | Empty ko missing keh dena | 415 ko 400 samajh lena | 200 ko is row ka pass kehna |
 
-| | Missing amount | Empty amount |
-| --- | --- | --- |
-| Kya hai | Key amount hai hi nahi | Key hai aur value khaali hai |
-| Syntax | `missing()` se `400` | `empty("")` se `400` |
-| Kab use karo | Jab client field chhod de | Jab client khaali string bheje |
-| Speed ya memory | Ek return, koi call nahi | Ek `isEmpty` |
-| Common pitfall | Dono ko ek row kehna | 200 ko negative pass maan lena |
-
-Dono rows alag rakho, kyunki number 400 same hai aur fix alag hai. Negative amount pe 200 aaye to fail chuno, kyunki expected 4xx tha.
+Teen rows alag rakho, kyunki status 400 same ho sakta hai aur fix alag hai. Negative amount pe 200 aaye to fail chuno, kyunki expected 400 tha.
 
 ## Example
 
-Pehla program missing amount aur empty amount chalata hai. Output se pehle guess karo: dono lines kaun sa number hongi.
+Teen POST apni body ke saath 400 maangte hain. Pehli body mein amount hota hi nahi.
 
-```java AmountRows.java run
-public class AmountRows {
-    static int missing() {
-        return 400;
-    }
+```java
+import static io.restassured.RestAssured.given;
 
-    static int empty(String amount) {
-        if (amount.isEmpty()) {
-            return 400;
-        }
-        return 200;
-    }
+import org.junit.jupiter.api.Test;
 
-    public static void main(String[] args) {
-        // a missing amount and an empty amount are different rows, both 400
-        System.out.println(missing());
-        System.out.println(empty(""));
+class MissingAmountTest {
+    @Test
+    void missingAmountIs400() {
+        given().baseUri("https://example.com")
+            .contentType("application/json")
+            .body("{\"name\":\"Meera\"}")
+            .when().post("/cards")
+            .then().statusCode(400);
     }
 }
 ```
 
-**Expected output**
+Doosri body amount ko khaali string rakhti hai.
 
-```output
-400
-400
-```
+```java
+import static io.restassured.RestAssured.given;
 
-Pehli line missing key hai, isliye 400. Doosri line khaali string hai, isliye 400. Methods alag hain. Number same hai. Build kisi server ko call nahi karti.
+import org.junit.jupiter.api.Test;
 
-Doosra program negative amount pe 200 dekhta hai. Output se pehle guess karo: pass aayega ya fail.
-
-```java NegativeAmount.java run
-public class NegativeAmount {
-    static String check(int status, int amount) {
-        if (amount < 0 && status == 200) {
-            return "fail";
-        }
-        if (amount < 0 && status >= 400 && status <= 499) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // a negative amount must not come back as 200
-        System.out.println(check(200, -1));
+class EmptyAmountTest {
+    @Test
+    void emptyAmountIs400() {
+        given().baseUri("https://example.com")
+            .contentType("application/json")
+            .body("{\"name\":\"Meera\",\"amount\":\"\"}")
+            .when().post("/cards")
+            .then().statusCode(400);
     }
 }
 ```
 
-**Expected output**
+Teesri body amount `-1` bhejti hai aur 400 maangti hai. Server 200 de to yeh test fail hota hai.
 
-```output
-fail
+```java
+import static io.restassured.RestAssured.given;
+
+import org.junit.jupiter.api.Test;
+
+class NegativeAmountTest {
+    @Test
+    void negativeAmountIs400() {
+        given().baseUri("https://example.com")
+            .contentType("application/json")
+            .body("{\"name\":\"Meera\",\"amount\":-1}")
+            .when().post("/cards")
+            .then().statusCode(400);
+    }
+}
 ```
 
-Amount `-1` hai aur status 200 hai. Expected 4xx tha, isliye fail. 200 ne kharab input ko pass nahi banaya. 400 aata to wahi method pass kehta. Woh call yahan nahi hai.
+Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti. Negative amount pe actual status 200 aa gaya.
 
-Khud try karo. Amount missing ho to kaun sa number aata hai? Amount khaali ho to kaun sa? Server negative amount pe 200 de to result kya hai?
+```output
+1 expectation failed.
+Expected status code <400> but was <200>.
+```
+
+`statusCode(400)` ne 200 ko accept nahi kiya. Yeh fail test ki kami nahi hai. Server ne minus amount accept kar liya, isliye assertion tooti. Missing aur empty rows apna 400 tab pass hoti hain jab server reject kare. Unhe is fail se mat jodo. Unki body alag hai.
+
+Khud try karo. Amount `-1` hai aur server 200 deta hai. Test pass hota hai ya fail, aur expected number kya tha?
 
 :::answer
-Missing pe 400 hai aur empty pe 400 hai. Rows alag hain, number same hai. Negative amount pe 200 ka result fail hai, kyunki expected 4xx tha. Green status is row ko nahi bachata.
+Test fail hota hai. Expected status 400 tha. Actual 200 tha. Message yahi dono numbers likhta hai. 200 is row ka pass nahi hai, kyunki negative case reject maangta hai.
 :::
 
 ## Common mistakes
 
-- Negative case se 200 expect karna, kyunki baaki tests 200 maangte hain.
-- Missing amount aur empty amount ko ek row mein jod dena.
-- Sirf 400 assert karna aur row ka naam chhod dena.
+- Negative case se 200 expect karna, kyunki happy tests 200 maangte hain.
+- Missing amount aur empty amount ko ek body mein jod dena.
+- `contentType` chhod dena, phir 415 ko amount ka 400 samajh lena.
 - Negative amount ke 200 ko pass kehna.
 - 400 ko 500 kehna. Validation server crash nahi hai.
 
 ## Summary
 
-- **Negative.** Jaan kar kharab request 4xx expect karti hai, 200 nahi.
-- **Missing.** Amount key gayab ho to status 400 hai.
-- **Empty.** Amount khaali string ho to status 400 hai, aur row alag hai.
-- **Fail.** Negative amount pe server 200 de to result fail hai.
-- **Model.** Dono programs method se faisla karte hain. Build kisi server ko call nahi karti.
+- **Negative.** Jaan kar kharab POST 400 expect karta hai, 200 nahi maangta.
+- **Missing.** Amount key gayab ho to `statusCode(400)` likha jaata hai.
+- **Empty.** Amount khaali string ho to alag test phir 400 maangta hai.
+- **Minus.** Amount `-1` bhi 400 maangta hai. Actual 200 assertion ko fail karta hai.
+- **Apni body.** Har test apni JSON string rakhta hai, taaki row ka naam sach rahe.
 
-Agla chapter Test Data hai. Wahan har case apni row lata hai, shared naam nahi.
+Agla chapter Test Data hai. Wahan har row apna card laati hai, previous test ka id nahi padhti.
 
 ## Practice
 
-1. Missing amount aur empty amount pe kaun se status aate hain, aur rows alag kyun hain?
+1. Missing amount aur empty amount ki body alag kaise hai, aur status kya expect hota hai?
 
 :::answer
-Dono pe 400 aata hai. Missing ka matlab key hai hi nahi. Empty ka matlab key hai aur value khaali string hai. Fix alag hai, isliye row alag hai. Sirf number same hai.
+Missing body `{"name":"Meera"}` hai, ismein amount key nahi hai. Empty body `{"name":"Meera","amount":""}` hai, ismein key hai aur value khaali hai. Dono tests `statusCode(400)` likhte hain. Fix alag hai, isliye row alag hai.
 :::
 
-2. Negative amount pe status 200 aaye to result kya hai?
+2. Amount `-1` pe server 200 de to test kya karta hai?
 
 :::answer
-Result fail hai. Negative case 4xx maangta hai. 200 ka matlab server ne kharab amount accept kar liya. Woh pass nahi hai. Method pehli branch mein fail lautaati hai.
+`statusCode(400)` fail hota hai. Message expected 400 aur actual 200 likhta hai. Yeh fail sahi hai, kyunki server ne kharab amount accept kar liya. Green status is row ko pass nahi banata.
 :::
 
 ## Interview Q&A
@@ -156,23 +161,23 @@ Result fail hai. Negative case 4xx maangta hai. 200 ka matlab server ne kharab a
 :::qa
 Negative case expected kya rakhta hai?
 ---
-Negative case jaan kar kharab request bhejta hai aur 4xx expect karta hai, 200 nahi. Galat input pe 200 bug hai, kyunki server ne woh cheez accept kar li jise use reject karna chahiye tha. Happy path 200 maangta hai. Negative path reject maangta hai. Dono ko ek expected mat do.
+Negative case jaan kar kharab request bhejta hai aur 400 expect karta hai, 200 nahi maangta. Galat input pe 200 bug hai, kyunki server ne woh amount accept kar liya jise use reject karna chahiye tha. Happy path 200 maangta hai. Negative path reject maangta hai. Dono ko ek expected mat do. Content type JSON hona chahiye, warna 415 alag ticket ban jaata hai.
 :::
 
 :::qa
 Missing amount aur empty amount alag kyun hain jab dono 400 hain?
 ---
-Missing ka matlab key amount body mein hai hi nahi. Empty ka matlab key hai aur value khaali string hai. Number same hai, fix alag hai. Chhoda hua field add hota hai. Khaali string key ke baad reject hoti hai. Sirf 400 likhoge to developer galat jagah dekhega.
+Missing ka matlab key amount body mein hai hi nahi. Empty ka matlab key hai aur value khaali string hai. Number same ho sakta hai, fix alag hai. Chhoda hua field form pe add hota hai. Khaali string key ke baad reject hoti hai. Sirf 400 likhoge to developer galat jagah dekhega. Har test apni body khud likhta hai.
 :::
 
 :::qa
 Negative amount pe 200 fail kyun hai?
 ---
-Amount zero se chhota hai, isliye server ko 4xx dena chahiye. 200 aaye to actual expected se alag hai aur result fail hai. Green status is row ko pass nahi banata. Method yeh tab pass kehti hai jab status 400 se 499 ke beech ho. Woh call is program mein print nahi hoti.
+Amount zero se chhota hai, isliye chain `statusCode(400)` likhti hai. Actual 200 ho to assertion fail hoti hai. Message expected 400 aur actual 200 dikhata hai. Green status is row ko pass nahi banata. Fail test ki galti nahi hai. Server ne minus amount accept kar liya, aur test ne use pakda.
 :::
 
 :::qa
-Yeh page request kyun nahi bhejti?
+400 ko 500 kyun nahi kehte?
 ---
-Build kisi server ko call nahi karti. Amount method ke argument hain. Model woh faisla likhta hai jo har machine pe same rehta hai. Asli host alag message de sakta hai aur output badal jaata. Lesson ka 400 aur fail fixed hain, taaki row ka naam saaf rahe.
+400 ka matlab server ne body padh li aur validation pe mana kar diya. 500 ka matlab server khud toot gaya. Negative amount client ki galti hai, crash nahi hota. Use 500 likhoge to developer form ki jagah crash log dekhega. Saaf 400 expected hai. Content type bhoolne se 415 aata hai, aur woh bhi 500 nahi hai.
 :::

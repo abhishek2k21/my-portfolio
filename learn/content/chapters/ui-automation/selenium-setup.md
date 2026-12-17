@@ -1,175 +1,160 @@
 ---
-title: "Selenium Setup"
+title: "Selenium setup"
 slug: selenium-setup
 section: ui-automation
-description: "WebDriver setup ek browser ka session banata hai, URL kholta hai, aur session band karta hai. Yeh page Chrome nahi kholta."
-tags: ["selenium", "webdriver", "chrome"]
-code: java
+description: "Setup ChromeOptions se session banati hai, driver.get se URL kholti hai, aur driver.quit se session band karti hai."
+tags: ["selenium", "chrome", "session"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Bina session ke check ke paas koi page hota hi nahi, isliye pehla kaam session banana hai. Window khuli chhod doge to agla check purana page dekh leta hai aur apna result bigad deta hai. Interviewer ChromeDriver aur ChromeOptions poochta hai, aur yeh bhi ki quit fail ke baad bhi kyun chalta hai. Asli job mein ek session ek browser hota hai, ek URL kholta hai, aur uske baad close hota hai. Is chapter mein koi browser start nahi hota, aur yeh page koi driver download nahi karti.
+Session ke bina check ke paas page nahi hota, isliye `get` chalti hi nahi aur button milta hi nahi. Session khol kar `quit` bhool jaoge to process khada reh jaata hai, aur agla check purani window padh leta hai. Interviewer `ChromeOptions`, `ChromeDriver`, `get`, aur `quit` ka order poochta hai. Asli job mein Selenium 4.27 matching driver Selenium Manager se laata hai, aur headless run `options.addArguments("--headless=new")` leti hai. `quit` `finally` mein isliye rehta hai taaki beech ka step fail ho to bhi process band ho.
 
 ## Definition
 
-WebDriver setup ka matlab hai ek browser ke liye session banana, us session mein ek URL kholna, aur session ko band karna. English mein isi kaam ko WebDriver setup kehte hain. Asli types `ChromeDriver` aur `ChromeOptions` hain. Options choices rakhte hain. Driver un choices se session banata hai.
+Selenium setup woh class hai jo Chrome ka session banati hai, ek URL kholti hai, aur session band karti hai. English mein isi shuruat ko driver setup kehte hain. `ChromeOptions` choices ka bag hai. `ChromeDriver` us bag se session banata hai.
 
-Chhota example do fixed lines hain. Pehli line `browser chrome` hai. Doosri line `headless true` hai. Yeh paper par options hain. Yeh page driver download nahi karti aur Chrome nahi kholti. Koi window yahan nahi khulti.
+Chhota example `LoginSession` hai. Woh `--headless=new` options mein lagati hai, `WebDriver driver = new ChromeDriver(options)` se session banati hai, `driver.get` se login URL kholti hai, aur `driver.quit` se session band karti hai. Bag khud page nahi kholta. Driver bag lekar session banata hai.
 
 ## How it works
 
-### Session, URL, aur close
+### Options pehle, driver baad mein
 
-Session check aur ek browser ke beech ki baat hai. Open us baat mein ek URL laata hai. Quit baat khatam karta hai. Quit ke bina process khada reh sakta hai. Agla check purane page par aa jaata hai, aur naya result purani screen se mil jaata hai. Isliye close setup ka hissa hai, extra line nahi. Lesson in naam ko print karta hai. Chrome kholta nahi. Is chapter mein koi browser start nahi hota. Yahan koi command output nahi hai, kyunki driver chala hi nahi.
+`ChromeOptions` session se pehle banta hai, kyunki driver ko choices session ke start par chahiye. Baad mein argument jodoge to woh is session par nahi lagega. `addArguments` ek String leta hai jo Chrome khud padhta hai. `--headless=new` ek aisa argument hai. Options object sirf yaad rakhta hai. Woh browser process start nahi karta. `new ChromeDriver(options)` us yaad ko lekar process start karta hai aur `WebDriver` reference lautaata hai. Reference ke bina aage ki koi call likhi nahi ja sakti, kyunki `get` aur `quit` usi object par chalte hain.
 
-Setup ko teen kaam samjho, chahe print mein naam chaar hon. Pehla kaam session hai. Doosra kaam URL kholna hai. Teesra kaam band karna hai. Beech ka find us session ka agla istemaal hai. Find bina session ke ho hi nahi sakta, kyunki dhoondhne wali jagah abhi bani hi nahi. URL ke bina find khaali session par dhoondhega. Isliye order session, phir open, phir find hai. Quit aakhri hai taaki fail ho ya pass, session na reh jaaye.
+`WebDriver` type isliye hai taaki baaki code Chrome ke class par atka na rahe. Variable ka type interface hai, aur object `ChromeDriver` hai. Agla chapter wait isi `driver` par likhega. Is chapter ka kaam session ko kholna aur band karna hai. Locator pehle chapter mein aa chuka hai. Yahan `By` dobara nahi sikhaya jaata.
 
-### ChromeDriver aur ChromeOptions
+### Selenium Manager path kyun nahi maangta
 
-`ChromeOptions` choices ka bag hai. Is lesson mein bag fixed hai. Browser ka naam chrome hai. Headless true hai. Headless ka matlab yeh hai ki browser window draw na kare. Yeh un machines par maayne rakhta hai jahan screen nahi hoti. Yahan yeh flag sirf print hota hai. Koi window skip nahi ho rahi, kyunki window shuru hi nahi ho rahi. `ChromeDriver` woh type hai jo in options ko lekar session banata. Asli lines neeche text fence mein hain. Aap unhe apni machine par chalate ho. Is build mein yeh call nahi chalti. Classpath par woh jar hai hi nahi, isliye koi `.java` file `org.openqa.selenium` import nahi karti. Fence shape hai. Yeh compiled program nahi hai. Yeh command output bhi nahi hai. Agar aap apni machine par chalao to terminal jo dikhaye, woh is chapter ka output nahi hai.
+Selenium 4.6 ke baad se driver binary ka path haath se set karna normal case nahi raha. Selenium 4.27 ke andar Selenium Manager hai. `new ChromeDriver(options)` chalte waqt woh installed Chrome ka version dekhta hai aur matching driver laata hai. Purana `System.setProperty("webdriver.chrome.driver", "...")` tab likhte the jab Manager nahi tha. Aaj woh line aksar galat binary par point karti hai, kyunki Chrome update ho jaata hai aur purana file reh jaata hai. Manager isliye default hai. Locked machine par network band ho to team driver ko cache karti hai. Woh alag setup hai. Pehli class options aur constructor tak rehti hai.
 
-```text
-WebDriver driver = new ChromeDriver(options);
-driver.get(url);
-driver.quit();
-```
+Version `4.27.0` pom mein isliye likha hai taaki class wahi API use kare. `ChromeDriver(ChromeOptions)` is version par hai. Purana constructor jo sirf path maangta tha, ab pehli line nahi hai. Interview mein bolo: options banao, argument lagao, `new ChromeDriver(options)` karo. Path ki property tab bolo jab koi pooche ki Manager fail ho to kya karoge.
 
-Pehli line session banati hai. `options` wahi bag hai jisme browser aur headless likhe hain. Doosri line URL kholti hai. Teesri line session band karti hai. `get` ke baad hi page par kaam hota hai. `quit` ke baad us driver par dobara `get` karna nayi galti hai, kyunki session ja chuka hota hai. Is page ne in teen lines ko compile nahi kiya. Aap jab apna project banao, tab in types ko apni machine par lao. Yahan sirf naam aur order yaad rehte hain.
+### --headless=new aaj ka headless hai
 
-### Chaar naam, phir closed
+`--headless=new` Chrome ka naya headless mode hai. Window desktop par nahi khulti, aur render ka raasta current Chrome ke kareeb rehta hai. Purana argument `--headless` purana headless mode hai. Naye Chrome par woh mode alag bugs dikha sakta hai, jaise font ya focus ka farak. Selenium 4.27 ke saath naya argument likho. Dono modes window chhupate hain. Farq yeh hai ki naya mode wahi engine use karta hai jo headed Chrome use karta hai. Isliye local par jo dikha, headless par bhi kareeb rehta hai.
 
-Doosra program chaar step names print karta hai, phir `closed`. `session` baat banata hai. `open` URL laata hai. `find` us session ka agla istemaal hai, woh pal jab locator lagta. Locator pichhle chapter ki string hai. Wait agla chapter hai. Yahan find sirf ek naam hai. Koi element dhoonda nahi jaata, kyunki koi page khula hi nahi. `quit` session band karta hai. `closed` uske baad ki state hai, taaki aap dekh sako ki session khula nahi reh gaya. Paanchvi line isliye alag hai. Woh step ka naam nahi hai. Woh natija hai ki quit ho chuka.
+Headed session tab chahiye jab aap khud screen dekhna chahte ho. Us din argument mat lagao. `new ChromeDriver(options)` phir window kholta hai. CI par window mahngi padti hai, kyunki machine par display nahi hota. Wahan `--headless=new` sahi choice hai. Argument ko system property mat samajhna. Woh `ChromeOptions` par jaata hai, driver banne se pehle.
 
-Order isliye pakka hai kyunki ulat pulat kaam chalta hi nahi. Find se pehle open nahi kiya to dhoondhne ko page nahi milta. Open se pehle session nahi banaya to URL jaane ki jagah nahi milti. Quit ko beech mein rakh doge to baaki steps ek band session par chalenge. Isliye print hamesha session, open, find, quit, phir closed hai. Fixed order output ko har run par same rakhta hai.
+### quit finally mein rehta hai
 
-### Options fixed kyun hain
+`driver.get("https://example.com/login")` session ke andar woh URL kholta hai. `get` tab tak return nahi karta jab tak browser load complete na maane. Uske baad hi koi element dhoondhna theek hai. `quit` session ko band karta hai aur driver process ko bhi band karta hai. `close` sirf ek window band karta hai. Ek window bachi ho to `close` ke baad process khada reh sakta hai. Session ka ant `quit` hai.
 
-Program environment nahi padhta aur yeh nahi poochta ki aapne kaun sa browser install kiya hai. Fixed options print ko har run par same rakhte hain. Headless true is lesson ki choice hai taaki flag dikhe. Headed session `headless false` print karta. Yeh chapter ek hi jodi rakhta hai. Apni machine par flag badalna aapka run hai. Yeh build nahi. Driver ka version bhi yahan download nahi hota. Version ka jhagda tab aata hai jab aap sachcha Chrome kholte ho. Us jhagde ko is page par mat dhundo. Yahan bag ke do fields hain, aur dono fields source mein likhi hain.
+`try` ke andar `get` rakho aur `finally` ke andar `quit` rakho. Beech mein exception aaye to `finally` phir bhi chalta hai. `quit` ko sirf happy path par likhoge to fail ke baad process reh jaayega. Agla test purani window padh sakta hai, ya machine par Chrome processes jam ho jaate hain. `quit` ke baad usi `driver` par dobara `get` mat chalao. Session khatam ho chuka hota hai, aur call fail hoti hai. Naya URL chahiye to naya `ChromeDriver` banao.
 
-| | WebDriver session | Haath se khuli window |
+| | --headless=new | --headless |
 | --- | --- | --- |
-| Kya hai | Check ka ek browser | Aapki khuli window |
-| Syntax | `new ChromeDriver(options)` phir `quit` | Address bar, check se koi quit nahi |
-| Kab use karo | Har check ka start aur end | Jab aap khud page dekh rahe ho |
-| Speed ya memory | Ek process jo quit par band hota hai | Process reh jaata hai aur memory pakde rehta hai |
-| Common pitfall | Quit bhoolna | Samajhna ki yahi session hai |
+| Kya hai | Chrome ka naya headless mode | Purana headless mode |
+| Syntax | `options.addArguments("--headless=new")` | `options.addArguments("--headless")` |
+| Kab use karo | Selenium 4.27 aur aaj ka Chrome | Purani Chrome line jahan naya mode na ho |
+| Speed ya memory | Window nahi banti, process halki rehti hai | Window nahi, par render path purana hai |
+| Common pitfall | Argument ko system property samajh lena | Naye Chrome par purana mode alag farak dikhata hai |
 
-Session chuno. Quit use band karta hai. Jo window aapne haath se kholi, woh woh session nahi hai jise agla line dhoondh sake.
+Selenium 4.27 par `--headless=new` chuno, kyunki current Chrome wahi headless mode maanta hai. Purana `--headless` tab rakho jab Chrome ki line naya mode na jaanti ho.
 
 ## Example
 
-Pehla program fixed options print karta hai. Do lines se pehle guess karo.
+`LoginSession` poori chhoti class hai. Dependency `selenium-java` 4.27.0 hai.
 
-```java FixedOptions.java run
-public class FixedOptions {
-    public static void main(String[] args) {
-        // fixed chrome options; no browser starts
-        String browser = "chrome";
-        boolean headless = true;
-        System.out.println("browser " + browser);
-        System.out.println("headless " + headless);
-    }
-}
+```xml
+<dependency>
+  <groupId>org.seleniumhq.selenium</groupId>
+  <artifactId>selenium-java</artifactId>
+  <version>4.27.0</version>
+</dependency>
 ```
 
-**Expected output**
+```java
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 
-```output
-browser chrome
-headless true
-```
-
-`browser` chrome hai, isliye pehli line `browser chrome` hai. `headless` true hai, isliye doosri line `headless true` hai. Boolean ka print `true` hota hai, `True` nahi. Koi Chrome process nahi bana. Yeh command output nahi hai. Yeh program ka fixed print hai.
-
-Doosra program chaar step names aur phir closed print karta hai. Aakhri line se pehle guess karo.
-
-```java SessionSteps.java run
-public class SessionSteps {
+public class LoginSession {
     public static void main(String[] args) {
-        // four step names, then the session is closed
-        String[] steps = {"session", "open", "find", "quit"};
-        for (String step : steps) {
-            System.out.println(step);
+        // open one headless session and close it
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new");
+        WebDriver driver = new ChromeDriver(options);
+        try {
+            driver.get("https://example.com/login");
+            System.out.println(driver.getCurrentUrl());
+        } finally {
+            driver.quit();
         }
-        System.out.println("closed");
     }
 }
 ```
 
-**Expected output**
+`get` ke baad current URL kya hogi, pehle guess karo. Neeche ka text sample hai.
 
 ```output
-session
-open
-find
-quit
-closed
+https://example.com/login
 ```
 
-Array ka order hi print ka order hai. Loop chaar naam likhta hai. Loop ke baad `closed` aata hai, kyunki quit ho chuka hai. Find yahan sirf shabd hai. Koi locator nahi chalti. Koi browser start nahi hota. Dono programs mil kar options aur steps dikhate hain. Driver ki asli teen lines upar text fence mein hain, aur woh is build mein nahi chalti.
+`ChromeOptions` pehle banti hai, phir `--headless=new` usi object par lagta hai. `new ChromeDriver(options)` session banata hai. `driver.get` login URL kholta hai, aur `getCurrentUrl` wahi string lautaata hai jo sample mein hai. `finally` `driver.quit()` chalata hai, chahe `get` ke baad koi exception aaye. Print ke baad process band ho jaata hai. `quit` ke baad usi driver par doosri `get` nahi chalegi.
 
-Khud try karo. `headless` ko false kar do. Doosri line kya hogi, aur kya Chrome khulega?
+Khud try karo. `finally` hata do aur `get` ke baad exception aa jaaye. Process ka kya hoga?
 
 :::answer
-Doosri line `headless false` hogi. Pehli line phir bhi `browser chrome` rahegi. Chrome phir bhi nahi khulega. Yeh page driver download nahi karti aur session start nahi karti. False sirf flag ka print badalta hai.
+`quit` nahi chalega, isliye driver process khada reh jaayega. Agla check purani window padh sakta hai. `quit` ko `finally` mein rakho taaki fail par bhi session band ho. `close` is kaam ke liye kaafi nahi, kyunki woh sirf ek window band karta hai.
 :::
 
 ## Common mistakes
 
-- Quit bhool jaana, taaki agla check purani window par result padh le.
-- Haath se khuli Chrome window ko hi session maan lena.
-- Is chapter ke andar driver download karna aur sochna ki page ne Chrome khol diya.
-- `quit` ke baad usi driver par dobara URL kholna.
-- `org.openqa.selenium` ko is build ki `.java` file mein import karna. Jar yahan hai hi nahi.
+- `quit` ko sirf pass wali line par rakhna, taaki fail par process reh jaaye.
+- `quit` ke baad usi `driver` par dobara `driver.get` chalana.
+- Selenium 4.27 par haath se `webdriver.chrome.driver` set karna, jab Manager matching binary laa sakta ho.
+- `--headless=new` ko `ChromeOptions` par nahi, kisi system property par laga dena.
+- `close` ko session ka ant samajh lena, jabki driver process ab bhi khada ho sakta hai.
 
 ## Summary
 
-- **Session.** Setup ek browser ki baat banata hai, ek URL kholta hai, aur phir use band karta hai.
-- **Do types.** Asli types `ChromeDriver` aur `ChromeOptions` hain. Options mein browser aur headless rehte hain.
-- **Fixed bag.** Is lesson mein browser chrome hai aur headless true hai. Dono source mein likhe hain.
-- **Chaar naam.** Print session, open, find, quit karta hai, phir closed, taaki session khula na dikhe.
-- **Apni machine.** Asli teen lines aap apni machine par chalate ho. Yeh build unhe compile nahi karti.
+- **Options.** `ChromeOptions` choices rakhta hai, aur `addArguments("--headless=new")` headless mode lagata hai.
+- **Driver.** `WebDriver driver = new ChromeDriver(options)` us bag se session banata hai.
+- **Get.** `driver.get` login URL kholta hai, aur tab tak return nahi karta jab tak load complete na ho.
+- **Quit.** `driver.quit` `finally` mein session aur process dono band karta hai.
+- **Manager.** Selenium 4.27 matching driver khud laata hai, isliye pehli class path set nahi karti.
 
-Agla chapter Waits hai. Wahan aap dekhenge ki element ke liye rukna fixed sleep se alag kyun hai.
+Agle chapter mein Waits aayega, jahan element ke liye `WebDriverWait` likha jaata hai.
 
 ## Practice
 
-1. Setup ke teen kaam kya hain, aur find unke beech mein kya karta hai?
+1. `LoginSession` mein options, driver, get, aur quit ka order kya hai?
 
 :::answer
-Teen kaam session banana, URL kholna, aur session band karna hain. Find beech ka istemaal hai, woh pal jab locator lagti. Bina session aur bina URL ke find ke paas page nahi hota. Quit fail ke baad bhi aata hai, taaki process reh na jaaye.
+Pehle `ChromeOptions` banta hai, phir `addArguments("--headless=new")`, phir `new ChromeDriver(options)`, phir `driver.get`, aur `finally` mein `driver.quit`. Options session se pehle isliye hain kyunki driver unhe start par padhta hai. Quit aakhir mein isliye hai taaki process reh na jaaye.
 :::
 
-2. Yeh page `new ChromeDriver(options)` kyun nahi chalti?
+2. `quit` aur `close` mein farak kya hai?
 
 :::answer
-Classpath par Selenium ka jar nahi hai, isliye import yahan compile nahi hoga. Yeh page driver download nahi karti aur Chrome nahi kholti. Woh teen lines text fence mein shape hain. Aap unhe apni machine par chalate ho, is build mein nahi.
+`quit` poora session aur driver process band karta hai. `close` sirf ek window band karta hai. Ek window bachi ho to `close` ke baad process khada reh sakta hai. Session ka ant `quit` hai, aur woh `finally` mein rehta hai taaki beech ki call fail ho to bhi band ho.
 :::
 
 ## Interview Q&A
 
 :::qa
-WebDriver setup kya hai?
+Selenium setup ki teen calls kaun si hain?
 ---
-WebDriver setup ek browser ke liye session banata hai, us session mein ek URL kholta hai, aur session ko quit se band karta hai. Bina session ke check ke paas page nahi hota. Bina quit ke process khada reh sakta hai aur agla check purana page dekh leta hai. Setup ka matlab sirf browser ka naam likhna nahi hai.
+Pehle `ChromeOptions` par `--headless=new` lagta hai, phir `WebDriver driver = new ChromeDriver(options)` session banata hai, phir `driver.get` URL kholta hai. Ant mein `driver.quit` session band karta hai. Bina session ke check ke paas page nahi hota. Bina quit ke process khada reh sakta hai aur agla check purana page dekh leta hai.
 :::
 
 :::qa
-ChromeDriver aur ChromeOptions alag kaise hain?
+ChromeOptions aur ChromeDriver alag kaise hain?
 ---
-ChromeOptions choices ka bag hai, jaise browser ka naam aur headless. ChromeDriver us bag se session banata hai. Options khud page nahi kholte. Driver unhe lekar session banata hai, phir get URL laata hai. Is chapter mein dono sirf naam hain, kyunki koi browser start nahi hota.
+`ChromeOptions` choices ka bag hai, jaise headless argument. `ChromeDriver` us bag se session banata hai aur `WebDriver` lautaata hai. Options khud URL nahi kholte. `get` driver par chalti hai, options par nahi. Variable ka type `WebDriver` rakho taaki aage ka code Chrome class par atka na rahe.
 :::
 
 :::qa
-Quit fail ke baad bhi kyun chalta hai?
+Selenium 4.27 driver ka path kyun nahi maangta?
 ---
-Fail ka matlab session ki zaroorat khatam nahi hoti. Process tab bhi memory pakde reh sakta hai, aur agla check purani screen padh sakta hai. Isliye quit pass aur fail dono ke baad aata hai. Is lesson ki print mein quit ke baad closed aata hai, taaki band state dikhe.
+Is version ke andar Selenium Manager hai. `new ChromeDriver(options)` installed Chrome ka version dekhta hai aur matching driver laata hai. Purani `webdriver.chrome.driver` property aksar purani file par point karti hai, kyunki Chrome update ho jaata hai. Normal case mein path mat likho. Locked network alag setup hai.
 :::
 
 :::qa
-Yeh chapter Chrome kyun nahi kholta?
+quit finally mein kyun rehta hai?
 ---
-Is build ke classpath par driver ka jar nahi hai, aur page download bhi nahi karti. Asli lines text fence mein hain. Aap unhe apni machine par chalate ho. Yahan program sirf fixed options aur step names print karta hai. Koi command output nahi hai, kyunki koi browser start nahi hota.
+`finally` tab bhi chalta hai jab `get` ya baad ki call exception de. `quit` sirf happy path par ho to fail ke baad process reh jaata hai. Agla test purani window padh sakta hai. `close` is jagah kaafi nahi, kyunki woh ek window band karta hai aur process chhod sakta hai. Session ka ant `quit` hai.
 :::

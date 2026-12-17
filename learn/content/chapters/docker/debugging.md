@@ -62,8 +62,6 @@ docker logs --tail 20 web
 docker inspect web --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}'
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 NAMES   STATUS
 web     Exited (137) 8 seconds ago
@@ -71,13 +69,11 @@ Exception in thread "main" java.lang.IllegalStateException: demo
 status=exited exit=137 oom=false
 ```
 
-Yeh tab chalta hai jab container running ho. `cmdline` mein `java` hona chahiye. `sh -c` dikhe to `ENTRYPOINT` shell form hai. Neeche ka text example output hai, live server nahi.
+Yeh tab chalta hai jab container running ho. `cmdline` mein `java` hona chahiye. `sh -c` dikhe to `ENTRYPOINT` shell form hai. 
 
 ```bash pid-one.sh
 docker exec web cat /proc/1/cmdline
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 java -jar app.jar

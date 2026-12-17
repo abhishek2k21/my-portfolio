@@ -4,7 +4,7 @@ slug: why-performance-tests
 section: performance-testing
 description: "Performance test yeh poochta hai ki system chune hue load pe kaisa behave karta hai. 100 users aur 1 percent lesson numbers hain, measurement nahi."
 tags: ["performance", "load", "stress"]
-code: java
+code: none
 template: concept
 ---
 
@@ -22,7 +22,7 @@ Chhota example: load ka lesson sawal yeh line hai, `100 users, error rate under 
 
 ### Sawal pehle, tool baad mein
 
-Performance test tab shuru hota hai jab aap sawal likh chuke ho. Sawal do hisson ka hota hai: kitne users, aur kaun sa limit. Users yahan log nahi hain. Users script hain jo request bhejte hain. Tool inhe virtual user kehta hai. Isliye 100 users ka matlab 100 scripts hai. Is page pe koi tool start nahi hota. Aap sirf sawal ka shape seekhte ho. Graph tab useful hai jab aap pehle se jaante ho ki pass kya hai. Limit ke bina "tez" ek feeling ban jata hai, aur feeling har reader ke liye alag hoti hai.
+Performance test tab shuru hota hai jab aap sawal likh chuke ho. Sawal do hisson ka hota hai: kitne users, aur kaun sa limit. Users yahan log nahi hain. Users script hain jo request bhejte hain. Tool inhe virtual user kehta hai. Isliye 100 users ka matlab 100 scripts hai. Aap sawal ka shape seekhte ho. Graph tab useful hai jab aap pehle se jaante ho ki pass kya hai. Limit ke bina "tez" ek feeling ban jata hai, aur feeling har reader ke liye alag hoti hai.
 
 ### Load expected count hai
 
@@ -30,7 +30,7 @@ Load ka matlab expected count ko steady rakhna hai. Expected count woh number ha
 
 ### Stress limit ke paar jaata hai
 
-Stress expected count ke paar jaata hai. Wajah yeh hai ki aap pehla tootna dekhna chahte ho. Tootna error ho sakta hai, timeout ho sakta hai, ya bahut slow response. Stress roz ka test nahi hai. Roz ka sawal load hai, chhota aur repeatable. Stress tab chalte ho jab limit dhundhni ho. Errors badhne ke baad aur users jodna us sawal ko dhundhla karta hai. Pehle rukte ho aur dekhte ho kaun sa signal bigda. Is page pe woh run nahi hota. Aap sirf naam alag rakhte ho taaki report galat sawal ka jawab na de.
+Stress expected count ke paar jaata hai. Wajah yeh hai ki aap pehla tootna dekhna chahte ho. Tootna error ho sakta hai, timeout ho sakta hai, ya bahut slow response. Stress roz ka test nahi hai. Roz ka sawal load hai, chhota aur repeatable. Stress tab chalte ho jab limit dhundhni ho. Errors badhne ke baad aur users jodna us sawal ko dhundhla karta hai. Pehle rukte ho aur dekhte ho kaun sa signal bigda. Aap naam alag rakhte ho taaki report galat sawal ka jawab na de.
 
 ### Soak time hai, spike jump hai
 
@@ -50,49 +50,16 @@ Is page ka har number lesson assumption hai. 100 users aur 1 percent se neeche e
 
 ## Example
 
-Pehla program chaar naam print karta hai, ek line pe ek sawal. Output se pehle guess karo: pehli line kaun sa naam hai?
-
-```java LoadKinds.java run
-public class LoadKinds {
-    public static void main(String[] args) {
-        // four names, one performance question each
-        System.out.println("load");
-        System.out.println("stress");
-        System.out.println("soak");
-        System.out.println("spike");
-    }
-}
-```
-
-**Expected output**
+Neeche wali chaar lines ek lesson sample hain. 100 users aur 1 percent lesson numbers hain. Pehli line kaun sa naam hai, yeh guess karo.
 
 ```output
-load
-stress
-soak
-spike
+load: 100 users, error rate under 1 percent
+stress: past that count
+soak: hold the count
+spike: jump the count
 ```
 
-Pehli line `load` hai, expected count wala sawal. Doosri `stress` hai, us count ke paar. Teesri `soak` hai, lamba time. Chauthi `spike` hai, achanak jump. Program koi tool start nahi karta. Woh sirf chaar naam alag rakhta hai taaki aap unhe ek hi word mein na mila do.
-
-Doosra program load ka lesson sawal print karta hai. 100 aur 1 percent lesson numbers hain, measurement nahi. Poori line kya hogi?
-
-```java LoadQuestion.java run
-public class LoadQuestion {
-    public static void main(String[] args) {
-        // lesson question for load, not a measured result
-        System.out.println("100 users, error rate under 1 percent");
-    }
-}
-```
-
-**Expected output**
-
-```output
-100 users, error rate under 1 percent
-```
-
-Line mein count bhi hai aur error rate ka limit bhi. Dono lesson numbers hain. Yeh kisi run ki table nahi hai aur kisi company ka traffic nahi hai. Agar aap sirf `100 users` likho, limit gayab ho jaata hai aur "tez" phir se feeling ban jata hai.
+Pehli line `load` hai, expected count wala sawal, aur usi line pe error rate ka limit hai. Doosri `stress` hai, us count ke paar. Teesri `soak` hai, lamba time. Chauthi `spike` hai, achanak jump. Chaar naam alag hain taaki aap unhe ek hi word mein na mila do. 100 aur 1 percent lesson numbers hain. Yeh kisi company ka traffic nahi hai. Agar aap sirf `100 users` likho, limit gayab ho jaata hai aur "tez" phir se feeling ban jata hai.
 
 Khud try karo. Load ka count 40 ho aur error rate ka limit 1 percent hi rahe. Line kya hogi, aur 40 kis tarah ka number hai?
 
@@ -149,7 +116,7 @@ Load expected count ko steady rakhta hai. Stress us count ke paar jaata hai. Soa
 :::qa
 100 users aur 1 percent ko result kyun nahi keh sakte?
 ---
-Dono is page ke lesson numbers hain. Koi tool yahan chala nahi, aur koi company ka traffic measure nahi hua. Aap kehte ho in this lesson the load question is 100 users and an error rate under 1 percent. Jab team real target de, tab number badalta hai. Tab tak label lesson rehta hai.
+Dono is page ke lesson numbers hain. Kisi company ka traffic measure hoke yeh numbers nahi bane. Aap kehte ho in this lesson the load question is 100 users and an error rate under 1 percent. Jab team real target de, tab number badalta hai. Tab tak label lesson rehta hai.
 :::
 
 :::qa

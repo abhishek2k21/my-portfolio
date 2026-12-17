@@ -104,11 +104,27 @@
       "group": "Capstone"
     },
     {
-      "slug": "oracle",
-      "title": "Oracle",
-      "titleEn": "Oracle",
-      "summary": "Oracle relational database hai. Khali string NULL hoti hai. Sequence NEXTVAL hai. Page FETCH FIRST se kat-ta hai.",
-      "summaryEn": "Oracle is a relational database. An empty string is NULL. A sequence uses NEXTVAL. A page uses FETCH FIRST.",
+      "slug": "oracle-types",
+      "title": "Oracle types",
+      "titleEn": "Oracle types",
+      "summary": "Oracle VARCHAR2 use karta hai, aur khali string NULL hoti hai.",
+      "summaryEn": "Oracle uses VARCHAR2, and an empty string is NULL.",
+      "status": "ready"
+    },
+    {
+      "slug": "oracle-sequences",
+      "title": "Oracle sequences",
+      "titleEn": "Oracle sequences",
+      "summary": "Oracle sequence NEXTVAL se naya number deta hai.",
+      "summaryEn": "An Oracle sequence gives the next number with NEXTVAL.",
+      "status": "ready"
+    },
+    {
+      "slug": "oracle-pagination",
+      "title": "Oracle pagination",
+      "titleEn": "Oracle pagination",
+      "summary": "Oracle page FETCH FIRST se kat-ta hai. Purana code ROWNUM use karta tha.",
+      "summaryEn": "An Oracle page is cut with FETCH FIRST. Older code used ROWNUM.",
       "status": "ready"
     },
     {

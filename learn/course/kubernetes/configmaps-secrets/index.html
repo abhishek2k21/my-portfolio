@@ -132,7 +132,7 @@ stringData:
 <p>Pod in objects ko env se padhta hai. Missing key pe start rukega, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Warning  Failed  CreateContainerConfigError  secret &quot;app-token&quot; not found</code></pre></figure>
 <p>Secret object hi na ho to container start nahi hota. Key galat ho to message key not found hota hai. <code>optional: true</code> yeh warning chhupa deta hai. Sample use nahi karta.</p>
-<p><code>get -o yaml</code> plain <code>demo</code> nahi dikhata. Neeche ka text example output hai. kubectl yahan nahi chal raha.</p>
+<p><code>get -o yaml</code> plain <code>demo</code> nahi dikhata.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>data:
   TOKEN: ZGVtbw==</code></pre></figure>
 <p><code>ZGVtbw==</code> shabd <code>demo</code> ka base64 hai. Jo yeh yaml padh sake, woh token padh sakta hai. Ise chat mein mat bhejna, sample hone ke baad bhi.</p>
@@ -202,7 +202,7 @@ stringData:
 <p>The pod reads these objects as env. Guess that a missing key stops the start before you read the output. The text below is example output, not a live cluster.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Warning  Failed  CreateContainerConfigError  secret &quot;app-token&quot; not found</code></pre></figure>
 <p>If the Secret object is missing, the container does not start. A wrong key says the key was not found. <code>optional: true</code> hides this warning. The sample does not use it.</p>
-<p><code>get -o yaml</code> does not show the plain word <code>demo</code>. The text below is example output. kubectl is not running here.</p>
+<p><code>get -o yaml</code> does not show the plain word <code>demo</code>.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>data:
   TOKEN: ZGVtbw==</code></pre></figure>
 <p><code>ZGVtbw==</code> is the base64 of the word <code>demo</code>. Anyone who can read this YAML can read the token. Do not send it to chat, even as a sample.</p>

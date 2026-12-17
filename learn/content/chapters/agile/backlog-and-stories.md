@@ -56,8 +56,6 @@ A shopper wants refund status so they know the money is coming
 Check: accepted refund shows Refund on the way
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 task: add a status column
 story: shopper, status, money is coming

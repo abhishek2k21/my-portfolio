@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Auth Headers — API Testing with Postman &amp; REST Assured" data-title-en="Auth Headers — API Testing with Postman &amp; REST Assured" data-desc-hi="Auth header woh token hai jise server pehle se trust karta hai. Header gayab ho ya token galat ho, dono pe 401 aata hai. Test token print nahi karta." data-desc-en="An auth header carries a token the server already trusts. A missing header is 401, and a wrong token is 401. The test does not print the token." data-chapter="true">
+<html lang="hi" data-title-hi="Auth Headers — API Testing with Postman &amp; REST Assured" data-title-en="Auth Headers — API Testing with Postman &amp; REST Assured" data-desc-hi="Authorization header token ko request ke saath le jaata hai. Header gayab ho ya token galat ho, dono pe status 401 aata hai." data-desc-en="The Authorization header carries the token with the request. A missing header and a wrong token both come back as status 401." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Auth Headers — API Testing with Postman &amp; REST Assured</title>
-  <meta name="description" content="Auth header woh token hai jise server pehle se trust karta hai. Header gayab ho ya token galat ho, dono pe 401 aata hai. Test token print nahi karta.">
+  <meta name="description" content="Authorization header token ko request ke saath le jaata hai. Header gayab ho ya token galat ho, dono pe status 401 aata hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,176 +88,177 @@
       <h1><span class="lang-hi">Auth Headers</span><span class="lang-en">Auth Headers</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 7 of 10</p>
-      <p class="lede">Auth header woh token hai jise server pehle se trust karta hai. Header gayab ho ya token galat ho, dono pe 401 aata hai. Test token print nahi karta.</p>
+      <p class="lede">Authorization header token ko request ke saath le jaata hai. Header gayab ho ya token galat ho, dono pe status 401 aata hai.</p>
       <ul class="meta">
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=auth">auth</a> <a class="tag" href="../../../search/?tag=header">header</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-trust-pehle-se-hai-test-use-prove-nahi-karta">Trust pehle se hai, test use prove nahi karta</a></li><li><a href="#hi-galat-token-bhi-401-hai-alag-row">Galat token bhi 401 hai, alag row</a></li><li><a href="#hi-lesson-value-source-mein-hai-screen-pe-nahi">Lesson value source mein hai, screen pe nahi</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-header-pehle-body-baad-mein">Header pehle, body baad mein</a></li><li><a href="#hi-missing-header-401-hai">Missing header 401 hai</a></li><li><a href="#hi-galat-token-bhi-401-hai-alag-row">Galat token bhi 401 hai, alag row</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Bina header ke request card tak pahunchti hai aur aap use 200 samajh lete ho. Server us request ko jaanta hi nahi, isliye jawab 401 hona chahiye. Galat token bhi 401 hai, kyunki trust us value pe hai jo pehle se thi. Test woh value screen pe nahi likhta. Asli job mein report mein token ki copy reh jaati hai, isliye yahan sirf 200 ya 401 print hota hai aur lesson token desk-40 production secret nahi hai.</p>
+<p>Bina header ke request card tak pahunchti hai aur aap use 200 samajh lete ho. Server us caller ko pehchaan hi nahi paata, isliye jawab 401 hona chahiye. Galat token bhi 401 hai, kyunki trust us value pe hai jo pehle se thi. Sirf number likhoge to developer yeh nahi jaanta ki header jodna hai ya value badalni hai. Asli job mein report mein token ki copy reh jaati hai, isliye test status print karta hai aur token ki value nahi print karta. Interviewer poochta hai ki missing header 500 kyun nahi hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Auth header woh line hai jo token ko request ke saath le jaati hai. English mein ise Authorization header kehte hain. Token woh value hai jise server pehle se trust karta hai. Header gayab ho to status 401 hai. Token galat ho to status 401 hai. Header Authorization ho aur token lesson value se mile to status 200 hai. Chhota example: header maujood ho aur token desk-40 ho to line 200 hai. Header null ho to line 401 hai. Galat token pe bhi 401 hai. Test token ki value print nahi karta. desk-40 lesson token hai, production secret nahi.</p>
+<p>Auth header woh line hai jo token ko request ke saath le jaati hai. English mein ise Authorization header kehte hain. Token woh value hai jise server pehle se trust karta hai. Test naya trust nahi banata. Woh dekhta hai ki header maujood hai aur value usi trusted token se milti hai.</p>
+<p>Chhota example <code>.header(&quot;Authorization&quot;, &quot;Bearer desk-40&quot;)</code> status 200 maangta hai. desk-40 ek lesson token hai. Header gayab ho to sample status 401 hai. Token galat ho to sample status 401 hai. Number same hai. Row alag hai. <code>Bearer</code> scheme ka shabd hai jo token se pehle aata hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-trust-pehle-se-hai-test-use-prove-nahi-karta"><a href="#hi-trust-pehle-se-hai-test-use-prove-nahi-karta">Trust pehle se hai, test use prove nahi karta</a></h3>
-<p>Server token ko is request mein invent nahi karta. Koi pehle se us value ko trust kar chuka hai. Test woh trust check karta hai, naya trust nahi banata. Is page pe trusted value desk-40 hai. Yeh lesson token hai. Production secret nahi hai. Ise report mein, log mein, ya screenshot mein mat chhodna, chahe yeh jhoothi value ho. Aadat wahi hai jo asli token pe chalegi. Program compare karti hai aur sirf status print karti hai. <code>println</code> token ko nahi chhuta. Output mein 200 ya 401 hai, desk-40 nahi.</p>
-<p>Header ka naam Authorization hai. Koi aur naam, ya null, missing hai. Missing pe server request ko identify nahi kar pata, isliye 401 hai. 401 client family hai. Server toota nahi. Client ne woh cheez nahi bheji jise server trust karta hai. 404 id ki baat hai. 401 identity ki baat hai. Dono ko ek ticket mein mat likho.</p>
+<h3 id="hi-header-pehle-body-baad-mein"><a href="#hi-header-pehle-body-baad-mein">Header pehle, body baad mein</a></h3>
+<p><code>header</code> call <code>given()</code> pe lagti hai, kyunki header call se pehle tay hota hai. <code>when().get(&quot;/cards/1&quot;)</code> tab chalta hai jab header request pe lag chuka ho. <code>then().statusCode(200)</code> tab chalega jab server ne us token ko accept kiya ho. Header ko <code>then()</code> pe mat likho. Then response padhta hai. Header request ka hissa hai.</p>
+<p>Naam <code>Authorization</code> hona chahiye. Koi aur naam, jaise <code>Auth</code>, server ke liye missing hai. Server us naam ko apni list mein dhundhta hai. Galat naam pe woh token padhta hi nahi. Isliye pehle naam sahi rakho, phir value. <code>Bearer</code> aur token ke beech ek space hota hai. Bina space ke server scheme aur value ko alag nahi kar pata, aur 401 aa sakta hai chahe token sahi ho. Sample mein space likha hai: <code>Bearer desk-40</code>.</p>
+<p>Server token ko is request mein invent nahi karta. Koi pehle se us value ko trust kar chuka hai. Test woh trust check karta hai. Match ka matlab yeh nahi ki aap token ko <code>log()</code> ya <code>System.out</code> pe likho. Print log mein chali jaati hai, aur log share hota hai. Assert ko sirf itna chahiye ki status 200 aaya ya 401. Value screen pe tab likho jab aap jaan kar header ki line padha rahe ho, output fence mein nahi.</p>
+<h3 id="hi-missing-header-401-hai"><a href="#hi-missing-header-401-hai">Missing header 401 hai</a></h3>
+<p>Header call gayab ho to request pe <code>Authorization</code> aata hi nahi. Server caller ko pehchaan nahi paata. Status 401 hai. 401 client family hai. Server toota nahi. Client ne woh cheez nahi bheji jise server trust karta hai. 404 id ki baat hai. 500 server fail hai. 401 identity ki baat hai. Missing header ko 500 mat likho, warna developer desk ke crash ko dhundhega aur form ke header ko chhod dega.</p>
+<p>Is row ka test <code>statusCode(401)</code> maangta hai. 401 aaye to yeh test pass hota hai, kyunki expected yahi tha. 200 aaye to yeh test fail hota hai, kyunki bina header ke card nahi milna chahiye. Pass ka matlab header theek hai, yeh nahi. Is row pe pass ka matlab server ne sahi reject diya. Dono results ko ek shabd mein mat jodo.</p>
 <h3 id="hi-galat-token-bhi-401-hai-alag-row"><a href="#hi-galat-token-bhi-401-hai-alag-row">Galat token bhi 401 hai, alag row</a></h3>
-<p>Header maujood ho aur token desk-40 na ho, to bhi 401 hai. Number same hai, row alag hai. Missing pe aap kehte ho header gayab hai. Galat token pe aap kehte ho header tha aur value trusted list mein nahi thi. Sirf 401 likhoge to developer yeh nahi jaanta ki header jodna hai ya value badalni hai. Doosra program pehle null header bhejta hai, phir Authorization ke saath galat token. Dono lines 401 hain. Token ka text output mein nahi aata. <code>wrong</code> source mein compare ke liye hai, print ke liye nahi.</p>
-<p>Pehla program tab 200 deta hai jab naam Authorization ho aur token desk-40 ho. Dono shartein ek saath chahiye. Naam sahi ho aur token galat ho to 200 nahi. Token sahi ho aur naam null ho to bhi 200 nahi. Order yeh hai: pehle naam, phir value. Ulta likhoge to null token pe aap galat header ka message bana doge. Is code mein dono 401 laute hain, message ek number hai. Prose row ka naam rakhti hai.</p>
-<h3 id="hi-lesson-value-source-mein-hai-screen-pe-nahi"><a href="#hi-lesson-value-source-mein-hai-screen-pe-nahi">Lesson value source mein hai, screen pe nahi</a></h3>
-<p>desk-40 source mein isliye hai kyunki compare ko koi value chahiye. Woh production secret nahi hai. Agar yeh asli key hoti, file git mein reh jaati. Lesson value chhoti aur jaani pehchaani hai, taaki koi use live samajh kar copy na kare. Phir bhi test use print nahi karta. Wajah yeh hai ki print log mein chali jaati hai. Log share hota hai. Header ki presence bolna kaafi hai: Authorization tha, ya nahi tha. Value tab likho jab woh lesson word ho aur aap jaan boojh kar padha rahe ho. Output fence mein value nahi hai.</p>
-<p>Build kisi server ko call nahi karti. Koi socket nahi khulta. <code>allow</code> do strings leta hai aur number lautaata hai. Asli server token ko apni store se milata. Yahan store ek literal hai. Result har machine pe same rehta hai.</p>
-<p>401 aur 200 ka farak report ki pehli line hona chahiye. Tester aksar body ka naam dekh kar header bhool jaata hai. Naam Meera tab bhi aa sakta hai jab header missing ho, kyunki purani copy body mein reh gayi ho. Status 401 us copy ko pass nahi banne deta. Isliye pehle header check karo, phir body. Galat order se aap paid card dikha doge jis request ko server jaanta hi nahi. Lesson token tab bhi print mat karo jab status 200 ho. Match ka matlab value screen pe likhna nahi hai.</p>
-<table><thead><tr><th></th><th>Missing header</th><th>Wrong token</th></tr></thead><tbody><tr><td>Kya hai</td><td>Authorization aaya hi nahi</td><td>Naam sahi hai, value trusted nahi</td></tr><tr><td>Syntax</td><td>header null, status <code>401</code></td><td>token match nahi, status <code>401</code></td></tr><tr><td>Kab use karo</td><td>Jab request pe header hi na ho</td><td>Jab header ho aur value alag ho</td></tr><tr><td>Speed ya memory</td><td>Ek null check</td><td>Ek <code>equals</code>, value print nahi</td></tr><tr><td>Common pitfall</td><td>401 ko 500 kehna</td><td>Token ko output mein likh dena</td></tr></tbody></table>
+<p>Header maujood ho aur value trusted token na ho, to status phir 401 hai. Number same hai, fix alag hai. Missing pe aap header jodte ho. Galat token pe aap value badalte ho, naam nahi. Sirf 401 likhoge to developer yeh nahi jaanta kaun si line kholen. Report mein row ka naam likho: missing header, ya wrong token. Doosra test <code>header(&quot;Authorization&quot;, &quot;Bearer wrong&quot;)</code> ke saath <code>statusCode(401)</code> maangta hai.</p>
+<p><code>wrong</code> sample ka galat token hai. Use output mein mat chhodo jab log share ho. Source mein woh compare ke liye hai, taaki test ko ek alag value mile. Trusted value se match na ho to 401 sahi hai. Match ho jaaye to woh test galat hai, kyunki aapne galat value ko trusted bana diya. Dono strings ko ek variable se mat padho, warna wrong wali row bhi desk-40 bhej degi aur 401 ki jagah 200 aa jaayega.</p>
+<p>401 aur 200 ka farak report ki pehli line hona chahiye. Tester aksar body ka naam dekh kar header bhool jaata hai. Naam Meera tab bhi aa sakta hai jab header missing ho, agar koi purani copy body mein reh gayi ho. Status 401 us copy ko pass nahi banne deta. Pehle header check karo, phir body. Galat order se aap paid card dikha doge jis request ko server jaanta hi nahi.</p>
+<table><thead><tr><th></th><th>Missing header</th><th>Wrong token</th></tr></thead><tbody><tr><td>Kya hai</td><td><code>Authorization</code> aaya hi nahi</td><td>Naam sahi hai, value trusted nahi</td></tr><tr><td>Syntax</td><td>header call nahi, <code>statusCode(401)</code></td><td><code>Bearer wrong</code>, <code>statusCode(401)</code></td></tr><tr><td>Kab use karo</td><td>Jab request pe header hi na ho</td><td>Jab header ho aur value alag ho</td></tr><tr><td>Speed ya memory</td><td>Ek request, body se pehle reject</td><td>Ek request, value compare</td></tr><tr><td>Common pitfall</td><td>401 ko 500 kehna</td><td>Token ko output mein likh dena</td></tr></tbody></table>
 <p>Dono rows chuno, kyunki number 401 same hai aur fix alag hai. Missing pe header jodo. Galat value pe token badlo, use print mat karo.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program header Authorization aur lesson token bhejta hai. Output se pehle guess karo: 200 aayega ya 401. Token print hoga ya nahi.</p>
-<figure class="code"><figcaption><span>LessonAuth.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LessonAuth {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> allow(String headerName, String token) {
-        <span class="tok-k">if</span> (headerName == <span class="tok-l">null</span> || !headerName.equals(<span class="tok-s">&quot;Authorization&quot;</span>)) {
-            <span class="tok-k">return</span> <span class="tok-n">401</span>;
-        }
-        <span class="tok-k">if</span> (token == <span class="tok-l">null</span> || !token.equals(<span class="tok-s">&quot;desk-40&quot;</span>)) {
-            <span class="tok-k">return</span> <span class="tok-n">401</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">200</span>;
-    }
+<p>Pehli chain header ke saath card padhti hai aur 200 maangti hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson token desk-40 is not printed; it is not a production secret</span>
-        System.out.println(allow(<span class="tok-s">&quot;Authorization&quot;</span>, <span class="tok-s">&quot;desk-40&quot;</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> LessonHeaderTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> bearerTokenIsAccepted() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .header(<span class="tok-s">&quot;Authorization&quot;</span>, <span class="tok-s">&quot;Bearer desk-40&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">200</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200</code></pre></figure>
-<p>Naam Authorization hai aur token lesson value se milta hai, isliye 200 hai. Token output mein nahi hai. desk-40 lesson token hai, production secret nahi. Build kisi server ko call nahi karti.</p>
-<p>Doosra program pehle header hataata hai, phir galat token bhejta hai. Output se pehle guess karo: dono lines kaun sa number hongi.</p>
-<figure class="code"><figcaption><span>AuthReject.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AuthReject {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> allow(String headerName, String token) {
-        <span class="tok-k">if</span> (headerName == <span class="tok-l">null</span> || !headerName.equals(<span class="tok-s">&quot;Authorization&quot;</span>)) {
-            <span class="tok-k">return</span> <span class="tok-n">401</span>;
-        }
-        <span class="tok-k">if</span> (token == <span class="tok-l">null</span> || !token.equals(<span class="tok-s">&quot;desk-40&quot;</span>)) {
-            <span class="tok-k">return</span> <span class="tok-n">401</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">200</span>;
+<p>Header hatao to expected 401 hai. Token badlo to expected phir 401 hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> RejectHeaderTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> missingHeader() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">401</span>);
     }
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a missing header is 401, and a wrong token is 401; the token is not printed</span>
-        System.out.println(allow(<span class="tok-l">null</span>, <span class="tok-s">&quot;desk-40&quot;</span>));
-        System.out.println(allow(<span class="tok-s">&quot;Authorization&quot;</span>, <span class="tok-s">&quot;wrong&quot;</span>));
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> wrongToken() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .header(<span class="tok-s">&quot;Authorization&quot;</span>, <span class="tok-s">&quot;Bearer wrong&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">401</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>401
-401</code></pre></figure>
-<p>Pehli line missing header hai, isliye 401. Doosri line header hai aur token trusted value nahi hai, isliye phir 401. Dono rows alag hain. Output mein token ka text nahi hai.</p>
-<p>Khud try karo. Header null ho to kaun sa number aata hai? Authorization ho aur token galat ho to kaun sa number aata hai? desk-40 output mein kyun nahi hai?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono pe 401 aata hai. Pehla row missing header hai. Doosra row galat token hai. Number same hai, fix alag hai. Test token print nahi karta, isliye output mein sirf 401 hai. desk-40 lesson token hai, production secret nahi.</p></div></details>
+<p>Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bearer desk-40 -&gt; 200
+missing header -&gt; 401
+wrong token -&gt; 401</code></pre></figure>
+<p>Pehli line tab pass hai jab naam <code>Authorization</code> ho, scheme <code>Bearer</code> ho, aur value trusted token se mile. Doosri line header gayab hone pe 401 maangti hai. Teesri line header ke saath galat value pe 401 maangti hai. Output mein token ka poora dump nahi hai. Sirf row ka naam aur status hai. 200 wali line header ke bina nahi aani chahiye.</p>
+<p>Khud try karo. Header null jaisa gayab ho, aur alag test mein <code>Bearer wrong</code> ho. Dono expected status kya hain, aur fix alag kyun hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono pe expected 401 hai. Pehli row mein header jodna hai. Doosri row mein value badalni hai, naam nahi. Number same hai, isliye report mein row ka naam likho. 401 ko 500 mat kaho.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Missing header ko 500 kehna. 401 client ki identity hai, server fail nahi.</li><li>Galat token aur missing header ko ek hi row maan lena, sirf isliye ki number 401 hai.</li><li>Token ko <code>println</code> kar dena. Test value print nahi karta.</li><li>desk-40 ko production secret samajhna. Yeh lesson token hai.</li><li>Header ka naam chhod kar sirf token check karna. Naam Authorization hona chahiye.</li></ul>
+<ul><li>Missing header ko 500 kehna. 401 client ki pehchaan hai, server fail nahi.</li><li>Galat token aur missing header ko ek hi row maan lena, sirf isliye ki number 401 hai.</li><li><code>Bearer</code> aur token ke beech ka space hata dena.</li><li>Header ko <code>then()</code> pe likhna. Header request pe <code>given()</code> ke saath jaata hai.</li><li>Token ko log mein print kar dena. Assert ko status chahiye, value ki copy nahi chahiye.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Header.</strong> Authorization token ko le jaata hai jise server pehle se trust karta hai.</li><li><strong>200.</strong> Naam Authorization ho aur lesson token mile to status 200 hai.</li><li><strong>401.</strong> Header missing ho to 401 hai. Token galat ho to bhi 401 hai.</li><li><strong>Print nahi.</strong> Test token ki value print nahi karta. Output mein sirf status hai.</li><li><strong>Lesson.</strong> desk-40 lesson token hai, production secret nahi. Build kisi server ko call nahi karti.</li></ul>
-<p>Agla chapter Negative API Cases hai. Wahan jaan kar kharab request 4xx expect karti hai, 200 nahi.</p>
+<ul><li><strong>Header.</strong> <code>Authorization</code> token ko request ke saath le jaata hai, scheme <code>Bearer</code> ke baad.</li><li><strong>200.</strong> <code>Bearer desk-40</code> milne pe pehli chain status 200 maangti hai.</li><li><strong>Missing.</strong> Header gayab ho to test status 401 expect karta hai.</li><li><strong>Wrong.</strong> Header ho aur token galat ho to test phir 401 expect karta hai.</li><li><strong>Alag row.</strong> Number same hai aur fix alag hai, isliye report mein row ka naam likho.</li></ul>
+<p>Agla chapter Negative API Cases hai. Wahan jaan kar kharab body 400 expect karti hai, 200 nahi.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li>Authorization aur lesson token pe kaun sa status aata hai, aur token output mein kyun nahi hota?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Status 200 aata hai, kyunki naam Authorization hai aur token lesson value se milta hai. Output mein token nahi hai, kyunki test use print nahi karta. desk-40 lesson token hai, production secret nahi. Compare source mein hai, screen pe nahi.</p></div></details>
-<ol start="2"><li>Missing header aur galat token pe kaun se status aate hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono pe 401 aata hai. Pehli line header null hai. Doosri line naam sahi hai aur token trusted value nahi hai. Number same hai, rows alag hain. 401 ko 500 mat kaho.</p></div></details>
+<ol><li><code>Bearer desk-40</code> wali chain kaun sa status maangti hai, aur header kis call pe lagta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Chain status 200 maangti hai. Header <code>given()</code> pe lagta hai, <code>header(&quot;Authorization&quot;, &quot;Bearer desk-40&quot;)</code> se. <code>when()</code> uske baad GET karta hai. <code>then()</code> status check karta hai. Header then ka hissa nahi hai.</p></div></details>
+<ol start="2"><li>Missing header aur <code>Bearer wrong</code> pe kaun sa status expect hota hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono tests <code>statusCode(401)</code> likhte hain. Pehla test header call hi nahi karta. Doosra test header bhejta hai aur value trusted token nahi hai. 401 aana in rows ka pass hai. 200 aana in rows ka fail hai.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Auth header kya le ke jaata hai?</summary><div class="qa__a prose"><p>Auth header token le ke jaata hai jise server pehle se trust karta hai. Is page pe naam Authorization hai. Test naya trust nahi banata. Woh dekhta hai ki header maujood hai aur value lesson token se milti hai. Milne pe status 200 hai. Build kisi server ko call nahi karti.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Missing header aur galat token dono 401 kyun hain?</summary><div class="qa__a prose"><p>Missing header pe server request ko identify nahi kar pata. Galat token pe header hai aur value trusted list mein nahi. Dono client ki galti hain, isliye 401 hai, 500 nahi. Number same hai aur fix alag hai. Report mein row ka naam likho, sirf 401 nahi.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Test token ko print kyun nahi karta?</summary><div class="qa__a prose"><p>Print log mein chali jaati hai, aur log share hota hai. Test ko sirf itna chahiye ki header tha ya nahi, aur value match hui ya nahi. Output mein 200 ya 401 hai. desk-40 lesson token hai, production secret nahi, phir bhi use screen pe nahi likhte. Aadat asli key ke liye bhi yahi rehni chahiye.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>desk-40 production secret kyun nahi hai?</summary><div class="qa__a prose"><p>desk-40 is page ka lesson token hai taaki compare ke paas ek value ho. Yeh kisi live store ki key nahi hai. Ise git pe asli secret ki tarah mat samjho, aur output mein mat likho. Agar value asli hoti to file history mein reh jaati. Lesson value chhoti isliye hai taaki koi use copy karke live na maane.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>Authorization header kya le kar jaata hai?</summary><div class="qa__a prose"><p>Authorization header token le kar jaata hai jise server pehle se trust karta hai. Is page pe naam <code>Authorization</code> hai aur value <code>Bearer desk-40</code> hai. Test naya trust nahi banata. Woh dekhta hai ki header maujood hai aur status 200 aata hai ya nahi. Header <code>given()</code> pe lagta hai, response pe nahi.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Missing header aur galat token dono 401 kyun hain?</summary><div class="qa__a prose"><p>Missing header pe server caller ko pehchaan nahi paata. Galat token pe header hai aur value trusted list mein nahi. Dono client ki galti hain, isliye 401 hai, 500 nahi. Number same hai aur fix alag hai. Missing pe header jodo. Galat value pe token badlo. Report mein row ka naam likho.</p></div></details>
+<details class="note qa" id="hi-q3"><summary><code>Bearer</code> token se pehle kyun likhte hain?</summary><div class="qa__a prose"><p><code>Bearer</code> scheme ka shabd hai. Server space pe scheme aur token ko alag karta hai. Bina space ke woh value ko padh nahi paata, aur sahi token pe bhi 401 aa sakta hai. Sample ki pehli chain <code>Bearer desk-40</code> likhti hai. Galat scheme, jaise sirf token, alag reject ho sakta hai. Naam <code>Authorization</code> bhi sahi hona chahiye.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Test token ko log mein kyun nahi likhta?</summary><div class="qa__a prose"><p>Log share hota hai, aur token ki copy us share mein chali jaati hai. Assert ko status chahiye: 200 ya 401. Value source mein compare ke liye rehti hai. Output fence row ka naam aur status rakhta hai, token ka dump nahi. Yahi aadat live value pe bhi chalti hai. Header tha ya nahi, yeh report ke liye kaafi hai jab status saaf ho.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../json-schema/"><span>Pichla</span><strong>JSON Schema</strong></a><a class="pager__next" href="../negative-cases/"><span>Agla</span><strong>Negative API Cases</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 7 of 10</p>
-      <p class="lede">An auth header carries a token the server already trusts. A missing header is 401, and a wrong token is 401. The test does not print the token.</p>
+      <p class="lede">The Authorization header carries the token with the request. A missing header and a wrong token both come back as status 401.</p>
       <ul class="meta">
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=auth">auth</a> <a class="tag" href="../../../search/?tag=header">header</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-trust-already-exists-and-the-test-does-not-create-it">The trust already exists, and the test does not create it</a></li><li><a href="#en-a-wrong-token-is-also-401-and-it-is-a-different-row">A wrong token is also 401, and it is a different row</a></li><li><a href="#en-the-lesson-value-is-in-the-source-not-on-the-screen">The lesson value is in the source, not on the screen</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-header-first-the-body-after">The header first, the body after</a></li><li><a href="#en-a-missing-header-is-401">A missing header is 401</a></li><li><a href="#en-a-wrong-token-is-also-401-on-a-different-row">A wrong token is also 401, on a different row</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Without the header the request still looks as if it reached the card, and you can treat it as 200. The server does not know that request, so the answer should be 401. A wrong token is 401 too, because the trust sits on the value that was already known. The test does not write that value on the screen. Where you'll see this in a real job: a copy of the token stays in the report, so this page prints only 200 or 401, and the lesson token desk-40 is not a production secret.</p>
+<p>Without the header the request still reaches the card, and you can treat it as a 200. The server cannot tell who the caller is, so the answer should be 401. A wrong token is 401 too, because the trust sits on the value that was already accepted. If you write only the number, the developer does not know whether to add the header or to change the value. Where you'll see this in a real job, a copy of the token stays in the report, so the test prints the status and not the token value. An interviewer asks why a missing header is not a 500.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>An auth header is the line that carries a token with the request. The English term is Authorization header. The token is a value the server already trusts. If the header is missing, the status is 401. If the token is wrong, the status is 401. If the header is Authorization and the token matches the lesson value, the status is 200. Tiny example: when the header is present and the token is desk-40, the line is 200. A null header prints 401. A wrong token also prints 401. The test does not print the token value. desk-40 is a lesson token, not a production secret.</p>
+<p>An auth header is the line that carries the token with the request. The English term is the Authorization header. The token is the value the server already trusts. The test does not create a new trust. It checks that the header is present and that the value matches that trusted token.</p>
+<p>A small example, <code>.header(&quot;Authorization&quot;, &quot;Bearer desk-40&quot;)</code>, asks for status 200. desk-40 is a lesson token. If the header is missing, the sample status is 401. If the token is wrong, the sample status is 401. The number is the same. The row is different. <code>Bearer</code> is the scheme word that comes before the token.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-trust-already-exists-and-the-test-does-not-create-it"><a href="#en-the-trust-already-exists-and-the-test-does-not-create-it">The trust already exists, and the test does not create it</a></h3>
-<p>The server does not invent the token inside this request. Something already trusts that value. The test checks the trust. It does not create a new one. On this page the trusted value is desk-40. It is a lesson token. It is not a production secret. Do not leave it in a report, a log, or a screenshot, even though the value is fake. The habit is the one you will use on a real token. The program compares and prints only the status. <code>println</code> does not touch the token. The output is 200 or 401, not desk-40.</p>
-<p>The header name is Authorization. Any other name, or null, counts as missing. On a missing header the server cannot identify the request, so the status is 401. 401 is the client family. The server did not break. The client did not send the thing the server trusts. 404 is about an id. 401 is about identity. Do not put them on one ticket.</p>
-<h3 id="en-a-wrong-token-is-also-401-and-it-is-a-different-row"><a href="#en-a-wrong-token-is-also-401-and-it-is-a-different-row">A wrong token is also 401, and it is a different row</a></h3>
-<p>If the header is present and the token is not desk-40, the status is still 401. The number is the same. The row is not. On a missing header you say the header was absent. On a wrong token you say the header was there and the value was not in the trusted list. If you write only 401, the developer does not know whether to add the header or to change the value. The second program sends a null header first, then Authorization with a wrong token. Both lines are 401. The token text does not appear in the output. The word <code>wrong</code> is in the source for the compare, not for the print.</p>
-<p>The first program returns 200 only when the name is Authorization and the token is desk-40. Both conditions are required together. A right name with a wrong token is not 200. A right token with a null name is not 200 either. The order is name first, then value. Reverse that and a null token becomes a message about the wrong header. In this code both paths return 401, and the message is one number. The prose keeps the row name.</p>
-<h3 id="en-the-lesson-value-is-in-the-source-not-on-the-screen"><a href="#en-the-lesson-value-is-in-the-source-not-on-the-screen">The lesson value is in the source, not on the screen</a></h3>
-<p>desk-40 is in the source because the compare needs a value. It is not a production secret. If it were a real key, the file would keep it in git. The lesson value is short and obvious, so nobody copies it and treats it as live. The test still does not print it. The reason is that a print lands in a log. A log gets shared. It is enough to say whether Authorization was present. Write the value only when it is the lesson word and you are teaching it on purpose. The output fence does not contain the value.</p>
-<p>The build does not call a server. No socket opens. <code>allow</code> takes two strings and returns a number. A real server matches the token against its own store. Here the store is one literal. The result stays the same on every machine.</p>
-<table><thead><tr><th></th><th>Missing header</th><th>Wrong token</th></tr></thead><tbody><tr><td>What it is</td><td>Authorization never arrived</td><td>The name is right and the value is not trusted</td></tr><tr><td>Syntax</td><td>header null, status <code>401</code></td><td>token does not match, status <code>401</code></td></tr><tr><td>When to use</td><td>When the request has no header</td><td>When the header is present and the value differs</td></tr><tr><td>Speed or memory</td><td>One null check</td><td>One <code>equals</code>, and the value is not printed</td></tr><tr><td>Common pitfall</td><td>Calling 401 a 500</td><td>Writing the token into the output</td></tr></tbody></table>
-<p>Pick both rows, because the number 401 is the same and the fix is not. On a missing header, add the header. On a wrong value, change the token, and do not print it.</p>
+<h3 id="en-the-header-first-the-body-after"><a href="#en-the-header-first-the-body-after">The header first, the body after</a></h3>
+<p>The <code>header</code> call sits on <code>given()</code>, because the header is fixed before the call. <code>when().get(&quot;/cards/1&quot;)</code> runs after the header is already on the request. <code>then().statusCode(200)</code> runs when the server has accepted that token. Do not write the header on <code>then()</code>. Then reads the response. The header is part of the request.</p>
+<p>The name must be <code>Authorization</code>. Any other name, such as <code>Auth</code>, is missing as far as the server is concerned. The server looks up that name in its list. On the wrong name it never reads the token. Put the name right first, then the value. One space sits between <code>Bearer</code> and the token. Without the space the server cannot split the scheme from the value, and 401 can arrive even when the token is right. The sample writes the space: <code>Bearer desk-40</code>.</p>
+<p>The server does not invent the token inside this request. Someone already trusts that value. The test checks that trust. A match does not mean you write the token to <code>log()</code> or to <code>System.out</code>. A print lands in the log, and the log gets shared. The assert only needs to know whether the status was 200 or 401. Write the value on the screen when you are teaching the header line on purpose, not in the output fence.</p>
+<h3 id="en-a-missing-header-is-401"><a href="#en-a-missing-header-is-401">A missing header is 401</a></h3>
+<p>If the header call is absent, <code>Authorization</code> never arrives on the request. The server cannot tell who the caller is. The status is 401. 401 is the client family. The server did not break. The client did not send the thing the server trusts. 404 is about the id. 500 is a server failure. 401 is about identity. Do not write a missing header as 500, or the developer will hunt a desk crash and skip the header on the form.</p>
+<p>The test for this row asks for <code>statusCode(401)</code>. If 401 arrives, this test passes, because that was expected. If 200 arrives, this test fails, because the card should not be returned without the header. Pass does not mean the header is fine. On this row, pass means the server sent the right reject. Do not join the two results into one word.</p>
+<h3 id="en-a-wrong-token-is-also-401-on-a-different-row"><a href="#en-a-wrong-token-is-also-401-on-a-different-row">A wrong token is also 401, on a different row</a></h3>
+<p>If the header is present and the value is not the trusted token, the status is 401 again. The number is the same, and the fix differs. On missing, you add the header. On a wrong token, you change the value, not the name. If you write only 401, the developer does not know which line to open. Name the row in the report: missing header, or wrong token. The second test asks for <code>statusCode(401)</code> together with <code>header(&quot;Authorization&quot;, &quot;Bearer wrong&quot;)</code>.</p>
+<p><code>wrong</code> is the bad token in the sample. Do not leave it in the output when the log is shared. It lives in the source so the test has a different value. If it does not match the trusted value, 401 is right. If it matches, that test is wrong, because you turned the bad value into the trusted one. Do not read both strings from one variable, or the wrong-token row will also send desk-40 and you will see 200 instead of 401.</p>
+<p>The gap between 401 and 200 should be the first line of the report. A tester often reads the name in the body and forgets the header. The name Meera can still arrive when the header is missing, if an old copy stayed in the body. Status 401 does not let that copy become a pass. Check the header first, then the body. The wrong order shows a paid card for a request the server does not know.</p>
+<table><thead><tr><th></th><th>Missing header</th><th>Wrong token</th></tr></thead><tbody><tr><td>What it is</td><td><code>Authorization</code> never arrived</td><td>The name is right, and the value is not trusted</td></tr><tr><td>Syntax</td><td>no header call, <code>statusCode(401)</code></td><td><code>Bearer wrong</code>, <code>statusCode(401)</code></td></tr><tr><td>When to use</td><td>When the request has no header at all</td><td>When the header is present and the value differs</td></tr><tr><td>Speed or memory</td><td>One request, rejected before the body</td><td>One request, then a value compare</td></tr><tr><td>Common pitfall</td><td>Calling 401 a 500</td><td>Writing the token into the output</td></tr></tbody></table>
+<p>Pick both rows, because the number 401 is the same and the fix differs. On missing, add the header. On a wrong value, change the token, and do not print it.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program sends the header Authorization and the lesson token. Before the output, guess whether the line is 200 or 401, and whether the token is printed.</p>
-<figure class="code"><figcaption><span>LessonAuth.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LessonAuth {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> allow(String headerName, String token) {
-        <span class="tok-k">if</span> (headerName == <span class="tok-l">null</span> || !headerName.equals(<span class="tok-s">&quot;Authorization&quot;</span>)) {
-            <span class="tok-k">return</span> <span class="tok-n">401</span>;
-        }
-        <span class="tok-k">if</span> (token == <span class="tok-l">null</span> || !token.equals(<span class="tok-s">&quot;desk-40&quot;</span>)) {
-            <span class="tok-k">return</span> <span class="tok-n">401</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">200</span>;
-    }
+<p>The first chain reads the card with the header and asks for 200.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson token desk-40 is not printed; it is not a production secret</span>
-        System.out.println(allow(<span class="tok-s">&quot;Authorization&quot;</span>, <span class="tok-s">&quot;desk-40&quot;</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> LessonHeaderTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> bearerTokenIsAccepted() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .header(<span class="tok-s">&quot;Authorization&quot;</span>, <span class="tok-s">&quot;Bearer desk-40&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">200</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200</code></pre></figure>
-<p>The name is Authorization and the token matches the lesson value, so the line is 200. The token is not in the output. desk-40 is a lesson token, not a production secret. The build does not call a server.</p>
-<p>The second program removes the header first, then sends a wrong token. Before the output, guess which number both lines are.</p>
-<figure class="code"><figcaption><span>AuthReject.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AuthReject {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> allow(String headerName, String token) {
-        <span class="tok-k">if</span> (headerName == <span class="tok-l">null</span> || !headerName.equals(<span class="tok-s">&quot;Authorization&quot;</span>)) {
-            <span class="tok-k">return</span> <span class="tok-n">401</span>;
-        }
-        <span class="tok-k">if</span> (token == <span class="tok-l">null</span> || !token.equals(<span class="tok-s">&quot;desk-40&quot;</span>)) {
-            <span class="tok-k">return</span> <span class="tok-n">401</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">200</span>;
+<p>Remove the header and the expected status is 401. Change the token and the expected status is 401 again.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> RejectHeaderTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> missingHeader() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">401</span>);
     }
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a missing header is 401, and a wrong token is 401; the token is not printed</span>
-        System.out.println(allow(<span class="tok-l">null</span>, <span class="tok-s">&quot;desk-40&quot;</span>));
-        System.out.println(allow(<span class="tok-s">&quot;Authorization&quot;</span>, <span class="tok-s">&quot;wrong&quot;</span>));
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> wrongToken() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .header(<span class="tok-s">&quot;Authorization&quot;</span>, <span class="tok-s">&quot;Bearer wrong&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">401</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>401
-401</code></pre></figure>
-<p>The first line is a missing header, so it is 401. The second line has the header and the token is not the trusted value, so it is 401 again. The rows differ. The token text is not in the output.</p>
-<p>Try it yourself. What number arrives when the header is null? What number arrives when Authorization is present and the token is wrong? Why is desk-40 absent from the output?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Both are 401. The first row is a missing header. The second row is a wrong token. The number is the same and the fix is not. The test does not print the token, so the output is only 401. desk-40 is a lesson token, not a production secret.</p></div></details>
+<p>The result below is a sample, and this page does not call a server.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bearer desk-40 -&gt; 200
+missing header -&gt; 401
+wrong token -&gt; 401</code></pre></figure>
+<p>The first line passes when the name is <code>Authorization</code>, the scheme is <code>Bearer</code>, and the value matches the trusted token. The second line asks for 401 when the header is absent. The third line asks for 401 when the header carries the wrong value. The output is not a full dump of the token. It is the row name and the status. The 200 line should not arrive without the header.</p>
+<p>Try it yourself. The header is absent, and a separate test sends <code>Bearer wrong</code>. What is the expected status for both, and why is the fix different?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Both expect 401. On the first row you add the header. On the second row you change the value, not the name. The number is the same, so write the row name in the report. Do not call 401 a 500.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Calling a missing header a 500. 401 is the client's identity, not a server failure.</li><li>Treating a wrong token and a missing header as one row, only because the number is 401.</li><li>Printing the token with <code>println</code>. The test does not print the value.</li><li>Treating desk-40 as a production secret. It is a lesson token.</li><li>Checking the token and skipping the header name. The name must be Authorization.</li></ul>
+<ul><li>Calling a missing header a 500. 401 is the client's identity, not a server failure.</li><li>Treating a wrong token and a missing header as one row, only because the number is 401.</li><li>Deleting the space between <code>Bearer</code> and the token.</li><li>Writing the header on <code>then()</code>. The header travels on the request with <code>given()</code>.</li><li>Printing the token in the log. The assert needs the status, not a copy of the value.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Header.</strong> Authorization carries a token the server already trusts.</li><li><strong>200.</strong> If the name is Authorization and the lesson token matches, the status is 200.</li><li><strong>401.</strong> A missing header is 401. A wrong token is 401 too.</li><li><strong>No print.</strong> The test does not print the token value. The output is only the status.</li><li><strong>Lesson.</strong> desk-40 is a lesson token, not a production secret. The build does not call a server.</li></ul>
-<p>The next chapter is Negative API Cases. A request that is bad on purpose expects a 4xx there, not a 200.</p>
+<ul><li><strong>Header.</strong> <code>Authorization</code> carries the token with the request, after the scheme <code>Bearer</code>.</li><li><strong>200.</strong> When <code>Bearer desk-40</code> matches, the first chain asks for status 200.</li><li><strong>Missing.</strong> When the header is absent, the test expects status 401.</li><li><strong>Wrong.</strong> When the header is present and the token is wrong, the test expects 401 again.</li><li><strong>Separate row.</strong> The number is the same and the fix differs, so the report names the row.</li></ul>
+<p>The next chapter is Negative API Cases. A body that is bad on purpose expects 400 there, not 200.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>Which status arrives for Authorization and the lesson token, and why is the token absent from the output?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The status is 200, because the name is Authorization and the token matches the lesson value. The token is not in the output, because the test does not print it. desk-40 is a lesson token, not a production secret. The compare is in the source, not on the screen.</p></div></details>
-<ol start="2"><li>Which statuses arrive for a missing header and a wrong token?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Both are 401. The first line has a null header. The second line has the right name and a token that is not the trusted value. The number is the same and the rows differ. Do not call 401 a 500.</p></div></details>
+<ol><li>Which status does the <code>Bearer desk-40</code> chain ask for, and which call sets the header?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The chain asks for status 200. The header sits on <code>given()</code>, through <code>header(&quot;Authorization&quot;, &quot;Bearer desk-40&quot;)</code>. <code>when()</code> sends the GET after that. <code>then()</code> checks the status. The header is not part of then.</p></div></details>
+<ol start="2"><li>Which status do the missing header and <code>Bearer wrong</code> expect?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Both tests write <code>statusCode(401)</code>. The first test does not call <code>header</code> at all. The second test sends the header, and the value is not the trusted token. A 401 is a pass on these rows. A 200 is a fail on these rows.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does an auth header carry?</summary><div class="qa__a prose"><p>An auth header carries a token the server already trusts. On this page the name is Authorization. The test does not create a new trust. It checks that the header is present and that the value matches the lesson token. On a match the status is 200. The build does not call a server.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why are a missing header and a wrong token both 401?</summary><div class="qa__a prose"><p>On a missing header the server cannot identify the request. On a wrong token the header is present and the value is not in the trusted list. Both are client mistakes, so the status is 401, not 500. The number is the same and the fix is not. Write the row name in the report, not only 401.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does the test not print the token?</summary><div class="qa__a prose"><p>A print lands in a log, and a log gets shared. The test only needs to know whether the header was present and whether the value matched. The output is 200 or 401. desk-40 is a lesson token, not a production secret, and it is still not written on the screen. The same habit should hold for a real key.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is desk-40 not a production secret?</summary><div class="qa__a prose"><p>desk-40 is the lesson token on this page so the compare has a value. It is not a key from a live store. Do not treat it like a real secret in git, and do not write it in the output. If the value were real, it would stay in the file history. The lesson value is short so nobody copies it and treats it as live.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>What does the Authorization header carry?</summary><div class="qa__a prose"><p>The Authorization header carries the token the server already trusts. On this page the name is <code>Authorization</code> and the value is <code>Bearer desk-40</code>. The test does not create a new trust. It checks that the header is present and whether the status is 200. The header sits on <code>given()</code>, not on the response.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why are a missing header and a wrong token both 401?</summary><div class="qa__a prose"><p>On a missing header the server cannot tell who the caller is. On a wrong token the header is present and the value is not in the trusted list. Both are client mistakes, so the status is 401, not 500. The number is the same and the fix differs. Add the header when it is missing. Change the token when the value is wrong. Name the row in the report.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is <code>Bearer</code> written before the token?</summary><div class="qa__a prose"><p><code>Bearer</code> is the scheme word. The server splits the scheme and the token on the space. Without the space it cannot read the value, and 401 can arrive even with the right token. The first chain in the sample writes <code>Bearer desk-40</code>. A wrong scheme, such as the token alone, can be a separate reject. The name <code>Authorization</code> has to be right too.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does the test not write the token in the log?</summary><div class="qa__a prose"><p>The log gets shared, and a copy of the token travels with that share. The assert needs the status: 200 or 401. The value stays in the source for the compare. The output fence keeps the row name and the status, not a dump of the token. The same habit applies to a live value. Whether the header was present is enough for the report when the status is clear.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../json-schema/"><span>Previous</span><strong>JSON Schema</strong></a><a class="pager__next" href="../negative-cases/"><span>Next</span><strong>Negative API Cases</strong></a></nav>
     </div>

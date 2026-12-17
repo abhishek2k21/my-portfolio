@@ -2,177 +2,157 @@
 title: "Parallel Runs"
 slug: parallel-runs
 section: test-frameworks
-description: "Parallel checks do not share a mutable counter. Each result is stored on its own. After join, the print is a then b."
-tags: ["parallel", "thread", "junit"]
-code: java
+description: "junit.jupiter.execution.parallel.enabled=true can run tests together. Each test stores its own result. A shared counter races."
+tags: ["parallel", "junit", "result"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-A large suite gets slow when every test waits for the one before it. Two independent checks can run at the same time. A shared counter's result depends on timing, sometimes 1 and sometimes 2. An interviewer asks why a parallel test does not share one counter, and why the print is not inside the thread. Where you'll see this in a real job: two checks keep their own letters in separate slots, they join, and `main` prints `a` then `b`.
+A long suite takes a long time one test after another, and people turn parallel mode on. A shared counter in that mode can keep two increments on one number, and the result is sometimes 2 and sometimes 1. An interviewer asks where you write the parallel property and why shared state breaks. Where you'll see this in a real job: each test keeps its own result variable, so another test does not change it, and this page does not start these tests.
 
 ## Definition
 
-A parallel run starts two checks at the same time. Each check keeps its own result. The English term is parallel test execution. A shared mutable counter is a value both threads change. JUnit 5 can run tests in parallel. On this page two threads store a letter, `join` waits, and `main` prints in a fixed order.
-
-Tiny example: the first thread writes `a` in slot 0. The second writes `b` in slot 1. After both, the print is `a` then `b`. The counter is not shared.
+Parallel execution means JUnit can run several tests at the same time. The English name is parallel execution. In `junit-platform.properties`, `junit.jupiter.execution.parallel.enabled=true` opens this mode. Each test stores its own result. A shared counter changes one number between two tests, so it races. Tiny example: `cardA` keeps the string `"a"` and `cardB` keeps the string `"b"`. Neither one touches the other. A local string stays with the method that stored it, even when the runner calls both methods together.
 
 ## How it works
 
-### Parallel exists because waiting is costly
+### The property opens the mode
 
-If every test waits for the next, the time of a hundred small checks adds up. Tests that do not read each other's data can run together. JUnit 5 says this with `@Execution(ExecutionMode.CONCURRENT)`. That annotation is in a text fence, not a Java import, because the jar is not here. Parallel is sound only when each test passes alone. A test that depends on order breaks faster in parallel. The rows from the previous chapter can run together, because each row keeps its own input. Here the two letters are `a` and `b`, and each has its own slot.
+By default JUnit runs tests one after another. Parallel runs only when you ask for it. The request is one line in `src/test/resources/junit-platform.properties`.
 
-### A shared counter depends on timing
+```
+junit.jupiter.execution.parallel.enabled=true
+```
 
-If both threads do `counter = counter + 1`, both can read the old 0 and both can write 1. You wanted 2. Sometimes 2 arrives, sometimes 1. Same code, different result. That is called flaky: sometimes pass, sometimes fail. This page does not run that program, because the output would not stay fixed on every run. Understanding the reason is enough. `join` does not remove this race. `join` only says both have finished. It does not say the plus in the middle was safe. Two reads of the same old number can happen before `join`. So stop sharing the counter. Keep a separate slot.
+`true` means the runner may offer tests in concurrent mode. A second line, `junit.jupiter.execution.parallel.mode.default=concurrent`, lets the methods actually run together. Without that second line, `enabled` can be `true` and the methods can still run one after another, because the default mode is `same_thread`. You read both lines together. A class-level mode is a different property. The question in this chapter is at method level: two `@Test` methods should not read each other's data.
 
-### Store, join, then print
+This file lives in test resources so the production jar does not carry it. Put it in the wrong folder and the runner never sees it, and the suite keeps the old order. You think parallel is on, but the property never loaded.
 
-Each thread writes only its own slot. The first does `box[0] = "a"`. The second does `box[1] = "b"`. Neither touches the other's index. `join` holds `main` until the write is finished. After that, `main` prints slot 0, then slot 1. The order `a` then `b` is fixed because the print is not inside the thread. A `println` inside the thread can let `b` come out first. The rule in this course is: do not print from a thread. Store, join, then print from `main`. The second program uses fields, `first` and `second`, and the same rule. Index or field, the write is a different place.
+### A shared counter races
 
-### Reading after join is safe
+One `static int counter` is changed by both tests. `cardA` does `counter++` and `cardB` does `counter++` too. On one thread the first write makes 1 and the second makes 2. On two threads both can read the old 0 and both can write 1. The final number can be 2 or 1. The test sometimes passes and sometimes fails, with no change to the code. That is a race. The order of prints races too. That is why the example does not call `new Thread` and does not write `System.out`. A print order is not proof, because the next run can swap the lines.
 
-After `join`, `main` sees the letter the thread wrote. Read before that and the slot can still be `null`, because the thread has not written yet. So the print is after `join`. If two threads `add` to one list, that is also sharing, unless the list was built for two writers. This page does not use a shared list. Two slots are enough. Storing a result is like a return: the work finishes, the value sits in one place, and the reader comes later. The detail of a future belongs to a later chapter. Here the array is the stored result. The fixed print `a` then `b` is the proof that the order belongs to `main`, not to timing.
+The counter is a poor store because it is joint memory for two tests. Parallel mode touches that memory at the same time. JUnit builds a new instance for each test, but `static` sits outside the instance. A new instance does not save the static counter. An instance field is safe only when the other test never reads it. The plain rule is this: keep the result in a local variable of that method.
 
-| | Shared counter | Store, then join |
+### Each test keeps its own result
+
+Inside `cardA`, `String result = "a"`. That is a local variable. `cardB` cannot see it. `assertEquals("a", result)` compares the string from that same method. `cardB` keeps its own `"b"`. If both run together, `"a"` still does not become `"b"`, because there is no shared place. The assert keeps expected first, as in the previous chapter. Here the expected value is the same value the method stored, so the test shows that the result is its own.
+
+Do not return the result and hand it to the other test. If the other test stands on that return, parallel mode may not have produced the return yet. The rule from the earlier chapter still holds: one test does not read another test's result. Parallel makes that rule stricter, because the order is even less something you can trust.
+
+| | Local result | Shared counter |
 | --- | --- | --- |
-| What it is | Both threads change one number | Each thread writes its own slot |
-| Syntax | `counter = counter + 1` | `box[0] = "a"`, then `join`, then print |
-| When to use | Not when you need a fixed result | When two checks run at the same time |
-| Speed or memory | Sometimes 1, sometimes 2, same code | Two slots, and the print is always `a` then `b` |
-| Common pitfall | Treating `join` as safety for the plus | Putting `println` inside the thread |
+| What it is | A variable inside the method | A `static int` that both tests change |
+| Syntax | `String result = "a"` | `counter++` |
+| When to use | Parallel mode is on | Not when two tests run together |
+| Speed or memory | One small string, no lock | Two writes on one number |
+| Common pitfall | Making the result static | Assuming the final number is always 2 |
 
-Pick store then join, because the letter stays in its slot and the print stays `a` then `b`. Drop the shared counter, because `join` does not make the plus in the middle safe.
+Choose a local result, because in parallel mode that value stays safe from the other test. A shared counter sometimes shows 2 and sometimes shows 1.
+
+`enabled=true` can make a suite faster, because the wait is no longer one line. Faster is real only when the tests do not touch each other's memory. A suite with a race is fast and also false. Keep the results apart first, then turn the property on.
 
 ## Example
 
-The first program keeps the letters in two slots. Guess the first line and the second line before you read the output.
+The properties file and the test are below. The test starts no thread. It stores a result.
 
-```java StoredLetters.java run
-public class StoredLetters {
-    public static void main(String[] args) throws Exception {
-        // each thread stores one letter; join, then print a then b
-        String[] box = new String[2];
-        Thread first = new Thread(() -> box[0] = "a");
-        Thread second = new Thread(() -> box[1] = "b");
-        first.start();
-        second.start();
-        first.join();
-        second.join();
-        System.out.println(box[0]);
-        System.out.println(box[1]);
+```
+junit.jupiter.execution.parallel.enabled=true
+junit.jupiter.execution.parallel.mode.default=concurrent
+```
+
+```java
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class OwnResult {
+    @Test
+    void cardA() {
+        String result = "a";
+        assertEquals("a", result);
+    }
+
+    @Test
+    void cardB() {
+        String result = "b";
+        assertEquals("b", result);
     }
 }
 ```
 
-**Expected output**
+`cardA` keeps only `"a"`. `cardB` keeps only `"b"`. Both are local. There is no static counter.
+
+The lines below are a lesson sample. Guess which name is first.
 
 ```output
-a
-b
+cardB: pass
+cardA: pass
 ```
 
-The first thread writes only index 0. The second writes only index 1. After both `join` calls, `main` prints `a`, then `b`. The thread did not print itself. The real mark is this text.
+In the sample, `cardB` is first. Both pass, because each one looked at its own result. The next run can reverse the order. The results `"a"` and `"b"` do not reverse, because they are not shared. This is not a timing report from a company.
 
-```text
-@Execution(ExecutionMode.CONCURRENT)
-```
-
-The second program keeps the letters in fields. Guess whether the order is still `a` then `b`, before you read the output.
-
-```java JoinedLetters.java run
-public class JoinedLetters {
-    static class Slots {
-        String first;
-        String second;
-    }
-
-    public static void main(String[] args) throws Exception {
-        // each thread writes one field; join, then print a then b
-        Slots slots = new Slots();
-        Thread first = new Thread(() -> slots.first = "a");
-        Thread second = new Thread(() -> slots.second = "b");
-        first.start();
-        second.start();
-        first.join();
-        second.join();
-        System.out.println(slots.first);
-        System.out.println(slots.second);
-    }
-}
-```
-
-**Expected output**
-
-```output
-a
-b
-```
-
-`first` and `second` are different fields. There is no shared counter. `join` waits for the write. The print is in `main`, so `b` does not come first. Index or field, the rule is the same.
-
-Try it yourself. Both threads do `counter = counter + 1` and the counter is printed after `join`. Is the number always 2?
+Try it yourself. Both methods will `++` one `static int counter` and expect a final value of 2. Why is that expect not solid in parallel mode?
 
 :::answer
-No. Both can read the old 0 and both can write 1. `join` only waits for them to finish. It is not safety for the plus. This page does not print that counter. `a` and `b` are written in separate slots, and the print is always that order.
+Two threads can read the old 0 and both can write 1. The final value can be 2 or 1. The test sometimes passes and sometimes fails, with no change to the rule in the body. A local string does not race, because the other method never sees it.
 :::
 
 ## Common mistakes
 
-- Giving two tests one `counter = counter + 1` and treating the result as fixed.
-- Reading `join` as proof that the plus in the middle became safe.
-- Printing inside the thread, so `b` can come out first.
-- Reading the slot before `join`, while the letter is still `null`.
-- Letting two threads `add` to one shared list and calling that a separate slot.
+- Changing a `static int counter` from two tests and always expecting 2.
+- Turning parallel on and treating the order of `System.out` as proof.
+- Putting the properties file in `src/main/resources`.
+- Writing only `enabled=true` and forgetting `mode.default=concurrent`.
+- Returning one test's result and handing it to the other test.
 
 ## Summary
 
-- **Own result.** Each thread writes its own slot. Not a shared counter.
-- **Join.** `main` reads only after both writes have finished.
-- **Print.** `a` then `b` comes from `main`. The thread does not print.
-- **Race.** Two pluses can read one old number. The output is sometimes 1, sometimes 2.
-- **`@Execution`.** That is JUnit 5's mark for parallel. Two threads are the model here.
+- **Property.** `junit.jupiter.execution.parallel.enabled=true` opens parallel mode.
+- **Mode.** `mode.default=concurrent` lets the methods run together.
+- **Local result.** `cardA` keeps `"a"` and `cardB` keeps `"b"`.
+- **Race.** A shared `counter++` is sometimes 2 and sometimes 1.
+- **No print order.** Nothing here prints from a thread, because print order races.
 
-The next chapter is TestNG. Priority there is an order number, a group is a name, and the print is `smoke` then `slow`.
+The next chapter is TestNG. There `@Test(priority = 1, groups = "smoke")` sits on a method, and the difference from a JUnit tag shows up.
 
 ## Practice
 
-1. Separate threads write `box[0]` and `box[1]`. The print happens before `join`. What can break?
+1. Why do you write `mode.default` as `concurrent` after `enabled=true`?
 
 :::answer
-The slot can still be `null`, because the thread has not written. `join` waits for the write. Only after that should `main` print `a` then `b`. Do not print inside the thread, or the order can be `b` then `a`.
+enabled true gives the runner permission for parallel. If the default mode is same_thread, the methods can still run one after another. concurrent lets the methods run together. Both lines live in junit-platform.properties under test resources. In the wrong folder the runner never sees the file.
 :::
 
-2. Both checks update one counter and you expect 2. Why is that wrong in parallel?
+2. Why can the result in `cardA` not be changed by `cardB`?
 
 :::answer
-Both threads can read the old number and write the same new number. Sometimes 2 arrives, sometimes 1. Same code, different result. `join` does not make this plus safe. Each check should store its own result.
+result is a local string. cardB cannot see that variable. assertEquals compares the string from that same method. A static counter breaks this protection, because static stays shared even when a new instance is built. This test has no static field.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why do parallel tests avoid a shared counter?
+How do you turn parallel execution on in JUnit 5?
 ---
-Both threads can read the old 0 on `counter = counter + 1` and both can write 1. You wanted 2. Sometimes 1 arrives, sometimes 2, on the same code. That is called flaky. `join` only waits until both have finished. It does not make the plus safe. So each test writes its own slot.
+In src/test/resources/junit-platform.properties you write junit.jupiter.execution.parallel.enabled=true. To let methods run together you also write mode.default=concurrent. Without the second line the default can stay same_thread. The file lives in test resources, not in main resources. The runner reads that file when the tests run.
 :::
 
 :::qa
-How does the print stay `a` then `b`?
+Why does a shared counter break in parallel mode?
 ---
-Each thread writes a separate slot and does not print itself. After `join`, `main` prints slot 0, then slot 1. A `println` inside the thread can let `b` come out first. Store, join, then print. Fields or an array index, the write stays in a different place.
+Two tests increment one static int. Two threads can read the old value and both can write the same new value. The final number can be 2 or 1. The test sometimes passes and sometimes fails. JUnit builds a new instance for each test, but static sits outside that instance. The counter stays shared.
 :::
 
 :::qa
-Why does `join` not remove the race?
+How do cardA and cardB keep their results apart?
 ---
-`join` says the thread's work has finished. It does not say two pluses avoided reading the same old number in the middle. That read already happened before `join`. So the shared-counter program does not run here. The output would not stay fixed. The separate-slot output stays `a` then `b`.
+Each method stores its own local string. cardA keeps "a" and assertEquals("a", result) compares that same string. cardB keeps "b". The other method cannot see the first string. Running together still does not turn "a" into "b". No Thread is started, and a print order is not the proof.
 :::
 
 :::qa
-What name does JUnit 5 give to parallel?
+Why do you not return a test result to the other test?
 ---
-`@Execution(ExecutionMode.CONCURRENT)` sits on a method or a class. It is in a text fence, because the jar is not on this classpath. Parallel is sound when each test passes alone. A test that depends on order fails faster. The two threads on this page show the same idea: a separate result, then a fixed print.
+If the other test stands on that return, parallel mode may not have produced the return yet. The order is something you can trust even less. The earlier rule still holds: one test does not read another test's result. A local assert stands on the value that method stored. A shared return is the same race the counter had.
 :::

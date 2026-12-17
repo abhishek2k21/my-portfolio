@@ -2,177 +2,151 @@
 title: "Assertions"
 slug: assertions
 section: test-frameworks
-description: "An assertion compares expected and actual. A right check says pass. A wrong check says fail: expected 5 got 4, and main keeps going."
+description: "assertEquals compares expected and actual. assertThrows requires the type IllegalArgumentException when price throws on zero cards."
 tags: ["assert", "junit", "expected"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-`System.out.println(2 + 2)` only shows 4. You decide whether 4 is right or a wrong number slipped past. Tomorrow an eye can skip a 5, because the print has no expected number. An interviewer asks why the message names both numbers and why the exception does not leave `main`. Where you'll see this in a real job: a fee check writes `fail: expected 40 got 0`, so the red line is the bug report.
+Read `40` by eye and a wrong `20` can still look fine, because no line keeps expected and actual together. Mark a pass when the exception type is wrong and the wrong error can travel into production. An interviewer asks for the order of the `assertEquals` arguments and for what `assertThrows` catches. Where you'll see this in a real job: a fee check requires the expected value 40 and a blank-input check requires an exception type, and this page does not start these tests.
 
 ## Definition
 
-An assertion is a check that compares the value you expected with the value you got. If they differ, the check fails and the message names both numbers. The English term is assertion. In JUnit, `assertEquals` does this. `assertThrows` expects the call to throw. On this page the method returns the word `pass` or `fail`, so `main` does not die in the middle.
-
-Tiny example: expected 4 and actual `2 + 2` say `pass`. Expected 5 and actual 4 say `fail: expected 5 got 4`. Both lines print.
+An assertion is a call that compares expected and actual and fails the test when they do not match. The English name is assertion. `assertEquals` takes two numbers. `assertThrows` takes an exception class and a lambda. Tiny example: `assertEquals(40, price(2))` checks the fee, and `assertThrows(IllegalArgumentException.class, () -> price(0))` rejects zero cards. They are two separate `@Test` methods. The failure message shows both expected and actual, not only the word `fail`.
 
 ## How it works
 
-### Expected first, actual second
+### assertEquals keeps expected first
 
-Expected is the number the rule names. Actual is the number the code produced. JUnit's `assertEquals(4, 2 + 2)` puts expected first. Our method also takes expected first, then actual. The reason is that a reader sees the rule first, then what happened. Reverse them and the message `expected 4 got 5` lies, even if the compare itself is right. For these integers, `==` is enough. Letters in text are a different question, and they use `equals`. This page has numbers, so `==` is direct. One check holds one pair. Do not put two unrelated pairs in one call, or the first mismatch hides the second.
+In `assertEquals(40, price(2))`, 40 is expected and `price(2)` is actual. The order is fixed because the failure message names both. With expected in the first place, the message says you required 40 and the code returned something else. Write the actual value first and the message reads backward, and you treat the right number as the wrong one. `price` multiplies cards by 20, so `price(2)` is 40. When they match, the method passes. If `price(2)` returns 20, the assertion fails and the method stops. A later assertion in that same method never runs. That is why the fee check and the reject check are two methods.
 
-### The message names both numbers
+The message contains both expected and actual. You do not see only the word `fail` on the console. You see which number was required and which number arrived. That is why an assertion is different from printing a word out of an `if`. An `if` makes you write the word yourself. The assertion library builds the word and the numbers. You do not write them again in every test.
 
-A bare `fail` does not say that 5 was required and 4 arrived. The message is the bug report. So the word is `fail: expected 5 got 4`. On a matching pair the word is `pass`, with no numbers, because there is no difference. On a wrong pair the numbers are there so you can see the rule and the result without opening the code. A print does not give that report. `println(2 + 2)` shows 4 and stops. Tomorrow someone treats 4 as fine. An assertion decides in code. It does not leave the decision to an eye.
+### assertThrows catches the type
 
-### Do not throw out of `main`
+`assertThrows(IllegalArgumentException.class, () -> price(0))` takes two things. The first is the class object of the exception. The second is the lambda that runs the code. The lambda exists because the assertion has to run the call itself. Call `price(0)` first and the exception leaves the test before `assertThrows` can catch it. The call inside the lambda runs when the assertion is ready.
 
-A real runner catches the failure, writes it down, and runs the next test. If an exception leaves `main`, the second line never prints. So our check returns a word. Even with expected 5, `main` stays alive and the second line shows. That is the runner's job in a small form. Returning the word is one way. `catch` is the other way, when the fact itself is an exception. Both mean the failure is a report, not a crash. A real mistake in the logic still shows. It does not hide. It is written on the line.
+`price` throws `IllegalArgumentException` when cards are zero or less, because a fee for zero cards is 0 and 0 is not a real order. The message `"cards"` says which argument is bad. When the type matches, `assertThrows` passes the test. The type is `IllegalArgumentException` rather than `RuntimeException` because many mistakes are a `RuntimeException`. A very wide type can pass a bug you did not mean to allow. If the lambda throws nothing, the assertion fails. Returning 0 in silence is not a pass. The exception message can be checked on its own. The fact in this chapter is the type. A tighter check of the whole message comes later.
 
-### `assertThrows` wants the exception
+### The two checks are separate methods
 
-Some facts say the call must throw. `4 / 0` throws `ArithmeticException`. The check passes when the exception arrives, and it fails when a number comes back. The `catch` stays inside the check. The exception does not reach `main`. The real line is `assertThrows`. It appears in a text fence, not as a Java import, because the jar is not here. A number fact uses `assertEquals`. An exception fact uses `assertThrows`. Do not mix them in one `if`. One fact, one message. Call divide by zero `pass` only when the exception was caught. If a number comes back, that is a miss, not a success.
+`twoCardsCostForty` looks only at the fee number. `zeroCardsIsRejected` looks only at the exception type. Put both in one method and the first failure hides the second. `price` keeps the rule in one place, so the test does not copy a second formula. The test calls the production code. The test does not print `pass` from an `if`. `@Test` shows the method to the runner, as in the previous chapter. The new part here is the shape of the assertion.
 
-| | assertEquals | assertThrows | A print you read |
-| --- | --- | --- | --- |
-| What it is | A compare of expected and actual | The call must throw | You look at a number and decide |
-| Syntax | `assertEquals(4, 2 + 2)` | `assertThrows` on a zero divide | `println(2 + 2)` |
-| When to use | When the fact is a number | When the fact is that a throw happens | Weak even before you have a runner |
-| Speed or memory | On failure both numbers sit on one line | The exception is caught inside | You have to read the whole print |
-| Common pitfall | Writing actual first and expected second | Letting the exception leave `main` | Seeing 4 and treating 5 as fine |
+The `if` inside `price` is the production rule. It does not print the test result. It throws on a bad input and returns a number on a good input. The tests catch those two paths with separate methods.
 
-Pick `assertEquals` when you have a number, because the message names both values. Pick `assertThrows` when the fact is a throw, because a number compare is the wrong question there. Do not leave the decision to a print.
+| | assertEquals | assertThrows |
+| --- | --- | --- |
+| What it is | A compare of two values | A check of an exception type |
+| Syntax | `assertEquals(40, price(2))` | `assertThrows(IllegalArgumentException.class, () -> price(0))` |
+| When to use | A number or text is expected | A bad input should throw |
+| Speed or memory | One compare | One call inside a lambda |
+| Common pitfall | Writing the actual value first | Running the exception outside the lambda |
+
+Choose `assertEquals` for a number, because the message shows expected and actual. Choose `assertThrows` for a throw, because without it the type escapes the test.
+
+The imports `static org.junit.jupiter.api.Assertions.assertEquals` and `assertThrows` exist so the method name is visible on its own. Write the full class name on every line and the fact gets buried. Both static imports come from one class.
 
 ## Example
 
-The first program expects 4, then 5. Guess the first line and the second line before you read the output.
+The class is below. `price` holds the rule. Two tests check that rule on two paths.
 
-```java EqualsCheck.java run
-public class EqualsCheck {
-    static String check(int expected, int actual) {
-        if (expected == actual) {
-            return "pass";
+```java
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class FeeCheck {
+    static int price(int cards) {
+        if (cards < 1) {
+            throw new IllegalArgumentException("cards");
         }
-        return "fail: expected " + expected + " got " + actual;
+        return cards * 20;
     }
 
-    public static void main(String[] args) {
-        // a wrong check returns fail instead of throwing out of main
-        System.out.println(check(4, 2 + 2));
-        System.out.println(check(5, 2 + 2));
+    @Test
+    void twoCardsCostForty() {
+        assertEquals(40, price(2));
+    }
+
+    @Test
+    void zeroCardsIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> price(0));
     }
 }
 ```
 
-**Expected output**
+`price(2)` returns `40`, so the first assert passes. `price(0)` throws `IllegalArgumentException`, so the second assert passes. The lambda `() -> price(0)` keeps the call inside the assertion.
+
+The line below is a lesson sample. Guess what the message says on a fail, if `price(2)` wrongly returns 20.
 
 ```output
-pass
-fail: expected 5 got 4
+expected: <40> but was: <20>
 ```
 
-The first call has expected 4 and actual 4, so it is `pass`. The second call has expected 5 and actual 4, so the message names both numbers. `main` still finishes after the second line. It does not die in the middle. The real calls are this text.
+Expected is 40, because 40 is the first argument of the assert. Actual is 20, because `price(2)` returned 20. The message shows both. This is not a bug report from a company. With the correct `price`, `twoCardsCostForty` passes and this line is never built.
 
-```text
-assertEquals(4, 2 + 2);
-assertThrows(ArithmeticException.class, () -> divide(4, 0));
-```
-
-The second program divides by zero. Guess whether `main` says `pass` or crashes, before you read the output.
-
-```java ThrowCheck.java run
-public class ThrowCheck {
-    static int divide(int left, int right) {
-        return left / right;
-    }
-
-    static String expectThrow() {
-        try {
-            divide(4, 0);
-            return "fail: expected throw got a number";
-        } catch (ArithmeticException ex) {
-            return "pass";
-        }
-    }
-
-    public static void main(String[] args) {
-        // the exception stays inside the check and main still prints pass
-        System.out.println(expectThrow());
-    }
-}
-```
-
-**Expected output**
-
-```output
-pass
-```
-
-`divide(4, 0)` throws. `catch` holds it inside and returns `pass`. If a number came back, the word would be `fail: expected throw got a number`. The exception does not reach `main`, so the print happens.
-
-Try it yourself. After `check(4, 2 + 2)` comes `check(5, 2 + 2)`. If the second call throws, what shows after the first `pass` line?
+Try it yourself. Call `price(0)` before `assertThrows` and let the exception leave the test method. Why can `assertThrows` not catch it?
 
 :::answer
-Nothing, because the exception would stop `main`. This page returns a word, so the second line prints `fail: expected 5 got 4`. A runner also catches the failure and runs the next test. A crash is not the report.
+The call runs before assertThrows, so the exception leaves the test method. The lambda inside assertThrows never runs. The assertion catches the call only when the call is inside it. That is why the shape is () -> price(0), not a bare price(0).
 :::
 
 ## Common mistakes
 
-- Writing only `fail`, with no expected and no actual.
-- Putting actual first and expected second in `assertEquals`.
-- Letting an exception leave `main`, so the next check never prints.
-- Checking `4 / 0` with the number form of `assertEquals`.
-- Looking at `println` and writing pass because 4 is on the screen.
+- Writing the actual value first and the expected value second in `assertEquals`.
+- Running the exception outside the lambda, so `assertThrows` never catches it.
+- Writing a very wide type such as `Exception.class`.
+- Putting the fee and the reject in one method.
+- Reading a fail as only the word `fail` and skipping the expected number.
 
 ## Summary
 
-- **Compare.** An assertion compares expected and actual.
-- **Message.** A wrong pair says `fail: expected 5 got 4`. A right pair says `pass`.
-- **main stays up.** The word is returned, so the next check prints too.
-- **Throw.** `assertThrows` passes when the exception arrives and is caught inside.
-- **Not a print.** A number you read by eye is not a report. The code decides.
+- **assertEquals.** Expected first, then actual. `assertEquals(40, price(2))` checks the fee.
+- **Message.** On a fail the line shows both expected and actual, not only one word.
+- **assertThrows.** It takes a type and a lambda. `IllegalArgumentException` should arrive for zero cards.
+- **Lambda.** `() -> price(0)` keeps the call inside the assertion.
+- **Two methods.** The fee number and the exception type are separate `@Test` methods.
 
-The next chapter is Data-Driven Tests. One method there runs three rows, and each row says `pass`.
+The next chapter is Data-Driven Tests. There one method runs three rows, `2,2,4` and `0,5,5` and `3,3,6`.
 
 ## Practice
 
-1. What does `check(5, 2 + 2)` return, and why can a later print still happen?
+1. `assertEquals(40, price(2))` fails and the actual value is 20. Which number is expected in the message?
 
 :::answer
-It returns `fail: expected 5 got 4`. Actual is 4 and expected is 5. The method does not throw, so `main` can run the next `println`. A bare `fail` is not enough, because without the numbers you cannot see what the rule was.
+Expected is 40, because that is the first argument. Actual is 20, which price returned. The message looks like expected: <40> but was: <20>. Reverse the arguments and 20 becomes expected while 40 becomes actual. A reader then treats the wrong number as the right one.
 :::
 
-2. `divide(4, 0)` is called straight from `main`. What prints?
+2. Why do you not call `price(0)` outside the lambda?
 
 :::answer
-Nothing prints, because `ArithmeticException` leaves `main`. The check needs a `catch` inside, which returns `pass` when the throw arrives. That is the job of `assertThrows`. The number form of `assertEquals` is the wrong question for this fact.
+Call it outside and IllegalArgumentException leaves the test method before assertThrows runs. The lambda gives the assertion a chance to run the call itself and catch the type. If nothing is thrown, the assertion fails. Returning 0 in silence is not a pass.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does an assertion compare?
+What is the order of the two arguments to assertEquals?
 ---
-An assertion compares the expected value with the actual value. In JUnit, `assertEquals` puts expected first. When they match, the result is `pass`. When they differ, the message names both numbers, as in `fail: expected 5 got 4`. A bare `fail` is not the report, because the rule and the result stay hidden.
+The first is expected and the second is actual. In assertEquals(40, price(2)), 40 is the fee you require and price(2) is the number the method returns. The failure message shows the two apart. Reverse the order and the message swaps the right value and the wrong value. That is why expected always stays in the first place.
 :::
 
 :::qa
-Why does a wrong check not kill `main`?
+Why does assertThrows take a lambda?
 ---
-A real runner catches the failure, writes it down, and runs the next test. If an exception leaves `main`, the rest of the lines do not print. On this page the method returns a word. `catch` is used when the fact itself is a throw. Both ways make the failure a report, not a crash.
+The assertion has to run the call itself, or it cannot catch the exception. Call price(0) first and the exception leaves the test. () -> price(0) keeps the call inside. The first argument is IllegalArgumentException.class, so the type can match. A very wide type can also pass a bug you did not mean to allow.
 :::
 
 :::qa
-When are `assertEquals` and `assertThrows` different?
+When does price(0) pass?
 ---
-`assertEquals` is for a fact that is a number, such as `2 + 2` is 4. `assertThrows` is for a fact that the call will throw, such as `4 / 0`. Comparing a zero divide with a number is the wrong question. The exception is caught inside the check and does not reach `main`.
+It passes when price throws IllegalArgumentException. When the type matches, zeroCardsIsRejected passes. If the method returns 0 and throws nothing, the assertion fails. The message cards says the argument is bad. The type check is the fact in this chapter.
 :::
 
 :::qa
-Why is a printed line not the assertion's report?
+Why do you not keep both asserts in one method?
 ---
-`println(2 + 2)` shows 4 and leaves the decision to you. Tomorrow an eye can treat a wrong 4 as fine. An assertion keeps expected in the code and writes a message on the difference. The report holds both the rule and the result. Reading by eye is not the suite's job.
+The first failure stops the method and the second assert never runs. The fee number and the exception type are two facts. twoCardsCostForty looks only at 40. zeroCardsIsRejected looks only at the type. A separate @Test gives a separate name, so the report says which fact broke.
 :::

@@ -148,7 +148,7 @@ spec:
 <p>Naya pod Ready na ho to status line kya kahegi, yeh pehle guess karo. Neeche ka text example output hai, live cluster nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Waiting for deployment &quot;demo-web&quot; rollout to finish: 1 out of 3 new replicas have been updated...</code></pre></figure>
 <p>Ek naya replica update hua, teen nahi. Rollout finished nahi likha. Purane pods ab bhi hain. Readiness pass hone pe agli line success ho sakti hai.</p>
-<p>Undo pichhli revision maangta hai. Neeche ka text example output hai. kubectl yahan nahi chal raha.</p>
+<p>Undo pichhli revision maangta hai.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>deployment.apps/demo-web rolled back</code></pre></figure>
 <p>Yeh message rollback shuru hone ka hai. Naya rollout phir status se dekho. History ka revision number sample hai, company ki release list nahi.</p>
 <p>Khud try karo. <code>maxSurge: 0</code> aur <code>maxUnavailable: 0</code> progress kyun rokte hain?</p>
@@ -233,7 +233,7 @@ spec:
 <p>Guess what the status line says when the new pod is not Ready before you read the output. The text below is example output, not a live cluster.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Waiting for deployment &quot;demo-web&quot; rollout to finish: 1 out of 3 new replicas have been updated...</code></pre></figure>
 <p>One new replica is updated, not three. It does not say the rollout finished. The old pods are still there. After readiness passes, a later line can say success.</p>
-<p>Undo asks for the previous revision. The text below is example output. kubectl is not running here.</p>
+<p>Undo asks for the previous revision.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>deployment.apps/demo-web rolled back</code></pre></figure>
 <p>This message means the rollback has started. Watch that new rollout with status. The revision number in history is a sample, not a company release list.</p>
 <p>Try it yourself. Why do <code>maxSurge: 0</code> and <code>maxUnavailable: 0</code> stop progress?</p>

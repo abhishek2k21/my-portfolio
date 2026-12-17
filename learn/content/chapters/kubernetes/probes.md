@@ -97,7 +97,7 @@ demo-web-7d9f8b6c4-aaaaa    0/1     Running   0          20s
 
 READY `0/1` hai aur RESTARTS `0` hai. Process chal raha hai. `/ready` pass nahi hua, isliye Service is pod ko nahi chunegi. Yeh CrashLoop nahi hai.
 
-Liveness fail pe restart badhta hai. Neeche ka text example output hai. kubectl yahan nahi chal raha.
+Liveness fail pe restart badhta hai.
 
 ```output
 NAME                        READY   STATUS             RESTARTS   AGE

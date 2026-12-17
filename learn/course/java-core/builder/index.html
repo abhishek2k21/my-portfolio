@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Builder — Java Core" data-title-en="Builder — Java Core" data-desc-hi="Builder har field ka naam call pe likhta hai. build size aur cheese ko ek string mein jodta hai." data-desc-en="A builder writes each field's name at the call. build joins size and cheese into one string." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Builder — Java Core</title>
+  <meta name="description" content="Builder har field ka naam call pe likhta hai. build size aur cheese ko ek string mein jodta hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/" data-chapter-link="java-core/what-is-java"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/setup-hello-world/" data-chapter-link="java-core/setup-hello-world"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/" data-chapter-link="java-core/jdk-jre-jvm"><span class="num">03</span><span class="nav-title"><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/program-anatomy/" data-chapter-link="java-core/program-anatomy"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/variables/" data-chapter-link="java-core/variables"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/operators/" data-chapter-link="java-core/operators"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Operators</span><span class="lang-en">Operators</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/reading-input/" data-chapter-link="java-core/reading-input"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/conditionals/" data-chapter-link="java-core/conditionals"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/loops/" data-chapter-link="java-core/loops"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Loops</span><span class="lang-en">Loops</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/arrays/" data-chapter-link="java-core/arrays"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/marks-report/" data-chapter-link="java-core/marks-report"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Project Marks Report</span><span class="lang-en">Project Marks Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/strings/" data-chapter-link="java-core/strings"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Strings</span><span class="lang-en">Strings</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/string-builder/" data-chapter-link="java-core/string-builder"><span class="num">13</span><span class="nav-title"><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/methods/" data-chapter-link="java-core/methods"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Methods</span><span class="lang-en">Methods</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/classes-and-objects/" data-chapter-link="java-core/classes-and-objects"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/constructors/" data-chapter-link="java-core/constructors"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/this-keyword/" data-chapter-link="java-core/this-keyword"><span class="num">17</span><span class="nav-title"><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/static-members/" data-chapter-link="java-core/static-members"><span class="num">18</span><span class="nav-title"><span class="lang-hi">static</span><span class="lang-en">Static Members</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/encapsulation/" data-chapter-link="java-core/encapsulation"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/inheritance/" data-chapter-link="java-core/inheritance"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/polymorphism/" data-chapter-link="java-core/polymorphism"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstraction/" data-chapter-link="java-core/abstraction"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Abstraction</span><span class="lang-en">Abstraction</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-library-card/" data-chapter-link="java-core/project-library-card"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstract-classes/" data-chapter-link="java-core/abstract-classes"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/interfaces/" data-chapter-link="java-core/interfaces"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/packages-and-access/" data-chapter-link="java-core/packages-and-access"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/exceptions/" data-chapter-link="java-core/exceptions"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/wrapper-classes/" data-chapter-link="java-core/wrapper-classes"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/lists/" data-chapter-link="java-core/lists"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Lists</span><span class="lang-en">Lists</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/sets/" data-chapter-link="java-core/sets"><span class="num">30</span><span class="nav-title"><span class="lang-hi">Sets</span><span class="lang-en">Sets</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/maps/" data-chapter-link="java-core/maps"><span class="num">31</span><span class="nav-title"><span class="lang-hi">Maps</span><span class="lang-en">Maps</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/collections-class/" data-chapter-link="java-core/collections-class"><span class="num">32</span><span class="nav-title"><span class="lang-hi">Collections class</span><span class="lang-en">Collections class</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-gate-register/" data-chapter-link="java-core/project-gate-register"><span class="num">33</span><span class="nav-title"><span class="lang-hi">Project: Gate register</span><span class="lang-en">Project: Gate register</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/object-class/" data-chapter-link="java-core/object-class"><span class="num">34</span><span class="nav-title"><span class="lang-hi">Object class</span><span class="lang-en">Object class</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/comparable-comparator/" data-chapter-link="java-core/comparable-comparator"><span class="num">35</span><span class="nav-title"><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable aur Comparator</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/generics/" data-chapter-link="java-core/generics"><span class="num">36</span><span class="nav-title"><span class="lang-hi">Generics</span><span class="lang-en">Generics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-order-book/" data-chapter-link="java-core/project-order-book"><span class="num">37</span><span class="nav-title"><span class="lang-hi">Project: Order book</span><span class="lang-en">Project: Order book</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/enums/" data-chapter-link="java-core/enums"><span class="num">38</span><span class="nav-title"><span class="lang-hi">Enums</span><span class="lang-en">Enums</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/nested-classes/" data-chapter-link="java-core/nested-classes"><span class="num">39</span><span class="nav-title"><span class="lang-hi">Nested classes</span><span class="lang-en">Nested Classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/lambdas/" data-chapter-link="java-core/lambdas"><span class="num">40</span><span class="nav-title"><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/functional-interfaces/" data-chapter-link="java-core/functional-interfaces"><span class="num">41</span><span class="nav-title"><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/method-references/" data-chapter-link="java-core/method-references"><span class="num">42</span><span class="nav-title"><span class="lang-hi">Method references</span><span class="lang-en">Method References</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/streams/" data-chapter-link="java-core/streams"><span class="num">43</span><span class="nav-title"><span class="lang-hi">Streams</span><span class="lang-en">Streams</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/optional/" data-chapter-link="java-core/optional"><span class="num">44</span><span class="nav-title"><span class="lang-hi">Optional</span><span class="lang-en">Optional</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/date-time/" data-chapter-link="java-core/date-time"><span class="num">45</span><span class="nav-title"><span class="lang-hi">Date aur time</span><span class="lang-en">Date and time</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/file-io/" data-chapter-link="java-core/file-io"><span class="num">46</span><span class="nav-title"><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-reading-log/" data-chapter-link="java-core/project-reading-log"><span class="num">47</span><span class="nav-title"><span class="lang-hi">Project: Reading log</span><span class="lang-en">Project: Reading log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/multithreading/" data-chapter-link="java-core/multithreading"><span class="num">48</span><span class="nav-title"><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/concurrency/" data-chapter-link="java-core/concurrency"><span class="num">49</span><span class="nav-title"><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jvm-memory/" data-chapter-link="java-core/jvm-memory"><span class="num">50</span><span class="nav-title"><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM memory and GC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/var-keyword/" data-chapter-link="java-core/var-keyword"><span class="num">51</span><span class="nav-title"><span class="lang-hi">var</span><span class="lang-en">Local var</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/records/" data-chapter-link="java-core/records"><span class="num">52</span><span class="nav-title"><span class="lang-hi">Records</span><span class="lang-en">Records</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/switch-expressions/" data-chapter-link="java-core/switch-expressions"><span class="num">53</span><span class="nav-title"><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch expressions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/text-blocks/" data-chapter-link="java-core/text-blocks"><span class="num">54</span><span class="nav-title"><span class="lang-hi">Text blocks</span><span class="lang-en">Text blocks</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/sealed-classes/" data-chapter-link="java-core/sealed-classes"><span class="num">55</span><span class="nav-title"><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-service-notes/" data-chapter-link="java-core/project-service-notes"><span class="num">56</span><span class="nav-title"><span class="lang-hi">Project: Service notes</span><span class="lang-en">Project: Service notes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/strategy/" data-chapter-link="java-core/strategy"><span class="num">57</span><span class="nav-title"><span class="lang-hi">Strategy</span><span class="lang-en">Strategy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/builder/" aria-current="page" data-chapter-link="java-core/builder"><span class="num">58</span><span class="nav-title"><span class="lang-hi">Builder</span><span class="lang-en">Builder</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/factory/" data-chapter-link="java-core/factory"><span class="num">59</span><span class="nav-title"><span class="lang-hi">Factory</span><span class="lang-en">Factory</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/singleton/" data-chapter-link="java-core/singleton"><span class="num">60</span><span class="nav-title"><span class="lang-hi">Eager Singleton</span><span class="lang-en">Eager Singleton</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/observer/" data-chapter-link="java-core/observer"><span class="num">61</span><span class="nav-title"><span class="lang-hi">Observer</span><span class="lang-en">Observer</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/java-11/" data-chapter-link="java-core/java-11"><span class="num">62</span><span class="nav-title"><span class="lang-hi">Java 11 strings</span><span class="lang-en">Java 11 strings</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/pattern-instanceof/" data-chapter-link="java-core/pattern-instanceof"><span class="num">63</span><span class="nav-title"><span class="lang-hi">Pattern instanceof</span><span class="lang-en">Pattern instanceof</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/virtual-threads/" data-chapter-link="java-core/virtual-threads"><span class="num">64</span><span class="nav-title"><span class="lang-hi">Virtual threads</span><span class="lang-en">Virtual threads</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/sequenced-collections/" data-chapter-link="java-core/sequenced-collections"><span class="num">65</span><span class="nav-title"><span class="lang-hi">Sequenced collections</span><span class="lang-en">Sequenced collections</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/maven-gradle/" data-chapter-link="java-core/maven-gradle"><span class="num">66</span><span class="nav-title"><span class="lang-hi">Maven aur Gradle</span><span class="lang-en">Maven and Gradle</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/junit-mockito/" data-chapter-link="java-core/junit-mockito"><span class="num">67</span><span class="nav-title"><span class="lang-hi">JUnit aur Mockito</span><span class="lang-en">JUnit and Mockito</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/profiling/" data-chapter-link="java-core/profiling"><span class="num">68</span><span class="nav-title"><span class="lang-hi">Profiling</span><span class="lang-en">Profiling</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="java-core/builder">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Builder</span><span class="lang-en">Builder</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 58 of 68</p>
+      <p class="lede">Builder har field ka naam call pe likhta hai. build size aur cheese ko ek string mein jodta hai.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=builder">builder</a> <a class="tag" href="../../../search/?tag=constructor">constructor</a> <a class="tag" href="../../../search/?tag=chain">chain</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-lamba-constructor-position-dikhata-hai">Lamba constructor position dikhata hai</a></li><li><a href="#hi-method-field-store-karta-hai-aur-this-deta-hai">Method field store karta hai aur this deta hai</a></li><li><a href="#hi-call-ka-order-join-ka-order-nahi-hai">Call ka order join ka order nahi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Constructor <code>size</code> aur <code>cheese</code> ek saath leta hai, aur do <code>String</code> arguments ke saath call pe sirf position dikhti hai. Ulti position compile ho jaati hai, kyunki dono ka type ek hai, aur print <code>cheese medium</code> ban jaata hai. Builder har field ka method rakhta hai, isliye call padhte hi pata chalta hai kaun sa word size hai. Asli job mein label ke fields ek ek karke bharte hain, aur adhoora result tab tak bahar nahi nikalta jab tak <code>build</code> na ho.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Builder woh object hai jo fields ko naam wale methods mein store karta hai aur aakhir mein finished value deta hai. English mein is shape ko Builder kehte hain. Yeh library nahi hai. Har method <code>this</code> return karta hai, taaki agla call usi object pe lage. <code>build</code> tab tak result nahi deta jab tak aap use call na karo.</p>
+<p>Chhota example: <code>size(&quot;medium&quot;)</code> word <code>medium</code> store karta hai. <code>cheese(&quot;cheese&quot;)</code> word <code>cheese</code> store karta hai. <code>build</code> unhe ek space se jodta hai aur <code>medium cheese</code> deta hai. Jab tak <code>build</code> na ho, haath mein builder hai, label nahi.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-lamba-constructor-position-dikhata-hai"><a href="#hi-lamba-constructor-position-dikhata-hai">Lamba constructor position dikhata hai</a></h3>
+<p><code>Label(String size, String cheese)</code> dono values ek saath leta hai. Do fields pe <code>new Label(&quot;medium&quot;, &quot;cheese&quot;)</code> abhi padhna aasan hai. Teesra aur chautha field aate hi call site pe sirf position bachti hai. Aapko yaad rakhna padta hai kaun sa argument size hai. Dono arguments <code>String</code> hain, isliye unhe ulta likhoge to compiler nahi rukta. Program <code>cheese medium</code> bana deta hai, aur galti type se nahi pakdi jaati. Naam call pe isliye chahiye kyunki position bhool jaati hai aur naam nahi bhoolta.</p>
+<p>Constructor khud galat nahi hai. Woh tab seedha hai jab arguments kam hon aur unke types alag hon, jaise ek <code>String</code> aur ek <code>int</code>. Do <code>String</code> fields pe naam ki keemat shuru hoti hai. Builder us naam ko method bana deta hai.</p>
+<h3 id="hi-method-field-store-karta-hai-aur-this-deta-hai"><a href="#hi-method-field-store-karta-hai-aur-this-deta-hai">Method field store karta hai aur this deta hai</a></h3>
+<p><code>size</code> parameter ko field mein rakhta hai aur builder wapas deta hai. <code>cheese</code> wahi karta hai. Agla call usi object pe lagta hai, kyunki return <code>this</code> hai. <code>build</code> <code>size</code>, ek space, aur <code>cheese</code> jodta hai. Jab tak <code>build</code> na ho, expression ka type <code>LabelBuilder</code> hai, <code>String</code> nahi. Adhoora result call site se bahar nahi nikalta. Jo method <code>String</code> maange, use builder pass karoge to compile ruk jaata hai. Woh rukna kaam ka hai, kyunki aapne finished label maanga hi nahi tha.</p>
+<p><code>this.size = size</code> field ko parameter se bharta hai. <code>this</code> wala chapter pehle aa chuka hai. Yahan woh setter ko chain karne deta hai. Bina <code>this</code> ke parameter field ko chhupa deta, aur assignment apne aap ko likhta. Isliye naam same ho to <code>this</code> zaroori hai.</p>
+<h3 id="hi-call-ka-order-join-ka-order-nahi-hai"><a href="#hi-call-ka-order-join-ka-order-nahi-hai">Call ka order join ka order nahi hai</a></h3>
+<p><code>cheese</code> pehle ho aur <code>size</code> baad mein, tab bhi <code>build</code> pehle size likhta hai. Fields store ho chuki hoti hain. Chain ka order woh order hai jisme aap values bharte ho. Join ka order <code>build</code> ke andar likha hota hai. Builder khud print nahi hota. <code>line</code> woh <code>String</code> hai jo <code>build</code> ne diya.</p>
+<p>Agar <code>size</code> kabhi set na ho, to field <code>null</code> rehti hai aur <code>build</code> <code>null cheese</code> jod deta hai. Yeh kamzori hai. Builder aapko yaad nahi dilata ki kaun sa setter chhoot gaya, jab tak aap <code>build</code> ke andar check na likho. Is page ka <code>build</code> seedha jodta hai, taaki do programs ka output <code>medium cheese</code> rahe. Bhoola hua setter alag bug hai, alag string nahi jo yahan chhupi ho.</p>
+<p>Ek field pe builder likhna sirf naam chipkaana hai. Do fields pe naam call pe dikhta hai, aur wahi wajah hai. Do fields ka constructor bhi chal sakta hai jab call chhoti ho. Builder tab lo jab har field ka naam call pe dikhna ho aur ulti <code>String</code> compile se bachni ho.</p>
+<table><thead><tr><th></th><th>Builder</th><th>Lamba constructor</th></tr></thead><tbody><tr><td>Kya hai</td><td>Fields naam wale methods mein bharti hain, <code>build</code> result deta hai</td><td>Saare arguments ek call mein, position se</td></tr><tr><td>Syntax</td><td><code>size</code>, <code>cheese</code>, phir <code>build</code></td><td><code>new Label(&quot;medium&quot;, &quot;cheese&quot;)</code></td></tr><tr><td>Kab use karo</td><td>Har field ka naam call pe dikhe</td><td>Arguments kam hon aur types alag hon</td></tr><tr><td>Speed ya memory</td><td>Ek chhota extra object, <code>build</code> ke baad chhoot sakta hai. Result <code>String</code> wahi hai</td><td>Sirf result. Extra builder nahi</td></tr><tr><td>Common pitfall</td><td><code>build</code> bhoolna, ya setter chhootne pe <code>null</code> jodna</td><td>Do <code>String</code> ulti position pe bhi compile ho jaana</td></tr></tbody></table>
+<p>Kaun sa chunoon? Naam call pe chahiye to Builder chuno, kyunki ulti <code>String</code> compile se nahi rukti. Arguments kam aur types alag hon to constructor chuno, kyunki extra object ka koi kaam nahi.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Size <code>medium</code> hai aur cheese <code>cheese</code> hai. Output se pehle guess karo: <code>build</code> kaun se do words jodega?</p>
+<figure class="code"><figcaption><span>DeskLabel.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeskLabel {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// builder stores size and cheese, then joins the two words</span>
+        String line = <span class="tok-k">new</span> LabelBuilder().size(<span class="tok-s">&quot;medium&quot;</span>).cheese(<span class="tok-s">&quot;cheese&quot;</span>).build();
+        System.out.println(line);
+    }
+}
+
+<span class="tok-k">class</span> LabelBuilder {
+    <span class="tok-k">private</span> String size;
+    <span class="tok-k">private</span> String cheese;
+
+    LabelBuilder size(String size) {
+        <span class="tok-k">this</span>.size = size;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    LabelBuilder cheese(String cheese) {
+        <span class="tok-k">this</span>.cheese = cheese;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    String build() {
+        <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>medium cheese</code></pre></figure>
+<p><code>size</code> word <code>medium</code> store karta hai aur builder wapas deta hai. <code>cheese</code> word <code>cheese</code> store karta hai. <code>build</code> unhe ek space se jodta hai. Print <code>medium cheese</code> hai. Builder khud print nahi hua. <code>line</code> woh <code>String</code> hai jo <code>build</code> ne diya.</p>
+<p>Doosra program cheese pehle bharta hai. Output se pehle guess karo: print <code>cheese medium</code> hoga ya <code>medium cheese</code>?</p>
+<figure class="code"><figcaption><span>CheeseFirst.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CheeseFirst {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// cheese is set first; build still joins size, a space, then cheese</span>
+        String line = <span class="tok-k">new</span> LabelBuilder().cheese(<span class="tok-s">&quot;cheese&quot;</span>).size(<span class="tok-s">&quot;medium&quot;</span>).build();
+        System.out.println(line);
+    }
+}
+
+<span class="tok-k">class</span> LabelBuilder {
+    <span class="tok-k">private</span> String size;
+    <span class="tok-k">private</span> String cheese;
+
+    LabelBuilder size(String size) {
+        <span class="tok-k">this</span>.size = size;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    LabelBuilder cheese(String cheese) {
+        <span class="tok-k">this</span>.cheese = cheese;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    String build() {
+        <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>medium cheese</code></pre></figure>
+<p><code>cheese</code> pehle call hota hai aur <code>size</code> baad mein. Dono fields store ho jaati hain. <code>build</code> hamesha pehle size likhta hai, phir space, phir cheese. Call ka order join ka order nahi hai. Print phir <code>medium cheese</code> hai.</p>
+<p>Khud try karo. <code>build</code> bhool jao to haath mein kya rehta hai, aur <code>size</code> set na ho to <code>build</code> kya jodta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>build</code> ke bina haath mein <code>LabelBuilder</code> rehta hai, finished <code>String</code> nahi. Jo method <code>String</code> maange, woh compile nahi hota. <code>size</code> set na ho to field <code>null</code> rehti hai aur <code>build</code> <code>null cheese</code> jodta hai. Is page ke dono programs setter bhoolte nahi, isliye dono <code>medium cheese</code> dete hain.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>build</code> bhoolna aur builder ko hi finished label samajh lena.</li><li>Call ke order ko join ka order samajhna. <code>cheese</code> pehle ho to bhi <code>build</code> pehle size likhta hai.</li><li>Do <code>String</code> wale constructor mein position ulti likhna, kyunki compiler woh galti nahi pakadta.</li><li>Ek hi field pe builder likhna, jahan seedha argument kaafi tha.</li><li>Setter chhod dena aur <code>null</code> ko asli word samajh lena.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Naam call pe.</strong> Builder har field ka method rakhta hai, isliye <code>size(&quot;medium&quot;)</code> padhte hi field pata chalti hai.</li><li><strong>build.</strong> <code>build</code> size, space, aur cheese jodta hai, aur jab tak woh na ho haath mein builder rehta hai.</li><li><strong>Order.</strong> Chain ka order join ka order nahi hai. Cheese pehle ho to bhi print <code>medium cheese</code> hai.</li><li><strong>Constructor.</strong> Lamba constructor position dikhata hai, aur do <code>String</code> ulti jagah pe bhi compile ho jaate hain.</li><li><strong>Extra object.</strong> Builder ek chhota object hai jo <code>build</code> ke baad chhoot sakta hai. Wajah naam hai, tez join nahi.</li></ul>
+<p>Agla chapter Factory hai, jahan caller <code>new VegThali</code> nahi likhta aur factory veg ya egg deta hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>size(&quot;medium&quot;)</code> ke baad <code>cheese(&quot;cheese&quot;)</code> hai. <code>build</code> kya print karta hai, aur builder khud print kyun nahi hota?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Print <code>medium cheese</code> hai. <code>size</code> aur <code>cheese</code> fields store karte hain. <code>build</code> unhe ek space se jodta hai aur <code>String</code> deta hai. Builder ka type <code>LabelBuilder</code> hai, isliye woh finished label nahi hai. Print us <code>String</code> ka hai jo <code>build</code> ne diya.</p></div></details>
+<ol start="2"><li><code>new Label(&quot;cheese&quot;, &quot;medium&quot;)</code> compile kyun ho jaata hai jab dono arguments <code>String</code> hon, aur Builder us galti ko kaise rokta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono parameters <code>String</code> hain, isliye ulti position type se jaayaz hai aur compiler nahi rukta. Print <code>cheese medium</code> ban sakta hai. Builder <code>size</code> aur <code>cheese</code> alag methods rakhta hai, isliye call pe naam likha hota hai. Aap method ka naam ulta nahi kar sakte bina yeh dekhe ki kaun sa word kahan ja raha hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Builder constructor se alag kya karta hai?</summary><div class="qa__a prose"><p>Constructor saare arguments ek saath leta hai, aur call site pe sirf position dikhti hai. Builder har field ka method rakhta hai, this return karta hai, aur build finished value deta hai. Is page pe build size, space, aur cheese jodta hai. Do String arguments ulti position pe bhi compile ho jaate hain. Naam wala method woh swap call pe dikha deta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>cheese pehle aur size baad mein ho to build kya deta hai?</summary><div class="qa__a prose"><p>Print medium cheese hi rehta hai. cheese pehle store hota hai aur size baad mein, par build hamesha pehle size likhta hai, phir space, phir cheese. Call ka order join ka order nahi hai. Fields store ho chuki hoti hain. build bhoolne pe haath mein builder rehta hai, string nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>build bhoolne pe kya hota hai, aur null kahan se aata hai?</summary><div class="qa__a prose"><p>build ke bina expression ka type LabelBuilder rehta hai. Jo method String maange, woh compile nahi hota, kyunki adhoora result bahar nahi nikalna chahiye. Agar size kabhi set na ho to field null rehti hai aur build null cheese jod deta hai. Is page ka build woh check nahi karta. Setter bhoolna alag bug hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Do fields ke liye constructor kab kaafi hai?</summary><div class="qa__a prose"><p>Constructor tab kaafi hai jab arguments kam hon aur unke types alag hon, jaise ek String aur ek int. Compiler ulti position pakad leta hai. Do String pe woh pakad nahi hai, isliye Builder ka naam call pe kaam aata hai. Extra object chhota hai. Wajah tez string nahi hai. Wajah yeh hai ki field ka naam dikhe.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strategy/"><span>Pichla</span><strong>Strategy</strong></a><a class="pager__next" href="../factory/"><span>Agla</span><strong>Factory</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 58 of 68</p>
+      <p class="lede">A builder writes each field's name at the call. build joins size and cheese into one string.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=builder">builder</a> <a class="tag" href="../../../search/?tag=constructor">constructor</a> <a class="tag" href="../../../search/?tag=chain">chain</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-a-long-constructor-shows-positions">A long constructor shows positions</a></li><li><a href="#en-the-method-stores-the-field-and-returns-this">The method stores the field and returns this</a></li><li><a href="#en-call-order-is-not-join-order">Call order is not join order</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A constructor takes <code>size</code> and <code>cheese</code> together, and with two <code>String</code> arguments the call shows only position. A swapped position still compiles, because both types are the same, and the print becomes <code>cheese medium</code>. A builder gives each field a method, so the call itself says which word is the size. Where you'll see this in a real job: a label's fields fill one by one, and the unfinished result does not leave until <code>build</code> runs.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A builder is an object that stores fields in named methods and returns the finished value at the end. The English name for this shape is Builder. It is not a library. Each method returns <code>this</code>, so the next call lands on the same object. <code>build</code> does not return the result until you call it.</p>
+<p>Tiny example: <code>size(&quot;medium&quot;)</code> stores the word <code>medium</code>. <code>cheese(&quot;cheese&quot;)</code> stores the word <code>cheese</code>. <code>build</code> joins them with one space and returns <code>medium cheese</code>. Until <code>build</code> runs, you hold the builder, not the label.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-a-long-constructor-shows-positions"><a href="#en-a-long-constructor-shows-positions">A long constructor shows positions</a></h3>
+<p><code>Label(String size, String cheese)</code> takes both values at once. With two fields, <code>new Label(&quot;medium&quot;, &quot;cheese&quot;)</code> is still easy to read. A third and a fourth field leave only position at the call site. You have to remember which argument is the size. Both arguments are <code>String</code>, so a swapped pair still compiles. The program builds <code>cheese medium</code>, and the type system does not catch it. The name belongs on the call because position is easy to forget and the name is not.</p>
+<p>The constructor itself is not wrong. It is direct when the arguments are few and their types differ, such as one <code>String</code> and one <code>int</code>. With two <code>String</code> fields the name starts to earn its place. The builder turns that name into a method.</p>
+<h3 id="en-the-method-stores-the-field-and-returns-this"><a href="#en-the-method-stores-the-field-and-returns-this">The method stores the field and returns this</a></h3>
+<p><code>size</code> stores the parameter in the field and returns the builder. <code>cheese</code> does the same. The next call lands on the same object, because the return is <code>this</code>. <code>build</code> joins <code>size</code>, one space, and <code>cheese</code>. Until <code>build</code> runs, the expression's type is <code>LabelBuilder</code>, not <code>String</code>. An unfinished result does not leave the call site. A method that wants a <code>String</code> will not compile if you pass the builder. That stop is useful, because you never asked for a finished label.</p>
+<p><code>this.size = size</code> fills the field from the parameter. The <code>this</code> chapter already covered that. Here it lets the setter chain. Without <code>this</code>, the parameter hides the field and the assignment writes the parameter to itself. When the names match, <code>this</code> is required.</p>
+<h3 id="en-call-order-is-not-join-order"><a href="#en-call-order-is-not-join-order">Call order is not join order</a></h3>
+<p>If <code>cheese</code> comes first and <code>size</code> comes later, <code>build</code> still writes size first. The fields are already stored. The chain order is the order you fill the values. The join order is written inside <code>build</code>. The builder itself does not print. <code>line</code> is the <code>String</code> that <code>build</code> returned.</p>
+<p>If <code>size</code> is never set, the field stays <code>null</code> and <code>build</code> joins <code>null cheese</code>. That is a weakness. The builder does not remind you which setter was skipped, unless you write a check inside <code>build</code>. The <code>build</code> on this page joins directly, so both programs print <code>medium cheese</code>. A skipped setter is a separate bug, not a hidden string in these runs.</p>
+<p>A builder for one field only sticks a name on a value. With two fields the name shows at the call, and that is the reason. A two-field constructor still works when the call stays short. Pick the builder when every field's name should be visible and a swapped <code>String</code> would otherwise compile.</p>
+<table><thead><tr><th></th><th>Builder</th><th>Long constructor</th></tr></thead><tbody><tr><td>What it is</td><td>Fields fill through named methods, and <code>build</code> returns the result</td><td>All arguments in one call, by position</td></tr><tr><td>Syntax</td><td><code>size</code>, <code>cheese</code>, then <code>build</code></td><td><code>new Label(&quot;medium&quot;, &quot;cheese&quot;)</code></td></tr><tr><td>When you use it</td><td>Each field's name should show at the call</td><td>Few arguments, and the types differ</td></tr><tr><td>Speed or memory</td><td>One small extra object, dropped after <code>build</code>. The result <code>String</code> is the same</td><td>Only the result. No extra builder</td></tr><tr><td>Common pitfall</td><td>Forgetting <code>build</code>, or joining <code>null</code> when a setter was skipped</td><td>Two <code>String</code> arguments compile even when the positions are swapped</td></tr></tbody></table>
+<p>Which one should you pick? Pick the builder when the call needs names, because a swapped <code>String</code> does not stop the compile. Pick the constructor when the arguments are few and the types differ, because the extra object has no job.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The size is <code>medium</code> and the cheese is <code>cheese</code>. Before you look at the output, guess which two words <code>build</code> joins.</p>
+<figure class="code"><figcaption><span>DeskLabel.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeskLabel {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// builder stores size and cheese, then joins the two words</span>
+        String line = <span class="tok-k">new</span> LabelBuilder().size(<span class="tok-s">&quot;medium&quot;</span>).cheese(<span class="tok-s">&quot;cheese&quot;</span>).build();
+        System.out.println(line);
+    }
+}
+
+<span class="tok-k">class</span> LabelBuilder {
+    <span class="tok-k">private</span> String size;
+    <span class="tok-k">private</span> String cheese;
+
+    LabelBuilder size(String size) {
+        <span class="tok-k">this</span>.size = size;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    LabelBuilder cheese(String cheese) {
+        <span class="tok-k">this</span>.cheese = cheese;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    String build() {
+        <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>medium cheese</code></pre></figure>
+<p><code>size</code> stores the word <code>medium</code> and returns the builder. <code>cheese</code> stores the word <code>cheese</code>. <code>build</code> joins them with one space. The print is <code>medium cheese</code>. The builder itself did not print. <code>line</code> is the <code>String</code> that <code>build</code> returned.</p>
+<p>The second program fills cheese first. Before you look at the output, guess whether the print is <code>cheese medium</code> or <code>medium cheese</code>.</p>
+<figure class="code"><figcaption><span>CheeseFirst.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CheeseFirst {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// cheese is set first; build still joins size, a space, then cheese</span>
+        String line = <span class="tok-k">new</span> LabelBuilder().cheese(<span class="tok-s">&quot;cheese&quot;</span>).size(<span class="tok-s">&quot;medium&quot;</span>).build();
+        System.out.println(line);
+    }
+}
+
+<span class="tok-k">class</span> LabelBuilder {
+    <span class="tok-k">private</span> String size;
+    <span class="tok-k">private</span> String cheese;
+
+    LabelBuilder size(String size) {
+        <span class="tok-k">this</span>.size = size;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    LabelBuilder cheese(String cheese) {
+        <span class="tok-k">this</span>.cheese = cheese;
+        <span class="tok-k">return</span> <span class="tok-k">this</span>;
+    }
+
+    String build() {
+        <span class="tok-k">return</span> size + <span class="tok-s">&quot; &quot;</span> + cheese;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>medium cheese</code></pre></figure>
+<p><code>cheese</code> is called first and <code>size</code> is called later. Both fields are stored. <code>build</code> always writes size first, then a space, then cheese. Call order is not join order. The print is <code>medium cheese</code> again.</p>
+<p>Try it yourself. If you forget <code>build</code>, what do you hold, and what does <code>build</code> join when <code>size</code> was never set?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Without <code>build</code> you hold a <code>LabelBuilder</code>, not a finished <code>String</code>. A method that wants a <code>String</code> does not compile. If <code>size</code> was never set, the field stays <code>null</code> and <code>build</code> joins <code>null cheese</code>. Both programs on this page set both fields, so both print <code>medium cheese</code>.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Forgetting <code>build</code> and treating the builder as the finished label.</li><li>Treating call order as join order. Cheese can come first and <code>build</code> still writes size first.</li><li>Swapping positions in a constructor of two <code>String</code> arguments, because the compiler does not catch it.</li><li>Writing a builder for a single field, where a direct argument was enough.</li><li>Skipping a setter and reading <code>null</code> as a real word.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Name at the call.</strong> A builder gives each field a method, so <code>size(&quot;medium&quot;)</code> says which field is being set.</li><li><strong>build.</strong> <code>build</code> joins size, a space, and cheese, and until it runs you hold the builder.</li><li><strong>Order.</strong> Chain order is not join order. Cheese can come first and the print is still <code>medium cheese</code>.</li><li><strong>Constructor.</strong> A long constructor shows position, and two <code>String</code> arguments compile even when they are swapped.</li><li><strong>Extra object.</strong> The builder is a small object that can be dropped after <code>build</code>. The reason is the name, not a faster join.</li></ul>
+<p>The next chapter is Factory, where the caller does not write <code>new VegThali</code> and the factory returns veg or egg.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>After <code>size(&quot;medium&quot;)</code> comes <code>cheese(&quot;cheese&quot;)</code>. What does <code>build</code> print, and why does the builder itself not print?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The print is <code>medium cheese</code>. <code>size</code> and <code>cheese</code> store the fields. <code>build</code> joins them with one space and returns a <code>String</code>. The builder's type is <code>LabelBuilder</code>, so it is not the finished label. The print is the <code>String</code> that <code>build</code> returned.</p></div></details>
+<ol start="2"><li>Why does <code>new Label(&quot;cheese&quot;, &quot;medium&quot;)</code> compile when both arguments are <code>String</code>, and how does the builder stop that mistake?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Both parameters are <code>String</code>, so the swapped position is legal for the type and the compiler does not stop. The print can become <code>cheese medium</code>. The builder keeps <code>size</code> and <code>cheese</code> as separate methods, so the name is written at the call. You cannot swap the method name without seeing which word is going where.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does a builder do that a constructor does not?</summary><div class="qa__a prose"><p>A constructor takes every argument at once, and the call site shows only position. A builder keeps a method per field, returns this, and build returns the finished value. On this page build joins size, a space, and cheese. Two String arguments compile even when the positions are swapped. The named method makes that swap visible at the call.</p></div></details>
+<details class="note qa" id="en-q2"><summary>If cheese is set first and size is set later, what does build return?</summary><div class="qa__a prose"><p>The print stays medium cheese. cheese is stored first and size is stored later, but build always writes size, then a space, then cheese. Call order is not join order. The fields are already stored. If you forget build, you hold the builder, not the string.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What happens when you forget build, and where does null come from?</summary><div class="qa__a prose"><p>Without build the expression's type stays LabelBuilder. A method that wants a String does not compile, because an unfinished result should not leave. If size is never set, the field stays null and build joins null cheese. The build on this page does not check for that. A skipped setter is a separate bug.</p></div></details>
+<details class="note qa" id="en-q4"><summary>When is a constructor enough for two fields?</summary><div class="qa__a prose"><p>A constructor is enough when the arguments are few and their types differ, such as one String and one int. The compiler catches a swapped position. Two String parameters do not have that catch, so the builder's name earns its place at the call. The extra object is small. The reason is not a faster string. The reason is that the field's name is visible.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strategy/"><span>Previous</span><strong>Strategy</strong></a><a class="pager__next" href="../factory/"><span>Next</span><strong>Factory</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

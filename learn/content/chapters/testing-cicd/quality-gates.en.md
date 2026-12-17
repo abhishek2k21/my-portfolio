@@ -4,13 +4,13 @@ slug: quality-gates
 section: testing-cicd
 description: "A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass."
 tags: ["quality-gate", "merge", "not-run"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-If a merge happens while tests are fail, the wrong code moves into the next person's branch, and a gate is the rule that stops that merge. Without a gate, a fail in the report stays a line, not a stop. An interviewer asks why not-run is not a pass, and why a skip is not a pass when the check did not run. Where you'll see this in a real job: a gate reads the checks you chose, and the merge stops when one of them is not pass. No server merges anything on this page, and you read the rule in plain Java.
+If a merge happens while tests are fail, the wrong code moves into the next person's branch, and a gate is the rule that stops that merge. Without a gate, a fail in the report stays a line, not a stop. An interviewer asks why not-run is not a pass, and why a skip is not a pass when the check did not run. Where you'll see this in a real job: a gate reads the checks you chose, and the merge stops when one of them is not pass. You read the rule as the words pass, fail, and not-run.
 
 ## Definition
 
@@ -22,7 +22,7 @@ Tiny example: when tests are `fail`, the line is `block`. When tests are `not-ru
 
 ### The gate reads one chosen check
 
-The gate does not read every file. It reads the check you chose, tests in this lesson. The word for tests can be `pass`, `fail`, or `not-run`. The gate keeps the three apart. If you want to add another check later, it needs its own rule. This page has only tests, so one rule stays clear. A merge means letting the code move into the next part. The gate stops that move when the word is not pass. No git server is running here. The program only prints a word.
+The gate does not read every file. It reads the check you chose, tests in this lesson. The word for tests can be `pass`, `fail`, or `not-run`. The gate keeps the three apart. If you want to add another check later, it needs its own rule. This page has only tests, so one rule stays clear. A merge means letting the code move into the next part. The gate stops that move when the word is not pass. The lesson keeps the three words apart.
 
 ### Fail is a block
 
@@ -46,66 +46,21 @@ The gate does not take an average. If two of three checks are pass and one is fa
 
 Open the gate only on `pass`, because fail and not-run both mean the chosen check did not pass.
 
-These words are lesson rules. No company's pipeline is merging here. No server starts.
+These words are lesson rules. No company's pipeline is merging here.
 
 ## Example
 
-The first program looks at tests that are fail. What will the line be?
-
-```java GateFail.java run
-public class GateFail {
-    public static void main(String[] args) {
-        // a failed test blocks the merge
-        String tests = "fail";
-        if (tests.equals("fail")) {
-            System.out.println("block");
-        } else {
-            System.out.println("pass");
-        }
-    }
-}
-```
-
-**Expected output**
+The lines below are a lesson sample. Guess the word for `not-run`.
 
 ```output
-block
+tests fail -> block
+tests not-run -> block
+tests pass -> pass
 ```
 
-Tests are `fail`, so the line is `block`. The merge does not happen, in this lesson's rule. This is not a button on a server. It is a fixed string.
+Tests are `fail`, so the line is `block`. The merge does not happen, in this lesson's rule. The gate does not take an average, so one fail is enough. A pass on the other checks does not turn this line into pass. `not-run` is also `block`, because that word is not `pass`. Only the exact word `pass` opens the gate. An empty string is not a pass either, because it is not equal to `pass`.
 
-The second program looks at both not-run and pass. What will the first line be, and the second?
-
-```java GateCases.java run
-public class GateCases {
-    public static void main(String[] args) {
-        // not-run blocks; only the word pass opens the gate
-        String missed = "not-run";
-        String clean = "pass";
-        if (missed.equals("pass")) {
-            System.out.println("pass");
-        } else {
-            System.out.println("block");
-        }
-        if (clean.equals("pass")) {
-            System.out.println("pass");
-        } else {
-            System.out.println("block");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-block
-pass
-```
-
-The first line is `block` because `not-run` is not pass. The second line is `pass` because the word is exactly `pass`. That is the only word that opens the gate. No network opened.
-
-Try it yourself. If the tests word is `skip`, why does a check like the second program not treat it as pass?
+Try it yourself. If the tests word is `skip`, why does the gate not treat it as pass?
 
 :::answer
 `skip` is not the word `pass`, so the line is `block`. Skip and not-run both mean the check did not run. No result was produced, so the gate does not give pass. Only the exact word pass lets the merge move in this lesson.
@@ -125,7 +80,7 @@ Try it yourself. If the tests word is `skip`, why does a check like the second p
 - **Fail.** When tests are fail, the line is `block`. A warning does not do this job.
 - **Not-run.** When tests are not-run, the line is still `block`. It did not run, so it is not a pass.
 - **Only pass.** Only the word `pass` makes the second line `pass`. Everything else is block.
-- **No server.** No merge server is running here. The words are fixed strings.
+- **Only the word.** The gate does not read totals. Only the exact word `pass` lets the merge move.
 
 The next piece of work is the SDET project Desk suite. There one UI check and one API check will run in one main, and then a gate will read both words.
 

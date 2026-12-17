@@ -116,12 +116,10 @@
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
 <p><code>docker pull</code> image lata hai. <code>docker run --rm</code> exit pe container hata deta hai. Neeche ka text example output hai, live server nahi.</p>
 <figure class="code"><figcaption><span>pull-nginx.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker pull nginx:1.27</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1.27: Pulling from library/nginx
 Status: Downloaded newer image for nginx:1.27</code></pre></figure>
-<p><code>docker ps</code> sirf running containers dikhata hai. ID aur time aapki machine pe alag honge. Neeche ka text example output hai, live server nahi.</p>
+<p><code>docker ps</code> sirf running containers dikhata hai. ID aur time aapki machine pe alag honge. </p>
 <figure class="code"><figcaption><span>list-containers.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAMES   IMAGE        STATUS
 web     nginx:1.27   Up 8 seconds</code></pre></figure>
 <p>Pehli line pull ka status hai. Doosri table ek naam, ek image, aur ek status dikhati hai. Yeh page Docker start nahi karta. Numbers example hain.</p>
@@ -179,12 +177,10 @@ web     nginx:1.27   Up 8 seconds</code></pre></figure>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
 <p><code>docker pull</code> fetches the image. <code>docker run --rm</code> removes the container on exit. The text below is example output, not a live server.</p>
 <figure class="code"><figcaption><span>pull-nginx.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker pull nginx:1.27</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1.27: Pulling from library/nginx
 Status: Downloaded newer image for nginx:1.27</code></pre></figure>
-<p><code>docker ps</code> shows only running containers. The id and the time will differ on your machine. The text below is example output, not a live server.</p>
+<p><code>docker ps</code> shows only running containers. The id and the time will differ on your machine. </p>
 <figure class="code"><figcaption><span>list-containers.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAMES   IMAGE        STATUS
 web     nginx:1.27   Up 8 seconds</code></pre></figure>
 <p>The first block is pull status. The second table shows one name, one image, and one status. This page does not start Docker.</p>

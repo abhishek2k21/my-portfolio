@@ -2,150 +2,166 @@
 title: "Microservices"
 slug: microservices
 section: spring
-description: "A microservice is one app that owns one job and its data. A monolith is one app that owns every job."
-tags: ["microservices", "monolith", "gateway"]
-code: java
+description: "The order app owns its data and calls pay with RestClient. A timeout and a bounded retry limit that call."
+tags: ["microservices", "restclient", "retry"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-If place and pay share one process, a stopped pay can stop place as well. A separate app keeps one job, keeps its own data, and talks to the other app over the network. When pay is down, the caller stops once. An interviewer wants the difference between a monolith, an owned database, a timeout, and a gateway. Where you'll see this in a real job: place returns `placed`, pay returns `paid` when it is up, and pay returns `stop` when it is down.
+When order and pay share one process, a stuck pay can stall order as well. A separate app owns its data and talks to the other app over HTTP. Without a timeout that call can hang for a long time. An interviewer asks how a private database, a gateway, and a retry differ. Where you'll see this in a real job, order returns JSON `placed`, pay returns JSON `paid`, and a failure stops the retry after three attempts.
 
 ## Definition
 
-A microservice is one app that owns one job and the data for that job, and talks to another app over the network. A monolith is one app that owns every job. The English names are microservice and monolith.
+A microservice is an app that does one job, keeps that job's data itself, and talks to another app over the network. In English it is called a microservice. A monolith is one app in which the order and pay methods live in the same process. Here the shared boundary is the HTTP call. Order does not run SQL on pay's table.
 
-The network call is the only shared boundary between them. Neither writes the other's table.
-
-Tiny example: place returns `placed`. When pay is up, the result is `paid`. When pay is down, the result is `stop`.
+A small example: the order endpoint returns `{"orderId":"order-12","status":"placed"}`. The pay endpoint returns `{"orderId":"order-12","status":"paid"}`.
 
 ## How it works
 
-### One job, its own data
+### Each service owns its data
 
-In a monolith, place and pay are methods in one app, and there is one database. If pay stops, or a bug lands in it, that same process can stop place too. In a microservice, the order app keeps only orders. The pay app keeps only payments. The order database holds the order tables. The pay database holds the pay tables. Neither runs SQL on the other's tables.
+In a monolith, order and pay are methods of one process and often share one database. If pay stalls, that same process can stall order. In a microservice the order app keeps only orders. The pay app keeps only charges. The order database holds order rows. The pay database holds charge rows. Neither runs `INSERT` on the other's table.
 
-A shared database is wrong because a column change in pay can break a query in order. You would have two processes and one owner of the data. The network call should stay the only shared boundary. Order writes its own row. Pay writes its own row. Between them goes one small text, the charge question after placed.
+A shared database is a poor owner because a column change in pay can break a query in order. Two processes and one owner of the data make the boundary blurry. The network call should remain the shared line. Order writes its own row with `placed`. Pay writes its own row with `paid`. A small JSON body travels between them. No method builds `placed` or `paid` with only `println`. That text is the body of an endpoint.
 
-### A timeout, and stop
+An API gateway is one front door. The client does not remember five hosts. It calls the gateway, and the gateway forwards the request to order or to pay. The gateway does not own the order rows. It routes. The data stays with the service that writes it. A second front door leaves the client unsure which door is the real one.
 
-`RestClient` is the Spring type that sends a call to the other app. `SimpleClientHttpRequestFactory` holds a connect timeout and a read timeout. Connect is for a host that never accepts the socket. Read is for a host that accepts the socket and never sends bytes. When the limit is reached, the call ends. The caller prints `stop`. It does not call pay again.
+### Connect timeout and read timeout are different
 
-Calling again, in a loop, hides the outage and leaves threads waiting. Program 2 has no loop. `charge(false)` stands in for pay down. No socket opens. `stop` is printed once and the method returns.
+`SimpleClientHttpRequestFactory` holds both waits. `setConnectTimeout(Duration.ofMillis(200))` is the wait for the socket to open. If pay's host does not accept, the call fails at 200 milliseconds instead of hanging. `setReadTimeout(Duration.ofMillis(500))` is the wait for the response bytes, after the connection. If pay accepts the socket and then sends no body, the call fails at 500 milliseconds. Do not fold them into one number. A connect failure means the peer was never reached. A read failure means the peer was reached and the answer stayed incomplete.
 
-### A gateway is one front door
+`RestClient.builder()` sets the base URL `http://pay.internal` and `requestFactory(factory)` applies these waits. Order sends the charge with `post().uri("/charges")`. `retrieve().body(String.class)` returns pay's JSON text. Spring Boot 3 keeps this `RestClient` in its web stack. A `FeignClient` can write the same HTTP call. The code in this chapter is `RestClient`, because the timeout sits directly on the factory.
 
-The client does not remember the order host and the pay host as separate addresses. It calls one host. Spring Cloud Gateway is that front door. One route sends `/orders` to the order app. Another route sends `/payments` to the pay app. The client does not need a list of every host. Apps behind the gateway can change, and the client's URL stays the same.
+### A blind while makes the outage worse
 
-These programs do not start the gateway. Program 1 prints `placed` first, then `paid`, because pay is up. Place first, then the charge. Charge first and you can take money for a card that was never recorded. Program 2 shows only the down pay, so the line is `stop`. The place line is not part of that question.
+If pay is already failing and order calls it again at once from a `while`, every failure drops more load on that same pay. The extra load makes the outage worse. The service that cannot keep up receives still more requests. The loop has no maximum, so a growing number of callers presses pay harder.
 
-| | monolith | microservices |
+The usual practice is a bounded retry with exponential backoff. `RetryConfig.custom().maxAttempts(3)` stops after three tries. The first call counts as an attempt. `intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))` starts the wait at 200 milliseconds and grows it with multiplier 2. The wait sits between tries, unlike an immediate `while`. Jitter shifts that wait a little earlier or later so the retries of many callers do not land on the same instant. Landing together gives pay another spike. Jitter spreads that spike out.
+
+| | Monolith | Microservice |
 | --- | --- | --- |
-| What it is | One app, every job, one database | One app, one job, its own database, a network call |
-| Syntax | Two methods, one process | A `RestClient` call, a separate process |
-| When to use | Place and pay change together | Pay keeps its own data and its own release |
-| Performance or memory | One process, no network | Two processes, one call with a timeout |
-| Common pitfall | A pay bug stops place as well | Two apps share one database |
+| What it is | Order and pay in one process | Each app has its job and its data |
+| Syntax | One method calls another method | `RestClient` does `POST /charges` |
+| When to use | One small app, one database | Separate releases, separate failures |
+| Speed or memory | A call inside the process | Network, timeouts of 200 and 500 ms |
+| Common pitfall | A stuck pay stalls order too | A blind `while` adds load on pay |
 
-Which one should you pick? Keep one app while place and pay change together, and split when pay needs its own data and its own release, with a timeout on the call so a down pay returns `stop`.
+Choose a microservice when you need a separate release, because each app owns its data and the call stops at a timeout and at three attempts.
+
+This page does not start a server.
 
 ## Example
 
-Place, then pay up. Guess both lines.
+Guess whether the order endpoint returns `placed` or `paid`, before you read the JSON.
 
-```java PlaceAndPay.java run
-public class PlaceAndPay {
-    public static void main(String[] args) {
-        // order places the card; pay is up, so the charge is paid
-        System.out.println(place());
-        System.out.println(charge(true));
-    }
+```java
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-    static String place() {
-        return "placed";
-    }
+record OrderView(String orderId, String status) {}
 
-    static String charge(boolean up) {
-        if (!up) {
-            return "stop";
-        }
-        return "paid";
+@RestController
+class OrderApi {
+    @PostMapping("/orders")
+    OrderView place() {
+        return new OrderView("order-12", "placed");
     }
 }
 ```
 
-**Expected output**
+The JSON below is a sample of the endpoint body.
 
 ```output
-placed
-paid
+{"orderId":"order-12","status":"placed"}
 ```
 
-The first line is the order app's answer. The card is recorded. The second line is the pay app's answer, because `charge(true)` is up. Order is first, and the charge is after it. No socket opens. The two words are two jobs, not two side effects of one process.
+`place` returns the view of the order row. The status is `placed`, because pay still has to write the charge. This is not a fixed word from `println`. It is the text that goes in the body of `POST /orders`. Order owns its row.
 
-Now pay is down. Guess the one line. There should be no second call.
+Now order calls pay. Connect is 200 ms and read is 500 ms. Guess which JSON pay returns, before you read the next result.
 
-```java PayDown.java run
-public class PayDown {
-    public static void main(String[] args) {
-        // pay is down, so the caller stops once and does not call again
-        System.out.println(charge(false));
-    }
+```java
+import java.time.Duration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
-    static String charge(boolean up) {
-        if (!up) {
-            return "stop";
-        }
-        return "paid";
+record Charge(String orderId, int amount) {}
+
+class PayCall {
+    String charge() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofMillis(200));
+        factory.setReadTimeout(Duration.ofMillis(500));
+        RestClient pay = RestClient.builder()
+            .baseUrl("http://pay.internal")
+            .requestFactory(factory)
+            .build();
+        return pay.post()
+            .uri("/charges")
+            .body(new Charge("order-12", 100))
+            .retrieve()
+            .body(String.class);
     }
 }
 ```
 
-**Expected output**
-
 ```output
-stop
+{"orderId":"order-12","status":"paid"}
 ```
 
-`charge(false)` returns `stop` at once. There is no loop, so `stop` is printed once. A timeout means the same thing: the wait limit ended, no answer came, and the caller stopped. `paid` does not appear on this path.
+The factory sets connect and read apart. `RestClient` sends `Charge` to `http://pay.internal/charges`. Pay writes its own row and returns `paid`. Order does not write that table itself. If the socket does not open in 200 ms, or the body does not arrive in 500 ms, the call fails.
 
-Try it yourself. Pay is down and you call `charge` twice. What does this chapter's program do?
+The retry config shows three attempts and backoff.
+
+```java
+import io.github.resilience4j.core.IntervalFunction;
+import io.github.resilience4j.retry.RetryConfig;
+
+RetryConfig config = RetryConfig.custom()
+    .maxAttempts(3)
+    .intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))
+    .build();
+```
+
+`maxAttempts(3)` stops after three tries. Backoff starts at 200 milliseconds and grows with multiplier 2. Jitter spreads those waits so the retries do not land together. A blind `while` has no such pause, so the load on pay keeps growing.
+
+Try it yourself. If order runs `INSERT` straight on pay's table, where does the boundary break?
 
 :::answer
-It prints `stop` once and returns. There is no second call. A loop hides the outage and leaves threads waiting. After the timeout the answer is `stop`. `paid` is for when pay is up.
+The boundary breaks when order becomes the owner of pay's data. A column change can then break order's query. The right boundary is HTTP. Order calls `/charges` with `RestClient`, and pay writes its own row. The gateway is only the front door. It does not own the rows.
 :::
 
 ## Common mistakes
 
-- Putting two apps on one database. A column change breaks the other app's query.
-- Leaving a call with no timeout. A down pay can hold the caller with no end.
-- Running a loop when pay is down. One `stop` is enough. There is no second call in this program.
-- Charging before place. Money can be taken for a card that was never recorded.
-- Giving the client every app's host. The gateway is one front door. These programs do not start it.
+- Keeping order and pay on one database, then breaking the other app's query when a column changes.
+- Treating the connect timeout and the read timeout as one number. The first is the socket, and the second is the body.
+- Running an immediate `while` on failure. It adds load on pay and makes the outage worse.
+- Leaving a retry without a maximum number of attempts. The call should stop after three tries.
+- Making the gateway the owner of the data. It is one front door, and the rows stay with the service.
 
 ## Summary
 
-- **One job.** A microservice is one app that owns one job and its data. A monolith keeps every job in one app.
-- **Own database.** Order writes its tables. Pay writes its tables. SQL is not shared.
-- **Timeout.** A `RestClient` call has a limit. After the limit the caller prints `stop`.
-- **Once.** When pay is down there is no loop. `stop` is one line.
-- **Gateway.** Spring Cloud Gateway is one front door. The client does not remember every host.
+- **Own data.** Order writes orders and pay writes charges, with no SQL on the other table.
+- **RestClient.** Order does `POST /charges`, with a connect of 200 ms and a read of 500 ms.
+- **JSON.** Order returns `placed` and pay returns `paid`, and both are endpoint bodies.
+- **Retry.** `maxAttempts(3)` and exponential backoff replace a blind `while`.
+- **Gateway.** One front door shows the client a route, and ownership of the rows stays with the service.
 
-The next chapter is the Low Level Design course.
+The next course is Low Level Design, where small classes and their rules are written down.
 
 ## Practice
 
-1. What does `PlaceAndPay` print, and why does place come before the charge?
+1. If pay's host does not accept the socket, which timeout fails the call?
 
 :::answer
-First `placed`, then `paid`. Order records the card, then the charge returns `paid` because pay is up. Charge first and money can be taken for a card that was never recorded. The two lines are answers from two apps. No server starts.
+The connect timeout fails it, `Duration.ofMillis(200)`. The socket never opened, so the read timeout does not get a turn. The read timeout matters after the connection exists and the body does not arrive within 500 milliseconds. Both waits are set separately on `SimpleClientHttpRequestFactory`.
 :::
 
-2. When pay is down, what does `PayDown` print, and why is there no second call?
+2. Pay is already failing and order runs an immediate `while`. What happens to the outage?
 
 :::answer
-The print is `stop`. `charge(false)` returns that word once. There is no loop, so there is no second line. After the timeout the caller stops. `paid` is what you get when pay is up. This print is not a packet on a socket.
+Every failure sends more requests to that same pay. Pay already cannot keep up, so the extra load makes the outage worse. `RetryConfig` stops at `maxAttempts(3)`. `ofExponentialBackoff(200, 2)` grows the wait, and jitter keeps the retries from landing on the same instant.
 :::
 
 ## Interview Q&A
@@ -153,23 +169,23 @@ The print is `stop`. `charge(false)` returns that word once. There is no loop, s
 :::qa
 What is the difference between a microservice and a monolith?
 ---
-A monolith is one app that owns both place and pay, often with one database. A microservice is one app that owns one job and its data, and talks to another app over the network. A pay bug in a monolith can stop place as well. In the split, order writes its own table and pay writes its own. A shared database ends that split.
+In a monolith, order and pay are methods of one process, often with one database. If pay stalls, order can stall too. In a microservice each app owns its data. Order writes orders and pay writes charges. Between them is an HTTP call, not a shared table. A gateway can be the front door for that call, not the owner of the data.
 :::
 
 :::qa
-Why does each app own its database?
+Why are the connect timeout and the read timeout different?
 ---
-Order writes only its own tables. Pay writes only its own tables. Neither runs SQL on the other. On a shared database, a column change in pay can break a query in order. Then you have two processes and one owner of the data. The network call is the only shared boundary. RestClient sends that call.
+The connect timeout is the wait for the socket to open. If pay does not accept, the call fails at 200 milliseconds. The read timeout is the wait for the body after that. If pay holds the connection and sends no bytes, the call fails at 500 milliseconds. Both are set on `SimpleClientHttpRequestFactory`, and `RestClient.builder().requestFactory` uses them.
 :::
 
 :::qa
-Why stop after a timeout, and why is there no loop?
+Why is a blind while retry a bad idea?
 ---
-SimpleClientHttpRequestFactory holds a connect timeout and a read timeout. When the limit ends and pay has sent no bytes, the call is over. The caller prints stop and does not call again. A loop hides the outage and leaves threads waiting. PayDown has no loop. stop appears once.
+If pay is already failing, an immediate `while` drops more load on it. That extra load makes the outage worse, because the loop does not stop. A bounded retry stops at `maxAttempts(3)`. `IntervalFunction.ofExponentialBackoff(200, 2)` grows the wait from 200 milliseconds. Jitter spreads those retries so they do not land on the same instant.
 :::
 
 :::qa
-What does an API gateway do?
+Why is the API gateway not the owner of the data?
 ---
-Spring Cloud Gateway is one front door. The client calls one host. One route sends /orders to the order app, and another sends /payments to the pay app. The client does not keep a list of every host. These programs do not start the gateway. They print placed, paid, and stop, which are the answers of the apps.
+The gateway is one front door. The client calls it, and it forwards the request to order or to pay. Order rows stay in the order database. Pay rows stay in the pay database. If the gateway writes those tables, the two apps share one pile of data again. Routing is the gateway's job. Ownership is the service's job.
 :::

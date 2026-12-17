@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="JUnit 5 Structure — Test Frameworks: JUnit 5 &amp; TestNG" data-title-en="JUnit 5 Structure — Test Frameworks: JUnit 5 &amp; TestNG" data-desc-hi="Ek test ek method hai jo ek fact check karta hai. Doosre test ke order pe nahi tikta. Yahan plain Java pass aur pass print karti hai." data-desc-en="A test is one method that checks one fact and does not depend on another test's order. Plain Java prints pass, then pass." data-chapter="true">
+<html lang="hi" data-title-hi="JUnit 5 Structure — Test Frameworks: JUnit 5 &amp; TestNG" data-title-en="JUnit 5 Structure — Test Frameworks: JUnit 5 &amp; TestNG" data-desc-hi="JUnit 5 mein har fact ek @Test method hai. addsToFour aur addsZero ek doosre ka result nahi padhte. Dependency junit-jupiter 5.11.4 hai." data-desc-en="In JUnit 5 each fact is one @Test method. addsToFour and addsZero do not read each other's result. The dependency is junit-jupiter 5.11.4." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>JUnit 5 Structure — Test Frameworks: JUnit 5 &amp; TestNG</title>
-  <meta name="description" content="Ek test ek method hai jo ek fact check karta hai. Doosre test ke order pe nahi tikta. Yahan plain Java pass aur pass print karti hai.">
+  <meta name="description" content="JUnit 5 mein har fact ek @Test method hai. addsToFour aur addsZero ek doosre ka result nahi padhte. Dependency junit-jupiter 5.11.4 hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,213 +88,143 @@
       <h1><span class="lang-hi">JUnit 5 Structure</span><span class="lang-en">JUnit 5 Structure</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Test Frameworks: JUnit 5 &amp; TestNG</a> · Chapter 1 of 6</p>
-      <p class="lede">Ek test ek method hai jo ek fact check karta hai. Doosre test ke order pe nahi tikta. Yahan plain Java pass aur pass print karti hai.</p>
+      <p class="lede">JUnit 5 mein har fact ek @Test method hai. addsToFour aur addsZero ek doosre ka result nahi padhte. Dependency junit-jupiter 5.11.4 hai.</p>
       <ul class="meta">
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=test">test</a> <a class="tag" href="../../../search/?tag=method">method</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-ek-fact-ek-method">Ek fact, ek method</a></li><li><a href="#hi-order-pe-mat-tiko">Order pe mat tiko</a></li><li><a href="#hi-class-ek-subject-ka-folder-hai">Class ek subject ka folder hai</a></li><li><a href="#hi-asli-mark-test-hai">Asli mark <code>@Test</code> hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-test-runner-ko-method-dikhata-hai">@Test runner ko method dikhata hai</a></li><li><a href="#hi-doosra-test-pehle-wale-pe-nahi-tikta">Doosra test pehle wale pe nahi tikta</a></li><li><a href="#hi-pom-par-library-aati-hai">pom par library aati hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Do facts ek method mein hon to fail yeh nahi batata kaun sa fact toota. Doosra check pehle wale ke order pe tike to shuffle bug chhupa deta hai. Aankh se padha hua print 4 ko 5 chhod sakta hai, kyunki koi naam nahi kehta kaun sa check tha. Interviewer poochta hai ki test alag method kyun hai aur order pe kyun nahi tikta. Asli job mein refund ka check aur fee ka check do methods mein rehte hain, taaki red line toote hue fact ka naam bole.</p>
+<p>Do facts ek method mein hon to pehli failure doosre fact ko chhupa deti hai, aur report ek hi naam dikhati hai. Doosra test pehle wale ke result pe tike to order badalte hi woh toot jaata hai. Interviewer poochta hai ki <code>@Test</code> kya mark karta hai aur tests ek doosre pe kyun nahi tikte. Asli job mein refund ka check aur fee ka check do methods rehte hain, taaki red line toote hue fact ka naam bole, aur yeh page in tests ko start nahi karta.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Unit test ek method hai jo ek fact check karta hai aur apne aap pass ya fail lautaata hai. English mein ise test method kehte hain. JUnit 5 us method pe <code>@Test</code> lagata hai. Is page pe JUnit ka jar classpath pe nahi hai, isliye plain Java method khud <code>pass</code> lautaata hai. Idea wahi hai. Doosra test is method ka result nahi padhta.</p>
-<p>Chhota example: <code>2 + 2</code> ka fact 4 hai, alag method. <code>2 + 0</code> ka fact 2 hai, doosra method. Dono <code>pass</code> kehte hain, chahe doosra pehle chale.</p>
+<p>JUnit 5 mein ek test ek method hai jise <code>@Test</code> mark karta hai. English mein ise test method kehte hain. Runner un methods ko dhoondh kar call karta hai. Har method ek fact check karta hai aur apne numbers khud rakhta hai. Doosra method pehle wale ka result nahi padhta. Chhota example: <code>addsToFour</code> kehta hai ki <code>assertEquals(4, 2 + 2)</code> sahi hai, aur <code>addsZero</code> kehta hai ki <code>assertEquals(2, 2 + 0)</code> sahi hai. Dono alag <code>@Test</code> hain. Library <code>junit-jupiter</code> <code>5.11.4</code> hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-ek-fact-ek-method"><a href="#hi-ek-fact-ek-method">Ek fact, ek method</a></h3>
-<p>Ek method ek sawal pakde. <code>addsToFour</code> sirf yeh poochta hai ki <code>2 + 2</code> 4 hai. <code>addsZero</code> sirf yeh poochta hai ki <code>2 + 0</code> 2 hai. Dono <code>if</code> ek method mein daaloge to pehla fail doosre fact ko chhupa deta hai. Naam bhi nahi bata sakta kaun sa toota, kyunki naam ek hi hai. Alag method ka matlab alag report hai. Runner, ya yahan <code>main</code>, sirf method ko call karta hai aur jo word aaya use print karta hai. Logic method ke andar rehta hai. Isliye naya fact naya method hai, purane method mein ek aur <code>if</code> nahi.</p>
-<h3 id="hi-order-pe-mat-tiko"><a href="#hi-order-pe-mat-tiko">Order pe mat tiko</a></h3>
-<p>Har method apne numbers khud rakhta hai. Woh doosre method ki likhi hui field nahi padhta. Wajah yeh hai ki JUnit 5 methods ko kisi bhi order mein chala sakta hai jab tak aap order maango nahi. Jo test sirf tab pass ho jab woh doosra chale, woh test toota hua hai. Is page ka doosra program zero wala check pehle chalata hai. Output phir bhi <code>pass</code> phir <code>pass</code> hai. Order badla, result nahi. TestNG ka priority number baad ke chapter ka topic hai. Yahan rule yeh hai ki fact akele khada ho. Aap order isliye maangoge taaki output padhna aasaan ho, yeh alag baat hai. Fact ko us order ki zaroorat nahi honi chahiye.</p>
-<h3 id="hi-class-ek-subject-ka-folder-hai"><a href="#hi-class-ek-subject-ka-folder-hai">Class ek subject ka folder hai</a></h3>
-<p>Class ka naam subject bole. <code>TwoChecks</code> jodne ke checks rakhta hai. Login ke checks isi class mein mat daalo. Reader class ke naam se subject dhoondhta hai. Real JUnit har test pe naya object banata hai, taaki fields share na hon. Is page pe fields nahi hain, isliye methods static hain aur <code>main</code> bina object ke call karta hai. Jab aap field jodoge, use test ke beech share mat karna. Shared field wahi order wali bimari hai. Helper tab banao jab dono methods use karen aur helper fact na badle. Abhi helper ki zaroorat nahi, dono methods seedhe hain.</p>
-<h3 id="hi-asli-mark-test-hai"><a href="#hi-asli-mark-test-hai">Asli mark <code>@Test</code> hai</a></h3>
-<p>Asli runner <code>@Test</code> wali methods dhoondh kar call karta hai. Hamara <code>main</code> us runner ki jagah khada hai, kyunki <code>org.junit.jupiter.api.Test</code> is classpath pe nahi hai. Annotation ko Java file mein import nahi kiya. Neeche text fence mein wahi mark hai. Naam fact bole, <code>test1</code> nahi. <code>addsToFour</code> padhte hi pata chalta hai kya toota. <code>test1</code> pe aap body kholte ho. Display name aur tags baad ki cheezein hain. Yahan method ka naam hi report hai, aur print <code>pass</code> ya <code>fail</code> hai. Lifecycle, jaise har test se pehle setup, is do checks ke liye zaroori nahi. Aap use baad mein seekhoge. Yahan setup code nahi hai.</p>
-<table><thead><tr><th></th><th>Ek test method</th><th>Aankh se padha main</th><th>TestNG</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek method, ek fact, pass ya fail</td><td>Ek <code>main</code> jise aap aankh se padho</td><td>Doosra framework, test phir bhi method</td></tr><tr><td>Syntax</td><td><code>@Test</code> ek method pe</td><td><code>System.out.println</code> aur aap faisla karo</td><td><code>@Test</code> ek method pe, baad ke knobs ke saath</td></tr><tr><td>Kab use karo</td><td>Jab fact ka naam report mein chahiye</td><td>Kabhi nahi, jab tak runner na ho</td><td>Jab yahi ek-fact rule doosre tool pe chahiye</td></tr><tr><td>Speed ya memory</td><td>Fail turant naam ke saath</td><td>Aapko poora print padhna padta hai</td><td>Method chhota rehta hai, order ka knob alag hai</td></tr><tr><td>Common pitfall</td><td>Do facts ek method mein</td><td>4 ko dekh kar 5 maan lena</td><td>Order pe fact tikana</td></tr></tbody></table>
-<p>Test method chuno, kyunki naam aur <code>pass</code> ya <code>fail</code> report hai. Aankh se padha <code>main</code> tab galat ho jata hai jab aap galat number chhod do. TestNG baad mein aayega. Woh ek-fact wale rule ko nahi badalta.</p>
+<h3 id="hi-test-runner-ko-method-dikhata-hai"><a href="#hi-test-runner-ko-method-dikhata-hai">@Test runner ko method dikhata hai</a></h3>
+<p>Bina annotation ke ek <code>void</code> method sirf ek method hai. JUnit use test nahi maanta, kyunki runner har method ko test nahi bana sakta. Constructor, helper, aur test ek hi class mein rehte hain. <code>@Test</code> woh mark hai jo kehta hai ki yeh method ek fact hai. Import <code>org.junit.jupiter.api.Test</code> se aata hai. <code>assertEquals</code> <code>org.junit.jupiter.api.Assertions</code> se aata hai. Dono isliye alag hain kyunki mark aur compare do kaam hain. <code>assertEquals</code> pehle expected rakhta hai, phir actual. <code>assertEquals(4, 2 + 2)</code> ka matlab expected 4 hai aur actual <code>2 + 2</code> hai. Barabar hon to method pass hota hai. Alag hon to method fail hota hai aur report method ka naam dikhati hai.</p>
+<p>Class ka naam subject bolta hai. <code>AddCheck</code> jodne ke checks rakhta hai. Login ke checks isi class mein mat daalo. Reader class ke naam se folder dhoondhta hai. Method ka naam fact bolta hai. <code>addsToFour</code> padhte hi pata chalta hai ki jod 4 honi chahiye. <code>test1</code> aisa naam hai jo body kholne pe majboor karta hai. Report mein wahi naam aata hai jo aap method pe rakhte ho.</p>
+<h3 id="hi-doosra-test-pehle-wale-pe-nahi-tikta"><a href="#hi-doosra-test-pehle-wale-pe-nahi-tikta">Doosra test pehle wale pe nahi tikta</a></h3>
+<p><code>addsZero</code> apne literals khud rakhta hai. Woh <code>addsToFour</code> ki field nahi padhta, kyunki koi shared field hai hi nahi. JUnit 5 har test se pehle class ka naya object banata hai, taaki ek test ki field doosre test mein na bache. Is class mein fields hain hi nahi, isliye naya object bhi khaali hai. Fayda yeh hai ki aap baad mein field jodoge to bhi default rule share nahi karta. Order fixed nahi hai jab tak aap order maango nahi. <code>addsZero</code> pehle chale ya <code>addsToFour</code> pehle chale, dono ka assert apna hai. Jo test sirf tab pass ho jab doosra pehle chale, woh test toota hua hai. Aap order isliye maangoge taaki log padh sakein, yeh alag baat hai. Fact ko us order ki zaroorat nahi honi chahiye.</p>
+<p>Ek method mein do <code>assertEquals</code> likhoge to pehla fail poori method ko fail kar deta hai aur doosra assert chalta hi nahi. Report ek hi naam dikhati hai. Do methods do naam dete hain. Isliye naya fact naya <code>@Test</code> hai, purane method mein ek aur line nahi.</p>
+<h3 id="hi-pom-par-library-aati-hai"><a href="#hi-pom-par-library-aati-hai">pom par library aati hai</a></h3>
+<p><code>org.junit.jupiter:junit-jupiter:5.11.4</code> aggregator hai. Woh API, engine, aur params ek saath laata hai. Scope <code>test</code> hai, kyunki yeh code production jar mein nahi jaana chahiye. Surefire  is dependency ko test classpath pe dekh kar <code>@Test</code> methods chalata hai. Version <code>5.11.4</code> isliye likha hai taaki aaj aur kal same API rahe. Version khali chhodoge to build kisi aur release pe chal sakti hai aur import toot sakta hai. Engine runner hai. API annotations hain. Aap engine ko test mein import nahi karte. Aap <code>@Test</code> import karte ho.</p>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+  &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+  &lt;version&gt;5.11.4&lt;/version&gt;
+  &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre></figure>
+<p>Lifecycle methods, jaise har test se pehle setup, is do checks ke liye zaroori nahi hain. Dono methods seedhe hain. Jab setup sach mein chahiye, tab aap use baad mein jodoge. Yahan helper nahi hai, kyunki <code>2 + 2</code> aur <code>2 + 0</code> khud apna fact hain.</p>
+<table><thead><tr><th></th><th>Alag @Test</th><th>Ek method mein do asserts</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek fact, ek method</td><td>Do facts, ek naam</td></tr><tr><td>Syntax</td><td><code>@Test void addsToFour()</code></td><td>Do <code>assertEquals</code> ek hi method mein</td></tr><tr><td>Kab use karo</td><td>Report ko fact ka naam chahiye</td><td>Sirf tab jab doosra fact pehle ke bina bekaar ho</td></tr><tr><td>Speed ya memory</td><td>Do chhote calls</td><td>Pehli failure baaki ko rok deti hai</td></tr><tr><td>Common pitfall</td><td>Doosre test ko pehle ki field padhna dena</td><td><code>test1</code> jaisa naam rakhna</td></tr></tbody></table>
+<p>Alag <code>@Test</code> chuno, kyunki fail ka naam usi fact ka hona chahiye jo toota. Ek method do sawal chhupa leta hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehle program mein do methods hain. Output se pehle guess karo: dono lines kya hongi.</p>
-<figure class="code"><figcaption><span>TwoChecks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TwoChecks {
-    <span class="tok-k">static</span> String addsToFour() {
-        <span class="tok-k">int</span> actual = <span class="tok-n">2</span> + <span class="tok-n">2</span>;
-        <span class="tok-k">if</span> (actual == <span class="tok-n">4</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
+<p>Class neeche hai. Dono methods <code>@Test</code> hain. Doosra pehle wale ka result nahi padhta.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> AddCheck {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> addsToFour() {
+        assertEquals(<span class="tok-n">4</span>, <span class="tok-n">2</span> + <span class="tok-n">2</span>);
     }
 
-    <span class="tok-k">static</span> String addsZero() {
-        <span class="tok-k">int</span> actual = <span class="tok-n">2</span> + <span class="tok-n">0</span>;
-        <span class="tok-k">if</span> (actual == <span class="tok-n">2</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// two independent checks, each returns pass or fail on its own</span>
-        System.out.println(addsToFour());
-        System.out.println(addsZero());
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> addsZero() {
+        assertEquals(<span class="tok-n">2</span>, <span class="tok-n">2</span> + <span class="tok-n">0</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass</code></pre></figure>
-<p><code>addsToFour</code> actual 4 dekhta hai aur <code>pass</code> lautaata hai. <code>addsZero</code> actual 2 dekhta hai aur <code>pass</code> lautaata hai. <code>main</code> sirf woh words print karta hai. Asli annotation text mein yeh hai, import nahi.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>@Test
-void addsToFour() {
-}
-
-@Test
-void addsZero() {
-}</code></pre></figure>
-<p>Doosra program zero wala fact pehle chalata hai. Output se pehle guess karo: kya lines ab bhi <code>pass</code> hain.</p>
-<figure class="code"><figcaption><span>OwnFacts.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OwnFacts {
-    <span class="tok-k">static</span> String addsToFour() {
-        <span class="tok-k">if</span> (<span class="tok-n">2</span> + <span class="tok-n">2</span> == <span class="tok-n">4</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">static</span> String addsZero() {
-        <span class="tok-k">if</span> (<span class="tok-n">2</span> + <span class="tok-n">0</span> == <span class="tok-n">2</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the second fact runs first and still passes on its own</span>
-        System.out.println(addsZero());
-        System.out.println(addsToFour());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass</code></pre></figure>
-<p>Order ulta hai aur words wahi hain. Zero wala method four wale ka result nahi padhta. Isliye shuffle unhe nahi todta. Agar zero wala method four wale ki field padhta, pehli line order pe tik jati.</p>
-<p>Khud try karo. Dono facts ek method mein hon aur pehla <code>if</code> fail ho jaye. Doosre fact ka kya hoga?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Doosra fact chhup jayega, kyunki method pehle hi fail word le kar laut sakta hai. Naam bhi ek hi rahega, isliye report nahi kahegi kaun sa jod toota. Alag method alag <code>pass</code> ya <code>fail</code> deta hai, chahe call ka order badal jaye.</p></div></details>
+<p><code>addsToFour</code> expected 4 ko <code>2 + 2</code> se compare karta hai. <code>addsZero</code> expected 2 ko <code>2 + 0</code> se compare karta hai. Dono ke numbers method ke andar hain. Koi static field nahi hai.</p>
+<p>Neeche wali lines ek lesson sample hain. Doosra naam kya hai, yeh guess karo.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>addsZero: pass
+addsToFour: pass</code></pre></figure>
+<p>Sample mein <code>addsZero</code> pehle hai. Phir bhi pass hai, kyunki usne <code>addsToFour</code> ka result nahi padha. <code>addsToFour</code> bhi pass hai. Order ulta ho to bhi dono facts apne assert pe khade rehte hain. Yeh kisi company ki test report nahi hai.</p>
+<p>Khud try karo. <code>addsZero</code> ke andar <code>addsToFour</code> ka result padhne ke liye ek shared field laga do. Order badalne pe kya bigadta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Field tabhi set hoti hai jab addsToFour pehle chale. addsZero pehle chale to field khali ya purani rehti hai aur assert galat number se compare karta hai. Alag method ka fayda tab hai jab har method apne numbers khud rakhe. JUnit har test pe naya object isliye banata hai taaki field share na ho.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Do facts ek method mein daalna, taaki pehla fail doosre ko chhupa de.</li><li>Doosre test ko pehle test ki field padhne dena, taaki order badalne pe result badle.</li><li>Method ka naam <code>test1</code> rakhna, jisse report fact na bole.</li><li><code>@Test</code> ko Java file mein import karna jab jar classpath pe nahi hai.</li><li>Poore <code>main</code> ke print ko aankh se padh kar pass maan lena.</li></ul>
+<ul><li>Do facts ko ek hi <code>@Test</code> mein daalna, taaki pehli failure doosre ko chhupa de.</li><li>Doosre test ko pehle test ki field padhne dena.</li><li>Method ka naam <code>test1</code> rakhna, jisse report fact na bole.</li><li><code>assertEquals</code> mein actual pehle aur expected baad mein likh dena.</li><li><code>junit-jupiter</code> ka version khali chhod dena.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Ek fact.</strong> Ek method ek sawal check karta hai aur <code>pass</code> ya <code>fail</code> lautaata hai.</li><li><strong>Akele.</strong> Doosra test pehle wale ka result nahi padhta, isliye order matter nahi karta.</li><li><strong>Naam.</strong> <code>addsToFour</code> fact bolta hai. <code>test1</code> body kholne pe majboor karta hai.</li><li><strong><code>@Test</code>.</strong> Asli mark yahi hai. Is page pe <code>main</code> runner ki jagah khada hai.</li><li><strong>Class.</strong> Ek subject ek class. Login aur jod ek folder mein nahi rehte.</li></ul>
-<p>Agla chapter Assertions hai. Wahan check expected aur actual ko compare karta hai aur galat number pe message likhta hai.</p>
+<ul><li><strong>@Test.</strong> Annotation runner ko batata hai ki yeh method ek fact hai.</li><li><strong>Ek fact.</strong> <code>addsToFour</code> sirf <code>assertEquals(4, 2 + 2)</code> check karta hai.</li><li><strong>Akele.</strong> <code>addsZero</code> pehle wale ka result nahi padhta, isliye order use nahi todta.</li><li><strong>Naam.</strong> Method ka naam report mein aata hai, isliye naam fact bolta hai.</li><li><strong>Library.</strong> <code>junit-jupiter</code> <code>5.11.4</code> test scope pe annotations aur engine laati hai.</li></ul>
+<p>Agla chapter Assertions hai. Wahan <code>assertEquals</code> expected aur actual ko compare karta hai, aur <code>assertThrows</code> exception ka type maangta hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li><code>addsToFour</code> aur <code>addsZero</code> ek hi method mein hain. Pehla jod 5 expect karta hai aur fail ho jata hai. Doosre fact ka report kya kahega?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Kuch nahi, agar method pehle fail pe laut jaye. Doosra fact chalta hi nahi, ya chale to uska naam alag line pe nahi aata. Dono facts alag methods hone chahiye, taaki zero wala check apna <code>pass</code> ya <code>fail</code> khud lautaaye.</p></div></details>
-<ol start="2"><li>Zero wala test tabhi pass hota hai jab four wala pehle chal kar ek field set kare. Ismein kya galat hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Test order pe tik raha hai. JUnit 5 order ka wada nahi karta jab tak aap maango nahi. Shuffle pe yeh test fail ho jayega, code sahi hone pe bhi. Zero wala method apna <code>2 + 0</code> khud rakhe, kisi field ke bina.</p></div></details>
+<ol><li><code>addsToFour</code> aur <code>addsZero</code> ek hi method mein hon aur pehla assert fail ho jaaye. Report kya dikhati hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Report ek hi method ka naam dikhati hai. Doosra assert chalta hi nahi, kyunki pehli failure method ko wahi rok deti hai. Kaun sa jod toota, yeh alag line pe nahi aata. Dono facts alag @Test methods hone chahiye, taaki har ek apna pass ya fail laaye.</p></div></details>
+<ol start="2"><li><code>pom.xml</code> mein <code>junit-jupiter</code> ka version <code>5.11.4</code> kyun likhte hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Version pin karne se aaj aur kal same API milti hai. junit-jupiter aggregator API, engine, aur params laata hai. Scope test hai, taaki yeh code production jar mein na jaaye. Version khali ho to build kisi aur release pe chal sakti hai. @Test usi API se aata hai.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>JUnit 5 mein ek test kya hota hai?</summary><div class="qa__a prose"><p>Ek test ek method hai jo ek fact check karta hai aur doosre test ke order pe nahi tikta. JUnit 5 uspe <code>@Test</code> lagata hai aur runner use call karta hai. Is page pe jar nahi hai, isliye method <code>pass</code> lautaata hai aur <code>main</code> use print karta hai. Do facts do methods hain, taaki fail ka naam saaf ho.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Tests independent kyun hone chahiye?</summary><div class="qa__a prose"><p>Runner methods ko kisi bhi order mein chala sakta hai. Jo test doosre ki field padhe, woh shuffle pe fail hota hai chahe logic sahi ho. Har method apne numbers khud rakhta hai. Is page pe zero wala check pehle chala aur phir bhi <code>pass</code> bola. Order report ke liye ho sakta hai. Fact ke liye nahi.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Class aur method ka farak kya hai?</summary><div class="qa__a prose"><p>Class subject ka folder hai, jaise jodne ke checks. Method ek fact hai, jaise <code>2 + 2</code> 4 hai. Do subjects ek class mein mat daalo. Real runner har test pe naya object banata hai taaki fields share na hon. Is page pe fields nahi hain, isliye methods static hain. Shared field order wali bimari wapas laati hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary><code>@Test</code> is page ke Java mein kyun nahi hai?</summary><div class="qa__a prose"><p><code>org.junit.jupiter.api.Test</code> is classpath pe nahi hai, isliye import compile nahi hota. Annotation text fence mein dikhaya gaya hai. <code>main</code> do methods ko call karke <code>pass</code> print karta hai. Yeh runner ka chhota model hai. Jab jar ho, wahi methods <code>@Test</code> se mark honge aur naam wahi fact bolega.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>JUnit 5 mein ek test kya hota hai?</summary><div class="qa__a prose"><p>Ek test ek method hai jise @Test mark karta hai. Runner un methods ko dhoondh kar call karta hai. addsToFour sirf yeh check karta hai ki 2 + 2 expected 4 ke barabar hai. addsZero alag method hai aur 2 + 0 ko expected 2 se compare karta hai. Dono apne numbers khud rakhte hain. Library junit-jupiter 5.11.4 hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Doosra test pehle wale pe kyun nahi tikna chahiye?</summary><div class="qa__a prose"><p>JUnit methods ko kisi bhi order mein chala sakta hai jab tak aap order maango nahi. Jo test sirf tab pass ho jab doosra pehle chale, woh order badalte hi toot jaata hai. Is class mein koi shared field nahi hai. Har test se pehle naya object banta hai, taaki field bache to bhi share na ho. Fact ko order ki zaroorat nahi honi chahiye.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>assertEquals ke arguments kis order mein hote hain?</summary><div class="qa__a prose"><p>Pehle expected, phir actual. assertEquals(4, 2 + 2) mein 4 woh number hai jo aap maangte ho, aur 2 + 2 woh hai jo code nikalta hai. Order ulta ho to failure ka message expected aur actual ko aapas mein badal deta hai. Padhne wala galat number ko sahi samajh baithta hai. Isliye expected hamesha pehli jagah hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Method ka naam test1 kyun nahi rakhte?</summary><div class="qa__a prose"><p>Report wahi naam dikhati hai jo method ka hai. addsToFour padhte hi fact samajh aa jaata hai. test1 aisa naam hai jo body kholne pe majboor karta hai, aur fail ki line yeh nahi kehti ki kaun sa jod toota. Class ka naam subject rakhta hai, jaise AddCheck. Login ke checks usi class mein nahi aate.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../assertions/"><span>Agla</span><strong>Assertions</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Test Frameworks: JUnit 5 &amp; TestNG</a> · Chapter 1 of 6</p>
-      <p class="lede">A test is one method that checks one fact and does not depend on another test's order. Plain Java prints pass, then pass.</p>
+      <p class="lede">In JUnit 5 each fact is one @Test method. addsToFour and addsZero do not read each other's result. The dependency is junit-jupiter 5.11.4.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=test">test</a> <a class="tag" href="../../../search/?tag=method">method</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-one-fact-one-method">One fact, one method</a></li><li><a href="#en-do-not-depend-on-order">Do not depend on order</a></li><li><a href="#en-a-class-is-a-folder-for-one-subject">A class is a folder for one subject</a></li><li><a href="#en-the-real-mark-is-test">The real mark is <code>@Test</code></a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-test-shows-the-method-to-the-runner">@Test shows the method to the runner</a></li><li><a href="#en-the-second-test-does-not-stand-on-the-first">The second test does not stand on the first</a></li><li><a href="#en-the-library-arrives-through-the-pom">The library arrives through the pom</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Two facts in one method mean a failure does not say which fact broke. If the second check needs the first to run first, a shuffle hides the bug. A print you read by eye can let a 4 pass for a 5, because no name says which check it was. An interviewer asks why a test is its own method and why it must not depend on order. Where you'll see this in a real job: a refund check and a fee check live in two methods, so a red line names the broken fact.</p>
+<p>Two facts in one method let the first failure hide the second, and the report shows a single name. A second test that stands on the first result breaks as soon as the order changes. An interviewer asks what <code>@Test</code> marks and why tests do not depend on each other. Where you'll see this in a real job: a refund check and a fee check stay in two methods, so the red line names the fact that broke, and this page does not start these tests.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>A unit test is one method that checks one fact and returns pass or fail on its own. The English term is a test method. JUnit 5 marks that method with <code>@Test</code>. The JUnit jar is not on this classpath, so a plain Java method returns <code>pass</code> itself. The idea is the same. The other test does not read this method's result.</p>
-<p>Tiny example: the fact <code>2 + 2</code> is 4 lives in one method. The fact <code>2 + 0</code> is 2 lives in a second method. Both say <code>pass</code>, even if the second one runs first.</p>
+<p>In JUnit 5 a test is a method that <code>@Test</code> marks. The English name is test method. The runner finds those methods and calls them. Each method checks one fact and keeps its own numbers. The second method does not read the result of the first. Tiny example: <code>addsToFour</code> says <code>assertEquals(4, 2 + 2)</code> holds, and <code>addsZero</code> says <code>assertEquals(2, 2 + 0)</code> holds. They are two separate <code>@Test</code> methods. The library is <code>junit-jupiter</code> <code>5.11.4</code>.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-one-fact-one-method"><a href="#en-one-fact-one-method">One fact, one method</a></h3>
-<p>One method holds one question. <code>addsToFour</code> only asks whether <code>2 + 2</code> is 4. <code>addsZero</code> only asks whether <code>2 + 0</code> is 2. Put both <code>if</code> checks in one method and the first failure hides the second fact. The name cannot say which one broke, because there is only one name. A separate method means a separate report. The runner, or <code>main</code> here, only calls the method and prints the word that came back. The logic stays inside the method. A new fact is a new method, not one more <code>if</code> in the old method.</p>
-<h3 id="en-do-not-depend-on-order"><a href="#en-do-not-depend-on-order">Do not depend on order</a></h3>
-<p>Each method keeps its own numbers. It does not read a field another method wrote. The reason is that JUnit 5 can run methods in any order unless you ask for an order. A test that passes only when it runs second is a broken test. The second program on this page runs the zero check first. The output is still <code>pass</code> then <code>pass</code>. The order changed. The result did not. A TestNG priority number belongs to a later chapter. The rule here is that the fact stands alone. You may want an order so the output is easy to read. That is separate. The fact should not need that order.</p>
-<h3 id="en-a-class-is-a-folder-for-one-subject"><a href="#en-a-class-is-a-folder-for-one-subject">A class is a folder for one subject</a></h3>
-<p>The class name says the subject. <code>TwoChecks</code> holds the add checks. Do not put login checks in the same class. A reader finds the subject from the class name. Real JUnit builds a new object for each test, so fields are not shared. This page has no fields, so the methods are static and <code>main</code> calls them without an object. When you add a field, do not share it between tests. A shared field is the same order bug. Make a helper when both methods use it and the helper does not change the fact. These two methods do not need a helper. They are direct.</p>
-<h3 id="en-the-real-mark-is-test"><a href="#en-the-real-mark-is-test">The real mark is <code>@Test</code></a></h3>
-<p>The real runner finds methods marked <code>@Test</code> and calls them. Our <code>main</code> stands in for that runner, because <code>org.junit.jupiter.api.Test</code> is not on this classpath. The annotation is not imported in the Java file. The text fence below shows the mark. The name should say the fact, not <code>test1</code>. Reading <code>addsToFour</code> tells you what broke. <code>test1</code> forces you to open the body. A display name and tags come later. Here the method name is the report, and the print is <code>pass</code> or <code>fail</code>. A lifecycle step, such as setup before each test, is not needed for these two checks. You will learn that later. There is no setup code here.</p>
-<table><thead><tr><th></th><th>One test method</th><th>A main you read by eye</th><th>TestNG</th></tr></thead><tbody><tr><td>What it is</td><td>One method, one fact, pass or fail</td><td>One <code>main</code> you read by eye</td><td>A second framework, and the test is still a method</td></tr><tr><td>Syntax</td><td><code>@Test</code> on one method</td><td><code>System.out.println</code> and you decide</td><td><code>@Test</code> on a method, with later knobs</td></tr><tr><td>When to use</td><td>When the report should name the fact</td><td>Not while you have no runner</td><td>When the same one-fact rule should live on the other tool</td></tr><tr><td>Speed or memory</td><td>A failure arrives at once with a name</td><td>You have to read the whole print</td><td>The method stays small, and the order knob is separate</td></tr><tr><td>Common pitfall</td><td>Two facts in one method</td><td>Seeing 4 and accepting 5</td><td>Making the fact depend on order</td></tr></tbody></table>
-<p>Pick the test method, because a name plus <code>pass</code> or <code>fail</code> is a report. A <code>main</code> you read by eye fails you when you skip a wrong number. TestNG comes later. It does not change the one-fact rule.</p>
+<h3 id="en-test-shows-the-method-to-the-runner"><a href="#en-test-shows-the-method-to-the-runner">@Test shows the method to the runner</a></h3>
+<p>Without the annotation, a <code>void</code> method is only a method. JUnit does not treat it as a test, because the runner cannot turn every method into a test. The constructor, a helper, and a test can live in the same class. <code>@Test</code> is the mark that says this method is one fact. The import comes from <code>org.junit.jupiter.api.Test</code>. <code>assertEquals</code> comes from <code>org.junit.jupiter.api.Assertions</code>. They are separate because the mark and the compare are two jobs. <code>assertEquals</code> takes the expected value first, then the actual value. <code>assertEquals(4, 2 + 2)</code> means the expected value is 4 and the actual value is <code>2 + 2</code>. When they match, the method passes. When they differ, the method fails and the report shows the method name.</p>
+<p>The class name says the subject. <code>AddCheck</code> holds the addition checks. Do not put login checks in this class. A reader looks for the folder by the class name. The method name says the fact. <code>addsToFour</code> tells you the sum should be 4 before you open the body. <code>test1</code> is a name that forces you to open the body. The report shows the name you put on the method.</p>
+<h3 id="en-the-second-test-does-not-stand-on-the-first"><a href="#en-the-second-test-does-not-stand-on-the-first">The second test does not stand on the first</a></h3>
+<p><code>addsZero</code> keeps its own literals. It does not read a field from <code>addsToFour</code>, because there is no shared field. JUnit 5 builds a new instance of the class before each test, so a field set in one test does not remain for the next. This class has no fields, so the new instance is empty too. The benefit shows up later: if you add a field, the default rule still does not share it. The order is not fixed unless you ask for an order. <code>addsZero</code> can run first or <code>addsToFour</code> can run first, and each assert is its own. A test that passes only when another test ran first is a broken test. You might ask for an order so a person can read the list. That is a different request. The fact should not need that order.</p>
+<p>Put two <code>assertEquals</code> calls in one method and the first failure fails the whole method, and the second assert never runs. The report shows one name. Two methods give two names. That is why a new fact is a new <code>@Test</code>, not another line in the old method.</p>
+<h3 id="en-the-library-arrives-through-the-pom"><a href="#en-the-library-arrives-through-the-pom">The library arrives through the pom</a></h3>
+<p><code>org.junit.jupiter:junit-jupiter:5.11.4</code> is the aggregator. It brings the API, the engine, and params together. The scope is <code>test</code>, because this code should not go into the production jar. Surefire sees this dependency on the test classpath and runs the <code>@Test</code> methods. The version <code>5.11.4</code> is written so today and tomorrow keep the same API. Leave the version empty and the build can move to another release and an import can break. The engine is the runner. The API is the annotations. You do not import the engine in the test. You import <code>@Test</code>.</p>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+  &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+  &lt;version&gt;5.11.4&lt;/version&gt;
+  &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre></figure>
+<p>Lifecycle methods, such as setup before each test, are not required for these two checks. Both methods are direct. When setup is really needed, you add it later. There is no helper here, because <code>2 + 2</code> and <code>2 + 0</code> are the facts themselves.</p>
+<table><thead><tr><th></th><th>Separate @Test</th><th>Two asserts in one method</th></tr></thead><tbody><tr><td>What it is</td><td>One fact, one method</td><td>Two facts, one name</td></tr><tr><td>Syntax</td><td><code>@Test void addsToFour()</code></td><td>Two <code>assertEquals</code> calls in one method</td></tr><tr><td>When to use</td><td>The report should name the fact</td><td>Only when the second fact is useless without the first</td></tr><tr><td>Speed or memory</td><td>Two small calls</td><td>The first failure stops the rest</td></tr><tr><td>Common pitfall</td><td>Letting the second test read the first field</td><td>Using a name such as <code>test1</code></td></tr></tbody></table>
+<p>Choose a separate <code>@Test</code>, because the name of a failure should be the fact that broke. One method hides two questions.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program has two methods. Guess both lines before you read the output.</p>
-<figure class="code"><figcaption><span>TwoChecks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TwoChecks {
-    <span class="tok-k">static</span> String addsToFour() {
-        <span class="tok-k">int</span> actual = <span class="tok-n">2</span> + <span class="tok-n">2</span>;
-        <span class="tok-k">if</span> (actual == <span class="tok-n">4</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
+<p>The class is below. Both methods are <code>@Test</code>. The second does not read the result of the first.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> AddCheck {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> addsToFour() {
+        assertEquals(<span class="tok-n">4</span>, <span class="tok-n">2</span> + <span class="tok-n">2</span>);
     }
 
-    <span class="tok-k">static</span> String addsZero() {
-        <span class="tok-k">int</span> actual = <span class="tok-n">2</span> + <span class="tok-n">0</span>;
-        <span class="tok-k">if</span> (actual == <span class="tok-n">2</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// two independent checks, each returns pass or fail on its own</span>
-        System.out.println(addsToFour());
-        System.out.println(addsZero());
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> addsZero() {
+        assertEquals(<span class="tok-n">2</span>, <span class="tok-n">2</span> + <span class="tok-n">0</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass</code></pre></figure>
-<p><code>addsToFour</code> sees actual 4 and returns <code>pass</code>. <code>addsZero</code> sees actual 2 and returns <code>pass</code>. <code>main</code> only prints those words. The real annotation is text, not an import.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>@Test
-void addsToFour() {
-}
-
-@Test
-void addsZero() {
-}</code></pre></figure>
-<p>The second program runs the zero fact first. Guess whether the lines are still <code>pass</code>, before you read the output.</p>
-<figure class="code"><figcaption><span>OwnFacts.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OwnFacts {
-    <span class="tok-k">static</span> String addsToFour() {
-        <span class="tok-k">if</span> (<span class="tok-n">2</span> + <span class="tok-n">2</span> == <span class="tok-n">4</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">static</span> String addsZero() {
-        <span class="tok-k">if</span> (<span class="tok-n">2</span> + <span class="tok-n">0</span> == <span class="tok-n">2</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the second fact runs first and still passes on its own</span>
-        System.out.println(addsZero());
-        System.out.println(addsToFour());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass</code></pre></figure>
-<p>The order is reversed and the words are the same. The zero method does not read the four method's result. A shuffle does not break them. If the zero method read a field the four method wrote, the first line would depend on order.</p>
-<p>Try it yourself. Both facts sit in one method and the first <code>if</code> fails. What happens to the second fact?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The second fact stays hidden, because the method can return the fail word at the first miss. The name stays one name, so the report does not say which add broke. A separate method returns its own <code>pass</code> or <code>fail</code>, even when the call order changes.</p></div></details>
+<p><code>addsToFour</code> compares expected 4 with <code>2 + 2</code>. <code>addsZero</code> compares expected 2 with <code>2 + 0</code>. The numbers live inside the method. There is no static field.</p>
+<p>The lines below are a lesson sample. Guess the second name.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>addsZero: pass
+addsToFour: pass</code></pre></figure>
+<p>In the sample, <code>addsZero</code> is first. It still passes, because it did not read the result of <code>addsToFour</code>. <code>addsToFour</code> passes too. Reverse the order and both facts still stand on their own assert. This is not a test report from a company.</p>
+<p>Try it yourself. Add a shared field so <code>addsZero</code> reads a result that <code>addsToFour</code> stored. What breaks when the order changes?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The field is set only when addsToFour runs first. If addsZero runs first, the field is empty or old and the assert compares the wrong number. A separate method helps only when each method keeps its own numbers. JUnit builds a new instance per test so a field is not shared.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Putting two facts in one method, so the first failure hides the second.</li><li>Letting the second test read a field the first test wrote, so a new order changes the result.</li><li>Naming the method <code>test1</code>, so the report does not say the fact.</li><li>Importing <code>@Test</code> in the Java file when the jar is not on the classpath.</li><li>Reading a whole <code>main</code> print by eye and calling it pass.</li></ul>
+<ul><li>Putting two facts in one <code>@Test</code>, so the first failure hides the second.</li><li>Letting the second test read a field from the first test.</li><li>Naming the method <code>test1</code>, so the report does not say the fact.</li><li>Writing the actual value first and the expected value second in <code>assertEquals</code>.</li><li>Leaving the <code>junit-jupiter</code> version empty.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>One fact.</strong> One method checks one question and returns <code>pass</code> or <code>fail</code>.</li><li><strong>Alone.</strong> The second test does not read the first result, so order does not matter.</li><li><strong>Name.</strong> <code>addsToFour</code> says the fact. <code>test1</code> forces you to open the body.</li><li><strong><code>@Test</code>.</strong> That is the real mark. On this page <code>main</code> stands in for the runner.</li><li><strong>Class.</strong> One subject, one class. Login and addition do not share a folder.</li></ul>
-<p>The next chapter is Assertions. A check there compares expected and actual, and a wrong number gets a message.</p>
+<ul><li><strong>@Test.</strong> The annotation tells the runner that this method is one fact.</li><li><strong>One fact.</strong> <code>addsToFour</code> checks only <code>assertEquals(4, 2 + 2)</code>.</li><li><strong>Alone.</strong> <code>addsZero</code> does not read the first result, so order does not break it.</li><li><strong>Name.</strong> The method name appears in the report, so the name should say the fact.</li><li><strong>Library.</strong> <code>junit-jupiter</code> <code>5.11.4</code> on the test scope brings the annotations and the engine.</li></ul>
+<p>The next chapter is Assertions. There <code>assertEquals</code> compares expected and actual, and <code>assertThrows</code> requires an exception type.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li><code>addsToFour</code> and <code>addsZero</code> share one method. The first add expects 5 and fails. What does the report say about the second fact?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Nothing, if the method returns at the first failure. The second fact never runs, or if it runs its name does not get its own line. The two facts need two methods, so the zero check returns its own <code>pass</code> or <code>fail</code>.</p></div></details>
-<ol start="2"><li>The zero test passes only when the four test runs first and sets a field. What is wrong?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The test depends on order. JUnit 5 does not promise an order unless you ask. A shuffle fails this test even when the logic is right. The zero method should keep its own <code>2 + 0</code>, with no field from the other test.</p></div></details>
+<ol><li><code>addsToFour</code> and <code>addsZero</code> sit in one method, and the first assert fails. What does the report show?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The report shows one method name. The second assert never runs, because the first failure stops the method there. Which sum broke does not appear on its own line. The two facts should be separate @Test methods, so each one brings its own pass or fail.</p></div></details>
+<ol start="2"><li>Why do you write version <code>5.11.4</code> for <code>junit-jupiter</code> in <code>pom.xml</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Pinning the version keeps the same API today and tomorrow. The junit-jupiter aggregator brings the API, the engine, and params. The scope is test, so this code does not go into the production jar. An empty version lets the build move to another release. @Test comes from that API.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is one test in JUnit 5?</summary><div class="qa__a prose"><p>One test is one method that checks one fact and does not depend on another test's order. JUnit 5 marks it with <code>@Test</code> and the runner calls it. This page has no jar, so the method returns <code>pass</code> and <code>main</code> prints it. Two facts are two methods, so a failure has a clear name.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why should tests be independent?</summary><div class="qa__a prose"><p>The runner can call methods in any order. A test that reads another test's field fails on a shuffle even when the logic is right. Each method keeps its own numbers. On this page the zero check ran first and still said <code>pass</code>. Order can exist so a report is easy to read. The fact should not need it.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What is the difference between the class and the method?</summary><div class="qa__a prose"><p>The class is the folder for a subject, such as the add checks. The method is one fact, such as <code>2 + 2</code> is 4. Do not put two subjects in one class. A real runner builds a new object per test so fields are not shared. This page has no fields, so the methods are static. A shared field brings the order bug back.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is <code>@Test</code> not in the Java on this page?</summary><div class="qa__a prose"><p><code>org.junit.jupiter.api.Test</code> is not on the classpath, so an import does not compile. The annotation is shown in a text fence. <code>main</code> calls the two methods and prints <code>pass</code>. That is a small model of the runner. When the jar is present, the same methods get <code>@Test</code> and the name still says the fact.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>What is a test in JUnit 5?</summary><div class="qa__a prose"><p>A test is a method that @Test marks. The runner finds those methods and calls them. addsToFour only checks that 2 + 2 equals the expected value 4. addsZero is a separate method and compares 2 + 0 with the expected value 2. Each method keeps its own numbers. The library is junit-jupiter 5.11.4.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why should the second test not depend on the first?</summary><div class="qa__a prose"><p>JUnit can run the methods in any order unless you ask for an order. A test that passes only when another test ran first breaks as soon as the order changes. This class has no shared field. A new instance is built before each test, so a field would not be shared either. A fact should not need an order.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is the order of the arguments to assertEquals?</summary><div class="qa__a prose"><p>Expected comes first, then actual. In assertEquals(4, 2 + 2), 4 is the number you require and 2 + 2 is the number the code produces. Reverse the order and the failure message swaps expected and actual. A reader then treats the wrong number as the right one. That is why expected always stays in the first place.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why do you not name the method test1?</summary><div class="qa__a prose"><p>The report shows the name of the method. addsToFour tells you the fact before you open the body. test1 is a name that forces you to open the body, and the fail line does not say which sum broke. The class name holds the subject, such as AddCheck. Login checks do not belong in that class.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../assertions/"><span>Next</span><strong>Assertions</strong></a></nav>
     </div>

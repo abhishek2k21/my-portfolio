@@ -2,179 +2,172 @@
 title: "Page Object"
 slug: page-object
 section: ui-automation
-description: "A page object keeps one page's locators and actions in one class. The test calls the action, not the locator."
-tags: ["page-object", "locator", "action"]
-code: java
+description: "A page object is a class whose locators are fields and whose signIn calls findElement, sendKeys, and click. The test only calls page.signIn."
+tags: ["page-object", "locator", "selenium"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Copy the locator string into every test, and a changed button id becomes an edit in ten places. The test should show the user's job, not an html address. An interviewer asks where the locator lives and why the test method does not hold that string. Where you'll see this in a real job, sign in on the login screen is one method, and the cart total lives in a second class. No browser starts in this chapter, and sign in does not open Chrome.
+If the locator sits inside the test method, every test asks for an edit when the button id changes. If two screens share one class, a login change also disturbs the cart total. An interviewer asks why the test does not see a `By`. Where you'll see this in a real job, `LoginPage` keeps the locators, and the test only calls `page.signIn("Meera")`. The id changes in one file, and the expected value stays in the other file.
 
 ## Definition
 
-A page object is the class that keeps one page's locators and that page's actions in one place. That is the English term: page object. The test calls the action. The test does not hold the locator string.
+A page object is the class that keeps one screen's locators and that screen's actions in one place. That class is called a page object. The constructor takes a `WebDriver`, because the session already exists. Locators are fields. Actions are methods.
 
-A small example is login. `LoginPage.signIn("Meera")` prints `signed-in Meera`. The second class is `CartPage`. `total` returns `40`. The test does not know `css #cart-total`. Both classes sit in one file, and the public class name matches the file.
+The small example is `LoginPage`. `nameField` is `By.id("name")` and `loginButton` is `By.id("login-button")`. `signIn` runs `findElement`, `sendKeys`, and `click` on those fields. Inside the test method there is only `page.signIn("Meera")`.
 
 ## How it works
 
-### One page, one class
+### Fields are locators, methods are the job
 
-One screen's fields and buttons stay in that class. A login page holds the name, the password, and the button. This lesson shows only `signIn`, so the idea fits in one method. The method name is in the user's language. `signIn` is right. `clickCssName` is wrong, because it speaks html. While you read the test, you should see the job, not the DOM. If the name is html, the page object has lost its job.
+A locator is a `By` field, not a fresh string written inside the method. The field exists so two methods do not write the same button two ways. `nameField` and `loginButton` are `final`, because that address does not change on this screen. When it changes, one assignment changes. `signIn` finds the name field first, fills the name with `sendKeys`, then finds the login button and calls `click`. The order is the order the user follows: the name, then the button. The method is named `signIn`, not `clickByIdLoginButton`. The test does not need the HTML name. The test needs the job.
 
-Inside the class the locator is a local string. `signIn` checks that the string starts with `css ` and that the name is not empty. Then it returns `signed-in` joined with the name. The test method never sees this string. It only writes `LoginPage.signIn("Meera")`. When the id changes tomorrow, you change one class. Ten tests that pasted the string would change in ten places. That is the saving. No browser starts in this chapter. `signIn` does not open a window. This is not command output. The print is the lesson's fixed result.
+`findElement` stays inside the page class. The test does not call it. The reason for the split is that the id is a product decision and the expected value is a check decision. If both land in one method, the failure line does not say whether the button moved or the name was wrong. The page class knows the button's address. The test knows that Meera signs in.
 
-### The test does not hold the locator
+### The constructor takes the driver, it does not build one
 
-The public class name matches the file. In `LoginSign.java` the public class is `LoginSign`. `LoginPage` is not public, so it can live in that same file. Java allows one public type in a file. Make the page class public as well and the second public class in that file will not compile. In this lesson both are together so you can read where the string is and where the test is. The word `css` does not appear in the test class's `main`.
+`public LoginPage(WebDriver driver)` stores the session in a field. The page does not call `new ChromeDriver` itself. The session was the setup chapter's job. The page uses that session. If the constructor builds its own driver, every `new LoginPage` opens a new browser, and the test's `quit` can land on the wrong process. One test builds one driver, then gives that same driver to every page it needs. Two pages share one session, because the user also walks from login to the cart in one window.
 
-The split exists so the kind of change stays different. A changed button id changes the page class. A changed expected name changes the test. If both live in one method, every small design change also touches the test. A reviewer should be able to see the difference. The locator line is in the page class. The name line is in the test. No browser starts from these lines.
+The field is `private`. The test cannot poke `driver` from outside the page. The locator fields are `private` too. The test cannot call `findElement` on `nameField` directly. If the field is public, the test grabs the `By` from old habit, and the page object's gain is gone. The action method is the only door out.
 
-### A second page is a second class
+### The test only calls signIn
 
-A cart is not a login. Do not put its total on the login method. `CartPage` is a second class. `total` keeps the locator `css #cart-total` inside the class and returns the lesson value `40`. The test prints `CartPage.total()`. It does not know the address of the field. If the total is wrong, you open the page class. The test does not need to hunt for the locator. `40` is not a sum the test computes. The page class knows the number. The test only asks for the number.
+```java
+void meeraSignsIn(WebDriver driver) {
+    LoginPage page = new LoginPage(driver);
+    page.signIn("Meera");
+}
+```
 
-Put the whole app in one class and that class owns every screen. Change the login button and the cart methods shift in the same file. Two classes exist so a change on two screens stays separate. In this file the public class is `CartTotal`. `CartPage` is in the same file, and it is not public. That is the same rule as the login file.
+This method has no `By`. It has no `sendKeys`. It has no `click`. It only has `page.signIn("Meera")`. `new LoginPage(driver)` gives the page the session, and that is not the action. If the id changes from `login-button` to `sign-in`, the edit is in the `LoginPage` field. `meeraSignsIn` stays as it is, because Meera's name did not change. That is the cheap change. The reverse split is expensive: if every test keeps its own copy of `By.id("login-button")`, one id breaks ten files.
 
-### Work hidden inside the action
+The second screen is a second class. Do not keep the cart total on `LoginPage`. The cart locator lives in the cart class, and the login locator lives in the login class. When one class knows two screens, `signIn` and `total` become one list, and a new person keeps searching. The class name should be the screen name.
 
-On a real driver, `signIn` would hold the locator, the wait, and the click. The wait was the previous chapter. An if is enough here, because no browser starts. The idea is that those three things stay outside the test. The test reads `signed-in Meera`. It does not read which div that was. An empty name can make the method return `stay`. In this program the name is `Meera`, so that path does not run. You can see that the action returns a result, not a locator.
+### The expected value does not go in the page class
 
-Keep the page class small. One method does one job. `signIn` signs in. The total is a different method, on a different page. If one method both prints the locator and computes the total, the test is looking at html again. The return value should be in the user's language. `signed-in Meera` tells you who got in. `css #name` does not.
+`signIn` sends the name and presses the button. It does not decide that Meera is the right expected value. The expected value belongs to the test, or to the assert in the flow chapter. Give the expected value to the page and every new name changes the page class. Give the page the action. Let the test compare the result. The test method in this chapter does not even assert, so the split stays visible: the test asks the page for the job, and the page asks the driver for the element.
 
-| | Page class | Locator in the test |
+A blank name can also be the page's decision, such as refusing a blank before `sendKeys`. That rule belongs to the screen, not to a copy in the test. Even then, do not turn the test into a skip to hide the blank. That belongs to the data chapter. Here the point is that the rule stays in one place.
+
+| | Page class | Test method |
 | --- | --- | --- |
-| What it is | One page's locators and actions | The string pasted into every test |
-| Syntax | `LoginPage.signIn("Meera")` | `css #name` inside the test |
-| When to use | When more than one test touches that page | Do not keep it there in this lesson |
-| Speed or memory | The string is in one place, one edit | The same string in every test, on every edit |
-| Common pitfall | Putting the whole app in one class | A changed id breaks ten tests |
+| What it is | One screen's locators and actions | The call that does the job |
+| Syntax | `driver.findElement(nameField).sendKeys(who)` | `page.signIn("Meera")` |
+| When you use it | The id or the button changes | The expected name changes |
+| Speed or memory | One edit, and the other tests survive | A copied locator in every file means every file changes |
+| Common pitfall | Putting the expected text in the page | Writing `By.id` straight into the test |
 
-Pick the page class. The test calls the action and does not hold the locator string. The id changes in one place.
+Pick the page class for the locator, because one id change should fit in one field. The test keeps `page.signIn("Meera")`, not a `By`.
 
 ## Example
 
-The first program signs Meera in. Guess the print before you read it.
+`LoginPage` shows the constructor, the fields, and `signIn` together.
 
-```java LoginSign.java run
-class LoginPage {
-    static String signIn(String name) {
-        String locator = "css #name";
-        if (locator.startsWith("css ") && name.length() > 0) {
-            return "signed-in " + name;
-        }
-        return "stay";
+```java
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class LoginPage {
+    private final WebDriver driver;
+    private final By nameField = By.id("name");
+    private final By loginButton = By.id("login-button");
+
+    public LoginPage(WebDriver driver) {
+        this.driver = driver;
     }
-}
 
-public class LoginSign {
-    public static void main(String[] args) {
-        // the test calls signIn and does not hold the locator
-        System.out.println(LoginPage.signIn("Meera"));
+    public void signIn(String who) {
+        // type the name, then press the login button
+        driver.findElement(nameField).sendKeys(who);
+        driver.findElement(loginButton).click();
     }
 }
 ```
 
-**Expected output**
+The test is a separate class. Its method asks the page for one job.
+
+```java
+import org.openqa.selenium.WebDriver;
+
+public class LoginCheck {
+    void meeraSignsIn(WebDriver driver) {
+        LoginPage page = new LoginPage(driver);
+        page.signIn("Meera");
+    }
+}
+```
+
+Which two calls does `signIn("Meera")` make inside? Guess first. The lines below are a sample of those calls.
 
 ```output
-signed-in Meera
+sendKeys Meera
+click login-button
 ```
 
-`LoginPage` holds the locator. The name `Meera` is not empty, and the string starts with `css `, so the return is `signed-in Meera`. `LoginSign` only makes the call. Its `main` has no locator word. No browser started. This is not command output.
+`meeraSignsIn` did not write a `By`. It gave `LoginPage` the same `driver` the session has, then called `signIn("Meera")`. `signIn` called `findElement` on `nameField` and `sendKeys("Meera")`, then called `findElement` on `loginButton` and `click`. When the id changes, the `loginButton` field changes. The line in the test method stays.
 
-The second program asks for the cart total. Guess the number before you read it. Also look at whether the test knows the locator.
-
-```java CartTotal.java run
-class CartPage {
-    static int total() {
-        String locator = "css #cart-total";
-        int price = 40;
-        if (locator.equals("css #cart-total")) {
-            return price;
-        }
-        return 0;
-    }
-}
-
-public class CartTotal {
-    public static void main(String[] args) {
-        // the test prints the total and does not know the locator
-        System.out.println(CartPage.total());
-    }
-}
-```
-
-**Expected output**
-
-```output
-40
-```
-
-`CartPage.total` matches the locator and returns `40`. `CartTotal` prints that number. The public class's `main` has no `css`. The second screen is a second class. The login page is not in this file. No browser starts. `40` is the lesson total, not a bill from a live cart.
-
-Try it yourself. What does `signIn("")` return, and where does the locator stay?
+Try it yourself. `login-button` changes to `sign-in`. Which file is edited, `LoginPage` or `LoginCheck`?
 
 :::answer
-`stay`. The name length is 0, so the `signed-in` return does not run. The locator still stays inside `LoginPage`. The test still does not hold it. An empty name is the page class's decision, not the test's.
+The `loginButton` field in `LoginPage` is edited, to `By.id("sign-in")`. `LoginCheck` is not edited, because it only has `page.signIn("Meera")`. That method does not know the id. The cart screen is not part of this edit, because its locator lives in another class.
 :::
 
 ## Common mistakes
 
-- Writing `css #name` inside the test method, instead of in the page class.
-- Naming the method `clickCssName`, so the test reads html.
-- Putting the cart total on `LoginPage`. Two screens get tangled in one class.
-- Making both classes public. One file allows one public type.
-- Treating `signIn` as a browser start. This chapter opens no window.
+- Writing `By.id("login-button")` inside the test method, instead of in the page field.
+- Naming the method `clickByIdLoginButton`, so the test reads HTML.
+- Calling `new ChromeDriver` in the constructor, so every page opens a new session.
+- Leaving the locator field public, so the test calls `findElement` itself.
+- Keeping the cart total on `LoginPage`. Two screens get tangled in one class.
 
 ## Summary
 
-- **One class.** A page object keeps one page's locators and actions in one class.
-- **The test's job.** The test calls `signIn`. It does not hold the locator string.
-- **Meera.** `LoginPage.signIn("Meera")` prints `signed-in Meera`.
-- **Second page.** `CartPage.total` returns `40`, and the test does not know `css #cart-total`.
-- **One public.** The public class name matches the file. The page class in that file is not public.
+- **One screen.** A page object keeps that screen's locators and actions in one class.
+- **Fields.** `nameField` and `loginButton` are `By.id` fields, not a fresh string inside the method.
+- **signIn.** `signIn` runs `findElement`, `sendKeys`, and `click` in that order.
+- **Test.** `meeraSignsIn` only calls `page.signIn("Meera")`.
+- **Driver.** The constructor takes the session. It does not build a `ChromeDriver` itself.
 
-The next chapter is A Selenium Flow. There one check runs from the session through quit.
+The next chapter is A Selenium Flow, where one class runs from the session through `getText`.
 
 ## Practice
 
-1. Which class holds `css #name`, `LoginSign` or `LoginPage`? What does the test print?
+1. Which class holds `By.id("name")`, and what does the test call?
 
 :::answer
-The locator is in `LoginPage`. `LoginSign` only calls `signIn("Meera")` and prints `signed-in Meera`. That string is not in the public class's main. When the id changes, the edit is in the page class.
+`By.id("name")` is the `nameField` field on `LoginPage`. The test calls `page.signIn("Meera")`. The method in `LoginCheck` has no `findElement`. When the id changes, the edit is in the field, not in the test line.
 :::
 
-2. Why does the cart test print `40` without knowing the locator?
+2. Why does the page constructor take a `WebDriver`, instead of building a `ChromeDriver` itself?
 
 :::answer
-`CartPage.total` keeps the locator inside the class and returns the lesson value `40`. `CartTotal` only prints that number. The test does not know `css #cart-total`. If the total is wrong, you open the page class, not the test.
+The session already exists, and one test keeps one driver. The page uses that driver so login and the next page share one window. If the constructor calls `new ChromeDriver`, every page opens a new process, and `quit` can land on the wrong session. The driver belongs to the test. The page uses it.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is a page object?
+What does a page object keep, and what does the test keep?
 ---
-A page object is a class that keeps one page's locators and that page's actions. The test calls the action, such as signIn. The test does not hold the locator string. When the id changes, one class changes, not every test. The method name sounds like the user's job, not like html.
+A page object keeps one screen's `By` fields and the action methods. `LoginPage.signIn` runs `findElement`, `sendKeys`, and `click`. The test only calls `page.signIn("Meera")`. When the id changes, one field on the page changes. The test does not change until Meera's job changes.
 :::
 
 :::qa
-Why does the test not hold the locator?
+Why are locators fields, not strings inside the method?
 ---
-The locator stays inside the page class so a design change is in one place. The test keeps the expected result, such as signed-in Meera or a total of 40. If the string is in the test, every copy breaks when the id changes. A reviewer should also see that the locator line and the result line are separate.
+If two methods write the same button as two strings, one id change can miss one of the edits. A field is one assignment. `nameField` and `loginButton` are `final`, because the address is part of the screen. `signIn` uses those fields. The test never sees the fields, so they are private.
 :::
 
 :::qa
-Why are login and cart different classes?
+Why does the constructor take the driver?
 ---
-They are two screens. Put the cart total on the login method and one class owns the whole app. Change the login button and the cart methods shift in the same file. A separate class means a separate change. In this lesson each page class sits with the public test class in its own file.
+`new LoginPage(driver)` stores the existing session on the page. The page does not call `new ChromeDriver`, because a new driver is a new process. One test opens one session and gives that same driver to every page it needs. The user also moves from one screen to the next in one window. Two drivers are two windows.
 :::
 
 :::qa
-Why does the public class name match the file?
+Why not keep two screens in one class?
 ---
-Java keeps one public type in a source file, and that name has to match the file name. The page class is not public, so it can stay in the same file. Make both public and the file will not compile. No browser starts in this chapter. The classes only return the lesson result.
+The login locator and the cart total are different screens. When one class knows both, `signIn` and `total` become one list. A login id change then shows up in the cart file during review. Let `LoginPage` keep login. Let the cart class keep the cart. The test calls both, and it does not store both.
 :::

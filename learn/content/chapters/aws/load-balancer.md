@@ -22,7 +22,7 @@ Chhota example ka naam `demo-orders-tg` placeholder hai. Protocol HTTP hai, port
 
 ### Ek front door
 
-Agar user seedha ek EC2 IP pe aaye to ek machine down hone pe traffic ruk jaata hai. Balancer beech mein hota hai. Demo order service mein `/health` tabhi kaam karega jab app woh path sach mein serve kare. Sample mein instance id nahi hai. Target register baad ka step hai. Main `i-` se id invent nahi karunga. Pehle group ka shape samjho: protocol, port, health check. Docs [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html) pe field naam check karo.
+Agar user seedha ek EC2 IP pe aaye to ek machine down hone pe traffic ruk jaata hai. Balancer beech mein hota hai. Demo order service mein `/health` tabhi kaam karega jab app woh path sach mein serve kare. Sample mein instance id nahi hai. Target register baad ka step hai. Sample `i-` se koi id nahi rakhta. Pehle group ka shape samjho: protocol, port, health check. Docs [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html) pe field naam check karo.
 
 Protocol HTTP aur port `80` sample choices hain. HTTPS baad mein certificate ke saath aata hai. Certificate ARN account id maangta hai, isliye yahan nahi hai. `demo-orders-tg` kisi company ka group nahi hai. Apna naam rakho jab banao.
 
@@ -138,7 +138,7 @@ Jab /health hamesha 200 return kare, chahe app tooti ho. Tab balancer toote targ
 :::qa
 Balancer ARN sample mein kyun nahi hai?
 ---
-Load balancer ARN mein account id hoti hai. Main use invent nahi karta. Sample target group tak rukta hai: naam, protocol, port, health path, counts, aur matcher. Subnet ids bhi gayab hain. Pehle VPC, phir subnets, phir balancer. Certificate ARN bhi yahan nahi hai, kyunki woh bhi account id maangta hai. Apna ARN console se dekho, is page pe paste mat karna.
+Load balancer ARN mein account id hoti hai. Sample use nahi rakhta. Sample target group tak rukta hai: naam, protocol, port, health path, counts, aur matcher. Subnet ids bhi gayab hain. Pehle VPC, phir subnets, phir balancer. Certificate ARN bhi yahan nahi hai, kyunki woh bhi account id maangta hai. Apna ARN console se dekho, is page pe paste mat karna.
 :::
 
 :::qa

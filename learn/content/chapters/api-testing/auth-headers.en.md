@@ -2,172 +2,171 @@
 title: "Auth Headers"
 slug: auth-headers
 section: api-testing
-description: "An auth header carries a token the server already trusts. A missing header is 401, and a wrong token is 401. The test does not print the token."
+description: "The Authorization header carries the token with the request. A missing header and a wrong token both come back as status 401."
 tags: ["auth", "header"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Without the header the request still looks as if it reached the card, and you can treat it as 200. The server does not know that request, so the answer should be 401. A wrong token is 401 too, because the trust sits on the value that was already known. The test does not write that value on the screen. Where you'll see this in a real job: a copy of the token stays in the report, so this page prints only 200 or 401, and the lesson token desk-40 is not a production secret.
+Without the header the request still reaches the card, and you can treat it as a 200. The server cannot tell who the caller is, so the answer should be 401. A wrong token is 401 too, because the trust sits on the value that was already accepted. If you write only the number, the developer does not know whether to add the header or to change the value. Where you'll see this in a real job, a copy of the token stays in the report, so the test prints the status and not the token value. An interviewer asks why a missing header is not a 500.
 
 ## Definition
 
-An auth header is the line that carries a token with the request. The English term is Authorization header. The token is a value the server already trusts. If the header is missing, the status is 401. If the token is wrong, the status is 401. If the header is Authorization and the token matches the lesson value, the status is 200. Tiny example: when the header is present and the token is desk-40, the line is 200. A null header prints 401. A wrong token also prints 401. The test does not print the token value. desk-40 is a lesson token, not a production secret.
+An auth header is the line that carries the token with the request. The English term is the Authorization header. The token is the value the server already trusts. The test does not create a new trust. It checks that the header is present and that the value matches that trusted token.
+
+A small example, `.header("Authorization", "Bearer desk-40")`, asks for status 200. desk-40 is a lesson token. If the header is missing, the sample status is 401. If the token is wrong, the sample status is 401. The number is the same. The row is different. `Bearer` is the scheme word that comes before the token.
 
 ## How it works
 
-### The trust already exists, and the test does not create it
+### The header first, the body after
 
-The server does not invent the token inside this request. Something already trusts that value. The test checks the trust. It does not create a new one. On this page the trusted value is desk-40. It is a lesson token. It is not a production secret. Do not leave it in a report, a log, or a screenshot, even though the value is fake. The habit is the one you will use on a real token. The program compares and prints only the status. `println` does not touch the token. The output is 200 or 401, not desk-40.
+The `header` call sits on `given()`, because the header is fixed before the call. `when().get("/cards/1")` runs after the header is already on the request. `then().statusCode(200)` runs when the server has accepted that token. Do not write the header on `then()`. Then reads the response. The header is part of the request.
 
-The header name is Authorization. Any other name, or null, counts as missing. On a missing header the server cannot identify the request, so the status is 401. 401 is the client family. The server did not break. The client did not send the thing the server trusts. 404 is about an id. 401 is about identity. Do not put them on one ticket.
+The name must be `Authorization`. Any other name, such as `Auth`, is missing as far as the server is concerned. The server looks up that name in its list. On the wrong name it never reads the token. Put the name right first, then the value. One space sits between `Bearer` and the token. Without the space the server cannot split the scheme from the value, and 401 can arrive even when the token is right. The sample writes the space: `Bearer desk-40`.
 
-### A wrong token is also 401, and it is a different row
+The server does not invent the token inside this request. Someone already trusts that value. The test checks that trust. A match does not mean you write the token to `log()` or to `System.out`. A print lands in the log, and the log gets shared. The assert only needs to know whether the status was 200 or 401. Write the value on the screen when you are teaching the header line on purpose, not in the output fence.
 
-If the header is present and the token is not desk-40, the status is still 401. The number is the same. The row is not. On a missing header you say the header was absent. On a wrong token you say the header was there and the value was not in the trusted list. If you write only 401, the developer does not know whether to add the header or to change the value. The second program sends a null header first, then Authorization with a wrong token. Both lines are 401. The token text does not appear in the output. The word `wrong` is in the source for the compare, not for the print.
+### A missing header is 401
 
-The first program returns 200 only when the name is Authorization and the token is desk-40. Both conditions are required together. A right name with a wrong token is not 200. A right token with a null name is not 200 either. The order is name first, then value. Reverse that and a null token becomes a message about the wrong header. In this code both paths return 401, and the message is one number. The prose keeps the row name.
+If the header call is absent, `Authorization` never arrives on the request. The server cannot tell who the caller is. The status is 401. 401 is the client family. The server did not break. The client did not send the thing the server trusts. 404 is about the id. 500 is a server failure. 401 is about identity. Do not write a missing header as 500, or the developer will hunt a desk crash and skip the header on the form.
 
-### The lesson value is in the source, not on the screen
+The test for this row asks for `statusCode(401)`. If 401 arrives, this test passes, because that was expected. If 200 arrives, this test fails, because the card should not be returned without the header. Pass does not mean the header is fine. On this row, pass means the server sent the right reject. Do not join the two results into one word.
 
-desk-40 is in the source because the compare needs a value. It is not a production secret. If it were a real key, the file would keep it in git. The lesson value is short and obvious, so nobody copies it and treats it as live. The test still does not print it. The reason is that a print lands in a log. A log gets shared. It is enough to say whether Authorization was present. Write the value only when it is the lesson word and you are teaching it on purpose. The output fence does not contain the value.
+### A wrong token is also 401, on a different row
 
-The build does not call a server. No socket opens. `allow` takes two strings and returns a number. A real server matches the token against its own store. Here the store is one literal. The result stays the same on every machine.
+If the header is present and the value is not the trusted token, the status is 401 again. The number is the same, and the fix differs. On missing, you add the header. On a wrong token, you change the value, not the name. If you write only 401, the developer does not know which line to open. Name the row in the report: missing header, or wrong token. The second test asks for `statusCode(401)` together with `header("Authorization", "Bearer wrong")`.
+
+`wrong` is the bad token in the sample. Do not leave it in the output when the log is shared. It lives in the source so the test has a different value. If it does not match the trusted value, 401 is right. If it matches, that test is wrong, because you turned the bad value into the trusted one. Do not read both strings from one variable, or the wrong-token row will also send desk-40 and you will see 200 instead of 401.
+
+The gap between 401 and 200 should be the first line of the report. A tester often reads the name in the body and forgets the header. The name Meera can still arrive when the header is missing, if an old copy stayed in the body. Status 401 does not let that copy become a pass. Check the header first, then the body. The wrong order shows a paid card for a request the server does not know.
 
 | | Missing header | Wrong token |
 | --- | --- | --- |
-| What it is | Authorization never arrived | The name is right and the value is not trusted |
-| Syntax | header null, status `401` | token does not match, status `401` |
-| When to use | When the request has no header | When the header is present and the value differs |
-| Speed or memory | One null check | One `equals`, and the value is not printed |
+| What it is | `Authorization` never arrived | The name is right, and the value is not trusted |
+| Syntax | no header call, `statusCode(401)` | `Bearer wrong`, `statusCode(401)` |
+| When to use | When the request has no header at all | When the header is present and the value differs |
+| Speed or memory | One request, rejected before the body | One request, then a value compare |
 | Common pitfall | Calling 401 a 500 | Writing the token into the output |
 
-Pick both rows, because the number 401 is the same and the fix is not. On a missing header, add the header. On a wrong value, change the token, and do not print it.
+Pick both rows, because the number 401 is the same and the fix differs. On missing, add the header. On a wrong value, change the token, and do not print it.
 
 ## Example
 
-The first program sends the header Authorization and the lesson token. Before the output, guess whether the line is 200 or 401, and whether the token is printed.
+The first chain reads the card with the header and asks for 200.
 
-```java LessonAuth.java run
-public class LessonAuth {
-    static int allow(String headerName, String token) {
-        if (headerName == null || !headerName.equals("Authorization")) {
-            return 401;
-        }
-        if (token == null || !token.equals("desk-40")) {
-            return 401;
-        }
-        return 200;
-    }
+```java
+import static io.restassured.RestAssured.given;
 
-    public static void main(String[] args) {
-        // lesson token desk-40 is not printed; it is not a production secret
-        System.out.println(allow("Authorization", "desk-40"));
+import org.junit.jupiter.api.Test;
+
+class LessonHeaderTest {
+    @Test
+    void bearerTokenIsAccepted() {
+        given().baseUri("https://example.com")
+            .header("Authorization", "Bearer desk-40")
+            .when().get("/cards/1")
+            .then().statusCode(200);
     }
 }
 ```
 
-**Expected output**
+Remove the header and the expected status is 401. Change the token and the expected status is 401 again.
 
-```output
-200
-```
+```java
+import static io.restassured.RestAssured.given;
 
-The name is Authorization and the token matches the lesson value, so the line is 200. The token is not in the output. desk-40 is a lesson token, not a production secret. The build does not call a server.
+import org.junit.jupiter.api.Test;
 
-The second program removes the header first, then sends a wrong token. Before the output, guess which number both lines are.
-
-```java AuthReject.java run
-public class AuthReject {
-    static int allow(String headerName, String token) {
-        if (headerName == null || !headerName.equals("Authorization")) {
-            return 401;
-        }
-        if (token == null || !token.equals("desk-40")) {
-            return 401;
-        }
-        return 200;
+class RejectHeaderTest {
+    @Test
+    void missingHeader() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then().statusCode(401);
     }
 
-    public static void main(String[] args) {
-        // a missing header is 401, and a wrong token is 401; the token is not printed
-        System.out.println(allow(null, "desk-40"));
-        System.out.println(allow("Authorization", "wrong"));
+    @Test
+    void wrongToken() {
+        given().baseUri("https://example.com")
+            .header("Authorization", "Bearer wrong")
+            .when().get("/cards/1")
+            .then().statusCode(401);
     }
 }
 ```
 
-**Expected output**
+The result below is a sample, and this page does not call a server.
 
 ```output
-401
-401
+Bearer desk-40 -> 200
+missing header -> 401
+wrong token -> 401
 ```
 
-The first line is a missing header, so it is 401. The second line has the header and the token is not the trusted value, so it is 401 again. The rows differ. The token text is not in the output.
+The first line passes when the name is `Authorization`, the scheme is `Bearer`, and the value matches the trusted token. The second line asks for 401 when the header is absent. The third line asks for 401 when the header carries the wrong value. The output is not a full dump of the token. It is the row name and the status. The 200 line should not arrive without the header.
 
-Try it yourself. What number arrives when the header is null? What number arrives when Authorization is present and the token is wrong? Why is desk-40 absent from the output?
+Try it yourself. The header is absent, and a separate test sends `Bearer wrong`. What is the expected status for both, and why is the fix different?
 
 :::answer
-Both are 401. The first row is a missing header. The second row is a wrong token. The number is the same and the fix is not. The test does not print the token, so the output is only 401. desk-40 is a lesson token, not a production secret.
+Both expect 401. On the first row you add the header. On the second row you change the value, not the name. The number is the same, so write the row name in the report. Do not call 401 a 500.
 :::
 
 ## Common mistakes
 
 - Calling a missing header a 500. 401 is the client's identity, not a server failure.
 - Treating a wrong token and a missing header as one row, only because the number is 401.
-- Printing the token with `println`. The test does not print the value.
-- Treating desk-40 as a production secret. It is a lesson token.
-- Checking the token and skipping the header name. The name must be Authorization.
+- Deleting the space between `Bearer` and the token.
+- Writing the header on `then()`. The header travels on the request with `given()`.
+- Printing the token in the log. The assert needs the status, not a copy of the value.
 
 ## Summary
 
-- **Header.** Authorization carries a token the server already trusts.
-- **200.** If the name is Authorization and the lesson token matches, the status is 200.
-- **401.** A missing header is 401. A wrong token is 401 too.
-- **No print.** The test does not print the token value. The output is only the status.
-- **Lesson.** desk-40 is a lesson token, not a production secret. The build does not call a server.
+- **Header.** `Authorization` carries the token with the request, after the scheme `Bearer`.
+- **200.** When `Bearer desk-40` matches, the first chain asks for status 200.
+- **Missing.** When the header is absent, the test expects status 401.
+- **Wrong.** When the header is present and the token is wrong, the test expects 401 again.
+- **Separate row.** The number is the same and the fix differs, so the report names the row.
 
-The next chapter is Negative API Cases. A request that is bad on purpose expects a 4xx there, not a 200.
+The next chapter is Negative API Cases. A body that is bad on purpose expects 400 there, not 200.
 
 ## Practice
 
-1. Which status arrives for Authorization and the lesson token, and why is the token absent from the output?
+1. Which status does the `Bearer desk-40` chain ask for, and which call sets the header?
 
 :::answer
-The status is 200, because the name is Authorization and the token matches the lesson value. The token is not in the output, because the test does not print it. desk-40 is a lesson token, not a production secret. The compare is in the source, not on the screen.
+The chain asks for status 200. The header sits on `given()`, through `header("Authorization", "Bearer desk-40")`. `when()` sends the GET after that. `then()` checks the status. The header is not part of then.
 :::
 
-2. Which statuses arrive for a missing header and a wrong token?
+2. Which status do the missing header and `Bearer wrong` expect?
 
 :::answer
-Both are 401. The first line has a null header. The second line has the right name and a token that is not the trusted value. The number is the same and the rows differ. Do not call 401 a 500.
+Both tests write `statusCode(401)`. The first test does not call `header` at all. The second test sends the header, and the value is not the trusted token. A 401 is a pass on these rows. A 200 is a fail on these rows.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does an auth header carry?
+What does the Authorization header carry?
 ---
-An auth header carries a token the server already trusts. On this page the name is Authorization. The test does not create a new trust. It checks that the header is present and that the value matches the lesson token. On a match the status is 200. The build does not call a server.
+The Authorization header carries the token the server already trusts. On this page the name is `Authorization` and the value is `Bearer desk-40`. The test does not create a new trust. It checks that the header is present and whether the status is 200. The header sits on `given()`, not on the response.
 :::
 
 :::qa
 Why are a missing header and a wrong token both 401?
 ---
-On a missing header the server cannot identify the request. On a wrong token the header is present and the value is not in the trusted list. Both are client mistakes, so the status is 401, not 500. The number is the same and the fix is not. Write the row name in the report, not only 401.
+On a missing header the server cannot tell who the caller is. On a wrong token the header is present and the value is not in the trusted list. Both are client mistakes, so the status is 401, not 500. The number is the same and the fix differs. Add the header when it is missing. Change the token when the value is wrong. Name the row in the report.
 :::
 
 :::qa
-Why does the test not print the token?
+Why is `Bearer` written before the token?
 ---
-A print lands in a log, and a log gets shared. The test only needs to know whether the header was present and whether the value matched. The output is 200 or 401. desk-40 is a lesson token, not a production secret, and it is still not written on the screen. The same habit should hold for a real key.
+`Bearer` is the scheme word. The server splits the scheme and the token on the space. Without the space it cannot read the value, and 401 can arrive even with the right token. The first chain in the sample writes `Bearer desk-40`. A wrong scheme, such as the token alone, can be a separate reject. The name `Authorization` has to be right too.
 :::
 
 :::qa
-Why is desk-40 not a production secret?
+Why does the test not write the token in the log?
 ---
-desk-40 is the lesson token on this page so the compare has a value. It is not a key from a live store. Do not treat it like a real secret in git, and do not write it in the output. If the value were real, it would stay in the file history. The lesson value is short so nobody copies it and treats it as live.
+The log gets shared, and a copy of the token travels with that share. The assert needs the status: 200 or 401. The value stays in the source for the compare. The output fence keeps the row name and the status, not a dump of the token. The same habit applies to a live value. Whether the header was present is enough for the report when the status is clear.
 :::

@@ -81,8 +81,6 @@ Final history should not show `mvn`. The sizes are examples. The text below is e
 docker history demo-api:1
 ```
 
-The text below is example output, not a live server.
-
 ```output
 IMAGE          CREATED BY                                      SIZE
 abc123def456   ENTRYPOINT ["java" "-jar" "app.jar"]            0B

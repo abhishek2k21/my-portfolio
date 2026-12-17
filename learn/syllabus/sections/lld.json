@@ -14,10 +14,27 @@
       "status": "ready"
     },
     {
-      "slug": "solid",
-      "title": "SOLID ke paanch letters",
-      "summary": "Check alag hai, receipt alag hai, aur checkout interface pe depend karta hai.",
-      "summaryEn": "The check is separate from the receipt, and checkout depends on an interface.",
+      "slug": "srp-ocp",
+      "title": "SRP aur OCP",
+      "titleEn": "SRP and OCP",
+      "summary": "Amount check alag hai, receipt alag hai, aur nayi lane nayi class hai.",
+      "summaryEn": "The amount check is separate, the receipt is separate, and a new lane is a new class.",
+      "status": "ready"
+    },
+    {
+      "slug": "lsp",
+      "title": "LSP",
+      "titleEn": "LSP",
+      "summary": "Parent type ka caller child se surprise nahi hona chahiye.",
+      "summaryEn": "A caller that holds the parent type should not be surprised by the child.",
+      "status": "ready"
+    },
+    {
+      "slug": "isp-dip",
+      "title": "ISP aur DIP",
+      "titleEn": "ISP and DIP",
+      "summary": "PayPort chhota interface hai. Checkout usi pe depend karta hai.",
+      "summaryEn": "PayPort is a small interface. Checkout depends on it.",
       "status": "ready"
     },
     {

@@ -34,6 +34,17 @@ Family pehla filter hai, exact code doosra. 200 found hai. 404 missing hai. 400 
 
 Programs socket nahi kholte. `FoundCard` chhoti list rakhta hai jisme id 1 hai. Id mil jaaye to method 200 lautaata hai. Id 9 loop ke baad bhi na mile to method 404 lautaata hai. `BlankName` string dekhta hai. `isBlank` khaali string pe true hai, aur sirf spaces pe bhi true hai, kyunki space bhi character hai aur naam nahi. Program khaali string bhejta hai, isliye 400 aata hai. Yeh 404 nahi hai, kyunki field maujood hai aur letters nahi hain. Numbers method ke andar hain. Build kisi server ko call nahi karti. Asli call host down ho to alag code de sakti hai, aur lesson badal jaata. Model woh faisla hai jo har machine pe same lines deta hai. Jo tool request bhejta hai, woh baad ke chapter mein aayega. Yahan family number ko group karti hai, body se pehle. 5xx ka program yahan nahi chalta, kyunki desk ko todne ka code nahi likha. Rule yeh hai ki 400 ko 500 mat kaho.
 
+Request ki ek copy curl hai. GET path `/cards/1` padhta hai.
+
+```sh
+curl -i https://example.com/cards/1
+```
+
+```output
+HTTP/1.1 200
+{"name":"Meera"}
+```
+
 | | 2xx | 4xx | 5xx |
 | --- | --- | --- | --- |
 | Kya hai | Server ne request accept kar li | Client ne woh bheja jise server reject karta hai | Server khud fail hua |
@@ -162,7 +173,7 @@ Missing id 404 kyun hai, 500 kyun nahi?
 :::
 
 :::qa
-Blank naam pe kaun sa code aata hai, aur build call kyun nahi karti?
+Blank naam pe kaun sa code aata hai, aur 404 se yeh alag kyun hai?
 ---
-Blank naam pe 400 aata hai, kyunki client ne khaali field bheji. Yeh 404 nahi hai, kyunki id missing alag galti hai. Build kisi server ko call nahi karti. Numbers method ke andar hain, taaki har machine pe wahi lines aayein aur host down hone se output na badle.
+Blank naam pe 400 aata hai, kyunki client ne khaali field bheji. 404 tab aata hai jab id list mein ho hi nahi. Dono 4xx hain, phir bhi ticket alag hai. 400 form ke field ko dikhata hai. 404 id ki list ko dikhata hai.
 :::

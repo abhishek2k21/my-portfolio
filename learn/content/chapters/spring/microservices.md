@@ -2,150 +2,166 @@
 title: "Microservices"
 slug: microservices
 section: spring
-description: "Microservice ek app hai jo ek kaam aur apna data rakhti hai. Monolith har kaam ek app mein rakhta hai."
-tags: ["microservices", "monolith", "gateway"]
-code: java
+description: "Order app apna data rakhti hai aur pay ko RestClient se call karti hai. Timeout aur bounded retry us call ko rokte hain."
+tags: ["microservices", "restclient", "retry"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Place aur pay ek hi process mein hon to pay ka rukna place ko bhi rok sakta hai. Alag app ek kaam rakhti hai, apna data rakhti hai, aur doosri app se network pe baat karti hai. Pay down ho to caller ek baar rukta hai. Interviewer monolith, apna database, timeout, aur gateway ka farak sunna chahta hai. Asli job mein place `placed` deta hai, pay up ho to `paid` aata hai, aur pay down ho to `stop` aata hai.
+Order aur pay ek hi process mein hon to pay ka atakna order ko bhi rok sakta hai. Alag app apna data rakhti hai aur doosri app se HTTP par baat karti hai. Bina timeout ke woh call der tak latki rehti hai. Interviewer apna database, gateway, aur retry ka farak poochta hai. Asli job mein order JSON `placed` lautata hai, pay JSON `paid` lautata hai, aur fail par retry teen attempts par rukta hai.
 
 ## Definition
 
-Microservice ek app hai jo ek kaam aur us kaam ka data rakhti hai, aur doosri app se network pe baat karti hai. Monolith ek app hai jo har kaam rakhta hai. English mein in dono ko microservice aur monolith kehte hain.
+Microservice ek app hai jo ek kaam karti hai, us kaam ka data khud rakhti hai, aur doosri app se network par baat karti hai. English mein ise microservice kehte hain. Monolith ek app hai jisme order aur pay dono methods ek hi process mein rehte hain. Yahan saajhi boundary HTTP call hai. Order pay ki table par SQL nahi chalata.
 
-Network call hi unke beech ki saajhi boundary hai. Ek doosre ka table nahi likhte.
-
-Chhota example: place `placed` deta hai. Pay up ho to `paid` aata hai. Pay down ho to `stop` aata hai.
+Chhota example: order endpoint `{"orderId":"order-12","status":"placed"}` lautata hai. Pay endpoint `{"orderId":"order-12","status":"paid"}` lautata hai.
 
 ## How it works
 
-### Ek kaam, apna data
+### Har service apna data rakhti hai
 
-Monolith mein place aur pay ek hi app ke methods hain, aur ek hi database hai. Pay ruk jaaye, ya usme bug aa jaaye, to wahi process place ko bhi rok sakti hai. Microservice mein order app sirf orders rakhti hai. Pay app sirf payments rakhti hai. Order ka database order ke tables rakhta hai. Pay ka database pay ke tables rakhta hai. Koi doosre ke table pe SQL nahi chalata.
+Monolith mein order aur pay ek process ke methods hain aur aksar ek hi database hai. Pay ruk jaaye to wahi process order ko bhi rok sakti hai. Microservice mein order app sirf orders rakhti hai. Pay app sirf charges rakhti hai. Order ka database order ki rows rakhta hai. Pay ka database charge ki rows rakhta hai. Koi doosre ki table par `INSERT` nahi karta.
 
-Saajha database isliye galat hai kyunki pay ek column badle to order ki query toot sakti hai. Aapke paas do processes honge aur data ka ek hi owner. Network call hi saajhi boundary rehni chahiye. Order apni row likhta hai. Pay apni row likhta hai. Beech mein sirf ek chhota text jaata hai, placed ke baad charge ka sawal.
+Saajha database isliye bura maalik hai kyunki pay ek column badle to order ki query toot sakti hai. Do processes hon aur data ka ek hi owner ho to boundary dhundhli ho jaati hai. Network call hi saajhi rekha rehni chahiye. Order apni row `placed` ke saath likhta hai. Pay apni row `paid` ke saath likhta hai. Beech mein chhota JSON jaata hai. Koi method `placed` ya `paid` ko sirf `println` se nahi banata. Woh text endpoint ki body hai.
 
-### Timeout, aur stop
+API gateway ek front door hai. Client paanch hosts yaad nahi rakhta. Woh gateway ko call karta hai, aur gateway order ya pay tak request ko aage bhejta hai. Gateway order ki rows ka maalik nahi hai. Woh route karta hai. Data us service ke paas rehta hai jo use likhti hai. Doosra front door bana doge to client ko pata nahi chalega kaun si door sach hai.
 
-`RestClient` woh Spring type hai jo doosri app ko call bhejta hai. `SimpleClientHttpRequestFactory` connect timeout aur read timeout rakhta hai. Connect us host ke liye hai jo socket accept hi na kare. Read us host ke liye hai jo socket accept kare aur bytes kabhi na bheje. Limit poori ho to call khatam hoti hai. Caller `stop` print karta hai. Woh pay ko dobara call nahi karta.
+### Timeout connect aur read alag hain
 
-Dobara call karna, loop mein, outage ko chhupa deta hai aur threads ko wait pe latka deta hai. Program 2 mein koi loop nahi hai. `charge(false)` pay down ka stand-in hai. Koi socket nahi khulta. `stop` ek baar print hota hai aur method return karti hai.
+`SimpleClientHttpRequestFactory` dono waits rakhti hai. `setConnectTimeout(Duration.ofMillis(200))` socket khulne ka wait hai. Pay ka host accept na kare to call 200 milliseconds par fail ho jaati hai, der tak latakne ki jagah. `setReadTimeout(Duration.ofMillis(500))` response ke bytes ka wait hai, connection ke baad. Pay socket accept kar le aur phir body na bheje to call 500 milliseconds par fail ho jaati hai. Dono ko ek number mat banao. Connect fail ka matlab peer mila hi nahi. Read fail ka matlab peer mila aur jawab adhoora raha.
 
-### Gateway ek darwaza hai
+`RestClient.builder()` base URL `http://pay.internal` lagata hai aur `requestFactory(factory)` yahi waits lagata hai. Order `post().uri("/charges")` se charge bhejta hai. `retrieve().body(String.class)` pay ka JSON text lautata hai. Spring Boot 3 yeh `RestClient` apne web stack mein rakhta hai. `FeignClient` bhi wahi HTTP call likh sakta hai. Is chapter ka code `RestClient` hai, kyunki timeout factory par seedha dikhta hai.
 
-Client order ka host aur pay ka host alag se yaad nahi rakhta. Woh ek host call karta hai. Spring Cloud Gateway woh front door hai. Ek route `/orders` ko order app pe bhejta hai. Doosra route `/payments` ko pay app pe bhejta hai. Client ko har host ki list nahi chahiye. Gateway ke peeche apps badal sakti hain, aur client ka URL wahi rehta hai.
+### Andha while outage ko aur bura banata hai
 
-Yeh programs gateway start nahi karte. Program 1 pehle `placed` print karta hai, phir `paid`, kyunki pay up hai. Pehle place, phir charge. Pehle charge karo to aap us card ka paisa le sakte ho jo record hi nahi hua. Program 2 sirf down pay dikhata hai, isliye line `stop` hai. Place ki line us sawal mein nahi hai.
+Pay pehle se fail ho raha ho aur order `while` se turant dubara call kare, to har fail par aur load usi pay par girta hai. Woh extra load outage ko aur bura bana deta hai. Jo service sanbhal nahi pa rahi, use aur requests milti hain. Loop ka koi max nahi hota, isliye callers ki sankhya badhte hi pay aur dabta hai.
 
-| | monolith | microservices |
+Usual practice bounded retry hai, exponential backoff ke saath. `RetryConfig.custom().maxAttempts(3)` teen tries ke baad rukta hai. Pehli call bhi attempt mein ginti hai. `intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))` wait ko 200 milliseconds se shuru karta hai aur multiplier 2 se badhata hai. Beech ka wait agle try se pehle hota hai, turant ke `while` ki tarah nahi. Jitter us wait ko thoda aage peeche karta hai taaki kai callers ki retries ek hi pal par na giren. Ek saath girne se pay ko phir se ek jhatka milta hai. Jitter us jhatke ko failata hai.
+
+| | Monolith | Microservice |
 | --- | --- | --- |
-| Kya hai | Ek app, har kaam, ek database | Ek app, ek kaam, apna database, network call |
-| Syntax | Do methods, ek process | `RestClient` call, alag process |
-| Kab use karo | Place aur pay ek saath badlen | Pay ka data aur release alag rahe |
-| Speed ya memory | Ek process, koi network nahi | Do processes, timeout ke saath ek call |
-| Common pitfall | Pay ka bug place ko bhi rok de | Do apps ek hi database share kar len |
+| Kya hai | Order aur pay ek process | Har app apna kaam aur apna data |
+| Syntax | Ek method doosre method ko call kare | `RestClient` se `POST /charges` |
+| Kab use karo | Ek chhoti app, ek database | Alag release, alag fail |
+| Speed ya memory | Call process ke andar | Network, timeout 200 aur 500 ms |
+| Common pitfall | Pay ruke to order bhi ruke | Andha `while` pay par aur load daale |
 
-Kaun sa chunoon? Jab place aur pay ek saath badlen to ek app rakho, aur jab pay apna data aur apna release maange to alag karo aur call pe timeout rakho taaki down pay `stop` de.
+Alag release chahiye ho to microservice chuno, kyunki har app apna data rakhti hai aur call timeout aur teen attempts par rukti hai.
+
+Yeh page server start nahi karti.
 
 ## Example
 
-Place, phir pay up. Dono lines guess karo.
+Order endpoint kaun sa JSON lautayega, `placed` ya `paid`, yeh pehle guess karo.
 
-```java PlaceAndPay.java run
-public class PlaceAndPay {
-    public static void main(String[] args) {
-        // order places the card; pay is up, so the charge is paid
-        System.out.println(place());
-        System.out.println(charge(true));
-    }
+```java
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-    static String place() {
-        return "placed";
-    }
+record OrderView(String orderId, String status) {}
 
-    static String charge(boolean up) {
-        if (!up) {
-            return "stop";
-        }
-        return "paid";
+@RestController
+class OrderApi {
+    @PostMapping("/orders")
+    OrderView place() {
+        return new OrderView("order-12", "placed");
     }
 }
 ```
 
-**Expected output**
+Neeche ka JSON sample hai, endpoint ki body ka.
 
 ```output
-placed
-paid
+{"orderId":"order-12","status":"placed"}
 ```
 
-Pehli line order app ka jawab hai. Card record ho gaya. Doosri line pay app ka jawab hai, kyunki `charge(true)` up hai. Order pehle hai, charge baad mein. Koi socket nahi khulta. Dono shabd do kaam ke hain, ek process ke do side effects nahi.
+`place` order ki row ka view lautata hai. Status `placed` hai, kyunki pay abhi charge likhega. Yeh `println` ka fixed shabd nahi hai. Yeh woh text hai jo `POST /orders` ki body mein jaata hai. Order apni row ka maalik hai.
 
-Ab pay down hai. Ek line guess karo. Doosri call nahi honi chahiye.
+Ab order pay ko call karta hai. Connect 200 ms hai aur read 500 ms hai. Pay kaun sa JSON lautayega, yeh pehle guess karo.
 
-```java PayDown.java run
-public class PayDown {
-    public static void main(String[] args) {
-        // pay is down, so the caller stops once and does not call again
-        System.out.println(charge(false));
-    }
+```java
+import java.time.Duration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
-    static String charge(boolean up) {
-        if (!up) {
-            return "stop";
-        }
-        return "paid";
+record Charge(String orderId, int amount) {}
+
+class PayCall {
+    String charge() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofMillis(200));
+        factory.setReadTimeout(Duration.ofMillis(500));
+        RestClient pay = RestClient.builder()
+            .baseUrl("http://pay.internal")
+            .requestFactory(factory)
+            .build();
+        return pay.post()
+            .uri("/charges")
+            .body(new Charge("order-12", 100))
+            .retrieve()
+            .body(String.class);
     }
 }
 ```
 
-**Expected output**
-
 ```output
-stop
+{"orderId":"order-12","status":"paid"}
 ```
 
-`charge(false)` turant `stop` return karta hai. Koi loop nahi hai, isliye `stop` ek baar print hota hai. Timeout ka matlab yahi hai: intezaar ki limit poori hui, jawab nahi aaya, caller ruk gaya. `paid` is path pe nahi aata.
+Factory connect aur read alag set karti hai. `RestClient` `http://pay.internal/charges` par `Charge` bhejta hai. Pay apni row likh kar `paid` lautata hai. Order us table ko khud nahi likhta. Socket 200 ms mein na khule, ya body 500 ms mein na aaye, to call fail ho jaati hai.
 
-Khud try karo. Pay down hai aur aap `charge` ko do baar call kar do. Is chapter ka program kya karta hai?
+Retry ka config teen attempts aur backoff dikhata hai.
+
+```java
+import io.github.resilience4j.core.IntervalFunction;
+import io.github.resilience4j.retry.RetryConfig;
+
+RetryConfig config = RetryConfig.custom()
+    .maxAttempts(3)
+    .intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))
+    .build();
+```
+
+`maxAttempts(3)` teen tries ke baad rukta hai. Backoff 200 milliseconds se shuru hota hai aur multiplier 2 se badhta hai. Jitter un waits ko faila deta hai taaki retries ek saath na giren. Andha `while` yeh rukawat nahi rakhta, isliye pay par load badhta rehta hai.
+
+Khud try karo. Pay ki table par order seedha `INSERT` kare to boundary kahan tut jaati hai?
 
 :::answer
-Woh ek baar `stop` print karta hai aur return kar jaata hai. Doosri call nahi hai. Loop outage ko chhupa deta aur threads ko wait pe latka deta. Timeout ke baad jawab `stop` hai. `paid` tab hai jab pay up ho.
+Boundary tab tut jaati hai jab order pay ke data ka maalik ban jaaye. Column badalne par order ki query toot sakti hai. Sahi boundary HTTP hai. Order `RestClient` se `/charges` call karta hai aur pay apni row khud likhta hai. Gateway sirf front door hai. Woh rows ka maalik nahi hai.
 :::
 
 ## Common mistakes
 
-- Do apps ko ek hi database pe rakhna. Column badle to doosri app ki query toot-ti hai.
-- Timeout ke bina call rakhna. Down pay caller ko hamesha ke liye rok sakta hai.
-- Pay down pe loop chalana. Ek `stop` kaafi hai. Doosri call is program mein nahi hai.
-- Charge ko place se pehle karna. Paisa us card ka kat sakta hai jo record hi nahi hua.
-- Client ko har app ka host dena. Gateway ek front door hai. Yeh programs use start nahi karte.
+- Order aur pay ko ek hi database par rakhna, phir column badalne par doosri app ki query tod dena.
+- Connect timeout aur read timeout ko ek hi number samajh lena. Pehla socket hai, doosra body hai.
+- Fail par turant `while` chalana. Woh load pay par aur daalta hai aur outage ko aur bura banata hai.
+- Retry ko bina max attempts ke chhod dena. Teen tries ke baad call rukni chahiye.
+- Gateway ko data ka maalik bana dena. Woh ek front door hai, rows service ke paas rehti hain.
 
 ## Summary
 
-- **Ek kaam.** Microservice ek app hai jo ek job aur uska data rakhti hai. Monolith har job ek app mein rakhta hai.
-- **Apna database.** Order apne tables likhta hai. Pay apne tables likhta hai. SQL saajha nahi hota.
-- **Timeout.** `RestClient` call ki limit hoti hai. Limit ke baad caller `stop` print karta hai.
-- **Ek baar.** Pay down pe loop nahi chalta. `stop` ek line hai.
-- **Gateway.** Spring Cloud Gateway ek front door hai. Client har host yaad nahi rakhta.
+- **Apna data.** Order orders likhta hai aur pay charges likhta hai, kisi doosri table par SQL nahi.
+- **RestClient.** Order `POST /charges` karta hai, connect 200 ms aur read 500 ms ke saath.
+- **JSON.** Order `placed` lautata hai aur pay `paid` lautata hai, dono endpoint ki body hain.
+- **Retry.** `maxAttempts(3)` aur exponential backoff andhe `while` ki jagah rehte hain.
+- **Gateway.** Ek front door client ko route dikhata hai, aur rows ki maalki service ke paas rehti hai.
 
-Agla chapter Low Level Design course hai.
+Agla course Low Level Design hai, jahan chhoti classes aur unke rules likhe jaate hain.
 
 ## Practice
 
-1. `PlaceAndPay` kya print karta hai, aur place charge se pehle kyun hai?
+1. Pay ka host socket accept na kare to kaun sa timeout call ko fail karta hai?
 
 :::answer
-Pehle `placed`, phir `paid`. Order card record karta hai, phir pay up hone pe charge `paid` deta hai. Pehle charge karo to paisa us card ka kat sakta hai jo record nahi hua. Dono lines do apps ke jawab hain. Koi server start nahi hota.
+Connect timeout fail karta hai, `Duration.ofMillis(200)`. Socket khula hi nahi, isliye read timeout ki baari aati hi nahi. Read timeout tab kaam karta hai jab connection ban chuka ho aur body 500 milliseconds mein na aaye. Dono waits `SimpleClientHttpRequestFactory` par alag set hote hain.
 :::
 
-2. Pay down ho to `PayDown` kya print karta hai, aur doosri call kyun nahi hai?
+2. Pay pehle se fail ho aur order turant `while` chalaye to outage par kya asar padta hai?
 
 :::answer
-Print `stop` hai. `charge(false)` ek baar woh shabd return karta hai. Loop nahi hai, isliye doosri line nahi aati. Timeout ke baad caller rukta hai. `paid` tab hota jab pay up ho. Yeh print socket ka packet nahi hai.
+Har fail par aur requests usi pay par jaati hain. Pay pehle se sanbhal nahi pa raha, isliye extra load outage ko aur bura bana deta hai. `RetryConfig` `maxAttempts(3)` par rukta hai. `ofExponentialBackoff(200, 2)` wait ko badhata hai, aur jitter retries ko ek hi pal par girne se bachata hai.
 :::
 
 ## Interview Q&A
@@ -153,23 +169,23 @@ Print `stop` hai. `charge(false)` ek baar woh shabd return karta hai. Loop nahi 
 :::qa
 Microservice aur monolith mein farak kya hai?
 ---
-Monolith ek app hai jo place aur pay dono rakhta hai, aksar ek database ke saath. Microservice ek app hai jo ek kaam aur uska data rakhti hai, aur doosri app se network pe baat karti hai. Pay ka bug monolith mein place ko bhi rok sakta hai. Alag app mein order apna table likhta hai aur pay apna. Saajha database woh alagpan khatam kar deta hai.
+Monolith mein order aur pay ek process ke methods hain, aksar ek database ke saath. Pay ruke to order bhi ruk sakta hai. Microservice mein har app apna data rakhti hai. Order orders likhta hai aur pay charges likhta hai. Beech mein HTTP call hai, saajhi table nahi. Gateway us call ka front door ho sakta hai, data ka maalik nahi.
 :::
 
 :::qa
-Apna database kyun hai?
+Connect timeout aur read timeout alag kyun hain?
 ---
-Order sirf apne tables likhta hai. Pay sirf apne tables likhta hai. Koi doosre pe SQL nahi chalata. Saajha database pe pay ka column badle to order ki query toot sakti hai. Tab do processes hain aur data ka ek owner hai. Network call hi saajhi boundary hai. RestClient us call ko bhejta hai.
+Connect timeout socket khulne ka wait hai. Pay accept na kare to call 200 milliseconds par fail hoti hai. Read timeout uske baad body ka wait hai. Pay connection rakh kar bytes na bheje to call 500 milliseconds par fail hoti hai. Dono `SimpleClientHttpRequestFactory` par set hote hain aur `RestClient.builder().requestFactory` unhe use karta hai.
 :::
 
 :::qa
-Timeout ke baad stop kyun, loop kyun nahi?
+Andha while retry bura kyun hai?
 ---
-SimpleClientHttpRequestFactory connect timeout aur read timeout rakhta hai. Limit poori ho aur pay ne bytes na bheje, to call khatam hoti hai. Caller stop print karta hai aur dobara call nahi karta. Loop outage ko chhupa deta hai aur threads ko wait pe latka deta. PayDown mein koi loop nahi hai. stop ek baar aata hai.
+Pay pehle se fail ho raha ho to turant ka `while` us par aur load daalta hai. Woh extra load outage ko aur bura bana deta hai, kyunki loop rukta nahi. Bounded retry `maxAttempts(3)` par rukta hai. `IntervalFunction.ofExponentialBackoff(200, 2)` wait ko 200 milliseconds se badhata hai. Jitter un retries ko failata hai taaki woh ek hi pal par na giren.
 :::
 
 :::qa
-API gateway kya karta hai?
+API gateway data ka maalik kyun nahi hai?
 ---
-Spring Cloud Gateway ek front door hai. Client ek host call karta hai. Ek route /orders ko order app pe bhejta hai, aur doosra /payments ko pay app pe. Client har host ki list nahi rakhta. Yeh programs gateway start nahi karte. Woh placed, paid, aur stop print karte hain, jo apps ke jawab hain.
+Gateway ek front door hai. Client use call karta hai, aur woh request ko order ya pay tak bhejta hai. Order ki rows order ke database mein rehti hain. Pay ki rows pay ke database mein rehti hain. Gateway un tables par likhe to do apps phir ek hi data share karne lagti hain. Route gateway ka kaam hai. Maalki service ka kaam hai.
 :::

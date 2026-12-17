@@ -119,13 +119,12 @@
 <figure class="code"><figcaption><span>make-key.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mkdir -p ~/demo
 ssh-keygen -t ed25519 -C &quot;you@example.com&quot; -f ~/demo/demo_key -N &quot;&quot;
 ls -l ~/demo/demo_key ~/demo/demo_key.pub</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Generating public/private ed25519 key pair.
 Your identification has been saved in /home/dev/demo/demo_key
 Your public key has been saved in /home/dev/demo/demo_key.pub
 -rw------- 1 dev dev 411 Dec  6 10:20 /home/dev/demo/demo_key
 -rw-r--r-- 1 dev dev  96 Dec  6 10:20 /home/dev/demo/demo_key.pub</code></pre></figure>
-<p>Yeh file <code>~/demo</code> mein banti hai. Asli <code>~/.ssh/config</code> overwrite nahi hoti. Neeche ka text example output hai, live server nahi.</p>
+<p>Yeh file <code>~/demo</code> mein banti hai. Asli <code>~/.ssh/config</code> overwrite nahi hoti. </p>
 <figure class="code"><figcaption><span>ssh-config-demo.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cat &gt; ~/demo/ssh-config-demo &lt;&lt;'EOF'
 Host demo
   HostName 203.0.113.10
@@ -134,7 +133,6 @@ Host demo
   Port 22
 EOF
 cat ~/demo/ssh-config-demo</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Host demo
   HostName 203.0.113.10
   User dev
@@ -194,13 +192,12 @@ cat ~/demo/ssh-config-demo</code></pre></figure>
 <figure class="code"><figcaption><span>make-key.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mkdir -p ~/demo
 ssh-keygen -t ed25519 -C &quot;you@example.com&quot; -f ~/demo/demo_key -N &quot;&quot;
 ls -l ~/demo/demo_key ~/demo/demo_key.pub</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Generating public/private ed25519 key pair.
 Your identification has been saved in /home/dev/demo/demo_key
 Your public key has been saved in /home/dev/demo/demo_key.pub
 -rw------- 1 dev dev 411 Dec  6 10:20 /home/dev/demo/demo_key
 -rw-r--r-- 1 dev dev  96 Dec  6 10:20 /home/dev/demo/demo_key.pub</code></pre></figure>
-<p>This file is created in <code>~/demo</code>. The real <code>~/.ssh/config</code> is not overwritten. The text below is example output, not a live server.</p>
+<p>This file is created in <code>~/demo</code>. The real <code>~/.ssh/config</code> is not overwritten. </p>
 <figure class="code"><figcaption><span>ssh-config-demo.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cat &gt; ~/demo/ssh-config-demo &lt;&lt;'EOF'
 Host demo
   HostName 203.0.113.10
@@ -209,7 +206,6 @@ Host demo
   Port 22
 EOF
 cat ~/demo/ssh-config-demo</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Host demo
   HostName 203.0.113.10
   User dev

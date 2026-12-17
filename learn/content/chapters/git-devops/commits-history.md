@@ -65,8 +65,6 @@ git log --oneline --graph --decorate -5
 git show --stat --oneline -1
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 * a1b2c3d (HEAD -> main) Add menu cache
 * d4e5f6a Fix empty cart
@@ -76,14 +74,12 @@ a1b2c3d Add menu cache
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
 
-Teen dots merge-base se feature tak diff karte hain. Neeche ka text example output hai, live server nahi.
+Teen dots merge-base se feature tak diff karte hain. 
 
 ```bash diff-range.sh
 git merge-base main feature/menu
 git diff main...feature/menu
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 c7d8e9f0123456789abcdef0123456789abcdef01

@@ -2,152 +2,160 @@
 title: "Status and Body"
 slug: status-and-body
 section: api-testing
-description: "Status and body are two checks. A status of 200 with a state other than paid is still a fail."
+description: "Status and body are two checks on one response. A status of 200 with state draft still fails the assert that expects paid."
 tags: ["status", "body"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Status 200 looks green on its own. If the body state is draft, the card is not paid yet, and you can still call it a pass. There are two checks. The number says the server accepted the request, and the body says the id is 1 and the state is paid. Where you'll see this in a real job: a wrong state hides behind a 200, so the ticket writes both lines, the number and then the field.
+Status 200 looks green on its own, and the body state can still be draft. The server accepted the request, but the card is not paid yet. If you assert only the number, the wrong state becomes a pass. The name Meera and the fee 40 are facts in that same response. Where you'll see this in a real job, a wrong state hides behind a 200, so the ticket writes the number first and then the field. An interviewer asks why 200 is not the whole pass.
 
 ## Definition
 
-Status and body are two checks on one response. The English terms are status check and body check. The status is a number. The body is the fields. Each has its own expected value. If the status is 200 and the state is not paid, the case fails. Tiny example: the body `id=1;state=paid` prints 200, 1, and paid. If the state is draft and the status is 200, the line is fail. This page reads fields by key. The build does not call a server.
+A status check and a body check are two questions on one response. The English terms are status check and body check. The status is a number. The body is the fields. Each field has its own expected value.
+
+A small example asks for status 200 on card 1, asks for the name Meera, and asks for the fee 40. All three are written on one `then()`. A second chain asks for the state `paid`. The sample body has the state `draft`, so that assert fails. 200 did not save the wrong state. The number is the first question. The field is the second question.
 
 ## How it works
 
 ### Two questions, one response
 
-One response holds two questions, not one. The first question: did the server accept the request. The answer is the status. The second question: is the field inside the one the client relies on. The answer is the body. 200 is a yes to the first question. It is not a yes to the second. A paid card has status 200, id 1, and state paid. A draft card can still have status 200, because the server read the request and did not refuse it. The state is draft, and the expected state is paid. The case fails. If you assert only the number, draft becomes a pass. That is the bug this page shows.
+One response holds two questions. The first question is whether the server accepted the request. The answer is the status. The second question is whether the field inside is the one the client relies on. The answer is the body. 200 is a yes to the first question. It is not a yes to the second. A paid card can have status 200, the name Meera, and the fee 40. A draft card can still have status 200, because the server read the request and did not reject it. The state is `draft` and the expected state is `paid`. The case fails.
 
-Id and state live in one string, split by a semicolon. The key is before `=`, and the value is after it. `id=1` yields the id and 1. `state=paid` yields the state and paid. If the order in the body changes, the loop still searches by key, not by position. An assert on position is weak, because a server can change field order and the facts stay the same. The key name stays stable. The index does not.
+If you write only `statusCode(200)`, draft becomes a pass. That is the bug the second chain shows. The first chain asks for three facts: the number 200, the name Meera, and the fee 40. The fee is a JSON number, not text. `equalTo(40)` asks for the number 40. The string `"40"` does not pass that matcher, because the type differs. The type itself is the topic of the next schema chapter. Here it is enough that the fee matcher matches a number.
 
-### A wrong state does not save a 200
+### Each path keeps its own matcher
 
-`PaidBody` prints three lines: 200, then the id, then the state. The 200 is not a field pulled out of the body. In this model the status is its own value and the body is its own string. Do not join them into one string, or you will read the number as a field. In a report the first line is the status. The next lines are the body. A reader can tell which check belongs to which part.
+`body("name", equalTo("Meera"))` looks only at the path `name`. `body("fee", equalTo(40))` looks only at the path `fee`. The calls stay apart because the fail message writes the name of that path. If you `equalTo` the whole body as one long string, a change in field order fails the test even when the facts stay the same. If the server adds a new field, the whole string breaks again. The path name stays stable. An index does not. You do not read the name with `body("[0]")` when you already know the object's key.
 
-`DraftBody` takes status 200 and state draft. Pass means the status is 200 and the state is paid. Draft is not paid, so the result is fail. Both conditions sit in one if. The status is true and the state is false, so the whole if is false. The check does reach the state, because the status matched. The result is still fail. You cannot say that 200 was enough. The message is fail. The word draft is not in the output, because the question is the result. The prose names the state as the reason.
+Two `body` calls chain on one `then()`. If the first fails, the second can still appear in the report, because REST Assured collects the remaining expectations too. Do not read only the first line. If the fee is wrong and the name is right, the message shows fee. If the name is wrong, the message shows name. One word, invalid, hides both, so copy the path into the report.
 
-A wrong name is the same rule. A 200 does not turn a wrong field into a pass. The field in this program is the state. If the name were Asha where Meera was expected, the result would still be fail. A later chapter will talk about field types. Here the point is that status and body are two checks.
+Do not join the status to the body in one string. 200 is not a field. Check it with `statusCode`. Check the body fields with `body`. If you mix the number and the JSON on one line, you will read 200 as a name. In a report, keep the status as the first line. Keep the fields on the next lines. A reader can tell which check belongs to which part.
 
-### A missing key and a wrong value differ
+### Draft fails the assert that expects paid
 
-If the key `state` is not in the body at all, the loop returns an empty string. An empty string is not paid, so the body check fails. That is a missing key. Draft is a wrong value. Both fail, and the reasons differ. On a missing key you say the key is absent. On draft you say the value is not the expected one. One word, invalid, hides both. The second program shows draft, not a missing key, so that 200 plus a wrong value stays clear. When the parser does not find a key it returns `""`. It does not crash. A crash would stop the next line. An empty value lets the next check run.
+The second chain writes `body("state", equalTo("paid"))` next to status 200. The sample body has `name` Meera, `fee` 40, and `state` draft. The status assert can pass. The name is not in this chain. The state assert fails, because draft is not paid. The sample result is a failed assertion. That is not a bug in the test. The test caught a bug in the product. Expected was paid. Actual is draft. A green status does not turn this row into a pass.
 
-The build does not call a server. The body is a string written inside `main`. There is no JSON library. Split is enough, because the lesson body is small and fixed. On a larger body the loop is the same: find the key, take the value, compare it with expected. A library hides that loop. You have already seen the loop.
+State and name are different fields. Meera can be right while draft is still wrong. The fee 40 can be right while state remains its own question. That is why three passes on the first chain do not pass the second chain. The second chain keeps a different expected value. Join the two chains in one test only when that one response must include state as well. In this lesson they stay apart so that 200 plus the right name, and 200 plus the wrong state, both stay visible.
+
+A missing key is a different fail. If the body has no `state` at all, the path matcher does not find the value paid and it fails. Draft means the key is present and the value is wrong. Missing means the key is absent. The tickets differ. The sample on this page shows draft, not a missing key, so that 200 plus a wrong value stays clear. A developer should see that the value must change, not that the key must be added.
 
 | | Status check | Body check |
 | --- | --- | --- |
-| What it is | A compare of the number | A compare of a field |
-| Syntax | `200` | `id=1` and `state=paid` |
+| What it is | A compare of the response number | A compare of one JSON path |
+| Syntax | `statusCode(200)` | `body("name", equalTo("Meera"))` and `body("fee", equalTo(40))` |
 | When to use | When you ask whether the request was accepted | When you ask whether the field is right |
-| Speed or memory | One integer compare | A small loop over keys |
+| Speed or memory | One integer compare | One matcher per path, not the whole string |
 | Common pitfall | Treating 200 as the whole pass | Comparing the whole body as one string |
 
-Pick both checks. Do not pick only the status, because a 200 with state draft is still a fail. Do not pick only the body, because a 500 can carry an old name that would look like a pass.
+Pick both checks. Do not pick only the status, because a 200 with state draft still fails the assert that expects paid. Do not pick only the body, because a 500 can arrive with an old name.
 
 ## Example
 
-The first program prints the status and two fields. Before the output, guess the three lines.
+The first chain asks for three facts. The status is 200, the name is Meera, and the fee is 40. Guess whether the chain passes when all three match.
 
-```java PaidBody.java run
-public class PaidBody {
-    static String field(String body, String key) {
-        String[] parts = body.split(";");
-        for (String part : parts) {
-            int cut = part.indexOf('=');
-            String left = part.substring(0, cut);
-            if (left.equals(key)) {
-                return part.substring(cut + 1);
-            }
-        }
-        return "";
-    }
+```java
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 
-    public static void main(String[] args) {
-        // status and body are both read: 200, id 1, state paid
-        String body = "id=1;state=paid";
-        System.out.println(200);
-        System.out.println(field(body, "id"));
-        System.out.println(field(body, "state"));
+import org.junit.jupiter.api.Test;
+
+class PaidCardTest {
+    @Test
+    void nameAndFee() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then().statusCode(200)
+                .body("name", equalTo("Meera"))
+                .body("fee", equalTo(40));
     }
 }
 ```
 
-**Expected output**
+The result below is a sample, and this page does not call a server.
 
 ```output
-200
-1
-paid
+status 200
+name Meera
+fee 40
 ```
 
-The first line is status 200. The second is the id, from the key `id`. The third is the state paid. The loop walks by key, not by position. The build does not call a server. The body is a lesson string.
+`statusCode(200)` reads the number. The first `body` matches the path `name` to Meera. The second `body` matches the path `fee` to the number 40. If all three pass, the method passes. State is not in this chain, so draft does not break this method.
 
-The second program takes status 200 and state draft. Before the output, guess whether a 200 passes or fails.
+The second chain asks for the state paid. The sample body has the state draft. Guess whether it passes or fails.
 
-```java DraftBody.java run
-public class DraftBody {
-    static String check(int status, String state) {
-        if (status == 200 && "paid".equals(state)) {
-            return "pass";
-        }
-        return "fail";
-    }
+```json
+{
+  "name": "Meera",
+  "fee": 40,
+  "state": "draft"
+}
+```
 
-    public static void main(String[] args) {
-        // 200 with state draft is still a fail
-        System.out.println(check(200, "draft"));
+```java
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+
+import org.junit.jupiter.api.Test;
+
+class DraftStateTest {
+    @Test
+    void stateShouldBePaid() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then().statusCode(200)
+                .body("state", equalTo("paid"));
     }
 }
 ```
 
-**Expected output**
-
 ```output
-fail
+1 expectation failed.
+JSON path state doesn't match.
+Expected: paid
+  Actual: draft
 ```
 
-The status is 200 and the state is draft, not paid. The if is false, so the line is fail. 200 did not save the case. The expected state was paid. This is the second check, not a replacement for the first.
+Status 200 can arrive with that sample body. `equalTo("paid")` does not accept draft, so the assertion fails. The name Meera and the fee 40 do not stop this fail, because this chain does not read those paths. The path of the fail is `state`. Expected is paid. Actual is draft.
 
-Try it yourself. The status is 200 and the state is draft. What is the result, and why does id 1 not change it?
+Try it yourself. The status is 200, the name is Meera, the fee is 40, and the state is draft. What does the first chain do, and what does the second chain do?
 
 :::answer
-The result is fail. Pass needs status 200 and state paid. Draft is not paid. Id 1 is a different field. A wrong state does not become a pass because the id is right. The two checks stay apart.
+The first chain passes, because it reads the status, the name, and the fee, not the state. The second chain fails, because `body("state", equalTo("paid"))` does not match draft. 200 can be the same in both. The body question stays separate.
 :::
 
 ## Common mistakes
 
-- Calling status 200 a pass when the state is draft.
-- Comparing the whole body as one long string, so a field order change becomes a fail.
-- Joining status and body on one line, then reading the number as a field.
-- Hiding a missing key and a wrong value under one word, invalid.
-- Treating the body string as a live response. The build does not call a server.
+- Calling `statusCode(200)` a pass when the state is draft.
+- Using `equalTo` on the whole JSON string, so a field order change breaks the test.
+- Matching the fee to the string `"40"` when the body holds the number 40.
+- Joining status and body on one line, then reading 200 as a field.
+- Treating the failed assertion as a mistake in the test when expected was paid and actual was draft.
 
 ## Summary
 
-- **Two checks.** The status is a number and the body is fields. Each has its own expected value.
-- **200 is not enough.** If the status is 200 and the state is not paid, the case fails.
-- **Paid.** The first program prints 200, id 1, and state paid.
-- **Draft.** The second program prints fail, because the state is draft.
-- **Key.** The loop searches by key, not by position. The build does not call a server.
+- **Two checks.** The status is a number and the body is JSON paths. Each has its own expected value.
+- **Three facts.** The first chain asks for status 200, the name Meera, and the fee 40 together.
+- **Draft.** The second chain asks for state paid, the sample body has draft, and the assertion fails.
+- **Path.** Each `body` call keeps one path name, not the order of the whole string.
+- **200 is not enough.** A green status does not turn a wrong state into a pass.
 
-The next chapter is JSON Schema. Required fields and their types come there.
+The next chapter is JSON Schema. Required fields and their types are checked from a schema file there.
 
 ## Practice
 
-1. Which three lines arrive for `id=1;state=paid`?
+1. Which three facts does the first chain ask for?
 
 :::answer
-The lines are 200, 1, and paid. 200 is the status. 1 comes from the key id. paid comes from the key state. The loop splits on the semicolon and takes the key at the first `=`.
+Status 200, the name Meera, and the fee 40. `statusCode(200)` reads the number. `body("name", equalTo("Meera"))` reads the name. `body("fee", equalTo(40))` reads the numeric fee. State is not in this chain.
 :::
 
-2. What is the result for status 200 and state draft?
+2. The sample body has state draft and the chain asks for `equalTo("paid")`. What is the result?
 
 :::answer
-The result is fail. Pass needs the state to be paid. Draft is not the expected value. Status 200 alone is not a pass. This is a body-check fail, even after the status check would have passed.
+The assertion fails. The message names the path `state`, shows expected paid, and shows actual draft. Status 200 does not stop this fail. The name Meera and the fee 40 do not stop it either, because this assert does not read them.
 :::
 
 ## Interview Q&A
@@ -155,23 +163,23 @@ The result is fail. Pass needs the state to be paid. Draft is not the expected v
 :::qa
 Why are status and body separate checks?
 ---
-The status says whether the server accepted the request. The body says whether a field matches what was expected. 200 can be a yes to the first question and still a no to the second. A 200 with state draft is a fail, because the expected state is paid. One assert cannot hide both.
+The status says whether the server accepted the request. The body says whether a JSON path matches the expected value. 200 can be a yes to the first question and still a no to the second. A 200 with state draft is a fail when paid was expected. One assert cannot hide both questions.
 :::
 
 :::qa
-Why is 200 with state draft not a pass?
+Why does the assertion fail when the state is draft?
 ---
-The server did not reject the request, so the status is 200. The state the client relies on is paid, and the body says draft. Both conditions sit in one if. The status is true and the state is false, so the result is fail. A number-only check would turn this bug green.
+The second chain writes `body("state", equalTo("paid"))`. The sample body keeps the state draft. Paid and draft are different values, so the matcher fails. Status 200 can arrive with that body. A green number does not turn a wrong field into a pass. The fail shows a bug in the product.
 :::
 
 :::qa
-Why read the body by key, and not as one whole string?
+Why not compare the whole body as one string?
 ---
-A server can change field order while the facts stay the same. Comparing the whole string fails on that order. The loop splits on the semicolon, takes the key before the first `=`, and returns the value for that key. An assert on an index is weak. The key name stays stable.
+A server can change field order and can add a new field, while the name and the fee stay the same. `equalTo` on the whole string fails on that order. `body("name", ...)` and `body("fee", ...)` read by path. The fail message writes the name of that path. Reading by index is weak, because the index can change.
 :::
 
 :::qa
-What is the difference between a missing key and a draft value?
+Why is the fee 40 not a string?
 ---
-A missing key means `state` is not in the body, and the loop returns an empty string. Draft means the key is present and the value is not the expected paid. Both fail, and the tickets differ. One word, invalid, hides both reasons. The build does not call a server. The body is a lesson string.
+In the sample body the fee is the JSON number 40. `equalTo(40)` asks for that number. The string `"40"` has a different type, so the number matcher does not pass it. Status 200 does not repair the type. The message for the path `fee` says which value arrived. Write the actual number in the report, not text in quotes.
 :::

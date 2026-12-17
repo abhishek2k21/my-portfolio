@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="The Desk Suite — SDET Project: Desk suite" data-title-en="The Desk Suite — SDET Project: Desk suite" data-desc-hi="Desk suite ek chhoti suite hai: ek UI check aur ek API check ek main mein, phir gate dono words padhta hai. Browser aur server start nahi hote." data-desc-en="The Desk suite is a small suite you can show: one UI check and one API check in one main, then a gate that reads both words. No browser and no server start." data-chapter="true">
+<html lang="hi" data-title-hi="The Desk Suite — SDET Project: Desk suite" data-title-en="The Desk Suite — SDET Project: Desk suite" data-desc-hi="Desk suite ek copy karne layak project hai: LoginPage, headless LoginTest, CardApiTest, aur workflow jo push pe mvn -B test chalati hai." data-desc-en="The Desk suite is a project you can copy: LoginPage, a headless LoginTest, CardApiTest, and a workflow that runs mvn -B test on push." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>The Desk Suite — SDET Project: Desk suite</title>
-  <meta name="description" content="Desk suite ek chhoti suite hai: ek UI check aur ek API check ek main mein, phir gate dono words padhta hai. Browser aur server start nahi hote.">
+  <meta name="description" content="Desk suite ek copy karne layak project hai: LoginPage, headless LoginTest, CardApiTest, aur workflow jo push pe mvn -B test chalati hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,211 +88,366 @@
       <h1><span class="lang-hi">The Desk Suite</span><span class="lang-en">The Desk Suite</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDET Project: Desk suite</a> · Chapter 1 of 1</p>
-      <p class="lede">Desk suite ek chhoti suite hai: ek UI check aur ek API check ek main mein, phir gate dono words padhta hai. Browser aur server start nahi hote.</p>
+      <p class="lede">Desk suite ek copy karne layak project hai: LoginPage, headless LoginTest, CardApiTest, aur workflow jo push pe mvn -B test chalati hai.</p>
       <ul class="meta">
         <li>7 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sdet">sdet</a> <a class="tag" href="../../../search/?tag=suite">suite</a> <a class="tag" href="../../../search/?tag=gate">gate</a></li>
+        <li><a class="tag" href="../../../search/?tag=sdet">sdet</a> <a class="tag" href="../../../search/?tag=selenium">selenium</a> <a class="tag" href="../../../search/?tag=rest-assured">rest-assured</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-folder-pages">Folder pages</a></li><li><a href="#hi-folder-tests">Folder tests</a></li><li><a href="#hi-folder-ci-aur-pichhle-course-ki-files">Folder ci, aur pichhle course ki files</a></li><li><a href="#hi-gate-dono-words-padhta-hai">Gate dono words padhta hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-folder-test-code-ko-alag-rakhta-hai">Folder test code ko alag rakhta hai</a></li><li><a href="#hi-loginpage-driver-leti-hai-aur-meera-return-nahi-karti">LoginPage driver leti hai aur Meera return nahi karti</a></li><li><a href="#hi-logintest-headless-options-aur-heading-assert-rakhta-hai">LoginTest headless options aur heading assert rakhta hai</a></li><li><a href="#hi-cardapitest-status-aur-name-maangta-hai">CardApiTest status aur name maangta hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Alag-alag pages pe aapne stage, workflow, report, aur gate padhe, aur dikhaane ke liye ek chhoti jagah chahiye jahan woh ideas ek main mein milen. Bina is suite ke aap har idea ko alag file ki tarah bolte ho, aur interviewer poochta hai ki check aur gate kaise judte hain. Asli job mein aap ek chhoti suite dikhate ho: ek UI check, ek API check, aur ek gate jo dono words padhe. Aap company ki pipeline invent nahi karte. Is build mein browser aur server start nahi hote.</p>
+<p>Alag pages pe page object, API check, aur workflow padh chuke ho, aur interviewer ek hi repo maangta hai jismein teeno juden. Bina is project ke aap har idea ko alag file ki tarah bolte ho. Asli job mein chhoti suite resume ke saath jaati hai: login ka page object, heading ka UI test, aur card ka API test. Review wahi <code>pom.xml</code> kholta hai jo versions pin karti hai. Yeh page browser launch nahi karta.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Yeh project ek chhoti suite hai jo aap dikha sakte ho. Ek UI check aur ek API check ek main mein chalte hain, phir gate dono words padhta hai. Browser nahi khulta aur server start nahi hota. Wahi main hai jise ek CI stage bulayegi. English mein is suite ko Desk suite kehte hain.</p>
-<p>Chhota example: LoginPage ka action signed-in name <code>Meera</code> deta hai, isliye line <code>ui pass</code> hai. ApiCheck status 200 aur name <code>Meera</code> dekhta hai, isliye line <code>api pass</code> hai. Dono words <code>pass</code> hon to gate <code>gate pass</code> kehta hai. API word <code>fail</code> ho to <code>gate block</code>.</p>
+<p>Desk suite ek portfolio project hai jo aap repo mein copy kar sakte ho. English mein ise Desk suite kehte hain. <code>LoginPage</code> <code>WebDriver</code> leta hai aur <code>signIn</code> fields bharta hai. <code>LoginTest</code> headless Chrome kholta hai aur heading ka text assert karta hai. <code>CardApiTest</code> <code>GET /cards/1</code> pe status 200 aur name Meera maangta hai. Workflow push pe <code>mvn -B test</code> chalati hai. <code>signIn</code> string <code>&quot;Meera&quot;</code> return nahi karta. Woh <code>void</code> hai, aur heading ka text alag assert mein rehta hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-folder-pages"><a href="#hi-folder-pages">Folder pages</a></h3>
-<p>Folder <code>pages</code> screen ka action rakhta hai. Class <code>LoginPage</code> ka method <code>open</code> signed-in name lautata hai. Is build mein woh name <code>Meera</code> hai, fixed string. Koi window nahi khulti. Action ka kaam yahi hai: UI check ko ek naam dena, taaki test page ke buttons na jaane. Aap baad mein real driver lagaoge to yahi method window khol sakta hai. Is page pe woh driver hai hi nahi. Driver woh library hai jo browser kholti hai. Abhi method sirf string <code>Meera</code> deta hai. Naam Meera isliye hai taaki UI check aur API check ek hi insaan ki baat karen. Do alag naam hon to aap yeh nahi jaante ki dono checks ek login ki baat kar rahe hain.</p>
-<h3 id="hi-folder-tests"><a href="#hi-folder-tests">Folder tests</a></h3>
-<p>Folder <code>tests</code> woh main rakhta hai jo dono checks chalata hai. <code>UiAndApi</code> pehle <code>LoginPage</code> se naam leta hai. Naam <code>Meera</code> ho to woh <code>ui pass</code> print karta hai. Phir <code>ApiCheck</code> status aur name dekhta hai. Status 200 hai aur name <code>Meera</code> hai, dono fixed. Dono milen to line <code>api pass</code> hai. Koi HTTP call nahi hai. Server start nahi hota. Status ek int hai jo aapne likha, network se aaya number nahi. Yeh stand-in isliye hai kyunki build ko sirf JDK chahiye. Asli API check baad mein request bhej sakta hai. Yahan aap shape dikhate ho: UI word aur API word, ek main se.</p>
-<h3 id="hi-folder-ci-aur-pichhle-course-ki-files"><a href="#hi-folder-ci-aur-pichhle-course-ki-files">Folder ci, aur pichhle course ki files</a></h3>
-<p>Folder <code>ci</code> woh text rakhta hai jo suite ko bulata hai. Pichhle course mein Jenkins ka example text tha: <code>stage('test')</code> ke andar <code>sh 'java DeskSuite'</code>. Actions ki YAML ka naam <code>tests</code> tha, aur step wahi suite tha. Dono example text the. Jenkins nahi chal raha tha, aur koi runner start nahi hua tha. Desk suite mein wahi idea hai. Stage ya job isi main ko bulayegi jo aap machine pe khud chala sakte ho. Is page pe woh call do programs mein bati hai taaki checks aur gate alag dikhen. <code>UiAndApi</code> checks hain. <code>DeskGate</code> gate hai. Yeh kisi company ki pipeline nahi hai. Aap un files ko apni repo ka example kehte ho, kisi team ke live server ka log nahi.</p>
-<h3 id="hi-gate-dono-words-padhta-hai"><a href="#hi-gate-dono-words-padhta-hai">Gate dono words padhta hai</a></h3>
-<p><code>DeskGate</code> fixed strings padhta hai. UI word <code>pass</code> ho aur API word <code>pass</code> ho to line <code>gate pass</code> hai. API word <code>fail</code> ho to line <code>gate block</code> hai, chahe UI pass ho. Wajah wahi quality gate wali hai: ek hissa pass ho aur doosra fail, to suite pass nahi. Not-run yahan print nahi hota, kyunki dono programs ke words likhe hue hain. Network nahi khulti. Gate server se status nahi maangta. Woh wahi words padhta hai jo checks ne diye.</p>
-<p>Agar aap baad mein real driver jodoge, to aap ek browser window khulte dekho ge, phir band. Is build mein woh window nahi hai. Dono programs milakar sirf chaar lines print karte hain: <code>ui pass</code>, <code>api pass</code>, <code>gate pass</code>, aur <code>gate block</code>.</p>
-<table><thead><tr><th></th><th>UI check</th><th>API check</th></tr></thead><tbody><tr><td>Kya hai</td><td>LoginPage ka action</td><td>Status aur name</td></tr><tr><td>Syntax</td><td><code>ui pass</code></td><td><code>api pass</code></td></tr><tr><td>Kab use karo</td><td>Signed-in name Meera ho</td><td>Status 200 aur name Meera ho</td></tr><tr><td>Speed ya memory</td><td>Is build mein koi window nahi</td><td>Is build mein koi network nahi</td></tr><tr><td>Common pitfall</td><td>Driver ke bina window ka claim</td><td>200 ko live server ka status kehna</td></tr></tbody></table>
-<p>Dono checks ek main mein rakho, kyunki gate ko dono words ek saath chahiye. Ek ke bina suite adhoori hai.</p>
-<p>Yeh kisi company ki pipeline nahi hai. Jenkins aur Actions yahan start nahi hote. Numbers aur names lesson values hain.</p>
+<h3 id="hi-folder-test-code-ko-alag-rakhta-hai"><a href="#hi-folder-test-code-ko-alag-rakhta-hai">Folder test code ko alag rakhta hai</a></h3>
+<p>Production code yahan nahi hai. Sab <code>src/test</code> ke andar hai, kyunki yeh suite hai, product nahi. Pages ka class <code>desk.pages</code> mein hai. UI test <code>desk.ui</code> mein hai. API test <code>desk.api</code> mein hai. Schema <code>src/test/resources</code> mein hai. <code>pom.xml</code> root pe hai. Workflow <code>.github/workflows/tests.yml</code> pe hai. Package alag isliye hain taaki UI test page ke buttons na jaane aur API test driver na jaane. Reader folder se sawal pehchaan leta hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>src/test/java/desk/pages/LoginPage.java
+src/test/java/desk/ui/LoginTest.java
+src/test/java/desk/api/CardApiTest.java
+src/test/resources/card-schema.json
+pom.xml
+.github/workflows/tests.yml</code></pre></figure>
+<p><code>card-schema.json</code> kehta hai ki card ek object hai aur <code>name</code> required string hai. API test us name ko <code>equalTo(&quot;Meera&quot;)</code> se check karta hai. Schema file contract ka shape hai. Test us field ko assert karta hai.</p>
+<h3 id="hi-loginpage-driver-leti-hai-aur-meera-return-nahi-karti"><a href="#hi-loginpage-driver-leti-hai-aur-meera-return-nahi-karti">LoginPage driver leti hai aur Meera return nahi karti</a></h3>
+<p>Constructor <code>WebDriver</code> leta hai aur use field mein rakhta hai. Page khud browser nahi banati. Test driver banata hai aur page ko deta hai. Isse aap wahi page doosre test mein doosre driver ke saath use kar sakte ho. <code>signIn</code> <code>void</code> hai. Woh teen <code>By.id</code> calls karti hai: <code>email</code>, <code>password</code>, aur <code>sign-in</code>. Pehli do pe <code>sendKeys</code> text bharta hai. Teesri pe <code>click</code> hota hai. Return string nahi hai, isliye <code>&quot;Meera&quot;</code> is method se nahi aata. Naam Meera API body ka fact hai, page object ka return nahi. Page object buttons jaanta hai. Test result jaanta hai. Dono ek method mein milenge to page object assert chhupane lagega.</p>
+<p><code>By.id</code> isliye hai kyunki id page pe ek hoti hai. XPath lambi hoti hai aur layout badalte hi toot jaati hai. Id stable rehti hai jab front-end use jaan boojh kar rakhe. <code>sendKeys</code> existing text ke aage likhta hai. Khali field pe yeh poora email bharta hai. Pehle se text ho to aap <code>clear</code> bhi karte ho. Is lesson mein field khali hai, isliye <code>clear</code> nahi likha.</p>
+<h3 id="hi-logintest-headless-options-aur-heading-assert-rakhta-hai"><a href="#hi-logintest-headless-options-aur-heading-assert-rakhta-hai">LoginTest headless options aur heading assert rakhta hai</a></h3>
+<p><code>ChromeOptions</code> pe <code>--headless=new</code> lagta hai. Headless ka matlab window ka picture nahi banta, par Chrome phir bhi page chalata hai. CI machine pe window hota hi nahi, isliye yeh argument wahan zaroori hai. <code>new ChromeDriver(options)</code> driver banata hai. <code>driver.get</code> login URL kholta hai. <code>new LoginPage(driver).signIn(...)</code> page ko wahi driver deta hai. Phir test <code>By.id(&quot;heading&quot;)</code> ka text padhta hai aur <code>assertEquals(&quot;Cards&quot;, heading)</code> maangta hai. Heading <code>&quot;Cards&quot;</code> hai, <code>&quot;Meera&quot;</code> nahi. Meera API ka name hai. UI ka fact screen ka title hai. <code>finally</code> mein <code>driver.quit()</code> hai, taaki fail pe bhi process band ho. Bina <code>quit</code> ke Chrome process latak sakta hai.</p>
+<h3 id="hi-cardapitest-status-aur-name-maangta-hai"><a href="#hi-cardapitest-status-aur-name-maangta-hai">CardApiTest status aur name maangta hai</a></h3>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code>given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>).<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>).then().statusCode(<span class="tok-n">200</span>).body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Meera&quot;</span>));</code></pre></figure>
+<p><code>given</code> base URI rakhta hai. <code>when</code> GET karta hai. <code>then</code> status 200 aur body ka <code>name</code> Meera maangta hai. Teen hisse isliye alag hain taaki fail yeh kahe ki status galat tha ya name galat tha. <code>equalTo</code> Hamcrest se aata hai, jo REST Assured saath laati hai. Schema ki required field yahi <code>name</code> hai. Test usi field ko padhta hai.</p>
+<p><code>pom.xml</code> chaar cheezein pin karti hai: <code>selenium-java</code> <code>4.27.0</code>, <code>rest-assured</code> <code>5.5.0</code>, <code>junit-jupiter</code> <code>5.11.4</code>, aur <code>maven-surefire-plugin</code> <code>3.5.2</code>. Scope test hai, kyunki yeh production jar nahi hai. Surefire <code>3.5.2</code> JUnit 5 ko test classpath pe dhoondh kar chalata hai. Version pin isliye hai taaki aaj aur kal same API rahe.</p>
+<p>Workflow <code>.github/workflows/tests.yml</code> push pe checkout karti hai, Temurin 21 lagati hai, aur <code>mvn -B test</code> chalati hai. <code>-B</code> batch mode hai, taaki koi prompt na aaye. Wahi command aap laptop pe chala sakte ho. Job aur laptop ek suite dekhte hain.</p>
+<table><thead><tr><th></th><th>LoginTest</th><th>CardApiTest</th></tr></thead><tbody><tr><td>Kya hai</td><td>Screen ka heading check</td><td>Card API ka status aur name</td></tr><tr><td>Syntax</td><td><code>ChromeOptions</code> aur <code>assertEquals(&quot;Cards&quot;, heading)</code></td><td><code>given().baseUri(...).when().get(&quot;/cards/1&quot;)</code></td></tr><tr><td>Kab use karo</td><td>Login ke baad title dekhna ho</td><td>Body ka name Meera hona chahiye</td></tr><tr><td>Speed ya memory</td><td>Browser ka start</td><td>Ek HTTP call</td></tr><tr><td>Common pitfall</td><td><code>signIn</code> se <code>&quot;Meera&quot;</code> return karana</td><td>Status 200 ko name ka pass maan lena</td></tr></tbody></table>
+<p><code>mvn -B test</code> dono tests ek saath dhoondhti hai. Surefire <code>LoginTest</code> aur <code>CardApiTest</code> dono ko classpath pe dekhti hai, kyunki dono <code>@Test</code> hain. Ek fail ho to command non-zero exit deti hai aur workflow ki job fail hoti hai. Doosra test phir bhi apni report line likh sakta hai, kyunki Surefire methods ko alag chalata hai. Headless argument CI ke liye hai. Laptop pe aap wahi options rakh sakte ho, taaki local run aur job ek jaise Chrome se guzre.</p>
+<p>Dono rakho, kyunki screen ka title aur API ka name alag facts hain. Ek ke pass hone se doosra pass nahi banta.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program UI aur API dono check karta hai. Do lines kya hongi?</p>
-<figure class="code"><figcaption><span>UiAndApi.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> UiAndApi {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// UI action and API check use fixed values, no browser and no server</span>
-        String signedIn = <span class="tok-k">new</span> LoginPage().open();
-        <span class="tok-k">if</span> (signedIn.equals(<span class="tok-s">&quot;Meera&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;ui pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;ui fail&quot;</span>);
-        }
-        <span class="tok-k">if</span> (<span class="tok-k">new</span> ApiCheck().ok()) {
-            System.out.println(<span class="tok-s">&quot;api pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;api fail&quot;</span>);
-        }
-    }
-}
+<p><code>LoginPage</code> constructor driver leti hai. <code>signIn</code> keys bhejti hai aur kuch return nahi karti.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> desk.pages;
 
-<span class="tok-k">class</span> LoginPage {
-    String open() {
-        <span class="tok-k">return</span> <span class="tok-s">&quot;Meera&quot;</span>;
-    }
-}
+<span class="tok-k">import</span> org.openqa.selenium.By;
+<span class="tok-k">import</span> org.openqa.selenium.WebDriver;
 
-<span class="tok-k">class</span> ApiCheck {
-    <span class="tok-k">boolean</span> ok() {
-        <span class="tok-k">int</span> status = <span class="tok-n">200</span>;
-        String name = <span class="tok-s">&quot;Meera&quot;</span>;
-        <span class="tok-k">return</span> status == <span class="tok-n">200</span> &amp;&amp; name.equals(<span class="tok-s">&quot;Meera&quot;</span>);
+<span class="tok-k">public</span> <span class="tok-k">class</span> LoginPage {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> WebDriver driver;
+
+    <span class="tok-k">public</span> LoginPage(WebDriver driver) {
+        <span class="tok-k">this</span>.driver = driver;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">void</span> signIn(String email, String password) {
+        driver.findElement(By.id(<span class="tok-s">&quot;email&quot;</span>)).sendKeys(email);
+        driver.findElement(By.id(<span class="tok-s">&quot;password&quot;</span>)).sendKeys(password);
+        driver.findElement(By.id(<span class="tok-s">&quot;sign-in&quot;</span>)).click();
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ui pass
-api pass</code></pre></figure>
-<p><code>open</code> <code>Meera</code> deta hai, isliye pehli line <code>ui pass</code> hai. Status 200 hai aur name <code>Meera</code> hai, isliye doosri line <code>api pass</code> hai. Browser nahi khula. Server start nahi hua. Dono values fixed hain.</p>
-<p>Doosra program gate hai. Pehli line kya hogi, aur doosri, jab API word fail ho?</p>
-<figure class="code"><figcaption><span>DeskGate.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeskGate {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// both pass opens the gate; a failed api word blocks it</span>
-        String uiPass = <span class="tok-s">&quot;pass&quot;</span>;
-        String apiPass = <span class="tok-s">&quot;pass&quot;</span>;
-        String apiFail = <span class="tok-s">&quot;fail&quot;</span>;
-        <span class="tok-k">if</span> (uiPass.equals(<span class="tok-s">&quot;pass&quot;</span>) &amp;&amp; apiPass.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;gate pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;gate block&quot;</span>);
-        }
-        <span class="tok-k">if</span> (uiPass.equals(<span class="tok-s">&quot;pass&quot;</span>) &amp;&amp; apiFail.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;gate pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;gate block&quot;</span>);
+<p><code>LoginTest</code> headless options banata hai aur heading <code>&quot;Cards&quot;</code> maangta hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> desk.ui;
+
+<span class="tok-k">import</span> desk.pages.LoginPage;
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.openqa.selenium.By;
+<span class="tok-k">import</span> org.openqa.selenium.WebDriver;
+<span class="tok-k">import</span> org.openqa.selenium.chrome.ChromeDriver;
+<span class="tok-k">import</span> org.openqa.selenium.chrome.ChromeOptions;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> LoginTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> headingAfterSignIn() {
+        ChromeOptions options = <span class="tok-k">new</span> ChromeOptions();
+        options.addArguments(<span class="tok-s">&quot;--headless=new&quot;</span>);
+        WebDriver driver = <span class="tok-k">new</span> ChromeDriver(options);
+        <span class="tok-k">try</span> {
+            driver.get(<span class="tok-s">&quot;https://example.com/login&quot;</span>);
+            <span class="tok-k">new</span> LoginPage(driver).signIn(<span class="tok-s">&quot;meera@example.com&quot;</span>, <span class="tok-s">&quot;desk-pass&quot;</span>);
+            String heading = driver.findElement(By.id(<span class="tok-s">&quot;heading&quot;</span>)).getText();
+            assertEquals(<span class="tok-s">&quot;Cards&quot;</span>, heading);
+        } <span class="tok-k">finally</span> {
+            driver.quit();
         }
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>gate pass
-gate block</code></pre></figure>
-<p>Pehli line <code>gate pass</code> hai kyunki dono words <code>pass</code> hain. Doosri <code>gate block</code> hai kyunki API word <code>fail</code> hai. UI pass us fail ko chhupa nahi sakta. Koi network nahi khuli. Is build ki chaar lines yahi hain, pichhle program ki do lines ke saath.</p>
-<p>Khud try karo. <code>LoginPage.open</code> agar <code>Rahul</code> de to pehli line kya hogi?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Rahul</code> <code>Meera</code> nahi hai, isliye line <code>ui fail</code> hogi. API check ab bhi name Meera aur status 200 dekhta hai, isliye <code>api pass</code> reh sakta hai. Gate dono words padhega. UI fail ho to dono pass nahi rehte, isliye gate block hoga. Browser phir bhi nahi khulega.</p></div></details>
+<p><code>CardApiTest</code> status aur name check karta hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> desk.api;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
+
+<span class="tok-k">class</span> CardApiTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> cardNameIsMeera() {
+        given()
+            .baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+        .<span class="tok-k">when</span>()
+            .get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+        .then()
+            .statusCode(<span class="tok-n">200</span>)
+            .body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Meera&quot;</span>));
+    }
+}</code></pre></figure>
+<p>Schema aur pom neeche hain.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;name&quot;],
+  &quot;properties&quot;: {
+    &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; }
+  }
+}</code></pre></figure>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;project&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;groupId&gt;desk&lt;/groupId&gt;
+  &lt;artifactId&gt;desk-suite&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.seleniumhq.selenium&lt;/groupId&gt;
+      &lt;artifactId&gt;selenium-java&lt;/artifactId&gt;
+      &lt;version&gt;4.27.0&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;io.rest-assured&lt;/groupId&gt;
+      &lt;artifactId&gt;rest-assured&lt;/artifactId&gt;
+      &lt;version&gt;5.5.0&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+      &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+      &lt;version&gt;5.11.4&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+        &lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;
+        &lt;version&gt;3.5.2&lt;/version&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;</code></pre></figure>
+<p>Workflow push pe wahi Maven command chalati hai.</p>
+<figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: tests
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: &quot;21&quot;
+      - run: mvn -B test</code></pre></figure>
+<p>Neeche wali line ek lesson sample hai. UI heading kya maangta hai, yeh guess karo.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>LoginTest heading Cards: pass
+CardApiTest name Meera status 200: pass</code></pre></figure>
+<p>Heading <code>Cards</code> hai. API name <code>Meera</code> hai aur status 200 hai. <code>signIn</code> ne <code>&quot;Meera&quot;</code> return nahi kiya. Yeh kisi company ka live run nahi hai.</p>
+<p>Khud try karo. <code>signIn</code> ko <code>return &quot;Meera&quot;</code> kar do. Page object ka kaam kya bigadta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Page object assert ya naam chhupane lagta hai. Test heading khud nahi padhta, aur Meera page se aane lagti hai jabki Meera API body ka fact hai. signIn void rehna chahiye. Woh By.id se sendKeys aur click karta hai. Heading ka assert LoginTest mein rehta hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li><code>ui pass</code> ko khuli hui browser window keh dena. Is build mein window nahi hai.</li><li>Status 200 ko live server ka jawab keh dena. Woh fixed int hai.</li><li>Sirf UI pass hone pe gate pass likh dena. API fail pe <code>gate block</code> hai.</li><li>Jenkins stage ko kisi company ki live pipeline keh dena. Woh pichhle course ka example text hai.</li><li>Chaar lines ke alawa koi output claim karna. Yahi is build ka print hai.</li></ul>
+<ul><li><code>signIn</code> se string <code>&quot;Meera&quot;</code> return karana.</li><li>Heading assert ko <code>&quot;Meera&quot;</code> bana dena, jabki UI fact <code>&quot;Cards&quot;</code> hai.</li><li><code>driver.quit()</code> ko <code>finally</code> se bahar chhod dena.</li><li>Status 200 ko name ke pass ka substitute maan lena.</li><li>Workflow mein <code>mvn -B test</code> ki jagah koi local class chalana.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Suite.</strong> Ek UI check aur ek API check ek main mein chalte hain. Browser aur server start nahi hote.</li><li><strong>Pages.</strong> <code>LoginPage</code> signed-in name Meera deta hai. Real driver baad mein window khol sakta hai, phir band.</li><li><strong>Tests.</strong> Status 200 aur name Meera pe line <code>api pass</code> hai. Koi network nahi hai.</li><li><strong>CI text.</strong> Pichhla Jenkins stage aur Actions job isi main ko bulaenge. Dono example the, company pipeline nahi.</li><li><strong>Gate.</strong> Dono words pass hon to <code>gate pass</code>. API word fail ho to <code>gate block</code>.</li></ul>
-<p>Yeh SDET track ka ant hai.</p>
+<ul><li><strong>Folders.</strong> Page, UI test, API test, schema, pom, aur workflow alag path pe hain.</li><li><strong>LoginPage.</strong> Constructor <code>WebDriver</code> leta hai. <code>signIn</code> <code>By.id</code> aur <code>sendKeys</code> use karta hai, aur <code>&quot;Meera&quot;</code> return nahi karta.</li><li><strong>LoginTest.</strong> <code>ChromeOptions</code> headless hai. Assert heading text <code>&quot;Cards&quot;</code> maangta hai.</li><li><strong>CardApiTest.</strong> <code>given().baseUri(&quot;https://example.com&quot;).when().get(&quot;/cards/1&quot;)</code> status 200 aur name Meera maangta hai.</li><li><strong>Workflow.</strong> Push pe <code>mvn -B test</code> chalti hai. Surefire <code>3.5.2</code> tests dhoondhti hai.</li></ul>
+<p>Yeh SDET track yahin khatam hota hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li><code>UiAndApi</code> ki do lines kya hain, aur browser kyun nahi khulta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Lines <code>ui pass</code> aur <code>api pass</code> hain. LoginPage Meera deta hai, aur ApiCheck status 200 aur name Meera dekhta hai. Dono fixed values hain. Browser tab khulega jab aap baad mein real driver jodoge, aur phir window band hogi. Is build mein woh driver hai hi nahi.</p></div></details>
-<ol start="2"><li>API word <code>fail</code> ho aur UI word <code>pass</code> ho to gate kya print karta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Line <code>gate block</code> hai. Gate tabhi <code>gate pass</code> kehta hai jab dono words pass hon. Ek fail poori suite ko rokta hai, quality gate wale rule ki tarah. Strings fixed hain. Koi network nahi khulti, aur yeh kisi company ki pipeline nahi hai.</p></div></details>
+<ol><li><code>signIn</code> <code>&quot;Meera&quot;</code> kyun return nahi karta?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>signIn void hai. Woh email aur password By.id se sendKeys karta hai, phir sign-in click karta hai. Meera API response ka name hai, page object ka return nahi. UI test heading Cards assert karta hai. Page object buttons jaanta hai. Test result jaanta hai.</p></div></details>
+<ol start="2"><li>Workflow push pe kaun si command chalati hai, aur pom kaun se versions pin karti hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Command mvn -B test hai. -B batch mode hai. selenium-java 4.27.0 hai, rest-assured 5.5.0 hai, junit-jupiter 5.11.4 hai, aur maven-surefire-plugin 3.5.2 hai. Checkout aur Temurin 21 us command se pehle aate hain. Surefire in tests ko classpath pe dhoondh kar chalata hai.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Desk suite kya dikhati hai?</summary><div class="qa__a prose"><p>Ek chhoti suite: LoginPage signed-in Meera deta hai, ApiCheck status 200 aur name Meera dekhta hai, aur gate dono words padhta hai. Output ui pass aur api pass hai, phir gate pass aur, API fail pe, gate block. Browser aur server start nahi hote. Wahi main hai jise CI stage bulayegi. Yeh kisi company ki pipeline nahi hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Folders pages, tests, aur ci ka kaam kya hai?</summary><div class="qa__a prose"><p>pages screen ka action rakhta hai, is build mein bina window ke. tests woh main hai jo UI check aur API check ek saath chalata hai. ci woh stage aur workflow text rakhta hai jo pichhle course mein example the. Jenkins nahi chal raha tha aur runner start nahi hua tha. Teeno folders ek suite dikhane ke liye hain, live server ke liye nahi.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Real driver jodne pe aap kya dekhoge?</summary><div class="qa__a prose"><p>Driver woh library hai jo browser kholti hai. Is build mein woh hai hi nahi, isliye program sirf lines print karta hai. Baad mein driver jodoge to ek browser window khulegi, phir band hogi. Abhi chaar lines hain: ui pass, api pass, gate pass, aur gate block. Usse zyada output is build mein nahi hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Gate API fail pe block kyun karta hai jab UI pass ho?</summary><div class="qa__a prose"><p>Quality gate chune hue checks padhta hai. Ek check pass ho aur doosra fail, to suite pass nahi. DeskGate fixed strings se yahi dikhata hai: dono pass hon to gate pass, API word fail ho to gate block. Network nahi khulti. Yeh company pipeline ka log nahi hai. Yeh track yahin khatam hota hai.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>Desk suite ke folders mein kya rehta hai?</summary><div class="qa__a prose"><p>src/test/java/desk/pages/LoginPage.java page object hai. desk/ui/LoginTest.java headless UI test hai. desk/api/CardApiTest.java API test hai. src/test/resources/card-schema.json name ko required string kehta hai. pom.xml versions pin karti hai. .github/workflows/tests.yml push pe mvn -B test chalati hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>LoginPage signIn kya karti hai, aur kya return nahi karti?</summary><div class="qa__a prose"><p>Constructor WebDriver leta hai. signIn By.id se email aur password par sendKeys karti hai, phir sign-in par click karti hai. Method void hai. Woh string Meera return nahi karti. Meera API body ka name hai. UI test heading ka text Cards assert karta hai. Page object aur assert alag rehte hain.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>LoginTest Chrome ko kaise headless banata hai?</summary><div class="qa__a prose"><p>ChromeOptions banate ho aur addArguments(&quot;--headless=new&quot;) lagate ho. new ChromeDriver(options) usi options se driver banata hai. Headless ka matlab window ka picture nahi banta. finally mein driver.quit() process band karta hai, fail pe bhi. Assert assertEquals(&quot;Cards&quot;, heading) hai. Heading Meera nahi hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>CardApiTest kaun si chain maangti hai?</summary><div class="qa__a prose"><p>given().baseUri(&quot;https://example.com&quot;).when().get(&quot;/cards/1&quot;).then().statusCode(200).body(&quot;name&quot;, equalTo(&quot;Meera&quot;)). given setup hai, when GET hai, then checks hain. Status 200 akela name ko pass nahi karta. equalTo Meera schema ki required field ko check karta hai. Dono asserts then pe hain.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><span></span></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDET Project: Desk suite</a> · Chapter 1 of 1</p>
-      <p class="lede">The Desk suite is a small suite you can show: one UI check and one API check in one main, then a gate that reads both words. No browser and no server start.</p>
+      <p class="lede">The Desk suite is a project you can copy: LoginPage, a headless LoginTest, CardApiTest, and a workflow that runs mvn -B test on push.</p>
       <ul class="meta">
-        <li>8 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sdet">sdet</a> <a class="tag" href="../../../search/?tag=suite">suite</a> <a class="tag" href="../../../search/?tag=gate">gate</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sdet">sdet</a> <a class="tag" href="../../../search/?tag=selenium">selenium</a> <a class="tag" href="../../../search/?tag=rest-assured">rest-assured</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-pages-folder">The pages folder</a></li><li><a href="#en-the-tests-folder">The tests folder</a></li><li><a href="#en-the-ci-folder-and-the-files-from-the-previous-course">The ci folder, and the files from the previous course</a></li><li><a href="#en-the-gate-reads-both-words">The gate reads both words</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-folder-keeps-the-test-code-apart">The folder keeps the test code apart</a></li><li><a href="#en-loginpage-takes-a-driver-and-does-not-return-meera">LoginPage takes a driver and does not return Meera</a></li><li><a href="#en-logintest-keeps-headless-options-and-a-heading-assert">LoginTest keeps headless options and a heading assert</a></li><li><a href="#en-cardapitest-requires-the-status-and-the-name">CardApiTest requires the status and the name</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>On separate pages you read a stage, a workflow, a report, and a gate, and to show the work you need one small place where those ideas meet in one main. Without this suite you talk about each idea as its own file, and an interviewer asks how the check and the gate join. Where you'll see this in a real job: you show a small suite, one UI check, one API check, and a gate that reads both words. You do not invent a company pipeline. In this build no browser and no server start.</p>
+<p>You have already read the page object, the API check, and the workflow on separate pages, and an interviewer asks for one repo where the three meet. Without this project you talk about each idea as a separate file. Where you'll see this in a real job: a small suite travels with a resume, a login page object, a UI test of the heading, and an API test of the card. This page does not launch the browser.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>This project is a tiny suite you can show. One UI check and one API check run in one main, then a gate reads both. No browser opens and no server starts. The same main is what a CI stage would call. The English name for this suite is the Desk suite.</p>
-<p>Tiny example: the LoginPage action returns the signed-in name <code>Meera</code>, so the line is <code>ui pass</code>. ApiCheck sees status 200 and the name <code>Meera</code>, so the line is <code>api pass</code>. When both words are <code>pass</code>, the gate says <code>gate pass</code>. When the API word is <code>fail</code>, it says <code>gate block</code>.</p>
+<p>The Desk suite is a portfolio project you can copy into a repo. The English name is Desk suite. <code>LoginPage</code> takes a <code>WebDriver</code> and <code>signIn</code> fills the fields. <code>LoginTest</code> opens headless Chrome and asserts the heading text. <code>CardApiTest</code> requires status 200 and the name Meera on <code>GET /cards/1</code>. The workflow runs <code>mvn -B test</code> on push. <code>signIn</code> does not return the string <code>&quot;Meera&quot;</code>. It is <code>void</code>, and the heading text stays in a separate assert.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-pages-folder"><a href="#en-the-pages-folder">The pages folder</a></h3>
-<p>The folder <code>pages</code> holds the screen action. The method <code>open</code> on <code>LoginPage</code> returns the signed-in name. In this build that name is <code>Meera</code>, a fixed string. No window opens. The job of the action is to give the UI check a name, so the test does not know the page's buttons. If you add a real driver later, this same method can open a window. That driver is not on this page. A driver is the library that opens a browser. For now the method only returns the string <code>Meera</code>. The name is Meera so the UI check and the API check talk about one person. Two different names would leave you unsure that both checks are about one login.</p>
-<h3 id="en-the-tests-folder"><a href="#en-the-tests-folder">The tests folder</a></h3>
-<p>The folder <code>tests</code> holds the main that runs both checks. <code>UiAndApi</code> first takes the name from <code>LoginPage</code>. When the name is <code>Meera</code>, it prints <code>ui pass</code>. Then <code>ApiCheck</code> looks at the status and the name. The status is 200 and the name is <code>Meera</code>, both fixed. When both match, the line is <code>api pass</code>. There is no HTTP call. No server starts. The status is an int you wrote, not a number from a network. This stand-in exists because the build only needs the JDK. A real API check could send a request later. Here you show the shape: a UI word and an API word, from one main.</p>
-<h3 id="en-the-ci-folder-and-the-files-from-the-previous-course"><a href="#en-the-ci-folder-and-the-files-from-the-previous-course">The ci folder, and the files from the previous course</a></h3>
-<p>The folder <code>ci</code> holds the text that calls the suite. In the previous course the Jenkins example text was <code>stage('test')</code> with <code>sh 'java DeskSuite'</code> inside it. The Actions YAML was named <code>tests</code>, and the step was the same suite. Both were example text. Jenkins was not running, and no runner started. The Desk suite keeps that idea. A stage or a job would call the same main you can run yourself on your machine. On this page that call is split into two programs so the checks and the gate show apart. <code>UiAndApi</code> is the checks. <code>DeskGate</code> is the gate. This is not a company's pipeline. You call those files an example in your repo, not a log from a team's live server.</p>
-<h3 id="en-the-gate-reads-both-words"><a href="#en-the-gate-reads-both-words">The gate reads both words</a></h3>
-<p><code>DeskGate</code> reads fixed strings. When the UI word is <code>pass</code> and the API word is <code>pass</code>, the line is <code>gate pass</code>. When the API word is <code>fail</code>, the line is <code>gate block</code>, even if the UI word is pass. The reason is the same one as the quality gate: one part pass and the other fail means the suite is not pass. Not-run is not printed here, because both programs use words that are written down. No network opens. The gate does not ask a server for a status. It reads the same words the checks produced.</p>
-<p>If you later add a real driver, you would see a browser window, then closed. This build has no such window. Across the two programs this build prints only four lines: <code>ui pass</code>, <code>api pass</code>, <code>gate pass</code>, and <code>gate block</code>.</p>
-<table><thead><tr><th></th><th>UI check</th><th>API check</th></tr></thead><tbody><tr><td>What it is</td><td>The LoginPage action</td><td>Status and name</td></tr><tr><td>Syntax</td><td><code>ui pass</code></td><td><code>api pass</code></td></tr><tr><td>When to use</td><td>The signed-in name is Meera</td><td>Status is 200 and the name is Meera</td></tr><tr><td>Speed or memory</td><td>No window in this build</td><td>No network in this build</td></tr><tr><td>Common pitfall</td><td>Claiming a window with no driver</td><td>Calling 200 a live server status</td></tr></tbody></table>
-<p>Keep both checks in one main, because the gate needs both words together. Without one of them the suite stays incomplete.</p>
-<p>This is not a company's pipeline. Jenkins and Actions do not start here. The numbers and the names are lesson values.</p>
+<h3 id="en-the-folder-keeps-the-test-code-apart"><a href="#en-the-folder-keeps-the-test-code-apart">The folder keeps the test code apart</a></h3>
+<p>There is no production code here. Everything lives under <code>src/test</code>, because this is a suite, not a product. The page class is in <code>desk.pages</code>. The UI test is in <code>desk.ui</code>. The API test is in <code>desk.api</code>. The schema is in <code>src/test/resources</code>. <code>pom.xml</code> is at the root. The workflow is at <code>.github/workflows/tests.yml</code>. The packages are separate so the UI test does not learn the page's buttons and the API test does not learn the driver. A reader recognizes the question from the folder.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>src/test/java/desk/pages/LoginPage.java
+src/test/java/desk/ui/LoginTest.java
+src/test/java/desk/api/CardApiTest.java
+src/test/resources/card-schema.json
+pom.xml
+.github/workflows/tests.yml</code></pre></figure>
+<p><code>card-schema.json</code> says a card is an object and <code>name</code> is a required string. The API test checks that name with <code>equalTo(&quot;Meera&quot;)</code>. The schema file is the shape of the contract. The test asserts that field.</p>
+<h3 id="en-loginpage-takes-a-driver-and-does-not-return-meera"><a href="#en-loginpage-takes-a-driver-and-does-not-return-meera">LoginPage takes a driver and does not return Meera</a></h3>
+<p>The constructor takes a <code>WebDriver</code> and stores it in a field. The page does not build the browser itself. The test builds the driver and hands it to the page. You can then use the same page with another driver in another test. <code>signIn</code> is <code>void</code>. It makes three <code>By.id</code> calls: <code>email</code>, <code>password</code>, and <code>sign-in</code>. The first two fill text with <code>sendKeys</code>. The third is a <code>click</code>. There is no returned string, so <code>&quot;Meera&quot;</code> does not come from this method. The name Meera is a fact of the API body, not a return value of the page object. The page object knows the buttons. The test knows the result. Fold both into one method and the page object starts hiding the assert.</p>
+<p><code>By.id</code> is the locator because an id is unique on the page. An XPath is long and breaks when the layout changes. An id stays put when the front end keeps it on purpose. <code>sendKeys</code> writes after any text that is already there. On an empty field it fills the whole email. If text is already present you also call <code>clear</code>. In this lesson the field is empty, so <code>clear</code> is not written.</p>
+<h3 id="en-logintest-keeps-headless-options-and-a-heading-assert"><a href="#en-logintest-keeps-headless-options-and-a-heading-assert">LoginTest keeps headless options and a heading assert</a></h3>
+<p><code>--headless=new</code> is set on <code>ChromeOptions</code>. Headless means no picture of a window is drawn, but Chrome still runs the page. A CI machine has no window, so this argument belongs there. <code>new ChromeDriver(options)</code> builds the driver. <code>driver.get</code> opens the login URL. <code>new LoginPage(driver).signIn(...)</code> hands that same driver to the page. The test then reads the text of <code>By.id(&quot;heading&quot;)</code> and requires <code>assertEquals(&quot;Cards&quot;, heading)</code>. The heading is <code>&quot;Cards&quot;</code>, not <code>&quot;Meera&quot;</code>. Meera is the API name. The UI fact is the title on the screen. <code>driver.quit()</code> sits in <code>finally</code>, so the process stops on a fail too. Without <code>quit</code>, a Chrome process can keep hanging.</p>
+<h3 id="en-cardapitest-requires-the-status-and-the-name"><a href="#en-cardapitest-requires-the-status-and-the-name">CardApiTest requires the status and the name</a></h3>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code>given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>).<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>).then().statusCode(<span class="tok-n">200</span>).body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Meera&quot;</span>));</code></pre></figure>
+<p><code>given</code> stores the base URI. <code>when</code> sends GET. <code>then</code> requires status 200 and the body <code>name</code> Meera. The three parts are separate so a fail can say whether the status was wrong or the name was wrong. <code>equalTo</code> comes from Hamcrest, which REST Assured brings along. The required field in the schema is this same <code>name</code>. The test reads that field.</p>
+<p><code>pom.xml</code> pins four things: <code>selenium-java</code> <code>4.27.0</code>, <code>rest-assured</code> <code>5.5.0</code>, <code>junit-jupiter</code> <code>5.11.4</code>, and <code>maven-surefire-plugin</code> <code>3.5.2</code>. The scope is test, because this is not a production jar. Surefire <code>3.5.2</code> finds JUnit 5 on the test classpath and runs it. The versions are pinned so today and tomorrow keep the same API.</p>
+<p>The workflow <code>.github/workflows/tests.yml</code> checks out the repo on push, installs Temurin 21, and runs <code>mvn -B test</code>. <code>-B</code> is batch mode, so no prompt appears. You can run that same command on a laptop. The job and the laptop see one suite.</p>
+<table><thead><tr><th></th><th>LoginTest</th><th>CardApiTest</th></tr></thead><tbody><tr><td>What it is</td><td>A check of the heading on the screen</td><td>Status and name of the card API</td></tr><tr><td>Syntax</td><td><code>ChromeOptions</code> and <code>assertEquals(&quot;Cards&quot;, heading)</code></td><td><code>given().baseUri(...).when().get(&quot;/cards/1&quot;)</code></td></tr><tr><td>When to use</td><td>You need the title after login</td><td>The body name should be Meera</td></tr><tr><td>Speed or memory</td><td>The browser startup</td><td>One HTTP call</td></tr><tr><td>Common pitfall</td><td>Returning <code>&quot;Meera&quot;</code> from <code>signIn</code></td><td>Treating status 200 as a pass for the name</td></tr></tbody></table>
+<p>Keep both, because the title on the screen and the name in the API are different facts. A pass on one does not make the other a pass.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program runs both the UI check and the API check. What will the two lines be?</p>
-<figure class="code"><figcaption><span>UiAndApi.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> UiAndApi {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// UI action and API check use fixed values, no browser and no server</span>
-        String signedIn = <span class="tok-k">new</span> LoginPage().open();
-        <span class="tok-k">if</span> (signedIn.equals(<span class="tok-s">&quot;Meera&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;ui pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;ui fail&quot;</span>);
-        }
-        <span class="tok-k">if</span> (<span class="tok-k">new</span> ApiCheck().ok()) {
-            System.out.println(<span class="tok-s">&quot;api pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;api fail&quot;</span>);
-        }
-    }
-}
+<p><code>LoginPage</code> takes the driver in the constructor. <code>signIn</code> sends keys and returns nothing.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> desk.pages;
 
-<span class="tok-k">class</span> LoginPage {
-    String open() {
-        <span class="tok-k">return</span> <span class="tok-s">&quot;Meera&quot;</span>;
-    }
-}
+<span class="tok-k">import</span> org.openqa.selenium.By;
+<span class="tok-k">import</span> org.openqa.selenium.WebDriver;
 
-<span class="tok-k">class</span> ApiCheck {
-    <span class="tok-k">boolean</span> ok() {
-        <span class="tok-k">int</span> status = <span class="tok-n">200</span>;
-        String name = <span class="tok-s">&quot;Meera&quot;</span>;
-        <span class="tok-k">return</span> status == <span class="tok-n">200</span> &amp;&amp; name.equals(<span class="tok-s">&quot;Meera&quot;</span>);
+<span class="tok-k">public</span> <span class="tok-k">class</span> LoginPage {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> WebDriver driver;
+
+    <span class="tok-k">public</span> LoginPage(WebDriver driver) {
+        <span class="tok-k">this</span>.driver = driver;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">void</span> signIn(String email, String password) {
+        driver.findElement(By.id(<span class="tok-s">&quot;email&quot;</span>)).sendKeys(email);
+        driver.findElement(By.id(<span class="tok-s">&quot;password&quot;</span>)).sendKeys(password);
+        driver.findElement(By.id(<span class="tok-s">&quot;sign-in&quot;</span>)).click();
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ui pass
-api pass</code></pre></figure>
-<p><code>open</code> returns <code>Meera</code>, so the first line is <code>ui pass</code>. The status is 200 and the name is <code>Meera</code>, so the second line is <code>api pass</code>. No browser opened. No server started. Both values are fixed.</p>
-<p>The second program is the gate. What will the first line be, and the second, when the API word is fail?</p>
-<figure class="code"><figcaption><span>DeskGate.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeskGate {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// both pass opens the gate; a failed api word blocks it</span>
-        String uiPass = <span class="tok-s">&quot;pass&quot;</span>;
-        String apiPass = <span class="tok-s">&quot;pass&quot;</span>;
-        String apiFail = <span class="tok-s">&quot;fail&quot;</span>;
-        <span class="tok-k">if</span> (uiPass.equals(<span class="tok-s">&quot;pass&quot;</span>) &amp;&amp; apiPass.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;gate pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;gate block&quot;</span>);
-        }
-        <span class="tok-k">if</span> (uiPass.equals(<span class="tok-s">&quot;pass&quot;</span>) &amp;&amp; apiFail.equals(<span class="tok-s">&quot;pass&quot;</span>)) {
-            System.out.println(<span class="tok-s">&quot;gate pass&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;gate block&quot;</span>);
+<p><code>LoginTest</code> builds headless options and requires the heading <code>&quot;Cards&quot;</code>.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> desk.ui;
+
+<span class="tok-k">import</span> desk.pages.LoginPage;
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.openqa.selenium.By;
+<span class="tok-k">import</span> org.openqa.selenium.WebDriver;
+<span class="tok-k">import</span> org.openqa.selenium.chrome.ChromeDriver;
+<span class="tok-k">import</span> org.openqa.selenium.chrome.ChromeOptions;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> LoginTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> headingAfterSignIn() {
+        ChromeOptions options = <span class="tok-k">new</span> ChromeOptions();
+        options.addArguments(<span class="tok-s">&quot;--headless=new&quot;</span>);
+        WebDriver driver = <span class="tok-k">new</span> ChromeDriver(options);
+        <span class="tok-k">try</span> {
+            driver.get(<span class="tok-s">&quot;https://example.com/login&quot;</span>);
+            <span class="tok-k">new</span> LoginPage(driver).signIn(<span class="tok-s">&quot;meera@example.com&quot;</span>, <span class="tok-s">&quot;desk-pass&quot;</span>);
+            String heading = driver.findElement(By.id(<span class="tok-s">&quot;heading&quot;</span>)).getText();
+            assertEquals(<span class="tok-s">&quot;Cards&quot;</span>, heading);
+        } <span class="tok-k">finally</span> {
+            driver.quit();
         }
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>gate pass
-gate block</code></pre></figure>
-<p>The first line is <code>gate pass</code> because both words are <code>pass</code>. The second is <code>gate block</code> because the API word is <code>fail</code>. A UI pass cannot hide that fail. No network opened. These two lines, with the two lines from the previous program, are the four lines in this build.</p>
-<p>Try it yourself. If <code>LoginPage.open</code> returned <code>Rahul</code>, what would the first line be?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>Rahul</code> is not <code>Meera</code>, so the line would be <code>ui fail</code>. The API check still looks at the name Meera and status 200, so <code>api pass</code> can remain. The gate reads both words. When the UI word is fail, both are not pass, so the gate would block. A browser would still not open.</p></div></details>
+<p><code>CardApiTest</code> checks the status and the name.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> desk.api;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
+
+<span class="tok-k">class</span> CardApiTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> cardNameIsMeera() {
+        given()
+            .baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+        .<span class="tok-k">when</span>()
+            .get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+        .then()
+            .statusCode(<span class="tok-n">200</span>)
+            .body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Meera&quot;</span>));
+    }
+}</code></pre></figure>
+<p>The schema and the pom are below.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;name&quot;],
+  &quot;properties&quot;: {
+    &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; }
+  }
+}</code></pre></figure>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;project&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;groupId&gt;desk&lt;/groupId&gt;
+  &lt;artifactId&gt;desk-suite&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.seleniumhq.selenium&lt;/groupId&gt;
+      &lt;artifactId&gt;selenium-java&lt;/artifactId&gt;
+      &lt;version&gt;4.27.0&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;io.rest-assured&lt;/groupId&gt;
+      &lt;artifactId&gt;rest-assured&lt;/artifactId&gt;
+      &lt;version&gt;5.5.0&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+      &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+      &lt;version&gt;5.11.4&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+        &lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;
+        &lt;version&gt;3.5.2&lt;/version&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;</code></pre></figure>
+<p>The workflow runs that same Maven command on push.</p>
+<figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: tests
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: &quot;21&quot;
+      - run: mvn -B test</code></pre></figure>
+<p>The line below is a lesson sample. Guess what the UI heading requires.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>LoginTest heading Cards: pass
+CardApiTest name Meera status 200: pass</code></pre></figure>
+<p>The heading is <code>Cards</code>. The API name is <code>Meera</code> and the status is 200. <code>signIn</code> did not return <code>&quot;Meera&quot;</code>. This is not a live run from a company.</p>
+<p>Try it yourself. Change <code>signIn</code> so it <code>return &quot;Meera&quot;</code>. What goes wrong in the page object's job?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The page object starts hiding an assert or a name. The test no longer reads the heading itself, and Meera starts coming from the page even though Meera is a fact of the API body. signIn should stay void. It uses By.id with sendKeys and click. The heading assert stays in LoginTest.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Calling <code>ui pass</code> an open browser window. This build has no window.</li><li>Calling status 200 a live server's answer. It is a fixed int.</li><li>Writing gate pass when only the UI word is pass. An API fail is <code>gate block</code>.</li><li>Calling the Jenkins stage a company's live pipeline. It was example text in the previous course.</li><li>Claiming any output besides the four lines. That is what this build prints.</li></ul>
+<ul><li>Returning the string <code>&quot;Meera&quot;</code> from <code>signIn</code>.</li><li>Turning the heading assert into <code>&quot;Meera&quot;</code>, when the UI fact is <code>&quot;Cards&quot;</code>.</li><li>Leaving <code>driver.quit()</code> outside <code>finally</code>.</li><li>Treating status 200 as a substitute for a pass on the name.</li><li>Running some local class in the workflow instead of <code>mvn -B test</code>.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Suite.</strong> One UI check and one API check run in one main. No browser and no server start.</li><li><strong>Pages.</strong> <code>LoginPage</code> returns the signed-in name Meera. A real driver later would open a window, then close it.</li><li><strong>Tests.</strong> Status 200 and the name Meera make the line <code>api pass</code>. There is no network.</li><li><strong>CI text.</strong> The previous Jenkins stage and the Actions job would call this same main. Both were examples, not a company pipeline.</li><li><strong>Gate.</strong> When both words are pass, the line is <code>gate pass</code>. When the API word is fail, the line is <code>gate block</code>.</li></ul>
+<ul><li><strong>Folders.</strong> The page, the UI test, the API test, the schema, the pom, and the workflow sit on separate paths.</li><li><strong>LoginPage.</strong> The constructor takes <code>WebDriver</code>. <code>signIn</code> uses <code>By.id</code> and <code>sendKeys</code>, and it does not return <code>&quot;Meera&quot;</code>.</li><li><strong>LoginTest.</strong> <code>ChromeOptions</code> is headless. The assert requires the heading text <code>&quot;Cards&quot;</code>.</li><li><strong>CardApiTest.</strong> <code>given().baseUri(&quot;https://example.com&quot;).when().get(&quot;/cards/1&quot;)</code> requires status 200 and the name Meera.</li><li><strong>Workflow.</strong> On push, <code>mvn -B test</code> runs. Surefire <code>3.5.2</code> finds the tests.</li></ul>
 <p>This is the end of the SDET track.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>What are the two lines from <code>UiAndApi</code>, and why does no browser open?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The lines are <code>ui pass</code> and <code>api pass</code>. LoginPage returns Meera, and ApiCheck sees status 200 and the name Meera. Both are fixed values. A browser would open only if you later add a real driver, and then the window would close. That driver is not in this build.</p></div></details>
-<ol start="2"><li>What does the gate print when the API word is <code>fail</code> and the UI word is <code>pass</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The line is <code>gate block</code>. The gate says <code>gate pass</code> only when both words are pass. One fail stops the whole suite, the same rule as the quality gate. The strings are fixed. No network opens, and this is not a company's pipeline.</p></div></details>
+<ol><li>Why does <code>signIn</code> not return <code>&quot;Meera&quot;</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>signIn is void. It sends the email and the password with By.id and sendKeys, then clicks sign-in. Meera is the name in the API response, not a return value of the page object. The UI test asserts the heading Cards. The page object knows the buttons. The test knows the result.</p></div></details>
+<ol start="2"><li>Which command does the workflow run on push, and which versions does the pom pin?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The command is mvn -B test. -B is batch mode. selenium-java is 4.27.0, rest-assured is 5.5.0, junit-jupiter is 5.11.4, and maven-surefire-plugin is 3.5.2. Checkout and Temurin 21 come before that command. Surefire finds these tests on the classpath and runs them.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does the Desk suite show?</summary><div class="qa__a prose"><p>A small suite: LoginPage returns signed-in Meera, ApiCheck sees status 200 and the name Meera, and the gate reads both words. The output is ui pass and api pass, then gate pass, and gate block when the API word is fail. No browser and no server start. The same main is what a CI stage would call. This is not a company's pipeline.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What do the folders pages, tests, and ci do?</summary><div class="qa__a prose"><p>pages holds the screen action, with no window in this build. tests is the main that runs the UI check and the API check together. ci holds the stage text and the workflow text that were examples in the previous course. Jenkins was not running and no runner started. The three folders are for showing one suite, not for a live server.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What would you see if you added a real driver later?</summary><div class="qa__a prose"><p>A driver is the library that opens a browser. It is not in this build, so the program only prints lines. If you add a driver later, you would see a browser window, then closed. Right now there are four lines: ui pass, api pass, gate pass, and gate block. This build prints nothing beyond those lines.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why does the gate block when the API word is fail and the UI word is pass?</summary><div class="qa__a prose"><p>A quality gate reads the chosen checks. One check pass and the other fail means the suite is not pass. DeskGate shows that with fixed strings: gate pass when both are pass, gate block when the API word is fail. No network opens. This is not a log from a company pipeline. The track ends here.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>What lives in the Desk suite folders?</summary><div class="qa__a prose"><p>src/test/java/desk/pages/LoginPage.java is the page object. desk/ui/LoginTest.java is the headless UI test. desk/api/CardApiTest.java is the API test. src/test/resources/card-schema.json says name is a required string. pom.xml pins the versions. .github/workflows/tests.yml runs mvn -B test on push.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What does LoginPage signIn do, and what does it not return?</summary><div class="qa__a prose"><p>The constructor takes a WebDriver. signIn uses sendKeys on the email and password By.id, then clicks sign-in. The method is void. It does not return the string Meera. Meera is the name in the API body. The UI test asserts the heading text Cards. The page object and the assert stay apart.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How does LoginTest make Chrome headless?</summary><div class="qa__a prose"><p>You build ChromeOptions and call addArguments(&quot;--headless=new&quot;). new ChromeDriver(options) builds the driver from those options. Headless means no picture of a window is drawn. driver.quit() in finally stops the process, including on a fail. The assert is assertEquals(&quot;Cards&quot;, heading). The heading is not Meera.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Which chain does CardApiTest require?</summary><div class="qa__a prose"><p>given().baseUri(&quot;https://example.com&quot;).when().get(&quot;/cards/1&quot;).then().statusCode(200).body(&quot;name&quot;, equalTo(&quot;Meera&quot;)). given is the setup, when is the GET, and then holds the checks. Status 200 alone does not pass the name. equalTo Meera checks the field the schema marks as required. Both asserts sit on then.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><span></span></nav>
     </div>

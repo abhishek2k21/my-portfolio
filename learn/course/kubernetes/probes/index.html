@@ -149,7 +149,7 @@ spec:
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME                        READY   STATUS    RESTARTS   AGE
 demo-web-7d9f8b6c4-aaaaa    0/1     Running   0          20s</code></pre></figure>
 <p>READY <code>0/1</code> hai aur RESTARTS <code>0</code> hai. Process chal raha hai. <code>/ready</code> pass nahi hua, isliye Service is pod ko nahi chunegi. Yeh CrashLoop nahi hai.</p>
-<p>Liveness fail pe restart badhta hai. Neeche ka text example output hai. kubectl yahan nahi chal raha.</p>
+<p>Liveness fail pe restart badhta hai.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME                        READY   STATUS             RESTARTS   AGE
 demo-web-7d9f8b6c4-bbbbb    0/1     CrashLoopBackOff   4          3m</code></pre></figure>
 <p><code>4</code> restarts ka matlab kubelet ne container baar baar maara. <code>/health</code> dependency pe atka hua ho to yahi loop banta hai. Path ko sirf process ki sehat pe rakho.</p>
@@ -236,7 +236,7 @@ spec:
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME                        READY   STATUS    RESTARTS   AGE
 demo-web-7d9f8b6c4-aaaaa    0/1     Running   0          20s</code></pre></figure>
 <p>READY is <code>0/1</code> and RESTARTS is <code>0</code>. The process is running. <code>/ready</code> did not pass, so the Service will not choose this pod. This is not CrashLoop.</p>
-<p>A liveness failure increases restarts. The text below is example output. kubectl is not running here.</p>
+<p>A liveness failure increases restarts.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NAME                        READY   STATUS             RESTARTS   AGE
 demo-web-7d9f8b6c4-bbbbb    0/1     CrashLoopBackOff   4          3m</code></pre></figure>
 <p><code>4</code> restarts means the kubelet killed the container again and again. If <code>/health</code> is stuck on a dependency, this is the loop you get. Keep the path on the health of the process only.</p>

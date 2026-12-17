@@ -4,7 +4,7 @@ slug: quality-gates
 section: testing-cicd
 description: "Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai."
 tags: ["quality-gate", "merge", "not-run"]
-code: java
+code: none
 template: concept
 ---
 
@@ -26,7 +26,7 @@ Gate har file nahi padhta. Woh woh check padhta hai jo aapne chuna, is lesson me
 
 ### Fail block hai
 
-Tests `fail` hon to program `block` print karta hai. Wajah wahi hai jo stage mein thi: galat check ke baad aage badhna galat code ko aage le jaata hai. Gate stage se ek kadam aage hai. Stage pipeline rokta hai. Gate merge rokta hai. Dono ka idea same hai, jagah alag hai. Is page pe Jenkins nahi chal raha aur koi merge button nahi hai. Aap fixed string `fail` se `block` dekhte ho. Fail ko warning mat banao jo merge hone de. Warning chhup jaati hai. Block rukta hai.
+Tests `fail` hon to program `block` print karta hai. Wajah wahi hai jo stage mein thi: galat check ke baad aage badhna galat code ko aage le jaata hai. Gate stage se ek kadam aage hai. Stage pipeline rokta hai. Gate merge rokta hai. Dono ka idea same hai, jagah alag hai. Aap word `fail` se `block` dekhte ho. Fail ko warning mat banao jo merge hone de. Warning chhup jaati hai. Block rukta hai.
 
 ### Not-run pass nahi hai
 
@@ -44,68 +44,23 @@ Gate average nahi nikalta. Teen checks mein se do pass hon aur ek fail, to word 
 | Speed ya memory | Ek chala hua sahi check | Ek chala hua galat check | Koi run nahi |
 | Common pitfall | Har green count ko pass kehna | Fail ko warning bana dena | Not-run ko pass likh dena |
 
-Sirf `pass` pe gate kholo, kyunki fail aur not-run dono ka matlab hai ki chuna hua check pass nahi hua. Agar report pass 2 dikhaye aur skip 1 chhupa de, gate phir bhi word maangta hai. Word pass na mile to block rehta hai. Count ka green hona gate ko nahi kholta. Yahi wajah hai ki program strings compare karta hai, totals nahi.
+Sirf `pass` pe gate kholo, kyunki fail aur not-run dono ka matlab hai ki chuna hua check pass nahi hua. Agar report pass 2 dikhaye aur skip 1 chhupa de, gate phir bhi word maangta hai. Word pass na mile to block rehta hai. Count ka green hona gate ko nahi kholta. Yahi wajah hai ki gate words compare karta hai, totals nahi.
 
-Yeh words lesson rules hain. Koi company ki pipeline yahan merge nahi kar rahi. Koi server start nahi hota.
+Yeh words lesson rules hain. Koi company ki pipeline yahan merge nahi kar rahi.
 
 ## Example
 
-Pehla program tests fail dekhta hai. Line kya hogi?
-
-```java GateFail.java run
-public class GateFail {
-    public static void main(String[] args) {
-        // a failed test blocks the merge
-        String tests = "fail";
-        if (tests.equals("fail")) {
-            System.out.println("block");
-        } else {
-            System.out.println("pass");
-        }
-    }
-}
-```
-
-**Expected output**
+Neeche wali lines ek lesson sample hain. `not-run` pe kaun sa word hai, yeh guess karo.
 
 ```output
-block
+tests fail -> block
+tests not-run -> block
+tests pass -> pass
 ```
 
-Tests `fail` hain, isliye line `block` hai. Merge nahi hota, is lesson ke rule mein. Yeh kisi server ka button nahi hai. Fixed string hai. Gate average nahi nikalta, isliye ek fail kaafi hai. Doosre checks ka pass is line ko pass nahi bana deta.
+Tests `fail` hain, isliye line `block` hai. Merge nahi hota, is lesson ke rule mein. Gate average nahi nikalta, isliye ek fail kaafi hai. Doosre checks ka pass is line ko pass nahi bana deta. `not-run` bhi `block` hai, kyunki woh word `pass` nahi hai. Sirf exact word `pass` gate kholta hai. Khali string bhi pass nahi banti, kyunki woh `pass` ke barabar nahi hoti.
 
-Doosra program not-run aur pass dono dekhta hai. Pehli line kya hogi, aur doosri?
-
-```java GateCases.java run
-public class GateCases {
-    public static void main(String[] args) {
-        // not-run blocks; only the word pass opens the gate
-        String missed = "not-run";
-        String clean = "pass";
-        if (missed.equals("pass")) {
-            System.out.println("pass");
-        } else {
-            System.out.println("block");
-        }
-        if (clean.equals("pass")) {
-            System.out.println("pass");
-        } else {
-            System.out.println("block");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-block
-pass
-```
-
-Pehli line `block` hai kyunki `not-run` pass nahi hai. Doosri line `pass` hai kyunki word exactly `pass` hai. Sirf yahi word gate kholta hai. Koi network nahi khuli. Khali string bhi is program mein pass nahi banti, kyunki woh `pass` ke barabar nahi hoti.
-
-Khud try karo. Tests ka word `skip` ho to doosre program jaisa check use pass kyun nahi maanta?
+Khud try karo. Tests ka word `skip` ho to gate use pass kyun nahi maanta?
 
 :::answer
 `skip` word `pass` nahi hai, isliye line `block` hogi. Skip aur not-run dono ka matlab check chala nahi. Result bana hi nahi, isliye gate pass nahi deta. Sirf exact word pass merge ko is lesson mein jaane deta hai.
@@ -125,7 +80,7 @@ Khud try karo. Tests ka word `skip` ho to doosre program jaisa check use pass ky
 - **Fail.** Tests fail hon to line `block` hai. Warning se kaam nahi chalta.
 - **Not-run.** Tests not-run hon to bhi `block` hai. Chala hi nahi, woh pass nahi.
 - **Only pass.** Word `pass` hi doosri line `pass` deta hai. Baaki block hai.
-- **No server.** Koi merge server yahan nahi chal raha. Words fixed strings hain.
+- **Only the word.** Gate totals nahi padhta. Sirf exact word `pass` merge ko jaane deta hai.
 
 Agla kaam SDET project Desk suite hai. Wahan ek UI check aur ek API check ek main mein chalenge, phir gate dono words padhega.
 

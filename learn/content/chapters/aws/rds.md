@@ -34,13 +34,13 @@ Agar account woh feature na dikhaye to password console mein daalna, repo mein n
 
 ### Public flag false rehta hai
 
-`PubliclyAccessible` false ka matlab database ko internet pe direct mat kholo. App ko network ke andar se jodna. Security group id yahan nahi hai, kyunki woh account ke andar banti hai aur main use invent nahi karunga. Port `5432` postgres ka common port hai, lekin sample JSON mein port field nahi hai. Default pe rely karna seekhne ke baad explicit likh sakte ho. Abhi public flag aur password ka idea zyada zaroori hai.
+`PubliclyAccessible` false ka matlab database ko internet pe direct mat kholo. App ko network ke andar se jodna. Security group id yahan nahi hai, kyunki woh account ke andar banti hai aur yahan woh id nahi hai. Port `5432` postgres ka common port hai, lekin sample JSON mein port field nahi hai. Default pe rely karna seekhne ke baad explicit likh sakte ho. Abhi public flag aur password ka idea zyada zaroori hai.
 
 Laptop se seedha connect karne ke liye flag ko true mat kar dena. Woh easy lagta hai aur database ko internet pe khol deta hai. Bastion ya andar ki app usse safe rehti hai. VPC ka detail agle chapters mein aata hai. Yahan sirf itna hai ki public false rehna chahiye.
 
 ### Backup aur delete
 
-RDS automated backup rakh sakta hai. Sample mein backup retention likhi nahi, taaki aap default ko docs se padho, na ki mera number yaad karo. Backup ka hona aur restore ko khud try karna alag hain. Kisi company ka restore time main nahi jaanta, aur yahan invent nahi karunga. Is page pe koi database hai hi nahi.
+RDS automated backup rakh sakta hai. Sample mein backup retention likhi nahi, taaki aap default ko docs se padho, na ki koi banaya hua number yaad karo. Backup ka hona aur restore ko khud try karna alag hain. Kisi company ka restore time is page pe nahi hai. Is page pe koi database hai hi nahi.
 
 `demo-orders-db` ko production naam mat samajhna. Delete karne pe data chala jaata hai agar final snapshot na lo. Practice instance ko clearly demo naam do taaki koi use real samajh kar delete na kare, ya ulta real ko practice samajh kar delete na kare.
 

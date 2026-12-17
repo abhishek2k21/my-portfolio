@@ -2,192 +2,286 @@
 title: "The Desk Suite"
 slug: desk-suite
 section: sdet-project
-description: "The Desk suite is a small suite you can show: one UI check and one API check in one main, then a gate that reads both words. No browser and no server start."
-tags: ["sdet", "suite", "gate"]
-code: java
+description: "The Desk suite is a project you can copy: LoginPage, a headless LoginTest, CardApiTest, and a workflow that runs mvn -B test on push."
+tags: ["sdet", "selenium", "rest-assured"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-On separate pages you read a stage, a workflow, a report, and a gate, and to show the work you need one small place where those ideas meet in one main. Without this suite you talk about each idea as its own file, and an interviewer asks how the check and the gate join. Where you'll see this in a real job: you show a small suite, one UI check, one API check, and a gate that reads both words. You do not invent a company pipeline. In this build no browser and no server start.
+You have already read the page object, the API check, and the workflow on separate pages, and an interviewer asks for one repo where the three meet. Without this project you talk about each idea as a separate file. Where you'll see this in a real job: a small suite travels with a resume, a login page object, a UI test of the heading, and an API test of the card. This page does not launch the browser.
 
 ## Definition
 
-This project is a tiny suite you can show. One UI check and one API check run in one main, then a gate reads both. No browser opens and no server starts. The same main is what a CI stage would call. The English name for this suite is the Desk suite.
-
-Tiny example: the LoginPage action returns the signed-in name `Meera`, so the line is `ui pass`. ApiCheck sees status 200 and the name `Meera`, so the line is `api pass`. When both words are `pass`, the gate says `gate pass`. When the API word is `fail`, it says `gate block`.
+The Desk suite is a portfolio project you can copy into a repo. The English name is Desk suite. `LoginPage` takes a `WebDriver` and `signIn` fills the fields. `LoginTest` opens headless Chrome and asserts the heading text. `CardApiTest` requires status 200 and the name Meera on `GET /cards/1`. The workflow runs `mvn -B test` on push. `signIn` does not return the string `"Meera"`. It is `void`, and the heading text stays in a separate assert.
 
 ## How it works
 
-### The pages folder
+### The folder keeps the test code apart
 
-The folder `pages` holds the screen action. The method `open` on `LoginPage` returns the signed-in name. In this build that name is `Meera`, a fixed string. No window opens. The job of the action is to give the UI check a name, so the test does not know the page's buttons. If you add a real driver later, this same method can open a window. That driver is not on this page. A driver is the library that opens a browser. For now the method only returns the string `Meera`. The name is Meera so the UI check and the API check talk about one person. Two different names would leave you unsure that both checks are about one login.
+There is no production code here. Everything lives under `src/test`, because this is a suite, not a product. The page class is in `desk.pages`. The UI test is in `desk.ui`. The API test is in `desk.api`. The schema is in `src/test/resources`. `pom.xml` is at the root. The workflow is at `.github/workflows/tests.yml`. The packages are separate so the UI test does not learn the page's buttons and the API test does not learn the driver. A reader recognizes the question from the folder.
 
-### The tests folder
+```text
+src/test/java/desk/pages/LoginPage.java
+src/test/java/desk/ui/LoginTest.java
+src/test/java/desk/api/CardApiTest.java
+src/test/resources/card-schema.json
+pom.xml
+.github/workflows/tests.yml
+```
 
-The folder `tests` holds the main that runs both checks. `UiAndApi` first takes the name from `LoginPage`. When the name is `Meera`, it prints `ui pass`. Then `ApiCheck` looks at the status and the name. The status is 200 and the name is `Meera`, both fixed. When both match, the line is `api pass`. There is no HTTP call. No server starts. The status is an int you wrote, not a number from a network. This stand-in exists because the build only needs the JDK. A real API check could send a request later. Here you show the shape: a UI word and an API word, from one main.
+`card-schema.json` says a card is an object and `name` is a required string. The API test checks that name with `equalTo("Meera")`. The schema file is the shape of the contract. The test asserts that field.
 
-### The ci folder, and the files from the previous course
+### LoginPage takes a driver and does not return Meera
 
-The folder `ci` holds the text that calls the suite. In the previous course the Jenkins example text was `stage('test')` with `sh 'java DeskSuite'` inside it. The Actions YAML was named `tests`, and the step was the same suite. Both were example text. Jenkins was not running, and no runner started. The Desk suite keeps that idea. A stage or a job would call the same main you can run yourself on your machine. On this page that call is split into two programs so the checks and the gate show apart. `UiAndApi` is the checks. `DeskGate` is the gate. This is not a company's pipeline. You call those files an example in your repo, not a log from a team's live server.
+The constructor takes a `WebDriver` and stores it in a field. The page does not build the browser itself. The test builds the driver and hands it to the page. You can then use the same page with another driver in another test. `signIn` is `void`. It makes three `By.id` calls: `email`, `password`, and `sign-in`. The first two fill text with `sendKeys`. The third is a `click`. There is no returned string, so `"Meera"` does not come from this method. The name Meera is a fact of the API body, not a return value of the page object. The page object knows the buttons. The test knows the result. Fold both into one method and the page object starts hiding the assert.
 
-### The gate reads both words
+`By.id` is the locator because an id is unique on the page. An XPath is long and breaks when the layout changes. An id stays put when the front end keeps it on purpose. `sendKeys` writes after any text that is already there. On an empty field it fills the whole email. If text is already present you also call `clear`. In this lesson the field is empty, so `clear` is not written.
 
-`DeskGate` reads fixed strings. When the UI word is `pass` and the API word is `pass`, the line is `gate pass`. When the API word is `fail`, the line is `gate block`, even if the UI word is pass. The reason is the same one as the quality gate: one part pass and the other fail means the suite is not pass. Not-run is not printed here, because both programs use words that are written down. No network opens. The gate does not ask a server for a status. It reads the same words the checks produced.
+### LoginTest keeps headless options and a heading assert
 
-If you later add a real driver, you would see a browser window, then closed. This build has no such window. Across the two programs this build prints only four lines: `ui pass`, `api pass`, `gate pass`, and `gate block`.
+`--headless=new` is set on `ChromeOptions`. Headless means no picture of a window is drawn, but Chrome still runs the page. A CI machine has no window, so this argument belongs there. `new ChromeDriver(options)` builds the driver. `driver.get` opens the login URL. `new LoginPage(driver).signIn(...)` hands that same driver to the page. The test then reads the text of `By.id("heading")` and requires `assertEquals("Cards", heading)`. The heading is `"Cards"`, not `"Meera"`. Meera is the API name. The UI fact is the title on the screen. `driver.quit()` sits in `finally`, so the process stops on a fail too. Without `quit`, a Chrome process can keep hanging.
 
-| | UI check | API check |
+### CardApiTest requires the status and the name
+
+```java
+given().baseUri("https://example.com").when().get("/cards/1").then().statusCode(200).body("name", equalTo("Meera"));
+```
+
+`given` stores the base URI. `when` sends GET. `then` requires status 200 and the body `name` Meera. The three parts are separate so a fail can say whether the status was wrong or the name was wrong. `equalTo` comes from Hamcrest, which REST Assured brings along. The required field in the schema is this same `name`. The test reads that field.
+
+`pom.xml` pins four things: `selenium-java` `4.27.0`, `rest-assured` `5.5.0`, `junit-jupiter` `5.11.4`, and `maven-surefire-plugin` `3.5.2`. The scope is test, because this is not a production jar. Surefire `3.5.2` finds JUnit 5 on the test classpath and runs it. The versions are pinned so today and tomorrow keep the same API.
+
+The workflow `.github/workflows/tests.yml` checks out the repo on push, installs Temurin 21, and runs `mvn -B test`. `-B` is batch mode, so no prompt appears. You can run that same command on a laptop. The job and the laptop see one suite.
+
+| | LoginTest | CardApiTest |
 | --- | --- | --- |
-| What it is | The LoginPage action | Status and name |
-| Syntax | `ui pass` | `api pass` |
-| When to use | The signed-in name is Meera | Status is 200 and the name is Meera |
-| Speed or memory | No window in this build | No network in this build |
-| Common pitfall | Claiming a window with no driver | Calling 200 a live server status |
+| What it is | A check of the heading on the screen | Status and name of the card API |
+| Syntax | `ChromeOptions` and `assertEquals("Cards", heading)` | `given().baseUri(...).when().get("/cards/1")` |
+| When to use | You need the title after login | The body name should be Meera |
+| Speed or memory | The browser startup | One HTTP call |
+| Common pitfall | Returning `"Meera"` from `signIn` | Treating status 200 as a pass for the name |
 
-Keep both checks in one main, because the gate needs both words together. Without one of them the suite stays incomplete.
-
-This is not a company's pipeline. Jenkins and Actions do not start here. The numbers and the names are lesson values.
+Keep both, because the title on the screen and the name in the API are different facts. A pass on one does not make the other a pass.
 
 ## Example
 
-The first program runs both the UI check and the API check. What will the two lines be?
+`LoginPage` takes the driver in the constructor. `signIn` sends keys and returns nothing.
 
-```java UiAndApi.java run
-public class UiAndApi {
-    public static void main(String[] args) {
-        // UI action and API check use fixed values, no browser and no server
-        String signedIn = new LoginPage().open();
-        if (signedIn.equals("Meera")) {
-            System.out.println("ui pass");
-        } else {
-            System.out.println("ui fail");
-        }
-        if (new ApiCheck().ok()) {
-            System.out.println("api pass");
-        } else {
-            System.out.println("api fail");
-        }
+```java
+package desk.pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class LoginPage {
+    private final WebDriver driver;
+
+    public LoginPage(WebDriver driver) {
+        this.driver = driver;
     }
-}
 
-class LoginPage {
-    String open() {
-        return "Meera";
-    }
-}
-
-class ApiCheck {
-    boolean ok() {
-        int status = 200;
-        String name = "Meera";
-        return status == 200 && name.equals("Meera");
+    public void signIn(String email, String password) {
+        driver.findElement(By.id("email")).sendKeys(email);
+        driver.findElement(By.id("password")).sendKeys(password);
+        driver.findElement(By.id("sign-in")).click();
     }
 }
 ```
 
-**Expected output**
+`LoginTest` builds headless options and requires the heading `"Cards"`.
+
+```java
+package desk.ui;
+
+import desk.pages.LoginPage;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class LoginTest {
+    @Test
+    void headingAfterSignIn() {
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new");
+        WebDriver driver = new ChromeDriver(options);
+        try {
+            driver.get("https://example.com/login");
+            new LoginPage(driver).signIn("meera@example.com", "desk-pass");
+            String heading = driver.findElement(By.id("heading")).getText();
+            assertEquals("Cards", heading);
+        } finally {
+            driver.quit();
+        }
+    }
+}
+```
+
+`CardApiTest` checks the status and the name.
+
+```java
+package desk.api;
+
+import org.junit.jupiter.api.Test;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+
+class CardApiTest {
+    @Test
+    void cardNameIsMeera() {
+        given()
+            .baseUri("https://example.com")
+        .when()
+            .get("/cards/1")
+        .then()
+            .statusCode(200)
+            .body("name", equalTo("Meera"));
+    }
+}
+```
+
+The schema and the pom are below.
+
+```json
+{
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "name": { "type": "string" }
+  }
+}
+```
+
+```xml
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>desk</groupId>
+  <artifactId>desk-suite</artifactId>
+  <version>1.0.0</version>
+  <dependencies>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>4.27.0</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>rest-assured</artifactId>
+      <version>5.5.0</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.11.4</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+```
+
+The workflow runs that same Maven command on push.
+
+```yaml
+name: tests
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: mvn -B test
+```
+
+The line below is a lesson sample. Guess what the UI heading requires.
 
 ```output
-ui pass
-api pass
+LoginTest heading Cards: pass
+CardApiTest name Meera status 200: pass
 ```
 
-`open` returns `Meera`, so the first line is `ui pass`. The status is 200 and the name is `Meera`, so the second line is `api pass`. No browser opened. No server started. Both values are fixed.
+The heading is `Cards`. The API name is `Meera` and the status is 200. `signIn` did not return `"Meera"`. This is not a live run from a company.
 
-The second program is the gate. What will the first line be, and the second, when the API word is fail?
-
-```java DeskGate.java run
-public class DeskGate {
-    public static void main(String[] args) {
-        // both pass opens the gate; a failed api word blocks it
-        String uiPass = "pass";
-        String apiPass = "pass";
-        String apiFail = "fail";
-        if (uiPass.equals("pass") && apiPass.equals("pass")) {
-            System.out.println("gate pass");
-        } else {
-            System.out.println("gate block");
-        }
-        if (uiPass.equals("pass") && apiFail.equals("pass")) {
-            System.out.println("gate pass");
-        } else {
-            System.out.println("gate block");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-gate pass
-gate block
-```
-
-The first line is `gate pass` because both words are `pass`. The second is `gate block` because the API word is `fail`. A UI pass cannot hide that fail. No network opened. These two lines, with the two lines from the previous program, are the four lines in this build.
-
-Try it yourself. If `LoginPage.open` returned `Rahul`, what would the first line be?
+Try it yourself. Change `signIn` so it `return "Meera"`. What goes wrong in the page object's job?
 
 :::answer
-`Rahul` is not `Meera`, so the line would be `ui fail`. The API check still looks at the name Meera and status 200, so `api pass` can remain. The gate reads both words. When the UI word is fail, both are not pass, so the gate would block. A browser would still not open.
+The page object starts hiding an assert or a name. The test no longer reads the heading itself, and Meera starts coming from the page even though Meera is a fact of the API body. signIn should stay void. It uses By.id with sendKeys and click. The heading assert stays in LoginTest.
 :::
 
 ## Common mistakes
 
-- Calling `ui pass` an open browser window. This build has no window.
-- Calling status 200 a live server's answer. It is a fixed int.
-- Writing gate pass when only the UI word is pass. An API fail is `gate block`.
-- Calling the Jenkins stage a company's live pipeline. It was example text in the previous course.
-- Claiming any output besides the four lines. That is what this build prints.
+- Returning the string `"Meera"` from `signIn`.
+- Turning the heading assert into `"Meera"`, when the UI fact is `"Cards"`.
+- Leaving `driver.quit()` outside `finally`.
+- Treating status 200 as a substitute for a pass on the name.
+- Running some local class in the workflow instead of `mvn -B test`.
 
 ## Summary
 
-- **Suite.** One UI check and one API check run in one main. No browser and no server start.
-- **Pages.** `LoginPage` returns the signed-in name Meera. A real driver later would open a window, then close it.
-- **Tests.** Status 200 and the name Meera make the line `api pass`. There is no network.
-- **CI text.** The previous Jenkins stage and the Actions job would call this same main. Both were examples, not a company pipeline.
-- **Gate.** When both words are pass, the line is `gate pass`. When the API word is fail, the line is `gate block`.
+- **Folders.** The page, the UI test, the API test, the schema, the pom, and the workflow sit on separate paths.
+- **LoginPage.** The constructor takes `WebDriver`. `signIn` uses `By.id` and `sendKeys`, and it does not return `"Meera"`.
+- **LoginTest.** `ChromeOptions` is headless. The assert requires the heading text `"Cards"`.
+- **CardApiTest.** `given().baseUri("https://example.com").when().get("/cards/1")` requires status 200 and the name Meera.
+- **Workflow.** On push, `mvn -B test` runs. Surefire `3.5.2` finds the tests.
 
 This is the end of the SDET track.
 
 ## Practice
 
-1. What are the two lines from `UiAndApi`, and why does no browser open?
+1. Why does `signIn` not return `"Meera"`?
 
 :::answer
-The lines are `ui pass` and `api pass`. LoginPage returns Meera, and ApiCheck sees status 200 and the name Meera. Both are fixed values. A browser would open only if you later add a real driver, and then the window would close. That driver is not in this build.
+signIn is void. It sends the email and the password with By.id and sendKeys, then clicks sign-in. Meera is the name in the API response, not a return value of the page object. The UI test asserts the heading Cards. The page object knows the buttons. The test knows the result.
 :::
 
-2. What does the gate print when the API word is `fail` and the UI word is `pass`?
+2. Which command does the workflow run on push, and which versions does the pom pin?
 
 :::answer
-The line is `gate block`. The gate says `gate pass` only when both words are pass. One fail stops the whole suite, the same rule as the quality gate. The strings are fixed. No network opens, and this is not a company's pipeline.
+The command is mvn -B test. -B is batch mode. selenium-java is 4.27.0, rest-assured is 5.5.0, junit-jupiter is 5.11.4, and maven-surefire-plugin is 3.5.2. Checkout and Temurin 21 come before that command. Surefire finds these tests on the classpath and runs them.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does the Desk suite show?
+What lives in the Desk suite folders?
 ---
-A small suite: LoginPage returns signed-in Meera, ApiCheck sees status 200 and the name Meera, and the gate reads both words. The output is ui pass and api pass, then gate pass, and gate block when the API word is fail. No browser and no server start. The same main is what a CI stage would call. This is not a company's pipeline.
+src/test/java/desk/pages/LoginPage.java is the page object. desk/ui/LoginTest.java is the headless UI test. desk/api/CardApiTest.java is the API test. src/test/resources/card-schema.json says name is a required string. pom.xml pins the versions. .github/workflows/tests.yml runs mvn -B test on push.
 :::
 
 :::qa
-What do the folders pages, tests, and ci do?
+What does LoginPage signIn do, and what does it not return?
 ---
-pages holds the screen action, with no window in this build. tests is the main that runs the UI check and the API check together. ci holds the stage text and the workflow text that were examples in the previous course. Jenkins was not running and no runner started. The three folders are for showing one suite, not for a live server.
+The constructor takes a WebDriver. signIn uses sendKeys on the email and password By.id, then clicks sign-in. The method is void. It does not return the string Meera. Meera is the name in the API body. The UI test asserts the heading text Cards. The page object and the assert stay apart.
 :::
 
 :::qa
-What would you see if you added a real driver later?
+How does LoginTest make Chrome headless?
 ---
-A driver is the library that opens a browser. It is not in this build, so the program only prints lines. If you add a driver later, you would see a browser window, then closed. Right now there are four lines: ui pass, api pass, gate pass, and gate block. This build prints nothing beyond those lines.
+You build ChromeOptions and call addArguments("--headless=new"). new ChromeDriver(options) builds the driver from those options. Headless means no picture of a window is drawn. driver.quit() in finally stops the process, including on a fail. The assert is assertEquals("Cards", heading). The heading is not Meera.
 :::
 
 :::qa
-Why does the gate block when the API word is fail and the UI word is pass?
+Which chain does CardApiTest require?
 ---
-A quality gate reads the chosen checks. One check pass and the other fail means the suite is not pass. DeskGate shows that with fixed strings: gate pass when both are pass, gate block when the API word is fail. No network opens. This is not a log from a company pipeline. The track ends here.
+given().baseUri("https://example.com").when().get("/cards/1").then().statusCode(200).body("name", equalTo("Meera")). given is the setup, when is the GET, and then holds the checks. Status 200 alone does not pass the name. equalTo Meera checks the field the schema marks as required. Both asserts sit on then.
 :::

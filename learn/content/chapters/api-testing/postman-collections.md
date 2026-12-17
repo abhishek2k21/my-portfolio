@@ -54,6 +54,24 @@ Ek akeli saved request order yaad nahi rakhti. Create ko alag save karo, read ko
 }
 ```
 
+Read request ka shape alag hai. Method GET hai aur url card 1 hai.
+
+```json
+{
+  "name": "read",
+  "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+      "raw": "https://example.com/cards/1",
+      "protocol": "https",
+      "host": ["example", "com"],
+      "path": ["cards", "1"]
+    }
+  }
+}
+```
+
 | | Collection | Folder |
 | --- | --- | --- |
 | Kya hai | Requests ki named list | Ek job ke requests ka group |
@@ -175,7 +193,7 @@ Runner list ko upar se neeche padhta hai. Koi hidden sort nahi hai. Create pehle
 :::
 
 :::qa
-Delete pehle ho to reject kyun aata hai, aur Postman chali?
+Request JSON mein method aur url kyun likhte ho?
 ---
-Delete ko hatane ke liye card chahiye, aur create abhi chala hi nahi, isliye method reject lautaata hai. Postman ki window yahan nahi khulti. JSON sirf shape hai. Build kisi server ko call nahi karti, isliye har machine pe wahi teen naam aur wahi reject aate hain.
+Folder ka naam list ko bulata hai. Woh yeh nahi kehta ki call GET hai ya path `/cards/1` hai. Request ke andar method aur url likhe rehte hain, isliye doosra insaan wahi card padh sakta hai. Sirf naam read kaafi nahi hai, kyunki naam behaviour nahi batata.
 :::

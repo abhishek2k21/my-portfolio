@@ -4,7 +4,7 @@ slug: test-pyramid
 section: testing-cicd
 description: "The pyramid says most checks are small and fast, fewer go through the API, and the fewest drive the UI. 70, 20, 10 is a lesson shape, not a law."
 tags: ["pyramid", "unit", "ui"]
-code: java
+code: none
 template: concept
 ---
 
@@ -16,7 +16,7 @@ If most checks drive the UI, a small change makes the whole screen run again, an
 
 The test pyramid says most checks are small and fast, fewer checks go through the API, and the fewest checks drive the UI. The English name is test pyramid. The picture 70, 20, 10 is a lesson shape, not a law.
 
-Tiny example: the program prints `unit 70`, `api 20`, `ui 10`, and the word `lesson`. When UI is 70 and unit is 10, the word is `warn`. 70, 20, and 10 are lesson numbers, not a measurement.
+Tiny example: the lesson sample shows `unit 70`, `api 20`, `ui 10`, and the word `lesson`. When UI is 70 and unit is 10, the word is `warn`. 70, 20, and 10 are lesson numbers, not a measurement.
 
 ## How it works
 
@@ -30,7 +30,7 @@ An API check sends a request and reads the response. That is a longer path than 
 
 ### Why the UI is the smallest
 
-A UI check drives the screen. That is the most expensive time, because a window, a click, and a wait all show up. No browser opens on this page. You only read the idea of the count. In the lesson the UI is 10. If the UI is 70 and the unit share is 10, the picture is upside down. The program says `warn`. Warn is not a fine for breaking a law. Warn says the shape is the reverse of the lesson: the slow checks are many, and the fast checks are few. You still do not call 70, 20, 10 a company target. It is a lesson picture. A team can choose 60, 30, 10. The idea stays that the UI is the smallest share.
+A UI check drives the screen. That is the most expensive time, because a window, a click, and a wait all show up. You read the idea of the count. In the lesson the UI is 10. If the UI is 70 and the unit share is 10, the picture is upside down. The signal is `warn`. Warn is not a fine for breaking a law. Warn says the shape is the reverse of the lesson: the slow checks are many, and the fast checks are few. You still do not call 70, 20, 10 a company target. It is a lesson picture. A team can choose 60, 30, 10. The idea stays that the UI is the smallest share.
 
 ### 70 is not a quota
 
@@ -50,60 +50,21 @@ Pick unit as the largest share, because it is fast and it catches a bug next to 
 
 ## Example
 
-The first program prints the lesson shape. What will the last line be?
-
-```java PyramidLesson.java run
-public class PyramidLesson {
-    public static void main(String[] args) {
-        // lesson shape: many unit checks, fewer API, fewest UI
-        System.out.println("unit 70");
-        System.out.println("api 20");
-        System.out.println("ui 10");
-        System.out.println("lesson");
-    }
-}
-```
-
-**Expected output**
+The lines below are a lesson sample. Guess the UI number. 70, 20, and 10 are lesson numbers.
 
 ```output
-unit 70
-api 20
-ui 10
-lesson
+unit 70 lesson
+api 20 lesson
+ui 10 lesson
+warn when ui 70 and unit 10
 ```
 
-Unit 70 is the largest. API 20 is in the middle. UI 10 is the smallest. The word `lesson` says this is a picture, not a law. 70, 20, and 10 are lesson numbers, not a company's mix.
+Unit 70 is the largest. API 20 is in the middle. UI 10 is the smallest. The word `lesson` says this is a picture, not a law. 70, 20, and 10 are not a company's mix. When UI is 70 and unit is 10, the line is `warn`. The picture is upside down: the slow share is large, and the fast share is small. This is not a fine for breaking a law. It is the lesson's signal.
 
-The second program looks at UI 70 and unit 10. What will the word be?
-
-```java PyramidWarn.java run
-public class PyramidWarn {
-    public static void main(String[] args) {
-        // a UI-heavy count warns in this lesson
-        int ui = 70;
-        int unit = 10;
-        if (ui == 70 && unit == 10) {
-            System.out.println("warn");
-        } else {
-            System.out.println("lesson");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-warn
-```
-
-UI is 70 and unit is 10, so the line is `warn`. The picture is upside down: the slow share is large, and the fast share is small. This is not a fine for breaking a law. It is the lesson's signal. No browser opened.
-
-Try it yourself. Why does the second program not say `warn` for unit 70, API 20, and UI 10?
+Try it yourself. Why is the word not `warn` for unit 70, API 20, and UI 10?
 
 :::answer
-The second program says warn when ui is 70 and unit is 10. In the lesson shape ui is 10 and unit is 70, so that condition is not true. The first program prints the word lesson. 70, 20, and 10 are lesson numbers, not a law.
+warn is for ui 70 and unit 10. In the lesson shape ui is 10 and unit is 70, so that pair is not the upside-down one. The sample says lesson on the 70, 20, 10 lines. 70, 20, and 10 are lesson numbers, not a law.
 :::
 
 ## Common mistakes
@@ -120,7 +81,7 @@ The second program says warn when ui is 70 and unit is 10. In the lesson shape u
 - **Lesson shape.** Unit 70, API 20, UI 10, and the word lesson. This is not a law.
 - **Unit.** A direct method, no screen. That is why it is the largest share in this picture.
 - **API.** The middle path. Two parts meet, and the screen does not run.
-- **Warn.** When UI is 70 and unit is 10, the program says `warn`. The picture is upside down.
+- **Warn.** When UI is 70 and unit is 10, the signal is `warn`. The picture is upside down.
 
 The next chapter is Quality Gates. There the merge stops when a chosen check did not pass, and not-run will not be called a pass.
 

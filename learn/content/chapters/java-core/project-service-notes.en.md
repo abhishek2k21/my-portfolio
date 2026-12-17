@@ -131,7 +131,7 @@ Try it yourself. Two threads call `synchronized add` on one desk, then both join
 - **Join.** Both threads finish before the print. The total is 2.
 - **Split.** The file program and the counter program each have a stable output.
 
-The next chapter is design patterns. The note, the file, and the count stop here. A pattern is a name for those classes.
+The next chapter is Strategy. The note, the file, and the count stop here. Strategy keeps one rule in its own object.
 
 ## Practice
 

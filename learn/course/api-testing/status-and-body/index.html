@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Status and Body — API Testing with Postman &amp; REST Assured" data-title-en="Status and Body — API Testing with Postman &amp; REST Assured" data-desc-hi="Status aur body do alag checks hain. Status 200 ho aur state paid na ho, to case phir bhi fail hai." data-desc-en="Status and body are two checks. A status of 200 with a state other than paid is still a fail." data-chapter="true">
+<html lang="hi" data-title-hi="Status and Body — API Testing with Postman &amp; REST Assured" data-title-en="Status and Body — API Testing with Postman &amp; REST Assured" data-desc-hi="Status aur body ek response ke do checks hain. Status 200 ho aur state draft ho, to paid wala assert phir bhi fail hota hai." data-desc-en="Status and body are two checks on one response. A status of 200 with state draft still fails the assert that expects paid." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Status and Body — API Testing with Postman &amp; REST Assured</title>
-  <meta name="description" content="Status aur body do alag checks hain. Status 200 ho aur state paid na ho, to case phir bhi fail hai.">
+  <meta name="description" content="Status aur body ek response ke do checks hain. Status 200 ho aur state draft ho, to paid wala assert phir bhi fail hota hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,181 +88,189 @@
       <h1><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 5 of 10</p>
-      <p class="lede">Status aur body do alag checks hain. Status 200 ho aur state paid na ho, to case phir bhi fail hai.</p>
+      <p class="lede">Status aur body ek response ke do checks hain. Status 200 ho aur state draft ho, to paid wala assert phir bhi fail hota hai.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=status">status</a> <a class="tag" href="../../../search/?tag=body">body</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-do-sawal-ek-response">Do sawal, ek response</a></li><li><a href="#hi-galat-state-200-ko-nahi-bachati">Galat state 200 ko nahi bachati</a></li><li><a href="#hi-key-missing-aur-galat-value-alag-hain">Key missing aur galat value alag hain</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-do-sawal-ek-response">Do sawal, ek response</a></li><li><a href="#hi-har-path-apna-matcher-rakhta-hai">Har path apna matcher rakhta hai</a></li><li><a href="#hi-draft-paid-ke-assert-ko-fail-karta-hai">Draft, paid ke assert ko fail karta hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Status 200 akele green dikhta hai. Body mein state draft ho to card abhi paid nahi hua, aur aap use pass keh dete ho. Do checks hain, aur ek ke bina doosra adhoora rehta hai. Number yeh kehta hai ki server ne request accept ki, aur body yeh kehti hai ki id 1 hai aur state paid hai. Asli job mein 200 ke peeche galat state chhup jaati hai, isliye ticket dono lines likhta hai: number, phir field.</p>
+<p>Status 200 akela green dikhta hai, aur body ka state draft reh sakta hai. Server ne request accept kar li, par card abhi paid nahi hua. Sirf number assert karoge to galat state pass ban jaati hai. Name Meera aur fee 40 bhi usi response ke facts hain. Asli job mein 200 ke peeche galat state chhup jaati hai, isliye ticket pehle number likhta hai aur phir field. Interviewer poochta hai ki 200 poora pass kyun nahi hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Status aur body ek response ke do checks hain. English mein inhe status check aur body check kehte hain. Status number hai. Body fields hain. Dono ka expected alag hota hai. Status 200 ho aur state paid na ho, to case fail hai. Chhota example: body <code>id=1;state=paid</code> pe lines 200, 1, aur paid hain. State draft ho aur status 200 ho to line fail hai. Yeh page fields ko key se padhti hai. Build kisi server ko call nahi karti.</p>
+<p>Status check aur body check ek response ke do sawal hain. English mein inhe status check aur body check kehte hain. Status number hai. Body fields hain. Har field ka expected alag hota hai.</p>
+<p>Chhota example card 1 pe status 200 maangta hai, name Meera maangta hai, aur fee 40 maangta hai. Teeno ek hi <code>then()</code> pe likhe jaate hain. Doosri chain state <code>paid</code> maangti hai. Sample body mein state <code>draft</code> hai, isliye woh assert fail hota hai. 200 ne galat state ko nahi bachaya. Number pehla sawal hai. Field doosra sawal hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
 <h3 id="hi-do-sawal-ek-response"><a href="#hi-do-sawal-ek-response">Do sawal, ek response</a></h3>
-<p>Ek response pe do sawal hain, ek nahi. Pehla sawal: server ne request accept ki ya nahi. Uska jawab status hai. Doosra sawal: andar ka field wahi hai jo client maanta hai. Uska jawab body hai. 200 pehle sawal ka haan hai. Woh doosre sawal ka haan nahi hai. Paid card pe status 200 hai, id 1 hai, aur state paid hai. Draft card pe status phir bhi 200 ho sakta hai, kyunki server ne request padh li aur mana nahi kiya. State draft hai, expected paid hai. Case fail hai. Agar aap sirf number assert karo, draft pass ban jaata hai. Wahi bug hai jo yeh page dikhati hai.</p>
-<p>Id aur state ek string mein hain, semicolon se alag. Key <code>=</code> se pehle hai, value baad mein. <code>id=1</code> se id aur 1 nikalte hain. <code>state=paid</code> se state aur paid. Order body mein badal bhi jaaye to loop key dhoondhta hai, position nahi. Position pe assert isliye kamzor hai kyunki server field ka order badal sakta hai aur facts wahi rehte hain. Key ka naam stable hota hai. Index nahi.</p>
-<h3 id="hi-galat-state-200-ko-nahi-bachati"><a href="#hi-galat-state-200-ko-nahi-bachati">Galat state 200 ko nahi bachati</a></h3>
-<p><code>PaidBody</code> teen lines print karta hai: 200, phir id, phir state. 200 method ke argument jaisa fixed nahi hai jo body se aaya ho. Is model mein status alag value hai aur body alag string hai. Dono ko ek string mein mat jodo, warna aap number ko field samajh baithe ho. Report mein pehli line status hai. Agli lines body hain. Reader ko pata chalta hai kaun sa check kis hisse ka hai.</p>
-<p><code>DraftBody</code> status 200 aur state draft leta hai. Pass tab hai jab status 200 ho aur state paid ho. Draft paid nahi hai, isliye fail. Dono shartein ek if mein hain. Status true hai aur state false hai, to poora if false hai. Short-circuit yahan state tak jaata hai, kyunki status match kar gaya. Phir bhi result fail hai. Aap yeh nahi keh sakte ki 200 kaafi tha. Message fail hai, draft ka naam output mein nahi, kyunki sawal result ka hai. Prose kehti hai wajah state hai.</p>
-<p>Name ka galat hona wahi rule hai. Concept yeh hai ki 200 galat field ko pass nahi banata. Is program ka field state hai. Name Meera ki jagah Asha ho to bhi wahi fail hota, agar expected Meera ho. Agla schema fields ke types ki baat karega. Yahan itna hai ki status aur body do checks hain.</p>
-<h3 id="hi-key-missing-aur-galat-value-alag-hain"><a href="#hi-key-missing-aur-galat-value-alag-hain">Key missing aur galat value alag hain</a></h3>
-<p>Agar key <code>state</code> body mein ho hi nahi, loop khali string lautaata hai. Khali string paid nahi hai, isliye body check fail hota. Yeh missing key hai. Draft galat value hai. Dono fail hain, wajah alag hai. Missing pe aap kehte ho key gayab hai. Draft pe aap kehte ho value list mein nahi, ya expected se alag hai. Ek shabd invalid dono ko chhupa deta hai. Is page ka doosra program draft dikhata hai, missing nahi, taaki 200 plus galat value saaf dikhe. Parser key na mile to <code>&quot;&quot;</code> deta hai. Woh crash nahi karta. Crash se agli line print nahi hoti. Khali value se aap agla check chala sakte ho.</p>
-<p>Build kisi server ko call nahi karti. Body ek string hai jo <code>main</code> ke andar likhi hai. Koi JSON library nahi hai. Split kaafi hai, kyunki lesson body chhoti aur fixed hai. Badi body pe yahi loop hai: key dhoondho, value lo, expected se milao. Library us loop ko chhupa deti hai. Aap loop dekh chuke ho.</p>
-<table><thead><tr><th></th><th>Status check</th><th>Body check</th></tr></thead><tbody><tr><td>Kya hai</td><td>Number ka compare</td><td>Field ka compare</td></tr><tr><td>Syntax</td><td><code>200</code></td><td><code>id=1</code> aur <code>state=paid</code></td></tr><tr><td>Kab use karo</td><td>Jab yeh poochna ho ki request accept hui</td><td>Jab yeh poochna ho ki field sahi hai</td></tr><tr><td>Speed ya memory</td><td>Ek integer compare</td><td>Key ka chhota loop</td></tr><tr><td>Common pitfall</td><td>200 ko poora pass maan lena</td><td>Poori body ko ek string se equal karna</td></tr></tbody></table>
-<p>Dono checks chuno. Sirf status isliye nahi, kyunki 200 ke saath state draft ho to case fail hai. Sirf body isliye nahi, kyunki 500 pe purana naam pass ban sakta hai.</p>
+<p>Ek response pe do sawal hain. Pehla sawal yeh hai ki server ne request accept ki ya nahi. Uska jawab status hai. Doosra sawal yeh hai ki andar ka field wahi hai jo client maanta hai. Uska jawab body hai. 200 pehle sawal ka haan hai. Woh doosre sawal ka haan nahi hai. Paid card pe status 200 ho sakta hai, name Meera ho sakta hai, aur fee 40 ho sakta hai. Draft card pe status phir bhi 200 ho sakta hai, kyunki server ne request padh li aur use reject nahi kiya. State <code>draft</code> hai aur expected <code>paid</code> hai. Case fail hai.</p>
+<p>Agar aap sirf <code>statusCode(200)</code> likho, draft pass ban jaata hai. Wahi bug hai jo doosri chain dikhati hai. Pehli chain teen facts maangti hai: number 200, name Meera, aur fee 40. Fee JSON number hai, text nahi. <code>equalTo(40)</code> number 40 maangta hai. String <code>&quot;40&quot;</code> us matcher se pass nahi hoti, kyunki type alag hai. Is chapter ka type agle schema chapter ka topic hai. Yahan itna kaafi hai ki fee ka matcher number se milta hai.</p>
+<h3 id="hi-har-path-apna-matcher-rakhta-hai"><a href="#hi-har-path-apna-matcher-rakhta-hai">Har path apna matcher rakhta hai</a></h3>
+<p><code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> sirf path <code>name</code> dekhta hai. <code>body(&quot;fee&quot;, equalTo(40))</code> sirf path <code>fee</code> dekhta hai. Alag calls isliye hain kyunki fail ka message us path ka naam likhta hai. Poori body ko ek lambi string se <code>equalTo</code> karoge to field ka order badalne pe test fail ho jaata hai, chahe facts same hon. Server ek naya field jod de to poori string phir tut jaati hai. Path ka naam stable rehta hai. Index stable nahi rehta. Isliye aap <code>body(&quot;[0]&quot;)</code> se naam nahi padhte jab object ke keys ka naam pata ho.</p>
+<p>Do <code>body</code> calls ek hi <code>then()</code> pe chain hoti hain. Pehli fail ho to doosri bhi report mein aa sakti hai, kyunki REST Assured baaki expectations bhi collect karti hai. Aap sirf pehli line mat padho. Fee galat ho aur naam sahi ho to message fee dikhata hai. Naam galat ho to message name dikhata hai. Ek shabd invalid dono ko chhupa deta hai, isliye path ko report mein copy karo.</p>
+<p>Status ko body ke saath ek string mein mat jodo. 200 field nahi hai. Use <code>statusCode</code> se check karo. Body ke fields ko <code>body</code> se check karo. Ek line mein number aur JSON mila doge to aap 200 ko naam padh loge. Report mein pehli line status rakho. Agli lines fields rakho. Reader ko pata chalta hai kaun sa check kis hisse ka hai.</p>
+<h3 id="hi-draft-paid-ke-assert-ko-fail-karta-hai"><a href="#hi-draft-paid-ke-assert-ko-fail-karta-hai">Draft, paid ke assert ko fail karta hai</a></h3>
+<p>Doosri chain status 200 ke saath <code>body(&quot;state&quot;, equalTo(&quot;paid&quot;))</code> likhti hai. Sample body mein <code>name</code> Meera hai, <code>fee</code> 40 hai, aur <code>state</code> draft hai. Status wala assert pass ho sakta hai. Name is chain mein hai hi nahi. State wala assert fail hota hai, kyunki draft paid nahi hai. Sample result failed assertion hai. Yeh test ka bug nahi hai. Yeh test ne product ka bug pakda hai. Expected paid tha. Actual draft hai. Green status is row ko pass nahi banata.</p>
+<p>State aur name alag fields hain. Meera sahi ho to bhi draft galat reh sakta hai. Fee 40 sahi ho to bhi state apna sawal hai. Isliye pehli chain ke teen pass doosri chain ko pass nahi banate. Doosri chain alag expected rakhti hai. Aap dono chains ko ek test mein tab jodo jab ek hi response pe state bhi required ho. Is lesson mein woh alag isliye hain taaki 200 plus sahi naam, aur 200 plus galat state, dono results saaf dikhen.</p>
+<p>Missing key alag fail hai. Agar body mein <code>state</code> ho hi nahi, to path ka matcher value paid nahi paata aur fail hota hai. Draft ka matlab key hai aur value galat hai. Missing ka matlab key gayab hai. Dono tickets alag hain. Is page ka sample draft dikhata hai, missing nahi, taaki 200 ke saath galat value saaf rahe. Developer ko pata chalna chahiye ki value badalni hai, key jodni nahi.</p>
+<table><thead><tr><th></th><th>Status check</th><th>Body check</th></tr></thead><tbody><tr><td>Kya hai</td><td>Response ke number ka compare</td><td>Ek JSON path ki value ka compare</td></tr><tr><td>Syntax</td><td><code>statusCode(200)</code></td><td><code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> aur <code>body(&quot;fee&quot;, equalTo(40))</code></td></tr><tr><td>Kab use karo</td><td>Jab yeh poochna ho ki request accept hui</td><td>Jab yeh poochna ho ki field sahi hai</td></tr><tr><td>Speed ya memory</td><td>Ek integer compare</td><td>Har path ek matcher, poori string nahi</td></tr><tr><td>Common pitfall</td><td>200 ko poora pass maan lena</td><td>Poori body ko ek string se equal karna</td></tr></tbody></table>
+<p>Dono checks chuno. Sirf status isliye nahi, kyunki 200 ke saath state draft ho to paid wala assert fail hota hai. Sirf body isliye nahi, kyunki 500 purana naam le kar aa sakta hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program status aur do fields print karta hai. Output se pehle guess karo: teen lines kya hongi.</p>
-<figure class="code"><figcaption><span>PaidBody.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PaidBody {
-    <span class="tok-k">static</span> String field(String body, String key) {
-        String[] parts = body.split(<span class="tok-s">&quot;;&quot;</span>);
-        <span class="tok-k">for</span> (String part : parts) {
-            <span class="tok-k">int</span> cut = part.indexOf(<span class="tok-s">'='</span>);
-            String left = part.substring(<span class="tok-n">0</span>, cut);
-            <span class="tok-k">if</span> (left.equals(key)) {
-                <span class="tok-k">return</span> part.substring(cut + <span class="tok-n">1</span>);
-            }
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;&quot;</span>;
-    }
+<p>Pehli chain teen facts maangti hai. Status 200 hai, name Meera hai, aur fee 40 hai. Guess karo ki teeno milne pe chain pass hoti hai ya nahi.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// status and body are both read: 200, id 1, state paid</span>
-        String body = <span class="tok-s">&quot;id=1;state=paid&quot;</span>;
-        System.out.println(<span class="tok-n">200</span>);
-        System.out.println(field(body, <span class="tok-s">&quot;id&quot;</span>));
-        System.out.println(field(body, <span class="tok-s">&quot;state&quot;</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> PaidCardTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> nameAndFee() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">200</span>)
+                .body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Meera&quot;</span>))
+                .body(<span class="tok-s">&quot;fee&quot;</span>, equalTo(<span class="tok-n">40</span>));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
-1
-paid</code></pre></figure>
-<p>Pehli line status 200 hai. Doosri id hai, key <code>id</code> se. Teesri state paid hai. Loop position pe nahi, key pe chalta hai. Build kisi server ko call nahi karti. Body lesson string hai.</p>
-<p>Doosra program status 200 aur state draft leta hai. Output se pehle guess karo: 200 hone pe pass hoga ya fail.</p>
-<figure class="code"><figcaption><span>DraftBody.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DraftBody {
-    <span class="tok-k">static</span> String check(<span class="tok-k">int</span> status, String state) {
-        <span class="tok-k">if</span> (status == <span class="tok-n">200</span> &amp;&amp; <span class="tok-s">&quot;paid&quot;</span>.equals(state)) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
+<p>Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>status 200
+name Meera
+fee 40</code></pre></figure>
+<p><code>statusCode(200)</code> number dekhta hai. Pehla <code>body</code> path <code>name</code> ko Meera se milata hai. Doosra <code>body</code> path <code>fee</code> ko number 40 se milata hai. Teeno pass hon to method pass hoti hai. State is chain mein nahi hai, isliye draft is method ko nahi todta.</p>
+<p>Doosri chain state paid maangti hai. Sample body mein state draft hai. Pass hoga ya fail, yeh guess karo.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;name&quot;: &quot;Meera&quot;,
+  &quot;fee&quot;: 40,
+  &quot;state&quot;: &quot;draft&quot;
+}</code></pre></figure>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 200 with state draft is still a fail</span>
-        System.out.println(check(<span class="tok-n">200</span>, <span class="tok-s">&quot;draft&quot;</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> DraftStateTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> stateShouldBePaid() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">200</span>)
+                .body(<span class="tok-s">&quot;state&quot;</span>, equalTo(<span class="tok-s">&quot;paid&quot;</span>));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
-<p>Status 200 hai aur state draft hai, paid nahi. If false hai, isliye fail. 200 ne case nahi bachaya. Expected state paid thi. Yeh doosra check hai, pehle check ka substitute nahi.</p>
-<p>Khud try karo. Status 200 ho aur state draft ho. Result kya hai, aur id 1 us result ko kyun nahi badalta?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Result fail hai. Pass tab hai jab status 200 ho aur state paid ho. Draft paid nahi hai. Id 1 doosra field hai. State galat ho to id sahi hone se case pass nahi hota. Dono checks alag hain.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 expectation failed.
+JSON path state doesn't match.
+Expected: paid
+  Actual: draft</code></pre></figure>
+<p>Status 200 sample body ke saath aa sakta hai. <code>equalTo(&quot;paid&quot;)</code> draft ko accept nahi karta, isliye assertion fail hoti hai. Name Meera aur fee 40 is fail ko nahi rokte, kyunki yeh chain un paths ko nahi dekhti. Fail ka path <code>state</code> hai. Expected paid hai. Actual draft hai.</p>
+<p>Khud try karo. Status 200 hai, name Meera hai, fee 40 hai, aur state draft hai. Pehli chain kya karti hai, aur doosri chain kya karti hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pehli chain pass hoti hai, kyunki woh status, name, aur fee dekhti hai, state nahi. Doosri chain fail hoti hai, kyunki <code>body(&quot;state&quot;, equalTo(&quot;paid&quot;))</code> draft se nahi milta. 200 dono mein same ho sakta hai. Body ka sawal alag rehta hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Sirf status 200 ko pass kehna jab state draft ho.</li><li>Poori body ko ek lambi string se equal karna, taaki field ka order fail kar de.</li><li>Status aur body ko ek hi line mein jod dena, phir number ko field padh lena.</li><li>Missing key aur galat value ko ek shabd invalid se chhupa dena.</li><li>Body string ko live response samajhna. Build kisi server ko call nahi karti.</li></ul>
+<ul><li>Sirf <code>statusCode(200)</code> ko pass kehna jab state draft ho.</li><li>Poori JSON ko ek string se <code>equalTo</code> karna, taaki field ka order test tod de.</li><li>Fee ko string <code>&quot;40&quot;</code> se milana jab body mein number 40 ho.</li><li>Status aur body ko ek line mein jod dena, phir 200 ko field padh lena.</li><li>Failed assertion ko test ki galti samajhna jab expected paid tha aur actual draft tha.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Do checks.</strong> Status number hai aur body fields hain. Dono ka expected alag hota hai.</li><li><strong>200 kaafi nahi.</strong> Status 200 ho aur state paid na ho, to case fail hai.</li><li><strong>Paid.</strong> Pehla program 200, id 1, aur state paid print karta hai.</li><li><strong>Draft.</strong> Doosra program fail print karta hai, kyunki state draft hai.</li><li><strong>Key.</strong> Loop key dhoondhta hai, position nahi. Build kisi server ko call nahi karti.</li></ul>
-<p>Agla chapter JSON Schema hai. Wahan required fields aur unke types aate hain.</p>
+<ul><li><strong>Do checks.</strong> Status number hai aur body JSON paths hain. Dono ka expected alag hota hai.</li><li><strong>Teen facts.</strong> Pehli chain status 200, name Meera, aur fee 40 ek saath maangti hai.</li><li><strong>Draft.</strong> Doosri chain state paid maangti hai, sample body draft rakhti hai, aur assertion fail hoti hai.</li><li><strong>Path.</strong> Har <code>body</code> call ek path ka naam rakhti hai, poori string ka order nahi.</li><li><strong>200 kaafi nahi.</strong> Green status galat state ko pass nahi banata.</li></ul>
+<p>Agla chapter JSON Schema hai. Wahan required fields aur unke types ek schema file se check hote hain.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li><code>id=1;state=paid</code> pe kaun si teen lines aati hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Lines 200, 1, aur paid hain. 200 status hai. 1 key id se aata hai. paid key state se aata hai. Loop semicolon pe todta hai aur pehle <code>=</code> pe key alag karta hai.</p></div></details>
-<ol start="2"><li>Status 200 aur state draft pe result kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Result fail hai. Pass ke liye state paid honi chahiye. Draft expected se alag hai. Status 200 akela pass nahi hai. Yeh body check ka fail hai, status check ka pass hone ke baad bhi.</p></div></details>
+<ol><li>Pehli chain kaun se teen facts maangti hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Status 200, name Meera, aur fee 40. <code>statusCode(200)</code> number dekhta hai. <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> naam dekhta hai. <code>body(&quot;fee&quot;, equalTo(40))</code> number fee dekhta hai. State is chain mein nahi hai.</p></div></details>
+<ol start="2"><li>Sample body mein state draft hai aur chain <code>equalTo(&quot;paid&quot;)</code> maangti hai. Result kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Assertion fail hoti hai. Message path <code>state</code> likhta hai, expected paid dikhata hai, aur actual draft dikhata hai. Status 200 is fail ko nahi rokta. Name Meera aur fee 40 bhi nahi rokte, kyunki yeh assert unhe nahi dekhta.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Status aur body alag checks kyun hain?</summary><div class="qa__a prose"><p>Status yeh kehta hai ki server ne request accept ki ya nahi. Body yeh kehti hai ki field expected se milta hai ya nahi. 200 pehle sawal ka haan ho sakta hai aur doosra sawal phir bhi na ho. Draft state ke saath 200 fail hai, kyunki expected state paid hai. Ek assert dono ko nahi chhupa sakta.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>200 with state draft pass kyun nahi?</summary><div class="qa__a prose"><p>Server ne request reject nahi ki, isliye status 200 hai. Client jo state maanta hai woh paid hai, aur body draft kehti hai. Dono shartein ek if mein hain. Status true hai aur state false hai, to result fail hai. Sirf number wala check is bug ko green kar deta.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Body ko key se kyun padhte ho, poori string se kyun nahi?</summary><div class="qa__a prose"><p>Server fields ka order badal sakta hai aur facts wahi rehte hain. Poori string ka equal order pe fail ho jaata hai. Loop semicolon pe todta hai, pehle <code>=</code> se key nikalta hai, aur key se value lautaata hai. Index pe assert kamzor hai. Key ka naam stable hota hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Missing key aur draft value mein farak kya hai?</summary><div class="qa__a prose"><p>Missing key ka matlab body mein <code>state</code> hai hi nahi, aur loop khali string deta hai. Draft ka matlab key hai aur value expected paid se alag hai. Dono fail hain, ticket alag hai. Ek shabd invalid dono wajah chhupa deta hai. Build kisi server ko call nahi karti. Body lesson string hai.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>Status aur body alag checks kyun hain?</summary><div class="qa__a prose"><p>Status yeh kehta hai ki server ne request accept ki ya nahi. Body yeh kehti hai ki JSON path ki value expected se milti hai ya nahi. 200 pehle sawal ka haan ho sakta hai aur doosra sawal phir bhi na ho. Draft state ke saath 200 fail hai jab expected paid ho. Ek assert dono sawal chhupa nahi sakta.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>State draft pe assertion fail kyun hoti hai?</summary><div class="qa__a prose"><p>Doosri chain <code>body(&quot;state&quot;, equalTo(&quot;paid&quot;))</code> likhti hai. Sample body state draft rakhti hai. Paid aur draft alag values hain, isliye matcher fail hota hai. Status 200 us body ke saath aa sakta hai. Green number galat field ko pass nahi banata. Fail product ka bug dikhata hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Poori body ko ek string se equal kyun nahi karte?</summary><div class="qa__a prose"><p>Server fields ka order badal sakta hai aur ek naya field jod sakta hai, jabki naam aur fee same rehte hain. Poori string ka <code>equalTo</code> us order pe fail ho jaata hai. <code>body(&quot;name&quot;, ...)</code> aur <code>body(&quot;fee&quot;, ...)</code> path se padhte hain. Fail ka message us path ka naam likhta hai. Index se padhna kamzor hai, kyunki index badal sakta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Fee 40 string kyun nahi hai?</summary><div class="qa__a prose"><p>Sample body mein fee JSON number 40 hai. <code>equalTo(40)</code> wahi number maangta hai. String <code>&quot;40&quot;</code> type alag hai, isliye number wala matcher use pass nahi karta. Status 200 type ko theek nahi karta. Path <code>fee</code> ka message batata hai ki value mili kis type ki. Report mein actual number likho, quotes mein text nahi.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../rest-assured/"><span>Pichla</span><strong>REST Assured</strong></a><a class="pager__next" href="../json-schema/"><span>Agla</span><strong>JSON Schema</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 5 of 10</p>
-      <p class="lede">Status and body are two checks. A status of 200 with a state other than paid is still a fail.</p>
+      <p class="lede">Status and body are two checks on one response. A status of 200 with state draft still fails the assert that expects paid.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=status">status</a> <a class="tag" href="../../../search/?tag=body">body</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-two-questions-one-response">Two questions, one response</a></li><li><a href="#en-a-wrong-state-does-not-save-a-200">A wrong state does not save a 200</a></li><li><a href="#en-a-missing-key-and-a-wrong-value-differ">A missing key and a wrong value differ</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-two-questions-one-response">Two questions, one response</a></li><li><a href="#en-each-path-keeps-its-own-matcher">Each path keeps its own matcher</a></li><li><a href="#en-draft-fails-the-assert-that-expects-paid">Draft fails the assert that expects paid</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Status 200 looks green on its own. If the body state is draft, the card is not paid yet, and you can still call it a pass. There are two checks. The number says the server accepted the request, and the body says the id is 1 and the state is paid. Where you'll see this in a real job: a wrong state hides behind a 200, so the ticket writes both lines, the number and then the field.</p>
+<p>Status 200 looks green on its own, and the body state can still be draft. The server accepted the request, but the card is not paid yet. If you assert only the number, the wrong state becomes a pass. The name Meera and the fee 40 are facts in that same response. Where you'll see this in a real job, a wrong state hides behind a 200, so the ticket writes the number first and then the field. An interviewer asks why 200 is not the whole pass.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>Status and body are two checks on one response. The English terms are status check and body check. The status is a number. The body is the fields. Each has its own expected value. If the status is 200 and the state is not paid, the case fails. Tiny example: the body <code>id=1;state=paid</code> prints 200, 1, and paid. If the state is draft and the status is 200, the line is fail. This page reads fields by key. The build does not call a server.</p>
+<p>A status check and a body check are two questions on one response. The English terms are status check and body check. The status is a number. The body is the fields. Each field has its own expected value.</p>
+<p>A small example asks for status 200 on card 1, asks for the name Meera, and asks for the fee 40. All three are written on one <code>then()</code>. A second chain asks for the state <code>paid</code>. The sample body has the state <code>draft</code>, so that assert fails. 200 did not save the wrong state. The number is the first question. The field is the second question.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
 <h3 id="en-two-questions-one-response"><a href="#en-two-questions-one-response">Two questions, one response</a></h3>
-<p>One response holds two questions, not one. The first question: did the server accept the request. The answer is the status. The second question: is the field inside the one the client relies on. The answer is the body. 200 is a yes to the first question. It is not a yes to the second. A paid card has status 200, id 1, and state paid. A draft card can still have status 200, because the server read the request and did not refuse it. The state is draft, and the expected state is paid. The case fails. If you assert only the number, draft becomes a pass. That is the bug this page shows.</p>
-<p>Id and state live in one string, split by a semicolon. The key is before <code>=</code>, and the value is after it. <code>id=1</code> yields the id and 1. <code>state=paid</code> yields the state and paid. If the order in the body changes, the loop still searches by key, not by position. An assert on position is weak, because a server can change field order and the facts stay the same. The key name stays stable. The index does not.</p>
-<h3 id="en-a-wrong-state-does-not-save-a-200"><a href="#en-a-wrong-state-does-not-save-a-200">A wrong state does not save a 200</a></h3>
-<p><code>PaidBody</code> prints three lines: 200, then the id, then the state. The 200 is not a field pulled out of the body. In this model the status is its own value and the body is its own string. Do not join them into one string, or you will read the number as a field. In a report the first line is the status. The next lines are the body. A reader can tell which check belongs to which part.</p>
-<p><code>DraftBody</code> takes status 200 and state draft. Pass means the status is 200 and the state is paid. Draft is not paid, so the result is fail. Both conditions sit in one if. The status is true and the state is false, so the whole if is false. The check does reach the state, because the status matched. The result is still fail. You cannot say that 200 was enough. The message is fail. The word draft is not in the output, because the question is the result. The prose names the state as the reason.</p>
-<p>A wrong name is the same rule. A 200 does not turn a wrong field into a pass. The field in this program is the state. If the name were Asha where Meera was expected, the result would still be fail. A later chapter will talk about field types. Here the point is that status and body are two checks.</p>
-<h3 id="en-a-missing-key-and-a-wrong-value-differ"><a href="#en-a-missing-key-and-a-wrong-value-differ">A missing key and a wrong value differ</a></h3>
-<p>If the key <code>state</code> is not in the body at all, the loop returns an empty string. An empty string is not paid, so the body check fails. That is a missing key. Draft is a wrong value. Both fail, and the reasons differ. On a missing key you say the key is absent. On draft you say the value is not the expected one. One word, invalid, hides both. The second program shows draft, not a missing key, so that 200 plus a wrong value stays clear. When the parser does not find a key it returns <code>&quot;&quot;</code>. It does not crash. A crash would stop the next line. An empty value lets the next check run.</p>
-<p>The build does not call a server. The body is a string written inside <code>main</code>. There is no JSON library. Split is enough, because the lesson body is small and fixed. On a larger body the loop is the same: find the key, take the value, compare it with expected. A library hides that loop. You have already seen the loop.</p>
-<table><thead><tr><th></th><th>Status check</th><th>Body check</th></tr></thead><tbody><tr><td>What it is</td><td>A compare of the number</td><td>A compare of a field</td></tr><tr><td>Syntax</td><td><code>200</code></td><td><code>id=1</code> and <code>state=paid</code></td></tr><tr><td>When to use</td><td>When you ask whether the request was accepted</td><td>When you ask whether the field is right</td></tr><tr><td>Speed or memory</td><td>One integer compare</td><td>A small loop over keys</td></tr><tr><td>Common pitfall</td><td>Treating 200 as the whole pass</td><td>Comparing the whole body as one string</td></tr></tbody></table>
-<p>Pick both checks. Do not pick only the status, because a 200 with state draft is still a fail. Do not pick only the body, because a 500 can carry an old name that would look like a pass.</p>
+<p>One response holds two questions. The first question is whether the server accepted the request. The answer is the status. The second question is whether the field inside is the one the client relies on. The answer is the body. 200 is a yes to the first question. It is not a yes to the second. A paid card can have status 200, the name Meera, and the fee 40. A draft card can still have status 200, because the server read the request and did not reject it. The state is <code>draft</code> and the expected state is <code>paid</code>. The case fails.</p>
+<p>If you write only <code>statusCode(200)</code>, draft becomes a pass. That is the bug the second chain shows. The first chain asks for three facts: the number 200, the name Meera, and the fee 40. The fee is a JSON number, not text. <code>equalTo(40)</code> asks for the number 40. The string <code>&quot;40&quot;</code> does not pass that matcher, because the type differs. The type itself is the topic of the next schema chapter. Here it is enough that the fee matcher matches a number.</p>
+<h3 id="en-each-path-keeps-its-own-matcher"><a href="#en-each-path-keeps-its-own-matcher">Each path keeps its own matcher</a></h3>
+<p><code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> looks only at the path <code>name</code>. <code>body(&quot;fee&quot;, equalTo(40))</code> looks only at the path <code>fee</code>. The calls stay apart because the fail message writes the name of that path. If you <code>equalTo</code> the whole body as one long string, a change in field order fails the test even when the facts stay the same. If the server adds a new field, the whole string breaks again. The path name stays stable. An index does not. You do not read the name with <code>body(&quot;[0]&quot;)</code> when you already know the object's key.</p>
+<p>Two <code>body</code> calls chain on one <code>then()</code>. If the first fails, the second can still appear in the report, because REST Assured collects the remaining expectations too. Do not read only the first line. If the fee is wrong and the name is right, the message shows fee. If the name is wrong, the message shows name. One word, invalid, hides both, so copy the path into the report.</p>
+<p>Do not join the status to the body in one string. 200 is not a field. Check it with <code>statusCode</code>. Check the body fields with <code>body</code>. If you mix the number and the JSON on one line, you will read 200 as a name. In a report, keep the status as the first line. Keep the fields on the next lines. A reader can tell which check belongs to which part.</p>
+<h3 id="en-draft-fails-the-assert-that-expects-paid"><a href="#en-draft-fails-the-assert-that-expects-paid">Draft fails the assert that expects paid</a></h3>
+<p>The second chain writes <code>body(&quot;state&quot;, equalTo(&quot;paid&quot;))</code> next to status 200. The sample body has <code>name</code> Meera, <code>fee</code> 40, and <code>state</code> draft. The status assert can pass. The name is not in this chain. The state assert fails, because draft is not paid. The sample result is a failed assertion. That is not a bug in the test. The test caught a bug in the product. Expected was paid. Actual is draft. A green status does not turn this row into a pass.</p>
+<p>State and name are different fields. Meera can be right while draft is still wrong. The fee 40 can be right while state remains its own question. That is why three passes on the first chain do not pass the second chain. The second chain keeps a different expected value. Join the two chains in one test only when that one response must include state as well. In this lesson they stay apart so that 200 plus the right name, and 200 plus the wrong state, both stay visible.</p>
+<p>A missing key is a different fail. If the body has no <code>state</code> at all, the path matcher does not find the value paid and it fails. Draft means the key is present and the value is wrong. Missing means the key is absent. The tickets differ. The sample on this page shows draft, not a missing key, so that 200 plus a wrong value stays clear. A developer should see that the value must change, not that the key must be added.</p>
+<table><thead><tr><th></th><th>Status check</th><th>Body check</th></tr></thead><tbody><tr><td>What it is</td><td>A compare of the response number</td><td>A compare of one JSON path</td></tr><tr><td>Syntax</td><td><code>statusCode(200)</code></td><td><code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> and <code>body(&quot;fee&quot;, equalTo(40))</code></td></tr><tr><td>When to use</td><td>When you ask whether the request was accepted</td><td>When you ask whether the field is right</td></tr><tr><td>Speed or memory</td><td>One integer compare</td><td>One matcher per path, not the whole string</td></tr><tr><td>Common pitfall</td><td>Treating 200 as the whole pass</td><td>Comparing the whole body as one string</td></tr></tbody></table>
+<p>Pick both checks. Do not pick only the status, because a 200 with state draft still fails the assert that expects paid. Do not pick only the body, because a 500 can arrive with an old name.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program prints the status and two fields. Before the output, guess the three lines.</p>
-<figure class="code"><figcaption><span>PaidBody.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PaidBody {
-    <span class="tok-k">static</span> String field(String body, String key) {
-        String[] parts = body.split(<span class="tok-s">&quot;;&quot;</span>);
-        <span class="tok-k">for</span> (String part : parts) {
-            <span class="tok-k">int</span> cut = part.indexOf(<span class="tok-s">'='</span>);
-            String left = part.substring(<span class="tok-n">0</span>, cut);
-            <span class="tok-k">if</span> (left.equals(key)) {
-                <span class="tok-k">return</span> part.substring(cut + <span class="tok-n">1</span>);
-            }
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;&quot;</span>;
-    }
+<p>The first chain asks for three facts. The status is 200, the name is Meera, and the fee is 40. Guess whether the chain passes when all three match.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// status and body are both read: 200, id 1, state paid</span>
-        String body = <span class="tok-s">&quot;id=1;state=paid&quot;</span>;
-        System.out.println(<span class="tok-n">200</span>);
-        System.out.println(field(body, <span class="tok-s">&quot;id&quot;</span>));
-        System.out.println(field(body, <span class="tok-s">&quot;state&quot;</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> PaidCardTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> nameAndFee() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">200</span>)
+                .body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Meera&quot;</span>))
+                .body(<span class="tok-s">&quot;fee&quot;</span>, equalTo(<span class="tok-n">40</span>));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
-1
-paid</code></pre></figure>
-<p>The first line is status 200. The second is the id, from the key <code>id</code>. The third is the state paid. The loop walks by key, not by position. The build does not call a server. The body is a lesson string.</p>
-<p>The second program takes status 200 and state draft. Before the output, guess whether a 200 passes or fails.</p>
-<figure class="code"><figcaption><span>DraftBody.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DraftBody {
-    <span class="tok-k">static</span> String check(<span class="tok-k">int</span> status, String state) {
-        <span class="tok-k">if</span> (status == <span class="tok-n">200</span> &amp;&amp; <span class="tok-s">&quot;paid&quot;</span>.equals(state)) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
+<p>The result below is a sample, and this page does not call a server.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>status 200
+name Meera
+fee 40</code></pre></figure>
+<p><code>statusCode(200)</code> reads the number. The first <code>body</code> matches the path <code>name</code> to Meera. The second <code>body</code> matches the path <code>fee</code> to the number 40. If all three pass, the method passes. State is not in this chain, so draft does not break this method.</p>
+<p>The second chain asks for the state paid. The sample body has the state draft. Guess whether it passes or fails.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;name&quot;: &quot;Meera&quot;,
+  &quot;fee&quot;: 40,
+  &quot;state&quot;: &quot;draft&quot;
+}</code></pre></figure>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 200 with state draft is still a fail</span>
-        System.out.println(check(<span class="tok-n">200</span>, <span class="tok-s">&quot;draft&quot;</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> DraftStateTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> stateShouldBePaid() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().statusCode(<span class="tok-n">200</span>)
+                .body(<span class="tok-s">&quot;state&quot;</span>, equalTo(<span class="tok-s">&quot;paid&quot;</span>));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
-<p>The status is 200 and the state is draft, not paid. The if is false, so the line is fail. 200 did not save the case. The expected state was paid. This is the second check, not a replacement for the first.</p>
-<p>Try it yourself. The status is 200 and the state is draft. What is the result, and why does id 1 not change it?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The result is fail. Pass needs status 200 and state paid. Draft is not paid. Id 1 is a different field. A wrong state does not become a pass because the id is right. The two checks stay apart.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 expectation failed.
+JSON path state doesn't match.
+Expected: paid
+  Actual: draft</code></pre></figure>
+<p>Status 200 can arrive with that sample body. <code>equalTo(&quot;paid&quot;)</code> does not accept draft, so the assertion fails. The name Meera and the fee 40 do not stop this fail, because this chain does not read those paths. The path of the fail is <code>state</code>. Expected is paid. Actual is draft.</p>
+<p>Try it yourself. The status is 200, the name is Meera, the fee is 40, and the state is draft. What does the first chain do, and what does the second chain do?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The first chain passes, because it reads the status, the name, and the fee, not the state. The second chain fails, because <code>body(&quot;state&quot;, equalTo(&quot;paid&quot;))</code> does not match draft. 200 can be the same in both. The body question stays separate.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Calling status 200 a pass when the state is draft.</li><li>Comparing the whole body as one long string, so a field order change becomes a fail.</li><li>Joining status and body on one line, then reading the number as a field.</li><li>Hiding a missing key and a wrong value under one word, invalid.</li><li>Treating the body string as a live response. The build does not call a server.</li></ul>
+<ul><li>Calling <code>statusCode(200)</code> a pass when the state is draft.</li><li>Using <code>equalTo</code> on the whole JSON string, so a field order change breaks the test.</li><li>Matching the fee to the string <code>&quot;40&quot;</code> when the body holds the number 40.</li><li>Joining status and body on one line, then reading 200 as a field.</li><li>Treating the failed assertion as a mistake in the test when expected was paid and actual was draft.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Two checks.</strong> The status is a number and the body is fields. Each has its own expected value.</li><li><strong>200 is not enough.</strong> If the status is 200 and the state is not paid, the case fails.</li><li><strong>Paid.</strong> The first program prints 200, id 1, and state paid.</li><li><strong>Draft.</strong> The second program prints fail, because the state is draft.</li><li><strong>Key.</strong> The loop searches by key, not by position. The build does not call a server.</li></ul>
-<p>The next chapter is JSON Schema. Required fields and their types come there.</p>
+<ul><li><strong>Two checks.</strong> The status is a number and the body is JSON paths. Each has its own expected value.</li><li><strong>Three facts.</strong> The first chain asks for status 200, the name Meera, and the fee 40 together.</li><li><strong>Draft.</strong> The second chain asks for state paid, the sample body has draft, and the assertion fails.</li><li><strong>Path.</strong> Each <code>body</code> call keeps one path name, not the order of the whole string.</li><li><strong>200 is not enough.</strong> A green status does not turn a wrong state into a pass.</li></ul>
+<p>The next chapter is JSON Schema. Required fields and their types are checked from a schema file there.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>Which three lines arrive for <code>id=1;state=paid</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The lines are 200, 1, and paid. 200 is the status. 1 comes from the key id. paid comes from the key state. The loop splits on the semicolon and takes the key at the first <code>=</code>.</p></div></details>
-<ol start="2"><li>What is the result for status 200 and state draft?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The result is fail. Pass needs the state to be paid. Draft is not the expected value. Status 200 alone is not a pass. This is a body-check fail, even after the status check would have passed.</p></div></details>
+<ol><li>Which three facts does the first chain ask for?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Status 200, the name Meera, and the fee 40. <code>statusCode(200)</code> reads the number. <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> reads the name. <code>body(&quot;fee&quot;, equalTo(40))</code> reads the numeric fee. State is not in this chain.</p></div></details>
+<ol start="2"><li>The sample body has state draft and the chain asks for <code>equalTo(&quot;paid&quot;)</code>. What is the result?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The assertion fails. The message names the path <code>state</code>, shows expected paid, and shows actual draft. Status 200 does not stop this fail. The name Meera and the fee 40 do not stop it either, because this assert does not read them.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Why are status and body separate checks?</summary><div class="qa__a prose"><p>The status says whether the server accepted the request. The body says whether a field matches what was expected. 200 can be a yes to the first question and still a no to the second. A 200 with state draft is a fail, because the expected state is paid. One assert cannot hide both.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why is 200 with state draft not a pass?</summary><div class="qa__a prose"><p>The server did not reject the request, so the status is 200. The state the client relies on is paid, and the body says draft. Both conditions sit in one if. The status is true and the state is false, so the result is fail. A number-only check would turn this bug green.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why read the body by key, and not as one whole string?</summary><div class="qa__a prose"><p>A server can change field order while the facts stay the same. Comparing the whole string fails on that order. The loop splits on the semicolon, takes the key before the first <code>=</code>, and returns the value for that key. An assert on an index is weak. The key name stays stable.</p></div></details>
-<details class="note qa" id="en-q4"><summary>What is the difference between a missing key and a draft value?</summary><div class="qa__a prose"><p>A missing key means <code>state</code> is not in the body, and the loop returns an empty string. Draft means the key is present and the value is not the expected paid. Both fail, and the tickets differ. One word, invalid, hides both reasons. The build does not call a server. The body is a lesson string.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>Why are status and body separate checks?</summary><div class="qa__a prose"><p>The status says whether the server accepted the request. The body says whether a JSON path matches the expected value. 200 can be a yes to the first question and still a no to the second. A 200 with state draft is a fail when paid was expected. One assert cannot hide both questions.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why does the assertion fail when the state is draft?</summary><div class="qa__a prose"><p>The second chain writes <code>body(&quot;state&quot;, equalTo(&quot;paid&quot;))</code>. The sample body keeps the state draft. Paid and draft are different values, so the matcher fails. Status 200 can arrive with that body. A green number does not turn a wrong field into a pass. The fail shows a bug in the product.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why not compare the whole body as one string?</summary><div class="qa__a prose"><p>A server can change field order and can add a new field, while the name and the fee stay the same. <code>equalTo</code> on the whole string fails on that order. <code>body(&quot;name&quot;, ...)</code> and <code>body(&quot;fee&quot;, ...)</code> read by path. The fail message writes the name of that path. Reading by index is weak, because the index can change.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is the fee 40 not a string?</summary><div class="qa__a prose"><p>In the sample body the fee is the JSON number 40. <code>equalTo(40)</code> asks for that number. The string <code>&quot;40&quot;</code> has a different type, so the number matcher does not pass it. Status 200 does not repair the type. The message for the path <code>fee</code> says which value arrived. Write the actual number in the report, not text in quotes.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../rest-assured/"><span>Previous</span><strong>REST Assured</strong></a><a class="pager__next" href="../json-schema/"><span>Next</span><strong>JSON Schema</strong></a></nav>
     </div>

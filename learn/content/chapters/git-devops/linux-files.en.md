@@ -66,8 +66,6 @@ printf 'rice\n' > ~/demo/menu.txt
 ls -la ~/demo
 ```
 
-The text below is example output, not a live server.
-
 ```output
 total 12
 drwxr-xr-x 2 dev dev 4096 Dec  6 10:00 .
@@ -75,13 +73,11 @@ drwxr-xr-x 3 dev dev 4096 Dec  6 10:00 ..
 -rw-r--r-- 1 dev dev    5 Dec  6 10:00 menu.txt
 ```
 
-Quotes keep the star away from the shell. The text below is example output, not a live server.
+Quotes keep the star away from the shell. 
 
 ```bash find-txt.sh
 find ~/demo -type f -name '*.txt'
 ```
-
-The text below is example output, not a live server.
 
 ```output
 /home/dev/demo/menu.txt

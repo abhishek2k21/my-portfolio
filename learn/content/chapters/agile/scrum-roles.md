@@ -56,8 +56,6 @@ The receipt does not fit this week
 The test account is unblocked
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 order: product owner
 build: team

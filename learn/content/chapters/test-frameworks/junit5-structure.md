@@ -2,170 +2,127 @@
 title: "JUnit 5 Structure"
 slug: junit5-structure
 section: test-frameworks
-description: "Ek test ek method hai jo ek fact check karta hai. Doosre test ke order pe nahi tikta. Yahan plain Java pass aur pass print karti hai."
+description: "JUnit 5 mein har fact ek @Test method hai. addsToFour aur addsZero ek doosre ka result nahi padhte. Dependency junit-jupiter 5.11.4 hai."
 tags: ["junit", "test", "method"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Do facts ek method mein hon to fail yeh nahi batata kaun sa fact toota. Doosra check pehle wale ke order pe tike to shuffle bug chhupa deta hai. Aankh se padha hua print 4 ko 5 chhod sakta hai, kyunki koi naam nahi kehta kaun sa check tha. Interviewer poochta hai ki test alag method kyun hai aur order pe kyun nahi tikta. Asli job mein refund ka check aur fee ka check do methods mein rehte hain, taaki red line toote hue fact ka naam bole.
+Do facts ek method mein hon to pehli failure doosre fact ko chhupa deti hai, aur report ek hi naam dikhati hai. Doosra test pehle wale ke result pe tike to order badalte hi woh toot jaata hai. Interviewer poochta hai ki `@Test` kya mark karta hai aur tests ek doosre pe kyun nahi tikte. Asli job mein refund ka check aur fee ka check do methods rehte hain, taaki red line toote hue fact ka naam bole, aur yeh page in tests ko start nahi karta.
 
 ## Definition
 
-Unit test ek method hai jo ek fact check karta hai aur apne aap pass ya fail lautaata hai. English mein ise test method kehte hain. JUnit 5 us method pe `@Test` lagata hai. Is page pe JUnit ka jar classpath pe nahi hai, isliye plain Java method khud `pass` lautaata hai. Idea wahi hai. Doosra test is method ka result nahi padhta.
-
-Chhota example: `2 + 2` ka fact 4 hai, alag method. `2 + 0` ka fact 2 hai, doosra method. Dono `pass` kehte hain, chahe doosra pehle chale.
+JUnit 5 mein ek test ek method hai jise `@Test` mark karta hai. English mein ise test method kehte hain. Runner un methods ko dhoondh kar call karta hai. Har method ek fact check karta hai aur apne numbers khud rakhta hai. Doosra method pehle wale ka result nahi padhta. Chhota example: `addsToFour` kehta hai ki `assertEquals(4, 2 + 2)` sahi hai, aur `addsZero` kehta hai ki `assertEquals(2, 2 + 0)` sahi hai. Dono alag `@Test` hain. Library `junit-jupiter` `5.11.4` hai.
 
 ## How it works
 
-### Ek fact, ek method
+### @Test runner ko method dikhata hai
 
-Ek method ek sawal pakde. `addsToFour` sirf yeh poochta hai ki `2 + 2` 4 hai. `addsZero` sirf yeh poochta hai ki `2 + 0` 2 hai. Dono `if` ek method mein daaloge to pehla fail doosre fact ko chhupa deta hai. Naam bhi nahi bata sakta kaun sa toota, kyunki naam ek hi hai. Alag method ka matlab alag report hai. Runner, ya yahan `main`, sirf method ko call karta hai aur jo word aaya use print karta hai. Logic method ke andar rehta hai. Isliye naya fact naya method hai, purane method mein ek aur `if` nahi.
+Bina annotation ke ek `void` method sirf ek method hai. JUnit use test nahi maanta, kyunki runner har method ko test nahi bana sakta. Constructor, helper, aur test ek hi class mein rehte hain. `@Test` woh mark hai jo kehta hai ki yeh method ek fact hai. Import `org.junit.jupiter.api.Test` se aata hai. `assertEquals` `org.junit.jupiter.api.Assertions` se aata hai. Dono isliye alag hain kyunki mark aur compare do kaam hain. `assertEquals` pehle expected rakhta hai, phir actual. `assertEquals(4, 2 + 2)` ka matlab expected 4 hai aur actual `2 + 2` hai. Barabar hon to method pass hota hai. Alag hon to method fail hota hai aur report method ka naam dikhati hai.
 
-### Order pe mat tiko
+Class ka naam subject bolta hai. `AddCheck` jodne ke checks rakhta hai. Login ke checks isi class mein mat daalo. Reader class ke naam se folder dhoondhta hai. Method ka naam fact bolta hai. `addsToFour` padhte hi pata chalta hai ki jod 4 honi chahiye. `test1` aisa naam hai jo body kholne pe majboor karta hai. Report mein wahi naam aata hai jo aap method pe rakhte ho.
 
-Har method apne numbers khud rakhta hai. Woh doosre method ki likhi hui field nahi padhta. Wajah yeh hai ki JUnit 5 methods ko kisi bhi order mein chala sakta hai jab tak aap order maango nahi. Jo test sirf tab pass ho jab woh doosra chale, woh test toota hua hai. Is page ka doosra program zero wala check pehle chalata hai. Output phir bhi `pass` phir `pass` hai. Order badla, result nahi. TestNG ka priority number baad ke chapter ka topic hai. Yahan rule yeh hai ki fact akele khada ho. Aap order isliye maangoge taaki output padhna aasaan ho, yeh alag baat hai. Fact ko us order ki zaroorat nahi honi chahiye.
+### Doosra test pehle wale pe nahi tikta
 
-### Class ek subject ka folder hai
+`addsZero` apne literals khud rakhta hai. Woh `addsToFour` ki field nahi padhta, kyunki koi shared field hai hi nahi. JUnit 5 har test se pehle class ka naya object banata hai, taaki ek test ki field doosre test mein na bache. Is class mein fields hain hi nahi, isliye naya object bhi khaali hai. Fayda yeh hai ki aap baad mein field jodoge to bhi default rule share nahi karta. Order fixed nahi hai jab tak aap order maango nahi. `addsZero` pehle chale ya `addsToFour` pehle chale, dono ka assert apna hai. Jo test sirf tab pass ho jab doosra pehle chale, woh test toota hua hai. Aap order isliye maangoge taaki log padh sakein, yeh alag baat hai. Fact ko us order ki zaroorat nahi honi chahiye.
 
-Class ka naam subject bole. `TwoChecks` jodne ke checks rakhta hai. Login ke checks isi class mein mat daalo. Reader class ke naam se subject dhoondhta hai. Real JUnit har test pe naya object banata hai, taaki fields share na hon. Is page pe fields nahi hain, isliye methods static hain aur `main` bina object ke call karta hai. Jab aap field jodoge, use test ke beech share mat karna. Shared field wahi order wali bimari hai. Helper tab banao jab dono methods use karen aur helper fact na badle. Abhi helper ki zaroorat nahi, dono methods seedhe hain.
+Ek method mein do `assertEquals` likhoge to pehla fail poori method ko fail kar deta hai aur doosra assert chalta hi nahi. Report ek hi naam dikhati hai. Do methods do naam dete hain. Isliye naya fact naya `@Test` hai, purane method mein ek aur line nahi.
 
-### Asli mark `@Test` hai
+### pom par library aati hai
 
-Asli runner `@Test` wali methods dhoondh kar call karta hai. Hamara `main` us runner ki jagah khada hai, kyunki `org.junit.jupiter.api.Test` is classpath pe nahi hai. Annotation ko Java file mein import nahi kiya. Neeche text fence mein wahi mark hai. Naam fact bole, `test1` nahi. `addsToFour` padhte hi pata chalta hai kya toota. `test1` pe aap body kholte ho. Display name aur tags baad ki cheezein hain. Yahan method ka naam hi report hai, aur print `pass` ya `fail` hai. Lifecycle, jaise har test se pehle setup, is do checks ke liye zaroori nahi. Aap use baad mein seekhoge. Yahan setup code nahi hai.
+`org.junit.jupiter:junit-jupiter:5.11.4` aggregator hai. Woh API, engine, aur params ek saath laata hai. Scope `test` hai, kyunki yeh code production jar mein nahi jaana chahiye. Surefire  is dependency ko test classpath pe dekh kar `@Test` methods chalata hai. Version `5.11.4` isliye likha hai taaki aaj aur kal same API rahe. Version khali chhodoge to build kisi aur release pe chal sakti hai aur import toot sakta hai. Engine runner hai. API annotations hain. Aap engine ko test mein import nahi karte. Aap `@Test` import karte ho.
 
-| | Ek test method | Aankh se padha main | TestNG |
-| --- | --- | --- | --- |
-| Kya hai | Ek method, ek fact, pass ya fail | Ek `main` jise aap aankh se padho | Doosra framework, test phir bhi method |
-| Syntax | `@Test` ek method pe | `System.out.println` aur aap faisla karo | `@Test` ek method pe, baad ke knobs ke saath |
-| Kab use karo | Jab fact ka naam report mein chahiye | Kabhi nahi, jab tak runner na ho | Jab yahi ek-fact rule doosre tool pe chahiye |
-| Speed ya memory | Fail turant naam ke saath | Aapko poora print padhna padta hai | Method chhota rehta hai, order ka knob alag hai |
-| Common pitfall | Do facts ek method mein | 4 ko dekh kar 5 maan lena | Order pe fact tikana |
+```xml
+<dependency>
+  <groupId>org.junit.jupiter</groupId>
+  <artifactId>junit-jupiter</artifactId>
+  <version>5.11.4</version>
+  <scope>test</scope>
+</dependency>
+```
 
-Test method chuno, kyunki naam aur `pass` ya `fail` report hai. Aankh se padha `main` tab galat ho jata hai jab aap galat number chhod do. TestNG baad mein aayega. Woh ek-fact wale rule ko nahi badalta.
+Lifecycle methods, jaise har test se pehle setup, is do checks ke liye zaroori nahi hain. Dono methods seedhe hain. Jab setup sach mein chahiye, tab aap use baad mein jodoge. Yahan helper nahi hai, kyunki `2 + 2` aur `2 + 0` khud apna fact hain.
+
+| | Alag @Test | Ek method mein do asserts |
+| --- | --- | --- |
+| Kya hai | Ek fact, ek method | Do facts, ek naam |
+| Syntax | `@Test void addsToFour()` | Do `assertEquals` ek hi method mein |
+| Kab use karo | Report ko fact ka naam chahiye | Sirf tab jab doosra fact pehle ke bina bekaar ho |
+| Speed ya memory | Do chhote calls | Pehli failure baaki ko rok deti hai |
+| Common pitfall | Doosre test ko pehle ki field padhna dena | `test1` jaisa naam rakhna |
+
+Alag `@Test` chuno, kyunki fail ka naam usi fact ka hona chahiye jo toota. Ek method do sawal chhupa leta hai.
 
 ## Example
 
-Pehle program mein do methods hain. Output se pehle guess karo: dono lines kya hongi.
+Class neeche hai. Dono methods `@Test` hain. Doosra pehle wale ka result nahi padhta.
 
-```java TwoChecks.java run
-public class TwoChecks {
-    static String addsToFour() {
-        int actual = 2 + 2;
-        if (actual == 4) {
-            return "pass";
-        }
-        return "fail";
+```java
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class AddCheck {
+    @Test
+    void addsToFour() {
+        assertEquals(4, 2 + 2);
     }
 
-    static String addsZero() {
-        int actual = 2 + 0;
-        if (actual == 2) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // two independent checks, each returns pass or fail on its own
-        System.out.println(addsToFour());
-        System.out.println(addsZero());
+    @Test
+    void addsZero() {
+        assertEquals(2, 2 + 0);
     }
 }
 ```
 
-**Expected output**
+`addsToFour` expected 4 ko `2 + 2` se compare karta hai. `addsZero` expected 2 ko `2 + 0` se compare karta hai. Dono ke numbers method ke andar hain. Koi static field nahi hai.
+
+Neeche wali lines ek lesson sample hain. Doosra naam kya hai, yeh guess karo.
 
 ```output
-pass
-pass
+addsZero: pass
+addsToFour: pass
 ```
 
-`addsToFour` actual 4 dekhta hai aur `pass` lautaata hai. `addsZero` actual 2 dekhta hai aur `pass` lautaata hai. `main` sirf woh words print karta hai. Asli annotation text mein yeh hai, import nahi.
+Sample mein `addsZero` pehle hai. Phir bhi pass hai, kyunki usne `addsToFour` ka result nahi padha. `addsToFour` bhi pass hai. Order ulta ho to bhi dono facts apne assert pe khade rehte hain. Yeh kisi company ki test report nahi hai.
 
-```text
-@Test
-void addsToFour() {
-}
-
-@Test
-void addsZero() {
-}
-```
-
-Doosra program zero wala fact pehle chalata hai. Output se pehle guess karo: kya lines ab bhi `pass` hain.
-
-```java OwnFacts.java run
-public class OwnFacts {
-    static String addsToFour() {
-        if (2 + 2 == 4) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    static String addsZero() {
-        if (2 + 0 == 2) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // the second fact runs first and still passes on its own
-        System.out.println(addsZero());
-        System.out.println(addsToFour());
-    }
-}
-```
-
-**Expected output**
-
-```output
-pass
-pass
-```
-
-Order ulta hai aur words wahi hain. Zero wala method four wale ka result nahi padhta. Isliye shuffle unhe nahi todta. Agar zero wala method four wale ki field padhta, pehli line order pe tik jati.
-
-Khud try karo. Dono facts ek method mein hon aur pehla `if` fail ho jaye. Doosre fact ka kya hoga?
+Khud try karo. `addsZero` ke andar `addsToFour` ka result padhne ke liye ek shared field laga do. Order badalne pe kya bigadta hai?
 
 :::answer
-Doosra fact chhup jayega, kyunki method pehle hi fail word le kar laut sakta hai. Naam bhi ek hi rahega, isliye report nahi kahegi kaun sa jod toota. Alag method alag `pass` ya `fail` deta hai, chahe call ka order badal jaye.
+Field tabhi set hoti hai jab addsToFour pehle chale. addsZero pehle chale to field khali ya purani rehti hai aur assert galat number se compare karta hai. Alag method ka fayda tab hai jab har method apne numbers khud rakhe. JUnit har test pe naya object isliye banata hai taaki field share na ho.
 :::
 
 ## Common mistakes
 
-- Do facts ek method mein daalna, taaki pehla fail doosre ko chhupa de.
-- Doosre test ko pehle test ki field padhne dena, taaki order badalne pe result badle.
+- Do facts ko ek hi `@Test` mein daalna, taaki pehli failure doosre ko chhupa de.
+- Doosre test ko pehle test ki field padhne dena.
 - Method ka naam `test1` rakhna, jisse report fact na bole.
-- `@Test` ko Java file mein import karna jab jar classpath pe nahi hai.
-- Poore `main` ke print ko aankh se padh kar pass maan lena.
+- `assertEquals` mein actual pehle aur expected baad mein likh dena.
+- `junit-jupiter` ka version khali chhod dena.
 
 ## Summary
 
-- **Ek fact.** Ek method ek sawal check karta hai aur `pass` ya `fail` lautaata hai.
-- **Akele.** Doosra test pehle wale ka result nahi padhta, isliye order matter nahi karta.
-- **Naam.** `addsToFour` fact bolta hai. `test1` body kholne pe majboor karta hai.
-- **`@Test`.** Asli mark yahi hai. Is page pe `main` runner ki jagah khada hai.
-- **Class.** Ek subject ek class. Login aur jod ek folder mein nahi rehte.
+- **@Test.** Annotation runner ko batata hai ki yeh method ek fact hai.
+- **Ek fact.** `addsToFour` sirf `assertEquals(4, 2 + 2)` check karta hai.
+- **Akele.** `addsZero` pehle wale ka result nahi padhta, isliye order use nahi todta.
+- **Naam.** Method ka naam report mein aata hai, isliye naam fact bolta hai.
+- **Library.** `junit-jupiter` `5.11.4` test scope pe annotations aur engine laati hai.
 
-Agla chapter Assertions hai. Wahan check expected aur actual ko compare karta hai aur galat number pe message likhta hai.
+Agla chapter Assertions hai. Wahan `assertEquals` expected aur actual ko compare karta hai, aur `assertThrows` exception ka type maangta hai.
 
 ## Practice
 
-1. `addsToFour` aur `addsZero` ek hi method mein hain. Pehla jod 5 expect karta hai aur fail ho jata hai. Doosre fact ka report kya kahega?
+1. `addsToFour` aur `addsZero` ek hi method mein hon aur pehla assert fail ho jaaye. Report kya dikhati hai?
 
 :::answer
-Kuch nahi, agar method pehle fail pe laut jaye. Doosra fact chalta hi nahi, ya chale to uska naam alag line pe nahi aata. Dono facts alag methods hone chahiye, taaki zero wala check apna `pass` ya `fail` khud lautaaye.
+Report ek hi method ka naam dikhati hai. Doosra assert chalta hi nahi, kyunki pehli failure method ko wahi rok deti hai. Kaun sa jod toota, yeh alag line pe nahi aata. Dono facts alag @Test methods hone chahiye, taaki har ek apna pass ya fail laaye.
 :::
 
-2. Zero wala test tabhi pass hota hai jab four wala pehle chal kar ek field set kare. Ismein kya galat hai?
+2. `pom.xml` mein `junit-jupiter` ka version `5.11.4` kyun likhte hain?
 
 :::answer
-Test order pe tik raha hai. JUnit 5 order ka wada nahi karta jab tak aap maango nahi. Shuffle pe yeh test fail ho jayega, code sahi hone pe bhi. Zero wala method apna `2 + 0` khud rakhe, kisi field ke bina.
+Version pin karne se aaj aur kal same API milti hai. junit-jupiter aggregator API, engine, aur params laata hai. Scope test hai, taaki yeh code production jar mein na jaaye. Version khali ho to build kisi aur release pe chal sakti hai. @Test usi API se aata hai.
 :::
 
 ## Interview Q&A
@@ -173,23 +130,23 @@ Test order pe tik raha hai. JUnit 5 order ka wada nahi karta jab tak aap maango 
 :::qa
 JUnit 5 mein ek test kya hota hai?
 ---
-Ek test ek method hai jo ek fact check karta hai aur doosre test ke order pe nahi tikta. JUnit 5 uspe `@Test` lagata hai aur runner use call karta hai. Is page pe jar nahi hai, isliye method `pass` lautaata hai aur `main` use print karta hai. Do facts do methods hain, taaki fail ka naam saaf ho.
+Ek test ek method hai jise @Test mark karta hai. Runner un methods ko dhoondh kar call karta hai. addsToFour sirf yeh check karta hai ki 2 + 2 expected 4 ke barabar hai. addsZero alag method hai aur 2 + 0 ko expected 2 se compare karta hai. Dono apne numbers khud rakhte hain. Library junit-jupiter 5.11.4 hai.
 :::
 
 :::qa
-Tests independent kyun hone chahiye?
+Doosra test pehle wale pe kyun nahi tikna chahiye?
 ---
-Runner methods ko kisi bhi order mein chala sakta hai. Jo test doosre ki field padhe, woh shuffle pe fail hota hai chahe logic sahi ho. Har method apne numbers khud rakhta hai. Is page pe zero wala check pehle chala aur phir bhi `pass` bola. Order report ke liye ho sakta hai. Fact ke liye nahi.
+JUnit methods ko kisi bhi order mein chala sakta hai jab tak aap order maango nahi. Jo test sirf tab pass ho jab doosra pehle chale, woh order badalte hi toot jaata hai. Is class mein koi shared field nahi hai. Har test se pehle naya object banta hai, taaki field bache to bhi share na ho. Fact ko order ki zaroorat nahi honi chahiye.
 :::
 
 :::qa
-Class aur method ka farak kya hai?
+assertEquals ke arguments kis order mein hote hain?
 ---
-Class subject ka folder hai, jaise jodne ke checks. Method ek fact hai, jaise `2 + 2` 4 hai. Do subjects ek class mein mat daalo. Real runner har test pe naya object banata hai taaki fields share na hon. Is page pe fields nahi hain, isliye methods static hain. Shared field order wali bimari wapas laati hai.
+Pehle expected, phir actual. assertEquals(4, 2 + 2) mein 4 woh number hai jo aap maangte ho, aur 2 + 2 woh hai jo code nikalta hai. Order ulta ho to failure ka message expected aur actual ko aapas mein badal deta hai. Padhne wala galat number ko sahi samajh baithta hai. Isliye expected hamesha pehli jagah hai.
 :::
 
 :::qa
-`@Test` is page ke Java mein kyun nahi hai?
+Method ka naam test1 kyun nahi rakhte?
 ---
-`org.junit.jupiter.api.Test` is classpath pe nahi hai, isliye import compile nahi hota. Annotation text fence mein dikhaya gaya hai. `main` do methods ko call karke `pass` print karta hai. Yeh runner ka chhota model hai. Jab jar ho, wahi methods `@Test` se mark honge aur naam wahi fact bolega.
+Report wahi naam dikhati hai jo method ka hai. addsToFour padhte hi fact samajh aa jaata hai. test1 aisa naam hai jo body kholne pe majboor karta hai, aur fail ki line yeh nahi kehti ki kaun sa jod toota. Class ka naam subject rakhta hai, jaise AddCheck. Login ke checks usi class mein nahi aate.
 :::

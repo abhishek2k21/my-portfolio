@@ -56,8 +56,6 @@ Hits one shopper a year
 Every shopper is blocked by a different bug today
 ```
 
-The text below is example output, not a live server.
-
 ```output
 severity: high
 priority: medium

@@ -64,20 +64,16 @@ git switch feature/menu
 git rebase origin/main
 ```
 
-The text below is example output, not a live server.
-
 ```output
 Switched to branch 'feature/menu'
 Successfully rebased and updated refs/heads/feature/menu.
 ```
 
-Lease fails when the remote changed after the last fetch. The text below is example output, not a live server.
+Lease fails when the remote changed after the last fetch. 
 
 ```bash lease-push.sh
 git push --force-with-lease origin feature/menu
 ```
-
-The text below is example output, not a live server.
 
 ```output
 To origin

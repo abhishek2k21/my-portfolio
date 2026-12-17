@@ -10,6 +10,20 @@ A chapter may use only syntax taught in that chapter or earlier. If a later idea
 
 Each chapter teaches one idea. The definition is that idea only. Do not stack JDK, JRE, variables, and `main` in one definition. Split the chapter instead.
 
+Do not put five SOLID principles, four design patterns, six Oracle topics, or the whole of Java 8 through 21 on one page. If the idea needs more than one chapter, split it and point the previous page at the next piece. A pair is fine when the two pieces are one idea, such as SRP with OCP. A list of unrelated tools is not one idea.
+
+## Real tool code
+
+A chapter about a tool shows that tool. Selenium, Playwright, REST Assured, Postman, JUnit 5, Mockito, TestNG, Cucumber, Maven, Gradle, JMeter, k6, Cassandra, RabbitMQ, ActiveMQ, a profiler, and Spring Boot, Spring MVC, or microservices all count. The main example is real, idiomatic code or a real command the reader can copy. That includes a `pom.xml` or a Gradle dependency when the tool is a library.
+
+Do not replace the tool with a plain Java stand-in that prints a fixed word, checks `startsWith("css ")`, or pretends `whenGet` opened a socket. The build runs a fence only when it is marked `run` and the chapter says `code: java`. For a tool the build cannot launch, set `code: none` and put the real code in a normal fence: `java`, `xml`, `yaml`, `sql`, `cql`, `groovy`, `js`, or `sh`. Put one realistic sample result in an output fence, and say once, in the sentence above it, that the result is a sample. Do not mark that fence `run`.
+
+Use a `run` Java program only when the chapter is actually teaching core Java that JDK 21 can compile. A fake program is not a substitute for Selenium or REST Assured.
+
+## What the site does not run
+
+One short sentence in a chapter may say that this page does not start the browser, the broker, or the GUI. That sentence is a limit, not the lesson. Do not make the limit the theme. Do not write a practice question or an interview question about the limit. "Yeh chapter Chrome kyun nahi kholta?" and "Yeh sample company ka bug kyun nahi hai?" are not questions. Ask about the tool.
+
 ## Plain language
 
 Write so a fresher who thinks in Hindi understands the sentence the first time. Hinglish in `chapter.md` is spoken Hinglish, the way a mentor or a YouTube teacher actually talks: Hindi sentence shape, English technical nouns. English in `chapter.en.md` stays English, in the same short sentences. One language per file.
@@ -18,7 +32,9 @@ Write so a fresher who thinks in Hindi understands the sentence the first time. 
 
 Hindi sentence order. The verb comes at the end. Technical nouns stay in English: `variable`, `method`, `array`, `loop`, `class`, `object`, `database`, `server`, `API`. Do not invent Hindi for those words.
 
-Read the sentence out loud. If a college student would not say it, rewrite it.
+Read the sentence out loud. If a college student would not say it, rewrite it. Every sentence has its verb. "Reference badlo, method mat badlo" is a choppy fragment. Say "Reference badal do, method mat badlo." "Session banata" is missing the verb ending. Say "session banata hai." Use the real Hindi word: the partition key machine ko **chunti** hai, not "choosti".
+
+Do not repeat a stock line. "Neeche ka text example output hai, live server nahi" belongs at most once in the whole chapter, and only when a sample really needs that label. Do not paste it above every fence. Do not write in the writer's first person about the page. "Main use invent nahi karunga" is a note to yourself. Say "Is sample mein security group id nahi hai, kyunki woh id account ke andar banti hai."
 
 Good: "Variable ek dabbe jaisa hota hai jisme aap koi value store karte ho, jaise kisi student ka naam ya marks. Baad mein jab chaho us dabbe ki value padh ya badal sakte ho."
 

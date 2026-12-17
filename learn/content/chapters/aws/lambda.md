@@ -50,7 +50,7 @@ Chhoti event call ke liye Lambda choose karo, kyunki aap server patch nahi karte
 
 ### Paanch fields, teen missing
 
-Fields hain: `FunctionName`, `Runtime`, `Handler`, `Timeout`, `MemorySize`. Role nahi, VPC config nahi, environment nahi. Itna chhota isliye hai taaki aap function ko event plus limits samjho. Example output `role absent` kehta hai aur numbers ko lesson choices kehta hai. Koi request id nahi, kyunki request id invoke ke waqt banti hai. Main use invent nahi karta.
+Fields hain: `FunctionName`, `Runtime`, `Handler`, `Timeout`, `MemorySize`. Role nahi, VPC config nahi, environment nahi. Itna chhota isliye hai taaki aap function ko event plus limits samjho. Example output `role absent` kehta hai aur numbers ko lesson choices kehta hai. Koi request id nahi, kyunki request id invoke ke waqt banti hai. Sample use nahi rakhta.
 
 Pehle chhota handler likho jo event ka order id log kare, secret nahi. Phir role lagao jisme sirf logs hon. Phir trigger. VPC ke andar lambda tab daalna jab use private database chahiye, pehle din nahi. VPC config yahan nahi hai. Account id is file mein nahi hai. Package chhota rakho, kyunki pehli call naye environment pe dheemi ho sakti hai. Millisecond yahan measure nahi hua.
 
@@ -109,7 +109,7 @@ Agle course Agile, Scrum and Jira mein aap team ka kaam aur ticket ka flow padho
 1. Role ARN sample mein kyun nahi hai?
 
 :::answer
-Role ARN mein account id hoti hai. Main use invent nahi karta. Aap apna role banao, phir apna ARN lagao. Shuruat mein sirf logs ki permission kaafi hai. S3 read tab jodo jab object sach mein chahiye. Action star mat do. Sample `Role` field chhodta hai.
+Role ARN mein account id hoti hai. Sample use nahi rakhta. Aap apna role banao, phir apna ARN lagao. Shuruat mein sirf logs ki permission kaafi hai. S3 read tab jodo jab object sach mein chahiye. Action star mat do. Sample `Role` field chhodta hai.
 :::
 
 2. `index.handler` ka matlab kya hai?

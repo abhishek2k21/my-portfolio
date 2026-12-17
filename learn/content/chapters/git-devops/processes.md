@@ -60,22 +60,18 @@ Pehle SIGTERM choose karo, aur SIGKILL tab jab process 15 ke baad bhi dikhe, kyu
 ps -ef
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 UID          PID    PPID  C STIME TTY          TIME CMD
 dev         4242    4100  0 10:00 ?        00:00:00 demo-worker
 ```
 
-Pehle `-15`. Signal deliver ho to aksar kuch print nahi hota. Neeche ka text example output hai, live server nahi.
+Pehle `-15`. Signal deliver ho to aksar kuch print nahi hota. 
 
 ```bash stop-demo.sh
 ps -p 4242 -o pid,stat,cmd
 kill -15 4242
 ps -p 4242 -o pid,stat,cmd
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
   PID STAT CMD

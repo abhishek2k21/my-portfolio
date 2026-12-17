@@ -81,8 +81,6 @@ Final history mein `mvn` nahi hona chahiye. Sizes example hain. Neeche ka text e
 docker history demo-api:1
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 IMAGE          CREATED BY                                      SIZE
 abc123def456   ENTRYPOINT ["java" "-jar" "app.jar"]            0B

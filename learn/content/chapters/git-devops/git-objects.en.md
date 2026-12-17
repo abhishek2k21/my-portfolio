@@ -62,22 +62,18 @@ git cat-file -t ce013625030ba8dba906f756967f9e9ca394464a
 git cat-file -p ce013625030ba8dba906f756967f9e9ca394464a
 ```
 
-The text below is example output, not a live server.
-
 ```output
 ce013625030ba8dba906f756967f9e9ca394464a
 blob
 hello
 ```
 
-The second command prints the current branch name and the root tree. The hashes will differ in your repo. The text below is example output, not a live server.
+The second command prints the current branch name and the root tree. The hashes will differ in your repo. 
 
 ```bash show-tree.sh
 git rev-parse --abbrev-ref HEAD
 git cat-file -p 'HEAD^{tree}'
 ```
-
-The text below is example output, not a live server.
 
 ```output
 main

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="hi" data-title-hi="ISP aur DIP — Low Level Design &amp; Design Patterns" data-title-en="ISP and DIP — Low Level Design &amp; Design Patterns" data-desc-hi="PayPort par sirf pay hai. Checkout us port par depend karta hai. main CardLane ya WalletLane pass karta hai." data-desc-en="PayPort has only pay. Checkout depends on that port. main passes CardLane or WalletLane." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>ISP aur DIP — Low Level Design &amp; Design Patterns</title>
+  <meta name="description" content="PayPort par sirf pay hai. Checkout us port par depend karta hai. main CardLane ya WalletLane pass karta hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a><ol class="chapter-nav"><li><a href="../../../course/lld/oop-recap/" data-chapter-link="lld/oop-recap"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Class, object, aur encapsulation</span><span class="lang-en">Class, object, and encapsulation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/srp-ocp/" data-chapter-link="lld/srp-ocp"><span class="num">02</span><span class="nav-title"><span class="lang-hi">SRP aur OCP</span><span class="lang-en">SRP and OCP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/lsp/" data-chapter-link="lld/lsp"><span class="num">03</span><span class="nav-title"><span class="lang-hi">LSP</span><span class="lang-en">LSP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/isp-dip/" aria-current="page" data-chapter-link="lld/isp-dip"><span class="num">04</span><span class="nav-title"><span class="lang-hi">ISP aur DIP</span><span class="lang-en">ISP and DIP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/uml-basics/" data-chapter-link="lld/uml-basics"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Class box aur multiplicity</span><span class="lang-en">Class boxes and multiplicity</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/creational-patterns/" data-chapter-link="lld/creational-patterns"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Factory aur builder</span><span class="lang-en">Factory and builder</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/structural-patterns/" data-chapter-link="lld/structural-patterns"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Adapter aur decorator</span><span class="lang-en">Adapter and decorator</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/behavioral-patterns/" data-chapter-link="lld/behavioral-patterns"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Strategy aur observer</span><span class="lang-en">Strategy and observer</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/requirements-to-classes/" data-chapter-link="lld/requirements-to-classes"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Requirement se classes</span><span class="lang-en">From a requirement to classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/parking-lot/" data-chapter-link="lld/parking-lot"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Parking lot</span><span class="lang-en">Parking lot</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/bookmyshow/" data-chapter-link="lld/bookmyshow"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Ek seat book karna</span><span class="lang-en">Booking one seat</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/elevator/" data-chapter-link="lld/elevator"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Ek lift</span><span class="lang-en">One lift</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/splitwise/" data-chapter-link="lld/splitwise"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Bill baantna</span><span class="lang-en">Splitting a bill</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/lru-cache/" data-chapter-link="lld/lru-cache"><span class="num">14</span><span class="nav-title"><span class="lang-hi">LRU cache</span><span class="lang-en">LRU cache</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/snake-ladder/" data-chapter-link="lld/snake-ladder"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Saanp aur seedhi</span><span class="lang-en">Snake and ladder</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/vending-machine/" data-chapter-link="lld/vending-machine"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Vending machine</span><span class="lang-en">Vending machine</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="lld/isp-dip">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">ISP aur DIP</span><span class="lang-en">ISP and DIP</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Low Level Design &amp; Design Patterns</a> · Chapter 4 of 16</p>
+      <p class="lede">PayPort par sirf pay hai. Checkout us port par depend karta hai. main CardLane ya WalletLane pass karta hai.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=isp">isp</a> <a class="tag" href="../../../search/?tag=dip">dip</a> <a class="tag" href="../../../search/?tag=payport">payport</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-payport-par-sirf-pay-hai">PayPort par sirf pay hai</a></li><li><a href="#hi-desk-concrete-class-ko-new-nahi-karti">Desk concrete class ko new nahi karti</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Agar interface par refund, invoice, aur email bhi hon, to har lane ko woh methods likhne padte hain jinhe checkout call hi nahi karta. Agar desk khud <code>new CardLane()</code> likhe, to wallet wala test desk ki file kholta hai. Interviewer chhota interface aur bahar se aaya hua object alag poochta hai. Asli job mein checkout <code>PayPort</code> leti hai, aur <code>main</code> card ya wallet pass karta hai. Desk lane ka class naam andar likhe to har nayi lane purani file kholti hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Chhota interface sirf woh method rakhta hai jo caller use karta hai, aur upar wali class concrete class ko <code>new</code> nahi karti. English mein pehle rule ko interface segregation kehte hain aur doosre ko dependency inversion. <code>PayPort</code> par sirf <code>pay</code> hai. <code>CheckoutDesk</code> us port par depend karti hai. <code>main</code> <code>CardLane</code> ya <code>WalletLane</code> pass karta hai. Desk ke andar lane ka naam nahi hai.</p>
+<p>Chhota example: card <code>card 100</code> deta hai. Wallet <code>wallet 100</code> deta hai. Wahi desk wallet par <code>wallet 40</code> bhi de sakti hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-payport-par-sirf-pay-hai"><a href="#hi-payport-par-sirf-pay-hai">PayPort par sirf pay hai</a></h3>
+<p><code>PayPort</code> ek method maangta hai, <code>pay(int amount)</code>. Refund, invoice, aur email us par nahi hain. Checkout <code>charge</code> ke andar sirf <code>port.pay(amount)</code> call karti hai. Use doosra method chahiye hi nahi. Agar woh methods interface par hon, <code>CardLane</code> aur <code>WalletLane</code> dono ko khaali body likhni padegi. Wallet refund na karti ho, tab bhi compiler method maangega. Chhota interface isliye hai taaki lane sirf woh kaam likhe jo desk call karti hai.</p>
+<p><code>CardLane.pay</code> <code>card </code> aur amount return karti hai. <code>WalletLane.pay</code> <code>wallet </code> aur amount return karti hai. Dono <code>String</code> deti hain. Amount ke aage lane ka shabd hai. Desk woh shabd nahi jaanti. Woh <code>port.pay</code> ka return seedha lautati hai. <code>charge(100)</code> card par <code>card 100</code> hai aur wallet par <code>wallet 100</code> hai. <code>charge(40)</code> isi tarah <code>wallet 40</code> ya <code>card 40</code> hai. Desk amount ko dobara format nahi karti.</p>
+<p>Doosra kaam, jaise refund, doosra interface ho sakta hai. Use <code>PayPort</code> par mat jodo. Jo lane refund karti hai, woh doosra interface implement karegi. Jo nahi karti, woh compile par khaali method nahi likhegi. Caller jo sirf pay maange, use refund dikhe hi nahi.</p>
+<h3 id="hi-desk-concrete-class-ko-new-nahi-karti"><a href="#hi-desk-concrete-class-ko-new-nahi-karti">Desk concrete class ko new nahi karti</a></h3>
+<p><code>CheckoutDesk</code> ke paas <code>PayPort</code> field hai. Constructor wahi leta hai. <code>charge</code> field par <code>pay</code> call karti hai. Class ke andar <code>new CardLane()</code> nahi hai. <code>new WalletLane()</code> bhi nahi hai. <code>main</code> <code>new CheckoutDesk(new CardLane())</code> likhta hai, ya <code>new CheckoutDesk(new WalletLane())</code>. Composition <code>main</code> mein hai. Desk ka source dono runs mein same hai.</p>
+<p>Agar desk khud <code>new CardLane()</code> likhe, to wallet wala run desk ko edit maangega. Test aur nayi lane dono ek hi file par atak jaate hain. Bahar se pass karna isliye hai taaki desk lane ka naam na seekhe. Upar wali class neeche ki concrete class par depend nahi karti. Dono <code>PayPort</code> par depend karti hain. Lane interface implement karti hai. Desk interface leti hai. <code>main</code> dono ko jodta hai.</p>
+<p><code>charge</code> amount ko gate se nahi guzaarta. Amount ka check is chapter ka kaam nahi hai. Yahan sawal yeh hai ki kaun call karta hai aur kaun object deta hai. <code>40</code> bhi <code>pay</code> tak pahunchta hai, kyunki desk validation nahi karti. Print lane ka shabd aur number hai.</p>
+<p>Field <code>private final</code> hai. <code>main</code> constructor mein jo port de, <code>charge</code> use badal nahi sakti. Ek desk ek lane pakde rehti hai. Doosri desk doosra port leti hai. Card wali desk aur wallet wali desk do objects hain. Ek par <code>charge</code> doosri ke port ko nahi chhuta. <code>pay</code> public hai, kyunki lane doosri class hai aur interface ka contract caller ko dikhta hai. Package-private method desk ke bahar se interface ka wada nahi banata. Isliye <code>CardLane</code> aur <code>WalletLane</code> <code>public String pay</code> likhti hain. Desk unhe field ke through call karti hai, class ke naam se nahi. Do desks ek saath <code>card 100</code> aur <code>wallet 100</code> deti hain, kyunki har desk ka port alag object hai.</p>
+<table><thead><tr><th></th><th>PayPort</th><th>Desk ke andar new CardLane</th></tr></thead><tbody><tr><td>Kya hai</td><td>Desk interface par call karti hai</td><td>Desk khud concrete class banati hai</td></tr><tr><td>Syntax</td><td><code>CheckoutDesk(PayPort port)</code></td><td><code>new CardLane()</code> desk ke method mein</td></tr><tr><td>Kab use karo</td><td>Jab lane badal sake</td><td>Jab lane hamesha ek hi ho</td></tr><tr><td>Speed ya memory</td><td>Ek call interface se</td><td>Seedha call, koi swap nahi</td></tr><tr><td>Common pitfall</td><td>Interface par refund jod dena</td><td>Wallet ke liye desk edit ho</td></tr></tbody></table>
+<p>Lane badal sakti ho to <code>PayPort</code> chuno, kyunki desk ka source same rehta hai aur interface par sirf <code>pay</code> rehta hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Card lane aur wallet lane <code>charge(100)</code> kya bolenge? Dono lines output se pehle guess karo.</p>
+<figure class="code"><figcaption><span>CheckoutPort.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> PayPort {
+    String pay(<span class="tok-k">int</span> amount);
+}
+
+<span class="tok-k">class</span> CardLane <span class="tok-k">implements</span> PayPort {
+    <span class="tok-k">public</span> String pay(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;card &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> WalletLane <span class="tok-k">implements</span> PayPort {
+    <span class="tok-k">public</span> String pay(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;wallet &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> CheckoutDesk {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> PayPort port;
+
+    CheckoutDesk(PayPort port) {
+        <span class="tok-k">this</span>.port = port;
+    }
+
+    String charge(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> port.pay(amount);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CheckoutPort {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Checkout depends on PayPort. main passes CardLane or WalletLane.</span>
+        System.out.println(<span class="tok-k">new</span> CheckoutDesk(<span class="tok-k">new</span> CardLane()).charge(<span class="tok-n">100</span>));
+        System.out.println(<span class="tok-k">new</span> CheckoutDesk(<span class="tok-k">new</span> WalletLane()).charge(<span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>card 100
+wallet 100</code></pre></figure>
+<p>Pehli desk <code>CardLane</code> rakhti hai. <code>pay</code> <code>card 100</code> deta hai. Doosri desk <code>WalletLane</code> rakhti hai. <code>pay</code> <code>wallet 100</code> deta hai. <code>CheckoutDesk.charge</code> dono baar sirf <code>port.pay</code> hai. Jo badla, woh <code>main</code> ka argument hai, desk ki body nahi. Interface par refund nahi hai, isliye lane use likhti nahi.</p>
+<p>Ab <code>main</code> pehle wallet <code>40</code> pass karta hai, phir card <code>40</code>. Desk ka source same rahega ya nahi, yeh output se pehle guess karo.</p>
+<figure class="code"><figcaption><span>LanePass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> PayPort {
+    String pay(<span class="tok-k">int</span> amount);
+}
+
+<span class="tok-k">class</span> CardLane <span class="tok-k">implements</span> PayPort {
+    <span class="tok-k">public</span> String pay(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;card &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> WalletLane <span class="tok-k">implements</span> PayPort {
+    <span class="tok-k">public</span> String pay(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;wallet &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> CheckoutDesk {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> PayPort port;
+
+    CheckoutDesk(PayPort port) {
+        <span class="tok-k">this</span>.port = port;
+    }
+
+    String charge(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> port.pay(amount);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LanePass {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The desk calls pay only. main passes the lane.</span>
+        System.out.println(<span class="tok-k">new</span> CheckoutDesk(<span class="tok-k">new</span> WalletLane()).charge(<span class="tok-n">40</span>));
+        System.out.println(<span class="tok-k">new</span> CheckoutDesk(<span class="tok-k">new</span> CardLane()).charge(<span class="tok-n">40</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>wallet 40
+card 40</code></pre></figure>
+<p>Pehli line wallet hai, kyunki <code>main</code> ne <code>WalletLane</code> di. Doosri line card hai, kyunki <code>main</code> ne <code>CardLane</code> di. Amount <code>40</code> hai. <code>charge</code> use <code>pay</code> ko de deti hai. Desk ne <code>new WalletLane()</code> andar nahi likha. Interface chhota hai, sirf <code>pay</code>.</p>
+<p>Khud try karo. <code>new CheckoutDesk(new CardLane()).charge(40)</code> kya return karega?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>card 40</code>. Lane amount ko string mein jodti hai. Desk amount ko dobara format nahi karti. <code>PayPort</code> par sirf <code>pay</code> hai, isliye refund is call mein hai hi nahi. <code>main</code> ne <code>CardLane</code> pass kiya, desk ne use <code>new</code> nahi kiya.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>PayPort</code> par refund rakhna, jab checkout sirf <code>pay</code> call karti hai.</li><li>Desk ke andar <code>new CardLane()</code> likhna, phir wallet ke liye desk edit karna.</li><li><code>charge</code> ke andar <code>card</code> ya <code>wallet</code> shabd likhna. Woh shabd lanes par hain.</li><li>Amount ko desk mein dobara format karna. Lane string banati hai.</li><li>Do lanes ko ek hi <code>if</code> se pehchanna. <code>main</code> alag object pass karta hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>PayPort.</strong> Interface par sirf <code>pay</code> hai. Refund is contract mein nahi hai.</li><li><strong>Desk.</strong> <code>CheckoutDesk</code> <code>PayPort</code> leti hai. <code>charge</code> sirf <code>port.pay</code> call karti hai.</li><li><strong>main.</strong> <code>CardLane</code> <code>card 100</code> deti hai. <code>WalletLane</code> <code>wallet 100</code> deti hai.</li><li><strong>40.</strong> Wahi desk <code>wallet 40</code> aur <code>card 40</code> deti hai, jab <code>main</code> lane badalta hai.</li><li><strong>new bahar.</strong> Desk concrete class ko <code>new</code> nahi karti. <code>main</code> object pass karta hai.</li></ul>
+<p>Agla chapter UML hai, jahan class ka box naam, field, aur method dikhata hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>CheckoutDesk</code> ke andar <code>if (port card hai)</code> likhoge to nayi lane par kya edit hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Desk ki file khulegi, kyunki naya shabd us <code>if</code> mein judna padega. <code>PayPort</code> wale design mein nayi lane ek nayi class hai jo <code>pay</code> implement karti hai. <code>main</code> use constructor mein deta hai. <code>charge</code> waisa hi rehta hai, sirf <code>port.pay(amount)</code>. Desk lane ka naam nahi seekhti.</p></div></details>
+<ol start="2"><li>Wallet refund na kare aur <code>PayPort</code> par <code>refund</code> ho, to compile kya maangega?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>WalletLane</code> ko <code>refund</code> ki body likhni padegi, chahe woh khaali ho. Checkout us method ko call karti hi nahi. Chhota <code>PayPort</code> sirf <code>pay</code> rakhta hai, isliye wallet use extra method nahi deti. Refund alag interface par ho sakta hai, is port par nahi.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Interface segregation is PayPort par kahan dikhti hai?</summary><div class="qa__a prose"><p><code>PayPort</code> mein sirf <code>pay</code> hai. <code>CheckoutDesk.charge</code> wahi call karti hai. Refund, invoice, aur email interface par nahi hain, kyunki desk unhe use nahi karti. Moti interface har lane se khaali body maangti. Chhota interface lane ko sirf woh kaam likhwata hai jo caller sach mein call karta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Dependency inversion concrete new se kaise alag hai?</summary><div class="qa__a prose"><p><code>CheckoutDesk</code> <code>CardLane</code> ko <code>new</code> nahi karti. Constructor <code>PayPort</code> leta hai. <code>main</code> card de to <code>charge(100)</code> <code>card 100</code> deta hai. Wahi desk wallet ke saath <code>wallet 100</code> deti hai. Desk ka source same hai. Andar <code>new CardLane()</code> hota to wallet wala run desk ko edit maangta. Upar wali class interface par depend karti hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>charge(40) alag print kyun karta hai?</summary><div class="qa__a prose"><p><code>main</code> pehle <code>WalletLane</code> pass karta hai, isliye line <code>wallet 40</code> hai. Phir <code>CardLane</code> pass karta hai, isliye line <code>card 40</code> hai. <code>charge</code> dono baar <code>port.pay(40)</code> hai. Desk ne amount ko naya format nahi diya. Lane ne shabd aur number jode. Desk ki body dono lines ke liye same hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Refund alag interface par kyun jaata hai?</summary><div class="qa__a prose"><p>Checkout refund call nahi karti. Use <code>PayPort</code> par rakhoge to <code>CardLane</code> aur <code>WalletLane</code> dono ko method likhna padega. Wallet refund na karti ho tab bhi compile use maangega. Doosra interface un lanes ke liye hai jo refund karti hain. Jo sirf pay karti hai, woh chhote <code>PayPort</code> par rehti hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../lsp/"><span>Pichla</span><strong>LSP</strong></a><a class="pager__next" href="../uml-basics/"><span>Agla</span><strong>Class box aur multiplicity</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Low Level Design &amp; Design Patterns</a> · Chapter 4 of 16</p>
+      <p class="lede">PayPort has only pay. Checkout depends on that port. main passes CardLane or WalletLane.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=isp">isp</a> <a class="tag" href="../../../search/?tag=dip">dip</a> <a class="tag" href="../../../search/?tag=payport">payport</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-payport-has-only-pay">PayPort has only pay</a></li><li><a href="#en-the-desk-does-not-construct-the-concrete-class">The desk does not construct the concrete class</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>If the interface also has refund, invoice, and email, every lane must write methods that checkout never calls. If the desk itself writes <code>new CardLane()</code>, the wallet test opens the desk's file. An interviewer asks for a small interface and an object passed in from outside as separate ideas. Where you'll see this in a real job, checkout takes a <code>PayPort</code>, and <code>main</code> passes card or wallet. When the desk writes the lane's class name inside, every new lane opens the old file.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A small interface keeps only the method the caller uses, and the class above does not construct the concrete class with <code>new</code>. In English the first rule is called interface segregation and the second is called dependency inversion. <code>PayPort</code> has only <code>pay</code>. <code>CheckoutDesk</code> depends on that port. <code>main</code> passes <code>CardLane</code> or <code>WalletLane</code>. The lane's name is not inside the desk.</p>
+<p>A small example: card returns <code>card 100</code>. Wallet returns <code>wallet 100</code>. The same desk can also return <code>wallet 40</code> on wallet.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-payport-has-only-pay"><a href="#en-payport-has-only-pay">PayPort has only pay</a></h3>
+<p><code>PayPort</code> asks for one method, <code>pay(int amount)</code>. Refund, invoice, and email are not on it. Inside <code>charge</code>, checkout only calls <code>port.pay(amount)</code>. It does not need a second method. If those methods were on the interface, both <code>CardLane</code> and <code>WalletLane</code> would have to write an empty body. Even when wallet does not refund, the compiler would ask for the method. The interface is small so a lane writes only the work the desk calls.</p>
+<p><code>CardLane.pay</code> returns <code>card </code> and the amount. <code>WalletLane.pay</code> returns <code>wallet </code> and the amount. Both return a <code>String</code>. The lane's word sits in front of the amount. The desk does not know that word. It returns <code>port.pay</code> directly. <code>charge(100)</code> is <code>card 100</code> on card and <code>wallet 100</code> on wallet. <code>charge(40)</code> is <code>wallet 40</code> or <code>card 40</code> the same way. The desk does not format the amount again.</p>
+<p>Another job, such as refund, can be another interface. Do not join it onto <code>PayPort</code>. The lane that refunds will implement the other interface. The lane that does not refund will not write an empty method to satisfy the compiler. A caller who only asks for pay does not even see refund.</p>
+<h3 id="en-the-desk-does-not-construct-the-concrete-class"><a href="#en-the-desk-does-not-construct-the-concrete-class">The desk does not construct the concrete class</a></h3>
+<p><code>CheckoutDesk</code> has a <code>PayPort</code> field. The constructor takes that port. <code>charge</code> calls <code>pay</code> on the field. <code>new CardLane()</code> is not inside the class. <code>new WalletLane()</code> is not either. <code>main</code> writes <code>new CheckoutDesk(new CardLane())</code>, or <code>new CheckoutDesk(new WalletLane())</code>. The composition is in <code>main</code>. The desk's source is the same in both runs.</p>
+<p>If the desk itself writes <code>new CardLane()</code>, the wallet run asks for an edit of the desk. The test and the new lane both get stuck on one file. Passing the lane in from outside keeps the desk from learning the lane's name. The class above does not depend on the concrete class below. Both depend on <code>PayPort</code>. The lane implements the interface. The desk takes the interface. <code>main</code> joins the two.</p>
+<p><code>charge</code> does not run the amount through a gate. Checking the amount is not this chapter's job. The question here is who calls and who supplies the object. <code>40</code> still reaches <code>pay</code>, because the desk does not validate. The print is the lane's word and the number.</p>
+<p>The field is <code>private final</code>. The port <code>main</code> passes to the constructor cannot be swapped by <code>charge</code>. One desk keeps one lane. A second desk takes a second port. The card desk and the wallet desk are two objects. <code>charge</code> on one does not touch the other's port. <code>pay</code> is public, because the lane is another class and the interface contract is visible to the caller. A package-private method would not be the promise of the interface outside the desk. That is why <code>CardLane</code> and <code>WalletLane</code> write <code>public String pay</code>. The desk calls them through the field, not through the class name. The two desks return <code>card 100</code> and <code>wallet 100</code> together, because each desk's port is a different object.</p>
+<table><thead><tr><th></th><th>PayPort</th><th>new CardLane inside the desk</th></tr></thead><tbody><tr><td>What it is</td><td>The desk calls the interface</td><td>The desk builds the concrete class</td></tr><tr><td>Syntax</td><td><code>CheckoutDesk(PayPort port)</code></td><td><code>new CardLane()</code> inside the desk's method</td></tr><tr><td>When to use</td><td>When the lane can change</td><td>When the lane is always the same one</td></tr><tr><td>Speed or memory</td><td>One call through the interface</td><td>A direct call, with no swap</td></tr><tr><td>Common pitfall</td><td>Adding refund on the interface</td><td>The desk gets edited for wallet</td></tr></tbody></table>
+<p>When the lane can change, choose <code>PayPort</code>, because the desk's source stays the same and the interface keeps only <code>pay</code>.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>What will the card lane and the wallet lane say for <code>charge(100)</code>? Guess both lines before the output.</p>
+<figure class="code"><figcaption><span>CheckoutPort.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> PayPort {
+    String pay(<span class="tok-k">int</span> amount);
+}
+
+<span class="tok-k">class</span> CardLane <span class="tok-k">implements</span> PayPort {
+    <span class="tok-k">public</span> String pay(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;card &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> WalletLane <span class="tok-k">implements</span> PayPort {
+    <span class="tok-k">public</span> String pay(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;wallet &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> CheckoutDesk {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> PayPort port;
+
+    CheckoutDesk(PayPort port) {
+        <span class="tok-k">this</span>.port = port;
+    }
+
+    String charge(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> port.pay(amount);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CheckoutPort {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Checkout depends on PayPort. main passes CardLane or WalletLane.</span>
+        System.out.println(<span class="tok-k">new</span> CheckoutDesk(<span class="tok-k">new</span> CardLane()).charge(<span class="tok-n">100</span>));
+        System.out.println(<span class="tok-k">new</span> CheckoutDesk(<span class="tok-k">new</span> WalletLane()).charge(<span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>card 100
+wallet 100</code></pre></figure>
+<p>The first desk holds <code>CardLane</code>. <code>pay</code> returns <code>card 100</code>. The second desk holds <code>WalletLane</code>. <code>pay</code> returns <code>wallet 100</code>. <code>CheckoutDesk.charge</code> is only <code>port.pay</code> both times. What changed is the argument in <code>main</code>, not the body of the desk. Refund is not on the interface, so the lane does not write it.</p>
+<p>Now <code>main</code> passes wallet at <code>40</code> first, then card at <code>40</code>. Guess whether the desk's source stays the same, before the output.</p>
+<figure class="code"><figcaption><span>LanePass.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> PayPort {
+    String pay(<span class="tok-k">int</span> amount);
+}
+
+<span class="tok-k">class</span> CardLane <span class="tok-k">implements</span> PayPort {
+    <span class="tok-k">public</span> String pay(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;card &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> WalletLane <span class="tok-k">implements</span> PayPort {
+    <span class="tok-k">public</span> String pay(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;wallet &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> CheckoutDesk {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> PayPort port;
+
+    CheckoutDesk(PayPort port) {
+        <span class="tok-k">this</span>.port = port;
+    }
+
+    String charge(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> port.pay(amount);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LanePass {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The desk calls pay only. main passes the lane.</span>
+        System.out.println(<span class="tok-k">new</span> CheckoutDesk(<span class="tok-k">new</span> WalletLane()).charge(<span class="tok-n">40</span>));
+        System.out.println(<span class="tok-k">new</span> CheckoutDesk(<span class="tok-k">new</span> CardLane()).charge(<span class="tok-n">40</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>wallet 40
+card 40</code></pre></figure>
+<p>The first line is wallet, because <code>main</code> passed <code>WalletLane</code>. The second line is card, because <code>main</code> passed <code>CardLane</code>. The amount is <code>40</code>. <code>charge</code> hands it to <code>pay</code>. The desk did not write <code>new WalletLane()</code> inside. The interface is small, only <code>pay</code>.</p>
+<p>Try it yourself. What does <code>new CheckoutDesk(new CardLane()).charge(40)</code> return?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>card 40</code>. The lane joins the amount into the string. The desk does not format the amount again. <code>PayPort</code> has only <code>pay</code>, so refund is not on this call. <code>main</code> passed <code>CardLane</code>. The desk did not construct it.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Putting refund on <code>PayPort</code> when checkout only calls <code>pay</code>.</li><li>Writing <code>new CardLane()</code> inside the desk, then editing the desk for wallet.</li><li>Writing the words <code>card</code> or <code>wallet</code> inside <code>charge</code>. Those words live on the lanes.</li><li>Formatting the amount again in the desk. The lane builds the string.</li><li>Telling the two lanes apart with one <code>if</code>. <code>main</code> passes a different object.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>PayPort.</strong> The interface has only <code>pay</code>. Refund is not in this contract.</li><li><strong>Desk.</strong> <code>CheckoutDesk</code> takes a <code>PayPort</code>. <code>charge</code> only calls <code>port.pay</code>.</li><li><strong>main.</strong> <code>CardLane</code> returns <code>card 100</code>. <code>WalletLane</code> returns <code>wallet 100</code>.</li><li><strong>40.</strong> The same desk returns <code>wallet 40</code> and <code>card 40</code> when <code>main</code> changes the lane.</li><li><strong>new outside.</strong> The desk does not construct the concrete class. <code>main</code> passes the object.</li></ul>
+<p>The next chapter is UML, where a class box shows the name, the fields, and the methods.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>If you write <code>if (port is card)</code> inside <code>CheckoutDesk</code>, what gets edited for a new lane?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The desk's file opens, because the new word has to join that <code>if</code>. In the <code>PayPort</code> design the new lane is a new class that implements <code>pay</code>. <code>main</code> passes it to the constructor. <code>charge</code> stays as it is, only <code>port.pay(amount)</code>. The desk does not learn the lane's name.</p></div></details>
+<ol start="2"><li>Wallet does not refund, and <code>PayPort</code> has <code>refund</code>. What will the compiler ask for?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>WalletLane</code> will have to write a body for <code>refund</code>, even an empty one. Checkout never calls that method. A small <code>PayPort</code> keeps only <code>pay</code>, so wallet does not give it the extra method. Refund can live on a separate interface, not on this port.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Where does interface segregation show up on this PayPort?</summary><div class="qa__a prose"><p><code>PayPort</code> has only <code>pay</code>. <code>CheckoutDesk.charge</code> calls that. Refund, invoice, and email are not on the interface, because the desk does not use them. A fat interface asks every lane for an empty body. A small interface makes the lane write only the work the caller really calls.</p></div></details>
+<details class="note qa" id="en-q2"><summary>How is dependency inversion different from a concrete new?</summary><div class="qa__a prose"><p><code>CheckoutDesk</code> does not construct <code>CardLane</code>. The constructor takes a <code>PayPort</code>. When <code>main</code> passes card, <code>charge(100)</code> returns <code>card 100</code>. The same desk with wallet returns <code>wallet 100</code>. The desk's source is the same. An inner <code>new CardLane()</code> would make the wallet run ask for an edit of the desk. The class above depends on the interface.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does charge(40) print a different line?</summary><div class="qa__a prose"><p><code>main</code> passes <code>WalletLane</code> first, so the line is <code>wallet 40</code>. Then it passes <code>CardLane</code>, so the line is <code>card 40</code>. <code>charge</code> is <code>port.pay(40)</code> both times. The desk did not give the amount a new format. The lane joined the word and the number. The desk's body is the same for both lines.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does refund go on a separate interface?</summary><div class="qa__a prose"><p>Checkout does not call refund. Put it on <code>PayPort</code> and both <code>CardLane</code> and <code>WalletLane</code> must write the method. Even when wallet does not refund, the compiler asks for it. The other interface is for the lanes that do refund. A lane that only pays stays on the small <code>PayPort</code>.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../lsp/"><span>Previous</span><strong>LSP</strong></a><a class="pager__next" href="../uml-basics/"><span>Next</span><strong>Class boxes and multiplicity</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

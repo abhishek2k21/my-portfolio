@@ -2,172 +2,181 @@
 title: "TestNG"
 slug: testng
 section: test-frameworks
-description: "TestNG doosra framework hai. Priority ek order number hai. Group ek naam hai jise include kar sakte ho. Priority 1, smoke, priority 2 se pehle chalti hai."
+description: "TestNG method pe @Test(priority = 1, groups = \"smoke\") lagta hai. Priority order number hai. Group JUnit ke @Tag jaisa selection hai."
 tags: ["testng", "priority", "groups"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-JUnit 5 ke tag aur TestNG ka group dono naam hain, par priority sirf TestNG ka order number hai. Bina is farak ke aap JUnit method pe `priority=1` likh doge aur compile fail hoga. Interviewer poochta hai ki group include kya karta hai aur chhota priority number pehle kyun chalta hai. Asli job mein smoke check priority 1 pe hai aur slow check priority 2 pe, isliye print `smoke` phir `slow` hai, chahe array mein slow pehle likha ho.
+Smoke suite mein sirf do methods chahiye hon aur poori suite chal jaaye, to dheeme tests har push pe time khaate hain. Order number na ho to aap method ke naam se order guess karte ho, aur rename pe order badal jaata hai. Interviewer poochta hai ki TestNG ka `priority` aur `groups` kya hain, aur JUnit ka `@Tag` inse kahan milta hai. Asli job mein smoke group chhota hota hai aur slow group alag chalta hai, aur yeh page in tests ko start nahi karta.
 
 ## Definition
 
-TestNG ek doosra test framework hai. Priority ek order number hai jo method pe lagta hai. Group ek naam hai jise aap run mein include kar sakte ho. English mein inhe TestNG, priority, aur group kehte hain. JUnit 5 naam ke liye tag use karta hai aur method order alag tarike se maangta hai. Is page pe plain Java number se pehle wala naam print karti hai, kyunki TestNG ka jar classpath pe nahi hai.
-
-Chhota example: slow priority 2 pe store hota hai, smoke priority 1 pe. Print pehle `smoke`, phir `slow`. Group `smoke` include ho to sirf `smoke` bachta hai.
+TestNG ek test framework hai jo method pe order aur group ka naam likhne deta hai. English mein order ko priority kehte hain aur naam ko group. `@Test(priority = 1, groups = "smoke")` ek method ko smoke group mein rakhta hai aur use priority 1 deta hai. Chhota example: `homeStatus` priority 1 hai aur `cardStatus` priority 2 hai. Dono ka group `"smoke"` hai. JUnit mein yahi selection `@Tag("smoke")` se hota hai, priority ke bina.
 
 ## How it works
 
 ### Priority ek order number hai
 
-Is model mein chhota number pehle chalta hai. Smoke 1 hai. Slow 2 hai. Array mein slow pehle likha hai, jaan boojh kar. Print phir bhi `smoke` phir `slow` hai, kyunki padhai index 1 se shuru hoti hai, index 2 baad mein. Source ka order run ka order nahi hai. Number hai. Asli TestNG bhi lower priority pehle schedule karta hai. Default 0 hota hai. Annotation `@Test(priority = 1)` hai. Text fence mein hai, import mein nahi. Priority tab use karo jab smoke sach mein slow se pehle chahiye, jaise lamba check baad mein. Priority isliye nahi ki doosra test pehle wale ka data padhe. Dono checks akele pass hote hain. Number sirf report ka order hai.
+`priority` chhota number pehle chalta hai. `priority = 1` `priority = 2` se pehle aata hai. Yeh number method ke naam se nahi banta. Aap `homeStatus` ko `cardStatus` se pehle isliye dekhte ho kyunki 1, 2 se chhota hai, naam `c` se `h` pehle aata hai isliye nahi. Rename karoge to order tab tak same rehta hai jab tak number same ho. Default priority 0 hoti hai. Do methods ka number same ho to TestNG unka aapas ka order promise nahi karta. Isliye 1 aur 2 alag likhe hain.
 
-### Group ek naam hai
+Priority tab kaam aati hai jab product ka order sach ho, jaise home pehle khule aur card uske baad. Priority data chhupane ka taala nahi hai. `homeStatus` apna `statusOf("home")` khud call karta hai. Woh `cardStatus` ki field nahi padhta. JUnit wala rule yahin bhi hai: fact order pe na tike. TestNG number deta hai kyunki kuch suites padhne ke order se chalti hain. Number galat fact ko pass nahi karta.
 
-Group membership hai, ghadi nahi. `groups` wala naam kehta hai yeh method smoke set mein hai ya slow set mein. Run sirf `smoke` include kar sakta hai aur slow ko chhod sakta hai. Wajah yeh hai ki push se pehle chhota check chahiye, poori lambi suite nahi. Group khud order nahi lagata. Priority order lagati hai. Group yeh kehta hai kaun aaya. Dono ko ek shabd mat banao. `smoke` ko priority maan loge to naam se filter nahi kar paoge. Priority ko group maan loge to "pehle chalao" ka koi number nahi bachega. Doosra program sirf include `smoke` rakhta hai, isliye `slow` print nahi hota.
+### Group ek naam hai jise chun sakte ho
 
-### JUnit 5 tag aur order alag hain
+`groups = "smoke"` method pe ek label lagata hai. Aap suite ko bol sakte ho ki sirf smoke chalao. Slow tests is group mein nahi hain, isliye woh is run mein nahi aate. Label isliye hai kyunki class ke naam se yeh nahi pata chalta ki kaun sa method tez hai. Do groups ek method pe ho sakte hain, jaise `groups = {"smoke", "home"}`. Is chapter mein ek group kaafi hai, taaki selection seedhi dikhe. Group khali string mat rakhna. Khali naam kisi filter se match nahi hota, aur method gayab sa lagta hai.
 
-JUnit 5 ka `@Tag("smoke")` naam hai, TestNG ke group ke kareeb. Aap us naam ko include kar sakte ho. JUnit `@Test` pe `priority=1` nahi rakhta. Method order alag annotation hai, `@TestMethodOrder`, aur `@Order`. Default yeh nahi hai ki jo number aapne socha wahi chale. Pichhla structure wala chapter yahi kehta hai ki fact order pe na tike. Woh rule yahan bhi hai. TestNG priority tab ek seedha number deta hai jab aap smoke ko slow se pehle dikhana chahte ho. JUnit mein wahi irada ho to order annotation alag se lagti hai, `@Test` ke andar ek parameter ki tarah nahi. Tool badla, ek-fact wala rule nahi badla.
+Surefire TestNG ko tab chalata hai jab dependency `org.testng:testng:7.10.2` test scope pe ho. Version pin hai taaki annotation ka shape same rahe. JUnit aur TestNG ek hi `pom` mein ho to Surefire ko provider batana padta hai. Is chapter ka project TestNG rakhta hai. JUnit ka `@Tag` yahan compare ke liye hai, dusra engine chalane ke liye nahi.
 
-### Priority data le kar nahi jaati
+### JUnit tag order nahi lagata
 
-Smoke slow ke liye row nahi banata. Dono apne naam khud rakhte hain. Agar slow tabhi pass ho jab smoke ne koi field set ki ho, priority use nahi bachayegi. Shuffle nahi, par dependency phir bhi bimari hai. Priority sirf line ka order hai: pehle chhota number. Group sirf set hai: yeh naam shamil hai ya nahi. Ek run dono use kar sakta hai. Smoke group, priority 1. Slow group, priority 2. Include dono ho to print `smoke` phir `slow`. Include sirf smoke ho to slow aata hi nahi, chahe uska number chhota ho. Pehle membership, phir bache hue ka order. Yahi model hai.
+JUnit mein `@Tag("smoke")` bhi ek label hai. Maven surefire `groups` se us tag ko chun sakta hai. Farq yeh hai ki tag priority nahi hai. JUnit method ko order number nahi deta, kyunki pehla chapter tests ko independent rakhta hai. TestNG dono deta hai: group selection ke liye, priority order ke liye. Aap smoke chaho aur order na chaho, to group likho aur priority mat likho. Dono likhne ka matlab hai ki smoke ke andar bhi 1 pehle aur 2 baad mein hai.
 
-| | JUnit 5 tag | TestNG group | TestNG priority |
-| --- | --- | --- | --- |
-| Kya hai | Include karne ka naam | Include karne ka naam | Chhota number pehle |
-| Syntax | `@Tag("smoke")` | `groups` smoke ya slow | `@Test(priority = 1)` |
-| Kab use karo | Jab JUnit mein set chahiye | Jab TestNG mein set chahiye | Jab smoke slow se pehle chale |
-| Speed ya memory | Naam se chhota run | Naam se lambi suite chhoot sakti hai | Do lines ka fixed order |
-| Common pitfall | Ise priority maan lena | Ise ghadi maan lena | Isse doosre test ko data dena |
+`Assert.assertEquals` TestNG mein pehle actual rakhta hai, phir expected. `Assert.assertEquals(statusOf("home"), 200)` mein `statusOf("home")` actual hai aur 200 expected hai. JUnit ulta hai: `assertEquals(200, statusOf("home"))` expected pehle. Yahi mix sab se aam galti hai jab aap dono frameworks padh rahe ho. Message ulta padhta hai agar order galat ho. Is chapter ke TestNG methods actual pehle likhte hain.
 
-Naam chahiye to tag ya group chuno. Order number chahiye to TestNG priority chuno. Priority se data mat le jao, kyunki har test akele pass hona chahiye.
+| | TestNG @Test | JUnit @Tag |
+| --- | --- | --- |
+| Kya hai | Order number aur group | Sirf selection ka label |
+| Syntax | `@Test(priority = 1, groups = "smoke")` | `@Test` aur `@Tag("smoke")` |
+| Kab use karo | Order bhi chahiye ho | Sirf smoke subset chahiye ho |
+| Speed ya memory | Chhota group, kam methods | Wahi idea, priority ke bina |
+| Common pitfall | Priority se data pass karna | Tag ko order number samajh lena |
+
+Group chahiye aur order nahi, to JUnit `@Tag` kaafi hai. Order number bhi chahiye, to TestNG `priority` usi `@Test` pe likho.
+
+`statusOf` har page ke liye 200 lautata hai, is lesson mein. Woh network call nahi hai. Woh number hai jisse assert ka shape dikhe. Asli page baad mein apna status degi. Yahan fact yeh hai ki annotation method pe lagta hai aur assert us method ke andar hai.
 
 ## Example
 
-Pehla program slow ko pehle store karta hai. Output se pehle guess karo: pehli line smoke hai ya slow.
+TestNG class neeche hai. Dono methods smoke hain. Priority alag hai.
 
-```java PriorityOrder.java run
-public class PriorityOrder {
-    public static void main(String[] args) {
-        // priority 1 runs before priority 2 in this model
-        String[] byPriority = new String[3];
-        byPriority[2] = "slow";
-        byPriority[1] = "smoke";
-        System.out.println(byPriority[1]);
-        System.out.println(byPriority[2]);
+```java
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+public class SmokeChecks {
+    @Test(priority = 1, groups = "smoke")
+    public void homeStatus() {
+        Assert.assertEquals(statusOf("home"), 200);
+    }
+
+    @Test(priority = 2, groups = "smoke")
+    public void cardStatus() {
+        Assert.assertEquals(statusOf("card"), 200);
+    }
+
+    static int statusOf(String page) {
+        return 200;
     }
 }
 ```
 
-**Expected output**
+`homeStatus` pehle chalta hai kyunki priority 1 hai. `cardStatus` baad mein chalta hai kyunki priority 2 hai. Dono `statusOf` se 200 lete hain aur use expected 200 se milate hain. TestNG mein actual pehle hai.
 
-```output
-smoke
-slow
-```
+JUnit wahi selection tag se karta hai, order ke bina.
 
-Slow index 2 pe hai aur pehle assign hua. Smoke index 1 pe hai. Print index 1 se shuru hota hai, isliye `smoke` pehle hai. Source ka order haara. Asli annotations text mein yeh hain.
+```java
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-```text
-@Test(priority = 1, groups = {"smoke"})
-public void smoke() {
-}
+class HomeTag {
+    @Test
+    @Tag("smoke")
+    void homeStatus() {
+        assertEquals(200, statusOf("home"));
+    }
 
-@Test(priority = 2, groups = {"slow"})
-public void slow() {
-}
-```
-
-Doosra program sirf smoke group include karta hai. Output se pehle guess karo: slow aayega ya nahi.
-
-```java GroupInclude.java run
-public class GroupInclude {
-    public static void main(String[] args) {
-        // a group is a name you can include
-        String[] names = {"slow", "smoke"};
-        String[] groups = {"slow", "smoke"};
-        String include = "smoke";
-        for (int i = 0; i < names.length; i++) {
-            if (groups[i].equals(include)) {
-                System.out.println(names[i]);
-            }
-        }
+    static int statusOf(String page) {
+        return 200;
     }
 }
 ```
 
-**Expected output**
+Yahan expected 200 pehle hai, kyunki yeh JUnit hai. `@Tag("smoke")` method ko smoke subset mein rakhta hai. Priority yahan hai hi nahi.
 
-```output
-smoke
+Dependency yeh hai.
+
+```xml
+<dependency>
+  <groupId>org.testng</groupId>
+  <artifactId>testng</artifactId>
+  <version>7.10.2</version>
+  <scope>test</scope>
+</dependency>
 ```
 
-Array mein slow pehle hai. Include `smoke` hai, isliye slow ki line skip hoti hai. Group ne order nahi badla. Usne membership chhanti. Priority wala program dono ko rakhta hai aur number se order karta hai.
+Neeche wali lines ek lesson sample hain. Pehle kaun sa method hai, yeh guess karo.
 
-Khud try karo. Include dono groups ho aur priority 1 smoke ho, priority 2 slow. Print kya hai?
+```output
+homeStatus priority 1 smoke: pass
+cardStatus priority 2 smoke: pass
+```
+
+Pehle `homeStatus` hai, phir `cardStatus`. Dono pass hain kyunki `statusOf` 200 deta hai. Yeh kisi company ki suite timing nahi hai. Group filter sirf smoke rakhe to yeh do methods us run mein aate hain.
+
+Khud try karo. `cardStatus` ki priority 2 ki jagah 0 kar do. Kaun sa method pehle aata hai?
 
 :::answer
-`smoke` phir `slow`. Dono members hain, isliye koi skip nahi. Chhota number pehle chalta hai, chahe slow array mein pehle likha ho. Sirf smoke include ho to doosri line aati hi nahi.
+0, 1 se chhota hai, isliye cardStatus pehle aata hai aur homeStatus baad mein. Naam card home se pehle aata hai ya nahi, yeh order nahi hai. Order number hai. Group smoke dono pe rehta hai. Data ek se doosre method mein pass nahi hota.
 :::
 
 ## Common mistakes
 
-- JUnit ke `@Test` pe `priority=1` likh dena. Wahan woh parameter nahi hota.
-- Group ko order maan lena aur priority ko naam maan lena.
-- Priority se doosre test ko data de dena. Dono akele pass hone chahiye.
-- Source order ko run order maan lena jab number ulta ho.
-- TestNG ke annotation ko Java file mein import karna jab jar nahi hai.
+- Priority ko data chhupane ka taala bana dena.
+- TestNG ke `assertEquals` mein JUnit wala expected-pehle order likh dena.
+- Group khali chhod dena aur samajhna ki method smoke mein hai.
+- `@Tag` ko order number samajh lena.
+- `testng` ka version pin na karna.
 
 ## Summary
 
-- **Priority.** Chhota number pehle. `smoke` 1 hai, `slow` 2 hai.
-- **Group.** Ek naam jo include ho sake. Yeh ghadi nahi hai.
-- **Tag.** JUnit 5 ka naam `@Tag` hai. Priority uske `@Test` pe nahi hoti.
-- **Akele.** Order report ka hai. Slow smoke ki field nahi padhta.
-- **Model.** Jar nahi hai. Index 1 phir index 2 wahi number hai.
+- **Priority.** Chhota number pehle chalta hai. 1 home hai aur 2 card hai.
+- **Group.** `groups = "smoke"` method ko smoke subset mein rakhta hai.
+- **Apna data.** Har method `statusOf` khud call karta hai. Doosri field nahi padhta.
+- **JUnit tag.** `@Tag("smoke")` selection hai. Woh priority nahi lagata.
+- **Assert order.** TestNG actual pehle likhta hai. JUnit expected pehle likhta hai.
 
-Agla chapter Mockito hai. Wahan fake notifier calls ginta hai, ek `send` pe count 1 hota hai, aur chhuta hua send `miss` kehta hai.
+Agla chapter Mockito hai. Wahan `@Mock Mailer` ki `fee` 40 lautati hai aur `verify` `send("Meera")` dekhta hai.
 
 ## Practice
 
-1. Array mein pehle slow priority 2 hai, phir smoke priority 1. Print ka pehla word kya hai?
+1. `priority = 1` aur `groups = "smoke"` ek hi annotation pe alag kya karte hain?
 
 :::answer
-`smoke`. Chhota number pehle chalta hai. Source mein slow pehle likha hona run ka order nahi hai. Doosri line `slow` hai. Dono akele pass hote hain. Number sirf line ka order hai.
+priority order number hai. 1, 2 se pehle chalta hai. groups selection ka naam hai. smoke filter us method ko run mein rakhta hai. Dono @Test ke andar likhe jaate hain. Number same ho to order promise nahi hota. Khali group filter se match nahi hota.
 :::
 
-2. Include sirf `slow` hai. Smoke priority 1 pe hai. Kya print hoga?
+2. JUnit `@Tag("smoke")` TestNG priority kyun nahi hai?
 
 :::answer
-`slow`. Group pehle yeh kehta hai kaun shamil hai. Smoke is run mein hai hi nahi, chahe uska number chhota ho. Priority bache hue tests ka order hai. Khali set pe number kuch print nahi karta.
+Tag sirf subset ka label hai. JUnit method ko order number nahi deta, kyunki tests ko independent rehna chahiye. TestNG priority tab likhte ho jab product ka order sach ho. Tag se aap smoke chun sakte ho, home ko card se pehle nahi chala sakte. Assert ka order bhi alag hai: JUnit expected pehle rakhta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-TestNG ki priority kya karti hai?
+TestNG ka priority aur groups kya hain?
 ---
-Priority ek order number hai. Is model mein chhota number pehle chalta hai, aur asli TestNG bhi lower priority pehle schedule karta hai. Smoke 1 hai, slow 2 hai, isliye print `smoke` phir `slow` hai chahe slow pehle likha ho. Annotation `@Test(priority = 1)` hai. Yeh doosre test ko data dene ka tarika nahi hai.
+priority ek order number hai. Chhota number pehle chalta hai, isliye priority 1 wala homeStatus priority 2 wale cardStatus se pehle aata hai. groups ek label hai, jaise smoke. Aap sirf us label wale methods chala sakte ho. Dono ek hi @Test pe likhe jaate hain. Number method ke naam se nahi banta.
 :::
 
 :::qa
-Group aur priority mein farak kya hai?
+JUnit @Tag TestNG group se kahan milta hai aur kahan nahi?
 ---
-Group ek naam hai, jaise smoke ya slow. Run us naam ko include kar sakta hai. Priority ek number hai jo bache hue tests ka order lagati hai. Group ghadi nahi hai. Priority set nahi hai. Dono ek saath lag sakte hain: smoke group priority 1, slow group priority 2. Sirf smoke include ho to slow aata hi nahi.
+Dono selection ke naam hain. @Tag("smoke") method ko smoke subset mein rakhta hai, jaise groups = "smoke". JUnit us tag se order nahi lagata. TestNG priority alag number hai jo order maangta hai. Order tab likho jab product ka order sach ho. Fact ko us number pe mat tikao, kyunki doosra method apna data khud rakhta hai.
 :::
 
 :::qa
-JUnit 5 tag TestNG group se kaise alag hai, aur order kahan hai?
+TestNG aur JUnit mein assertEquals ka order alag kyun hai?
 ---
-`@Tag("smoke")` bhi include karne ka naam hai, group ki tarah. JUnit `@Test` pe `priority=1` nahi rakhta. Order alag annotation se aata hai, `@TestMethodOrder` aur `@Order`. Default yeh nahi ki aapka socha hua number chale. Fact phir bhi akele pass hona chahiye. Tool badalne se woh rule nahi badalta.
+TestNG Assert.assertEquals pehle actual leta hai, phir expected. Assert.assertEquals(statusOf("home"), 200) mein call actual hai aur 200 expected hai. JUnit assertEquals(200, statusOf("home")) expected pehle rakhta hai. Order ulta ho to failure ka message sahi aur galat ko badal deta hai. Jab dono frameworks padho, har call ka order usi library se padho.
 :::
 
 :::qa
-Source order slow pehle kyun haarta hai?
+Same priority pe do smoke methods ka order kya hota hai?
 ---
-Kyunki run number dekhta hai, list ki likhai nahi. Slow index 2 pe store hai aur smoke index 1 pe. Print 1 se shuru hota hai. Agar aap source order ko sach maan lo, sample `slow` phir `smoke` ho jayega, aur woh is model ka rule nahi hai. Number hi order hai.
+TestNG same number pe aapas ka order promise nahi karta. Default priority 0 hoti hai. Is class mein 1 aur 2 alag hain, isliye home pehle aur card baad mein hai. Aap naam ke alphabet pe bharosa mat karo. Group dono ko smoke mein rakhta hai, par group order nahi hai. Order sirf priority number hai.
 :::

@@ -99,7 +99,7 @@ Waiting for deployment "demo-web" rollout to finish: 1 out of 3 new replicas hav
 
 Ek naya replica update hua, teen nahi. Rollout finished nahi likha. Purane pods ab bhi hain. Readiness pass hone pe agli line success ho sakti hai.
 
-Undo pichhli revision maangta hai. Neeche ka text example output hai. kubectl yahan nahi chal raha.
+Undo pichhli revision maangta hai.
 
 ```output
 deployment.apps/demo-web rolled back

@@ -63,22 +63,18 @@ git status --short
 git diff --check
 ```
 
-The text below is example output, not a live server.
-
 ```output
 UU menu.txt
 menu.txt:1: leftover conflict marker
 ```
 
-The markers are already gone. `add` writes stage 0. The text below is example output, not a live server.
+The markers are already gone. `add` writes stage 0. 
 
 ```bash mark-resolved.sh
 git add menu.txt
 git diff --check
 git merge --continue
 ```
-
-The text below is example output, not a live server.
 
 ```output
 [main 9f8e7d6] Merge branch 'feature/menu'

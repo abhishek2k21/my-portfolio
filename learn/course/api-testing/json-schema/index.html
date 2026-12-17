@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="JSON Schema — API Testing with Postman &amp; REST Assured" data-title-en="JSON Schema — API Testing with Postman &amp; REST Assured" data-desc-hi="JSON schema required fields aur unke types ka naam hai. Status 200 ho aur fee missing ho, to body phir bhi schema pe fail hai." data-desc-en="A JSON schema names the required fields and their types. A status of 200 can still fail when fee is missing." data-chapter="true">
+<html lang="hi" data-title-hi="JSON Schema — API Testing with Postman &amp; REST Assured" data-title-en="JSON Schema — API Testing with Postman &amp; REST Assured" data-desc-hi="JSON schema required fields aur unke types ka naam hai. Name ho aur fee missing ho, to body schema pe fail hoti hai." data-desc-en="A JSON schema names the required fields and their types. A body that has a name and no fee still fails the schema." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>JSON Schema — API Testing with Postman &amp; REST Assured</title>
-  <meta name="description" content="JSON schema required fields aur unke types ka naam hai. Status 200 ho aur fee missing ho, to body phir bhi schema pe fail hai.">
+  <meta name="description" content="JSON schema required fields aur unke types ka naam hai. Name ho aur fee missing ho, to body schema pe fail hoti hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,186 +88,165 @@
       <h1><span class="lang-hi">JSON Schema</span><span class="lang-en">JSON Schema</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 6 of 10</p>
-      <p class="lede">JSON schema required fields aur unke types ka naam hai. Status 200 ho aur fee missing ho, to body phir bhi schema pe fail hai.</p>
+      <p class="lede">JSON schema required fields aur unke types ka naam hai. Name ho aur fee missing ho, to body schema pe fail hoti hai.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=schema">schema</a> <a class="tag" href="../../../search/?tag=json">json</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-required-list-pehle-likhi-jaati-hai">Required list pehle likhi jaati hai</a></li><li><a href="#hi-type-bhi-list-ka-hissa-hai">Type bhi list ka hissa hai</a></li><li><a href="#hi-yeh-everit-nahi-hai">Yeh Everit nahi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-schema-response-se-pehle-likhi-jaati-hai">Schema response se pehle likhi jaati hai</a></li><li><a href="#hi-classpath-ki-file-loop-nahi">Classpath ki file, loop nahi</a></li><li><a href="#hi-status-schema-ki-jagah-nahi-leta">Status schema ki jagah nahi leta</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Status 200 aur body mein naam Meera dikhe, phir bhi fee gayab ho sakti hai. Client fee padhega aur crash karega, kyunki required field nahi aayi. Schema pehle yeh list likhti hai: name text hai, fee number hai. Extra city allowed hai, aur name field mein number allowed nahi. Asli job mein 200 ke peeche toota hua shape chhup jaata hai, isliye checker fields aur types dekhta hai, sirf status nahi.</p>
+<p>Status 200 aur name Meera dikh sakte hain, phir bhi fee gayab ho sakti hai. Client fee ko number samajh kar padhega aur null pe ruk jaayega. Ek-ek path ka <code>equalTo</code> type bhool sakta hai, kyunki aap sirf value likhte ho. Schema pehle list likhti hai: name string hai, fee integer hai. Asli job mein 200 ke peeche toota hua shape chhup jaata hai, isliye checker fields aur types dekhta hai. Interviewer poochta hai ki extra field fail kyun nahi hota.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>JSON schema woh list hai jo required fields aur unke types ka naam leti hai. English mein ise JSON schema kehte hain. Response ka status 200 ho sakta hai aur schema phir bhi fail ho sakti hai. Is page pe name aur fee required hain. Name text hona chahiye. Fee maujood honi chahiye. City extra hai, isliye Pune result ko nahi todta. Chhota example: name Meera, fee 40, aur city Pune pe line ok hai. Fee missing ho to line <code>missing fee</code> hai. Name ka type number ho to line <code>reject name</code> hai. Yeh chhota checker hai, Everit ya networknt library nahi.</p>
+<p>JSON schema woh document hai jo required fields aur unke types ka naam leta hai. English mein ise JSON schema kehte hain. Response ka status 200 ho sakta hai aur schema phir bhi fail ho sakti hai.</p>
+<p>Is page pe <code>card-schema.json</code> name ko string maanti hai aur fee ko integer maanti hai. Dono required hain. <code>additionalProperties</code> true hai, isliye extra city schema ko nahi todti. Chhota example: name Meera aur fee 40 schema se milte hain. Body mein sirf name ho aur fee missing ho, to schema fail hoti hai. Yeh hand-rolled key loop nahi hai. Yeh <code>matchesJsonSchemaInClasspath</code> hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-required-list-pehle-likhi-jaati-hai"><a href="#hi-required-list-pehle-likhi-jaati-hai">Required list pehle likhi jaati hai</a></h3>
-<p>Schema response dekh kar nahi banti. Woh pehle kehti hai kaun si key aani hi hai aur uska type kya hai. Is page pe name required hai aur type text hai. Fee required hai aur type number hai, is sample mein value 40. City required list mein nahi hai. Server city jod de to client nahi tootta, kyunki client us key pe nahi tika. Isliye program 1 city Pune ke saath bhi ok print karta hai. Extra field ko fail kehna galat schema hai. Required field ko chhod dena sahi schema ko todta hai.</p>
-<p>200 is list ko replace nahi karta. Server request accept kar sakta hai aur body mein fee bhool sakta hai. Status check green rahega. Schema check <code>missing fee</code> kahega. Dono checks alag hain. Aap sirf status assert karoge to gayab fee nikal jaayegi. Client baad mein us fee ko number samajh kar padhega aur null pe rukega. Schema wahi rukawat test mein le aati hai, user ke screen se pehle.</p>
-<h3 id="hi-type-bhi-list-ka-hissa-hai"><a href="#hi-type-bhi-list-ka-hissa-hai">Type bhi list ka hissa hai</a></h3>
-<p>Name text hai. Agar body name mein number bheje, jaise JSON number 40, to woh text nahi hai. Checker use accept nahi karta. Program mein type ka naam <code>text</code> ya <code>number</code> hai, kyunki yahan asli JSON parser nahi hai. <code>nameKind</code> number ho to method <code>reject name</code> lautaata hai, chahe fee 40 maujood ho. Yeh teesra print doosre program mein hai taaki aap dekh sako ki missing fee akela rule nahi hai. Type galat ho to alag line hai. Dono ko ek shabd invalid mat do. Ticket alag hota hai: fee gayab, ya name ka type galat.</p>
-<p>Fee ki value 40 tabhi padhi jaati hai jab fee null na ho. Null ka matlab key gayab hai. Khali string alag case ho sakti hai. Is page ka missing fee null hai, taaki key ka na hona saaf rahe. Method pehle fee dekhta hai, phir name ka type. Isliye fee null ho to <code>missing fee</code> aata hai, name ka type baad mein nahi dekha jaata usi call mein. Doosra call fee ke saath number name bhejta hai, taaki type ki line alag dikhe.</p>
-<h3 id="hi-yeh-everit-nahi-hai"><a href="#hi-yeh-everit-nahi-hai">Yeh Everit nahi hai</a></h3>
-<p>Everit aur networknt woh libraries hain jo schema file padhti hain aur poori body unke against check karti hain. Is page pe woh jars nahi hain. Checker ek method hai. Woh required fee aur name ka type dekhta hai, aur extra city ko chhod deta hai. Itna kaafi hai taaki idea dikhe: 200 shape ko prove nahi karta. Asli library zyada rules jaanti hai, jaise number ki range. Woh yahan nahi likhe. Aap chhote method se yahi seekhte ho ki required aur type alag sawal hain. Build kisi server ko call nahi karti. Body arguments hain, network ka JSON nahi.</p>
-<p>City ko required bana doge to Pune ke bina ok toot jaayega, chahe name Meera ho aur fee 40 ho. Woh galat list hai. Client city pe nahi tika, isliye extra key allowed rehti hai. Required list chhoti rakho: sirf woh keys jinpe client agla step chalata hai. Name text hai kyunki screen pe word chahiye. Fee number hai kyunki amount add hota hai. Type alag isliye hai kyunki word ko number se jodna client ko galat hisaab dega. Checker yahi do sawal rokta hai, poori JSON file nahi.</p>
-<table><thead><tr><th></th><th>Schema check</th><th>Sirf status</th></tr></thead><tbody><tr><td>Kya hai</td><td>Required fields aur unke types</td><td>Number 200</td></tr><tr><td>Syntax</td><td>name text, fee maujood</td><td><code>200</code></td></tr><tr><td>Kab use karo</td><td>Jab client key pe tikta ho</td><td>Jab sirf accept poochna ho</td></tr><tr><td>Speed ya memory</td><td>Do fields ka method</td><td>Ek integer</td></tr><tr><td>Common pitfall</td><td>Extra city ko fail kehna</td><td>200 ko schema pass maan lena</td></tr></tbody></table>
-<p>Shape ke liye schema check chuno, kyunki 200 fee ko wapas nahi laata. Status tab chuno jab sawal sirf accept ka ho. Dono alag report lines hain.</p>
+<h3 id="hi-schema-response-se-pehle-likhi-jaati-hai"><a href="#hi-schema-response-se-pehle-likhi-jaati-hai">Schema response se pehle likhi jaati hai</a></h3>
+<p>Schema body dekh kar nahi banti. Woh pehle kehti hai kaun si key aani hi hai aur uska type kya hai. <code>required</code> array mein <code>name</code> aur <code>fee</code> hain. <code>properties</code> un keys ka type rakhti hai. Name ka type <code>string</code> hai, kyunki screen pe word chahiye. Fee ka type <code>integer</code> hai, kyunki amount add hota hai. String <code>&quot;40&quot;</code> integer nahi hai. Client use number se jodega to hisaab galat ho jaayega, isliye schema us shape ko test mein rok deti hai.</p>
+<p><code>additionalProperties</code> true isliye hai kyunki client har nayi key pe nahi tikta. Server <code>city</code> jod de, jaise Pune, to client nahi tootta. Extra key ko fail kehna galat list hai. Required list chhoti rakho: sirf woh keys jinpe agla step chalta hai. True ka matlab extra key allowed hai. Ise false kar doge to city wala body fail ho jaayega, chahe name aur fee sahi hon. Woh alag contract hai. Is lesson mein extra allowed hai.</p>
+<p>200 is list ko replace nahi karta. Server request accept kar sakta hai aur fee bhool sakta hai. Status check green reh sakta hai. Schema check missing fee kehta hai. Dono checks alag hain. Sirf status assert karoge to gayab fee nikal jaayegi. Sirf <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code> likhoge to fee gayab reh sakti hai, kyunki woh line name ke baahar nahi dekhti. Schema poori body ko list se milati hai.</p>
+<h3 id="hi-classpath-ki-file-loop-nahi"><a href="#hi-classpath-ki-file-loop-nahi">Classpath ki file, loop nahi</a></h3>
+<p><code>body(matchesJsonSchemaInClasspath(&quot;card-schema.json&quot;))</code> test classpath se file padhta hai. Maven mein woh file <code>src/test/resources/card-schema.json</code> hoti hai. Naam method ke argument se milna chahiye. Galat folder mein rakhoge to matcher file nahi dhundhega aur test file-not-found pe fail hoga, shape pe nahi hoga. Static import <code>io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath</code> hai. Yeh class <code>json-schema-validator</code> 5.5.0 se aati hai, jo REST Assured chapter ke pom mein hai. Alag version mat lagana.</p>
+<p>Hand-rolled loop sirf key ka naam dekhta hai. Fee ki key maujood ho aur value <code>&quot;40&quot;</code> text ho, to loop pass keh sakta hai. Schema integer maangti hai, isliye text fail hota hai. Loop type bhoolta hai. Schema type ko list mein rakhti hai. Isliye main example loop nahi hai. Matcher schema file ko body se milata hai. Aap keys ko Java <code>if</code> mein mat likho jab file pehle se required aur type rakh chuki ho.</p>
+<p>Missing fee aur galat type alag tickets hain. Missing pe <code>required</code> tootta hai, kyunki array mein fee hai aur body mein key nahi hai. Galat type pe <code>properties.fee.type</code> tootta hai, kyunki key hai aur value integer nahi hai. Dono ko ek shabd invalid mat do. Sample is page pe missing fee dikhata hai, taaki required ka fail saaf rahe. Name Meera us fail ko nahi rokta. City extra ho to bhi missing fee fail hi rehta hai, kyunki extra key required key ko wapas nahi laati.</p>
+<h3 id="hi-status-schema-ki-jagah-nahi-leta"><a href="#hi-status-schema-ki-jagah-nahi-leta">Status schema ki jagah nahi leta</a></h3>
+<p>Schema status code nahi padhti. Woh body ka shape padhti hai. Aap <code>statusCode(200)</code> ko usi <code>then()</code> pe rakh sakte ho jab dono sawal chahiye. Schema akeli yeh nahi kehti ki server ne request accept ki. Status akela yeh nahi kehta ki fee integer hai. Pichhle chapter ne number aur path alag rakhe the. Yahan list un paths ke types ko ek file mein rakhti hai, taaki har test apna <code>equalTo</code> dobara na likhe.</p>
+<p>File ko response ki copy mat banao. Aaj ki body mein city ho sakti hai aur kal nahi hoti. Schema required ko stable rakhti hai. Agar aap sample JSON ko schema ki jagah save karoge, to extra city required ban jaayegi aur agla response bina city fail ho jaayega. <code>additionalProperties</code> true us jhoot ko rokta hai. Required array sirf name aur fee rakhta hai.</p>
+<table><thead><tr><th></th><th>Schema file</th><th>Sirf name ka equalTo</th></tr></thead><tbody><tr><td>Kya hai</td><td>Required keys aur unke types ki list</td><td>Ek path ki ek value</td></tr><tr><td>Syntax</td><td><code>matchesJsonSchemaInClasspath(&quot;card-schema.json&quot;)</code></td><td><code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code></td></tr><tr><td>Kab use karo</td><td>Jab kai fields aur types ek saath chahiye</td><td>Jab ek value ka exact match chahiye</td></tr><tr><td>Speed ya memory</td><td>Ek file, poori body ek matcher</td><td>Ek path, baaki body gayab</td></tr><tr><td>Common pitfall</td><td>Extra city ko required bana dena</td><td>Fee missing ko pass chhod dena</td></tr></tbody></table>
+<p>Shape ke liye schema chuno, kyunki missing fee aur galat type dono file se pakde jaate hain. Ek value ke exact match ke liye <code>equalTo</code> chuno. Dono ek <code>then()</code> pe saath reh sakte hain.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program name Meera, fee 40, aur extra city Pune bhejta hai. Output se pehle guess karo: ok aayega ya missing.</p>
-<figure class="code"><figcaption><span>SchemaOk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SchemaOk {
-    <span class="tok-k">static</span> String check(String name, String nameKind, String fee, String city) {
-        <span class="tok-k">if</span> (fee == <span class="tok-l">null</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;missing fee&quot;</span>;
-        }
-        <span class="tok-k">if</span> (<span class="tok-s">&quot;number&quot;</span>.equals(nameKind)) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;reject name&quot;</span>;
-        }
-        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isEmpty()) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;missing name&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;ok&quot;</span>;
-    }
+<p>Schema file name ko string, fee ko integer, aur extra keys ko allowed rakhti hai.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;name&quot;, &quot;fee&quot;],
+  &quot;properties&quot;: {
+    &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; },
+    &quot;fee&quot;: { &quot;type&quot;: &quot;integer&quot; }
+  },
+  &quot;additionalProperties&quot;: true
+}</code></pre></figure>
+<p>Check classpath ki usi file ko poori body se milata hai. File ka naam <code>card-schema.json</code> hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// name and fee are required; extra city is allowed</span>
-        System.out.println(check(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;text&quot;</span>, <span class="tok-s">&quot;40&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> CardSchemaTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> bodyMatchesCardSchema() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().body(matchesJsonSchemaInClasspath(<span class="tok-s">&quot;card-schema.json&quot;</span>));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ok</code></pre></figure>
-<p>Fee 40 maujood hai, name ka type text hai, aur name Meera hai. City Pune required nahi hai, isliye ok hai. Method city ko fail nahi banata. Yeh chhota checker hai, Everit ya networknt nahi. Build kisi server ko call nahi karti.</p>
-<p>Doosra program pehle fee hataata hai, phir name ko number banata hai. Output se pehle guess karo: pehli line kya hogi, aur doosri kya hogi.</p>
-<figure class="code"><figcaption><span>SchemaMiss.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SchemaMiss {
-    <span class="tok-k">static</span> String check(String name, String nameKind, String fee, String city) {
-        <span class="tok-k">if</span> (fee == <span class="tok-l">null</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;missing fee&quot;</span>;
-        }
-        <span class="tok-k">if</span> (<span class="tok-s">&quot;number&quot;</span>.equals(nameKind)) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;reject name&quot;</span>;
-        }
-        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isEmpty()) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;missing name&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;ok&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a missing fee fails, and a number is not accepted in the name field</span>
-        System.out.println(check(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;text&quot;</span>, <span class="tok-l">null</span>, <span class="tok-s">&quot;Pune&quot;</span>));
-        System.out.println(check(<span class="tok-s">&quot;40&quot;</span>, <span class="tok-s">&quot;number&quot;</span>, <span class="tok-s">&quot;40&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>));
-    }
+<p>Neeche ki body sample hai, aur yeh page kisi server ko call nahi karti. Is body mein fee missing hai. Name Meera hai. Schema is body pe fail hoti hai.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;name&quot;: &quot;Meera&quot;
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>missing fee
-reject name</code></pre></figure>
-<p>Pehli call mein fee null hai, isliye <code>missing fee</code>. Status 200 bhi ho to yeh line fail hi hai. Doosri call mein fee hai, aur name ka type number hai, isliye <code>reject name</code>. Number name field mein accept nahi hota. City dono calls mein hai aur result nahi badalti.</p>
-<p>Khud try karo. Fee null ho aur name Meera text ho. Pehli line kya hai? Name ka type number ho aur fee 40 ho. Doosri line kya hai?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pehli line <code>missing fee</code> hai, kyunki required fee gayab hai. Doosri line <code>reject name</code> hai, kyunki name ka type number hai aur schema text maangti hai. City Pune extra hai, isliye pehla program ok rehta hai. Yeh Everit ya networknt nahi hai.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 expectation failed.
+Response body doesn't match expectation.
+Expected: the content to match the given JSON schema.
+error: object has missing required properties ([&quot;fee&quot;])
+missing: [&quot;fee&quot;]</code></pre></figure>
+<p><code>required</code> mein fee hai, body mein fee nahi hai, isliye keyword required fail hota hai. Name sahi hone se yeh line nahi bachti. <code>additionalProperties</code> true city ko allow karta hai, fee ki jagah nahi leta. Hand-rolled loop yahan nahi hai. Matcher schema file padhta hai.</p>
+<p>Khud try karo. Body <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40,&quot;city&quot;:&quot;Pune&quot;}</code> ho. Schema pass hoti hai ya fail, aur fee gayab ho to kya badalta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>City extra hai aur <code>additionalProperties</code> true hai, fee integer hai, name string hai, isliye schema pass hoti hai. Fee gayab ho to required fail hota hai, chahe city maujood ho. Extra key missing fee ko theek nahi karti.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Status 200 ko schema pass maan lena jab fee missing ho.</li><li>Extra city ko fail kehna, jab woh required list mein hai hi nahi.</li><li>Name field mein number ko text maan lena.</li><li>Missing fee aur galat type ko ek hi shabd mein jod dena.</li><li>Everit ya networknt ka import likhna. Yeh chhota method hai, woh libraries nahi.</li></ul>
+<ul><li>Status 200 ko schema pass maan lena jab fee missing ho.</li><li>Extra city ko fail kehna jab <code>additionalProperties</code> true ho.</li><li>Fee ki string <code>&quot;40&quot;</code> ko integer maan lena.</li><li>Schema file ko <code>src/test/resources</code> ke bahar rakhna, taaki classpath use na dhundhe.</li><li>Keys ka hand-rolled loop likhna aur type check chhod dena.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Schema.</strong> Required fields aur unke types ka naam hai. Name text hai, fee number hai.</li><li><strong>200 kaafi nahi.</strong> Status 200 ho aur fee gayab ho, to result <code>missing fee</code> hai.</li><li><strong>Extra.</strong> City required nahi hai. Pune ke saath bhi pehla program ok print karta hai.</li><li><strong>Type.</strong> Name mein number accept nahi hota. Doosri line <code>reject name</code> hai.</li><li><strong>Chhota checker.</strong> Yeh Everit ya networknt nahi hai. Build kisi server ko call nahi karti.</li></ul>
-<p>Agla chapter Auth Headers hai. Wahan token wala header aur 401 aate hain.</p>
+<ul><li><strong>Schema.</strong> Required fields aur unke types ka document hai. Name string hai, fee integer hai.</li><li><strong>Matcher.</strong> <code>matchesJsonSchemaInClasspath(&quot;card-schema.json&quot;)</code> classpath ki file se poori body milata hai.</li><li><strong>Extra.</strong> <code>additionalProperties</code> true hai, isliye city pass rehti hai.</li><li><strong>Missing fee.</strong> Sirf name wali body required pe fail hoti hai.</li><li><strong>Loop nahi.</strong> Type file mein rehta hai. Key ka naam akela shape prove nahi karta.</li></ul>
+<p>Agla chapter Auth Headers hai. Wahan Authorization header aur 401 aate hain.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li>Name Meera, fee 40, aur city Pune pe result kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Result ok hai. Name text hai aur fee maujood hai. City extra hai, isliye woh ok ko nahi todti. Schema required list dekhti hai, poori body ki har key ko required nahi maanti.</p></div></details>
-<ol start="2"><li>Fee missing ho to kya print hota hai, aur name number ho to kya?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Fee missing pe <code>missing fee</code> print hota hai. Name ka type number ho aur fee maujood ho to <code>reject name</code> print hota hai. Dono alag lines hain. Status 200 inme se kisi ko ok nahi banata.</p></div></details>
+<ol><li><code>card-schema.json</code> name aur fee ko kaun se types deti hai, aur extra city kyun pass hoti hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Name string hai aur fee integer hai. Dono <code>required</code> mein hain. <code>additionalProperties</code> true hai, isliye city required list mein na hokar bhi pass hoti hai. Extra key tab fail hoti jab yeh flag false ho.</p></div></details>
+<ol start="2"><li>Body mein sirf <code>{&quot;name&quot;:&quot;Meera&quot;}</code> ho. Schema kya kehti hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Schema fail hoti hai, kyunki fee required hai aur body mein fee nahi hai. Message missing fee dikhata hai. Name Meera is fail ko nahi rokta. Status 200 bhi is shape ko pass nahi banata.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>JSON schema kya naam leti hai?</summary><div class="qa__a prose"><p>JSON schema required fields aur unke types ka naam leti hai. Is page pe name text hai aur fee required number hai. City us list mein nahi hai, isliye extra city ok rehti hai. Schema response dekh kar nahi likhi jaati. Woh pehle likhi jaati hai, taaki gayab field test mein dikhe.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Status 200 schema ko pass kyun nahi karta?</summary><div class="qa__a prose"><p>Server request accept kar sakta hai aur fee bhool sakta hai. Status check green rehta hai. Schema <code>missing fee</code> kehti hai, kyunki client us field pe tikta hai. Dono checks alag hain. Sirf 200 assert karoge to gayab fee nikal jaayegi aur client baad mein null pe rukega.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Name field mein number kyun reject hota hai?</summary><div class="qa__a prose"><p>Schema name ka type text rakhti hai. JSON number us type se alag hai, chahe digits 40 hon. Method <code>nameKind</code> number pe <code>reject name</code> lautaata hai. Fee us call mein maujood ho tab bhi type fail hai. Missing fee alag line hai. Dono ko ek shabd mein mat jodo.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Yeh Everit ya networknt kyun nahi hai?</summary><div class="qa__a prose"><p>Everit aur networknt schema file padhte hain. Is page pe woh jars nahi hain. Checker ek method hai jo fee aur name ka type dekhta hai. Extra city ko woh chhod deta hai. Build kisi server ko call nahi karti. Idea yahi hai ki 200 shape ko prove nahi karta.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>JSON schema kya naam leti hai?</summary><div class="qa__a prose"><p>JSON schema required fields aur unke types ka naam leti hai. Is page pe name string hai aur fee integer hai. Dono required hain. <code>additionalProperties</code> true hai, isliye extra city fail nahi hoti. Schema response dekh kar nahi likhi jaati. Woh pehle likhi jaati hai, taaki gayab field test mein dikhe.</p></div></details>
+<details class="note qa" id="hi-q2"><summary><code>matchesJsonSchemaInClasspath</code> file kahan se padhta hai?</summary><div class="qa__a prose"><p>Yeh test classpath se <code>card-schema.json</code> padhta hai. Maven mein file <code>src/test/resources/card-schema.json</code> hoti hai. Class <code>io.restassured.module.jsv.JsonSchemaValidator</code> hai, aur jar <code>json-schema-validator</code> 5.5.0 hai. Galat folder pe test shape se pehle file na milne pe fail hota hai. Matcher poori body ko us file se milata hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Missing fee, name Meera ke saath, fail kyun hai?</summary><div class="qa__a prose"><p><code>required</code> array mein fee hai. Sample body mein sirf name hai. Keyword required tootta hai, aur message missing fee likhta hai. Name ka type string sahi ho sakta hai. Ek sahi field doosri required key ki jagah nahi leti. Status 200 body ke shape ko prove nahi karta.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Hand-rolled key check schema kyun nahi hai?</summary><div class="qa__a prose"><p>Loop yeh dekh sakta hai ki fee ki key maujood hai, aur value <code>&quot;40&quot;</code> text hone pe bhi pass keh sakta hai. Schema integer maangti hai, isliye text fail hota hai. Type aur presence alag sawal hain. File dono ko ek jagah rakhti hai. Java <code>if</code> us list ko adhoora chhod deta hai jab aap sirf key ka naam compare karte ho.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../status-and-body/"><span>Pichla</span><strong>Status and Body</strong></a><a class="pager__next" href="../auth-headers/"><span>Agla</span><strong>Auth Headers</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 6 of 10</p>
-      <p class="lede">A JSON schema names the required fields and their types. A status of 200 can still fail when fee is missing.</p>
+      <p class="lede">A JSON schema names the required fields and their types. A body that has a name and no fee still fails the schema.</p>
       <ul class="meta">
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=schema">schema</a> <a class="tag" href="../../../search/?tag=json">json</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-required-list-is-written-first">The required list is written first</a></li><li><a href="#en-type-is-part-of-the-list-too">Type is part of the list too</a></li><li><a href="#en-this-is-not-everit">This is not Everit</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-schema-is-written-before-the-response">The schema is written before the response</a></li><li><a href="#en-a-classpath-file-not-a-loop">A classpath file, not a loop</a></li><li><a href="#en-status-does-not-take-the-place-of-the-schema">Status does not take the place of the schema</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Status 200 can show the name Meera while the fee is still absent. The client will read the fee and stop, because a required field did not arrive. The schema writes the list first: name is text, and fee is a number. An extra city is allowed, and a number in the name field is not. Where you'll see this in a real job: a broken shape hides behind a 200, so the checker looks at fields and types, not only at the status.</p>
+<p>Status 200 and the name Meera can both show up, and the fee can still be missing. The client will read the fee as a number and stop on null. An <code>equalTo</code> on one path can forget the type, because you wrote only the value. A schema writes the list first: name is a string, and fee is an integer. Where you'll see this in a real job, a broken shape hides behind a 200, so the checker reads fields and types. An interviewer asks why an extra field does not fail.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>A JSON schema is the list that names the required fields and their types. The English term is JSON schema. A response can be status 200 and still fail the schema. On this page name and fee are required. Name must be text. Fee must be present. City is extra, so Pune does not change the result. Tiny example: name Meera, fee 40, and city Pune print ok. A missing fee prints <code>missing fee</code>. A name whose type is number prints <code>reject name</code>. This is a small checker, not the Everit or networknt library.</p>
+<p>A JSON schema is the document that names the required fields and their types. The English term is JSON schema. The response status can be 200 and the schema can still fail.</p>
+<p>On this page <code>card-schema.json</code> treats name as a string and fee as an integer. Both are required. <code>additionalProperties</code> is true, so an extra city does not break the schema. A small example: the name Meera and the fee 40 match the schema. If the body has only the name and the fee is missing, the schema fails. This is not a hand-rolled key loop. It is <code>matchesJsonSchemaInClasspath</code>.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-required-list-is-written-first"><a href="#en-the-required-list-is-written-first">The required list is written first</a></h3>
-<p>A schema is not built by staring at one response. It says first which key must arrive and what type it has. On this page name is required and the type is text. Fee is required and the type is a number, and the sample value is 40. City is not on the required list. If the server adds city, the client does not break, because the client does not rely on that key. That is why program 1 still prints ok with city Pune. Calling an extra field a fail is the wrong schema. Dropping a required field breaks the right schema.</p>
-<p>200 does not replace this list. The server can accept the request and forget the fee in the body. The status check stays green. The schema check says <code>missing fee</code>. The two checks are different. If you assert only the status, the absent fee slips through. The client later reads that fee as a number and stops on null. The schema brings that stop into the test, before it reaches a user.</p>
-<h3 id="en-type-is-part-of-the-list-too"><a href="#en-type-is-part-of-the-list-too">Type is part of the list too</a></h3>
-<p>Name is text. If the body sends a number in the name, such as the JSON number 40, that is not text. The checker does not accept it. In the program the type is the word <code>text</code> or <code>number</code>, because there is no real JSON parser here. If <code>nameKind</code> is number, the method returns <code>reject name</code>, even when fee 40 is present. That third print sits in the second program so you can see that a missing fee is not the only rule. A wrong type is its own line. Do not give both one word, invalid. The tickets differ: the fee is absent, or the type of name is wrong.</p>
-<p>The value 40 is read only when fee is not null. Null means the key is absent. An empty string can be a different case. The missing fee on this page is null, so the absence of the key stays clear. The method looks at fee first, then at the type of name. If fee is null, the result is <code>missing fee</code>, and that same call does not go on to the type. The second call sends a number name with a fee, so the type line shows on its own.</p>
-<h3 id="en-this-is-not-everit"><a href="#en-this-is-not-everit">This is not Everit</a></h3>
-<p>Everit and networknt are libraries that read a schema file and check a whole body against it. Those jars are not on this page. The checker is one method. It looks at the required fee and the type of name, and it leaves an extra city alone. That is enough to show the idea: 200 does not prove the shape. A real library knows more rules, such as a range on a number. Those rules are not written here. You learn from the small method that required and type are different questions. The build does not call a server. The body is arguments, not JSON from a network.</p>
-<table><thead><tr><th></th><th>Schema check</th><th>Status only</th></tr></thead><tbody><tr><td>What it is</td><td>Required fields and their types</td><td>The number 200</td></tr><tr><td>Syntax</td><td>name is text, fee is present</td><td><code>200</code></td></tr><tr><td>When to use</td><td>When the client relies on a key</td><td>When you only ask about accept</td></tr><tr><td>Speed or memory</td><td>A method over two fields</td><td>One integer</td></tr><tr><td>Common pitfall</td><td>Calling extra city a fail</td><td>Treating 200 as a schema pass</td></tr></tbody></table>
-<p>Pick the schema check for the shape, because 200 does not bring the fee back. Pick the status when the question is only accept. They are different lines in a report.</p>
+<h3 id="en-the-schema-is-written-before-the-response"><a href="#en-the-schema-is-written-before-the-response">The schema is written before the response</a></h3>
+<p>A schema is not built by looking at one body. It says first which key must arrive and what type that key has. The <code>required</code> array holds <code>name</code> and <code>fee</code>. <code>properties</code> holds the type of those keys. The type of name is <code>string</code>, because the screen needs a word. The type of fee is <code>integer</code>, because the amount is added. The string <code>&quot;40&quot;</code> is not an integer. If the client adds it as a number, the total goes wrong, so the schema stops that shape in the test.</p>
+<p><code>additionalProperties</code> is true because the client does not rely on every new key. If the server adds <code>city</code>, such as Pune, the client does not break. Calling an extra key a fail is the wrong list. Keep the required list short: only the keys the next step reads. True means an extra key is allowed. If you set it to false, a body with city fails even when name and fee are right. That is a different contract. In this lesson the extra key is allowed.</p>
+<p>200 does not replace this list. The server can accept the request and forget the fee. The status check can stay green. The schema check says the fee is missing. The two checks differ. If you assert only the status, the missing fee slips through. If you write only <code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code>, the fee can stay absent, because that line does not look past the name. The schema matches the whole body to the list.</p>
+<h3 id="en-a-classpath-file-not-a-loop"><a href="#en-a-classpath-file-not-a-loop">A classpath file, not a loop</a></h3>
+<p><code>body(matchesJsonSchemaInClasspath(&quot;card-schema.json&quot;))</code> reads the file from the test classpath. In Maven that file is <code>src/test/resources/card-schema.json</code>. The name must match the method argument. If you keep it in the wrong folder, the matcher does not find the file and the test fails on file-not-found, not on the shape. The static import is <code>io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath</code>. That class comes from <code>json-schema-validator</code> 5.5.0, which is already in the pom from the REST Assured chapter. Do not pin a different version.</p>
+<p>A hand-rolled loop looks only at the key name. If the fee key is present and the value is the text <code>&quot;40&quot;</code>, the loop can call it a pass. The schema asks for an integer, so the text fails. The loop forgets the type. The schema keeps the type in the list. That is why the main example is not a loop. The matcher matches the schema file to the body. Do not write the keys as Java <code>if</code> statements when the file already holds required and type.</p>
+<p>A missing fee and a wrong type are different tickets. On missing, <code>required</code> breaks, because fee is in the array and the key is not in the body. On a wrong type, <code>properties.fee.type</code> breaks, because the key is present and the value is not an integer. Do not give both one word, invalid. The sample on this page shows a missing fee, so the required fail stays clear. The name Meera does not stop that fail. An extra city does not stop it either, because an extra key does not bring a required key back.</p>
+<h3 id="en-status-does-not-take-the-place-of-the-schema"><a href="#en-status-does-not-take-the-place-of-the-schema">Status does not take the place of the schema</a></h3>
+<p>A schema does not read the status code. It reads the shape of the body. You can keep <code>statusCode(200)</code> on the same <code>then()</code> when you need both questions. The schema alone does not say the server accepted the request. The status alone does not say the fee is an integer. The previous chapter kept the number and the path apart. Here the list keeps the types of those paths in one file, so each test does not repeat its own <code>equalTo</code>.</p>
+<p>Do not turn the file into a copy of one response. Today's body can have city and tomorrow's body can omit it. The schema keeps required stable. If you save a sample JSON in place of the schema, city becomes required and the next response without city fails. <code>additionalProperties</code> true stops that lie. The required array holds only name and fee.</p>
+<table><thead><tr><th></th><th>Schema file</th><th>equalTo on name only</th></tr></thead><tbody><tr><td>What it is</td><td>A list of required keys and their types</td><td>One value at one path</td></tr><tr><td>Syntax</td><td><code>matchesJsonSchemaInClasspath(&quot;card-schema.json&quot;)</code></td><td><code>body(&quot;name&quot;, equalTo(&quot;Meera&quot;))</code></td></tr><tr><td>When to use</td><td>When many fields and types belong together</td><td>When one value needs an exact match</td></tr><tr><td>Speed or memory</td><td>One file, one matcher for the whole body</td><td>One path, and the rest of the body is unseen</td></tr><tr><td>Common pitfall</td><td>Turning an extra city into a required key</td><td>Letting a missing fee pass</td></tr></tbody></table>
+<p>Pick the schema for the shape, because a missing fee and a wrong type are both caught from the file. Pick <code>equalTo</code> for an exact match of one value. Both can sit on one <code>then()</code>.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program sends name Meera, fee 40, and the extra city Pune. Before the output, guess whether the line is ok or missing.</p>
-<figure class="code"><figcaption><span>SchemaOk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SchemaOk {
-    <span class="tok-k">static</span> String check(String name, String nameKind, String fee, String city) {
-        <span class="tok-k">if</span> (fee == <span class="tok-l">null</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;missing fee&quot;</span>;
-        }
-        <span class="tok-k">if</span> (<span class="tok-s">&quot;number&quot;</span>.equals(nameKind)) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;reject name&quot;</span>;
-        }
-        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isEmpty()) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;missing name&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;ok&quot;</span>;
-    }
+<p>The schema file keeps name as a string, fee as an integer, and extra keys allowed.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;name&quot;, &quot;fee&quot;],
+  &quot;properties&quot;: {
+    &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; },
+    &quot;fee&quot;: { &quot;type&quot;: &quot;integer&quot; }
+  },
+  &quot;additionalProperties&quot;: true
+}</code></pre></figure>
+<p>The check matches that classpath file to the whole body. The file name is <code>card-schema.json</code>.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// name and fee are required; extra city is allowed</span>
-        System.out.println(check(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;text&quot;</span>, <span class="tok-s">&quot;40&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> CardSchemaTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> bodyMatchesCardSchema() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/1&quot;</span>)
+            .then().body(matchesJsonSchemaInClasspath(<span class="tok-s">&quot;card-schema.json&quot;</span>));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ok</code></pre></figure>
-<p>Fee 40 is present, the type of name is text, and the name is Meera. City Pune is not required, so the line is ok. The method does not turn city into a fail. This is a small checker, not Everit or networknt. The build does not call a server.</p>
-<p>The second program removes the fee first, then makes the name a number. Before the output, guess the first line, and guess the second line.</p>
-<figure class="code"><figcaption><span>SchemaMiss.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SchemaMiss {
-    <span class="tok-k">static</span> String check(String name, String nameKind, String fee, String city) {
-        <span class="tok-k">if</span> (fee == <span class="tok-l">null</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;missing fee&quot;</span>;
-        }
-        <span class="tok-k">if</span> (<span class="tok-s">&quot;number&quot;</span>.equals(nameKind)) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;reject name&quot;</span>;
-        }
-        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isEmpty()) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;missing name&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;ok&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a missing fee fails, and a number is not accepted in the name field</span>
-        System.out.println(check(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;text&quot;</span>, <span class="tok-l">null</span>, <span class="tok-s">&quot;Pune&quot;</span>));
-        System.out.println(check(<span class="tok-s">&quot;40&quot;</span>, <span class="tok-s">&quot;number&quot;</span>, <span class="tok-s">&quot;40&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>));
-    }
+<p>The body below is a sample, and this page does not call a server. This body is missing fee. The name is Meera. The schema fails on this body.</p>
+<figure class="code"><figcaption><span>JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
+  &quot;name&quot;: &quot;Meera&quot;
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>missing fee
-reject name</code></pre></figure>
-<p>In the first call fee is null, so the line is <code>missing fee</code>. Even a status of 200 would still be this fail. In the second call the fee is present and the type of name is number, so the line is <code>reject name</code>. A number is not accepted in the name field. City is on both calls and does not change the result.</p>
-<p>Try it yourself. Fee is null and the name Meera is text. What is the first line? The type of name is number and the fee is 40. What is the second line?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The first line is <code>missing fee</code>, because the required fee is absent. The second line is <code>reject name</code>, because the type of name is number and the schema asks for text. City Pune is extra, so the first program stays ok. This is not Everit or networknt.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 expectation failed.
+Response body doesn't match expectation.
+Expected: the content to match the given JSON schema.
+error: object has missing required properties ([&quot;fee&quot;])
+missing: [&quot;fee&quot;]</code></pre></figure>
+<p>Fee is in <code>required</code>, and fee is not in the body, so the keyword required fails. A right name does not save this line. <code>additionalProperties</code> true allows city, and it does not stand in for fee. There is no hand-rolled loop here. The matcher reads the schema file.</p>
+<p>Try it yourself. The body is <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40,&quot;city&quot;:&quot;Pune&quot;}</code>. Does the schema pass or fail, and what changes when fee is absent?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>City is extra and <code>additionalProperties</code> is true, fee is an integer, and name is a string, so the schema passes. If fee is absent, required fails, even when city is present. An extra key does not repair a missing fee.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Treating status 200 as a schema pass when the fee is missing.</li><li>Calling the extra city a fail when it is not on the required list.</li><li>Treating a number in the name field as text.</li><li>Joining a missing fee and a wrong type into one word.</li><li>Importing Everit or networknt. This is a small method, not those libraries.</li></ul>
+<ul><li>Treating status 200 as a schema pass when fee is missing.</li><li>Calling an extra city a fail when <code>additionalProperties</code> is true.</li><li>Treating the fee string <code>&quot;40&quot;</code> as an integer.</li><li>Keeping the schema file outside <code>src/test/resources</code>, so the classpath cannot find it.</li><li>Writing a hand-rolled loop over keys and skipping the type check.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Schema.</strong> It names required fields and their types. Name is text. Fee is a number.</li><li><strong>200 is not enough.</strong> If the status is 200 and the fee is absent, the result is <code>missing fee</code>.</li><li><strong>Extra.</strong> City is not required. The first program still prints ok with Pune.</li><li><strong>Type.</strong> A number is not accepted in the name. The second line is <code>reject name</code>.</li><li><strong>Small checker.</strong> This is not Everit or networknt. The build does not call a server.</li></ul>
-<p>The next chapter is Auth Headers. A header that carries a token, and 401, come there.</p>
+<ul><li><strong>Schema.</strong> A document of required fields and their types. Name is a string, and fee is an integer.</li><li><strong>Matcher.</strong> <code>matchesJsonSchemaInClasspath(&quot;card-schema.json&quot;)</code> matches the whole body to the classpath file.</li><li><strong>Extra.</strong> <code>additionalProperties</code> is true, so city still passes.</li><li><strong>Missing fee.</strong> A body with only the name fails on required.</li><li><strong>Not a loop.</strong> The type lives in the file. A key name alone does not prove the shape.</li></ul>
+<p>The next chapter is Auth Headers. The Authorization header and 401 come there.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>What is the result for name Meera, fee 40, and city Pune?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The result is ok. The name is text and the fee is present. City is extra, so it does not break ok. The schema looks at the required list. It does not treat every key in the body as required.</p></div></details>
-<ol start="2"><li>What prints when the fee is missing, and what prints when the name is a number?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A missing fee prints <code>missing fee</code>. A name whose type is number, with the fee present, prints <code>reject name</code>. The lines are different. Status 200 does not turn either of them into ok.</p></div></details>
+<ol><li>Which types does <code>card-schema.json</code> give name and fee, and why does an extra city pass?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Name is a string and fee is an integer. Both are in <code>required</code>. <code>additionalProperties</code> is true, so city passes even though it is not in the required list. An extra key fails when that flag is false.</p></div></details>
+<ol start="2"><li>The body is only <code>{&quot;name&quot;:&quot;Meera&quot;}</code>. What does the schema say?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The schema fails, because fee is required and the body has no fee. The message shows a missing fee. The name Meera does not stop this fail. Status 200 does not turn this shape into a pass either.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does a JSON schema name?</summary><div class="qa__a prose"><p>A JSON schema names the required fields and their types. On this page name is text and fee is a required number. City is not on that list, so an extra city stays ok. The schema is not written by staring at a response. It is written first, so a missing field shows up in the test.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why does status 200 not pass the schema?</summary><div class="qa__a prose"><p>The server can accept the request and forget the fee. The status check stays green. The schema says <code>missing fee</code>, because the client relies on that field. The two checks are different. If you assert only 200, the absent fee slips through and the client later stops on null.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why is a number in the name field rejected?</summary><div class="qa__a prose"><p>The schema keeps the type of name as text. A JSON number is a different type, even when the digits are 40. The method returns <code>reject name</code> when <code>nameKind</code> is number. The type still fails when the fee is present on that call. A missing fee is a different line. Do not join them into one word.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is this not Everit or networknt?</summary><div class="qa__a prose"><p>Everit and networknt read a schema file. Those jars are not on this page. The checker is one method that looks at the fee and the type of name. It leaves an extra city alone. The build does not call a server. The idea is that 200 does not prove the shape.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>What does a JSON schema name?</summary><div class="qa__a prose"><p>A JSON schema names the required fields and their types. On this page name is a string and fee is an integer. Both are required. <code>additionalProperties</code> is true, so an extra city does not fail. A schema is not written by looking at a response. It is written first, so a missing field shows up in the test.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Where does <code>matchesJsonSchemaInClasspath</code> read the file?</summary><div class="qa__a prose"><p>It reads <code>card-schema.json</code> from the test classpath. In Maven the file is <code>src/test/resources/card-schema.json</code>. The class is <code>io.restassured.module.jsv.JsonSchemaValidator</code>, and the jar is <code>json-schema-validator</code> 5.5.0. In the wrong folder the test fails on a missing file before it fails on the shape. The matcher matches the whole body to that file.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does a missing fee fail when the name is Meera?</summary><div class="qa__a prose"><p>Fee is in the <code>required</code> array. The sample body has only the name. The keyword required breaks, and the message writes a missing fee. The type of name can be a correct string. One right field does not take the place of another required key. Status 200 does not prove the shape of the body.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is a hand-rolled key check not a schema?</summary><div class="qa__a prose"><p>A loop can see that the fee key is present, and it can call a pass even when the value is the text <code>&quot;40&quot;</code>. The schema asks for an integer, so the text fails. Type and presence are different questions. The file keeps both in one place. A Java <code>if</code> leaves that list unfinished when you compare only the key name.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../status-and-body/"><span>Previous</span><strong>Status and Body</strong></a><a class="pager__next" href="../auth-headers/"><span>Next</span><strong>Auth Headers</strong></a></nav>
     </div>

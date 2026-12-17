@@ -60,8 +60,6 @@ Sizes example hain. `0B` wala step aksar `ENV` ya `USER` hota hai. Secret is out
 docker history demo-api:1
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 IMAGE          CREATED        CREATED BY                                      SIZE
 abc123def456   2 minutes ago  ENTRYPOINT ["java" "-jar" "app.jar"]            0B
@@ -69,13 +67,11 @@ abc123def456   2 minutes ago  ENTRYPOINT ["java" "-jar" "app.jar"]            0B
 0123456789ab   2 minutes ago  COPY app.jar app.jar                             18MB
 ```
 
-Doosri build mein dependency step `CACHED` reh sakta hai aur source `COPY` ke baad wala step naya hota hai. Neeche ka text example output hai, live server nahi.
+Doosri build mein dependency step `CACHED` reh sakta hai aur source `COPY` ke baad wala step naya hota hai. 
 
 ```bash build-cache.sh
 docker build -t demo-api:1 .
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 => CACHED [deps 1/1] RUN mvn -q dependency:go-offline

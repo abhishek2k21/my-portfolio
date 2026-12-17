@@ -2,176 +2,141 @@
 title: "Tests in GitHub Actions"
 slug: github-actions-tests
 section: testing-cicd
-description: "A GitHub Actions workflow runs the same suite on a runner when code is pushed. The workflow file is YAML in the repo. No runner starts here."
-tags: ["github-actions", "workflow", "push"]
-code: java
+description: "The workflow file .github/workflows/tests.yml runs mvn -B test on push. Checkout fetches the code, and setup-java installs Temurin 21."
+tags: ["github-actions", "workflow", "maven"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-If you only run the suite on one machine, code on another machine can get a different result. A workflow is the text that runs the same suite on a push, so every push goes through the same step, and without that file the test stays a local habit. An interviewer asks what the workflow trigger is, and what the job says when a step exits non-zero. Where you'll see this in a real job: the YAML lives in the repo and a review reads that file. No runner starts on this page.
+A Jenkinsfile asks for a machine you joined yourself. On GitHub the same tests can run from a workflow as soon as code is pushed, if the file is in the repo. Without the file you say from memory that tests run on push, and the next person has to hunt for the command. An interviewer asks for checkout, the Java setup, and the Maven step as separate parts. Where you'll see this in a real job: `.github/workflows/tests.yml` is part of the repo, and a push can consider that file, and this page does not start a runner.
 
 ## Definition
 
-A GitHub Actions workflow runs the same suite on a runner when code is pushed. The workflow file is YAML, and it lives in the repo. The English name for this file is workflow, and the machine is a runner. No runner starts on this page. You read the shape of the file.
-
-Tiny example: the lines are `on push`, `job test`, and `pass`. When a step's exit code is 1, the line is `fail`. These are lesson words. No runner executed them.
+A GitHub Actions workflow is a YAML file that runs jobs on events. The English name is workflow. The file in this chapter is `.github/workflows/tests.yml`. The event is `push`. The job is `test`. The steps fetch the code, install Java 21, and run `mvn -B test`. Tiny example: `actions/checkout@v4` provides the repo, `actions/setup-java@v4` provides Temurin 21, and the last step is Maven test. Checkout comes first, because Maven has no project without `pom.xml`.
 
 ## How it works
 
-### A push is what the file names
+### Where the file lives, and the event
 
-`on: push` means the workflow can be considered when code is pushed. No push happens on this page. The line is text. The job name is `test`. A job is the group that runs steps. The step `run: java DeskSuite` is the same suite the stage in the previous chapter called. Two files, one suite. Jenkins was not running there, and no runner is running here. The shape is the same because the suite is one main. The tool can be different. The command name should stay the same, or you start comparing two different suites.
+GitHub looks for a workflow when the file is inside `.github/workflows/` and the extension is `.yml`. The name `tests.yml` is there so you can call it the tests file. `name: tests` is what the UI shows. The file name and `name` can differ. Do not treat them as one word. `on: [push]` means a push can consider this workflow. Here `[push]` is a scalar, not a block list. A scalar is easier to read because there is one event. A pull request event is not in this file. You add it when you mean to change the question. A push means a new commit arrived on a branch. Without `on`, the file sits there and no event picks it up.
 
-The YAML below is example text. It is not a run a runner started. No runner starts here.
+A workflow and a job are different. The workflow is the whole file. A job is a group of steps inside that file. In this file the job name is `test`. `runs-on: ubuntu-latest` gives that job the label of a Linux machine. The label is a promise that a runner, when one exists, will provide a machine with that label. The label is not itself the machine. You can change the label when a team asks for Windows. Linux is enough for a Java project, because Maven runs there.
+
+### Checkout and Java, then Maven
+
+The first step is `actions/checkout@v4`. Checkout is first because, without the code, Maven cannot find `pom.xml`. `@v4` is the major version of the action. A major version is pinned so you upgrade on purpose, and new code does not arrive every day. The second step is `actions/setup-java@v4`. Under `with`, the keys are `distribution: temurin` and `java-version: "21"`. Temurin is the OpenJDK build from Eclipse. 21 is the release these course examples are written for. The version is a quoted string so YAML does not cut it as a number. Setup Java sets `JAVA_HOME` and puts `java` on the PATH. Without this step, `mvn` can run on the wrong Java, or Java can be missing entirely.
+
+The third step is `run: mvn -B test`. It is the same command the Jenkins stage used. `-B` is batch mode, so no prompt appears. A workflow also has nobody sitting in front of it. Maven Surefire runs the tests and writes XML under `target/surefire-reports`. This file has no `junit` publisher. Reading the report belongs to the next chapter. The question here is how the command is written inside a workflow. The same command in two places exists so you do not invent two suites. The Jenkinsfile and this YAML both say `mvn -B test`.
+
+### The indent is two spaces
+
+YAML uses indent to show parent and child. In this file each level is two spaces. A tab is not allowed, because the width of a tab looks different in every editor and the parser rejects the line. Under `jobs`, `test` is at two spaces. `runs-on` and `steps` are at four spaces. A list item `- uses` sits two more spaces in. `with` is under that step, and `distribution` is further in than `with`. One space too few or too many and `java-version` lands under the wrong parent, and the setup action never reads it. That is why you save the file with spaces.
+
+`run` and `uses` are both shapes of a step. `uses` brings an action. `run` is a shell command. The three steps are one list, so the order is fixed: checkout, then Java, then Maven. Reverse the order and Maven runs before the code, and `pom.xml` is missing. The exit code belongs to the step. If Maven fails, the step fails and the job fails. The file itself does not change. You read the same YAML again.
+
+| | uses step | run step |
+| --- | --- | --- |
+| What it is | An action that installs a tool | A shell command |
+| Syntax | `uses: actions/checkout@v4` | `run: mvn -B test` |
+| When to use | You need the code or Java | You need to run the suite |
+| Speed or memory | The action download | Compile and test time |
+| Common pitfall | Dropping `@v4` | Running Maven before the Java setup |
+
+Choose `run` for Maven, because the suite is one command. Choose `uses` for checkout and Java, because those actions already do that work.
+
+`ubuntu-latest` means a current Ubuntu image. The exact image number can change over time. The Java version in the file is written as 21, so the compiler stays on 21 even when the image changes. The two pins are different. One is a machine label. The other is the language version.
+
+## Example
+
+The full file is below. The indent is two spaces, with no tabs. Keep it at `.github/workflows/tests.yml`.
 
 ```yaml
 name: tests
-on: push
+on: [push]
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: suite
-        run: java DeskSuite
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: mvn -B test
 ```
 
-### A non-zero exit is a fail
+`on: [push]` makes push the event. The job `test` runs steps on `ubuntu-latest`. The first step checks out the repo. The second installs Temurin 21. The third runs `mvn -B test`.
 
-When a step finishes a process, the process leaves an exit code. Zero means pass in this lesson. Anything other than zero, such as 1, is fail. The reason is that the tool reads the result as a number, not as your line it looked fine. The second program turns code 1 into `fail`. This is not a red cross from GitHub. It is the rule. If you write a non-zero code as pass, the workflow would lie. The suite failed and the badge would look green. That is why fail is its own word.
-
-### There is no runner here
-
-`runs-on: ubuntu-latest` is a label for the kind of machine the job would ask for, when a runner exists. There is no runner on this page. Do not treat the label as a machine. The file is what you review. The run does not happen. That is why `pass` is a lesson word, not a live status of a job. Actions and Jenkins do not start in this build. You can read both shapes. Do not call one file's result the other file's log.
-
-### The name tests, the job test
-
-The workflow name is `tests` so the file can be found. The job name is `test` so the group of steps is visible. Do not fold them into one word. The workflow is the file. The job is a group inside that file. The step is one line in that group, `java DeskSuite`. That same name was in the Jenkins example text. The two files keep one suite name, so you do not think Actions ran some other suite. In both places no process started. `runs-on: ubuntu-latest` is a promise of a machine, not the machine itself. When a runner exists, a controller asks for a machine with that label. There is no runner here, so the label is text. An exit code belongs to that step, not to the file. The file stays as it was. Code 1 would be the answer from the step's process, when a process runs. The program shows that answer as the lesson word `fail`. Every code other than zero is fail, in this lesson, because the tool reads the number.
-
-The YAML is example text. There is no live log under it. What the Java program prints are lesson words, not a runner's output.
-
-| | Workflow file | Started runner |
-| --- | --- | --- |
-| What it is | YAML in the repo | A machine that runs the step |
-| Syntax | `name: tests` | A live job log |
-| When to use | You are reading the shape on this page | When a runner really exists |
-| Speed or memory | Text, no process | The step's time and exit code |
-| Common pitfall | Calling the file a green job | Writing non-zero as pass |
-
-Pick the workflow file on this page, because no runner starts and the YAML is what you review.
-
-`on push`, `job test`, and `pass` are lesson words. They are not the status of a company's pipeline.
-
-## Example
-
-The first program prints push, the job, and pass. What will the third line be?
-
-```java PushJob.java run
-public class PushJob {
-    public static void main(String[] args) {
-        // a push starts the test job in this lesson text
-        System.out.println("on push");
-        System.out.println("job test");
-        System.out.println("pass");
-    }
-}
-```
-
-**Expected output**
+The line below is a lesson sample. Guess the job result.
 
 ```output
-on push
-job test
-pass
+job test: mvn -B test, exit 0, java 21 temurin
 ```
 
-The first line is the trigger, push. The second is the job name, test. The third is the lesson word pass. No runner started. `pass` is not a live status. This is a reading of the file's shape.
+Exit 0 means Maven tests passed in this lesson sample. Java 21 Temurin is the setup the YAML asked for. This is not a stamp from a company's live run. A fail does not keep exit 0. A non-zero exit fails the job, and the file stays as it was.
 
-The second program looks at exit code 1. What will the word be?
-
-```java StepExit.java run
-public class StepExit {
-    public static void main(String[] args) {
-        // a non-zero exit code is a fail
-        int code = 1;
-        if (code != 0) {
-            System.out.println("fail");
-        } else {
-            System.out.println("pass");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-fail
-```
-
-Code 1 is not zero, so the line is `fail`. Zero would be `pass`. Do not write a non-zero code as pass. This is not a GitHub icon. It is the lesson rule, and no runner ran.
-
-Try it yourself. If the exit code is 0, what does the second program print?
+Try it yourself. Change `java-version` from `"21"` to `"17"` and leave the command `mvn -B test`. What changes?
 
 :::answer
-0 is equal to zero, so the condition does not take the fail branch. The word is `pass`. This is still a lesson word. No runner starts, and the YAML stays example text.
+The command stays the same, so the suite stays the same. Java becomes 17, so the compiler and the runtime version change. The examples in this course are written for 21. Write 17 when the project asks for 17. The distribution stays temurin.
 :::
 
 ## Common mistakes
 
-- Calling the YAML file a green job. No runner started.
-- Writing a non-zero exit as pass. Anything other than zero is fail.
-- Treating `runs-on` as a live machine on this page. It is a label.
-- Calling the Jenkins stage an Actions log. Both are example text, in different files.
-- Dropping the workflow name `tests`. The name is how you find the file.
+- Keeping the file outside `.github/workflows/`, so a push never finds it.
+- Removing `on: [push]` and expecting the file to run by itself.
+- Writing `mvn -B test` before checkout.
+- Leaving `java-version` empty instead of 21.
+- Indenting with tabs, so the parser rejects the line.
 
 ## Summary
 
-- **Workflow.** The text that runs the suite on a push is YAML, in the repo. The name is `tests`.
-- **Job.** The job `test` runs steps. The step `java DeskSuite` is the same suite.
-- **Exit code.** Zero is pass. Non-zero is `fail`. The program prints fail for code 1.
-- **No runner.** No runner starts on this page. `pass` is a lesson word.
-- **Same suite.** The previous stage and this job keep one suite name. The tool is different.
+- **File.** `.github/workflows/tests.yml` is the workflow. `name: tests` is the UI name.
+- **Event.** `on: [push]` ties a push to this file.
+- **Checkout.** `actions/checkout@v4` fetches the repo, so `pom.xml` is there.
+- **Java.** `actions/setup-java@v4` sets distribution `temurin` and `java-version` `"21"`.
+- **Maven.** `run: mvn -B test` is the same suite command, in batch mode.
 
-The next chapter is Reading a Test Report. There pass, fail, and skip are separate counts, and a skip will not be called a pass.
+The next chapter is Reading a Test Report. There pass, fail, and skip are separate counts, and Surefire XML shows those counts.
 
 ## Practice
 
-1. Why is `on: push` not a live trigger on this page?
+1. What are the three steps, in order, and why is that the order?
 
 :::answer
-The YAML is example text. No push happens here, and no runner starts. `on push` is the shape of the file. The program prints the same three lesson lines: on push, job test, and pass. Pass is not a live status.
+First actions/checkout@v4 fetches the repo. Then actions/setup-java@v4 installs Temurin 21. Then run mvn -B test runs the suite. Checkout is first because Maven has no project without pom.xml. Java comes before Maven because the command needs java. Reverse the order and the step can fail.
 :::
 
-2. What does the program print for exit code 1, and how is that different from zero?
+2. What does `on: [push]` do in the file?
 
 :::answer
-The program prints `fail`, because 1 is not zero. Zero is pass in the lesson. If you write non-zero as pass, the job can look green when the suite failed. This is not a GitHub icon. A runner does not start.
+It is the event. On a push, the workflow can be considered. Without this line the file sits in the repo and no event picks it up. [push] is a scalar. The job test runs the steps after that. This line does not itself run Maven. Maven is the third step.
 :::
 
 ## Interview Q&A
 
 :::qa
-When does a GitHub Actions workflow run the suite?
+Which steps are in the GitHub Actions file that runs tests?
 ---
-When code is pushed, the workflow text considers the job test. The job's step is java DeskSuite, the same suite the Jenkins stage called. No runner starts on this page. The YAML lives in the repo and is example text. on push, job test, and pass are lesson words, not a live status.
+The file is .github/workflows/tests.yml. The event is on push. The job test runs on ubuntu-latest. The first step is actions/checkout@v4. The second is actions/setup-java@v4, with distribution temurin and java-version 21. The third step is run mvn -B test. -B is batch mode, so no prompt appears.
 :::
 
 :::qa
-Why is a non-zero exit from a step a fail?
+Why do you write temurin and 21 in setup-java?
 ---
-A runner, when one exists, reads the process exit code. Zero is pass. A code such as 1 is fail. It looked fine is not enough, because the tool reads the number. The program prints fail for code 1. This is not a screenshot of a red cross. No runner ran here.
+distribution temurin is the OpenJDK build the action downloads. java-version 21 is the release these course examples are written for. Both sit under with, under the uses line. The version is quoted so YAML does not cut it. Without the setup, mvn can run on the wrong Java, or Java can be missing.
 :::
 
 :::qa
-What is the difference between the workflow file and a started runner?
+Why is the checkout step first?
 ---
-The file is YAML in the repo. You review it without a run. A started runner is a machine that runs the step and returns an exit code. There is no runner on this page, so you pick the file. runs-on is a label, not a live machine. Do not call pass a job status.
+Maven needs pom.xml and the src folder. Checkout brings those files into the workspace. The Java setup and mvn come after that. Without checkout, the run step executes the command in an empty folder and the project is missing. actions/checkout@v4 pins the major version of the action, so an upgrade is a choice.
 :::
 
 :::qa
-Why do you not call the Jenkins stage and the Actions job one log?
+What happens to the YAML file when the job fails?
 ---
-Both are example text, in different files. Both keep the name java DeskSuite, so the suite is the same. Jenkins was not running there, and no runner runs here. Do not turn one file's word pass into the other file's log. Each file shows its own shape, not its own result.
+The file stays as it was. The exit code belongs to the step. If mvn -B test fails, that step exits non-zero and the job fails. You read the YAML again and fix the command. The runs-on label is a promise of a machine. The label itself is not a pass or a fail. The result belongs to the command.
 :::

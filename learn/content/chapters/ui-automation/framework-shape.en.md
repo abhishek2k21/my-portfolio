@@ -2,170 +2,194 @@
 title: "Framework Shape"
 slug: framework-shape
 section: ui-automation
-description: "A small framework is four folders: pages, tests, data, and config. A locator does not live in the test. A password does not live in git."
+description: "A small framework has four folders: pages, tests, data, and config. The test calls a page object. A token does not belong in git."
 tags: ["framework", "folders", "config"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-If the locator sits in the test, one page change also breaks every test. Once a password or a token lands in git, history never fully forgets it. An interviewer asks about four folders, pages, tests, data, and config, and about the separate job of each one. Where you'll see this in a real job, the secret stays in config, not in the repo, and the test only calls the action. No browser starts in this chapter, and no file is written to disk.
+A locator inside the test method means one button id breaks every test. Once a token lands in git, history keeps that line even after the next commit. An interviewer asks for four folders: pages, tests, data, and config. Where you'll see this in a real job, the secret stays in config, not in a test class in the repo, and `LoginTest` only calls `page.signIn("Meera")`. One change should touch one folder, not two.
 
 ## Definition
 
-A small framework is folders with one job each: pages, tests, data, and config. That split is what English calls the framework shape. Pages keep locators and actions. Tests keep the call and the expected result. Data keeps the rows. Config keeps the url and the secret that does not go into git.
+Framework shape is the four folders in which each folder has one job: pages, tests, data, and config. That split is called framework shape. Pages keep locators and actions. Tests keep the call and the expected value. Data keeps rows. Config keeps the url.
 
-A small example is four lines: `pages`, `tests`, `data`, `config`. The second program prints `reject` when a token string is placed in the test class. No browser starts.
+The small example is `pages/LoginPage.java` and `tests/LoginTest.java`. The test builds `new LoginPage(driver)`, calls `signIn("Meera")`, and matches `page.shownName()` to `Meera`. A token does not belong in git.
 
 ## How it works
 
-### One question for each folder
+### Each folder answers one question
 
-The folders are separate because the kind of change is separate. A changed button id changes pages. A changed expected word changes tests. A new row changes data. A changed host changes config. If one change touches two folders, the split is wrong. The first question is this: why will this file change. The answer should be one folder. Start with four. Do not add an empty fifth folder until it has a question of its own.
+The folders are separate because the kind of change is separate. When the button id changes, pages change. When the expected word changes, tests change. When a new row arrives, data changes. When the host changes, config changes. If one change touches two folders, the split is wrong. The first question is: why will this file change. The answer should be one folder. Start with four. Add a fifth folder when it has its own question, not because the tree should look longer.
 
-The program prints those four names in this order: pages, tests, data, config. The order is not an array here. Four `println` calls make the line order visible. There is no `mkdir` on disk. The names are the shape. No browser starts in this chapter. There is no command output. The print is fixed.
+The names are these.
 
-### The locator does not live in the test
+```text
+src/test/java/pages/LoginPage.java
+src/test/java/tests/LoginTest.java
+src/test/resources/data/names.csv
+src/test/resources/config/local.properties
+```
 
-Pages are where the page object lives. The locator string is in that class. The test calls `signIn` or `total`. `css #login` should not be inside the test. When the id changes, one file under pages changes. Tests do not change until the expected result changes. That is the earlier rule, now written as folder names. If a locator shows up in the test class, the review stops. That line is in the wrong folder.
+`pages` and `tests` are Java, so they sit under `src/test/java`. `data` and `config` are text, so they sit under `src/test/resources`. A test can read resources from the classpath. The Java folder does not compile resources. Put both in one directory and the csv starts to be treated like a class, and the url properties get lost among the compile.
 
-Data is separate from pages. Size `S` is a row. The locator that finds the size field lives in pages. Do not merge both into one constant. The row keeps changing. The locator changes when the screen changes. A separate folder is a separate edit. The test calls both. It does not store both.
+### The locator stays in pages
 
-### A password does not live in git
+`LoginPage` keeps `By.id("name")` and `By.id("login-button")` in fields. `signIn` runs `sendKeys` and `click` on them. `shownName` returns `getText`. The test does not see those three `By` values. `LoginTest` builds the page, calls `signIn("Meera")`, and runs `assertEquals("Meera", page.shownName())`. When the id changes, one field on `LoginPage` changes. `LoginTest` does not change until the expected name changes.
 
-Write a token or a password in the test class and it is committed with that file. Git history keeps the old line, even if you delete it in the next commit. That is why the secret does not live in the repo. Config keeps the value on the machine, outside the commit. The test asks config. The test does not keep a literal. The second program shows this rule. The place is `test` and the token string is not empty, so the print is `reject`. `lesson-token` is not a real password. It is a lesson word. Do not write a real secret in this file.
+`shownName` lives on the page so the test does not write `By.id("name")` again. If a locator appears inside the assert, the pages folder is only half done. If a review shows `By.id` inside `tests`, stop. That line is in the wrong folder.
 
-The program does not look at git. It only looks at the place and the length of the string. The reject is there because the token sits in the test class. A secret that sat in config would be the other path, `keep`. That path does not run here. The lesson wants to show reject. No file is created on disk. No browser starts.
+### Data and config are different questions
+
+`names.csv` keeps rows, such as Meera and Asha. The locator that finds the name field lives in pages, and the row lives in data. Do not mix the two in one constant. A row can change often. A locator changes when the screen changes. The test uses both. It does not store both. A new person adds Asha in data, not in `LoginPage`.
+
+`local.properties` keeps the host, such as `base.url=https://example.com/login`. The host differs between staging and local, so the url is not a string in the test class. A timeout can also stay in config, because that number can change on the machine without touching the expected text. A token does not belong in git.
+
+The config file can be committed when it holds only a url. Do not commit a line that holds a token, a password, or a key. Git history keeps the old line, even if the next commit deletes it. The test should not make the token a literal in code. That value stays on the machine, outside the repo.
 
 ### One job, one edit
 
-A suite is readable when a new person knows where the url is and where the locator is. Put everything in one file and nobody can find it tomorrow. The split keeps that search cheap. The url is in config because the host is different on staging and on a local machine. The timeout is in config too, because that number can change on the machine without touching the expected result in the test. The expected text is in tests. The locator is in pages. The row is in data.
+A suite is readable when a new person knows where the url is and where the locator is. If everything sits in `LoginTest`, nobody can find it tomorrow. The split keeps that search cheap. The expected text is in tests. The locator is in pages. The row is in data. The host is in config. Folding all four into one file turns four questions into one diff, and the review cannot say whether the id changed or a secret changed.
 
-If a password shows up in tests, two rules break at once. The test class holds neither the locator nor the secret. Program 2 prints the secret rule. Program 1 prints the folder names. Together they are the shape. You will build a real tree later. Learn the names here first. A string in the wrong place is a reject, not a folder name.
-
-| | Config, outside git | Token in the test class |
+| | pages | tests |
 | --- | --- | --- |
-| What it is | A secret that is not committed | A string written in the test file |
-| Syntax | Ask config for it | `lesson-token` inside the class |
-| When to use | Url, timeout, and a password | Reject in this lesson |
-| Speed or memory | One copy on one machine | Every clone carries the token in history |
-| Common pitfall | Committing config into the repo | Thinking the next commit clears history |
+| What it is | One screen's locators and actions | The call and the expected value |
+| Syntax | `findElement` inside `page.signIn("Meera")` | The test only calls methods on the page |
+| When you use it | The id or the button changes | The expected name changes |
+| Speed or memory | One edit, and the other tests survive | A By in every test means every file changes |
+| Common pitfall | Putting the expected text in the page class | Writing `By.id` in the test method |
 
-Pick config that does not go into git. The test asks it for the value. A token string in the test class is a reject.
+Pick `pages` for the locator, because one id change should fit in one field. The test keeps `page.signIn` and `page.shownName`.
 
 ## Example
 
-The first program prints four folder names. Guess the order before you read it.
+`LoginPage` is the class in the pages folder.
 
-```java FolderJobs.java run
-public class FolderJobs {
-    public static void main(String[] args) {
-        // four folders, one job each, in lesson order
-        System.out.println("pages");
-        System.out.println("tests");
-        System.out.println("data");
-        System.out.println("config");
+```java
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class LoginPage {
+    private final WebDriver driver;
+    private final By nameField = By.id("name");
+    private final By loginButton = By.id("login-button");
+
+    public LoginPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void signIn(String who) {
+        driver.findElement(nameField).sendKeys(who);
+        driver.findElement(loginButton).click();
+    }
+
+    public String shownName() {
+        return driver.findElement(nameField).getText();
     }
 }
 ```
 
-**Expected output**
+`LoginTest` is the class in the tests folder. It uses the page object.
 
-```output
-pages
-tests
-data
-config
-```
+```java
+package tests;
 
-The first line is pages, because the locator lives there. Then tests, data, and config. No folder was created on disk. No browser started. This is not command output.
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.WebDriver;
+import pages.LoginPage;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-The second program places a token in the test class. Guess the print before you read it.
+public class LoginTest {
+    private WebDriver driver;
 
-```java TokenReject.java run
-public class TokenReject {
-    public static void main(String[] args) {
-        // a token string placed in the test class is rejected
-        String place = "test";
-        String token = "lesson-token";
-        if (place.equals("test") && token.length() > 0) {
-            System.out.println("reject");
-        } else {
-            System.out.println("keep");
-        }
+    @Test
+    void meeraCanSignIn() {
+        LoginPage page = new LoginPage(driver);
+        page.signIn("Meera");
+        assertEquals("Meera", page.shownName());
     }
 }
 ```
 
-**Expected output**
+The config line is only a url. A token does not belong in git.
 
-```output
-reject
+```text
+base.url=https://example.com/login
 ```
 
-`place` is test and the token is not empty, so the line is `reject`. `lesson-token` is a lesson word, not a real password. The program writes no file and does not open git. No browser starts. The secret stays in config, not in this class.
+If `meeraCanSignIn` passes, which name does the assert accept? Guess first. The text below is a sample.
 
-Try it yourself. Set `place` to `config` and keep the same token. What prints?
+```output
+meeraCanSignIn PASSED
+shownName Meera
+```
+
+The test did not write a `By`. It gave `LoginPage` the driver, called `signIn("Meera")`, and matched `shownName()` to `Meera`. If the id `login-button` changes, the edit is in `pages/LoginPage.java`. If the expected `Meera` changes, the edit is in `tests/LoginTest.java`. `names.csv` is not this assert's line. `local.properties` holds the url, not a token.
+
+Try it yourself. `By.id("login-button")` shows up in the test method. Which folder is wrong?
 
 :::answer
-`keep`. The place is no longer test, so the reject condition is false. The token is still a word, but it is not in the test class's place. A real secret still does not go into git. This program only prints the decision about the place.
+`tests` is wrong. The locator is a field in `pages`. The test should call `page.signIn`. When the id changes, one field changes, not every test. A token is not written in this method either. A token does not belong in git.
 :::
 
 ## Common mistakes
 
-- Hiding a `css` locator in the test class.
-- Writing a password or a token in the test file and committing it.
-- Thinking the next commit removes the secret from git history.
-- Merging the url, the row, and the locator into one constant.
-- Creating four empty folders without knowing which file changes for which reason.
+- Writing `By.id("login-button")` inside `LoginTest`.
+- Turning Meera and Asha into constants on the page class, instead of the data folder.
+- Turning the url into a string in the test method, instead of `local.properties`.
+- Keeping a token or a password as a literal in `LoginTest`. A token does not belong in git.
+- Adding a fifth folder that has no question of its own.
 
 ## Summary
 
-- **Four folders.** Pages, tests, data, and config each have one job.
-- **Locator.** It lives in pages. The test calls the action and does not hold the string.
-- **Data.** The row is in data. The size locator is in pages. They are not one place.
-- **Secret.** A password does not live in git. Config keeps it outside the commit.
-- **Reject.** When a token string is in the test class, the print is `reject`. No file is written.
+- **Four folders.** pages, tests, data, and config, each with one question.
+- **Page.** `LoginPage` keeps the locators and offers `signIn` and `shownName`.
+- **Test.** `LoginTest` calls `page.signIn("Meera")` and matches the expected value.
+- **Config.** The url is in properties. A token does not belong in git.
+- **One edit.** When the id changes, only pages changes, until the expected value changes.
 
-The next chapter is Cucumber. There three lines call a method, without showing a locator.
+The next chapter is Cucumber, where a feature line matches a step method.
 
 ## Practice
 
-1. The button id changed. Which folder changes, and why not the test?
+1. If the id `login-button` changes, which file is edited, and what does the test keep calling?
 
 :::answer
-Pages changes, because the locator lives there. The test does not change until the expected word changes. If the id string was in the test, the split was wrong. One change should touch one folder.
+The `loginButton` field in `src/test/java/pages/LoginPage.java` is edited. `LoginTest` keeps calling `page.signIn("Meera")` and `page.shownName()`. A new `By` is not written inside the test. The expected name changes only when Meera's check changes.
 :::
 
-2. Why is `lesson-token` in the test class a reject?
+2. Why do you not write a token in `local.properties`, when the url is in that same file?
 
 :::answer
-A token is committed with the test file, and history keeps the old line. The secret stays in config, not in git. The program sees the place `test` and prints `reject`. This is not a real password. No file is created on disk.
+A url can be committed, because it is the host's address, not a secret. If a token lands in history, the next commit cannot erase it. A token does not belong in git. It stays on the machine, outside the repo. The test does not make it a literal string in code.
 :::
 
 ## Interview Q&A
 
 :::qa
-What are the four folders in a small framework?
+What are the four framework folders, and what does each keep?
 ---
-Pages, tests, data, and config. Pages keep locators and actions. Tests keep the call and the expected result. Data keeps the rows. Config keeps the url, the timeout, and the secret that does not go into git. One change should touch one folder. This chapter prints those four names. No folder is created on disk.
+pages keeps locators and actions, such as `LoginPage.signIn`. tests keeps the call and the expected value, such as `assertEquals("Meera", page.shownName())`. data keeps rows, such as names.csv. config keeps the url, such as base.url. One change should touch one folder. If two folders change together, the split is wrong.
 :::
 
 :::qa
-Why does the locator not live in the test?
+How does the test use the page object?
 ---
-When the id changes, one file under pages should change, not every test. The test calls the action and keeps the expected result. A locator string in the test class means a page change also breaks the tests. If a review shows css in a test file, stop. That is the wrong folder.
+`LoginTest` builds `new LoginPage(driver)`, calls `page.signIn("Meera")`, and matches `page.shownName()` to Meera. `By.id` is not in the test. When the id changes, a field on the page changes. The test does not change until the expected name changes. `shownName` lives on the page so the locator does not leak back into tests.
 :::
 
 :::qa
-Why does a password not live in git?
+Why does a token not belong in git?
 ---
-A token written in the test class is committed with that file. The next commit does not erase the old line from history. The secret stays in config, outside the repo. This lesson's program sees the token in the test class and prints reject. lesson-token is not a real password.
+A token does not belong in git, because history keeps the old line even if the next commit deletes it. A url can stay in `local.properties`. A token, a password, or a key does not go in that commit. The test does not make them literals in code. The value stays on the machine, outside the repo.
 :::
 
 :::qa
-Why does this chapter create neither a file nor a browser?
+Why are data and pages separate?
 ---
-The shape is learned from the names. Four println calls show the folder jobs. Reject shows the wrong place for a secret. There is no mkdir on disk and no browser starts. This is not command output. You will build a real tree on your machine. This build does not.
+Meera is a row. `By.id("name")` is a locator. A row can change often, and a locator changes when the screen changes. If both sit in one constant, every new name disturbs the page class. Asha arrives in `names.csv`. `LoginPage` does not store that name. The test uses the row and calls the page.
 :::

@@ -62,8 +62,6 @@ docker logs --tail 20 web
 docker inspect web --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}'
 ```
 
-The text below is example output, not a live server.
-
 ```output
 NAMES   STATUS
 web     Exited (137) 8 seconds ago
@@ -71,13 +69,11 @@ Exception in thread "main" java.lang.IllegalStateException: demo
 status=exited exit=137 oom=false
 ```
 
-This runs when the container is running. `cmdline` should show `java`. If you see `sh -c`, the `ENTRYPOINT` is shell form. The text below is example output, not a live server.
+This runs when the container is running. `cmdline` should show `java`. If you see `sh -c`, the `ENTRYPOINT` is shell form. 
 
 ```bash pid-one.sh
 docker exec web cat /proc/1/cmdline
 ```
-
-The text below is example output, not a live server.
 
 ```output
 java -jar app.jar

@@ -56,8 +56,6 @@ The receipt does not fit this week
 The test account is unblocked
 ```
 
-The text below is example output, not a live server.
-
 ```output
 order: product owner
 build: team

@@ -2,174 +2,171 @@
 title: "Auth Headers"
 slug: auth-headers
 section: api-testing
-description: "Auth header woh token hai jise server pehle se trust karta hai. Header gayab ho ya token galat ho, dono pe 401 aata hai. Test token print nahi karta."
+description: "Authorization header token ko request ke saath le jaata hai. Header gayab ho ya token galat ho, dono pe status 401 aata hai."
 tags: ["auth", "header"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Bina header ke request card tak pahunchti hai aur aap use 200 samajh lete ho. Server us request ko jaanta hi nahi, isliye jawab 401 hona chahiye. Galat token bhi 401 hai, kyunki trust us value pe hai jo pehle se thi. Test woh value screen pe nahi likhta. Asli job mein report mein token ki copy reh jaati hai, isliye yahan sirf 200 ya 401 print hota hai aur lesson token desk-40 production secret nahi hai.
+Bina header ke request card tak pahunchti hai aur aap use 200 samajh lete ho. Server us caller ko pehchaan hi nahi paata, isliye jawab 401 hona chahiye. Galat token bhi 401 hai, kyunki trust us value pe hai jo pehle se thi. Sirf number likhoge to developer yeh nahi jaanta ki header jodna hai ya value badalni hai. Asli job mein report mein token ki copy reh jaati hai, isliye test status print karta hai aur token ki value nahi print karta. Interviewer poochta hai ki missing header 500 kyun nahi hai.
 
 ## Definition
 
-Auth header woh line hai jo token ko request ke saath le jaati hai. English mein ise Authorization header kehte hain. Token woh value hai jise server pehle se trust karta hai. Header gayab ho to status 401 hai. Token galat ho to status 401 hai. Header Authorization ho aur token lesson value se mile to status 200 hai. Chhota example: header maujood ho aur token desk-40 ho to line 200 hai. Header null ho to line 401 hai. Galat token pe bhi 401 hai. Test token ki value print nahi karta. desk-40 lesson token hai, production secret nahi.
+Auth header woh line hai jo token ko request ke saath le jaati hai. English mein ise Authorization header kehte hain. Token woh value hai jise server pehle se trust karta hai. Test naya trust nahi banata. Woh dekhta hai ki header maujood hai aur value usi trusted token se milti hai.
+
+Chhota example `.header("Authorization", "Bearer desk-40")` status 200 maangta hai. desk-40 ek lesson token hai. Header gayab ho to sample status 401 hai. Token galat ho to sample status 401 hai. Number same hai. Row alag hai. `Bearer` scheme ka shabd hai jo token se pehle aata hai.
 
 ## How it works
 
-### Trust pehle se hai, test use prove nahi karta
+### Header pehle, body baad mein
 
-Server token ko is request mein invent nahi karta. Koi pehle se us value ko trust kar chuka hai. Test woh trust check karta hai, naya trust nahi banata. Is page pe trusted value desk-40 hai. Yeh lesson token hai. Production secret nahi hai. Ise report mein, log mein, ya screenshot mein mat chhodna, chahe yeh jhoothi value ho. Aadat wahi hai jo asli token pe chalegi. Program compare karti hai aur sirf status print karti hai. `println` token ko nahi chhuta. Output mein 200 ya 401 hai, desk-40 nahi.
+`header` call `given()` pe lagti hai, kyunki header call se pehle tay hota hai. `when().get("/cards/1")` tab chalta hai jab header request pe lag chuka ho. `then().statusCode(200)` tab chalega jab server ne us token ko accept kiya ho. Header ko `then()` pe mat likho. Then response padhta hai. Header request ka hissa hai.
 
-Header ka naam Authorization hai. Koi aur naam, ya null, missing hai. Missing pe server request ko identify nahi kar pata, isliye 401 hai. 401 client family hai. Server toota nahi. Client ne woh cheez nahi bheji jise server trust karta hai. 404 id ki baat hai. 401 identity ki baat hai. Dono ko ek ticket mein mat likho.
+Naam `Authorization` hona chahiye. Koi aur naam, jaise `Auth`, server ke liye missing hai. Server us naam ko apni list mein dhundhta hai. Galat naam pe woh token padhta hi nahi. Isliye pehle naam sahi rakho, phir value. `Bearer` aur token ke beech ek space hota hai. Bina space ke server scheme aur value ko alag nahi kar pata, aur 401 aa sakta hai chahe token sahi ho. Sample mein space likha hai: `Bearer desk-40`.
+
+Server token ko is request mein invent nahi karta. Koi pehle se us value ko trust kar chuka hai. Test woh trust check karta hai. Match ka matlab yeh nahi ki aap token ko `log()` ya `System.out` pe likho. Print log mein chali jaati hai, aur log share hota hai. Assert ko sirf itna chahiye ki status 200 aaya ya 401. Value screen pe tab likho jab aap jaan kar header ki line padha rahe ho, output fence mein nahi.
+
+### Missing header 401 hai
+
+Header call gayab ho to request pe `Authorization` aata hi nahi. Server caller ko pehchaan nahi paata. Status 401 hai. 401 client family hai. Server toota nahi. Client ne woh cheez nahi bheji jise server trust karta hai. 404 id ki baat hai. 500 server fail hai. 401 identity ki baat hai. Missing header ko 500 mat likho, warna developer desk ke crash ko dhundhega aur form ke header ko chhod dega.
+
+Is row ka test `statusCode(401)` maangta hai. 401 aaye to yeh test pass hota hai, kyunki expected yahi tha. 200 aaye to yeh test fail hota hai, kyunki bina header ke card nahi milna chahiye. Pass ka matlab header theek hai, yeh nahi. Is row pe pass ka matlab server ne sahi reject diya. Dono results ko ek shabd mein mat jodo.
 
 ### Galat token bhi 401 hai, alag row
 
-Header maujood ho aur token desk-40 na ho, to bhi 401 hai. Number same hai, row alag hai. Missing pe aap kehte ho header gayab hai. Galat token pe aap kehte ho header tha aur value trusted list mein nahi thi. Sirf 401 likhoge to developer yeh nahi jaanta ki header jodna hai ya value badalni hai. Doosra program pehle null header bhejta hai, phir Authorization ke saath galat token. Dono lines 401 hain. Token ka text output mein nahi aata. `wrong` source mein compare ke liye hai, print ke liye nahi.
+Header maujood ho aur value trusted token na ho, to status phir 401 hai. Number same hai, fix alag hai. Missing pe aap header jodte ho. Galat token pe aap value badalte ho, naam nahi. Sirf 401 likhoge to developer yeh nahi jaanta kaun si line kholen. Report mein row ka naam likho: missing header, ya wrong token. Doosra test `header("Authorization", "Bearer wrong")` ke saath `statusCode(401)` maangta hai.
 
-Pehla program tab 200 deta hai jab naam Authorization ho aur token desk-40 ho. Dono shartein ek saath chahiye. Naam sahi ho aur token galat ho to 200 nahi. Token sahi ho aur naam null ho to bhi 200 nahi. Order yeh hai: pehle naam, phir value. Ulta likhoge to null token pe aap galat header ka message bana doge. Is code mein dono 401 laute hain, message ek number hai. Prose row ka naam rakhti hai.
+`wrong` sample ka galat token hai. Use output mein mat chhodo jab log share ho. Source mein woh compare ke liye hai, taaki test ko ek alag value mile. Trusted value se match na ho to 401 sahi hai. Match ho jaaye to woh test galat hai, kyunki aapne galat value ko trusted bana diya. Dono strings ko ek variable se mat padho, warna wrong wali row bhi desk-40 bhej degi aur 401 ki jagah 200 aa jaayega.
 
-### Lesson value source mein hai, screen pe nahi
-
-desk-40 source mein isliye hai kyunki compare ko koi value chahiye. Woh production secret nahi hai. Agar yeh asli key hoti, file git mein reh jaati. Lesson value chhoti aur jaani pehchaani hai, taaki koi use live samajh kar copy na kare. Phir bhi test use print nahi karta. Wajah yeh hai ki print log mein chali jaati hai. Log share hota hai. Header ki presence bolna kaafi hai: Authorization tha, ya nahi tha. Value tab likho jab woh lesson word ho aur aap jaan boojh kar padha rahe ho. Output fence mein value nahi hai.
-
-Build kisi server ko call nahi karti. Koi socket nahi khulta. `allow` do strings leta hai aur number lautaata hai. Asli server token ko apni store se milata. Yahan store ek literal hai. Result har machine pe same rehta hai.
-
-401 aur 200 ka farak report ki pehli line hona chahiye. Tester aksar body ka naam dekh kar header bhool jaata hai. Naam Meera tab bhi aa sakta hai jab header missing ho, kyunki purani copy body mein reh gayi ho. Status 401 us copy ko pass nahi banne deta. Isliye pehle header check karo, phir body. Galat order se aap paid card dikha doge jis request ko server jaanta hi nahi. Lesson token tab bhi print mat karo jab status 200 ho. Match ka matlab value screen pe likhna nahi hai.
+401 aur 200 ka farak report ki pehli line hona chahiye. Tester aksar body ka naam dekh kar header bhool jaata hai. Naam Meera tab bhi aa sakta hai jab header missing ho, agar koi purani copy body mein reh gayi ho. Status 401 us copy ko pass nahi banne deta. Pehle header check karo, phir body. Galat order se aap paid card dikha doge jis request ko server jaanta hi nahi.
 
 | | Missing header | Wrong token |
 | --- | --- | --- |
-| Kya hai | Authorization aaya hi nahi | Naam sahi hai, value trusted nahi |
-| Syntax | header null, status `401` | token match nahi, status `401` |
+| Kya hai | `Authorization` aaya hi nahi | Naam sahi hai, value trusted nahi |
+| Syntax | header call nahi, `statusCode(401)` | `Bearer wrong`, `statusCode(401)` |
 | Kab use karo | Jab request pe header hi na ho | Jab header ho aur value alag ho |
-| Speed ya memory | Ek null check | Ek `equals`, value print nahi |
+| Speed ya memory | Ek request, body se pehle reject | Ek request, value compare |
 | Common pitfall | 401 ko 500 kehna | Token ko output mein likh dena |
 
 Dono rows chuno, kyunki number 401 same hai aur fix alag hai. Missing pe header jodo. Galat value pe token badlo, use print mat karo.
 
 ## Example
 
-Pehla program header Authorization aur lesson token bhejta hai. Output se pehle guess karo: 200 aayega ya 401. Token print hoga ya nahi.
+Pehli chain header ke saath card padhti hai aur 200 maangti hai.
 
-```java LessonAuth.java run
-public class LessonAuth {
-    static int allow(String headerName, String token) {
-        if (headerName == null || !headerName.equals("Authorization")) {
-            return 401;
-        }
-        if (token == null || !token.equals("desk-40")) {
-            return 401;
-        }
-        return 200;
-    }
+```java
+import static io.restassured.RestAssured.given;
 
-    public static void main(String[] args) {
-        // lesson token desk-40 is not printed; it is not a production secret
-        System.out.println(allow("Authorization", "desk-40"));
+import org.junit.jupiter.api.Test;
+
+class LessonHeaderTest {
+    @Test
+    void bearerTokenIsAccepted() {
+        given().baseUri("https://example.com")
+            .header("Authorization", "Bearer desk-40")
+            .when().get("/cards/1")
+            .then().statusCode(200);
     }
 }
 ```
 
-**Expected output**
+Header hatao to expected 401 hai. Token badlo to expected phir 401 hai.
 
-```output
-200
-```
+```java
+import static io.restassured.RestAssured.given;
 
-Naam Authorization hai aur token lesson value se milta hai, isliye 200 hai. Token output mein nahi hai. desk-40 lesson token hai, production secret nahi. Build kisi server ko call nahi karti.
+import org.junit.jupiter.api.Test;
 
-Doosra program pehle header hataata hai, phir galat token bhejta hai. Output se pehle guess karo: dono lines kaun sa number hongi.
-
-```java AuthReject.java run
-public class AuthReject {
-    static int allow(String headerName, String token) {
-        if (headerName == null || !headerName.equals("Authorization")) {
-            return 401;
-        }
-        if (token == null || !token.equals("desk-40")) {
-            return 401;
-        }
-        return 200;
+class RejectHeaderTest {
+    @Test
+    void missingHeader() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then().statusCode(401);
     }
 
-    public static void main(String[] args) {
-        // a missing header is 401, and a wrong token is 401; the token is not printed
-        System.out.println(allow(null, "desk-40"));
-        System.out.println(allow("Authorization", "wrong"));
+    @Test
+    void wrongToken() {
+        given().baseUri("https://example.com")
+            .header("Authorization", "Bearer wrong")
+            .when().get("/cards/1")
+            .then().statusCode(401);
     }
 }
 ```
 
-**Expected output**
+Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti.
 
 ```output
-401
-401
+Bearer desk-40 -> 200
+missing header -> 401
+wrong token -> 401
 ```
 
-Pehli line missing header hai, isliye 401. Doosri line header hai aur token trusted value nahi hai, isliye phir 401. Dono rows alag hain. Output mein token ka text nahi hai.
+Pehli line tab pass hai jab naam `Authorization` ho, scheme `Bearer` ho, aur value trusted token se mile. Doosri line header gayab hone pe 401 maangti hai. Teesri line header ke saath galat value pe 401 maangti hai. Output mein token ka poora dump nahi hai. Sirf row ka naam aur status hai. 200 wali line header ke bina nahi aani chahiye.
 
-Khud try karo. Header null ho to kaun sa number aata hai? Authorization ho aur token galat ho to kaun sa number aata hai? desk-40 output mein kyun nahi hai?
+Khud try karo. Header null jaisa gayab ho, aur alag test mein `Bearer wrong` ho. Dono expected status kya hain, aur fix alag kyun hai?
 
 :::answer
-Dono pe 401 aata hai. Pehla row missing header hai. Doosra row galat token hai. Number same hai, fix alag hai. Test token print nahi karta, isliye output mein sirf 401 hai. desk-40 lesson token hai, production secret nahi.
+Dono pe expected 401 hai. Pehli row mein header jodna hai. Doosri row mein value badalni hai, naam nahi. Number same hai, isliye report mein row ka naam likho. 401 ko 500 mat kaho.
 :::
 
 ## Common mistakes
 
-- Missing header ko 500 kehna. 401 client ki identity hai, server fail nahi.
+- Missing header ko 500 kehna. 401 client ki pehchaan hai, server fail nahi.
 - Galat token aur missing header ko ek hi row maan lena, sirf isliye ki number 401 hai.
-- Token ko `println` kar dena. Test value print nahi karta.
-- desk-40 ko production secret samajhna. Yeh lesson token hai.
-- Header ka naam chhod kar sirf token check karna. Naam Authorization hona chahiye.
+- `Bearer` aur token ke beech ka space hata dena.
+- Header ko `then()` pe likhna. Header request pe `given()` ke saath jaata hai.
+- Token ko log mein print kar dena. Assert ko status chahiye, value ki copy nahi chahiye.
 
 ## Summary
 
-- **Header.** Authorization token ko le jaata hai jise server pehle se trust karta hai.
-- **200.** Naam Authorization ho aur lesson token mile to status 200 hai.
-- **401.** Header missing ho to 401 hai. Token galat ho to bhi 401 hai.
-- **Print nahi.** Test token ki value print nahi karta. Output mein sirf status hai.
-- **Lesson.** desk-40 lesson token hai, production secret nahi. Build kisi server ko call nahi karti.
+- **Header.** `Authorization` token ko request ke saath le jaata hai, scheme `Bearer` ke baad.
+- **200.** `Bearer desk-40` milne pe pehli chain status 200 maangti hai.
+- **Missing.** Header gayab ho to test status 401 expect karta hai.
+- **Wrong.** Header ho aur token galat ho to test phir 401 expect karta hai.
+- **Alag row.** Number same hai aur fix alag hai, isliye report mein row ka naam likho.
 
-Agla chapter Negative API Cases hai. Wahan jaan kar kharab request 4xx expect karti hai, 200 nahi.
+Agla chapter Negative API Cases hai. Wahan jaan kar kharab body 400 expect karti hai, 200 nahi.
 
 ## Practice
 
-1. Authorization aur lesson token pe kaun sa status aata hai, aur token output mein kyun nahi hota?
+1. `Bearer desk-40` wali chain kaun sa status maangti hai, aur header kis call pe lagta hai?
 
 :::answer
-Status 200 aata hai, kyunki naam Authorization hai aur token lesson value se milta hai. Output mein token nahi hai, kyunki test use print nahi karta. desk-40 lesson token hai, production secret nahi. Compare source mein hai, screen pe nahi.
+Chain status 200 maangti hai. Header `given()` pe lagta hai, `header("Authorization", "Bearer desk-40")` se. `when()` uske baad GET karta hai. `then()` status check karta hai. Header then ka hissa nahi hai.
 :::
 
-2. Missing header aur galat token pe kaun se status aate hain?
+2. Missing header aur `Bearer wrong` pe kaun sa status expect hota hai?
 
 :::answer
-Dono pe 401 aata hai. Pehli line header null hai. Doosri line naam sahi hai aur token trusted value nahi hai. Number same hai, rows alag hain. 401 ko 500 mat kaho.
+Dono tests `statusCode(401)` likhte hain. Pehla test header call hi nahi karta. Doosra test header bhejta hai aur value trusted token nahi hai. 401 aana in rows ka pass hai. 200 aana in rows ka fail hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Auth header kya le ke jaata hai?
+Authorization header kya le kar jaata hai?
 ---
-Auth header token le ke jaata hai jise server pehle se trust karta hai. Is page pe naam Authorization hai. Test naya trust nahi banata. Woh dekhta hai ki header maujood hai aur value lesson token se milti hai. Milne pe status 200 hai. Build kisi server ko call nahi karti.
+Authorization header token le kar jaata hai jise server pehle se trust karta hai. Is page pe naam `Authorization` hai aur value `Bearer desk-40` hai. Test naya trust nahi banata. Woh dekhta hai ki header maujood hai aur status 200 aata hai ya nahi. Header `given()` pe lagta hai, response pe nahi.
 :::
 
 :::qa
 Missing header aur galat token dono 401 kyun hain?
 ---
-Missing header pe server request ko identify nahi kar pata. Galat token pe header hai aur value trusted list mein nahi. Dono client ki galti hain, isliye 401 hai, 500 nahi. Number same hai aur fix alag hai. Report mein row ka naam likho, sirf 401 nahi.
+Missing header pe server caller ko pehchaan nahi paata. Galat token pe header hai aur value trusted list mein nahi. Dono client ki galti hain, isliye 401 hai, 500 nahi. Number same hai aur fix alag hai. Missing pe header jodo. Galat value pe token badlo. Report mein row ka naam likho.
 :::
 
 :::qa
-Test token ko print kyun nahi karta?
+`Bearer` token se pehle kyun likhte hain?
 ---
-Print log mein chali jaati hai, aur log share hota hai. Test ko sirf itna chahiye ki header tha ya nahi, aur value match hui ya nahi. Output mein 200 ya 401 hai. desk-40 lesson token hai, production secret nahi, phir bhi use screen pe nahi likhte. Aadat asli key ke liye bhi yahi rehni chahiye.
+`Bearer` scheme ka shabd hai. Server space pe scheme aur token ko alag karta hai. Bina space ke woh value ko padh nahi paata, aur sahi token pe bhi 401 aa sakta hai. Sample ki pehli chain `Bearer desk-40` likhti hai. Galat scheme, jaise sirf token, alag reject ho sakta hai. Naam `Authorization` bhi sahi hona chahiye.
 :::
 
 :::qa
-desk-40 production secret kyun nahi hai?
+Test token ko log mein kyun nahi likhta?
 ---
-desk-40 is page ka lesson token hai taaki compare ke paas ek value ho. Yeh kisi live store ki key nahi hai. Ise git pe asli secret ki tarah mat samjho, aur output mein mat likho. Agar value asli hoti to file history mein reh jaati. Lesson value chhoti isliye hai taaki koi use copy karke live na maane.
+Log share hota hai, aur token ki copy us share mein chali jaati hai. Assert ko status chahiye: 200 ya 401. Value source mein compare ke liye rehti hai. Output fence row ka naam aur status rakhta hai, token ka dump nahi. Yahi aadat live value pe bhi chalti hai. Header tha ya nahi, yeh report ke liye kaafi hai jab status saaf ho.
 :::

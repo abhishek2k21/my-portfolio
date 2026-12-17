@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Test Data — API Testing with Postman &amp; REST Assured" data-title-en="Test Data — API Testing with Postman &amp; REST Assured" data-desc-hi="Test data woh row hai jise check use karta hai. Har case apni row lata hai. Shared row agle case ko pehle case pe tika deti hai." data-desc-en="Test data is the row the check uses. Each case brings its own row. A shared row makes the next case depend on the first." data-chapter="true">
+<html lang="hi" data-title-hi="Test Data — API Testing with Postman &amp; REST Assured" data-title-en="Test Data — API Testing with Postman &amp; REST Assured" data-desc-hi="Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai." data-desc-en="Test data is the row REST Assured brings itself. The second test does not read the first test's id, because each row is its own card." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Test Data — API Testing with Postman &amp; REST Assured</title>
-  <meta name="description" content="Test data woh row hai jise check use karta hai. Har case apni row lata hai. Shared row agle case ko pehle case pe tika deti hai.">
+  <meta name="description" content="Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,177 +88,185 @@
       <h1><span class="lang-hi">Test Data</span><span class="lang-en">Test Data</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 9 of 10</p>
-      <p class="lede">Test data woh row hai jise check use karta hai. Har case apni row lata hai. Shared row agle case ko pehle case pe tika deti hai.</p>
+      <p class="lede">Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai.</p>
       <ul class="meta">
-        <li>7 min read</li>
-        <li><a class="tag" href="../../../search/?tag=test-data">test-data</a> <a class="tag" href="../../../search/?tag=rows">rows</a></li>
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=test-data">test-data</a> <a class="tag" href="../../../search/?tag=csvsource">csvsource</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-row-check-ke-andar-aati-hai-bahar-se-nahi">Row check ke andar aati hai, bahar se nahi</a></li><li><a href="#hi-do-rows-do-fees">Do rows, do fees</a></li><li><a href="#hi-shared-row-agla-case-chura-leti-hai">Shared row agla case chura leti hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-row-method-ke-argument-mein-aati-hai">Row method ke argument mein aati hai</a></li><li><a href="#hi-doosra-test-pehle-test-ka-id-kyun-nahi-padhta">Doosra test pehle test ka id kyun nahi padhta</a></li><li><a href="#hi-static-id-wala-shape-mat-chalao">Static id wala shape mat chalao</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Ek shared naam Meera pe pehla case pass ho jaata hai. Doosra case Asha expect karta hai aur wahi naam padh leta hai, phir fail ya jhootha pass aata hai. Row case ke saath aani chahiye. Meera fee 40 ek row hai, aur Asha fee 50 doosri row hai. Asli job mein doosra test pehle test ka data padh kar flaky ho jaata hai, isliye har call apna name aur apna fee laati hai.</p>
+<p>Ek shared id pe pehla test card banata hai aur doosra test wahi id padh leta hai. Pehla test skip ho to doosre ke paas id 0 ya purana number reh jaata hai. Phir GET galat card maangta hai, aur naam Asha ki jagah Meera aa jaati hai. Har row apna id, apna name, aur apna fee laati hai. Asli job mein shared id suite ko flaky bana deti hai, isliye doosra test pehle test ka id nahi padhta. Interviewer poochta hai ki order badalne se result kyun nahi badalna chahiye.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Test data woh row hai jise check compare karta hai. English mein ise test data kehte hain. Har case apni row lata hai. Shared row agle case ko pehle case pe tika deti hai. Is page pe pehli row Meera aur fee 40 hai. Doosri row Asha aur fee 50 hai. Dono alag calls hain, aur dono pass kehti hain. Doosra program doosre case ko pehle case ka naam Meera padhata hai, jab expected Asha hai, isliye line fail hai. Chhota example: do pass lines, phir ek fail. Build kisi server ko call nahi karti.</p>
+<p>Test data woh row hai jise check compare karta hai. English mein ise test data kehte hain. Har case apni row lata hai. Shared id agle case ko pehle case pe tika deta hai.</p>
+<p>Is page pe <code>@CsvSource</code> do rows deta hai. Pehli row id 1, name Meera, aur fee 40 hai. Doosri row id 2, name Asha, aur fee 50 hai. REST Assured har row pe <code>/cards/</code> usi id se padhti hai. Doosra test pehle test ke response se id nahi nikalta. Chhota example do cards aur do calls dikhata hai, aur static id nahi rakhta.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-row-check-ke-andar-aati-hai-bahar-se-nahi"><a href="#hi-row-check-ke-andar-aati-hai-bahar-se-nahi">Row check ke andar aati hai, bahar se nahi</a></h3>
-<p>Check ko name aur fee chahiye. Woh values call ke arguments hon to case khud complete hai. Aap <code>check(&quot;Meera&quot;, 40)</code> aur <code>check(&quot;Asha&quot;, 50)</code> ko alag chala sakte ho. Pehli call doosri ko nahi chhuti. Order badal bhi do to dono pass rehte hain, kyunki expected usi call ke andar hai. Shared variable ulta karta hai. Pehla case <code>saved</code> mein Meera likh deta hai. Doosra case <code>saved</code> padhta hai, apna Asha nahi. Expected Asha hai, actual Meera hai, result fail hai. Yahi dependence hai. Doosra case pehle case ke bina sach nahi bol sakta.</p>
-<p>Dependence isliye buri hai kyunki pehla case skip ho to doosra ka data gayab ho jaata hai. Ya pehla case naam badal de to doosra bina galti ke fail ho jaata hai. Report yeh kehti hai doosra test toota, asal mein data shared tha. Apni row is jhoot ko rokti hai. Har call wohi values laati hai jinpe uska assert likha hai.</p>
-<h3 id="hi-do-rows-do-fees"><a href="#hi-do-rows-do-fees">Do rows, do fees</a></h3>
-<p>Meera ka fee 40 hai. Asha ka fee 50 hai. Ek hi fee dono pe laga doge to doosra case pehle ka number padhega. Woh bhi shared data hai, sirf naam jaisa. Is page pe fee bhi argument hai. <code>check</code> pehle Meera aur 40 ko pass kehta hai, phir Asha aur 50 ko. Koi teesra combination pass nahi hai. Meera ke saath 50 fail hoga, kyunki woh row hai hi nahi. Program woh call nahi chalata. Do pass lines dikhati hain ki do complete rows hain.</p>
-<p>Static field <code>saved</code> doosre program mein pehle case ka naam hai. <code>runSecond</code> expected Asha rakhta hai aur <code>saved</code> se compare karta hai. Meera Asha nahi hai, isliye fail. Method Asha ko argument mein nahi leti. Wahi bug hai. Fix yeh hota ki doosra case <code>&quot;Asha&quot;</code> khud laaye, <code>saved</code> se na padhe. Pehla program wahi fix dikhata hai, doosra bug.</p>
-<h3 id="hi-shared-row-agla-case-chura-leti-hai"><a href="#hi-shared-row-agla-case-chura-leti-hai">Shared row agla case chura leti hai</a></h3>
-<p>Ek row tab theek hai jab ek hi case ho. Do cases hon to do rows hon. Loop ek array of rows chala sakta hai, har index apna name aur apna fee. Woh bhi apni row hai, shared scalar nahi. Is page pe loop nahi hai. Do seedhe calls hain, taaki aap dekh sako ki values call pe likhi hain. Class ka static naam un calls ke beech nahi hai.</p>
-<p>Build kisi server ko call nahi karti. Rows strings aur ints hain. Koi database inhe store nahi karta. Model yahi dikhata hai ki dependence code mein dikhti hai, network ke timing mein nahi. Asli suite mein shared row kabhi pass hoti hai aur kabhi fail, kyunki pehla test kabhi chalta hai kabhi nahi. Yahan fail fixed hai, taaki aap dependence ko ek line mein dekh sako.</p>
-<p>Fee bhi naam ki tarah case ka hissa hai. Meera ke saath 40 hai, Asha ke saath 50. Agar dono calls ek hi <code>fee</code> variable padhen jo pehle 40 tha aur baad mein kisi ne 50 kar diya, to pehla case doosri dafa fail ho jaayega bina apni galti ke. Isliye number bhi argument hai, class ka field nahi. Aap row ko ek saath likho: naam aur fee ek call mein. Aadhi row shared aur aadhi apni, yeh bhi dependence hai. Doosra program sirf naam share karta hai, fee nahi, taaki ek bug saaf dikhe. Pehla program dono hisson ko apna rakhta hai. Wahi aadat har nayi row pe lagu karo, chahe row teen ho ya chaar.</p>
-<table><thead><tr><th></th><th>Apni row</th><th>Shared row</th></tr></thead><tbody><tr><td>Kya hai</td><td>Case apna name aur fee laata hai</td><td>Doosra case pehle ka naam padhta hai</td></tr><tr><td>Syntax</td><td><code>check(&quot;Asha&quot;, 50)</code></td><td><code>saved</code> jo Meera hai</td></tr><tr><td>Kab use karo</td><td>Jab do cases alag hon</td><td>Kabhi nahi, jab doosra case ho</td></tr><tr><td>Speed ya memory</td><td>Do chhoti calls</td><td>Ek static, agla case uspe tika</td></tr><tr><td>Common pitfall</td><td>Dono fees ko ek number banana</td><td>Doosre case ko pehle ke naam pe pass kehna</td></tr></tbody></table>
-<p>Apni row chuno, kyunki doosra case pehle case ke skip hone pe bhi apna Asha rakhta hai. Shared row tab toot jaati hai jab pehla naam badal jaaye.</p>
+<h3 id="hi-row-method-ke-argument-mein-aati-hai"><a href="#hi-row-method-ke-argument-mein-aati-hai">Row method ke argument mein aati hai</a></h3>
+<p><code>@ParameterizedTest</code> method ko har row pe ek baar chalata hai. <code>@CsvSource</code> woh rows text mein rakhta hai. <code>&quot;1, Meera, 40&quot;</code> pehli row hai. <code>&quot;2, Asha, 50&quot;</code> doosri row hai. JUnit columns ko <code>int id</code>, <code>String name</code>, aur <code>int fee</code> mein baantta hai. Method ke andar <code>get(&quot;/cards/&quot; + id)</code> usi row ka card maangta hai. <code>body(&quot;name&quot;, equalTo(name))</code> usi row ka naam maangta hai. <code>body(&quot;fee&quot;, equalTo(fee))</code> usi row ka fee maangta hai.</p>
+<p>Arguments isliye hain kyunki expected usi call ke andar hai. Aap rows ka order badal do to har call phir bhi apna card check karti hai. Pehli row doosri ko chhuti nahi. Id 2 kabhi id 1 ki body nahi padhti. Yahi azadi flake rokti hai. Shared field ulta karta hai. Pehla test id ko static mein likh deta hai. Doosra test us static ko padhta hai. Pehla test chala hi nahi, to static 0 hota hai ya pichhli run ki value rehti hai. GET galat path pe chali jaati hai.</p>
+<h3 id="hi-doosra-test-pehle-test-ka-id-kyun-nahi-padhta"><a href="#hi-doosra-test-pehle-test-ka-id-kyun-nahi-padhta">Doosra test pehle test ka id kyun nahi padhta</a></h3>
+<p>Pehla test POST karke naya id pa sakta hai, jaise 17. Woh 17 sirf us response mein hai. Use <code>savedId</code> mein rakhoge to doosra test <code>get(&quot;/cards/&quot; + savedId)</code> karega. Doosra test akela chale to <code>savedId</code> khali hota hai. Suite ka order badle to doosra test pehle chal sakta hai, aur id abhi bani hi nahi. Pass bhi jhoot ho sakta hai. Aap card 1 check kar rahe ho jab row card 2 kehti hai, aur naam kebhi mil jaaye to green galat card ka hota hai.</p>
+<p>Fail bhi galat test ko blame karta hai. Report kehti hai doosra test toota, asal mein data pehle test ka tha. Apni row yeh blame rokti hai. Csv ki doosri line id 2 khud likhti hai. Use pehli line ke response ki zaroorat nahi hoti. Isliye doosra test pehle test ka id nahi padhta. Dono tests ek dusre ke bina sach bolte hain.</p>
+<p>Fee bhi row ka hissa hai. Meera ke saath 40 hai. Asha ke saath 50 hai. Ek hi <code>fee</code> field dono rows padhen to doosri row pehli ka number le aayegi. Woh bhi shared data hai. Number ko argument mein rakho, class ke field mein nahi rakhte. Aadhi row shared aur aadhi apni, yeh bhi dependence hai. Is page ki har row teen columns poori laati hai.</p>
+<h3 id="hi-static-id-wala-shape-mat-chalao"><a href="#hi-static-id-wala-shape-mat-chalao">Static id wala shape mat chalao</a></h3>
+<p>Galat shape do <code>@Test</code> methods rakhta hai. Pehla POST karta hai aur <code>extract().path(&quot;id&quot;)</code> se <code>savedId</code> bharta hai. Doosra us id pe GET karta hai aur naam Asha maangta hai, jab pehle card ka naam Meera tha. Do galtiyan ek saath hain. Id shared hai, aur expected doosre card ka hai. Csv shape in dono ko hata deta hai. Id, name, aur fee ek line mein hain. Koi extract doosre test ko khila nahi raha.</p>
+<p><code>extract</code> tab theek hai jab usi test ko id chahiye, jaise pehle POST karo aur usi method mein GET karo. Doosre test ko woh id mat do. Do methods ka shared static order pe tika hai. Parameterized method order pe nahi tikta. Yahi farak interview mein bolo. Runner methods ko alag alag chala sakta hai. Aapka data us order ke bina poora hona chahiye.</p>
+<table><thead><tr><th></th><th>Apni row</th><th>Shared id</th></tr></thead><tbody><tr><td>Kya hai</td><td>Har call apna id, name, aur fee laati hai</td><td>Doosra test pehle test ka id padhta hai</td></tr><tr><td>Syntax</td><td><code>@CsvSource</code> ki alag line</td><td><code>static int savedId</code></td></tr><tr><td>Kab use karo</td><td>Jab do cards alag hon</td><td>Kabhi nahi, jab doosra test ho</td></tr><tr><td>Speed ya memory</td><td>Ek method, do chhoti calls</td><td>Ek static, agla test uspe tika</td></tr><tr><td>Common pitfall</td><td>Dono fees ko ek number banana</td><td>Akela chalne pe purana id padh lena</td></tr></tbody></table>
+<p>Apni row chuno, kyunki doosra test pehle test ke skip hone pe bhi id 2 rakhta hai. Shared id tab tootti hai jab pehla test na chale.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program do alag rows chalata hai. Output se pehle guess karo: dono lines pass hongi ya koi fail.</p>
-<figure class="code"><figcaption><span>OwnRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OwnRows {
-    <span class="tok-k">static</span> String check(String name, <span class="tok-k">int</span> fee) {
-        <span class="tok-k">if</span> (name.equals(<span class="tok-s">&quot;Meera&quot;</span>) &amp;&amp; fee == <span class="tok-n">40</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">if</span> (name.equals(<span class="tok-s">&quot;Asha&quot;</span>) &amp;&amp; fee == <span class="tok-n">50</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
+<p><code>@CsvSource</code> do cards deta hai. Har row apni GET chalati hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// each case brings its own row</span>
-        System.out.println(check(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
-        System.out.println(check(<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-n">50</span>));
+<span class="tok-k">import</span> org.junit.jupiter.params.ParameterizedTest;
+<span class="tok-k">import</span> org.junit.jupiter.params.provider.CsvSource;
+
+<span class="tok-k">class</span> CardRowsTest {
+    <span class="tok-a">@ParameterizedTest</span>
+    <span class="tok-a">@CsvSource</span>({
+        <span class="tok-s">&quot;1, Meera, 40&quot;</span>,
+        <span class="tok-s">&quot;2, Asha, 50&quot;</span>
+    })
+    <span class="tok-k">void</span> eachRowIsItsOwnCard(<span class="tok-k">int</span> id, String name, <span class="tok-k">int</span> fee) {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/&quot;</span> + id)
+            .then().statusCode(<span class="tok-n">200</span>)
+                .body(<span class="tok-s">&quot;name&quot;</span>, equalTo(name))
+                .body(<span class="tok-s">&quot;fee&quot;</span>, equalTo(fee));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass</code></pre></figure>
-<p>Pehli call Meera aur 40 hai, isliye pass. Doosri call Asha aur 50 hai, isliye pass. Dono rows alag hain. Build kisi server ko call nahi karti.</p>
-<p>Doosra program doosre case ko pehle case ka naam padhata hai. Output se pehle guess karo: pass aayega ya fail.</p>
-<figure class="code"><figcaption><span>SharedName.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SharedName {
-    <span class="tok-k">static</span> String saved = <span class="tok-s">&quot;Meera&quot;</span>;
+<p>Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>row 1 name Meera fee 40
+row 2 name Asha fee 50</code></pre></figure>
+<p>Pehli call path <code>/cards/1</code> padhti hai aur Meera ke saath fee 40 milati hai. Doosri call path <code>/cards/2</code> padhti hai aur Asha ke saath fee 50 milati hai. Doosri call pehli call ka id nahi janti. Order ulat do to bhi har path apni row se banta hai.</p>
+<p>Galat shape doosre test ko pehle test ka id deta hai. Ise mat chalao.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">static</span> <span class="tok-k">int</span> savedId;
 
-    <span class="tok-k">static</span> String runSecond() {
-        String expected = <span class="tok-s">&quot;Asha&quot;</span>;
-        <span class="tok-k">if</span> (saved.equals(expected)) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
+<span class="tok-a">@Test</span>
+<span class="tok-k">void</span> createsFirstCard() {
+    savedId = given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+        .contentType(<span class="tok-s">&quot;application/json&quot;</span>)
+        .body(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>)
+        .<span class="tok-k">when</span>().post(<span class="tok-s">&quot;/cards&quot;</span>)
+        .then().statusCode(<span class="tok-n">201</span>)
+        .extract().path(<span class="tok-s">&quot;id&quot;</span>);
+}
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the second case reads the first case's name</span>
-        System.out.println(runSecond());
-    }
+<span class="tok-a">@Test</span>
+<span class="tok-k">void</span> readsWhatTheFirstTestSaved() {
+    given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+        .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/&quot;</span> + savedId)
+        .then().body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Asha&quot;</span>));
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
-<p><code>saved</code> Meera hai aur expected Asha hai. Doosra case pehle ka naam padhta hai, isliye fail. Apna Asha argument mein aata hi nahi. Yahi dependence hai.</p>
-<p>Khud try karo. Doosra case <code>saved</code> padhe aur expected Asha ho. Result kya hai? Asha ko apni call mein bhejo to pehla program kya kehta hai?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Shared read pe result fail hai, kyunki Meera Asha nahi hai. Apni call <code>check(&quot;Asha&quot;, 50)</code> pass kehti hai, kyunki row usi call mein hai. Doosra case pehle case ke naam pe nahi tikna chahiye.</p></div></details>
+<p><code>readsWhatTheFirstTestSaved</code> tab chalti hai jab <code>createsFirstCard</code> pehle <code>savedId</code> bhar de. Akela chale to path galat id pe jaata hai. Expected Asha hai, jabki pehle POST ne Meera banaya. Doosra test pehle test ka id isliye nahi padhna chahiye.</p>
+<p>Khud try karo. Doosri row id 2 aur name Asha hai. Woh pehli row ka id 1 kyun nahi leti?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Id 2 usi <code>@CsvSource</code> line mein likha hai. Method <code>get(&quot;/cards/&quot; + id)</code> argument se path banata hai, static se nahi banata. Pehli row skip ho to doosri row phir bhi id 2 rakhti hai. Shared <code>savedId</code> yeh nahi kar pata.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Doosre case ko pehle case ka static naam padhane dena.</li><li>Meera aur Asha ke liye ek hi fee rakhna.</li><li>Shared row ke fail ko doosre test ki galti kehna, jab data pehle case ka hai.</li><li>Ek hi case ki row ko do cases ke liye kaafi maan lena.</li><li>Rows ko server se maangna. Build kisi server ko call nahi karti.</li></ul>
+<ul><li>Doosre test ko <code>savedId</code> se pehle test ka id padhane dena.</li><li>Meera aur Asha ke liye ek hi fee rakhna.</li><li>Shared id ke fail ko doosre test ki galti kehna, jab data pehle test ka hai.</li><li><code>extract().path(&quot;id&quot;)</code> ko doosre test tak pahuncha dena.</li><li>Row ka order badalne ko result ka badalna samajhna, jab har row poori ho.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Row.</strong> Test data woh name aur fee hai jise check compare karta hai.</li><li><strong>Apni row.</strong> Meera fee 40 aur Asha fee 50 do alag calls hain, dono pass.</li><li><strong>Shared.</strong> Doosra case pehle ka naam Meera padhe to expected Asha pe fail hai.</li><li><strong>Dependence.</strong> Pehla case skip ho to doosre ke paas apna data nahi bachta.</li><li><strong>Model.</strong> Values arguments hain. Build kisi server ko call nahi karti.</li></ul>
-<p>Agla chapter API Contracts hai. Wahan fields aur allowed values aate hain jinpe client tikta hai.</p>
+<ul><li><strong>Row.</strong> Test data id, name, aur fee hai jo <code>@CsvSource</code> har call ko deta hai.</li><li><strong>Do cards.</strong> Id 1 Meera fee 40 hai, aur id 2 Asha fee 50 hai. Dono apni GET hain.</li><li><strong>Id mat lo.</strong> Doosra test pehle test ka id nahi padhta, kyunki akela chalne pe woh id gayab hoti hai.</li><li><strong>Poori line.</strong> Fee bhi argument hai, class ka field nahi hota.</li><li><strong>Order.</strong> Rows ka order badalne se path nahi badalta, kyunki id usi line mein hai.</li></ul>
+<p>Agla chapter API Contracts hai. Wahan required keys aur state ki allowed list aati hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li>Meera fee 40 aur Asha fee 50 pe kaun si lines aati hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono lines pass hain. Pehli row Meera aur 40 hai. Doosri row Asha aur 50 hai. Har call apni values laati hai. Ek shared naam unke beech nahi hai.</p></div></details>
-<ol start="2"><li>Doosra case pehle case ka naam Meera padhe aur expected Asha ho, to result kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Result fail hai. <code>saved</code> Meera hai aur expected Asha hai. Doosra case apna naam nahi laaya. Fix <code>check(&quot;Asha&quot;, 50)</code> jaisi apni row hai. Shared field dependence banati hai.</p></div></details>
+<ol><li><code>@CsvSource</code> ki doosri row kaun sa path padhti hai, aur kaun sa naam maangti hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Path <code>/cards/2</code> hai, kyunki id 2 hai. Naam Asha hai aur fee 50 hai. <code>equalTo(name)</code> aur <code>equalTo(fee)</code> usi row ke arguments se aate hain. Pehli row ka id 1 is call mein nahi aata.</p></div></details>
+<ol start="2"><li><code>savedId</code> pehle test se aaye aur doosra test use padhe. Akela doosra test kya galat karta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Uske paas apna id nahi hota. Static 0 ho sakta hai ya purani run ki value ho sakti hai. GET galat card maangti hai. Expected Asha tab bhi pehle card ke Meera se mil sakta hai, ya path toot sakta hai. Row apna id khud laati hai, isliye yeh dependence nahi chahiye.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Test data kya hai?</summary><div class="qa__a prose"><p>Test data woh row hai jise check compare karta hai. Is page pe ek row Meera aur fee 40 hai, doosri Asha aur fee 50 hai. Har case apni row lata hai. Shared row agle case ko pehle case pe tika deti hai. Build kisi server ko call nahi karti. Values arguments hain.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Do alag rows pass kyun kehti hain?</summary><div class="qa__a prose"><p>Pehli call name Meera aur fee 40 compare karti hai, jo usi row ke expected hain. Doosri call Asha aur 50 compare karti hai. Dono complete hain, isliye dono pass hain. Order badalne se result nahi badalta, kyunki koi call doosri ka static nahi padhti.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Shared naam fail kyun karta hai?</summary><div class="qa__a prose"><p>Pehla case naam Meera <code>saved</code> mein chhod deta hai. Doosra case expected Asha rakhta hai aur <code>saved</code> padhta hai. Meera Asha nahi hai, isliye result fail hai. Doosra case apna argument nahi laaya. Report doosre test ko blame karti hai, jab data pehle case ka tha.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Pehla case skip ho to shared row kya karti hai?</summary><div class="qa__a prose"><p>Doosre case ke paas apna naam nahi hota, kyunki woh pehle case ka static padhta hai. Skip pe data gayab ho sakta hai, ya purana naam reh sakta hai. Apni row is dependence ko hata deti hai. <code>check(&quot;Asha&quot;, 50)</code> pehle case ke bina bhi Asha rakhta hai.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>Test data REST Assured ke saath kaise aata hai?</summary><div class="qa__a prose"><p><code>@CsvSource</code> har row ko text mein rakhta hai, aur <code>@ParameterizedTest</code> method ko us row pe ek baar chalata hai. Is page pe pehli row id 1, Meera, fee 40 hai. Doosri row id 2, Asha, fee 50 hai. <code>get(&quot;/cards/&quot; + id)</code> usi id ko path mein lagata hai. Body matchers usi name aur fee ko maangte hain. Koi static id beech mein nahi hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Doosra test pehle test ka id kyun nahi padhta?</summary><div class="qa__a prose"><p>Pehle test ka id tab banta hai jab pehla test chalta hai. Use <code>savedId</code> mein rakhoge to doosra test us field pe tik jaata hai. Doosra test akela chale to id gayab hota hai ya purana hota hai. GET galat card check karti hai. Pass jhoot ho sakta hai, kyunki aap card 1 padh rahe ho aur row card 2 kehti hai. Csv ki line id khud likhti hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Fee alag column kyun hai?</summary><div class="qa__a prose"><p>Meera ka fee 40 hai aur Asha ka fee 50 hai. Ek shared number doosri row ko pehli ka fee de deta hai. Woh bhi dependence hai, sirf id jaisi. <code>equalTo(fee)</code> argument padhta hai, class ka field nahi hota. Aadhi row apni aur aadhi shared, yeh bhi flake hai. Har line teen columns poori rakhti hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary><code>extract().path(&quot;id&quot;)</code> kab theek hai?</summary><div class="qa__a prose"><p>Woh usi test mein theek hai jab POST aur GET ek hi method mein hon. Doosre test ko woh id mat do. Do <code>@Test</code> methods ka static order pe tikta hai, aur runner order badal sakta hai. Parameterized row order ke bina poori rehti hai. Shared id wala doosra test naam Asha maangta hai us card pe jo Meera ka ho sakta hai.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../negative-cases/"><span>Pichla</span><strong>Negative API Cases</strong></a><a class="pager__next" href="../contracts/"><span>Agla</span><strong>API Contracts</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 9 of 10</p>
-      <p class="lede">Test data is the row the check uses. Each case brings its own row. A shared row makes the next case depend on the first.</p>
+      <p class="lede">Test data is the row REST Assured brings itself. The second test does not read the first test's id, because each row is its own card.</p>
       <ul class="meta">
         <li>8 min read</li>
-        <li><a class="tag" href="../../../search/?tag=test-data">test-data</a> <a class="tag" href="../../../search/?tag=rows">rows</a></li>
+        <li><a class="tag" href="../../../search/?tag=test-data">test-data</a> <a class="tag" href="../../../search/?tag=csvsource">csvsource</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-row-arrives-inside-the-check-not-from-outside">The row arrives inside the check, not from outside</a></li><li><a href="#en-two-rows-two-fees">Two rows, two fees</a></li><li><a href="#en-a-shared-row-steals-the-next-case">A shared row steals the next case</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-row-arrives-as-method-arguments">The row arrives as method arguments</a></li><li><a href="#en-why-the-second-test-must-not-read-the-first-tests-id">Why the second test must not read the first test's id</a></li><li><a href="#en-do-not-run-the-static-id-shape">Do not run the static-id shape</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>A shared name Meera lets the first case pass. The second case expects Asha and reads that same name, so you get a fail or a false pass. The row should arrive with the case. Meera with fee 40 is one row, and Asha with fee 50 is the second row. Where you'll see this in a real job: the next test reads the first test's data and becomes flaky, so each call brings its own name and its own fee.</p>
+<p>On one shared id the first test creates a card and the second test reads that same id. If the first test is skipped, the second test is left with id 0 or an old number. The GET then asks for the wrong card, and Meera arrives where Asha was required. Each row brings its own id, its own name, and its own fee. Where you'll see this in a real job, a shared id makes the suite flaky, so the second test does not read the first test's id. An interviewer asks why a change in order should not change the result.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>Test data is the row the check compares. The English term is test data. Each case brings its own row. A shared row makes the next case depend on the first. On this page the first row is Meera and fee 40. The second row is Asha and fee 50. They are separate calls, and both say pass. The second program makes the second case read the first case's name Meera, while the expected name is Asha, so the line is fail. Tiny example: two pass lines, then one fail. The build does not call a server.</p>
+<p>Test data is the row the check compares. The English term is test data. Each case brings its own row. A shared id makes the next case depend on the first case.</p>
+<p>On this page <code>@CsvSource</code> supplies two rows. The first row is id 1, name Meera, and fee 40. The second row is id 2, name Asha, and fee 50. REST Assured reads <code>/cards/</code> plus that id on every row. The second test does not pull an id out of the first test's response. A small example: two cards, two calls, and no static id.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-row-arrives-inside-the-check-not-from-outside"><a href="#en-the-row-arrives-inside-the-check-not-from-outside">The row arrives inside the check, not from outside</a></h3>
-<p>The check needs a name and a fee. If those values are arguments, the case is complete on its own. You can run <code>check(&quot;Meera&quot;, 40)</code> and <code>check(&quot;Asha&quot;, 50)</code> apart. The first call does not touch the second. If you swap the order, both still pass, because the expected values live inside that call. A shared variable does the opposite. The first case writes Meera into <code>saved</code>. The second case reads <code>saved</code>, not its own Asha. The expected name is Asha, the actual name is Meera, and the result is fail. That is the dependence. The second case cannot tell the truth without the first.</p>
-<p>Dependence is a problem because a skipped first case leaves the second with no data. Or the first case changes the name and the second fails without a bug of its own. The report says the second test broke, while the data was shared. An own row stops that lie. Each call brings the values its assert is written against.</p>
-<h3 id="en-two-rows-two-fees"><a href="#en-two-rows-two-fees">Two rows, two fees</a></h3>
-<p>Meera's fee is 40. Asha's fee is 50. If you put one fee on both, the second case reads the first case's number. That is shared data too, the same shape as a shared name. On this page the fee is also an argument. <code>check</code> says pass for Meera and 40, then pass for Asha and 50. No third combination is a pass. Meera with 50 would fail, because that row does not exist. The program does not run that call. The two pass lines show two complete rows.</p>
-<p>The static field <code>saved</code> in the second program is the first case's name. <code>runSecond</code> keeps the expected name Asha and compares it with <code>saved</code>. Meera is not Asha, so the result is fail. The method does not take Asha as an argument. That is the bug. The fix is that the second case brings <code>&quot;Asha&quot;</code> itself and does not read <code>saved</code>. The first program shows that fix. The second shows the bug.</p>
-<h3 id="en-a-shared-row-steals-the-next-case"><a href="#en-a-shared-row-steals-the-next-case">A shared row steals the next case</a></h3>
-<p>One row is fine when there is one case. Two cases need two rows. A loop can walk an array of rows, and each index keeps its own name and its own fee. That is still an own row, not a shared scalar. This page has no loop. There are two direct calls, so you can see the values written on the call. A static name on the class does not sit between those calls.</p>
-<p>The build does not call a server. The rows are strings and ints. No database stores them. The model shows that the dependence is visible in the code, not in network timing. In a real suite a shared row sometimes passes and sometimes fails, because the first test sometimes runs and sometimes does not. Here the fail is fixed, so you can see the dependence on one line.</p>
-<p>The fee belongs to the case in the same way the name does. Meera stays with 40, and Asha stays with 50. If both calls read one <code>fee</code> field that starts at 40 and later becomes 50, the first case fails on the next run without a bug of its own. That is why the number is an argument, not a field on the class. Write the row together: name and fee in one call. Half shared and half owned is still dependence. The second program shares only the name, so one bug stays easy to see. The first program keeps both parts on the call.</p>
-<table><thead><tr><th></th><th>Own row</th><th>Shared row</th></tr></thead><tbody><tr><td>What it is</td><td>The case brings its own name and fee</td><td>The second case reads the first name</td></tr><tr><td>Syntax</td><td><code>check(&quot;Asha&quot;, 50)</code></td><td><code>saved</code>, which is Meera</td></tr><tr><td>When to use</td><td>When two cases differ</td><td>Not when a second case exists</td></tr><tr><td>Speed or memory</td><td>Two small calls</td><td>One static the next case depends on</td></tr><tr><td>Common pitfall</td><td>Using one fee for both rows</td><td>Calling the second case a pass on the first name</td></tr></tbody></table>
-<p>Pick an own row, because the second case still has Asha when the first case is skipped. A shared row breaks when the first name changes.</p>
+<h3 id="en-the-row-arrives-as-method-arguments"><a href="#en-the-row-arrives-as-method-arguments">The row arrives as method arguments</a></h3>
+<p><code>@ParameterizedTest</code> runs the method once per row. <code>@CsvSource</code> keeps those rows as text. <code>&quot;1, Meera, 40&quot;</code> is the first row. <code>&quot;2, Asha, 50&quot;</code> is the second row. JUnit splits the columns into <code>int id</code>, <code>String name</code>, and <code>int fee</code>. Inside the method, <code>get(&quot;/cards/&quot; + id)</code> asks for that row's card. <code>body(&quot;name&quot;, equalTo(name))</code> asks for that row's name. <code>body(&quot;fee&quot;, equalTo(fee))</code> asks for that row's fee.</p>
+<p>The arguments exist because the expected value is inside the same call. Change the order of the rows and each call still checks its own card. The first row does not touch the second. Id 2 never reads the body of id 1. That independence stops the flake. A shared field does the opposite. The first test writes the id into a static field. The second test reads that static field. If the first test never ran, the static is 0 or it still holds the value from the previous run. The GET goes to the wrong path.</p>
+<h3 id="en-why-the-second-test-must-not-read-the-first-tests-id"><a href="#en-why-the-second-test-must-not-read-the-first-tests-id">Why the second test must not read the first test's id</a></h3>
+<p>The first test can POST and receive a new id, such as 17. That 17 exists only in that response. If you keep it in <code>savedId</code>, the second test calls <code>get(&quot;/cards/&quot; + savedId)</code>. If the second test runs alone, <code>savedId</code> is empty. If the suite order changes, the second test can run first, and the id does not exist yet. A pass can be a lie too. You are checking card 1 while the row says card 2, and if the name happens to match, the green belongs to the wrong card.</p>
+<p>A fail also blames the wrong test. The report says the second test broke, when the data belonged to the first test. Its own row stops that blame. The second line of the csv writes id 2 itself. It does not need the first line's response. That is why the second test does not read the first test's id. Both tests tell the truth without each other.</p>
+<p>The fee is part of the row too. Meera comes with 40. Asha comes with 50. If both rows read one <code>fee</code> field, the second row picks up the first row's number. That is shared data as well. Keep the number in the argument, not in a field of the class. Half a row shared and half a row owned is still a dependency. Every row on this page brings all three columns.</p>
+<h3 id="en-do-not-run-the-static-id-shape"><a href="#en-do-not-run-the-static-id-shape">Do not run the static-id shape</a></h3>
+<p>The wrong shape keeps two <code>@Test</code> methods. The first POSTs and fills <code>savedId</code> with <code>extract().path(&quot;id&quot;)</code>. The second GETs that id and asks for the name Asha, while the first card was named Meera. Two mistakes sit together. The id is shared, and the expected value belongs to the other card. The csv shape removes both. Id, name, and fee are on one line. No extract feeds the second test.</p>
+<p><code>extract</code> is fine when the same test needs the id, such as a POST and a GET in one method. Do not hand that id to another test. A static shared by two methods depends on order. A parameterized method does not. Say that difference in the interview. The runner can run methods separately. Your data has to be complete without that order.</p>
+<table><thead><tr><th></th><th>Own row</th><th>Shared id</th></tr></thead><tbody><tr><td>What it is</td><td>Each call brings its own id, name, and fee</td><td>The second test reads the first test's id</td></tr><tr><td>Syntax</td><td>A separate <code>@CsvSource</code> line</td><td><code>static int savedId</code></td></tr><tr><td>When to use</td><td>When the two cards differ</td><td>Not when a second test exists</td></tr><tr><td>Speed or memory</td><td>One method, two short calls</td><td>One static, and the next test depends on it</td></tr><tr><td>Common pitfall</td><td>Turning both fees into one number</td><td>Reading an old id when the test runs alone</td></tr></tbody></table>
+<p>Pick the own row, because the second test still has id 2 when the first test is skipped. A shared id breaks when the first test does not run.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program runs two separate rows. Before the output, guess whether both lines pass or one fails.</p>
-<figure class="code"><figcaption><span>OwnRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OwnRows {
-    <span class="tok-k">static</span> String check(String name, <span class="tok-k">int</span> fee) {
-        <span class="tok-k">if</span> (name.equals(<span class="tok-s">&quot;Meera&quot;</span>) &amp;&amp; fee == <span class="tok-n">40</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">if</span> (name.equals(<span class="tok-s">&quot;Asha&quot;</span>) &amp;&amp; fee == <span class="tok-n">50</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
+<p><code>@CsvSource</code> supplies two cards. Each row runs its own GET.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// each case brings its own row</span>
-        System.out.println(check(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
-        System.out.println(check(<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-n">50</span>));
+<span class="tok-k">import</span> org.junit.jupiter.params.ParameterizedTest;
+<span class="tok-k">import</span> org.junit.jupiter.params.provider.CsvSource;
+
+<span class="tok-k">class</span> CardRowsTest {
+    <span class="tok-a">@ParameterizedTest</span>
+    <span class="tok-a">@CsvSource</span>({
+        <span class="tok-s">&quot;1, Meera, 40&quot;</span>,
+        <span class="tok-s">&quot;2, Asha, 50&quot;</span>
+    })
+    <span class="tok-k">void</span> eachRowIsItsOwnCard(<span class="tok-k">int</span> id, String name, <span class="tok-k">int</span> fee) {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/&quot;</span> + id)
+            .then().statusCode(<span class="tok-n">200</span>)
+                .body(<span class="tok-s">&quot;name&quot;</span>, equalTo(name))
+                .body(<span class="tok-s">&quot;fee&quot;</span>, equalTo(fee));
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pass
-pass</code></pre></figure>
-<p>The first call is Meera and 40, so it is pass. The second call is Asha and 50, so it is pass. The rows are separate. The build does not call a server.</p>
-<p>The second program makes the second case read the first case's name. Before the output, guess whether the line is pass or fail.</p>
-<figure class="code"><figcaption><span>SharedName.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SharedName {
-    <span class="tok-k">static</span> String saved = <span class="tok-s">&quot;Meera&quot;</span>;
+<p>The result below is a sample, and this page does not call a server.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>row 1 name Meera fee 40
+row 2 name Asha fee 50</code></pre></figure>
+<p>The first call reads the path <code>/cards/1</code> and matches Meera with fee 40. The second call reads the path <code>/cards/2</code> and matches Asha with fee 50. The second call does not know the first call's id. Reverse the order and each path is still built from its own row.</p>
+<p>The wrong shape gives the second test the first test's id. Do not run it.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">static</span> <span class="tok-k">int</span> savedId;
 
-    <span class="tok-k">static</span> String runSecond() {
-        String expected = <span class="tok-s">&quot;Asha&quot;</span>;
-        <span class="tok-k">if</span> (saved.equals(expected)) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
+<span class="tok-a">@Test</span>
+<span class="tok-k">void</span> createsFirstCard() {
+    savedId = given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+        .contentType(<span class="tok-s">&quot;application/json&quot;</span>)
+        .body(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>)
+        .<span class="tok-k">when</span>().post(<span class="tok-s">&quot;/cards&quot;</span>)
+        .then().statusCode(<span class="tok-n">201</span>)
+        .extract().path(<span class="tok-s">&quot;id&quot;</span>);
+}
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the second case reads the first case's name</span>
-        System.out.println(runSecond());
-    }
+<span class="tok-a">@Test</span>
+<span class="tok-k">void</span> readsWhatTheFirstTestSaved() {
+    given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+        .<span class="tok-k">when</span>().get(<span class="tok-s">&quot;/cards/&quot;</span> + savedId)
+        .then().body(<span class="tok-s">&quot;name&quot;</span>, equalTo(<span class="tok-s">&quot;Asha&quot;</span>));
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
-<p><code>saved</code> is Meera and the expected name is Asha. The second case reads the first name, so the line is fail. Its own Asha never arrives as an argument. That is the dependence.</p>
-<p>Try it yourself. The second case reads <code>saved</code> and the expected name is Asha. What is the result? If you send Asha on its own call, what does the first program say?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The shared read is fail, because Meera is not Asha. The own call <code>check(&quot;Asha&quot;, 50)</code> says pass, because the row is inside that call. The second case should not depend on the first case's name.</p></div></details>
+<p><code>readsWhatTheFirstTestSaved</code> runs only after <code>createsFirstCard</code> has filled <code>savedId</code>. Alone, the path goes to the wrong id. Expected is Asha, while the first POST created Meera. The second test must not read the first test's id.</p>
+<p>Try it yourself. The second row is id 2 and the name Asha. Why does it not take id 1 from the first row?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Id 2 is written on that same <code>@CsvSource</code> line. The method builds <code>get(&quot;/cards/&quot; + id)</code> from the argument, not from a static field. If the first row is skipped, the second row still has id 2. A shared <code>savedId</code> cannot do that.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Letting the second case read the first case's static name.</li><li>Keeping one fee for both Meera and Asha.</li><li>Calling a shared-row fail a bug in the second test, when the data belongs to the first case.</li><li>Treating one case's row as enough for two cases.</li><li>Asking a server for the rows. The build does not call a server.</li></ul>
+<ul><li>Letting the second test read the first test's id from <code>savedId</code>.</li><li>Keeping one fee for both Meera and Asha.</li><li>Blaming the second test for a shared-id fail, when the data belonged to the first test.</li><li>Passing <code>extract().path(&quot;id&quot;)</code> across to the second test.</li><li>Treating a change in row order as a change in the result, when each row is complete.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Row.</strong> Test data is the name and fee the check compares.</li><li><strong>Own row.</strong> Meera with fee 40 and Asha with fee 50 are two calls, and both pass.</li><li><strong>Shared.</strong> If the second case reads the first name Meera, expected Asha is a fail.</li><li><strong>Dependence.</strong> If the first case is skipped, the second has no data of its own.</li><li><strong>Model.</strong> The values are arguments. The build does not call a server.</li></ul>
-<p>The next chapter is API Contracts. The fields and the allowed values the client relies on come there.</p>
+<ul><li><strong>Row.</strong> Test data is the id, the name, and the fee that <code>@CsvSource</code> gives each call.</li><li><strong>Two cards.</strong> Id 1 is Meera with fee 40, and id 2 is Asha with fee 50. Each has its own GET.</li><li><strong>Do not take the id.</strong> The second test does not read the first test's id, because that id is missing when the test runs alone.</li><li><strong>Full line.</strong> The fee is an argument too, not a field of the class.</li><li><strong>Order.</strong> Changing row order does not change the path, because the id is on that line.</li></ul>
+<p>The next chapter is API Contracts. Required keys and the allowed list of states come there.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>Which lines arrive for Meera with fee 40 and Asha with fee 50?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Both lines are pass. The first row is Meera and 40. The second row is Asha and 50. Each call brings its own values. There is no shared name between them.</p></div></details>
-<ol start="2"><li>What is the result when the second case reads the first case's name Meera and the expected name is Asha?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The result is fail. <code>saved</code> is Meera and the expected name is Asha. The second case did not bring its own name. The fix is an own row such as <code>check(&quot;Asha&quot;, 50)</code>. A shared field creates the dependence.</p></div></details>
+<ol><li>Which path does the second <code>@CsvSource</code> row read, and which name does it ask for?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The path is <code>/cards/2</code>, because the id is 2. The name is Asha and the fee is 50. <code>equalTo(name)</code> and <code>equalTo(fee)</code> come from that row's arguments. The first row's id 1 does not enter this call.</p></div></details>
+<ol start="2"><li><code>savedId</code> comes from the first test and the second test reads it. What does the second test get wrong when it runs alone?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It has no id of its own. The static can be 0, or it can hold a value from an old run. The GET asks for the wrong card. Expected Asha can still meet Meera from the first card, or the path can break. A row brings its own id, so this dependency is not wanted.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is test data?</summary><div class="qa__a prose"><p>Test data is the row the check compares. On this page one row is Meera and fee 40, and the other is Asha and fee 50. Each case brings its own row. A shared row makes the next case depend on the first. The build does not call a server. The values are arguments.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why do two separate rows both say pass?</summary><div class="qa__a prose"><p>The first call compares the name Meera and the fee 40, which are the expected values of that row. The second call compares Asha and 50. Both are complete, so both pass. Changing the order does not change the result, because neither call reads the other's static field.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does a shared name fail?</summary><div class="qa__a prose"><p>The first case leaves the name Meera in <code>saved</code>. The second case keeps the expected name Asha and reads <code>saved</code>. Meera is not Asha, so the result is fail. The second case did not bring its own argument. The report blames the second test, while the data belonged to the first case.</p></div></details>
-<details class="note qa" id="en-q4"><summary>What does a shared row do when the first case is skipped?</summary><div class="qa__a prose"><p>The second case has no name of its own, because it reads the first case's static field. On a skip the data can be absent, or an old name can remain. An own row removes that dependence. <code>check(&quot;Asha&quot;, 50)</code> still has Asha without the first case.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>How does test data arrive with REST Assured?</summary><div class="qa__a prose"><p><code>@CsvSource</code> keeps each row as text, and <code>@ParameterizedTest</code> runs the method once on that row. On this page the first row is id 1, Meera, and fee 40. The second row is id 2, Asha, and fee 50. <code>get(&quot;/cards/&quot; + id)</code> puts that id on the path. The body matchers ask for that same name and fee. There is no static id in between.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why must the second test not read the first test's id?</summary><div class="qa__a prose"><p>The first test's id exists only when the first test runs. If you keep it in <code>savedId</code>, the second test depends on that field. When the second test runs alone, the id is missing or old. The GET checks the wrong card. A pass can be a lie, because you are reading card 1 while the row says card 2. The csv line writes the id itself.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is the fee its own column?</summary><div class="qa__a prose"><p>Meera's fee is 40 and Asha's fee is 50. One shared number gives the second row the first row's fee. That is a dependency too, the same kind as the id. <code>equalTo(fee)</code> reads the argument, not a field of the class. Half a row owned and half shared is still a flake. Each line keeps all three columns.</p></div></details>
+<details class="note qa" id="en-q4"><summary>When is <code>extract().path(&quot;id&quot;)</code> fine?</summary><div class="qa__a prose"><p>It is fine inside the same test when the POST and the GET share one method. Do not hand that id to another test. A static shared by two <code>@Test</code> methods depends on order, and the runner can change that order. A parameterized row stays complete without the order. The shared-id second test asks for the name Asha on a card that may belong to Meera.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../negative-cases/"><span>Previous</span><strong>Negative API Cases</strong></a><a class="pager__next" href="../contracts/"><span>Next</span><strong>API Contracts</strong></a></nav>
     </div>

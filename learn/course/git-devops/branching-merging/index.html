@@ -120,7 +120,6 @@
 <figure class="code"><figcaption><span>merge-feature.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git switch main
 git merge --no-ff feature/menu
 git log --oneline --graph --decorate -3</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Switched to branch 'main'
 Merge made by the 'ort' strategy.
  menu.txt | 1 +
@@ -130,9 +129,8 @@ Merge made by the 'ort' strategy.
 | * a1b2c3d (feature/menu) Add dal
 |/
 * c7d8e9f Start order service</code></pre></figure>
-<p><code>--ff-only</code> tab fail hota hai jab dono branches alag commits rakhein. Neeche ka text example output hai, live server nahi.</p>
+<p><code>--ff-only</code> tab fail hota hai jab dono branches alag commits rakhein. </p>
 <figure class="code"><figcaption><span>ff-only.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git merge --ff-only feature/menu</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fatal: Not possible to fast-forward, aborting.</code></pre></figure>
 <p>Pehla output naya merge commit dikhata hai, do parents ke saath. Doosra output commit nahi banata. Fast-forward possible na ho to command ruk jaati hai.</p>
 <p>Khud try karo. Fast-forward pe naya commit kyun nahi banta, aur <code>-d</code> aur <code>-D</code> mein kya farq hai?</p>
@@ -189,7 +187,6 @@ Merge made by the 'ort' strategy.
 <figure class="code"><figcaption><span>merge-feature.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git switch main
 git merge --no-ff feature/menu
 git log --oneline --graph --decorate -3</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Switched to branch 'main'
 Merge made by the 'ort' strategy.
  menu.txt | 1 +
@@ -199,9 +196,8 @@ Merge made by the 'ort' strategy.
 | * a1b2c3d (feature/menu) Add dal
 |/
 * c7d8e9f Start order service</code></pre></figure>
-<p><code>--ff-only</code> fails when the two branches hold different commits. The text below is example output, not a live server.</p>
+<p><code>--ff-only</code> fails when the two branches hold different commits. </p>
 <figure class="code"><figcaption><span>ff-only.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>git merge --ff-only feature/menu</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fatal: Not possible to fast-forward, aborting.</code></pre></figure>
 <p>The first output shows a new merge commit with two parents. The second output writes no commit. If a fast-forward is not possible, the command stops.</p>
 <p>Try it yourself. Why does a fast-forward write no new commit, and what is the difference between <code>-d</code> and <code>-D</code>?</p>

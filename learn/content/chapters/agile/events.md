@@ -57,8 +57,6 @@ Shopper opens the page
 Next sprint: standup stays under ten minutes
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 planning: goal
 standup: test account

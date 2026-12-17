@@ -22,7 +22,7 @@ In a small example the name `demo-orders-tg` is a placeholder. The protocol is H
 
 ### One front door
 
-If a user hits one EC2 IP directly, traffic stops when that machine is down. The balancer sits in the middle. On a demo order service, `/health` works only when the app really serves that path. The sample has no instance id. Registering a target is a later step. I will not invent an id that starts with `i-`. Learn the group shape first: protocol, port, health check. Check field names in [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html).
+If a user hits one EC2 IP directly, traffic stops when that machine is down. The balancer sits in the middle. On a demo order service, `/health` works only when the app really serves that path. The sample has no instance id. Registering a target is a later step. The sample has no id that starts with `i-`. Learn the group shape first: protocol, port, health check. Check field names in [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html).
 
 HTTP and port `80` are sample choices. HTTPS comes later, with a certificate. A certificate ARN needs an account id, so it is not here. `demo-orders-tg` is not a group from a company. Use your own name when you create one.
 
@@ -138,7 +138,7 @@ When /health always returns 200, even if the app is broken. Then the balancer ke
 :::qa
 Why is a balancer ARN absent from the sample?
 ---
-A load balancer ARN contains an account id. I do not invent one. The sample stops at the target group: name, protocol, port, health path, counts, and matcher. Subnet ids are absent too. First a VPC, then subnets, then a balancer. A certificate ARN is not here either, because it also needs an account id. See your own ARN in the console, and do not paste it onto this page.
+A load balancer ARN contains an account id. The sample does not include one. The sample stops at the target group: name, protocol, port, health path, counts, and matcher. Subnet ids are absent too. First a VPC, then subnets, then a balancer. A certificate ARN is not here either, because it also needs an account id. See your own ARN in the console, and do not paste it onto this page.
 :::
 
 :::qa

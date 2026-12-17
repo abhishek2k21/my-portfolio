@@ -10,7 +10,7 @@ template: concept
 
 ## Why it matters
 
-Ek topic kai machines par likh sake, isliye uske kai ordered tukde hote hain. Sirf offset 0 kehna adhoora hai jab do tukde hon, kyunki dono ka 0 alag message hai. Order tab toot-ta hai jab ek order ki events alag tukdon par chale jaayein. Interviewer address, key, aur hash ki seema maangta hai. Asli job mein order id ek hi partition choosti hai, taaki created hamesha paid se pehle usi list mein rahe.
+Ek topic kai machines par likh sake, isliye uske kai ordered tukde hote hain. Sirf offset 0 kehna adhoora hai jab do tukde hon, kyunki dono ka 0 alag message hai. Order tab toot-ta hai jab ek order ki events alag tukdon par chale jaayein. Interviewer address, key, aur hash ki seema maangta hai. Asli job mein order id ek hi partition chunti hai, taaki created hamesha paid se pehle usi list mein rahe.
 
 ## Definition
 
@@ -30,7 +30,7 @@ Partition count ek faisla hai. Zyada partitions zyada parallel readers dete hain
 
 Count badalna keys ko naye partition par bhej sakta hai. Purana `order-1` partition 0 par tha. Naya count use 1 par bhej sakta hai. Purani history 0 par reh jaati hai aur nayi 1 par. Reader dono jagah dekhe bina order toot jaata hai. Count ko halka mat badlo. Demo count 2 fixed hai.
 
-### Key slice choosti hai
+### Key slice chunti hai
 
 Partition `abs(hashCode) % n` hai, `n` 2. `order-1` dono baar partition 0. `order-2` partition 1. Yeh deterministic hai. Random nahi. Kafka ka default partitioner murmur2 hai, Java `hashCode` nahi. Mat kehna ki broker yahi `hashCode` use karta hai. Kehna: same key same partition, hash se. Hamara hash Java ka `hashCode` hai. Asli client par number alag ho sakta hai. Idea pass hona chahiye. Count formula ka hissa hai. Count 3 hota to `n` 3 hota aur numbers badal jaate.
 

@@ -2,147 +2,149 @@
 title: "Data-Driven UI"
 slug: data-driven-ui
 section: ui-automation
-description: "Data-driven UI runs one flow on many rows. An empty required field is a fail row, not a skip."
-tags: ["data-driven", "rows", "blank"]
-code: java
+description: "One @ParameterizedTest runs many @CsvSource rows. Meera and Asha pass. An empty name fails, and it is not a skip."
+tags: ["data-driven", "junit", "csv"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Copy a new test for every name and the flow lives in three places, and one of them stays old. Turn an empty required field into a skip and that bug stays hidden. An interviewer asks why one method runs many rows and why a blank is a fail. Where you'll see this in a real job, Meera and Asha pass through one sign-in flow, and a blank name fails on its own row. No browser starts in this chapter.
+Copy a new test for every name and the sign-in flow lives in three places, so one place keeps an old rule. Turn an empty required field into a skip and that row never runs, so the bug stays hidden. An interviewer asks why `@ParameterizedTest` gives one method many rows. Where you'll see this in a real job, Meera and Asha both go through the same `signIn`, and an empty name shows `fail` on its own row. A row's result belongs to that row.
 
 ## Definition
 
-Data-driven UI means running one flow on many rows. That is the English term: data-driven UI. The flow stays the same. The row changes. Each row has its own pass or fail.
+Data-driven UI means running one UI flow on many rows. That style is called a data-driven test. The flow stays the same. The row changes. In JUnit, `@ParameterizedTest` runs the method once per row, and `@CsvSource` supplies those rows.
 
-A small example is two filled names. The program prints `Meera pass` and `Asha pass`. A blank name prints `fail`. That is not a skip. When a required field is empty, the row fails. The same if runs on every row. No browser starts.
+The small example is three rows: `Meera, pass`, `Asha, pass`, and an empty name with `fail`. `''` is an empty string. The test calls `page.signIn(name)` and matches the result text to that row's expected value. The empty row is not skipped.
 
 ## How it works
 
-### One flow, many rows
+### One method, many rows
 
-The flow is the same sign-in work: take the name, fail when it is empty, pass when it is filled. Meera and Asha are both filled, so both pass. You do not copy two methods. One loop walks two strings. The locator is not in this loop. It stays in the page class, as in the earlier chapters. The test looks at the row and the result. No browser starts in this chapter. There is no command output. The print is fixed.
+`eachRowKeepsItsResult` applies one decision on every row. It calls `page.signIn(name)`, then reads `page.resultText()`, then runs `assertEquals(expected, actual)`. Meera and Asha both go through this method. You do not copy `meeraSignsIn` and `ashaSignsIn`. A copy has `signIn` in three places. One place keeps an old rule for the empty name, and another place has the new rule. One method keeps one rule.
 
-The row order is the source order. Meera is first, Asha is second. Do not sort, or the expected line will move. Change the order only when you change it on purpose and you change the expected lines too. A quiet sort looks like a flake. The array here is locked.
+`@ParameterizedTest` tells JUnit that this method runs once per row, not once in total. The `@CsvSource` annotation lives in `org.junit.jupiter.params.provider`, and the test annotation lives in `org.junit.jupiter.params`. Both come from the `junit-jupiter-params` jar. With only `junit-jupiter-api`, these annotations are missing at compile time. Each row becomes the method's arguments: first `String name`, second `String expected`.
 
-### An empty field is a fail, not a skip
+### CsvSource makes an empty name a row
 
-When a required name is empty, the product does not allow it. The check should not allow it either. A skip would mean the row never ran and the result stayed missing. A fail means the row ran and the rule broke. The second program keeps `""`. `isBlank` is true, so the print is `fail`. The word `skip` is not printed. An empty string and a string of only spaces are both blank. Here the string is empty.
+Each string in `@CsvSource` is one row. A comma separates the two values. The first value is the name, and the second is the expected result. `"Meera, pass"` is the name Meera and the expected pass. In `"'', fail"`, `''` is a quoted empty value, so the name is an empty string and the expected result is `fail`. Without the quotes, an empty column sometimes disappears and sometimes becomes null. The quotes are there so the empty name stays a real row.
 
-A skip is a bad result because people see green and think an empty name is fine. It is not fine. The form blocks it. The test should show that same block. A fail row does not stop the whole suite. Meera and Asha can still pass on their own rows. The second program shows only the bad row so `fail` stays clear. The first program shows the good rows. Together the rule is: a filled name passes, an empty name fails, and skip is nowhere.
+The order is the source order. Meera is first, Asha is next, and the empty name is last. Do not sort them, or the report line moves. Change the order only when you change it on purpose and you read the expected values in that same order. The row number shows in the report, so the first call is Meera and the third call is the empty name.
 
-### Data stays apart from pages
+### An empty field fails, it is not a skip
 
-The name is a row in data. The locator that finds the name field lives in pages. The url lives in config. The test keeps the expected result, here `pass` or `fail`. That is the split from the framework shape. A new person, Asha, arrives in data, not in pages. When the button id changes, pages change, not the rows. If you paste the name into the locator string, the locator changes for every user. That is not data-driven. That is a copy.
+When the required name is empty, the product writes `fail` on the result. The check should ask for that same `fail`. `assertEquals("fail", actual)` passes when the product showed the block. This does not drop the whole suite. Meera and Asha stay `pass` on their own rows. The third row runs and matches its own expected `fail`. A skip would mean the row never ran and the result was missing. `Assumptions.assumeFalse` or `@Disabled` remove the row. The log looks green, and someone thinks the empty name is fine. It is not fine. This chapter has no assume and no disabled.
 
-The loop applies one decision to every row. If `isBlank` is true, print `fail`. Otherwise print the name and `pass`. Meera and Asha go through that if. The empty name goes through the same if. Three separate methods keep the if in three places. One of them gets forgotten. The loop keeps one if. That is why one flow on many rows stays cheaper, and the rule stays in one place.
+`page.signIn("")` sends the empty string. `resultText` is `getText` of `By.id("result")`, and it lives on the page class, not in a copy inside the test. The expected `fail` belongs to the row. The locator belongs to the page. That is the same split framework shape kept. A new name arrives in the csv, not in `LoginPage`.
 
-### What required means
+### Each row keeps its own pass or fail
 
-Required means the form asks for the name. An optional field that is empty would be a different rule. Here the name is required, so empty is a fail. Do not make it optional just so the test stays green. Hiding behind green is not the job of data-driven UI. The job is that each row tells its own truth. Meera tells the truth as pass. The empty name tells the truth as fail.
+One row's assert does not stop the next row, unless you tell the runner to fail fast. Meera can pass and the empty row can show its own `fail`. If you join all three into one `assertEquals` by building one string, you will not know which row broke. A separate invocation is a separate line. The report shows `eachRowKeepsItsResult(Meera, pass)` and `eachRowKeepsItsResult(, fail)` apart. The empty argument looks empty in the report, because the name was an empty string.
 
-No browser starts. The names are strings in the source, not words read off a screen. The output stays the same on every run. The same rows will run on a real form later. Here you learn the loop and the blank rule.
-
-| | One flow, many rows | A copy per name |
+| | @CsvSource rows | A copied method |
 | --- | --- | --- |
-| What it is | One if, on every string in the array | Two or three copies of the same method |
-| Syntax | A loop, then `pass` or `fail` | A new name in each method |
-| When to use | When the rule is one and the rows are many | Do not copy in this lesson |
-| Speed or memory | One method, many short strings | Each copy is a separate edit, and one is forgotten |
-| Common pitfall | Skipping the empty row | An old rule left behind in one copy |
+| What it is | One flow, one invocation per row | Its own method per name |
+| Syntax | `@CsvSource({"Meera, pass", "Asha, pass", "'', fail"})` | `meeraSignsIn` and `ashaSignsIn` |
+| When you use it | When the flow is the same and the row changes | When the flow itself is different |
+| Speed or memory | One method, three calls | Three copies, and one can stay old |
+| Common pitfall | Turning the empty row into a skip | Missing the blank rule in one copy |
 
-Pick one flow. A filled name is a pass. An empty required field is a fail row, not a skip.
+For the same sign-in flow, pick `@CsvSource`, because the empty name's `fail` stays in the same method as Meera's `pass`. When the flow is different, keep a different method, and do not force it into a row.
 
 ## Example
 
-The first program runs the flow on Meera and Asha. Guess both lines before you read them.
+`SignInRows` uses the real annotations. `resultText` lives on the page.
 
-```java TwoNames.java run
-public class TwoNames {
-    public static void main(String[] args) {
-        // one flow on two filled names
-        String[] names = {"Meera", "Asha"};
-        for (String name : names) {
-            if (name.isBlank()) {
-                System.out.println("fail");
-            } else {
-                System.out.println(name + " pass");
-            }
-        }
+```java
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class SignInRows {
+    private WebDriver driver;
+    private LoginPage page;
+
+    @ParameterizedTest
+    @CsvSource({
+        "Meera, pass",
+        "Asha, pass",
+        "'', fail"
+    })
+    void eachRowKeepsItsResult(String name, String expected) {
+        page.signIn(name);
+        String actual = page.resultText();
+        assertEquals(expected, actual);
+    }
+}
+
+class LoginPage {
+    private final WebDriver driver;
+    private final By result = By.id("result");
+
+    LoginPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    void signIn(String who) {
+        driver.findElement(By.id("name")).sendKeys(who);
+        driver.findElement(By.id("login-button")).click();
+    }
+
+    String resultText() {
+        return driver.findElement(result).getText();
     }
 }
 ```
 
-**Expected output**
+What does the report show for the three rows? Guess first. The text below is a sample.
 
 ```output
-Meera pass
-Asha pass
+SignInRows.eachRowKeepsItsResult(Meera, pass) PASSED
+SignInRows.eachRowKeepsItsResult(Asha, pass) PASSED
+SignInRows.eachRowKeepsItsResult(, fail) PASSED
 ```
 
-Neither name is blank, so the else runs. The first line is `Meera pass`. The second is `Asha pass`. The order is the array order. No browser started. This is not command output.
+The first row called `signIn("Meera")` and the result was `pass`, which was expected. The second row ran the same method for Asha. The third row's name is an empty string, because `''` is a quoted empty value. The product wrote `fail`, the assert asked for `fail`, so the row passes. This is not a skip. The row ran, and its result was `fail`. If the expected value were `skip` and the product showed `fail`, the third line would be `AssertionFailedError`, expected skip but was fail.
 
-The second program keeps an empty name. Guess the print before you read it.
-
-```java BlankName.java run
-public class BlankName {
-    public static void main(String[] args) {
-        // a blank required name is a fail row, not a skip
-        String name = "";
-        if (name.isBlank()) {
-            System.out.println("fail");
-        } else {
-            System.out.println(name + " pass");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-fail
-```
-
-`""` is blank, so the print is `fail`. `skip` was not printed. The required field is empty, so the row fails. No browser starts. Meera and Asha are not in this file. Their passes are in the first program.
-
-Try it yourself. The name is `"   "`, only spaces. What does `isBlank` do, and what prints?
+Try it yourself. On the empty row, add `Assumptions.assumeFalse(name.isBlank())`. What happens to the third row in the report?
 
 :::answer
-`isBlank` is true, because spaces alone are blank too. The print is `fail`, not `pass`. Spaces are not a required name. It is still not a skip. If you trim and nothing remains, it is still a fail.
+The row becomes a skip and the `fail` assert never runs. The empty name disappears from the log, and the suite looks green. When the required field is empty, the product shows `fail`, so the row should run and the expected value should be `fail`. Assume is not in this chapter.
 :::
 
 ## Common mistakes
 
-- Copying two separate methods for Meera and Asha.
-- Printing `skip` for an empty required name.
-- Treating only spaces as a filled name. `isBlank` fails that row.
-- Pasting the name into the locator string.
-- Sorting the array quietly and breaking the expected order.
+- Copying two methods for Meera and Asha, and leaving the blank rule out of one of them.
+- Deleting the row instead of using `''`, so the empty name never runs.
+- Skipping the blank row with `Assumptions.assumeFalse`.
+- Writing the result's `By.id` in the test method, instead of the page's `resultText`.
+- Joining three rows into one string and one assert, so the broken row's name disappears.
 
 ## Summary
 
-- **One flow.** Data-driven UI runs one flow on many rows.
-- **Two passes.** Meera and Asha are filled names, so the lines are `Meera pass` and `Asha pass`.
-- **Blank fail.** An empty required field prints `fail`. That is not a skip.
-- **One if.** The loop applies the same blank check to every row. A copy forgets it in one place.
-- **No browser.** The names are in the source. No screen opens.
+- **One method.** `@ParameterizedTest` runs `eachRowKeepsItsResult` once per row.
+- **Rows.** `@CsvSource` gives Meera pass, Asha pass, and an empty name fail.
+- **Empty.** `''` is an empty string, and that row is not skipped.
+- **Assert.** `assertEquals(expected, page.resultText())` matches that row's result.
+- **Page.** `signIn` and `resultText` live on the page, not in a copy in the test.
 
-The next course is API Testing. There the check is a request and a response, instead of a screen.
+The next course is API Testing with Postman and REST Assured.
 
 ## Practice
 
-1. The rows are Meera and Asha, both filled. What are the two lines?
+1. What name and expected value does the third `@CsvSource` row `"'', fail"` make?
 
 :::answer
-`Meera pass` and `Asha pass`. Both are false on `isBlank`, so pass comes with the name. The order is the array order. One loop runs on both. There are not two copied methods.
+The name is an empty string, because `''` is a quoted empty value. The expected value is `fail`. The method calls `page.signIn("")` and matches `resultText` to `fail`. This is not a skip. The row runs. The product should show `fail` for an empty required field.
 :::
 
-2. The name is `""` and the field is required. What prints, and why is it not a skip?
+2. Why not write two separate methods for Meera and Asha?
 
 :::answer
-`fail`. An empty string is blank. A skip would hide the row, as if the rule never ran. A required name cannot stay empty, so the row fails. Meera and Asha do not disappear because of it. Their lines stay pass in the first program.
+Two methods keep sign-in in two places. One of them can keep an old rule for the empty name. `@ParameterizedTest` runs one method once per row, so the `pass` and `fail` decision stays in one place. A new name is a new csv value, not a new method. Write a separate method when the flow itself is different.
 :::
 
 ## Interview Q&A
@@ -150,23 +152,23 @@ The next course is API Testing. There the check is a request and a response, ins
 :::qa
 What is data-driven UI?
 ---
-Data-driven UI runs one flow on many rows. The flow stays the same. The name, or an empty value, changes. Each row says its own pass or fail. Meera and Asha pass through one loop. You do not copy a new method for each name. The locator is not in the row.
+Running one UI flow on many rows is data-driven UI. `@ParameterizedTest` runs the method `eachRowKeepsItsResult` once for each `@CsvSource` row. Meera and Asha are `pass`. An empty name is `fail`. The flow stays the same, and the row changes. Each invocation keeps its own assert, so the broken row's name shows in the report.
 :::
 
 :::qa
 Why is an empty required field not a skip?
 ---
-A skip would mean the row never ran and the result stayed missing. When a required name is empty, the product blocks it, so the check should say fail. In this lesson an empty string prints fail, not skip. Spaces alone are blank too. Hiding behind green does not make the form correct.
+A skip means the row never ran. The product blocks an empty name and writes `fail` on the result, so the check should ask for that same `fail`. `''` in the csv is an empty string. `Assumptions.assumeFalse` removes the row and hides the bug. The third row runs, and `assertEquals("fail", actual)` shows that block.
 :::
 
 :::qa
-Why is one loop cheaper than three copied methods?
+What is the difference between @CsvSource and copied methods?
 ---
-The rule stays in one if. A new row arrives in the array, not in a copied method. In three copies one old if can be missed, and that name passes when it should not. The loop applies the same blank check to every row. Data stays apart from pages. When the id changes, the locator changes, not the rows.
+`@CsvSource({"Meera, pass", "Asha, pass", "'', fail"})` gives one method three sets of arguments. A copy becomes `meeraSignsIn` and `ashaSignsIn`, and the blank rule can be missing from one copy. When the flow is the same, pick rows. When the flow itself is different, such as login and the cart, keep a separate method. Do not join those two flows into one csv.
 :::
 
 :::qa
-Why does this chapter not open a browser?
+Why is the result locator not in the test?
 ---
-The names are strings in the source, not words read off a screen. The output stays the same on every run. No browser starts and there is no command output. The same rows will run on a real form later. Here you learn the loop and the blank-fail rule.
+`resultText` reads `By.id("result")` inside the page class. The test calls `page.signIn(name)` and `page.resultText()`. A new name is a csv row, not a field on the page. When the id changes, the page changes, not the rows. That is the same split the pages and data folders had. The assert matches expected to actual, not to the locator.
 :::

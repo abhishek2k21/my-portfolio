@@ -95,7 +95,7 @@ demo-web   3/3     3            3           20s
 
 `3/3` means three replicas are ready. UP-TO-DATE `3` means three pods use the current template. AVAILABLE `3` means three can take traffic once a probe is ready. The sample has no probe, so a started pod can count as available.
 
-You did not write the pod names in the file. The text below is example output. kubectl is not running here.
+You did not write the pod names in the file.
 
 ```output
 NAME                        READY   STATUS    RESTARTS   AGE

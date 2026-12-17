@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="hi" data-title-hi="SRP aur OCP — Low Level Design &amp; Design Patterns" data-title-en="SRP and OCP — Low Level Design &amp; Design Patterns" data-desc-hi="Amount check ek class hai aur receipt line doosri. Nayi lane nayi class hai, switch ki nayi baah nahi." data-desc-en="The amount check is one class and the receipt line is another. A new lane is a new class, not a new switch arm." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>SRP aur OCP — Low Level Design &amp; Design Patterns</title>
+  <meta name="description" content="Amount check ek class hai aur receipt line doosri. Nayi lane nayi class hai, switch ki nayi baah nahi.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a><ol class="chapter-nav"><li><a href="../../../course/lld/oop-recap/" data-chapter-link="lld/oop-recap"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Class, object, aur encapsulation</span><span class="lang-en">Class, object, and encapsulation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/srp-ocp/" aria-current="page" data-chapter-link="lld/srp-ocp"><span class="num">02</span><span class="nav-title"><span class="lang-hi">SRP aur OCP</span><span class="lang-en">SRP and OCP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/lsp/" data-chapter-link="lld/lsp"><span class="num">03</span><span class="nav-title"><span class="lang-hi">LSP</span><span class="lang-en">LSP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/isp-dip/" data-chapter-link="lld/isp-dip"><span class="num">04</span><span class="nav-title"><span class="lang-hi">ISP aur DIP</span><span class="lang-en">ISP and DIP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/uml-basics/" data-chapter-link="lld/uml-basics"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Class box aur multiplicity</span><span class="lang-en">Class boxes and multiplicity</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/creational-patterns/" data-chapter-link="lld/creational-patterns"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Factory aur builder</span><span class="lang-en">Factory and builder</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/structural-patterns/" data-chapter-link="lld/structural-patterns"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Adapter aur decorator</span><span class="lang-en">Adapter and decorator</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/behavioral-patterns/" data-chapter-link="lld/behavioral-patterns"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Strategy aur observer</span><span class="lang-en">Strategy and observer</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/requirements-to-classes/" data-chapter-link="lld/requirements-to-classes"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Requirement se classes</span><span class="lang-en">From a requirement to classes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/parking-lot/" data-chapter-link="lld/parking-lot"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Parking lot</span><span class="lang-en">Parking lot</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/bookmyshow/" data-chapter-link="lld/bookmyshow"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Ek seat book karna</span><span class="lang-en">Booking one seat</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/elevator/" data-chapter-link="lld/elevator"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Ek lift</span><span class="lang-en">One lift</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/splitwise/" data-chapter-link="lld/splitwise"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Bill baantna</span><span class="lang-en">Splitting a bill</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/lru-cache/" data-chapter-link="lld/lru-cache"><span class="num">14</span><span class="nav-title"><span class="lang-hi">LRU cache</span><span class="lang-en">LRU cache</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/snake-ladder/" data-chapter-link="lld/snake-ladder"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Saanp aur seedhi</span><span class="lang-en">Snake and ladder</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/lld/vending-machine/" data-chapter-link="lld/vending-machine"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Vending machine</span><span class="lang-en">Vending machine</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="lld/srp-ocp">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">SRP aur OCP</span><span class="lang-en">SRP and OCP</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Low Level Design &amp; Design Patterns</a> · Chapter 2 of 16</p>
+      <p class="lede">Amount check ek class hai aur receipt line doosri. Nayi lane nayi class hai, switch ki nayi baah nahi.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=srp">srp</a> <a class="tag" href="../../../search/?tag=ocp">ocp</a> <a class="tag" href="../../../search/?tag=class">class</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-amount-ek-class-hai-receipt-doosri">Amount ek class hai, receipt doosri</a></li><li><a href="#hi-nayi-lane-nayi-class-hai">Nayi lane nayi class hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Jo ek class amount check kare aur receipt ki line bhi likhe, woh har hafte do wajah se badalti hai. Nayi payment lane usi method ke switch mein jud jaaye to purani file har baar khulti hai. Interviewer single responsibility aur open-closed alag poochta hai. Asli job mein amount ka rule ek class mein rehta hai, receipt ki line doosri class mein rehti hai, aur upi ek nayi class hoti hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Ek class ek wajah se badalti hai, aur naya behaviour nayi class se aata hai. English mein pehle rule ko single responsibility kehte hain aur doosre ko open-closed. Amount <code>0</code> reject hai ya nahi, yeh ek wajah hai. Receipt par naam aur number kaise judenge, yeh doosri wajah hai. Card lane aur upi lane do classes hain. <code>run</code> un par switch ki nayi baah nahi jodta.</p>
+<p>Chhota example: <code>check(0)</code> <code>reject</code> deta hai. <code>check(100)</code> receipt ke saath <code>ok order-12 100</code> banata hai. Upi lane <code>upi 100</code> deti hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-amount-ek-class-hai-receipt-doosri"><a href="#hi-amount-ek-class-hai-receipt-doosri">Amount ek class hai, receipt doosri</a></h3>
+<p><code>AmountGate.check</code> sirf <code>amount &lt;= 0</code> dekhta hai. <code>0</code> ya usse chhota amount <code>reject</code> hai. Baaki amount <code>ok</code> hai. Gate naam nahi jaanta. Woh receipt ka format nahi jaanta. <code>ReceiptLine.line</code> sirf <code>name + &quot; &quot; + amount</code> return karti hai. Woh yeh nahi jaanti ki zero reject hai. Dono ke badalne ki wajah alag hai, isliye dono class alag hain.</p>
+<p><code>main</code> pehle <code>gate.check(0)</code> print karta hai. Woh <code>reject</code> hai, kyunki <code>0 &lt;= 0</code> sach hai. Phir woh <code>gate.check(100)</code> ko ek space se <code>receipt.line(&quot;order-12&quot;, 100)</code> se jodta hai. Check <code>ok</code> deta hai. Line <code>order-12 100</code> deti hai. Beech ka space <code>main</code> lagata hai, receipt nahi. Poori print <code>ok order-12 100</code> hai. Agar zero ka rule badle, sirf <code>AmountGate</code> badalti hai. Agar format badle, sirf <code>ReceiptLine</code> badalti hai. Ek hi class mein dono hone se har edit dono kaamon ko chhoo leti hai.</p>
+<p><code>check(-5)</code> bhi <code>reject</code> hai, kyunki <code>-5 &lt;= 0</code> sach hai. Receipt us call mein chalti hi nahi. Format ka code rejection mein shamil nahi hai. <code>check(1)</code> <code>ok</code> hai, kyunki <code>1</code> zero se bada hai. Boundary <code>&lt;=</code> par hai. Barabar zero mana hai. Ek rupaya allowed hai. Yeh boundary gate ke andar likhi hai. Receipt use dobara nahi likhti. Space bhi receipt ka hissa nahi hai. <code>main</code> <code>ok</code> aur <code>order-12 100</code> ke beech ek space jodta hai, isliye poori line teen tukdon se banti hai. Receipt sirf naam aur number ke beech ka space jaanti hai.</p>
+<h3 id="hi-nayi-lane-nayi-class-hai"><a href="#hi-nayi-lane-nayi-class-hai">Nayi lane nayi class hai</a></h3>
+<p>Open-closed ka matlab hai purana source band rahe aur naya behaviour nayi class se aaye. <code>FareLane</code> ek method maangta hai, <code>quote(int amount)</code>. <code>CardLane</code> <code>card </code> aur amount return karti hai. <code>UpiLane</code> <code>upi </code> aur amount return karti hai. <code>run</code> sirf <code>lane.quote(amount)</code> call karta hai. <code>run</code> ke andar <code>card</code> ya <code>upi</code> shabd nahi hai. Nayi lane, jaise upi, nayi class hai. <code>CardLane</code> ki file uske liye nahi khulti. <code>run</code> ki body bhi nahi khulti. <code>main</code> naya object pass karta hai.</p>
+<p>Switch ulta karta hai. Method ke andar <code>case &quot;card&quot;</code> aur <code>case &quot;upi&quot;</code> purani file ko har nayi lane par kholte hain. Woh nayi baah purane method mein judti hai. Class file ko band rakhti hai. Isliye upi <code>UpiLane</code> hai, <code>run</code> ka naya case nahi. <code>quote(100)</code> card par <code>card 100</code> hai aur upi par <code>upi 100</code> hai. Amount dono mein wahi number hai. Farq lane ki class mein hai.</p>
+<p>Jo caller parent type pakde use child surprise na de, yeh agle chapter mein aayega. Yahan dono lanes <code>quote</code> se string deti hain. Chhota port aur bahar se di hui lane uske baad ke chapter ka hissa hai. Is page par do rules hain: ek wajah ek class, aur nayi lane nayi class.</p>
+<table><thead><tr><th></th><th>Alag class</th><th>Switch ki nayi baah</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek wajah, ek file</td><td>Naya case purane method mein</td></tr><tr><td>Syntax</td><td><code>AmountGate</code> aur <code>ReceiptLine</code></td><td><code>case &quot;upi&quot;</code> usi method mein</td></tr><tr><td>Kab use karo</td><td>Rule ya lane alag badle</td><td>Jab behaviour kabhi na badle</td></tr><tr><td>Speed ya memory</td><td>Ek chhoti class</td><td>Ek method jo lambi hoti jaaye</td></tr><tr><td>Common pitfall</td><td>Dono kaam ek class mein</td><td>Har lane par purani file khulna</td></tr></tbody></table>
+<p>Naya rule ya nayi lane aaye to nayi class chuno, kyunki purani file band rehti hai aur ek wajah ek jagah rehti hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Amount <code>0</code> gate se kya sunega, aur amount <code>100</code> receipt ke saath kaun si poori line banega? Output se pehle dono lines guess karo.</p>
+<figure class="code"><figcaption><span>ReceiptSplit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> AmountGate {
+    String check(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">if</span> (amount &lt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;reject&quot;</span>;
+        }
+        <span class="tok-k">return</span> <span class="tok-s">&quot;ok&quot;</span>;
+    }
+}
+
+<span class="tok-k">class</span> ReceiptLine {
+    String line(String name, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot; &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ReceiptSplit {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// One class checks the amount. Another class builds the receipt line.</span>
+        AmountGate gate = <span class="tok-k">new</span> AmountGate();
+        ReceiptLine receipt = <span class="tok-k">new</span> ReceiptLine();
+        System.out.println(gate.check(<span class="tok-n">0</span>));
+        System.out.println(gate.check(<span class="tok-n">100</span>) + <span class="tok-s">&quot; &quot;</span> + receipt.line(<span class="tok-s">&quot;order-12&quot;</span>, <span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>reject
+ok order-12 100</code></pre></figure>
+<p><code>check(0)</code> <code>reject</code> hai, kyunki <code>0 &lt;= 0</code> true hai. <code>check(100)</code> <code>ok</code> hai. <code>line</code> <code>order-12 100</code> deti hai. <code>main</code> beech mein space jodta hai, isliye doosri line <code>ok order-12 100</code> hai. Gate ne naam nahi dekha. Receipt ne zero ka rule nahi dekha.</p>
+<p>Ab do lanes. Card pehle se hai. Upi nayi class hai. <code>run</code> switch badlega ya nahi, yeh output se pehle guess karo.</p>
+<figure class="code"><figcaption><span>OpenLane.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> FareLane {
+    String quote(<span class="tok-k">int</span> amount);
+}
+
+<span class="tok-k">class</span> CardLane <span class="tok-k">implements</span> FareLane {
+    <span class="tok-k">public</span> String quote(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;card &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> UpiLane <span class="tok-k">implements</span> FareLane {
+    <span class="tok-k">public</span> String quote(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;upi &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> OpenLane {
+    <span class="tok-k">static</span> String run(FareLane lane, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> lane.quote(amount);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// A new lane is a new class. run does not grow a switch arm.</span>
+        System.out.println(run(<span class="tok-k">new</span> CardLane(), <span class="tok-n">100</span>));
+        System.out.println(run(<span class="tok-k">new</span> UpiLane(), <span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>card 100
+upi 100</code></pre></figure>
+<p><code>run</code> dono baar <code>lane.quote(100)</code> hai. Card <code>card 100</code> deta hai. Upi <code>upi 100</code> deta hai. <code>UpiLane</code> nayi class hai. <code>CardLane</code> aur <code>run</code> uske liye edit nahi hue. Switch hota to <code>upi</code> purane method ki nayi baah hota.</p>
+<p>Khud try karo. <code>new UpiLane()</code> ke saath <code>run</code> ko amount <code>40</code> do. Return kya hoga, aur <code>run</code> ki body kyun nahi badlegi?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Return <code>upi 40</code> hoga. <code>quote</code> amount ko string mein jodti hai. <code>run</code> sirf <code>lane.quote</code> call karta hai, isliye <code>40</code> ke liye uski body nahi khulti. Nayi amount nayi class nahi maangti. <code>UpiLane</code> pehle se woh class hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Receipt ka text <code>AmountGate.check</code> ke andar rakhna, taaki format aur zero ka rule ek saath badlein.</li><li><code>0</code> ko <code>ok</code> maan lena. <code>amount &lt;= 0</code> <code>reject</code> hai, aur <code>100</code> <code>ok</code> hai.</li><li>Nayi lane ko <code>run</code> ke switch mein <code>case</code> se jodna. Upi <code>UpiLane</code> hai.</li><li><code>CardLane</code> ki file khol kar upi ka shabd usi mein likhna. Nayi class purani file ko band rakhti hai.</li><li>Gate ko order ka naam sikha dena. Naam <code>ReceiptLine</code> ka kaam hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Ek wajah.</strong> <code>AmountGate</code> amount check karti hai, aur <code>ReceiptLine</code> sirf naam aur number ki line banati hai.</li><li><strong>Reject.</strong> Amount <code>0</code> <code>reject</code> hai. Amount <code>100</code> receipt ke saath <code>ok order-12 100</code> print karta hai.</li><li><strong>Nayi class.</strong> <code>UpiLane</code> nayi lane hai. <code>CardLane</code> uske liye edit nahi hoti.</li><li><strong>run.</strong> <code>run</code> <code>lane.quote</code> call karta hai. Switch ki nayi baah us method mein nahi judti.</li><li><strong>Do lines.</strong> Card <code>card 100</code> deta hai. Upi <code>upi 100</code> deta hai. Amount dono mein <code>100</code> hai.</li></ul>
+<p>Agla chapter LSP hai, jahan parent type pakadne wale caller ko child surprise nahi dena chahiye.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>AmountGate.check(-5)</code> kya return karta hai, aur <code>ReceiptLine</code> is sawal mein kyun nahi chalti?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Return <code>reject</code> hai. <code>-5 &lt;= 0</code> true hai, isliye <code>ok</code> branch chalti hi nahi. Receipt alag class hai aur is call mein use kiya hi nahi gaya. Format ka code validation ke rejection mein shamil nahi hai. Zero ka rule gate mein rehta hai.</p></div></details>
+<ol start="2"><li><code>run</code> ke andar <code>if (lane card hai)</code> likh doge to nayi upi lane par kya edit hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>run</code> ki body khulegi, kyunki naya shabd us <code>if</code> mein judna padega. <code>FareLane</code> wale design mein upi pehle se <code>UpiLane</code> hai jo <code>quote</code> implement karti hai. <code>main</code> use <code>run</code> ko deta hai. <code>run</code> waisa hi rehta hai, sirf <code>lane.quote(amount)</code>. Purani <code>CardLane</code> file band rehti hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Single responsibility is sample mein kahan dikhti hai?</summary><div class="qa__a prose"><p><code>AmountGate</code> sirf yeh decide karti hai ki amount <code>0</code> se bada hai ya nahi. <code>ReceiptLine</code> sirf naam aur number ko ek line mein jodti hai. Dono ke badalne ki wajah alag hai. Zero ka rule badle to gate badalti hai. Line ka format badle to receipt badalti hai. Ek class mein dono hone se har edit dono kaamon ko chhoo leti hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Open-closed upi lane par kaise lagta hai?</summary><div class="qa__a prose"><p>Upi ek nayi class <code>UpiLane</code> hai jo <code>FareLane</code> implement karti hai. <code>run</code> edit nahi hota. Woh <code>lane.quote</code> call karta rehta hai. <code>main</code> naya object pass karta hai. Switch jo <code>card</code> aur <code>upi</code> jaanta ho, har nayi lane par purani file kholta hai. Class file band rehti hai, nayi class khulti hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>check(0) aur check(100) alag kyun hain?</summary><div class="qa__a prose"><p><code>amount &lt;= 0</code> <code>reject</code> return karta hai, isliye <code>0</code> <code>reject</code> hai. <code>100</code> us check se bada hai, isliye <code>ok</code> hai. Receipt <code>order-12 100</code> deti hai. <code>main</code> beech mein space jodta hai, isliye poori line <code>ok order-12 100</code> hai. Gate ne order ka naam nahi dekha. Receipt ne zero ka rule nahi dekha.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Switch ki baah nayi class se bura design kyun hai?</summary><div class="qa__a prose"><p>Har nayi lane purane method ko kholti hai. <code>case</code> usi file mein judta hai, isliye card wala test bhi us edit ke saath phir chalta hai. Nayi class sirf apna <code>quote</code> likhti hai. <code>run</code> aur <code>CardLane</code> waisi ki waisi rehti hain. <code>upi 100</code> nayi class se aata hai, switch ki nayi baah se nahi.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oop-recap/"><span>Pichla</span><strong>Class, object, aur encapsulation</strong></a><a class="pager__next" href="../lsp/"><span>Agla</span><strong>LSP</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Low Level Design &amp; Design Patterns</a> · Chapter 2 of 16</p>
+      <p class="lede">The amount check is one class and the receipt line is another. A new lane is a new class, not a new switch arm.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=srp">srp</a> <a class="tag" href="../../../search/?tag=ocp">ocp</a> <a class="tag" href="../../../search/?tag=class">class</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-amount-is-one-class-and-the-receipt-is-another">The amount is one class, and the receipt is another</a></li><li><a href="#en-a-new-lane-is-a-new-class">A new lane is a new class</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A class that checks the amount and also writes the receipt line changes every week for two reasons. If a new payment lane joins a switch in that same method, the old file opens every time. An interviewer asks for single responsibility and open-closed as separate ideas. Where you'll see this in a real job, the amount rule stays in one class, the receipt line stays in another class, and upi is a new class.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>One class changes for one reason, and new behaviour arrives as a new class. In English the first rule is called single responsibility and the second is called open-closed. Whether amount <code>0</code> is a reject is one reason. How the name and the number join on the receipt is another reason. The card lane and the upi lane are two classes. <code>run</code> does not add a new switch arm for them.</p>
+<p>A small example: <code>check(0)</code> returns <code>reject</code>. <code>check(100)</code> with the receipt builds <code>ok order-12 100</code>. The upi lane returns <code>upi 100</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-amount-is-one-class-and-the-receipt-is-another"><a href="#en-the-amount-is-one-class-and-the-receipt-is-another">The amount is one class, and the receipt is another</a></h3>
+<p><code>AmountGate.check</code> only looks at <code>amount &lt;= 0</code>. An amount of <code>0</code> or less is <code>reject</code>. Any other amount is <code>ok</code>. The gate does not know the name. It does not know the receipt format. <code>ReceiptLine.line</code> returns only <code>name + &quot; &quot; + amount</code>. It does not know that zero is a reject. The two have different reasons to change, so they are different classes.</p>
+<p><code>main</code> first prints <code>gate.check(0)</code>. That is <code>reject</code>, because <code>0 &lt;= 0</code> is true. Then it joins <code>gate.check(100)</code> to <code>receipt.line(&quot;order-12&quot;, 100)</code> with one space. The check returns <code>ok</code>. The line returns <code>order-12 100</code>. <code>main</code> puts the space in the middle, not the receipt. The full print is <code>ok order-12 100</code>. If the zero rule changes, only <code>AmountGate</code> changes. If the format changes, only <code>ReceiptLine</code> changes. With both jobs in one class, every edit touches both jobs.</p>
+<p><code>check(-5)</code> is also <code>reject</code>, because <code>-5 &lt;= 0</code> is true. The receipt does not run on that call. The format code is not part of the rejection. <code>check(1)</code> is <code>ok</code>, because <code>1</code> is greater than zero. The boundary is <code>&lt;=</code>. Zero itself is refused. One rupee is allowed. That boundary is written inside the gate. The receipt does not write it again.</p>
+<h3 id="en-a-new-lane-is-a-new-class"><a href="#en-a-new-lane-is-a-new-class">A new lane is a new class</a></h3>
+<p>Open-closed means the old source stays closed and the new behaviour arrives as a new class. <code>FareLane</code> asks for one method, <code>quote(int amount)</code>. <code>CardLane</code> returns <code>card </code> and the amount. <code>UpiLane</code> returns <code>upi </code> and the amount. <code>run</code> only calls <code>lane.quote(amount)</code>. The words <code>card</code> and <code>upi</code> are not inside <code>run</code>. A new lane, such as upi, is a new class. The <code>CardLane</code> file does not open for it. The body of <code>run</code> does not open either. <code>main</code> passes the new object.</p>
+<p>A switch does the opposite. <code>case &quot;card&quot;</code> and <code>case &quot;upi&quot;</code> inside the method open the old file for every new lane. That new arm joins the old method. A class keeps the file closed. That is why upi is <code>UpiLane</code>, not a new case in <code>run</code>. <code>quote(100)</code> is <code>card 100</code> on card and <code>upi 100</code> on upi. The amount is the same number in both. The difference is the lane's class.</p>
+<p>A caller who holds the parent type should not be surprised by the child, and that arrives in the next chapter. Here both lanes return a string from <code>quote</code>. A small port and a lane passed in from outside belong to the chapter after that. This page has two rules: one reason in one class, and a new lane as a new class.</p>
+<table><thead><tr><th></th><th>Separate class</th><th>New switch arm</th></tr></thead><tbody><tr><td>What it is</td><td>One reason, one file</td><td>A new case in the old method</td></tr><tr><td>Syntax</td><td><code>AmountGate</code> and <code>ReceiptLine</code></td><td><code>case &quot;upi&quot;</code> in that same method</td></tr><tr><td>When to use</td><td>The rule or the lane changes apart</td><td>When the behaviour never changes</td></tr><tr><td>Speed or memory</td><td>One small class</td><td>One method that keeps growing</td></tr><tr><td>Common pitfall</td><td>Both jobs in one class</td><td>The old file opens for every lane</td></tr></tbody></table>
+<p>When a new rule or a new lane arrives, choose a new class, because the old file stays closed and one reason stays in one place.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>What will amount <code>0</code> hear from the gate, and which full line will amount <code>100</code> build with the receipt? Guess both lines before the output.</p>
+<figure class="code"><figcaption><span>ReceiptSplit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> AmountGate {
+    String check(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">if</span> (amount &lt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;reject&quot;</span>;
+        }
+        <span class="tok-k">return</span> <span class="tok-s">&quot;ok&quot;</span>;
+    }
+}
+
+<span class="tok-k">class</span> ReceiptLine {
+    String line(String name, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot; &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ReceiptSplit {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// One class checks the amount. Another class builds the receipt line.</span>
+        AmountGate gate = <span class="tok-k">new</span> AmountGate();
+        ReceiptLine receipt = <span class="tok-k">new</span> ReceiptLine();
+        System.out.println(gate.check(<span class="tok-n">0</span>));
+        System.out.println(gate.check(<span class="tok-n">100</span>) + <span class="tok-s">&quot; &quot;</span> + receipt.line(<span class="tok-s">&quot;order-12&quot;</span>, <span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>reject
+ok order-12 100</code></pre></figure>
+<p><code>check(0)</code> is <code>reject</code>, because <code>0 &lt;= 0</code> is true. <code>check(100)</code> is <code>ok</code>. <code>line</code> returns <code>order-12 100</code>. <code>main</code> joins a space in the middle, so the second line is <code>ok order-12 100</code>. The gate did not look at the name. The receipt did not look at the zero rule.</p>
+<p>Now two lanes. Card already exists. Upi is a new class. Guess whether <code>run</code> will change its switch, before the output.</p>
+<figure class="code"><figcaption><span>OpenLane.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> FareLane {
+    String quote(<span class="tok-k">int</span> amount);
+}
+
+<span class="tok-k">class</span> CardLane <span class="tok-k">implements</span> FareLane {
+    <span class="tok-k">public</span> String quote(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;card &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">class</span> UpiLane <span class="tok-k">implements</span> FareLane {
+    <span class="tok-k">public</span> String quote(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;upi &quot;</span> + amount;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> OpenLane {
+    <span class="tok-k">static</span> String run(FareLane lane, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> lane.quote(amount);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// A new lane is a new class. run does not grow a switch arm.</span>
+        System.out.println(run(<span class="tok-k">new</span> CardLane(), <span class="tok-n">100</span>));
+        System.out.println(run(<span class="tok-k">new</span> UpiLane(), <span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>card 100
+upi 100</code></pre></figure>
+<p><code>run</code> is <code>lane.quote(100)</code> both times. Card returns <code>card 100</code>. Upi returns <code>upi 100</code>. <code>UpiLane</code> is a new class. <code>CardLane</code> and <code>run</code> were not edited for it. A switch would have made <code>upi</code> a new arm of the old method.</p>
+<p>Try it yourself. Pass amount <code>40</code> to <code>run</code> with <code>new UpiLane()</code>. What is the return, and why does the body of <code>run</code> not change?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The return is <code>upi 40</code>. <code>quote</code> joins the amount into the string. <code>run</code> only calls <code>lane.quote</code>, so its body does not open for <code>40</code>. A new amount does not ask for a new class. <code>UpiLane</code> is already that class.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Keeping the receipt text inside <code>AmountGate.check</code>, so the format and the zero rule change together.</li><li>Treating <code>0</code> as <code>ok</code>. <code>amount &lt;= 0</code> is <code>reject</code>, and <code>100</code> is <code>ok</code>.</li><li>Joining a new lane as a <code>case</code> in the switch inside <code>run</code>. Upi is <code>UpiLane</code>.</li><li>Opening the <code>CardLane</code> file to write the word upi in it. A new class keeps the old file closed.</li><li>Teaching the gate the order's name. The name is <code>ReceiptLine</code>'s job.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>One reason.</strong> <code>AmountGate</code> checks the amount, and <code>ReceiptLine</code> only builds the line of name and number.</li><li><strong>Reject.</strong> Amount <code>0</code> is <code>reject</code>. Amount <code>100</code> with the receipt prints <code>ok order-12 100</code>.</li><li><strong>New class.</strong> <code>UpiLane</code> is the new lane. <code>CardLane</code> is not edited for it.</li><li><strong>run.</strong> <code>run</code> calls <code>lane.quote</code>. A new switch arm does not join that method.</li><li><strong>Two lines.</strong> Card returns <code>card 100</code>. Upi returns <code>upi 100</code>. The amount is <code>100</code> in both.</li></ul>
+<p>The next chapter is LSP, where a caller who holds the parent type should not be surprised by the child.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>AmountGate.check(-5)</code> return, and why does <code>ReceiptLine</code> not run in this question?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The return is <code>reject</code>. <code>-5 &lt;= 0</code> is true, so the <code>ok</code> branch never runs. The receipt is a separate class and is not used on this call. The format code is not part of the validation's rejection. The zero rule stays in the gate.</p></div></details>
+<ol start="2"><li>If you write <code>if (lane is card)</code> inside <code>run</code>, what gets edited for a new upi lane?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The body of <code>run</code> opens, because the new word has to join that <code>if</code>. In the <code>FareLane</code> design, upi is already <code>UpiLane</code>, which implements <code>quote</code>. <code>main</code> passes it to <code>run</code>. <code>run</code> stays as it is, only <code>lane.quote(amount)</code>. The old <code>CardLane</code> file stays closed.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Where does single responsibility show up in this sample?</summary><div class="qa__a prose"><p><code>AmountGate</code> only decides whether the amount is greater than <code>0</code>. <code>ReceiptLine</code> only joins the name and the number into one line. The two have different reasons to change. If the zero rule changes, the gate changes. If the line format changes, the receipt changes. With both in one class, every edit touches both jobs.</p></div></details>
+<details class="note qa" id="en-q2"><summary>How does open-closed apply to the upi lane?</summary><div class="qa__a prose"><p>Upi is a new class <code>UpiLane</code> that implements <code>FareLane</code>. <code>run</code> is not edited. It keeps calling <code>lane.quote</code>. <code>main</code> passes the new object. A switch that knows <code>card</code> and <code>upi</code> opens the old file for every new lane. The class file stays closed, and the new class opens.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why are check(0) and check(100) different?</summary><div class="qa__a prose"><p><code>amount &lt;= 0</code> returns <code>reject</code>, so <code>0</code> is <code>reject</code>. <code>100</code> is greater than that check, so it is <code>ok</code>. The receipt returns <code>order-12 100</code>. <code>main</code> joins a space in the middle, so the full line is <code>ok order-12 100</code>. The gate did not look at the order name. The receipt did not look at the zero rule.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is a switch arm a worse design than a new class?</summary><div class="qa__a prose"><p>Every new lane opens the old method. The <code>case</code> joins that same file, so the card test runs again with that edit. A new class writes only its own <code>quote</code>. <code>run</code> and <code>CardLane</code> stay as they were. <code>upi 100</code> comes from the new class, not from a new arm of the switch.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oop-recap/"><span>Previous</span><strong>Class, object, and encapsulation</strong></a><a class="pager__next" href="../lsp/"><span>Next</span><strong>LSP</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

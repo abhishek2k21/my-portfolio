@@ -97,7 +97,7 @@ demo-web-7d9f8b6c4-aaaaa    0/1     Running   0          20s
 
 READY is `0/1` and RESTARTS is `0`. The process is running. `/ready` did not pass, so the Service will not choose this pod. This is not CrashLoop.
 
-A liveness failure increases restarts. The text below is example output. kubectl is not running here.
+A liveness failure increases restarts.
 
 ```output
 NAME                        READY   STATUS             RESTARTS   AGE

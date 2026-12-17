@@ -117,12 +117,10 @@
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
 <p>Output ka shape example hai. Process column bina permission ke khali ho sakta hai. Neeche ka text example output hai, live server nahi.</p>
 <figure class="code"><figcaption><span>who-listens.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ss -lntp</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 LISTEN 0      128        127.0.0.1:8080      0.0.0.0:*    users:((&quot;demo&quot;,pid=4242,fd=3))</code></pre></figure>
-<p><code>example.com</code> documentation domain hai. <code>-w</code> sirf HTTP code print karta hai. Neeche ka text example output hai, live server nahi.</p>
+<p><code>example.com</code> documentation domain hai. <code>-w</code> sirf HTTP code print karta hai. </p>
 <figure class="code"><figcaption><span>http-code.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>curl -sS -o /dev/null -w &quot;%{http_code}\n&quot; https://example.com</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200</code></pre></figure>
 <p>Pehli line <code>127.0.0.1:8080</code> pe listener dikhati hai, PID <code>4242</code> ke saath. Doosri line <code>200</code> hai. Bina <code>--fail</code> ke exit code <code>0</code> ho sakta hai chahe code <code>404</code> ho. Yeh live measurement nahi hai.</p>
 <p>Khud try karo. Connection refused timeout se kaise alag hai, aur curl <code>404</code> pe exit <code>0</code> kab deta hai?</p>
@@ -176,12 +174,10 @@ LISTEN 0      128        127.0.0.1:8080      0.0.0.0:*    users:((&quot;demo&quo
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
 <p>The shape of the output is an example. The process column can be empty without permission. The text below is example output, not a live server.</p>
 <figure class="code"><figcaption><span>who-listens.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ss -lntp</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 LISTEN 0      128        127.0.0.1:8080      0.0.0.0:*    users:((&quot;demo&quot;,pid=4242,fd=3))</code></pre></figure>
-<p><code>example.com</code> is a documentation domain. <code>-w</code> prints only the HTTP code. The text below is example output, not a live server.</p>
+<p><code>example.com</code> is a documentation domain. <code>-w</code> prints only the HTTP code. </p>
 <figure class="code"><figcaption><span>http-code.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>curl -sS -o /dev/null -w &quot;%{http_code}\n&quot; https://example.com</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200</code></pre></figure>
 <p>The first line shows a listener on <code>127.0.0.1:8080</code>, with PID <code>4242</code>. The second line is <code>200</code>. Without <code>--fail</code> the exit code can be <code>0</code> even when the code is <code>404</code>. This is not a live measurement.</p>
 <p>Try it yourself. How is connection refused different from a timeout, and when does curl exit <code>0</code> on a <code>404</code>?</p>

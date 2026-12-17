@@ -63,20 +63,16 @@ name="${1:-demo}"
 echo "hello ${name}"
 ```
 
-The text below is example output, not a live server.
-
 ```output
 hello demo
 ```
 
-The first line has no pipefail. The second line turns it on. `set -e` is absent here so echo can run. The text below is example output, not a live server.
+The first line has no pipefail. The second line turns it on. `set -e` is absent here so echo can run. 
 
 ```bash pipefail.sh
 bash -c 'false | true; echo no-pipefail:$?'
 bash -c 'set -o pipefail; false | true; echo pipefail:$?'
 ```
-
-The text below is example output, not a live server.
 
 ```output
 no-pipefail:0

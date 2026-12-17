@@ -1,184 +1,211 @@
 ---
-title: "OpenAPI docs"
+title: "OpenAPI"
 slug: api-docs
 section: spring
-description: "OpenAPI path, method, aur required field likhta hai. Swagger UI us document ko draw karta hai. Document server nahi hai."
+description: "GET /cards/{id} par @Operation aur @ApiResponse card likhte hain. Required fields POST body par rehte hain."
 tags: ["openapi", "swagger", "contract"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Doosri team aapka method tab tak check nahi kar sakti jab tak path, HTTP method, aur required field ek file mein na hon. README ka paragraph insaan padhta hai, aur usme se shabd required gir sakta hai, kisi tool ke notice ke bina. Swagger UI us file ko form bana kar dikhata hai, aur woh drawing chal rahe server ka proof nahi hai. Interviewer contract aur method ke beech ka farak sunna chahta hai. Asli job mein GET `/cards` name required kehta hai, khali naam 400 hai, aur Meera 200 hai.
+Doosri team aapka method tab tak theek se call nahi kar sakti jab tak path, status, aur required field ek contract mein na hon. README ka paragraph insaan padhta hai, aur usme se required gir sakta hai. Interviewer annotation aur yaml ko ek hi contract ke do roop maanta hai. Asli job mein `GET /cards/{id}` card lautata hai, aur `name` query par required nahi hota. Required `name` aur `fee` POST body par rehte hain.
 
 ## Definition
 
-OpenAPI ek aisa document hai jise machine padh sakti hai. Usme path, HTTP method, aur required fields likhe hote hain. English mein is document ko OpenAPI contract kehte hain. Swagger UI usi document ko page pe draw karta hai. Document chal raha server nahi hai. Server woh method hai jo request pe chalti hai. File badlo aur method na badlo, to drawing purani reh jaati hai.
+OpenAPI ek aisa document hai jise machine padh sakti hai. English mein ise OpenAPI contract kehte hain. Usme path, HTTP method, aur fields likhe hote hain. `@Operation` aur `@ApiResponse` wohi facts method ke upar likhte hain. Chhoti yaml file OpenAPI `3.0.3` mein wahi contract dubara likhti hai. Swagger UI us document ko page par dikhata hai.
 
-Chhota example: contract `GET /cards` kehta hai, aur field `name` required hai.
+Chhota example: `GET /cards/{id}` path ka `id` card ka identifier hai. `POST /cards` ki body mein `name` aur `fee` required hain.
 
 ## How it works
 
-### Teen facts file mein hain
+### Path id card ko kehta hai
 
-Contract teen cheezein lock karta hai. Path `/cards` hai. HTTP method GET hai. Field `name` required hai. Neeche ka JSON OpenAPI `3.0.3` ka chhota document hai. Yeh kisi chal rahe server ka response nahi hai. Yeh woh text hai jo tool padhta hai.
+`@GetMapping("/cards/{id}")` GET ko us path se jodta hai. `{id}` path parameter hai. Bina id ke URL banta hi nahi, isliye woh parameter required hai. Method `Card` return karti hai, jaise id `c1`, name `Meera`, fee `40`. `@Operation(summary = "Read one card")` us method ka chhota naam likhta hai. `@ApiResponse(responseCode = "200", description = "The card")` theek jawab likhta hai. Doosra `@ApiResponse` `404` likhta hai, kyunki us id par card na ho to woh bhi sach jawab hai.
 
-```json
-{
-  "openapi": "3.0.3",
-  "info": { "title": "Cards", "version": "1" },
-  "paths": {
-    "/cards": {
-      "get": {
-        "parameters": [
-          { "name": "name", "in": "query", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": { "200": { "description": "one card" } }
-      }
-    }
-  }
-}
-```
+`name` ko `GET /cards` ki required query mat banao. Is chapter mein padhne ka pata path ka `id` hai. Query `?name=` filter ho sakti hai, par woh identifier nahi hai. Required query laga doge to khali list bhi 400 ban jaayegi, aur caller ko card ka id pata hote hue bhi `name` bhejna padega. Identifier URL ke path mein rehta hai. Filter baad ka faisla hai. Yahan GET ek card maangta hai, list nahi.
 
-`openapi` version batata hai. `paths` ke neeche `/cards` hai. `get` HTTP method hai. `parameters` mein `name` query pe hai aur `required` true hai. Tool us call ko reject kar sakta hai jisme name na ho. README ki line "name chahiye" edit ho sakti hai, aur koi parser us giravat ko nahi pakadta. Program 1 yahi do facts print karta hai: `GET /cards`, phir `name required`. Woh file ko socket pe serve nahi karta.
+`@PathVariable String id` URL ka tukda method tak laata hai. `c1` body mein nahi aata. Body tab aati hai jab client naya data bheje. Isliye read aur create alag method hain. Dono ko ek hi `GET /cards` par required `name` se mat jodo.
 
-Program 2 us required rule ko do naam pe lagata hai. Khali string 400 hai. `Meera` 200 hai. Yeh wahi numbers hain jo validation chapter khali naam aur asli naam pe print karta hai. Yahan reason contract hai. Chal rahe method ki annotation validation wale chapter mein hai. Yeh chapter us annotation ko dobara nahi likhta. Document kehta hai name required, aur method check na kare, to UI ab bhi required dikhata hai aur server 200 de sakta hai. Woh farak hi bug hai.
+### Required fields POST body par hain
 
-### Swagger UI drawing hai
+`@PostMapping("/cards")` naya card banata hai. `@RequestBody CardRequest` `name` aur `fee` leta hai. Yeh fields required hain, kyunki bina naam ya bina fee ke row adhoori hai. Path par inhe chipkana galat hai, kyunki create ke waqt id abhi server de sakta hai. Sample id `c1` method ke andar banta hai. Client use path mein nahi bhejta.
 
-`springdoc-openapi` document publish karta hai, aksar path `/v3/api-docs` pe. Swagger UI us file ko padh kar form draw karta hai. Method pe asli annotations `io.swagger.v3.oas.annotations.Operation` aur `@Parameter(required = true)` hain. Yahan woh import nahi hote, kyunki program plain JDK hai aur server start nahi hota.
+Yaml wahi do paths likhti hai. `openapi: "3.0.3"` version hai. `"/cards/{id}"` ke `get` par parameter `id` hai, `in: path`, `required: true`. `POST /cards` ke `requestBody` par `required: true` hai, aur schema ki `required` list `name` aur `fee` hai. Query `name` is file mein hai hi nahi. Machine is file ko padh kar form bana sakti hai. Insaan summary padh sakta hai. Dono ko method se milna chahiye.
 
-Drawing utni hi sach hai jitni file. Method hata do aur document chhod do, to UI ab bhi GET `/cards` dikhata hai. Method mein check jod do aur document purana chhod do, to UI name ko optional dikhata hai jabki server 400 de sakta hai. UI ka try button asli call hai. Yeh programs woh button nahi dabaate. Woh contract ki line aur rule ka status print karte hain.
+Swagger UI us yaml ko, ya annotations se bani file ko, page par draw karta hai. Drawing chal rahe method ka proof nahi hai. Annotation badlo aur yaml purani chhod do to page jhoot bolegi. Isliye dono ek hi facts rakhte hain. `200` card hai. `404` missing id hai. `201` create hai. Status code contract ka hissa hai, sirf Java ka return type nahi.
 
-### README, document, aur page
+### Document aur method saath rehte hain
 
-README ek paragraph hai. Shabd hil sakte hain. OpenAPI woh contract hai jise doosra program padh sakta hai. Swagger UI us contract ki tasveer hai. Tasveer method ko chalaati nahi. Isliye UI khol kar yeh mat kehna ki server wahi karta hai jo form dikha raha hai. Proof tab hai jab document ka required field aur method ka check ek hi naam `name` bolein.
+Contract teen cheezein lock karta hai. Path kya hai. Method GET hai ya POST. Kaun sa field required hai, aur woh kahan hai. Path parameter, query, aur body teen jagah hain. Is API mein read ka required piece path `id` hai. Create ka required piece body hai. Query is read par required nahi hai.
 
-| | README paragraph | OpenAPI document | Swagger UI |
-| --- | --- | --- | --- |
-| Kya hai | Insaan ke liye paragraph | Machine jo path, method, field padhe | Us document ka page |
-| Syntax | seedhi lines | `openapi` `3.0.3` JSON | page jo JSON padhe |
-| Kab use karo | Kahani ek insaan ko | Doosra program check kare | Contract dekhna ho |
-| Speed ya memory | Koi parse nahi | Chhoti JSON file | File draw karta hai, method nahi chalata |
-| Common pitfall | required gir jaaye, tool na dekhe | File method se alag ho jaaye | Drawing ko server maan lena |
+Agar yaml `GET /cards` likhe aur Java `GET /cards/{id}` rakhe, to client galat URL banayega. Woh drift hi sabse aam bug hai. Annotation method ke paas rehti hai, isliye signature badalte hi aankh us par jaati hai. Yaml tab kaam aati hai jab doosri team Java source nahi kholti. Dono likho, aur dono ko ek baar milao.
 
-Kaun sa chunoon? Doosre program ke liye OpenAPI document chuno kyunki path, method, aur required field usme likhe hain, README insaan ki kahani ke liye rakho, aur Swagger UI sirf dekhne ke liye kholo.
+`Card` record `id`, `name`, aur `fee` rakhta hai. GET un teeno ko lautata hai, kyunki card mil chuka hai. POST sirf `name` aur `fee` maangta hai, kyunki `id` abhi client ke paas nahi hai. Response `201` naya card lautata hai, jisme server wala `id` jud chuka hota hai. Required list request ki hai, response ki har field required list mein nahi jaati.
+
+| | Path id | POST body |
+| --- | --- | --- |
+| Kya hai | Card ka identifier URL mein | Create ke fields body mein |
+| Syntax | `GET /cards/{id}` | `required` list `name` aur `fee` |
+| Kab use karo | Ek card padhna | Naya card banana |
+| Speed ya memory | Route path se chunta hai | Body parse hoti hai |
+| Common pitfall | `name` ko required query bana dena | Required fields path par chipka dena |
+
+Ek card padhne ke liye path `id` chuno, aur create ke required fields POST body mein rakho, kyunki id card ko kehti hai aur body woh data hai jo client bhejta hai.
+
+Yeh page server start nahi karti.
 
 ## Example
 
-Contract ki do lines. Output se pehle guess karo.
+`GET /cards/c1` kaun se fields lautayega, yeh pehle guess karo.
 
-```java ReadContract.java run
-public class ReadContract {
-    public static void main(String[] args) {
-        // the contract records method, path, and that name is required
-        String method = "GET";
-        String path = "/cards";
-        boolean nameRequired = true;
-        System.out.println(method + " " + path);
-        System.out.println(nameRequired ? "name required" : "name optional");
+```java
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+record Card(String id, String name, int fee) {}
+
+record CardRequest(String name, int fee) {}
+
+@RestController
+class CardDoc {
+    @Operation(summary = "Read one card")
+    @ApiResponse(responseCode = "200", description = "The card")
+    @ApiResponse(responseCode = "404", description = "No card for this id")
+    @GetMapping("/cards/{id}")
+    Card card(@PathVariable String id) {
+        return new Card(id, "Meera", 40);
+    }
+
+    @Operation(summary = "Create a card")
+    @ApiResponse(responseCode = "201", description = "Created")
+    @PostMapping("/cards")
+    Card create(@RequestBody CardRequest body) {
+        return new Card("c1", body.name(), body.fee());
     }
 }
 ```
 
-**Expected output**
+Neeche ka JSON sample hai, `GET /cards/c1` ki body ka.
 
 ```output
-GET /cards
-name required
+{"id":"c1","name":"Meera","fee":40}
 ```
 
-Pehli line method aur path hai. Doosri line required field hai. `nameRequired` true hai, isliye optional wali line nahi aati. Yeh print document ke facts hain. Koi port open nahi hota, aur Swagger UI yahan draw nahi hota.
+`@Operation` summary likhta hai. Do `@ApiResponse` `200` aur `404` likhte hain. Path variable `id` identifier hai. Return `Card` body hai. `name` query par required nahi hai. Create alag method hai. Woh `CardRequest` se `name` aur `fee` leta hai aur id `c1` server deta hai.
 
-Ab khali naam, phir Meera. Dono status guess karo.
+Yaml wahi contract `3.0.3` mein hai. `GET /cards` par required `name` query hai ya path `id`, yeh pehle guess karo.
 
-```java NameStatus.java run
-public class NameStatus {
-    public static void main(String[] args) {
-        // a blank name fails the contract; Meera passes it
-        System.out.println(status(""));
-        System.out.println(status("Meera"));
-    }
-
-    static int status(String name) {
-        if (name == null || name.isBlank()) {
-            return 400;
-        }
-        return 200;
-    }
-}
+```yaml
+openapi: "3.0.3"
+info:
+  title: Cards
+  version: "1"
+paths:
+  "/cards/{id}":
+    get:
+      summary: Read one card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The card
+        "404":
+          description: No card for this id
+  /cards:
+    post:
+      summary: Create a card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - fee
+              properties:
+                name:
+                  type: string
+                fee:
+                  type: integer
+      responses:
+        "201":
+          description: Created
 ```
 
-**Expected output**
+`get` par `id` path mein required hai. `post` par body required hai, aur uske andar `name` aur `fee` required hain. `GET /cards` naam ki koi query is file mein nahi hai. `200` card hai, `404` missing id hai, aur `201` create hai.
 
-```output
-400
-200
-```
-
-Khali string blank hai, isliye 400 hai. `Meera` mein letter hain, isliye 200 hai. Yeh rule wahi hai jo document `name` required se kehta hai. Yeh live server ka status code nahi hai. Method `status` number return karti hai, aur `main` use print karti hai. Spaces bhi blank hain, kyunki `isBlank` unhe bhi fail karta hai. Yeh program khali string bhejta hai.
-
-Khud try karo. Document name required kehta hai, aur method check nahi karti. UI kya dikhata hai, aur server kya de sakta hai?
+Khud try karo. Client `GET /cards?name=Meera` bheje aur `name` required query ho. Is chapter ka contract use theek kyun nahi maanta?
 
 :::answer
-UI required dikhata hai, kyunki woh document padhta hai, method nahi. Server 200 de sakta hai jab method khali naam ko jaane de. Document aur method alag ho sakte hain. Proof tab hai jab dono `name` ko required bolein. Drawing akeli server ko 400 nahi banati.
+Is contract mein card ka identifier path `id` hai. `GET /cards/{id}` bina id ke banta hi nahi. `name` create ki body ka required field hai, read ki query nahi. `GET /cards?name=Meera` is yaml ke kisi get path se nahi milta. Padhne ke liye client `GET /cards/c1` call karta hai.
 :::
 
 ## Common mistakes
 
-- README ki line ko contract maan lena. Tool us paragraph ko required field ki tarah nahi padhta.
-- Swagger UI ko yeh samajhna ki method sach mein maujood hai. UI file draw karta hai.
-- Document mein name required likhna aur method mein check na lagana. UI required dikhata hai, server 200 de sakta hai.
-- Method mein check laga kar document purana chhod dena. UI optional dikhata hai, server 400 de sakta hai.
-- In programs ke print ko live HTTP call samajhna. Yahan koi server start nahi hota.
+- `GET /cards` par `name` ko required query bana dena. Identifier path `id` hai.
+- Create ke `name` aur `fee` ko path par chipka dena. Woh POST body ke required fields hain.
+- `@ApiResponse` se `404` hata dena. Missing id bhi document ka hissa hai.
+- Annotation badal kar yaml purani chhod dena. Dono contract hain, aur drift client ko galat URL deta hai.
+- Swagger UI ki drawing ko chal rahe method ka proof maan lena. Drawing document dikhati hai.
 
 ## Summary
 
-- **Contract.** OpenAPI path, HTTP method, aur required field ek file mein likhta hai.
-- **Machine.** Doosra program us JSON ko padh sakta hai. README ka paragraph tool nahi padhta.
-- **Drawing.** Swagger UI document ko form banata hai aur method ko khud nahi chalata.
-- **Gap.** Document aur method alag ho sakte hain. UI purani file dikhata rehta hai.
-- **Name.** Khali naam is rule pe 400 hai, aur Meera 200 hai, bina live server ke.
+- **Path id.** `GET /cards/{id}` card ko id se kehta hai, aur `name` query required nahi hai.
+- **Annotations.** `@Operation` summary likhta hai, aur `@ApiResponse` `200` aur `404` likhta hai.
+- **POST body.** `name` aur `fee` create ki required list mein hain, path par nahi.
+- **Yaml.** OpenAPI `3.0.3` wahi paths, path parameter, aur body required fields likhti hai.
+- **Saath.** Annotation aur yaml ek hi facts rakhte hain, varna client galat URL bana leta hai.
 
-Agla chapter API versioning hai.
+Agla chapter API versioning hai, jahan v1 sirf fee deta hai aur v2 fee ke saath tax deta hai.
 
 ## Practice
 
-1. `ReadContract` kya print karta hai, aur woh server ka response kyun nahi hai?
+1. `GET /cards/c1` par kaun sa field identifier hai, aur `name` kahan required hai?
 
 :::answer
-Pehli line `GET /cards` hai. Doosri line `name required` hai. Dono contract ke facts hain, `nameRequired` true hone se. Koi socket nahi khulta aur koi UI draw nahi hota. OpenAPI JSON wahi facts file ke roop mein rakhta hai. Print us file ka chhota padhna hai.
+Identifier path ka `id` hai, yahan `c1`. `name` `GET` ki query par required nahi hai. `name` aur `fee` `POST /cards` ki body mein required hain. GET card ke teeno fields lautata hai, kyunki card mil chuka hai. Create client se id nahi maangta.
 :::
 
-2. `NameStatus` khali naam aur Meera pe kya print karta hai?
+2. Yaml mein `id` `in: path` aur `required: true` kyun hai?
 
 :::answer
-Pehle `400`, phir `200`. Khali string `isBlank` pe fail hoti hai, isliye status 400 hai. `Meera` mein letter hain, isliye status 200 hai. Yeh wahi required rule hai jo document name pe kehta hai. Number `main` ka print hai, kisi chal rahe server ka HTTP status nahi.
+`/cards/{id}` bina id ke URL nahi banta, isliye parameter required hai aur jagah path hai. Query hota to URL bina id ke ban sakta tha aur contract kamzor padta. `404` us id ke liye hai jis par card nahi hai. Create ki required list alag hai, `name` aur `fee`, body ke andar.
 :::
 
 ## Interview Q&A
 
 :::qa
-OpenAPI document kya lock karta hai?
+OpenAPI contract method se alag kya rakhta hai?
 ---
-Woh path, HTTP method, aur required fields lock karta hai. Is chapter mein path /cards hai, method GET hai, aur name required hai. JSON openapi 3.0.3 hai, aur woh chal rahe server ka response nahi hai. Doosra program us file ko padh kar call check kar sakta hai. README ka paragraph wahi lock nahi hai, kyunki shabd gir sakte hain.
+Contract path, HTTP method, aur required field likhta hai, machine ke padhne ke liye. `@Operation` aur `@ApiResponse` woh facts Java method par likhte hain. Yaml OpenAPI `3.0.3` mein wahi facts file mein likhti hai. Swagger UI file ko draw karta hai. Drawing tab jhoot bolti hai jab annotation aur yaml alag ho jaayein.
 :::
 
 :::qa
-Swagger UI server kyun nahi hai?
+GET /cards/{id} par name required query kyun nahi hai?
 ---
-Swagger UI OpenAPI file ko padh kar form draw karta hai. springdoc-openapi aksar /v3/api-docs pe woh file deta hai. Method hat jaaye aur file reh jaaye, to UI purana GET dikhata rehta hai. Try button asli call ho sakti hai. Is chapter ke programs woh button nahi dabaate. Woh contract ki line aur rule ka status print karte hain.
+Is API mein card ka identifier path ka `id` hai. `GET /cards/c1` usi se card lautata hai, `Meera` aur fee `40` ke saath. `name` filter ho sakta hai, par yahan woh pata nahi hai. Required query khali call ko bhi `name` maangwa deti. `name` create ki POST body mein required hai, read ki query mein nahi.
 :::
 
 :::qa
-Khali naam 400 aur Meera 200 yahan kya kehte hain?
+Required fields POST body par kyun rehte hain?
 ---
-Yeh contract ke required name ka natija hai. Khali string fail hai, isliye 400. Meera pass hai, isliye 200. Validation chapter wahi numbers khali naam aur asli naam pe print karta hai. Yahan annotation dobara nahi likha gaya. Print ek method ka return hai, live server ka packet nahi.
+Create ke waqt client `name` aur `fee` bhejta hai, aur id abhi server de sakta hai. Path par in fields ko chipkana URL ko data ka form bana deta hai. `CardRequest` body hai. Yaml ki `required` list `name` aur `fee` hai, aur `requestBody` khud `required: true` hai. `201` naya card lautata hai.
 :::
 
 :::qa
-Document required kahe aur method check na kare, to kya dikhta hai?
+404 contract mein kyun likha hai?
 ---
-Swagger UI document padhta hai, isliye name required dikhta hai. Server method chalata hai, isliye woh 200 de sakta hai jab check ho hi nahi. Dono ka farak bug hai. Proof tab hai jab document aur method dono name ko required bolein. UI akela method ko badal nahi deta.
+`GET /cards/{id}` hamesha card nahi laata. Us id par row na ho to jawab `404` hai, description missing card ki. `@ApiResponse` yeh status method par likhta hai, aur yaml `responses` mein wahi `404` hai. Sirf `200` likhoge to client missing id ko bug samajh lega. Dono jawab contract ke hain.
 :::

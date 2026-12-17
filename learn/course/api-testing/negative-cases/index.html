@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Negative API Cases — API Testing with Postman &amp; REST Assured" data-title-en="Negative API Cases — API Testing with Postman &amp; REST Assured" data-desc-hi="Negative case jaan kar kharab request bhejta hai aur 4xx expect karta hai, 200 nahi. Missing amount aur empty amount alag rows hain." data-desc-en="A negative case sends a bad request on purpose and expects a 4xx, not a 200. A missing amount and an empty amount are different rows." data-chapter="true">
+<html lang="hi" data-title-hi="Negative API Cases — API Testing with Postman &amp; REST Assured" data-title-en="Negative API Cases — API Testing with Postman &amp; REST Assured" data-desc-hi="Negative case jaan kar kharab body bhejta hai aur 400 expect karta hai. Negative amount pe 200 aaye to assertion fail hoti hai." data-desc-en="A negative case sends a bad body on purpose and expects 400. A 200 on a negative amount fails the assertion." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Negative API Cases — API Testing with Postman &amp; REST Assured</title>
-  <meta name="description" content="Negative case jaan kar kharab request bhejta hai aur 4xx expect karta hai, 200 nahi. Missing amount aur empty amount alag rows hain.">
+  <meta name="description" content="Negative case jaan kar kharab body bhejta hai aur 400 expect karta hai. Negative amount pe 200 aaye to assertion fail hoti hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,179 +88,193 @@
       <h1><span class="lang-hi">Negative API Cases</span><span class="lang-en">Negative API Cases</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 8 of 10</p>
-      <p class="lede">Negative case jaan kar kharab request bhejta hai aur 4xx expect karta hai, 200 nahi. Missing amount aur empty amount alag rows hain.</p>
+      <p class="lede">Negative case jaan kar kharab body bhejta hai aur 400 expect karta hai. Negative amount pe 200 aaye to assertion fail hoti hai.</p>
       <ul class="meta">
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=negative">negative</a> <a class="tag" href="../../../search/?tag=validation">validation</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-jaan-kar-kharab-expected-bhi-kharab">Jaan kar kharab, expected bhi kharab</a></li><li><a href="#hi-missing-aur-empty-alag-rows-hain">Missing aur empty alag rows hain</a></li><li><a href="#hi-negative-amount-200-nahi-maangta">Negative amount 200 nahi maangta</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-jaan-kar-kharab-expected-bhi-reject">Jaan kar kharab, expected bhi reject</a></li><li><a href="#hi-missing-empty-aur-negative-alag-rows-hain">Missing, empty, aur negative alag rows hain</a></li><li><a href="#hi-200-negative-amount-ko-pass-nahi-banata">200 negative amount ko pass nahi banata</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Happy path amount 40 pe 200 dikhata hai. Kharab amount pe bhi 200 aa jaaye to aap use pass keh dete ho, kyunki number green hai. Negative case ulta expect karta hai: missing amount 400 hai, empty amount bhi 400 hai aur row alag hai, aur negative amount pe 200 aaye to result fail hai. Asli job mein galat input ka 200 paisa bana deta hai, isliye expected 4xx hota hai, success nahi.</p>
+<p>Happy path amount 40 pe 200 dikhata hai. Kharab amount pe bhi 200 aa jaaye to aap use pass keh dete ho, kyunki number green hai. Negative case ulta expect karta hai. Missing amount 400 hai, empty amount 400 hai, aur negative amount bhi 400 hai. Asli job mein galat input ka 200 galat fee bana deta hai, isliye expected 4xx hota hai, success nahi hota. Interviewer poochta hai ki 200 negative row pe fail kyun hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
-<p>Negative case woh request hai jo jaan kar kharab bheji jaati hai. English mein ise negative case kehte hain. Expected result 4xx hai, 200 nahi. Server ko reject karna chahiye. Missing field aur empty field alag rows hain. Dono pe status 400 ho sakta hai, wajah alag hoti hai. Chhota example: amount key gayab ho to line 400 hai. Amount <code>&quot;&quot;</code> ho to line phir 400 hai. Amount negative ho aur server 200 de to line fail hai. Build kisi server ko call nahi karti.</p>
+<p>Negative case woh request hai jo jaan kar kharab bheji jaati hai. English mein ise negative case kehte hain. Expected status 4xx hai, 200 nahi hota. Server ko reject karna chahiye. Missing field, empty field, aur negative number alag rows hain. Teeno pe status 400 ho sakta hai, aur wajah alag hoti hai.</p>
+<p>Chhota example teen POST hain. Body mein amount key na ho to <code>statusCode(400)</code> hai. Amount <code>&quot;&quot;</code> ho to phir 400 hai. Amount <code>-1</code> ho to phir 400 hai. Agar negative amount pe server 200 de, to teesra test fail hota hai. Woh fail sahi hai, kyunki test ne galat accept pakda.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-jaan-kar-kharab-expected-bhi-kharab"><a href="#hi-jaan-kar-kharab-expected-bhi-kharab">Jaan kar kharab, expected bhi kharab</a></h3>
-<p>Happy case sahi input bhejta hai aur 200 maangta hai. Negative case galat input bhejta hai aur 4xx maangta hai. Galat input pe 200 aana success nahi hai. Woh bug hai. Server ne woh cheez accept kar li jise use reject karna chahiye tha. Isliye doosra program 200 aur negative amount pe fail kehta hai. Pass tab hota jab status 400 se 499 ke beech ho. Program woh pass line print nahi karta. Woh fail wali line print karta hai, kyunki sawal yeh hai ki 200 negative amount ko bacha nahi sakta.</p>
-<p>4xx family pehle chapter se aati hai. Yahan exact code 400 hai, kyunki validation client ki body pe hai. 404 missing id hai. 401 header hai. 400 field hai. Negative case ko 500 mat banao. Server toota nahi. Client ne kharab amount bheja, aur server ko saaf reject dena chahiye. Crash expected nahi hai. Saaf 400 expected hai.</p>
-<h3 id="hi-missing-aur-empty-alag-rows-hain"><a href="#hi-missing-aur-empty-alag-rows-hain">Missing aur empty alag rows hain</a></h3>
-<p>Missing ka matlab key amount body mein hai hi nahi. Empty ka matlab key hai aur value <code>&quot;&quot;</code> hai. Dono pe method 400 lautaata hai. Number same hai, code alag hai. <code>missing</code> method key ke na hone ka model hai. <code>empty</code> method string ki length dekhta hai. Dono ko ek if mein jod doge to ticket yeh nahi kehta ki client ne field chhoda ya khaali string bheji. Fix alag hai. Chhoda hua field form pe add hota hai. Khaali string form pe reject hoti hai, key ke maujood hone ke baad.</p>
-<p>Program do lines print karta hai, dono 400. Reader ko lagega farak nahi. Farak methods mein hai, output ke number mein nahi. Isliye prose row ka naam rakhti hai: pehli line missing, doosri empty. Report mein bhi naam likho, sirf 400 nahi. Sirf 400 assert karoge to empty bug missing jaisa dikhega. Developer galat jagah dekhega.</p>
-<h3 id="hi-negative-amount-200-nahi-maangta"><a href="#hi-negative-amount-200-nahi-maangta">Negative amount 200 nahi maangta</a></h3>
-<p>Amount <code>-1</code> zero se chhota hai. Fee ya amount negative nahi hona chahiye. Server 400 de to negative case pass hai. Server 200 de to case fail hai, kyunki expected 4xx tha aur actual 2xx aa gaya. <code>check</code> pehle yahi dekhta hai: amount negative hai aur status 200 hai, to fail. Doosri branch 4xx pe pass hai. <code>main</code> sirf pehli branch chalata hai. Aap dekhte ho ki green status negative row ko pass nahi banata.</p>
-<p>Build kisi server ko call nahi karti. Amount method ke argument hain. Koi host in rows ko accept ya reject nahi karta. Model faisla likhta hai jo aap padh sakte ho. Asli server alag message de sakta hai. Lesson ka status fixed hai, taaki output badle nahi.</p>
-<p>Har negative row apna amount laati hai. Missing row key ke bina hai. Empty row khaali string ke saath hai. Negative row <code>-1</code> ke saath hai. Teenon ko ek shared amount mat do, warna doosri row pehli ki value padh legi aur aap samajhoge server ne reject kiya, jab asal mein data hi badal gaya tha. Row ka naam report mein likho: missing, empty, ya negative. Sirf 400 teenon ko ek bug bana deta hai. Developer pehle form ka field dekhe ya value ka range, yeh naam ke bina saaf nahi hota.</p>
-<p>Happy path ko negative folder mein mat milaao. Happy path 200 maangta hai. Negative path 4xx maangta hai. Ek hi assert dono ko nahi de sakta. Agar aap negative row ko happy method se chalaoge, 400 aate hi woh fail keh dega, kyunki usne 200 maanga tha. Ulta sawal hai. Yahan 400 expected hai. 200 unexpected hai. Program 2 wahi ulta sawal print karta hai: 200 aur <code>-1</code> mil kar fail hain. 400 aur <code>-1</code> pass hote, aur woh line is page pe chhupi hai taaki aap galat green ko pehle dekho.</p>
-<table><thead><tr><th></th><th>Missing amount</th><th>Empty amount</th></tr></thead><tbody><tr><td>Kya hai</td><td>Key amount hai hi nahi</td><td>Key hai aur value khaali hai</td></tr><tr><td>Syntax</td><td><code>missing()</code> se <code>400</code></td><td><code>empty(&quot;&quot;)</code> se <code>400</code></td></tr><tr><td>Kab use karo</td><td>Jab client field chhod de</td><td>Jab client khaali string bheje</td></tr><tr><td>Speed ya memory</td><td>Ek return, koi call nahi</td><td>Ek <code>isEmpty</code></td></tr><tr><td>Common pitfall</td><td>Dono ko ek row kehna</td><td>200 ko negative pass maan lena</td></tr></tbody></table>
-<p>Dono rows alag rakho, kyunki number 400 same hai aur fix alag hai. Negative amount pe 200 aaye to fail chuno, kyunki expected 4xx tha.</p>
+<h3 id="hi-jaan-kar-kharab-expected-bhi-reject"><a href="#hi-jaan-kar-kharab-expected-bhi-reject">Jaan kar kharab, expected bhi reject</a></h3>
+<p>Happy case sahi input bhejta hai aur 200 maangta hai. Negative case galat input bhejta hai aur 400 maangta hai. Galat input pe 200 aana success nahi hai. Woh bug hai. Server ne woh amount accept kar liya jise use reject karna chahiye tha. Isliye teesri chain <code>statusCode(400)</code> likhti hai. Actual 200 ho to message kehta hai expected 400 tha aur actual 200 hai. Aap us fail ko test ki galti mat kaho. Test ne product ko pakda.</p>
+<p>400 validation ka code hai. Client ne kharab body bheji, aur server ne use samajh kar mana kar diya. 404 missing id hai. 401 header hai. 500 server ka crash hai. Negative case ko 500 mat banao. Crash expected nahi hai. Saaf 400 expected hai. <code>contentType(&quot;application/json&quot;)</code> isliye lagta hai kyunki body JSON hai. Bina content type ke server 415 de sakta hai, aur aap samajh baithoge ki amount ka rule fail hua. 415 alag ticket hai. Use 400 wali row mein mat jodo.</p>
+<h3 id="hi-missing-empty-aur-negative-alag-rows-hain"><a href="#hi-missing-empty-aur-negative-alag-rows-hain">Missing, empty, aur negative alag rows hain</a></h3>
+<p>Missing ka matlab JSON mein <code>amount</code> key hai hi nahi. Body <code>{&quot;name&quot;:&quot;Meera&quot;}</code> hai. Empty ka matlab key hai aur value <code>&quot;&quot;</code> hai. Body <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;amount&quot;:&quot;&quot;}</code> hai. Negative ka matlab key hai aur number zero se chhota hai. Body <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;amount&quot;:-1}</code> hai. Teeno chains <code>post(&quot;/cards&quot;)</code> karti hain aur <code>statusCode(400)</code> maangti hain. Number same ho sakta hai. Body alag hai, isliye row alag hai.</p>
+<p>Sirf 400 assert karoge aur body ka farak report mein nahi likhoge to developer galat jagah dekhega. Missing pe form field jodna hai. Empty pe khaali string reject karni hai, key ke maujood hone ke baad. Negative pe range rokni hai, taaki zero se chhota number fee na bane. Teen fixes hain. Ek status unhe ek bug bana deta hai jab aap row ka naam chhod dete ho.</p>
+<p>Har test apni body string khud likhta hai. Ek shared string ko beech mein mat badlo. Pehla test string se amount hata de aur doosra test wahi string padhe, to empty wali row missing ban jaayegi. Aap samajhoge server ne khaali value reject ki, jab asal mein key gayab thi. Apni body is jhoot ko rokti hai.</p>
+<h3 id="hi-200-negative-amount-ko-pass-nahi-banata"><a href="#hi-200-negative-amount-ko-pass-nahi-banata">200 negative amount ko pass nahi banata</a></h3>
+<p>Amount <code>-1</code> zero se chhota hai. Fee negative nahi honi chahiye. Server 400 de to negative case pass hai. Server 200 de to <code>statusCode(400)</code> fail hota hai. Sample result wahi failed assertion hai. Expected status code 400 tha. Actual 200 tha. Green number is test ko pass nahi karta, kyunki expected green nahi tha. Ulta sawal hai. Happy path 200 maangta hai. Yeh path 400 maangta hai. Ek hi assert dono ko nahi de sakta.</p>
+<p>Agar aap negative row ko happy method se chalaoge, 400 aate hi woh fail keh dega, kyunki usne 200 maanga tha. Yahan 400 expected hai. 200 unexpected hai. Dono ko ek folder mein milaoge to reader expected ulta padh lega. Test ka naam row ka naam hona chahiye, jaise missing, empty, ya negative. Naam <code>post card</code> teenon ko ek happy call bana deta hai.</p>
+<table><thead><tr><th></th><th>Missing amount</th><th>Empty amount</th><th>Negative amount</th></tr></thead><tbody><tr><td>Kya hai</td><td>Key <code>amount</code> hai hi nahi</td><td>Key hai aur value khaali string hai</td><td>Number zero se chhota hai</td></tr><tr><td>Syntax</td><td><code>{&quot;name&quot;:&quot;Meera&quot;}</code> aur 400</td><td><code>amount</code> <code>&quot;&quot;</code> aur 400</td><td><code>amount</code> <code>-1</code> aur 400</td></tr><tr><td>Kab use karo</td><td>Jab client field chhod de</td><td>Jab client khaali string bheje</td><td>Jab client minus number bheje</td></tr><tr><td>Speed ya memory</td><td>Ek POST, chhoti body</td><td>Ek POST, khaali value</td><td>Ek POST, galat range</td></tr><tr><td>Common pitfall</td><td>Empty ko missing keh dena</td><td>415 ko 400 samajh lena</td><td>200 ko is row ka pass kehna</td></tr></tbody></table>
+<p>Teen rows alag rakho, kyunki status 400 same ho sakta hai aur fix alag hai. Negative amount pe 200 aaye to fail chuno, kyunki expected 400 tha.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program missing amount aur empty amount chalata hai. Output se pehle guess karo: dono lines kaun sa number hongi.</p>
-<figure class="code"><figcaption><span>AmountRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AmountRows {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> missing() {
-        <span class="tok-k">return</span> <span class="tok-n">400</span>;
-    }
+<p>Teen POST apni body ke saath 400 maangte hain. Pehli body mein amount hota hi nahi.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
 
-    <span class="tok-k">static</span> <span class="tok-k">int</span> empty(String amount) {
-        <span class="tok-k">if</span> (amount.isEmpty()) {
-            <span class="tok-k">return</span> <span class="tok-n">400</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">200</span>;
-    }
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a missing amount and an empty amount are different rows, both 400</span>
-        System.out.println(missing());
-        System.out.println(empty(<span class="tok-s">&quot;&quot;</span>));
+<span class="tok-k">class</span> MissingAmountTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> missingAmountIs400() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .contentType(<span class="tok-s">&quot;application/json&quot;</span>)
+            .body(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;}&quot;</span>)
+            .<span class="tok-k">when</span>().post(<span class="tok-s">&quot;/cards&quot;</span>)
+            .then().statusCode(<span class="tok-n">400</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>400
-400</code></pre></figure>
-<p>Pehli line missing key hai, isliye 400. Doosri line khaali string hai, isliye 400. Methods alag hain. Number same hai. Build kisi server ko call nahi karti.</p>
-<p>Doosra program negative amount pe 200 dekhta hai. Output se pehle guess karo: pass aayega ya fail.</p>
-<figure class="code"><figcaption><span>NegativeAmount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NegativeAmount {
-    <span class="tok-k">static</span> String check(<span class="tok-k">int</span> status, <span class="tok-k">int</span> amount) {
-        <span class="tok-k">if</span> (amount &lt; <span class="tok-n">0</span> &amp;&amp; status == <span class="tok-n">200</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-        }
-        <span class="tok-k">if</span> (amount &lt; <span class="tok-n">0</span> &amp;&amp; status &gt;= <span class="tok-n">400</span> &amp;&amp; status &lt;= <span class="tok-n">499</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
+<p>Doosri body amount ko khaali string rakhti hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a negative amount must not come back as 200</span>
-        System.out.println(check(<span class="tok-n">200</span>, -<span class="tok-n">1</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> EmptyAmountTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> emptyAmountIs400() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .contentType(<span class="tok-s">&quot;application/json&quot;</span>)
+            .body(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;amount\&quot;:\&quot;\&quot;}&quot;</span>)
+            .<span class="tok-k">when</span>().post(<span class="tok-s">&quot;/cards&quot;</span>)
+            .then().statusCode(<span class="tok-n">400</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
-<p>Amount <code>-1</code> hai aur status 200 hai. Expected 4xx tha, isliye fail. 200 ne kharab input ko pass nahi banaya. 400 aata to wahi method pass kehta. Woh call yahan nahi hai.</p>
-<p>Khud try karo. Amount missing ho to kaun sa number aata hai? Amount khaali ho to kaun sa? Server negative amount pe 200 de to result kya hai?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Missing pe 400 hai aur empty pe 400 hai. Rows alag hain, number same hai. Negative amount pe 200 ka result fail hai, kyunki expected 4xx tha. Green status is row ko nahi bachata.</p></div></details>
+<p>Teesri body amount <code>-1</code> bhejti hai aur 400 maangti hai. Server 200 de to yeh test fail hota hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> NegativeAmountTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> negativeAmountIs400() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .contentType(<span class="tok-s">&quot;application/json&quot;</span>)
+            .body(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;amount\&quot;:-1}&quot;</span>)
+            .<span class="tok-k">when</span>().post(<span class="tok-s">&quot;/cards&quot;</span>)
+            .then().statusCode(<span class="tok-n">400</span>);
+    }
+}</code></pre></figure>
+<p>Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti. Negative amount pe actual status 200 aa gaya.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 expectation failed.
+Expected status code &lt;400&gt; but was &lt;200&gt;.</code></pre></figure>
+<p><code>statusCode(400)</code> ne 200 ko accept nahi kiya. Yeh fail test ki kami nahi hai. Server ne minus amount accept kar liya, isliye assertion tooti. Missing aur empty rows apna 400 tab pass hoti hain jab server reject kare. Unhe is fail se mat jodo. Unki body alag hai.</p>
+<p>Khud try karo. Amount <code>-1</code> hai aur server 200 deta hai. Test pass hota hai ya fail, aur expected number kya tha?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Test fail hota hai. Expected status 400 tha. Actual 200 tha. Message yahi dono numbers likhta hai. 200 is row ka pass nahi hai, kyunki negative case reject maangta hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
-<ul><li>Negative case se 200 expect karna, kyunki baaki tests 200 maangte hain.</li><li>Missing amount aur empty amount ko ek row mein jod dena.</li><li>Sirf 400 assert karna aur row ka naam chhod dena.</li><li>Negative amount ke 200 ko pass kehna.</li><li>400 ko 500 kehna. Validation server crash nahi hai.</li></ul>
+<ul><li>Negative case se 200 expect karna, kyunki happy tests 200 maangte hain.</li><li>Missing amount aur empty amount ko ek body mein jod dena.</li><li><code>contentType</code> chhod dena, phir 415 ko amount ka 400 samajh lena.</li><li>Negative amount ke 200 ko pass kehna.</li><li>400 ko 500 kehna. Validation server crash nahi hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Negative.</strong> Jaan kar kharab request 4xx expect karti hai, 200 nahi.</li><li><strong>Missing.</strong> Amount key gayab ho to status 400 hai.</li><li><strong>Empty.</strong> Amount khaali string ho to status 400 hai, aur row alag hai.</li><li><strong>Fail.</strong> Negative amount pe server 200 de to result fail hai.</li><li><strong>Model.</strong> Dono programs method se faisla karte hain. Build kisi server ko call nahi karti.</li></ul>
-<p>Agla chapter Test Data hai. Wahan har case apni row lata hai, shared naam nahi.</p>
+<ul><li><strong>Negative.</strong> Jaan kar kharab POST 400 expect karta hai, 200 nahi maangta.</li><li><strong>Missing.</strong> Amount key gayab ho to <code>statusCode(400)</code> likha jaata hai.</li><li><strong>Empty.</strong> Amount khaali string ho to alag test phir 400 maangta hai.</li><li><strong>Minus.</strong> Amount <code>-1</code> bhi 400 maangta hai. Actual 200 assertion ko fail karta hai.</li><li><strong>Apni body.</strong> Har test apni JSON string rakhta hai, taaki row ka naam sach rahe.</li></ul>
+<p>Agla chapter Test Data hai. Wahan har row apna card laati hai, previous test ka id nahi padhti.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
-<ol><li>Missing amount aur empty amount pe kaun se status aate hain, aur rows alag kyun hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono pe 400 aata hai. Missing ka matlab key hai hi nahi. Empty ka matlab key hai aur value khaali string hai. Fix alag hai, isliye row alag hai. Sirf number same hai.</p></div></details>
-<ol start="2"><li>Negative amount pe status 200 aaye to result kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Result fail hai. Negative case 4xx maangta hai. 200 ka matlab server ne kharab amount accept kar liya. Woh pass nahi hai. Method pehli branch mein fail lautaati hai.</p></div></details>
+<ol><li>Missing amount aur empty amount ki body alag kaise hai, aur status kya expect hota hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Missing body <code>{&quot;name&quot;:&quot;Meera&quot;}</code> hai, ismein amount key nahi hai. Empty body <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;amount&quot;:&quot;&quot;}</code> hai, ismein key hai aur value khaali hai. Dono tests <code>statusCode(400)</code> likhte hain. Fix alag hai, isliye row alag hai.</p></div></details>
+<ol start="2"><li>Amount <code>-1</code> pe server 200 de to test kya karta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>statusCode(400)</code> fail hota hai. Message expected 400 aur actual 200 likhta hai. Yeh fail sahi hai, kyunki server ne kharab amount accept kar liya. Green status is row ko pass nahi banata.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Negative case expected kya rakhta hai?</summary><div class="qa__a prose"><p>Negative case jaan kar kharab request bhejta hai aur 4xx expect karta hai, 200 nahi. Galat input pe 200 bug hai, kyunki server ne woh cheez accept kar li jise use reject karna chahiye tha. Happy path 200 maangta hai. Negative path reject maangta hai. Dono ko ek expected mat do.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Missing amount aur empty amount alag kyun hain jab dono 400 hain?</summary><div class="qa__a prose"><p>Missing ka matlab key amount body mein hai hi nahi. Empty ka matlab key hai aur value khaali string hai. Number same hai, fix alag hai. Chhoda hua field add hota hai. Khaali string key ke baad reject hoti hai. Sirf 400 likhoge to developer galat jagah dekhega.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Negative amount pe 200 fail kyun hai?</summary><div class="qa__a prose"><p>Amount zero se chhota hai, isliye server ko 4xx dena chahiye. 200 aaye to actual expected se alag hai aur result fail hai. Green status is row ko pass nahi banata. Method yeh tab pass kehti hai jab status 400 se 499 ke beech ho. Woh call is program mein print nahi hoti.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Yeh page request kyun nahi bhejti?</summary><div class="qa__a prose"><p>Build kisi server ko call nahi karti. Amount method ke argument hain. Model woh faisla likhta hai jo har machine pe same rehta hai. Asli host alag message de sakta hai aur output badal jaata. Lesson ka 400 aur fail fixed hain, taaki row ka naam saaf rahe.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>Negative case expected kya rakhta hai?</summary><div class="qa__a prose"><p>Negative case jaan kar kharab request bhejta hai aur 400 expect karta hai, 200 nahi maangta. Galat input pe 200 bug hai, kyunki server ne woh amount accept kar liya jise use reject karna chahiye tha. Happy path 200 maangta hai. Negative path reject maangta hai. Dono ko ek expected mat do. Content type JSON hona chahiye, warna 415 alag ticket ban jaata hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Missing amount aur empty amount alag kyun hain jab dono 400 hain?</summary><div class="qa__a prose"><p>Missing ka matlab key amount body mein hai hi nahi. Empty ka matlab key hai aur value khaali string hai. Number same ho sakta hai, fix alag hai. Chhoda hua field form pe add hota hai. Khaali string key ke baad reject hoti hai. Sirf 400 likhoge to developer galat jagah dekhega. Har test apni body khud likhta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Negative amount pe 200 fail kyun hai?</summary><div class="qa__a prose"><p>Amount zero se chhota hai, isliye chain <code>statusCode(400)</code> likhti hai. Actual 200 ho to assertion fail hoti hai. Message expected 400 aur actual 200 dikhata hai. Green status is row ko pass nahi banata. Fail test ki galti nahi hai. Server ne minus amount accept kar liya, aur test ne use pakda.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>400 ko 500 kyun nahi kehte?</summary><div class="qa__a prose"><p>400 ka matlab server ne body padh li aur validation pe mana kar diya. 500 ka matlab server khud toot gaya. Negative amount client ki galti hai, crash nahi hota. Use 500 likhoge to developer form ki jagah crash log dekhega. Saaf 400 expected hai. Content type bhoolne se 415 aata hai, aur woh bhi 500 nahi hai.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../auth-headers/"><span>Pichla</span><strong>Auth Headers</strong></a><a class="pager__next" href="../test-data/"><span>Agla</span><strong>Test Data</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 8 of 10</p>
-      <p class="lede">A negative case sends a bad request on purpose and expects a 4xx, not a 200. A missing amount and an empty amount are different rows.</p>
+      <p class="lede">A negative case sends a bad body on purpose and expects 400. A 200 on a negative amount fails the assertion.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=negative">negative</a> <a class="tag" href="../../../search/?tag=validation">validation</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-bad-on-purpose-and-the-expected-result-is-bad-too">Bad on purpose, and the expected result is bad too</a></li><li><a href="#en-missing-and-empty-are-different-rows">Missing and empty are different rows</a></li><li><a href="#en-a-negative-amount-does-not-ask-for-200">A negative amount does not ask for 200</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-bad-on-purpose-and-the-expected-result-is-a-reject">Bad on purpose, and the expected result is a reject</a></li><li><a href="#en-missing-empty-and-negative-are-separate-rows">Missing, empty, and negative are separate rows</a></li><li><a href="#en-200-does-not-turn-a-negative-amount-into-a-pass">200 does not turn a negative amount into a pass</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>The happy path shows 200 for an amount of 40. If a bad amount also returns 200, you can call it a pass, because the number looks green. A negative case expects the opposite: a missing amount is 400, an empty amount is also 400 with a different row, and a 200 on a negative amount is a fail. Where you'll see this in a real job: a 200 on bad input moves money, so the expected result is a 4xx, not a success.</p>
+<p>The happy path shows 200 for an amount of 40. If a bad amount also comes back as 200, you can call it a pass, because the number is green. A negative case expects the opposite. A missing amount is 400, an empty amount is 400, and a negative amount is 400 too. Where you'll see this in a real job, a 200 on bad input creates the wrong fee, so the expected status is 4xx, not success. An interviewer asks why 200 is a fail on the negative row.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
-<p>A negative case is a request sent bad on purpose. The English term is negative case. The expected result is a 4xx, not a 200. The server should reject it. A missing field and an empty field are different rows. Both can have status 400, and the reasons differ. Tiny example: if the amount key is absent, the line is 400. If the amount is <code>&quot;&quot;</code>, the line is 400 again. If the amount is negative and the server returns 200, the line is fail. The build does not call a server.</p>
+<p>A negative case is a request sent bad on purpose. The English term is negative case. The expected status is 4xx, not 200. The server should reject it. A missing field, an empty field, and a negative number are separate rows. All three can return status 400, and the reasons differ.</p>
+<p>A small example is three POST calls. If the body has no amount key, the check is <code>statusCode(400)</code>. If the amount is <code>&quot;&quot;</code>, it is 400 again. If the amount is <code>-1</code>, it is 400 again. If the server returns 200 for a negative amount, the third test fails. That fail is right, because the test caught a wrong accept.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-bad-on-purpose-and-the-expected-result-is-bad-too"><a href="#en-bad-on-purpose-and-the-expected-result-is-bad-too">Bad on purpose, and the expected result is bad too</a></h3>
-<p>A happy case sends good input and asks for 200. A negative case sends bad input and asks for a 4xx. A 200 on bad input is not a success. It is a bug. The server accepted something it should have rejected. That is why the second program says fail for 200 and a negative amount. Pass would mean the status is from 400 through 499. The program does not print that pass line. It prints the fail line, because the question is that 200 cannot save a negative amount.</p>
-<p>The 4xx family comes from an earlier idea on this course. Here the exact code is 400, because the validation is on the client's body. 404 is a missing id. 401 is a header. 400 is a field. Do not turn a negative case into a 500. The server did not break. The client sent a bad amount, and the server should answer with a clean reject. A crash is not the expected result. A clean 400 is.</p>
-<h3 id="en-missing-and-empty-are-different-rows"><a href="#en-missing-and-empty-are-different-rows">Missing and empty are different rows</a></h3>
-<p>Missing means the key amount is not in the body at all. Empty means the key is present and the value is <code>&quot;&quot;</code>. Both methods return 400. The number is the same. The code is not. The <code>missing</code> method models a key that is absent. The <code>empty</code> method looks at the length of the string. If you join them in one if, the ticket cannot say whether the client left the field out or sent an empty string. The fix differs. A left-out field is added on the form. An empty string is rejected after the key is already there.</p>
-<p>The program prints two lines, both 400. A reader can think there is no difference. The difference is in the methods, not in the output number. That is why the prose keeps the row name: the first line is missing, the second is empty. Write the name in the report too, not only 400. If you assert only 400, an empty bug looks like a missing bug. The developer looks in the wrong place.</p>
-<h3 id="en-a-negative-amount-does-not-ask-for-200"><a href="#en-a-negative-amount-does-not-ask-for-200">A negative amount does not ask for 200</a></h3>
-<p>The amount <code>-1</code> is less than zero. A fee or an amount should not be negative. If the server returns 400, the negative case passes. If the server returns 200, the case fails, because the expected result was a 4xx and the actual result was a 2xx. <code>check</code> looks at that first: the amount is negative and the status is 200, so the result is fail. The second branch is pass on a 4xx. <code>main</code> runs only the first branch. You see that a green status does not turn the negative row into a pass.</p>
-<p>The build does not call a server. The amounts are arguments to the methods. No host accepts or rejects these rows. The model writes a decision you can read. A real server can return a different message. The lesson status stays fixed, so the output does not change.</p>
-<table><thead><tr><th></th><th>Missing amount</th><th>Empty amount</th></tr></thead><tbody><tr><td>What it is</td><td>The key amount is not there</td><td>The key is there and the value is empty</td></tr><tr><td>Syntax</td><td><code>missing()</code> returns <code>400</code></td><td><code>empty(&quot;&quot;)</code> returns <code>400</code></td></tr><tr><td>When to use</td><td>When the client leaves the field out</td><td>When the client sends an empty string</td></tr><tr><td>Speed or memory</td><td>One return, no call</td><td>One <code>isEmpty</code></td></tr><tr><td>Common pitfall</td><td>Calling both one row</td><td>Treating 200 as a pass on a negative amount</td></tr></tbody></table>
-<p>Keep the rows apart, because the number 400 is the same and the fix is not. If a negative amount returns 200, pick fail, because the expected result was a 4xx.</p>
+<h3 id="en-bad-on-purpose-and-the-expected-result-is-a-reject"><a href="#en-bad-on-purpose-and-the-expected-result-is-a-reject">Bad on purpose, and the expected result is a reject</a></h3>
+<p>A happy case sends good input and asks for 200. A negative case sends bad input and asks for 400. A 200 on bad input is not a success. It is a bug. The server accepted an amount it should have rejected. That is why the third chain writes <code>statusCode(400)</code>. If the actual status is 200, the message says expected was 400 and actual was 200. Do not call that fail a mistake in the test. The test caught the product.</p>
+<p>400 is the validation code. The client sent a bad body, and the server understood it and refused. 404 is a missing id. 401 is the header. 500 is a server crash. Do not turn a negative case into a 500. A crash is not expected. A clean 400 is expected. <code>contentType(&quot;application/json&quot;)</code> is set because the body is JSON. Without a content type the server can return 415, and you will think the amount rule failed. 415 is a different ticket. Do not file it on the 400 row.</p>
+<h3 id="en-missing-empty-and-negative-are-separate-rows"><a href="#en-missing-empty-and-negative-are-separate-rows">Missing, empty, and negative are separate rows</a></h3>
+<p>Missing means the JSON has no <code>amount</code> key. The body is <code>{&quot;name&quot;:&quot;Meera&quot;}</code>. Empty means the key is present and the value is <code>&quot;&quot;</code>. The body is <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;amount&quot;:&quot;&quot;}</code>. Negative means the key is present and the number is below zero. The body is <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;amount&quot;:-1}</code>. All three chains call <code>post(&quot;/cards&quot;)</code> and ask for <code>statusCode(400)</code>. The number can be the same. The body differs, so the row differs.</p>
+<p>If you assert only 400 and leave the body difference out of the report, the developer looks in the wrong place. On missing, the form field must be added. On empty, the empty string must be rejected after the key is present. On negative, the range must stop a number below zero from becoming a fee. There are three fixes. One status turns them into one bug when you drop the row name.</p>
+<p>Each test writes its own body string. Do not edit one shared string in the middle. If the first test removes amount from the string and the second test reads that same string, the empty row becomes missing. You will think the server rejected an empty value, when the key was absent. Its own body stops that lie.</p>
+<h3 id="en-200-does-not-turn-a-negative-amount-into-a-pass"><a href="#en-200-does-not-turn-a-negative-amount-into-a-pass">200 does not turn a negative amount into a pass</a></h3>
+<p>The amount <code>-1</code> is below zero. A fee should not be negative. If the server returns 400, the negative case passes. If the server returns 200, <code>statusCode(400)</code> fails. The sample result is that failed assertion. The expected status code was 400. The actual status was 200. A green number does not pass this test, because green was not expected. The question is reversed. The happy path asks for 200. This path asks for 400. One assert cannot serve both.</p>
+<p>If you run the negative row through the happy method, a 400 makes that method fail, because it asked for 200. Here 400 is expected. 200 is unexpected. If you mix both in one folder, the reader reads the expected value backwards. The test name should be the row name, such as missing, empty, or negative. The name <code>post card</code> turns all three into one happy call.</p>
+<table><thead><tr><th></th><th>Missing amount</th><th>Empty amount</th><th>Negative amount</th></tr></thead><tbody><tr><td>What it is</td><td>The key <code>amount</code> is absent</td><td>The key is present and the value is an empty string</td><td>The number is below zero</td></tr><tr><td>Syntax</td><td><code>{&quot;name&quot;:&quot;Meera&quot;}</code> and 400</td><td><code>amount</code> <code>&quot;&quot;</code> and 400</td><td><code>amount</code> <code>-1</code> and 400</td></tr><tr><td>When to use</td><td>When the client omits the field</td><td>When the client sends an empty string</td><td>When the client sends a minus number</td></tr><tr><td>Speed or memory</td><td>One POST, a short body</td><td>One POST, an empty value</td><td>One POST, a bad range</td></tr><tr><td>Common pitfall</td><td>Calling empty a missing key</td><td>Treating 415 as 400</td><td>Calling 200 a pass on this row</td></tr></tbody></table>
+<p>Keep the three rows apart, because status 400 can be the same and the fix differs. If a negative amount comes back as 200, pick the fail, because 400 was expected.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program runs a missing amount and an empty amount. Before the output, guess which number both lines are.</p>
-<figure class="code"><figcaption><span>AmountRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AmountRows {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> missing() {
-        <span class="tok-k">return</span> <span class="tok-n">400</span>;
-    }
+<p>Three POST calls ask for 400 with their own body. The first body has no amount at all.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
 
-    <span class="tok-k">static</span> <span class="tok-k">int</span> empty(String amount) {
-        <span class="tok-k">if</span> (amount.isEmpty()) {
-            <span class="tok-k">return</span> <span class="tok-n">400</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">200</span>;
-    }
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a missing amount and an empty amount are different rows, both 400</span>
-        System.out.println(missing());
-        System.out.println(empty(<span class="tok-s">&quot;&quot;</span>));
+<span class="tok-k">class</span> MissingAmountTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> missingAmountIs400() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .contentType(<span class="tok-s">&quot;application/json&quot;</span>)
+            .body(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;}&quot;</span>)
+            .<span class="tok-k">when</span>().post(<span class="tok-s">&quot;/cards&quot;</span>)
+            .then().statusCode(<span class="tok-n">400</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>400
-400</code></pre></figure>
-<p>The first line is a missing key, so it is 400. The second line is an empty string, so it is 400. The methods differ. The number is the same. The build does not call a server.</p>
-<p>The second program looks at 200 on a negative amount. Before the output, guess whether the line is pass or fail.</p>
-<figure class="code"><figcaption><span>NegativeAmount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NegativeAmount {
-    <span class="tok-k">static</span> String check(<span class="tok-k">int</span> status, <span class="tok-k">int</span> amount) {
-        <span class="tok-k">if</span> (amount &lt; <span class="tok-n">0</span> &amp;&amp; status == <span class="tok-n">200</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-        }
-        <span class="tok-k">if</span> (amount &lt; <span class="tok-n">0</span> &amp;&amp; status &gt;= <span class="tok-n">400</span> &amp;&amp; status &lt;= <span class="tok-n">499</span>) {
-            <span class="tok-k">return</span> <span class="tok-s">&quot;pass&quot;</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-s">&quot;fail&quot;</span>;
-    }
+<p>The second body keeps amount as an empty string.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
 
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a negative amount must not come back as 200</span>
-        System.out.println(check(<span class="tok-n">200</span>, -<span class="tok-n">1</span>));
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> EmptyAmountTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> emptyAmountIs400() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .contentType(<span class="tok-s">&quot;application/json&quot;</span>)
+            .body(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;amount\&quot;:\&quot;\&quot;}&quot;</span>)
+            .<span class="tok-k">when</span>().post(<span class="tok-s">&quot;/cards&quot;</span>)
+            .then().statusCode(<span class="tok-n">400</span>);
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fail</code></pre></figure>
-<p>The amount is <code>-1</code> and the status is 200. The expected result was a 4xx, so the line is fail. 200 did not turn bad input into a pass. A 400 would make the same method say pass. That call is not here.</p>
-<p>Try it yourself. What number arrives when the amount is missing? What number arrives when the amount is empty? If the server returns 200 for a negative amount, what is the result?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Missing is 400 and empty is 400. The rows differ and the number is the same. The result for 200 on a negative amount is fail, because the expected result was a 4xx. A green status does not save this row.</p></div></details>
+<p>The third body sends amount <code>-1</code> and asks for 400. If the server returns 200, this test fails.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">class</span> NegativeAmountTest {
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> negativeAmountIs400() {
+        given().baseUri(<span class="tok-s">&quot;https://example.com&quot;</span>)
+            .contentType(<span class="tok-s">&quot;application/json&quot;</span>)
+            .body(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;amount\&quot;:-1}&quot;</span>)
+            .<span class="tok-k">when</span>().post(<span class="tok-s">&quot;/cards&quot;</span>)
+            .then().statusCode(<span class="tok-n">400</span>);
+    }
+}</code></pre></figure>
+<p>The result below is a sample, and this page does not call a server. On a negative amount the actual status came back as 200.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 expectation failed.
+Expected status code &lt;400&gt; but was &lt;200&gt;.</code></pre></figure>
+<p><code>statusCode(400)</code> did not accept 200. This fail is not a gap in the test. The server accepted a minus amount, so the assertion broke. The missing row and the empty row pass their own 400 when the server rejects them. Do not join them to this fail. Their bodies differ.</p>
+<p>Try it yourself. The amount is <code>-1</code> and the server returns 200. Does the test pass or fail, and what was the expected number?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The test fails. The expected status was 400. The actual status was 200. The message writes both numbers. 200 is not a pass on this row, because a negative case asks for a reject.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
-<ul><li>Expecting 200 from a negative case, because the other tests ask for 200.</li><li>Joining a missing amount and an empty amount into one row.</li><li>Asserting only 400 and dropping the row name.</li><li>Calling a 200 on a negative amount a pass.</li><li>Calling 400 a 500. Validation is not a server crash.</li></ul>
+<ul><li>Expecting 200 from a negative case, because the happy tests ask for 200.</li><li>Joining a missing amount and an empty amount into one body.</li><li>Dropping <code>contentType</code>, then reading a 415 as the amount's 400.</li><li>Calling a 200 on a negative amount a pass.</li><li>Calling 400 a 500. Validation is not a server crash.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Negative.</strong> A request that is bad on purpose expects a 4xx, not a 200.</li><li><strong>Missing.</strong> If the amount key is absent, the status is 400.</li><li><strong>Empty.</strong> If the amount is an empty string, the status is 400, and the row is different.</li><li><strong>Fail.</strong> If the server returns 200 for a negative amount, the result is fail.</li><li><strong>Model.</strong> Both programs decide in methods. The build does not call a server.</li></ul>
-<p>The next chapter is Test Data. Each case brings its own row there, not a shared name.</p>
+<ul><li><strong>Negative.</strong> A POST that is bad on purpose expects 400, not 200.</li><li><strong>Missing.</strong> When the amount key is absent, the test writes <code>statusCode(400)</code>.</li><li><strong>Empty.</strong> When the amount is an empty string, a separate test asks for 400 again.</li><li><strong>Minus.</strong> Amount <code>-1</code> also asks for 400. An actual 200 fails the assertion.</li><li><strong>Own body.</strong> Each test keeps its own JSON string, so the row name stays true.</li></ul>
+<p>The next chapter is Test Data. Each row brings its own card there, not the previous test's id.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
-<ol><li>Which statuses arrive for a missing amount and an empty amount, and why are the rows different?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Both are 400. Missing means the key is not there. Empty means the key is there and the value is an empty string. The fix differs, so the row differs. Only the number is the same.</p></div></details>
-<ol start="2"><li>What is the result when a negative amount comes back as status 200?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The result is fail. A negative case asks for a 4xx. 200 means the server accepted a bad amount. That is not a pass. The method returns fail on the first branch.</p></div></details>
+<ol><li>How do the missing-amount body and the empty-amount body differ, and which status is expected?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The missing body is <code>{&quot;name&quot;:&quot;Meera&quot;}</code>, and it has no amount key. The empty body is <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;amount&quot;:&quot;&quot;}</code>, and the key is present with an empty value. Both tests write <code>statusCode(400)</code>. The fix differs, so the row differs.</p></div></details>
+<ol start="2"><li>What does the test do when the server returns 200 for amount <code>-1</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>statusCode(400)</code> fails. The message writes expected 400 and actual 200. That fail is right, because the server accepted a bad amount. A green status does not turn this row into a pass.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does a negative case expect?</summary><div class="qa__a prose"><p>A negative case sends a bad request on purpose and expects a 4xx, not a 200. A 200 on bad input is a bug, because the server accepted something it should have rejected. The happy path asks for 200. The negative path asks for a reject. Do not give both one expected result.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why are a missing amount and an empty amount different when both are 400?</summary><div class="qa__a prose"><p>Missing means the key amount is not in the body. Empty means the key is present and the value is an empty string. The number is the same and the fix is not. A left-out field gets added. An empty string is rejected after the key is already there. If you write only 400, the developer looks in the wrong place.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why is 200 on a negative amount a fail?</summary><div class="qa__a prose"><p>The amount is less than zero, so the server should return a 4xx. If 200 arrives, the actual result differs from the expected result and the line is fail. A green status does not turn this row into a pass. The method says pass only when the status is from 400 through 499. That call is not printed in this program.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why does this page not send the request?</summary><div class="qa__a prose"><p>The build does not call a server. The amounts are arguments to the methods. The model writes a decision that stays the same on every machine. A real host can return a different message and the output would change. The lesson 400 and the fail stay fixed, so the row name stays clear.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>What does a negative case expect?</summary><div class="qa__a prose"><p>A negative case sends a request that is bad on purpose and expects 400, not 200. A 200 on bad input is a bug, because the server accepted an amount it should have rejected. The happy path asks for 200. The negative path asks for a reject. Do not give both one expected status. The content type should be JSON, or 415 becomes a separate ticket.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why are a missing amount and an empty amount different when both are 400?</summary><div class="qa__a prose"><p>Missing means the key amount is not in the body at all. Empty means the key is present and the value is an empty string. The number can be the same, and the fix differs. An omitted field is added on the form. An empty string is rejected after the key exists. If you write only 400, the developer looks in the wrong place. Each test writes its own body.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is 200 a fail on a negative amount?</summary><div class="qa__a prose"><p>The amount is below zero, so the chain writes <code>statusCode(400)</code>. If the actual status is 200, the assertion fails. The message shows expected 400 and actual 200. A green status does not pass this row. The fail is not a mistake in the test. The server accepted a minus amount, and the test caught it.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why not call 400 a 500?</summary><div class="qa__a prose"><p>400 means the server read the body and refused it on validation. 500 means the server itself broke. A negative amount is a client mistake, not a crash. If you write 500, the developer reads a crash log instead of the form. A clean 400 is expected. Forgetting the content type returns 415, and that is not a 500 either.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../auth-headers/"><span>Previous</span><strong>Auth Headers</strong></a><a class="pager__next" href="../test-data/"><span>Next</span><strong>Test Data</strong></a></nav>
     </div>

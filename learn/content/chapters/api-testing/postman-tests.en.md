@@ -2,142 +2,119 @@
 title: "Postman Tests"
 slug: postman-tests
 section: api-testing
-description: "A Postman test is a script on the request that checks the status and a field. The collection name is not the check."
-tags: ["postman", "test"]
-code: java
+description: "A Postman test is JavaScript that runs on the request response. It checks status 200 and the name Meera, not the collection title."
+tags: ["postman", "test-script"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-The collection can be named desk-cards while the body name is Asha. You can still write pass, because the list title sounds like the case you wanted. The script runs on the request, not on the title. Status 200 and the field Meera are both required. Where you'll see this in a real job: a 200 with the wrong field hides behind a green collection, so the test writes its own expected name.
+The collection name can be desk-cards while the body name is Asha. If you look at the title, you can write a pass, because the list looks like Meera. The script runs on the request response, not on the folder title. Status 200 and the field Meera are both required. Where you'll see this in a real job, a 200 with the wrong field hides behind a green collection, so the script writes its own expected name. An interviewer asks why `pm.test` is separate from the collection name.
 
 ## Definition
 
-A Postman test is a script that runs on the response of a request. The English term is test script. It checks the status code and one field. The collection name is not that check. On this page, status 200 and name Meera produce pass. Name Asha with expected name Meera produces fail, even when the status is 200. Tiny example: `test(200, "Meera")` says pass. `test(200, "Asha", "Meera")` says fail. The Postman line below is an example. It is not executed here.
+A Postman test is the JavaScript that runs on the response of a request. The English term is test script. It checks the status code and one JSON field. The collection name is not that check.
+
+A small example asks for status 200 with `pm.test`, and matches the name to Meera with `pm.expect`. Both lines are written on that request in the Tests tab. If the name is Asha and the expected name is Meera, the expect fails, even when the status is 200. The script runs in the Postman sandbox. It is not a Java method.
 
 ## How it works
 
-### The script is on the request, not on the collection
+### The script sits on the request, not on the collection
 
-The collection name calls the list. It does not read the response. You can name the folder desk-cards and still receive Asha in the body. Those are different facts. The test script sits on the request whose response arrived. The script asks two questions. What is the status. What is the name field. If both are right, the result is pass. If either differs, the result is fail. Status 200 alone is not a pass, because a wrong name can arrive with a 200. The name Meera alone is not a pass either, because a status of 500 means the server failed and the name can be an old copy. The method keeps both facts in one if. When the first fails, the second is not called a pass.
+The collection name calls the list. It does not read the response. You can name the folder desk-cards and still receive Asha in the body. Those are two facts. The test script is attached to the request whose response arrived. `pm` is the Postman sandbox object. `pm.test` keeps the name of the check and runs the function after the response. Inside the function, `pm.response.to.have.status(200)` asks for the exact number. If the number differs, this test fails and the name `status is 200` shows in the report.
 
-Do not turn the collection title into the expected value. The title can change when you tidy the folder name. The body name should still be Meera. The expected name is written inside the script. It is not copied from the title. That is why the second program takes the expected name as its own argument. Asha is actual. Meera is expected. They are not equal, so the result is fail.
+`pm.expect(pm.response.json().name).to.eql("Meera")` reads the body as JSON and matches the path `name` to Meera. `eql` is Chai's deep equal, which ships with the Postman sandbox. Meera and meera differ, because the letters must be exact. `json()` fails when the body is not JSON. Read the status first, then parse. Do not call a parse error a name error.
 
-### The line is an example, and it does not run
+Status 200 alone is not a pass, because a wrong name can arrive with a 200. The name Meera alone is not a pass either, because a status 500 means the server failed and the name can be an old copy. That is why both lines are in the script. The first test is the number. The second line is the field. The collection title does not enter either compare.
 
-The real Postman line compares the status with 200. It sits in a text fence, not in a Java file, because Postman does not run here. `pm` is the Postman object. `pm.response.code` is the status number. `eql(200)` asks for equality. This page does not execute that line. The Java method makes the same decision: status 200 and name Meera. The build does not call a server. The numbers and the name are arguments to the method. A down host cannot change the output, because there is no host.
+### eql asks for the whole value
 
-```text
-pm.expect(pm.response.code).to.eql(200);
-```
+`to.eql("Meera")` asks for the value you wrote. The letters of Asha do not match Meera, so expect throws an assertion error. The status `pm.test` can still pass on that body. A reader stops at the first green line, so the second line belongs in the Tests tab too. A green collection does not mean every field is right. It means the scripts that were written did not fail. If the field script is missing, Asha stays hidden.
 
-That line looks only at the status. The method on this page also looks at the name, because 200 alone lets a wrong name through. In a real script a second line would sit on the name field. That detail is here, not in another library. You compare `name` with `"Meera"`. The collection name never enters that compare.
+The expected name is written inside the script, not copied from the title. The title can change when you clean up the folder name. The body name should still be Meera. If you turn the title into the expected value, a rename breaks the test even when the response is right. The next person learns the expected value by reading the script, not the folder name.
 
-### The word fail is doing the work
+The sandbox is not a browser page. `pm.response` is the answer of the request that just ran. Another request's JSON does not arrive here. Do not join `pm.response.json().name` to the previous request. Each request keeps its own script. If you store the name in a shared global, the next request will read the first Meera, the same bug as a shared id. Use a global when you deliberately pass one value forward, and write that name in the report.
 
-Pass means both facts match. Fail means at least one fact differs. On this page fail is one word, because the second program shows a name difference while the status stays 200. You can see that 200 did not save the case. If the method looked only at status, the Asha call would pass too. That is the bug. The name compare sits inside the if, after the status. `equals` looks at the letters. Meera and Asha are different letters. Case matters too. `"meera"` and `"Meera"` are not treated as the same here, because the expected value is exact. The program does not send a lower-case Meera. The rule is that expected is what the contract names, not the folder title.
+### The fail message names the field
+
+Pass means both facts matched, when both lines are written. Fail means at least one fact differs. If the status is 200 and the name is Asha, the first line stays a pass and `eql` fails. The message writes expected Meera and actual Asha. The single word fail does not give the developer a path. The first argument of `pm.test` is the name the report shows, so keep it like `status is 200`, not like desk-cards.
+
+You can also write `pm.expect` inside `pm.test`, so the fail shows under that name. The second line on this page sits outside, the way the sample shows it, and it still runs because the sandbox reads the whole script. An outside line has a weaker name in the report. Keep the habit that every expect lives inside a `pm.test`. The sample shows both shapes so you can tell the status line from the name line.
 
 | | Test script | Collection name |
 | --- | --- | --- |
 | What it is | A check of status and a field on the response | The title of a list of requests |
-| Syntax | status `200` and name `Meera` | desk-cards |
+| Syntax | `pm.test` and `pm.expect(...).to.eql` | desk-cards |
 | When to use | When you ask whether the answer is right | When you need to find the list |
-| Speed or memory | Two compares, no call | One string, no check |
-| Common pitfall | Calling status 200 alone a pass | Treating the title as the expected name |
+| Speed or memory | Two compares, on that same response | One string, and not a check |
+| Common pitfall | Calling status 200 the whole pass | Treating the title as the expected name |
 
-Pick the script for the check, because it looks at the status and the field. The collection name only calls the list.
+Pick the script for the check, because it reads both the status and the field. The collection name only calls the list.
 
 ## Example
 
-The first program looks at status 200 and the name Meera. Before the output, guess whether the line is pass or fail.
+This script is the main example of the chapter. The first line asks for status 200. The second line asks for the name Meera.
 
-```java MeeraPass.java run
-public class MeeraPass {
-    static String test(int status, String name) {
-        if (status == 200 && "Meera".equals(name)) {
-            return "pass";
-        }
-        return "fail";
-    }
+```js
+pm.test("status is 200", function () {
+  pm.response.to.have.status(200);
+});
+pm.expect(pm.response.json().name).to.eql("Meera");
+```
 
-    public static void main(String[] args) {
-        // the script checks status and the name, not the collection title
-        System.out.println(test(200, "Meera"));
-    }
+The result below is a sample, and this page does not call a server. The body name is Asha and the status is 200.
+
+```json
+{
+  "name": "Asha",
+  "fee": 40
 }
 ```
 
-**Expected output**
-
 ```output
-pass
+status is 200 passed
+AssertionError: expected 'Asha' to deeply equal 'Meera'
 ```
 
-The status is 200 and the name is Meera, so both conditions are true and the line is pass. The collection title is not in this call. The build does not call a server. The `pm.expect` line in the text fence did not run here.
+`pm.response.to.have.status(200)` passes, because the number is 200. `to.eql("Meera")` fails, because Asha is not Meera. The collection title is not in this script. The fee 40 does not stop this fail, because expect reads only `name`. If the name is Meera and the status is 200, both lines pass.
 
-The second program keeps the actual name Asha and the expected name Meera. Before the output, guess whether a 200 still passes or fails.
-
-```java AshaFail.java run
-public class AshaFail {
-    static String test(int status, String name, String expected) {
-        if (status == 200 && expected.equals(name)) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // the name is Asha and the expected name is Meera
-        System.out.println(test(200, "Asha", "Meera"));
-    }
-}
-```
-
-**Expected output**
-
-```output
-fail
-```
-
-The status is 200, and the name Asha still does not match the expected name Meera. The method returns fail. A status-only look would have turned this into a pass. The script does not drop the field. Postman was not executed here.
-
-Try it yourself. The status is 200, the actual name is Asha, and the expected name is Meera. What is the result, and why does the collection title not enter it?
+Try it yourself. The status is 500 and the name is Meera. Which line fails, and why does the title not enter it?
 
 :::answer
-The result is fail. Asha and Meera are different letters, even when the status is 200. The collection title is the name of the list. It is not the expected field. The script runs on the response of the request, not on the folder title.
+`pm.test("status is 200")` fails, because the number is 500. The name Meera can pass the second line. The title desk-cards is not the expected value. The script reads the facts of the response, not the folder name.
 :::
 
 ## Common mistakes
 
-- Treating the collection name as a pass when the body name is different.
-- Checking only status 200 and skipping the name field.
+- Treating the collection name as a pass when the body name differs.
+- Checking only status 200 and dropping `pm.expect`.
 - Copying the expected name from the title instead of writing it in the script.
-- Treating the `pm.expect` line as a run on this page. It is an example. It is not executed.
-- Treating Meera and meera as the same when the expected value asks for exact letters.
+- Calling `pm.response.json()` when the body is not JSON, and calling that a name error.
+- Treating Meera and meera as the same value. `eql` asks for the exact value.
 
 ## Summary
 
-- **Script.** A Postman test runs on the request and looks at the status plus one field.
-- **Not the name.** The collection title is not the check. The expected name lives in the script.
-- **Pass.** Status 200 and the name Meera together produce pass.
-- **Fail.** If the name is Asha and the expected name is Meera, 200 is still a fail.
-- **Example line.** `pm.expect` sits in text. The build does not call a server.
+- **Script.** A Postman test runs on the request response, in the Tests tab.
+- **Status.** `pm.test` asks for the number 200 and shows its name in the report.
+- **Name.** `pm.expect(...name).to.eql("Meera")` matches the field to Meera.
+- **Asha.** The name Asha with status 200 fails the expect.
+- **Not the title.** The collection name is not the expected value. It calls the list.
 
-The next chapter is REST Assured. Given, when, and then are modeled there with plain methods.
+The next chapter is REST Assured. The same status and name are written there as a Java chain of `given`, `when`, and `then`.
 
 ## Practice
 
-1. What is the result for status 200 and the name Meera, and where is the title in that result?
+1. How does the sample script check the status and the name?
 
 :::answer
-The result is pass, because the status is 200 and the name is Meera. The collection title does not appear in the call. The script looks at two facts on the response. The list name is not one of those facts.
+Inside `pm.test("status is 200")`, `pm.response.to.have.status(200)` asks for the number. `pm.expect(pm.response.json().name).to.eql("Meera")` matches the JSON name to Meera. Both are the script of the request. The collection title does not enter these calls.
 :::
 
-2. What is the result for status 200, name Asha, and expected Meera?
+2. The status is 200 and the name is Asha. Which line passes, and which line fails?
 
 :::answer
-The result is fail. Asha does not match the expected name Meera. Status 200 does not save the case. A status-only check would be wrong here, because the wrong name would become a pass. The script requires both conditions.
+The status `pm.test` passes. `to.eql("Meera")` fails, because Asha is not Meera. The message shows expected Meera and actual Asha. A status-only test would leave this bug green.
 :::
 
 ## Interview Q&A
@@ -145,23 +122,23 @@ The result is fail. Asha does not match the expected name Meera. Status 200 does
 :::qa
 What does a Postman test check?
 ---
-A Postman test is a script that checks the status and one field on the response of a request. On this page, status 200 and the name Meera are a pass. The collection name does not enter that check. The title calls the list. The expected value is written inside the script.
+A Postman test is the JavaScript that checks the status and one field on the request response. `pm.test` asks for status 200. `pm.expect(pm.response.json().name).to.eql("Meera")` matches the name to Meera. The collection name does not enter that check. The title calls the list. The expected value is written inside the script.
 :::
 
 :::qa
 Why do status 200 and the name Asha fail?
 ---
-The expected name is Meera and the actual name is Asha. The letters do not match, so the method returns fail. Status 200 alone is not a pass, because a wrong field can arrive with it. Both conditions sit in one if, so the first green does not hide the second bug.
+The expected name is Meera and the actual name is Asha. `eql` asks for the whole value, so an assertion error arrives. The status `pm.test` can pass, because the number is 200. A status-only check hides the wrong name. When both lines are in the Tests tab, the first green does not hide the second bug.
 :::
 
 :::qa
-Why does the `pm.expect` line not run on this page?
+Why does the name of `pm.test` show in the report?
 ---
-It is an example of real Postman syntax. `pm.response.code` is the status, and `eql(200)` asks for equality. Postman is not executed here, so the line sits in a text fence, not in a Java import. The Java method makes the same decision from plain arguments. The build does not call a server.
+The first argument is the label of the check. On a fail the report shows `status is 200`, not desk-cards. Name it from the behaviour, not from the folder title. If you write `pm.expect` inside that function, the field fail shows under the same label. An outside line still runs, but its name is weaker in the report.
 :::
 
 :::qa
 Why can the collection name not become the expected name?
 ---
-The collection name can change when you tidy the folder. The body name should still be Meera. If you use the title as expected, a rename breaks the test even when the response is right. Write the expected value in the script. The list name does a different job.
+The collection name can change when you clean up the folder. The body name should still be Meera. If you turn the title into the expected value, a rename breaks the test even when the response is right. Write the expected value inside `eql`. The list name does a different job. It does not read the response at all.
 :::

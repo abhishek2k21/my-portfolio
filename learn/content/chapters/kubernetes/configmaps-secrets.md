@@ -84,7 +84,7 @@ Warning  Failed  CreateContainerConfigError  secret "app-token" not found
 
 Secret object hi na ho to container start nahi hota. Key galat ho to message key not found hota hai. `optional: true` yeh warning chhupa deta hai. Sample use nahi karta.
 
-`get -o yaml` plain `demo` nahi dikhata. Neeche ka text example output hai. kubectl yahan nahi chal raha.
+`get -o yaml` plain `demo` nahi dikhata.
 
 ```output
 data:

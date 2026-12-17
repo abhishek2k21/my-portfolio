@@ -84,7 +84,7 @@ Warning  Failed  CreateContainerConfigError  secret "app-token" not found
 
 If the Secret object is missing, the container does not start. A wrong key says the key was not found. `optional: true` hides this warning. The sample does not use it.
 
-`get -o yaml` does not show the plain word `demo`. The text below is example output. kubectl is not running here.
+`get -o yaml` does not show the plain word `demo`.
 
 ```output
 data:

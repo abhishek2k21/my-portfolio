@@ -71,13 +71,11 @@ volumes:
   pgdata:
 ```
 
-Naam ke aage project prefix lag sakta hai. Yeh company disk ka path nahi hai. Neeche ka text example output hai, live server nahi.
+Naam ke aage project prefix lag sakta hai. Yeh company disk ka path nahi hai. 
 
 ```bash volume-ls.sh
 docker volume ls
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 DRIVER    VOLUME NAME

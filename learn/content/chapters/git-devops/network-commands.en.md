@@ -62,20 +62,16 @@ The shape of the output is an example. The process column can be empty without p
 ss -lntp
 ```
 
-The text below is example output, not a live server.
-
 ```output
 State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 LISTEN 0      128        127.0.0.1:8080      0.0.0.0:*    users:(("demo",pid=4242,fd=3))
 ```
 
-`example.com` is a documentation domain. `-w` prints only the HTTP code. The text below is example output, not a live server.
+`example.com` is a documentation domain. `-w` prints only the HTTP code. 
 
 ```bash http-code.sh
 curl -sS -o /dev/null -w "%{http_code}\n" https://example.com
 ```
-
-The text below is example output, not a live server.
 
 ```output
 200

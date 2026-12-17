@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Oracle pagination — SQL &amp; Databases" data-title-en="Oracle pagination — SQL &amp; Databases" data-desc-hi="Oracle 12c pehla page FETCH FIRST 2 ROWS ONLY se kata hai. Purana code ROWNUM use karta tha. Postgres aur MySQL LIMIT likhte hain." data-desc-en="On Oracle 12c the first page is cut with FETCH FIRST 2 ROWS ONLY. Older code used ROWNUM. Postgres and MySQL write LIMIT." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Oracle pagination — SQL &amp; Databases</title>
+  <meta name="description" content="Oracle 12c pehla page FETCH FIRST 2 ROWS ONLY se kata hai. Purana code ROWNUM use karta tha. Postgres aur MySQL LIMIT likhte hain.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/" data-chapter-link="sql/dbms-basics"><span class="num">01</span><span class="nav-title"><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/sql-crud/" data-chapter-link="sql/sql-crud"><span class="num">02</span><span class="nav-title"><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/filtering-sorting/" data-chapter-link="sql/filtering-sorting"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filtering aur sorting</span><span class="lang-en">Filtering and sorting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/aggregation-groupby/" data-chapter-link="sql/aggregation-groupby"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/joins/" data-chapter-link="sql/joins"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/subqueries-cte/" data-chapter-link="sql/subqueries-cte"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Subqueries aur CTE</span><span class="lang-en">Subqueries and CTEs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/window-functions/" data-chapter-link="sql/window-functions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Window functions</span><span class="lang-en">Window functions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/keys-constraints/" data-chapter-link="sql/keys-constraints"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Keys aur constraints</span><span class="lang-en">Keys and constraints</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/indexes/" data-chapter-link="sql/indexes"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/transactions-acid/" data-chapter-link="sql/transactions-acid"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/normalization/" data-chapter-link="sql/normalization"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/views-stored-procedures/" data-chapter-link="sql/views-stored-procedures"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/query-optimization/" data-chapter-link="sql/query-optimization"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/project-college-office/" data-chapter-link="sql/project-college-office"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: College office</span><span class="lang-en">Project: College office</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-types/" data-chapter-link="sql/oracle-types"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Oracle types</span><span class="lang-en">Oracle types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-sequences/" data-chapter-link="sql/oracle-sequences"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Oracle sequences</span><span class="lang-en">Oracle sequences</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-pagination/" aria-current="page" data-chapter-link="sql/oracle-pagination"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Oracle pagination</span><span class="lang-en">Oracle pagination</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/jdbc/" data-chapter-link="sql/jdbc"><span class="num">18</span><span class="nav-title"><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/nosql-mongodb/" data-chapter-link="sql/nosql-mongodb"><span class="num">19</span><span class="nav-title"><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/redis/" data-chapter-link="sql/redis"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="sql/oracle-pagination">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Oracle pagination</span><span class="lang-en">Oracle pagination</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 17 of 20</p>
+      <p class="lede">Oracle 12c pehla page FETCH FIRST 2 ROWS ONLY se kata hai. Purana code ROWNUM use karta tha. Postgres aur MySQL LIMIT likhte hain.</p>
+      <ul class="meta">
+        <li>9 min read</li>
+        <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=fetch-first">fetch-first</a> <a class="tag" href="../../../search/?tag=rownum">rownum</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-pehli-tab-matlab-rakhti-hai-jab-order-ho">Pehli tab matlab rakhti hai jab order ho</a></li><li><a href="#hi-rownum-order-se-pehle-lagta-tha">ROWNUM order se pehle lagta tha</a></li><li><a href="#hi-dual-aur-limit">DUAL aur LIMIT</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Bina order ke &quot;pehli do rows&quot; ka koi matlab nahi hota, kyunki storage ka order badal sakta hai. Purana Oracle <code>ROWNUM</code> order se pehle laga deta tha, isliye galat do rows chhoot jaati thi. Page ka wada ordered rows par hi tikta hai. Interviewer <code>FETCH FIRST</code>, <code>ROWNUM</code>, aur <code>LIMIT</code> alag poochta hai. Asli job mein Oracle 12c <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code> likhta hai, aur Postgres ya MySQL wahi page <code>LIMIT 2</code> se likhte hain.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Pagination result ki ek page kaatti hai. English mein ise pagination kehte hain. Oracle 12c par pehli page <code>FETCH FIRST 2 ROWS ONLY</code> hai, <code>ORDER BY</code> ke baad. Purana code <code>ROWNUM</code> use karta tha, kyunki <code>FETCH FIRST</code> tab tha hi nahi. PostgreSQL aur MySQL <code>LIMIT</code> likhte hain. <code>DUAL</code> ek alag chhoti table hai, jisse Oracle <code>SELECT</code> ko <code>FROM</code> de sake.</p>
+<p>Chhota example: <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code> id ke hisaab se pehli do rows rakhta hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-pehli-tab-matlab-rakhti-hai-jab-order-ho"><a href="#hi-pehli-tab-matlab-rakhti-hai-jab-order-ho">Pehli tab matlab rakhti hai jab order ho</a></h3>
+<p><code>ORDER BY id</code> rows ko id ke hisaab se sajata hai. Uske bina pehli do rows woh ho sakti hain jo storage ne us waqt nikaali. Doosri baar wahi query doosri do rows de sakti hai. Page ka wada yeh hai ki chhote id pehle aayein. Isliye <code>FETCH</code> <code>ORDER BY</code> ke baad likha jaata hai. <code>FETCH FIRST 2 ROWS ONLY</code> us ordered set ki pehli do rows rakhta hai aur baaki chhod deta hai. <code>2</code> page ka size hai. <code>ONLY</code> kehta hai bas itni.</p>
+<p>Yeh 12c ka syntax hai. Usse pehle statement ke end par <code>FETCH FIRST</code> tha hi nahi. Shops purana <code>ROWNUM</code> likhti thi. Nayi query 12c ya uske baad <code>FETCH FIRST</code> likhti hai, kyunki order aur page ek hi level par rehte hain. Reader ko andar wali query nahi padhni padti.</p>
+<p>Doosri page <code>OFFSET</code> se shuru hoti hai. <code>OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY</code> pehli do chhod kar agli do leta hai. Is chapter ka sample pehli page hai, isliye <code>OFFSET</code> yahan number nahi dikhata. Idea yahi hai ki cut ordered set par lagta hai, random rows par nahi.</p>
+<h3 id="hi-rownum-order-se-pehle-lagta-tha"><a href="#hi-rownum-order-se-pehle-lagta-tha">ROWNUM order se pehle lagta tha</a></h3>
+<p><code>ROWNUM</code> ek pseudocolumn hai. Woh number us query level par tab milta hai jab row result mein aati hai, usi level ke <code>ORDER BY</code> se pehle. <code>WHERE ROWNUM &lt;= 2 ORDER BY id</code> pehle koi bhi do rows pakad leta hai, phir un do ko sort karta hai. Poori table ka chhota id us do mein ho yeh zaroori nahi. Page galat ho jaati hai, chahe <code>ORDER BY</code> likha dikhe.</p>
+<p>Purana sahi code order ko andar rakhta tha aur <code>ROWNUM</code> ko bahar.</p>
+<p>Andar <code>SELECT id, holder FROM cards ORDER BY id</code> poori ordered list banata hai. Bahar <code>WHERE ROWNUM &lt;= 2</code> us list ki pehli do rows rakhta hai. Nest isliye tha kyunki <code>ROWNUM</code> aur <code>ORDER BY</code> ek hi level par ulte padte the. <code>FETCH FIRST</code> wahi ulatne ko hata deta hai. 12c par naya code nest nahi maangta. Purana code padhte waqt nest dhoondho. Seedha <code>ROWNUM</code> aur <code>ORDER BY</code> ek level par ho to page par shak karo.</p>
+<p><code>ROWNUM</code> <code>1</code> se shuru hota hai, us level ki pehli result row par. <code>ROWNUM = 2</code> akeli condition aksar kuch nahi laati, kyunki <code>1</code> mile bina <code>2</code> assign nahi hota. <code>&lt;= 2</code> pehli do ko ek saath rakhta hai. Yeh bhi purane code ka jaal hai. <code>FETCH FIRST</code> yeh <code>1</code> wala jaal nahi rakhta.</p>
+<h3 id="hi-dual-aur-limit"><a href="#hi-dual-aur-limit">DUAL aur LIMIT</a></h3>
+<p>Oracle ka <code>SELECT</code> ko <code>FROM</code> chahiye. <code>DUAL</code> ek row wali table hai jo Oracle deta hai, taaki <code>SELECT 1 AS n FROM DUAL</code> ke paas ek row ho. Bina <code>FROM</code> ke statement Oracle par nahi chalti. PostgreSQL <code>SELECT 1</code> bina <code>FROM</code> ke chala sakta hai. MySQL bhi. <code>FROM DUAL</code> un par <code>dual</code> naam ki table dhoondhta hai, jo aam schema mein hoti nahi. <code>DUAL</code> sirf Oracle ka chhota helper hai. Page ki query <code>cards</code> se aati hai. <code>DUAL</code> tab aata hai jab koi table na ho aur ek number chahiye ho.</p>
+<p>PostgreSQL aur MySQL pehli do rows <code>ORDER BY id LIMIT 2</code> se likhte hain. <code>LIMIT</code> bhi <code>ORDER BY</code> ke baad matlab rakhta hai. Bina order ke <code>LIMIT 2</code> bhi koi bhi do rows de sakta hai. Syntax alag hai, wada wahi hai: ordered set ki pehli n rows. Oracle 12c woh wada <code>FETCH FIRST</code> se likhta hai. Purana Oracle <code>ROWNUM</code> aur nest se likhta tha.</p>
+<table><thead><tr><th></th><th>FETCH FIRST</th><th>ROWNUM</th><th>LIMIT</th></tr></thead><tbody><tr><td>Kya hai</td><td>12c ki page, order ke baad</td><td>Purana number, order se pehle</td><td>Postgres aur MySQL ki page</td></tr><tr><td>Syntax</td><td><code>FETCH FIRST 2 ROWS ONLY</code></td><td>Bahar <code>WHERE ROWNUM &lt;= 2</code></td><td><code>LIMIT 2</code></td></tr><tr><td>Kab use karo</td><td>Oracle 12c aur uske baad</td><td>Purana code padhte waqt</td><td>Postgres ya MySQL</td></tr><tr><td>Speed ya memory</td><td>Ek statement, ordered cut</td><td>Andar poori list, bahar do rows</td><td>Ordered cut, engine ke hisaab se</td></tr><tr><td>Common pitfall</td><td>Bina <code>ORDER BY</code> ke pehli rows</td><td>Ek level par <code>ORDER BY</code> ke saath</td><td>Bina order ke <code>LIMIT</code></td></tr></tbody></table>
+<p>Oracle 12c aur uske baad <code>FETCH FIRST</code> chuno, kyunki <code>ORDER BY</code> aur page ek hi statement mein rehte hain.</p>
+<p>Yeh page in statements ko SQLite par nahi chalati.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Id ke hisaab se pehli do rows kaun si syntax rakhegi, <code>FETCH FIRST</code> ya seedha <code>ROWNUM</code>, yeh pehle guess karo.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT id, holder
+FROM cards
+ORDER BY id
+FETCH FIRST 2 ROWS ONLY;</code></pre></figure>
+<p>Neeche ka result sample hai, id <code>1</code> aur <code>2</code> wali do rows ka.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 Meera
+2 Ravi</code></pre></figure>
+<p><code>ORDER BY id</code> chhote id ko pehle rakhta hai. <code>FETCH FIRST 2 ROWS ONLY</code> unme se do rakhta hai. <code>Meera</code> aur <code>Ravi</code> isi order mein hain. Bina <code>ORDER BY</code> ke yeh do naam wada nahi karte. 12c yeh cut usi statement mein karta hai.</p>
+<p>Purana code nest kyun maangta tha, yeh pehle guess karo.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT id, holder
+FROM (
+  SELECT id, holder
+  FROM cards
+  ORDER BY id
+)
+WHERE ROWNUM &lt;= 2;</code></pre></figure>
+<p>Andar wali query order likhti hai. Bahar <code>ROWNUM &lt;= 2</code> us ordered list ki pehli do rows rakhta hai. Seedha <code>WHERE ROWNUM &lt;= 2 ORDER BY id</code> pehle koi do rows pakad kar unhe sort karta hai. Page tab galat ho sakti hai. Nest purane jaal ko seedha karta tha. <code>FETCH FIRST</code> ab woh nest nahi maangta.</p>
+<p><code>DUAL</code> ek chhota example hai. <code>SELECT</code> ko row kahan se milti hai, yeh pehle guess karo.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT 1 AS n FROM DUAL;</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><code>DUAL</code> ek row deta hai, isliye <code>1</code> return ho sakta hai. Oracle bina <code>FROM</code> ke yeh select nahi chalata. PostgreSQL aur MySQL <code>SELECT 1</code> bina <code>DUAL</code> ke chala sakte hain. Page ki query <code>cards</code> se rehti hai. <code>DUAL</code> tab hai jab koi table na ho.</p>
+<p>Khud try karo. <code>ORDER BY</code> hata kar <code>FETCH FIRST 2 ROWS ONLY</code> chhod do. Pehli do rows ka wada kyun tut jaata hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Bina order ke storage jo do rows pehle nikale, wahi aa sakti hain. Doosri baar doosri do aa sakti hain. <code>FETCH FIRST</code> unhi rows ko kaatta hai jo us waqt result mein hain. <code>ORDER BY id</code> wada lagata hai ki chhota id pehle aaye. Page us wade ke baad hi <code>2</code> rows rakhti hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>FETCH FIRST</code> bina <code>ORDER BY</code> ke likhna. Pehli rows ka matlab nahi rehta.</li><li><code>WHERE ROWNUM &lt;= 2 ORDER BY id</code> ek level par likhna. Number order se pehle lag jaata hai.</li><li><code>ROWNUM = 2</code> se doosri row maangna. <code>1</code> ke bina <code>2</code> assign nahi hota.</li><li>Postgres par <code>FETCH FIRST</code> ki jagah bhool kar <code>FROM DUAL</code> laga dena. <code>DUAL</code> Oracle ki table hai.</li><li><code>LIMIT 2</code> bina <code>ORDER BY</code> ke page maan lena. Wahan bhi order ke bina wada nahi hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>FETCH FIRST.</strong> Oracle 12c <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code> se pehli do rows rakhta hai.</li><li><strong>Order.</strong> Bina <code>ORDER BY</code> ke pehli rows ka wada nahi hota.</li><li><strong>ROWNUM.</strong> Purana code order andar aur <code>ROWNUM &lt;= 2</code> bahar likhta tha, kyunki number order se pehle lagta tha.</li><li><strong>DUAL.</strong> <code>SELECT 1 AS n FROM DUAL</code> ek row deta hai, kyunki Oracle ko <code>FROM</code> chahiye.</li><li><strong>LIMIT.</strong> PostgreSQL aur MySQL wahi page <code>ORDER BY id LIMIT 2</code> se likhte hain.</li></ul>
+<p>Agla chapter JDBC hai, jahan Java database se connect karti hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code> pehli do rows kaun si hain, agar id <code>1</code> <code>Meera</code> hai aur id <code>2</code> <code>Ravi</code> hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>1 Meera</code> aur <code>2 Ravi</code>. <code>ORDER BY id</code> chhote id ko pehle rakhta hai. <code>FETCH FIRST 2 ROWS ONLY</code> unme se do rakhta hai. Bina order ke yeh wada nahi rehta. 12c yeh cut ek hi statement mein karta hai. Purana <code>ROWNUM</code> is line mein nahi hai.</p></div></details>
+<ol start="2"><li><code>WHERE ROWNUM &lt;= 2 ORDER BY id</code> ek level par page kyun bigaad sakta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ROWNUM</code> row ko us level par tab number deta hai jab woh result mein aati hai, <code>ORDER BY</code> se pehle. Pehli koi bhi do rows pakdi ja sakti hain, phir sirf woh do sort hoti hain. Poori table ka chhota id bahar reh sakta hai. Sahi purana code order ko andar likhta hai aur <code>ROWNUM</code> ko bahar.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>FETCH FIRST aur ROWNUM mein farak kya hai?</summary><div class="qa__a prose"><p><code>FETCH FIRST 2 ROWS ONLY</code> Oracle 12c ka syntax hai aur <code>ORDER BY</code> ke baad ordered set ki pehli do rows rakhta hai. <code>ROWNUM</code> purana pseudocolumn hai. Woh number usi level par order se pehle lagta hai. Isliye purana sahi code order ko andar aur <code>ROWNUM &lt;= 2</code> ko bahar likhta tha. Nayi query nest nahi maangti.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>ORDER BY page se pehle kyun hai?</summary><div class="qa__a prose"><p>Bina order ke pehli do rows woh ho sakti hain jo storage ne us waqt nikaali. Doosri baar doosri do aa sakti hain. <code>ORDER BY id</code> chhote id ko pehle rakhta hai. <code>FETCH FIRST</code> us wade ke baad cut karta hai. <code>LIMIT</code> bhi bina order ke wahi kamzori rakhta hai. Page ka matlab ordered set ki pehli n rows hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>DUAL kya hai?</summary><div class="qa__a prose"><p><code>DUAL</code> Oracle ki ek row wali table hai. <code>SELECT 1 AS n FROM DUAL</code> us row se number <code>1</code> laata hai, kyunki Oracle ka <code>SELECT</code> ko <code>FROM</code> chahiye. PostgreSQL aur MySQL <code>SELECT 1</code> bina <code>FROM</code> ke chala sakte hain. <code>FROM DUAL</code> un par <code>dual</code> naam ki table dhoondhta hai. Page ki query <code>cards</code> se aati hai. <code>DUAL</code> tab hai jab koi table na ho.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Postgres aur MySQL yahi page kaise likhte hain?</summary><div class="qa__a prose"><p>Woh <code>ORDER BY id LIMIT 2</code> likhte hain. <code>LIMIT</code> pehli do rows rakhta hai, order ke baad. Oracle 12c wahi kaam <code>FETCH FIRST 2 ROWS ONLY</code> se karta hai. Purana Oracle <code>ROWNUM</code> aur ek andar wali query se karta tha. Syntax alag hai. Wada wahi hai, ordered set ki pehli n rows. Bina <code>ORDER BY</code> ke teeno mein wada tut jaata hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oracle-sequences/"><span>Pichla</span><strong>Oracle sequences</strong></a><a class="pager__next" href="../jdbc/"><span>Agla</span><strong>JDBC</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 17 of 20</p>
+      <p class="lede">On Oracle 12c the first page is cut with FETCH FIRST 2 ROWS ONLY. Older code used ROWNUM. Postgres and MySQL write LIMIT.</p>
+      <ul class="meta">
+        <li>9 min read</li>
+        <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=fetch-first">fetch-first</a> <a class="tag" href="../../../search/?tag=rownum">rownum</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-first-means-something-only-when-there-is-an-order">First means something only when there is an order</a></li><li><a href="#en-rownum-was-applied-before-the-order">ROWNUM was applied before the order</a></li><li><a href="#en-dual-and-limit">DUAL and LIMIT</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>Without an order, &quot;the first two rows&quot; has no meaning, because the storage order can change. Older Oracle applied <code>ROWNUM</code> before the order, so the wrong two rows were kept. An interviewer asks for <code>FETCH FIRST</code>, <code>ROWNUM</code>, and <code>LIMIT</code> as separate syntax. Where you'll see this in a real job, Oracle 12c writes <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code>, and Postgres or MySQL write that same page with <code>LIMIT 2</code>.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Pagination cuts one page from the result. In English it is called pagination. On Oracle 12c the first page is <code>FETCH FIRST 2 ROWS ONLY</code>, after <code>ORDER BY</code>. Older code used <code>ROWNUM</code>, because <code>FETCH FIRST</code> did not exist yet. PostgreSQL and MySQL write <code>LIMIT</code>. <code>DUAL</code> is a separate small table, so Oracle can give a <code>SELECT</code> a <code>FROM</code>.</p>
+<p>A small example: <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code> keeps the first two rows by id.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-first-means-something-only-when-there-is-an-order"><a href="#en-first-means-something-only-when-there-is-an-order">First means something only when there is an order</a></h3>
+<p><code>ORDER BY id</code> lays the rows out by id. Without it, the first two rows can be whatever storage returned at that moment. The same query can return a different two the next time. The promise of a page is that the smaller ids come first. That is why <code>FETCH</code> is written after <code>ORDER BY</code>. <code>FETCH FIRST 2 ROWS ONLY</code> keeps the first two rows of that ordered set and leaves the rest. <code>2</code> is the page size. <code>ONLY</code> says just that many.</p>
+<p>This is 12c syntax. Before that, <code>FETCH FIRST</code> did not exist at the end of the statement. Shops wrote the older <code>ROWNUM</code>. A new query on 12c or later writes <code>FETCH FIRST</code>, because the order and the page stay on one level. The reader does not have to read an inner query.</p>
+<p>The next page starts with <code>OFFSET</code>. <code>OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY</code> skips the first two and takes the next two. The sample in this chapter is the first page, so <code>OFFSET</code> does not show a number here. The idea is that the cut lands on the ordered set, not on random rows.</p>
+<h3 id="en-rownum-was-applied-before-the-order"><a href="#en-rownum-was-applied-before-the-order">ROWNUM was applied before the order</a></h3>
+<p><code>ROWNUM</code> is a pseudocolumn. The number is assigned at that query level when the row enters the result, before the <code>ORDER BY</code> of that same level. <code>WHERE ROWNUM &lt;= 2 ORDER BY id</code> first grabs any two rows, then sorts those two. The smallest id of the whole table does not have to be among those two. The page goes wrong, even though <code>ORDER BY</code> is visible.</p>
+<p>The older correct code kept the order inside and <code>ROWNUM</code> outside.</p>
+<p>The inner <code>SELECT id, holder FROM cards ORDER BY id</code> builds the whole ordered list. The outer <code>WHERE ROWNUM &lt;= 2</code> keeps the first two rows of that list. The nest existed because <code>ROWNUM</code> and <code>ORDER BY</code> sat backwards on one level. <code>FETCH FIRST</code> removes that reversal. On 12c new code does not ask for the nest. When you read old code, look for the nest. If a plain <code>ROWNUM</code> and <code>ORDER BY</code> share one level, doubt the page.</p>
+<p><code>ROWNUM</code> starts at <code>1</code>, on the first result row of that level. A lone condition <code>ROWNUM = 2</code> often brings nothing, because <code>2</code> is not assigned until <code>1</code> has been seen. <code>&lt;= 2</code> keeps the first two together. That is another trap of the old code. <code>FETCH FIRST</code> does not keep that trap around <code>1</code>.</p>
+<h3 id="en-dual-and-limit"><a href="#en-dual-and-limit">DUAL and LIMIT</a></h3>
+<p>An Oracle <code>SELECT</code> needs a <code>FROM</code>. <code>DUAL</code> is a one-row table Oracle provides, so <code>SELECT 1 AS n FROM DUAL</code> has a row. Without <code>FROM</code> the statement does not run on Oracle. PostgreSQL can run <code>SELECT 1</code> with no <code>FROM</code>. MySQL can too. <code>FROM DUAL</code> on them looks for a table named dual, which an ordinary schema does not have. <code>DUAL</code> is only Oracle's small helper. The page query comes from <code>cards</code>. <code>DUAL</code> appears when there is no table and you want one number.</p>
+<p>PostgreSQL and MySQL write the first two rows as <code>ORDER BY id LIMIT 2</code>. <code>LIMIT</code> also means something after <code>ORDER BY</code>. Without an order, <code>LIMIT 2</code> can also return any two rows. The syntax differs, and the promise is the same: the first n rows of an ordered set. Oracle 12c writes that promise with <code>FETCH FIRST</code>. Older Oracle wrote it with <code>ROWNUM</code> and a nest.</p>
+<table><thead><tr><th></th><th>FETCH FIRST</th><th>ROWNUM</th><th>LIMIT</th></tr></thead><tbody><tr><td>What it is</td><td>The 12c page, after the order</td><td>The old number, before the order</td><td>The Postgres and MySQL page</td></tr><tr><td>Syntax</td><td><code>FETCH FIRST 2 ROWS ONLY</code></td><td>Outer <code>WHERE ROWNUM &lt;= 2</code></td><td><code>LIMIT 2</code></td></tr><tr><td>When to use</td><td>Oracle 12c and later</td><td>When reading old code</td><td>Postgres or MySQL</td></tr><tr><td>Speed or memory</td><td>One statement, an ordered cut</td><td>The full list inside, two rows outside</td><td>An ordered cut, in the engine's way</td></tr><tr><td>Common pitfall</td><td>First rows with no <code>ORDER BY</code></td><td>Sharing one level with <code>ORDER BY</code></td><td><code>LIMIT</code> with no order</td></tr></tbody></table>
+<p>On Oracle 12c and later choose <code>FETCH FIRST</code>, because <code>ORDER BY</code> and the page stay in one statement.</p>
+<p>This page does not run these statements on SQLite.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Guess which syntax keeps the first two rows by id, <code>FETCH FIRST</code> or a plain <code>ROWNUM</code>, before you read the result.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT id, holder
+FROM cards
+ORDER BY id
+FETCH FIRST 2 ROWS ONLY;</code></pre></figure>
+<p>The result below is a sample of the two rows with id <code>1</code> and <code>2</code>.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 Meera
+2 Ravi</code></pre></figure>
+<p><code>ORDER BY id</code> puts the smaller id first. <code>FETCH FIRST 2 ROWS ONLY</code> keeps two of them. <code>Meera</code> and <code>Ravi</code> are in that order. Without <code>ORDER BY</code> these two names make no promise. 12c makes this cut in the same statement.</p>
+<p>Guess why the old code asked for a nest, before you read the next statement.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT id, holder
+FROM (
+  SELECT id, holder
+  FROM cards
+  ORDER BY id
+)
+WHERE ROWNUM &lt;= 2;</code></pre></figure>
+<p>The inner query writes the order. The outer <code>ROWNUM &lt;= 2</code> keeps the first two rows of that ordered list. A plain <code>WHERE ROWNUM &lt;= 2 ORDER BY id</code> grabs any two rows first and sorts those. The page can then be wrong. The nest straightened the old trap. <code>FETCH FIRST</code> no longer asks for that nest.</p>
+<p><code>DUAL</code> is one short example. Guess where the <code>SELECT</code> gets a row, before you read it.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT 1 AS n FROM DUAL;</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><code>DUAL</code> supplies one row, so <code>1</code> can be returned. Oracle does not run this select without <code>FROM</code>. PostgreSQL and MySQL can run <code>SELECT 1</code> without <code>DUAL</code>. The page query stays on <code>cards</code>. <code>DUAL</code> is for when there is no table.</p>
+<p>Try it yourself. Remove <code>ORDER BY</code> and leave <code>FETCH FIRST 2 ROWS ONLY</code>. Why does the promise of the first two rows break?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Without an order, the two rows storage returns first can arrive. The next time a different two can arrive. <code>FETCH FIRST</code> cuts whatever rows are in the result at that moment. <code>ORDER BY id</code> makes the promise that the smaller id comes first. The page keeps <code>2</code> rows only after that promise.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Writing <code>FETCH FIRST</code> with no <code>ORDER BY</code>. The first rows have no meaning.</li><li>Writing <code>WHERE ROWNUM &lt;= 2 ORDER BY id</code> on one level. The number is applied before the order.</li><li>Asking for the second row with <code>ROWNUM = 2</code>. <code>2</code> is not assigned without <code>1</code>.</li><li>Putting <code>FROM DUAL</code> on Postgres in place of <code>FETCH FIRST</code>. <code>DUAL</code> is Oracle's table.</li><li>Treating <code>LIMIT 2</code> with no <code>ORDER BY</code> as a page. There is no promise there without an order either.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>FETCH FIRST.</strong> Oracle 12c keeps the first two rows with <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code>.</li><li><strong>Order.</strong> Without <code>ORDER BY</code> the first rows have no promise.</li><li><strong>ROWNUM.</strong> Old code wrote the order inside and <code>ROWNUM &lt;= 2</code> outside, because the number was applied before the order.</li><li><strong>DUAL.</strong> <code>SELECT 1 AS n FROM DUAL</code> returns one row, because Oracle needs a <code>FROM</code>.</li><li><strong>LIMIT.</strong> PostgreSQL and MySQL write that same page as <code>ORDER BY id LIMIT 2</code>.</li></ul>
+<p>The next chapter is JDBC, where Java connects to a database.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>With <code>ORDER BY id FETCH FIRST 2 ROWS ONLY</code>, which are the first two rows if id <code>1</code> is <code>Meera</code> and id <code>2</code> is <code>Ravi</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>1 Meera</code> and <code>2 Ravi</code>. <code>ORDER BY id</code> puts the smaller id first. <code>FETCH FIRST 2 ROWS ONLY</code> keeps two of them. Without an order that promise does not hold. 12c makes this cut in one statement. The old <code>ROWNUM</code> is not in this line.</p></div></details>
+<ol start="2"><li>Why can <code>WHERE ROWNUM &lt;= 2 ORDER BY id</code> on one level spoil the page?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>ROWNUM</code> numbers a row at that level when it enters the result, before <code>ORDER BY</code>. Any two rows can be grabbed first, and only those two are sorted. The smallest id of the whole table can stay outside. The correct old code writes the order inside and <code>ROWNUM</code> outside.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between FETCH FIRST and ROWNUM?</summary><div class="qa__a prose"><p><code>FETCH FIRST 2 ROWS ONLY</code> is Oracle 12c syntax and keeps the first two rows of the ordered set after <code>ORDER BY</code>. <code>ROWNUM</code> is the old pseudocolumn. That number is applied before the order on the same level. That is why correct old code wrote the order inside and <code>ROWNUM &lt;= 2</code> outside. A new query does not ask for the nest.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why does ORDER BY come before the page?</summary><div class="qa__a prose"><p>Without an order the first two rows can be whatever storage returned at that moment. A different two can arrive the next time. <code>ORDER BY id</code> puts the smaller id first. <code>FETCH FIRST</code> cuts after that promise. <code>LIMIT</code> has the same weakness without an order. A page means the first n rows of an ordered set.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is DUAL?</summary><div class="qa__a prose"><p><code>DUAL</code> is Oracle's one-row table. <code>SELECT 1 AS n FROM DUAL</code> brings the number <code>1</code> from that row, because an Oracle <code>SELECT</code> needs a <code>FROM</code>. PostgreSQL and MySQL can run <code>SELECT 1</code> with no <code>FROM</code>. <code>FROM DUAL</code> on them looks for a table named dual. The page query comes from <code>cards</code>. <code>DUAL</code> is for when there is no table.</p></div></details>
+<details class="note qa" id="en-q4"><summary>How do Postgres and MySQL write this same page?</summary><div class="qa__a prose"><p>They write <code>ORDER BY id LIMIT 2</code>. <code>LIMIT</code> keeps the first two rows, after the order. Oracle 12c does the same job with <code>FETCH FIRST 2 ROWS ONLY</code>. Older Oracle did it with <code>ROWNUM</code> and an inner query. The syntax differs. The promise is the same, the first n rows of an ordered set. Without <code>ORDER BY</code> the promise breaks in all three.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oracle-sequences/"><span>Previous</span><strong>Oracle sequences</strong></a><a class="pager__next" href="../jdbc/"><span>Next</span><strong>JDBC</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

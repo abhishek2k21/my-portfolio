@@ -98,58 +98,32 @@
 <p>Agar zyada checks UI chalayein, to ek chhoti change pe poori screen dubara chalani padti hai, aur suite dheemi ho jaati hai. Chhota check ek method ko seedha poochta hai, aur UI check poori screen ko. Interviewer poochta hai unit, API, aur UI mein se kaun sa hissa sab se bada hona chahiye, aur 70 ko law kyun nahi kehte. Asli job mein suite ka mix review hota hai: bahut se chhote checks, kam API checks, aur kuch UI checks. Is page ka 70, 20, 10 lesson shape hai, kisi company ka measured mix nahi.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
 <p>Test pyramid yeh kehta hai ki zyada checks chhote aur tez hon, kam checks API se guzrein, aur sab se kam checks UI chalayein. English mein ise test pyramid kehte hain. Picture 70, 20, 10 ek lesson shape hai, law nahi.</p>
-<p>Chhota example: program <code>unit 70</code>, <code>api 20</code>, <code>ui 10</code>, aur word <code>lesson</code> print karta hai. UI 70 aur unit 10 ho to word <code>warn</code> hai. 70, 20, aur 10 lesson numbers hain, measurement nahi.</p>
+<p>Chhota example: lesson sample <code>unit 70</code>, <code>api 20</code>, <code>ui 10</code>, aur word <code>lesson</code> dikhata hai. UI 70 aur unit 10 ho to word <code>warn</code> hai. 70, 20, aur 10 lesson numbers hain, measurement nahi.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
 <h3 id="hi-unit-chhote-aur-tez-kyun-hain"><a href="#hi-unit-chhote-aur-tez-kyun-hain">Unit chhote aur tez kyun hain</a></h3>
 <p>Unit check ek method ko seedha call karta hai. Screen nahi khulti, server nahi jaagta. Isliye yeh tez hota hai aur roz kai baar chal sakta hai. Pyramid is hisse ko sab se bada isliye rakhta hai kyunki yahi checks bug ko us method ke paas pakadte hain jahan woh bana. Is lesson mein unit 70 hai. 70 percent nahi, ek picture ka number hai, aur word lesson uske saath hai. Aap 70 ko &quot;hamari team ka rule&quot; nahi kehte. Aap kehte ho lesson shape. Jab team apna mix de, number badal sakta hai. Shape ka idea rehta hai: chhote checks zyada hon.</p>
 <h3 id="hi-api-beech-mein-hai"><a href="#hi-api-beech-mein-hai">API beech mein hai</a></h3>
 <p>API check request bhejta hai aur response padhta hai. Woh unit se bada rasta hai, kyunki do hisse milte hain. Woh UI se chhota rasta hai, kyunki screen ke buttons nahi chalte. Isliye pyramid beech ka hissa API ko deta hai. Is lesson mein woh 20 hai. 20 bhi lesson number hai. API checks isliye kam hain unit se, zyada hain UI se, is picture mein. Har API ko unit se replace nahi kar sakte, kyunki milne ka bug unit mein nahi dikhta. Har API ko UI bhi nahi banana, kyunki screen dheemi hai. Beech ka hissa wahi balance hai.</p>
 <h3 id="hi-ui-sab-se-kam-kyun"><a href="#hi-ui-sab-se-kam-kyun">UI sab se kam kyun</a></h3>
-<p>UI check screen chalata hai. Woh sab se mehnga time hai, kyunki window, click, aur wait sab aate hain. Is page pe koi browser nahi khulta. Aap sirf count ka idea padhte ho. Lesson mein UI 10 hai. Agar UI 70 ho aur unit 10, to picture ulti ho gayi. Program <code>warn</code> kehta hai. Warn law ka fine nahi hai. Warn yeh kehta hai ki shape lesson se ulti hai: dheeme checks zyada hain, tez checks kam. Aap phir bhi 70, 20, 10 ko company ka target nahi kehte. Woh lesson picture hai. Koi team 60, 30, 10 chun sakti hai. Idea yahi rehta hai ki UI sab se chhota hissa ho.</p>
+<p>UI check screen chalata hai. Woh sab se mehnga time hai, kyunki window, click, aur wait sab aate hain. Aap count ka idea padhte ho. Lesson mein UI 10 hai. Agar UI 70 ho aur unit 10, to picture ulti ho gayi. Signal <code>warn</code> hai. Warn law ka fine nahi hai. Warn yeh kehta hai ki shape lesson se ulti hai: dheeme checks zyada hain, tez checks kam. Aap phir bhi 70, 20, 10 ko company ka target nahi kehte. Woh lesson picture hai. Koi team 60, 30, 10 chun sakti hai. Idea yahi rehta hai ki UI sab se chhota hissa ho.</p>
 <h3 id="hi-70-quota-nahi-hai"><a href="#hi-70-quota-nahi-hai">70 quota nahi hai</a></h3>
 <p>Koi 70 ko quota maan kar API checks mita de, taaki unit ka hissa badh jaaye, to shape jeet gayi aur suite kamzor ho gayi. Milne wala bug unit mein nahi dikhta. API ka hissa isliye beech mein hai. Picture quota nahi hai jise aap number ke peeche bhaag kar poora karo. 60, 30, 10 bhi tab theek picture hai jab UI sab se chhota ho aur unit sab se bada. Warn tab hai jab UI 70 ho aur unit 10. Matlab dheema hissa bada ho gaya. Aap 70 ko company ke dashboard se match nahi karte. Aap shape bolte ho, percent ka ilm nahi. Is page pe koi suite itni checks chala kar 70 measure nahi karti. Program numbers print karta hai aur word lesson laga deta hai.</p>
 <table><thead><tr><th></th><th>Unit</th><th>API</th><th>UI</th></tr></thead><tbody><tr><td>Kya hai</td><td>Seedha method check</td><td>Request aur response</td><td>Screen chalaane wala check</td></tr><tr><td>Syntax</td><td><code>unit 70</code></td><td><code>api 20</code></td><td><code>ui 10</code></td></tr><tr><td>Kab use karo</td><td>Roz, kai baar</td><td>Do hisse milte hon</td><td>Poora rasta dekhna ho</td></tr><tr><td>Speed ya memory</td><td>Chhota aur tez</td><td>Beech ka rasta</td><td>Sab se dheema</td></tr><tr><td>Common pitfall</td><td>70 ko law keh dena</td><td>Har milne ko UI bana dena</td><td>UI 70 pe warn na padhna</td></tr></tbody></table>
 <p>Unit ko sab se bada hissa chuno, kyunki woh tez hai aur bug ko method ke paas pakadta hai. 70 lesson shape hai, law nahi. UI 10 isliye chhota hai kyunki screen ka time bada hai, chahe check ki ginti kam ho. Kam ginti aur bada time, yahi wajah hai warn ki jab ginti ulti ho jaaye.</p>
 <p>70, 20, aur 10 lesson numbers hain. Yeh kisi company ka measured mix nahi hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
-<p>Pehla program lesson shape print karta hai. Aakhri line kya hogi?</p>
-<figure class="code"><figcaption><span>PyramidLesson.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PyramidLesson {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson shape: many unit checks, fewer API, fewest UI</span>
-        System.out.println(<span class="tok-s">&quot;unit 70&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;api 20&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;ui 10&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;lesson&quot;</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit 70
-api 20
-ui 10
-lesson</code></pre></figure>
-<p>Unit 70 sab se bada hai. API 20 beech mein hai. UI 10 sab se chhota hai. Word <code>lesson</code> kehta hai ki yeh picture hai, law nahi. 70, 20, aur 10 lesson numbers hain, kisi company ka mix nahi.</p>
-<p>Doosra program UI 70 aur unit 10 dekhta hai. Word kya hoga?</p>
-<figure class="code"><figcaption><span>PyramidWarn.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PyramidWarn {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a UI-heavy count warns in this lesson</span>
-        <span class="tok-k">int</span> ui = <span class="tok-n">70</span>;
-        <span class="tok-k">int</span> unit = <span class="tok-n">10</span>;
-        <span class="tok-k">if</span> (ui == <span class="tok-n">70</span> &amp;&amp; unit == <span class="tok-n">10</span>) {
-            System.out.println(<span class="tok-s">&quot;warn&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;lesson&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>warn</code></pre></figure>
-<p>UI 70 hai aur unit 10 hai, isliye line <code>warn</code> hai. Picture ulti hai: dheema hissa bada hai, tez hissa chhota. Yeh law todne ka fine nahi hai. Yeh lesson ka signal hai. Koi browser nahi khula.</p>
-<p>Khud try karo. Unit 70, API 20, UI 10 pe doosra program <code>warn</code> kyun nahi kehta?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Doosra program tab warn kehta hai jab ui 70 ho aur unit 10 ho. Lesson shape mein ui 10 hai aur unit 70 hai, isliye woh condition true nahi hoti. Pehla program word lesson print karta hai. 70, 20, 10 lesson numbers hain, law nahi.</p></div></details>
+<p>Neeche wali lines ek lesson sample hain. UI ka number kya hai, yeh guess karo. 70, 20, aur 10 lesson numbers hain.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit 70 lesson
+api 20 lesson
+ui 10 lesson
+warn when ui 70 and unit 10</code></pre></figure>
+<p>Unit 70 sab se bada hai. API 20 beech mein hai. UI 10 sab se chhota hai. Word <code>lesson</code> kehta hai ki yeh picture hai, law nahi. 70, 20, aur 10 kisi company ka mix nahi. Jab UI 70 ho aur unit 10 ho, line <code>warn</code> hai. Picture ulti hai: dheema hissa bada hai, tez hissa chhota. Yeh law todne ka fine nahi hai. Yeh lesson ka signal hai.</p>
+<p>Khud try karo. Unit 70, API 20, UI 10 pe word <code>warn</code> kyun nahi hota?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>warn tab hota hai jab ui 70 ho aur unit 10 ho. Lesson shape mein ui 10 hai aur unit 70 hai, isliye woh pair ulta nahi hai. Sample un lines pe lesson kehta hai. 70, 20, 10 lesson numbers hain, law nahi.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>70, 20, 10 ko law ya kisi company ka target keh dena.</li><li>UI checks ko sab se bada hissa bana dena. Program us pair pe <code>warn</code> kehta hai.</li><li>Har API check ko UI check bana dena. Screen dheemi hai.</li><li>Unit ko zero rakh dena aur sirf screen pe bharosa karna.</li><li>Word lesson hata dena. Number akela measurement jaisa dikhta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>Pyramid.</strong> Zyada checks chhote aur tez, kam API, sab se kam UI.</li><li><strong>Lesson shape.</strong> Unit 70, API 20, UI 10, aur word lesson. Yeh law nahi hai.</li><li><strong>Unit.</strong> Seedha method, screen nahi. Isliye yeh sab se bada hissa hai is picture mein.</li><li><strong>API.</strong> Beech ka rasta hai. Do hisse milte hain, screen nahi chalti.</li><li><strong>Warn.</strong> UI 70 aur unit 10 pe program <code>warn</code> kehta hai. Picture ulti hai.</li></ul>
+<ul><li><strong>Pyramid.</strong> Zyada checks chhote aur tez, kam API, sab se kam UI.</li><li><strong>Lesson shape.</strong> Unit 70, API 20, UI 10, aur word lesson. Yeh law nahi hai.</li><li><strong>Unit.</strong> Seedha method, screen nahi. Isliye yeh sab se bada hissa hai is picture mein.</li><li><strong>API.</strong> Beech ka rasta hai. Do hisse milte hain, screen nahi chalti.</li><li><strong>Warn.</strong> UI 70 aur unit 10 pe signal <code>warn</code> hai. Picture ulti hai.</li></ul>
 <p>Agla chapter Quality Gates hai. Wahan merge tab rukta hai jab chuna hua check pass na ho, aur not-run ko pass nahi kahenge.</p>
 <h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>70, 20, 10 law kyun nahi hai?</li></ol>
@@ -176,58 +150,32 @@ lesson</code></pre></figure>
 <p>If most checks drive the UI, a small change makes the whole screen run again, and the suite gets slow. A small check asks one method directly, and a UI check asks the whole screen. An interviewer asks which of unit, API, and UI should be the largest share, and why 70 is not a law. Where you'll see this in a real job: a review looks at the mix of the suite, many small checks, fewer API checks, and a few UI checks. The 70, 20, 10 on this page is a lesson shape, not a measured mix from a company.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
 <p>The test pyramid says most checks are small and fast, fewer checks go through the API, and the fewest checks drive the UI. The English name is test pyramid. The picture 70, 20, 10 is a lesson shape, not a law.</p>
-<p>Tiny example: the program prints <code>unit 70</code>, <code>api 20</code>, <code>ui 10</code>, and the word <code>lesson</code>. When UI is 70 and unit is 10, the word is <code>warn</code>. 70, 20, and 10 are lesson numbers, not a measurement.</p>
+<p>Tiny example: the lesson sample shows <code>unit 70</code>, <code>api 20</code>, <code>ui 10</code>, and the word <code>lesson</code>. When UI is 70 and unit is 10, the word is <code>warn</code>. 70, 20, and 10 are lesson numbers, not a measurement.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
 <h3 id="en-why-unit-checks-are-small-and-fast"><a href="#en-why-unit-checks-are-small-and-fast">Why unit checks are small and fast</a></h3>
 <p>A unit check calls one method directly. No screen opens, and no server wakes up. That is why it is fast and can run many times a day. The pyramid keeps this share the largest because these checks catch a bug next to the method where it was made. In this lesson unit is 70. 70 is not a percent from a study. It is a number in a picture, and the word lesson sits with it. You do not say 70 is our team's rule. You say lesson shape. When a team gives its own mix, the number can change. The idea of the shape stays: small checks are the most.</p>
 <h3 id="en-the-api-sits-in-the-middle"><a href="#en-the-api-sits-in-the-middle">The API sits in the middle</a></h3>
 <p>An API check sends a request and reads the response. That is a longer path than a unit check, because two parts meet. It is a shorter path than the UI, because the screen's buttons do not run. That is why the pyramid gives the middle share to the API. In this lesson that share is 20. 20 is a lesson number too. In this picture, API checks are fewer than unit checks and more than UI checks. You cannot replace every API check with a unit check, because a bug in the meeting of two parts does not show in one method. You also do not turn every API check into a UI check, because the screen is slow. The middle share is that balance.</p>
 <h3 id="en-why-the-ui-is-the-smallest"><a href="#en-why-the-ui-is-the-smallest">Why the UI is the smallest</a></h3>
-<p>A UI check drives the screen. That is the most expensive time, because a window, a click, and a wait all show up. No browser opens on this page. You only read the idea of the count. In the lesson the UI is 10. If the UI is 70 and the unit share is 10, the picture is upside down. The program says <code>warn</code>. Warn is not a fine for breaking a law. Warn says the shape is the reverse of the lesson: the slow checks are many, and the fast checks are few. You still do not call 70, 20, 10 a company target. It is a lesson picture. A team can choose 60, 30, 10. The idea stays that the UI is the smallest share.</p>
+<p>A UI check drives the screen. That is the most expensive time, because a window, a click, and a wait all show up. You read the idea of the count. In the lesson the UI is 10. If the UI is 70 and the unit share is 10, the picture is upside down. The signal is <code>warn</code>. Warn is not a fine for breaking a law. Warn says the shape is the reverse of the lesson: the slow checks are many, and the fast checks are few. You still do not call 70, 20, 10 a company target. It is a lesson picture. A team can choose 60, 30, 10. The idea stays that the UI is the smallest share.</p>
 <h3 id="en-70-is-not-a-quota"><a href="#en-70-is-not-a-quota">70 is not a quota</a></h3>
 <p>If someone treats 70 as a quota and deletes API checks so the unit share grows, the shape looks won and the suite gets weaker. A bug where two parts meet does not show in a unit check. That is why the API share sits in the middle. The picture is not a quota you complete by chasing a number. 60, 30, 10 is still a fair picture when the UI is the smallest share and unit is the largest. Warn is for the case when the UI is 70 and unit is 10. That means the slow share got large. You do not match 70 to a company's dashboard. You say the shape, not a measured percent. No suite on this page runs enough checks to measure 70. The program prints the numbers and adds the word lesson.</p>
 <table><thead><tr><th></th><th>Unit</th><th>API</th><th>UI</th></tr></thead><tbody><tr><td>What it is</td><td>A direct method check</td><td>Request and response</td><td>A check that drives the screen</td></tr><tr><td>Syntax</td><td><code>unit 70</code></td><td><code>api 20</code></td><td><code>ui 10</code></td></tr><tr><td>When to use</td><td>Daily, many times</td><td>Two parts meet</td><td>You need the whole path</td></tr><tr><td>Speed or memory</td><td>Small and fast</td><td>The middle path</td><td>The slowest</td></tr><tr><td>Common pitfall</td><td>Calling 70 a law</td><td>Turning every meeting into UI</td><td>Missing warn when UI is 70</td></tr></tbody></table>
 <p>Pick unit as the largest share, because it is fast and it catches a bug next to the method. 70 is a lesson shape, not a law.</p>
 <p>70, 20, and 10 are lesson numbers. They are not a measured mix from a company.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
-<p>The first program prints the lesson shape. What will the last line be?</p>
-<figure class="code"><figcaption><span>PyramidLesson.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PyramidLesson {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson shape: many unit checks, fewer API, fewest UI</span>
-        System.out.println(<span class="tok-s">&quot;unit 70&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;api 20&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;ui 10&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;lesson&quot;</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit 70
-api 20
-ui 10
-lesson</code></pre></figure>
-<p>Unit 70 is the largest. API 20 is in the middle. UI 10 is the smallest. The word <code>lesson</code> says this is a picture, not a law. 70, 20, and 10 are lesson numbers, not a company's mix.</p>
-<p>The second program looks at UI 70 and unit 10. What will the word be?</p>
-<figure class="code"><figcaption><span>PyramidWarn.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PyramidWarn {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a UI-heavy count warns in this lesson</span>
-        <span class="tok-k">int</span> ui = <span class="tok-n">70</span>;
-        <span class="tok-k">int</span> unit = <span class="tok-n">10</span>;
-        <span class="tok-k">if</span> (ui == <span class="tok-n">70</span> &amp;&amp; unit == <span class="tok-n">10</span>) {
-            System.out.println(<span class="tok-s">&quot;warn&quot;</span>);
-        } <span class="tok-k">else</span> {
-            System.out.println(<span class="tok-s">&quot;lesson&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>warn</code></pre></figure>
-<p>UI is 70 and unit is 10, so the line is <code>warn</code>. The picture is upside down: the slow share is large, and the fast share is small. This is not a fine for breaking a law. It is the lesson's signal. No browser opened.</p>
-<p>Try it yourself. Why does the second program not say <code>warn</code> for unit 70, API 20, and UI 10?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The second program says warn when ui is 70 and unit is 10. In the lesson shape ui is 10 and unit is 70, so that condition is not true. The first program prints the word lesson. 70, 20, and 10 are lesson numbers, not a law.</p></div></details>
+<p>The lines below are a lesson sample. Guess the UI number. 70, 20, and 10 are lesson numbers.</p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit 70 lesson
+api 20 lesson
+ui 10 lesson
+warn when ui 70 and unit 10</code></pre></figure>
+<p>Unit 70 is the largest. API 20 is in the middle. UI 10 is the smallest. The word <code>lesson</code> says this is a picture, not a law. 70, 20, and 10 are not a company's mix. When UI is 70 and unit is 10, the line is <code>warn</code>. The picture is upside down: the slow share is large, and the fast share is small. This is not a fine for breaking a law. It is the lesson's signal.</p>
+<p>Try it yourself. Why is the word not <code>warn</code> for unit 70, API 20, and UI 10?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>warn is for ui 70 and unit 10. In the lesson shape ui is 10 and unit is 70, so that pair is not the upside-down one. The sample says lesson on the 70, 20, 10 lines. 70, 20, and 10 are lesson numbers, not a law.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Calling 70, 20, 10 a law or a company's target.</li><li>Making UI checks the largest share. The program says <code>warn</code> on that pair.</li><li>Turning every API check into a UI check. The screen is slow.</li><li>Leaving unit at zero and trusting only the screen.</li><li>Dropping the word lesson. The number alone looks like a measurement.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>Pyramid.</strong> Most checks are small and fast, fewer go through the API, and the fewest drive the UI.</li><li><strong>Lesson shape.</strong> Unit 70, API 20, UI 10, and the word lesson. This is not a law.</li><li><strong>Unit.</strong> A direct method, no screen. That is why it is the largest share in this picture.</li><li><strong>API.</strong> The middle path. Two parts meet, and the screen does not run.</li><li><strong>Warn.</strong> When UI is 70 and unit is 10, the program says <code>warn</code>. The picture is upside down.</li></ul>
+<ul><li><strong>Pyramid.</strong> Most checks are small and fast, fewer go through the API, and the fewest drive the UI.</li><li><strong>Lesson shape.</strong> Unit 70, API 20, UI 10, and the word lesson. This is not a law.</li><li><strong>Unit.</strong> A direct method, no screen. That is why it is the largest share in this picture.</li><li><strong>API.</strong> The middle path. Two parts meet, and the screen does not run.</li><li><strong>Warn.</strong> When UI is 70 and unit is 10, the signal is <code>warn</code>. The picture is upside down.</li></ul>
 <p>The next chapter is Quality Gates. There the merge stops when a chosen check did not pass, and not-run will not be called a pass.</p>
 <h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>Why are 70, 20, and 10 not a law?</li></ol>

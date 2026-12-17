@@ -64,20 +64,16 @@ git switch feature/menu
 git rebase origin/main
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 Switched to branch 'feature/menu'
 Successfully rebased and updated refs/heads/feature/menu.
 ```
 
-Lease tab fail hota hai jab remote last fetch ke baad badal chuka ho. Neeche ka text example output hai, live server nahi.
+Lease tab fail hota hai jab remote last fetch ke baad badal chuka ho. 
 
 ```bash lease-push.sh
 git push --force-with-lease origin feature/menu
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 To origin

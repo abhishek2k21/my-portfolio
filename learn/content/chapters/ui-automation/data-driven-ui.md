@@ -2,151 +2,149 @@
 title: "Data-Driven UI"
 slug: data-driven-ui
 section: ui-automation
-description: "Data-driven UI ek flow ko kai rows par chalata hai. Khaali required field fail row hai, skip nahi."
-tags: ["data-driven", "rows", "blank"]
-code: java
+description: "Ek @ParameterizedTest kai @CsvSource rows chalata hai. Meera aur Asha pass hain. Khaali naam fail hai, skip nahi."
+tags: ["data-driven", "junit", "csv"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Har naam ke liye naya test copy karoge to flow teen jagah hoga aur ek jagah purani reh jaayegi. Khaali required field ko skip bana doge to woh bug chhup jaayega. Interviewer poochta hai ki ek method kai rows kyun chalata hai aur blank fail kyun hai. Asli job mein Meera aur Asha ek hi sign-in flow se pass hoti hain, aur khaali naam apni row par fail hota hai. Is chapter mein koi browser start nahi hota.
+Har naam ke liye naya test copy karoge to sign-in ka flow teen jagah hoga, aur ek jagah purana rule reh jaayega. Khaali required field ko skip bana doge to woh row chalti hi nahi, aur bug chhup jaata hai. Interviewer poochta hai ki `@ParameterizedTest` ek method ko kai rows kyun deta hai. Asli job mein Meera aur Asha ek hi `signIn` se jaati hain, aur khaali naam apni row par `fail` dikhata hai. Row ka result usi row ka hota hai.
 
 ## Definition
 
-Data-driven UI ka matlab hai ek flow ko kai rows par chalana. English mein ise data-driven UI kehte hain. Flow wahi rehta hai. Row badalti hai. Har row ka apna pass ya fail hota hai.
+Data-driven UI ka matlab hai ek UI flow ko kai rows par chalana. English mein ise data-driven test kehte hain. Flow wahi rehta hai. Row badalti hai. JUnit mein `@ParameterizedTest` method ko har row par ek baar chalata hai, aur `@CsvSource` woh rows deta hai.
 
-Chhota example do bhare naam hain. Program `Meera pass` aur `Asha pass` print karta hai. Khaali naam `fail` print karta hai. Woh skip nahi hai. Required field khaali ho to row fail hoti hai. Koi browser start nahi hota.
+Chhota example teen rows hain: `Meera, pass`, `Asha, pass`, aur khaali naam ke saath `fail`. `''` khaali string hai. Test `page.signIn(name)` call karta hai aur result ke text ko us row ke expected se milata hai. Khaali row skip nahi hoti.
 
 ## How it works
 
-### Ek flow, kai rows
+### Ek method, kai rows
 
-Flow sign-in ka wahi kaam hai: naam lo, khaali ho to fail, bhara ho to pass. Meera aur Asha dono bhare hain, isliye dono pass hain. Aap do methods copy nahi karte. Ek loop do strings par chalta hai. Locator is loop mein nahi hai. Woh page class mein rehta hai, pichhle chapters ki tarah. Test row dekhta hai aur result dekhta hai. Is chapter mein koi browser start nahi hota. Koi command output nahi hai. Print fixed hai.
+`eachRowKeepsItsResult` ek hi faisla har row par lagata hai. Woh `page.signIn(name)` call karta hai, phir `page.resultText()` padhta hai, phir `assertEquals(expected, actual)` chalata hai. Meera aur Asha dono isi method se jaate hain. Aap `meeraSignsIn` aur `ashaSignsIn` copy nahi karte. Copy mein teen jagah `signIn` hota hai. Ek jagah khaali naam ka rule purana reh jaata hai, doosri jagah naya. Ek method ek rule rakhta hai.
 
-Row ka order source ka order hai. Meera pehle hai, Asha baad mein. Sort mat karo warna expected line hil jaayegi. Order tab hi badlo jab aap use jaan boojh kar badlo aur expected bhi badlo. Chhup kar sort flake jaisa dikhega. Yahan array locked hai.
+`@ParameterizedTest` JUnit ko batata hai ki yeh method ek baar nahi, har row par chalega. `@CsvSource` annotation `org.junit.jupiter.params.provider` mein hai, aur test annotation `org.junit.jupiter.params` mein hai. Dono `junit-jupiter-params` jar se aate hain. Sirf `junit-jupiter-api` ho to yeh annotations compile par milte hi nahi. Har row method ke arguments banti hai: pehla `String name`, doosra `String expected`.
+
+### CsvSource khaali naam ko row banati hai
+
+`@CsvSource` ki har string ek row hai. Comma do values ko alag karta hai. Pehli value name hai, doosri expected hai. `"Meera, pass"` name Meera aur expected pass hai. `"'', fail"` mein `''` quoted khaali value hai, isliye name khaali string hai aur expected `fail` hai. Bina quotes ke khaali column kabhi gayab ho jaata hai aur kabhi null ban jaata hai. Quotes isliye hain taaki khaali naam ek sachchi row rahe.
+
+Order source ka order hai. Meera pehle hai, Asha baad mein, khaali naam aakhir mein. Sort mat karo, warna report ki line hil jaayegi. Order tabhi badlo jab aap use jaan boojh kar badlo aur expected bhi usi order mein padho. Row ka number report mein dikhta hai, jaise pehli call Meera hai aur teesri call khaali naam hai.
 
 ### Khaali field fail hai, skip nahi
 
-Required naam khaali hai to product use allow nahi karta. Check ko bhi allow nahi karna chahiye. Skip ka matlab yeh hota ki row chali hi nahi aur result gayab raha. Fail ka matlab yeh hai ki row chali aur rule toota. Doosra program `""` rakhta hai. `isBlank` true hai, isliye print `fail` hai. `skip` shabd print nahi hota. Khaali string aur sirf spaces dono blank hain. Yahan string khaali hai.
+Required naam khaali hai to product result par `fail` likhta hai. Check ko wahi `fail` maangna chahiye. `assertEquals("fail", actual)` tab pass hota hai jab product ne rok dikhayi. Yeh suite ko poora nahi giraata. Meera aur Asha apni rows par `pass` rehti hain. Teesri row chalti hai aur apna expected `fail` milati hai. Skip ka matlab yeh hota ki row chali hi nahi aur result gayab raha. `Assumptions.assumeFalse` ya `@Disabled` row ko hata dete hain. Log green dekh kar samajhta hai ki khaali naam theek hai. Woh theek nahi hai. Is chapter mein assume aur disabled hain hi nahi.
 
-Skip isliye kharab hai kyunki log green dekh kar sochte hain ki khaali naam theek hai. Woh theek nahi hai. Form use rokti hai. Test ko wahi rok dikhani chahiye. Fail row suite ko poora nahi rokti. Meera aur Asha apni rows par pass reh sakti hain. Doosra program sirf buri row dikhata hai taaki `fail` saaf dikhe. Pehla program achhi rows dikhata hai. Dono mil kar rule hain: bhara naam pass, khaali naam fail, skip kahin nahi.
+`page.signIn("")` khaali string bhejta hai. `resultText` `By.id("result")` ka `getText` hai, aur woh page class mein rehta hai, test ki copy mein nahi. Expected `fail` row ka hai. Locator page ka hai. Yeh wahi split hai jo framework shape ne rakha tha. Naya naam csv mein aata hai, `LoginPage` mein nahi.
 
-### Data pages se alag hai
+### Har row apna pass ya fail rakhti hai
 
-Naam data ki row hai. Locator jo name field dhoondhe woh pages mein hai. Url config mein hai. Test expected rakhta hai, yahan `pass` ya `fail`. Yeh framework shape wala split hai. Ek nayi insaan Asha data mein aati hai, pages mein nahi. Button ka id badle to pages badle, rows nahi. Agar aap naam ko locator ki string mein jod do to har user par locator badlega. Woh data-driven nahi hai. Woh copy hai.
+Ek row ka assert doosri row ko nahi rokta, jab tak aap runner ko fail-fast na bolo. Meera pass ho sakti hai aur khaali row apna `fail` dikha sakti hai. Agar aap teeno ko ek hi `assertEquals` mein jod do, ek string bana kar, to yeh pata nahi chalega kaun si row tooti. Alag invocation alag line hai. Report `eachRowKeepsItsResult(Meera, pass)` aur `eachRowKeepsItsResult(, fail)` alag dikhati hai. Khaali argument report mein khaali dikhta hai, kyunki name khaali string thi.
 
-Loop ek hi faisla har row par lagata hai. `isBlank` true ho to `fail`. Warna naam aur `pass`. Meera aur Asha isi if se jaate hain. Khaali naam bhi isi if se jaata hai. Teen alag methods teen jagah if rakhte. Ek bhool jaata. Loop ek if rakhta hai. Yahi wajah hai ki ek flow kai rows se sasta rehta hai, aur rule ek jagah rehta hai.
-
-### Required ka matlab
-
-Required ka matlab form naam maangti hai. Optional field khaali ho to alag rule hota. Yahan naam required hai, isliye khaali fail hai. Use optional mat bana dena sirf isliye ki test green rahe. Green chhupana data-driven ka kaam nahi hai. Kaam yeh hai ki har row apna sach bole. Meera sach bolti hai pass. Khaali naam sach bolta hai fail.
-
-Koi browser start nahi hota. Naam source ki strings hain, screen se padhe hue nahin. Output har run par same rehta hai. Asli form par yahi rows baad mein chalengi. Yahan aap loop aur blank ka rule seekhte ho.
-
-Row ka result usi row ka hota hai. Meera ka pass Asha ko pass nahi deta, aur khaali naam ka fail Meera ko fail nahi banata. Isliye pehla program do alag lines deta hai. Doosra program sirf khaali row ka fail deta hai. Suite mein teeno saath chal sakti hain. Khaali row beech mein aa jaaye to bhi agli row rukti nahi. Skip waisa nahi karta. Skip row ko list se hata deta hai, jaise woh case tha hi nahi. Fail use list mein laal rakhta hai. Product wale ko wahi laal line chahiye, green ke neeche chhupi hui khaali value nahi.
-
-Data file mein naam rehte hain, expected result tests mein, aur locator pages mein. Teen jagah isliye hain taaki Asha ka naam badle to sirf data badle. Blank ka rule badle to sirf flow ka if badle. Id badle to sirf pages badle. Ek file mein teeno rakh doge to chhota sa naam ka change locator ko bhi chhed dega. Loop us split ko todta nahi. Woh sirf rows padhta hai.
-
-| | Ek flow, kai rows | Har naam ki copy |
+| | @CsvSource rows | Copy kiya hua method |
 | --- | --- | --- |
-| Kya hai | Ek if, array ki har string | Do ya teen same methods |
-| Syntax | Loop, phir `pass` ya `fail` | Har method mein naya naam |
-| Kab use karo | Jab rule ek ho aur rows kai hon | Is lesson mein mat copy karo |
-| Speed ya memory | Ek method, kai chhoti strings | Har copy alag edit, ek bhool jaati hai |
-| Common pitfall | Khaali row ko skip kar dena | Ek copy mein purana rule reh jaana |
+| Kya hai | Ek flow, har row ek invocation | Har naam ki apni method |
+| Syntax | `@CsvSource({"Meera, pass", "Asha, pass", "'', fail"})` | `meeraSignsIn` aur `ashaSignsIn` |
+| Kab use karo | Jab flow same ho aur row badle | Jab flow khud alag ho |
+| Speed ya memory | Ek method, teen calls | Teen copies, ek purani reh sakti hai |
+| Common pitfall | Khaali row ko skip bana dena | Blank wala rule ek copy mein chhoot jaana |
 
-Ek flow chuno. Bhara naam pass hai. Khaali required field fail row hai, skip nahi.
+Same sign-in flow ke liye `@CsvSource` chuno, kyunki khaali naam ka `fail` usi method mein rehta hai jisme Meera ka `pass` hai. Alag flow ho to alag method rakho, row mat banao.
 
 ## Example
 
-Pehla program Meera aur Asha par flow chalata hai. Dono lines se pehle guess karo.
+`SignInRows` real annotations use karti hai. `resultText` page par hai.
 
-```java TwoNames.java run
-public class TwoNames {
-    public static void main(String[] args) {
-        // one flow on two filled names
-        String[] names = {"Meera", "Asha"};
-        for (String name : names) {
-            if (name.isBlank()) {
-                System.out.println("fail");
-            } else {
-                System.out.println(name + " pass");
-            }
-        }
+```java
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class SignInRows {
+    private WebDriver driver;
+    private LoginPage page;
+
+    @ParameterizedTest
+    @CsvSource({
+        "Meera, pass",
+        "Asha, pass",
+        "'', fail"
+    })
+    void eachRowKeepsItsResult(String name, String expected) {
+        page.signIn(name);
+        String actual = page.resultText();
+        assertEquals(expected, actual);
+    }
+}
+
+class LoginPage {
+    private final WebDriver driver;
+    private final By result = By.id("result");
+
+    LoginPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    void signIn(String who) {
+        driver.findElement(By.id("name")).sendKeys(who);
+        driver.findElement(By.id("login-button")).click();
+    }
+
+    String resultText() {
+        return driver.findElement(result).getText();
     }
 }
 ```
 
-**Expected output**
+Teen rows par report kya dikhayegi? Pehle guess karo. Neeche ka text sample hai.
 
 ```output
-Meera pass
-Asha pass
+SignInRows.eachRowKeepsItsResult(Meera, pass) PASSED
+SignInRows.eachRowKeepsItsResult(Asha, pass) PASSED
+SignInRows.eachRowKeepsItsResult(, fail) PASSED
 ```
 
-Dono naam blank nahi hain, isliye else chalta hai. Pehli line `Meera pass` hai. Doosri `Asha pass` hai. Order array ka order hai. Koi browser start nahi hua. Yeh command output nahi hai.
+Pehli row ne `signIn("Meera")` kiya aur result `pass` mila, jo expected tha. Doosri row Asha par wahi method chali. Teesri row ka name khaali string hai, kyunki `''` quoted empty hai. Product ne `fail` likha, assert ne `fail` maanga, isliye row pass hai. Yeh skip nahi hai. Row chali, aur uska result `fail` tha. Agar expected `skip` hota aur product `fail` dikhata, to teesri line `AssertionFailedError` hoti, expected skip but was fail.
 
-Doosra program khaali naam rakhta hai. Print se pehle guess karo.
-
-```java BlankName.java run
-public class BlankName {
-    public static void main(String[] args) {
-        // a blank required name is a fail row, not a skip
-        String name = "";
-        if (name.isBlank()) {
-            System.out.println("fail");
-        } else {
-            System.out.println(name + " pass");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-fail
-```
-
-`""` blank hai, isliye `fail` hai. `skip` print nahi hua. Required field khaali hai, isliye row fail hai. Koi browser start nahi hota. Meera aur Asha is file mein hain hi nahi. Unki pass pehle program mein hai.
-
-Khud try karo. Naam `"   "` ho, sirf spaces. `isBlank` kya karega aur print kya hoga?
+Khud try karo. Khaali row par `Assumptions.assumeFalse(name.isBlank())` laga do. Report mein teesri row ka kya hoga?
 
 :::answer
-`isBlank` true hai, kyunki sirf spaces bhi blank hain. Print `fail` hai, `pass` nahi. Spaces required naam nahi hain. Skip phir bhi nahi hai. Trim karke khaali bacha to bhi fail hi rehta hai.
+Row skip ho jaayegi aur `fail` wala assert chalega hi nahi. Log mein khaali naam gayab rahega, aur suite green dikhegi. Required field khaali ho to product `fail` dikhata hai, isliye row ko chalna chahiye aur expected `fail` hona chahiye. Assume is chapter mein nahi hai.
 :::
 
 ## Common mistakes
 
-- Meera aur Asha ke liye do alag methods copy kar dena.
-- Khaali required naam par `skip` print kar dena.
-- Sirf spaces ko bhara naam maan lena. `isBlank` use fail karta hai.
-- Naam ko locator ki string mein jod dena.
-- Array ko chhup kar sort kar dena aur expected order tod dena.
+- Meera aur Asha ke liye do methods copy kar dena, aur blank wala rule ek mein chhod dena.
+- `''` ki jagah row ko hata dena, taaki khaali naam chale hi nahi.
+- `Assumptions.assumeFalse` se blank row skip kar dena.
+- Result ka `By.id` test method mein likh dena, page ke `resultText` ke bajaye.
+- Teen rows ko ek string mein jod kar ek assert kar dena, taaki tooti hui row ka naam gayab ho.
 
 ## Summary
 
-- **Ek flow.** Data-driven UI ek hi flow ko kai rows par chalata hai.
-- **Do pass.** Meera aur Asha bhare naam hain, isliye `Meera pass` aur `Asha pass`.
-- **Blank fail.** Khaali required field `fail` print karti hai. Woh skip nahi hai.
-- **Ek if.** Loop har row par wahi blank check lagata hai. Copy alag jagah bhool jaati hai.
-- **Koi browser nahi.** Naam source mein hain. Koi screen nahi khulti.
+- **Ek method.** `@ParameterizedTest` `eachRowKeepsItsResult` ko har row par chalata hai.
+- **Rows.** `@CsvSource` Meera pass, Asha pass, aur khaali naam fail deta hai.
+- **Khaali.** `''` khaali string hai, aur woh row skip nahi hoti.
+- **Assert.** `assertEquals(expected, page.resultText())` usi row ka result milata hai.
+- **Page.** `signIn` aur `resultText` page par hain, test ki copy mein nahi.
 
-Agla course API Testing hai. Wahan screen ki jagah request aur response check honge.
+Agle course mein API Testing with Postman aur REST Assured aayega.
 
 ## Practice
 
-1. Rows Meera aur Asha hain, dono bhare. Do lines kya hain?
+1. `@CsvSource` ki teesri row `"'', fail"` name aur expected kya banati hai?
 
 :::answer
-`Meera pass` aur `Asha pass`. Dono `isBlank` par false hain, isliye naam ke saath pass aata hai. Order array ka order hai. Ek hi loop dono par chalta hai. Do copy methods nahi hain.
+Name khaali string hai, kyunki `''` quoted empty value hai. Expected `fail` hai. Method `page.signIn("")` call karta hai aur `resultText` ko `fail` se milata hai. Yeh skip nahi hai. Row chalti hai. Product ko khaali required field par `fail` dikhana chahiye.
 :::
 
-2. Naam `""` hai aur field required hai. Print kya hai, aur skip kyun nahi?
+2. Meera aur Asha ke liye do alag methods kyun nahi likhte?
 
 :::answer
-`fail`. Khaali string blank hai. Skip row ko chhupa deta, jaise rule chala hi na ho. Required naam khaali nahi reh sakta, isliye row fail hai. Meera aur Asha isse gayab nahi hote. Unki lines pehle program mein pass rehti hain.
+Do methods sign-in ko do jagah rakhte hain. Ek mein khaali naam ka rule purana reh jaata hai. `@ParameterizedTest` ek method ko har row par chalata hai, isliye `pass` aur `fail` ka faisla ek hi jagah rehta hai. Naya naam nayi csv value hai, naya method nahi. Flow alag ho tab alag method likho.
 :::
 
 ## Interview Q&A
@@ -154,23 +152,23 @@ Agla course API Testing hai. Wahan screen ki jagah request aur response check ho
 :::qa
 Data-driven UI kya hai?
 ---
-Data-driven UI ek flow ko kai rows par chalata hai. Flow same rehta hai. Naam ya khaali value badalti hai. Har row apna pass ya fail bolti hai. Meera aur Asha ek hi loop se pass hoti hain. Aap har naam ke liye naya method copy nahi karte. Locator row mein nahi hota.
+Ek UI flow ko kai rows par chalana data-driven UI hai. `@ParameterizedTest` method `eachRowKeepsItsResult` ko har `@CsvSource` row par ek baar chalata hai. Meera aur Asha `pass` hain. Khaali naam `fail` hai. Flow same rehta hai, row badalti hai. Har invocation apna assert rakhti hai, taaki tooti hui row ka naam report mein dikhe.
 :::
 
 :::qa
 Khaali required field skip kyun nahi hai?
 ---
-Skip ka matlab row chali hi nahi aur result gayab raha. Required naam khaali ho to product use rokta hai, isliye check ko fail bolna chahiye. Is lesson mein khaali string fail print karti hai, skip nahi. Sirf spaces bhi blank hain. Green chhupane se form theek nahi ho jaati.
+Skip ka matlab hai row chali hi nahi. Product khaali naam ko rokta hai aur result par `fail` likhta hai, isliye check ko wahi `fail` maangna chahiye. `''` csv mein khaali string hai. `Assumptions.assumeFalse` row ko hata deta hai aur bug chhup jaata hai. Teesri row chalti hai aur `assertEquals("fail", actual)` us rok ko dikhati hai.
 :::
 
 :::qa
-Ek loop teen copy methods se sasta kyun hai?
+@CsvSource aur copy kiye hue methods mein farak kya hai?
 ---
-Rule ek if mein rehta hai. Nayi row array mein aati hai, method copy mein nahi. Teen copies mein ek purana if chhoot sakta hai aur woh naam galat pass ho jaata hai. Loop har row par wahi blank check lagata hai. Data pages se alag rehta hai. Id badle to locator badalta hai, rows nahi.
+`@CsvSource({"Meera, pass", "Asha, pass", "'', fail"})` ek method ko teen arguments deta hai. Copy se `meeraSignsIn` aur `ashaSignsIn` ban jaate hain, aur blank wala rule ek copy mein chhoot sakta hai. Same flow ho to rows chuno. Flow khud alag ho, jaise login aur cart, to alag method rakho. Row un do flows ko ek csv mein mat jodna.
 :::
 
 :::qa
-Yeh chapter browser kyun nahi kholta?
+Result ka locator test mein kyun nahi hai?
 ---
-Naam source ki strings hain, screen se padhe hue nahin. Output har run par same rehta hai. Koi browser start nahi hota aur koi command output nahi hai. Asli form par yahi rows baad mein chalengi. Yahan aap loop aur blank fail ka rule seekhte ho.
+`resultText` `By.id("result")` page class mein padhta hai. Test `page.signIn(name)` aur `page.resultText()` call karta hai. Naya naam csv ki row hai, page ki field nahi. Id badle to page badalti hai, rows nahi. Yeh wahi split hai jo pages aur data folders ka tha. Assert expected ko actual se milata hai, locator ko nahi.
 :::

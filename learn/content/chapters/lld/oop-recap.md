@@ -153,7 +153,7 @@ Pehli line `paid 0` hai. 100, 100 se bada nahi hai, isliye poora balance kat ta 
 - **Shared method.** Bike aur cab `fare` share karte hain, aur 4 km pe 30 aur 88 dete hain.
 - **Caller.** `RideKind` variable object ka class naam `if` se nahi poochta. Body object ki chalti hai.
 
-Agla chapter SOLID hai, jahan ek class ek kaam rakhegi.
+Agla chapter SRP aur OCP hai. Ek class ek kaam rakhegi, aur naya rule nayi class hoga.
 
 ## Practice
 

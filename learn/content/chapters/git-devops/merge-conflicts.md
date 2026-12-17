@@ -63,22 +63,18 @@ git status --short
 git diff --check
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 UU menu.txt
 menu.txt:1: leftover conflict marker
 ```
 
-Markers hata chuke ho. `add` stage 0 likhta hai. Neeche ka text example output hai, live server nahi.
+Markers hata chuke ho. `add` stage 0 likhta hai. 
 
 ```bash mark-resolved.sh
 git add menu.txt
 git diff --check
 git merge --continue
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 [main 9f8e7d6] Merge branch 'feature/menu'

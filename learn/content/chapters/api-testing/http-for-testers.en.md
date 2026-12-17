@@ -34,6 +34,17 @@ The family is the first filter, and the exact code is the second. 200 is found, 
 
 The programs do not open a socket. `FoundCard` keeps a small list that holds id 1. A found id returns 200. Id 9 returns 404 after the loop. `BlankName` uses `isBlank`, which is true for an empty string and for spaces only, because a space is not a name. An empty string returns 400, not 404, because the field is present and the letters are not. The numbers live in the methods. The build does not call a server. A real call can change when a host is down, so the lesson would change with it. The model prints the same lines on every machine. A tool that sends a request comes in a later chapter. Do not call a 400 a 500.
 
+One copy of the request is curl. GET reads the path `/cards/1`.
+
+```sh
+curl -i https://example.com/cards/1
+```
+
+```output
+HTTP/1.1 200
+{"name":"Meera"}
+```
+
 | | 2xx | 4xx | 5xx |
 | --- | --- | --- | --- |
 | What it is | The server accepted the request | The client sent something the server rejects | The server failed |
@@ -162,7 +173,7 @@ Why is a missing id 404, and not 500?
 :::
 
 :::qa
-Which code does a blank name get, and why does the build not call?
+Which code does a blank name get, and why is that different from 404?
 ---
-A blank name gets 400, because the client sent an empty field. That is not 404, because a missing id is a different mistake. The build does not call a server. The numbers live in the methods, so every machine prints the same lines and a down host cannot change the output.
+A blank name gets 400, because the client sent an empty field. 404 arrives when the id is not in the list at all. Both are 4xx, and the tickets still differ. 400 points at the form field. 404 points at the list of ids.
 :::

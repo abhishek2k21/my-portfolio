@@ -2,185 +2,166 @@
 title: "REST Assured"
 slug: rest-assured
 section: api-testing
-description: "REST Assured Java library hai jo request bhejti hai aur test method mein response check karti hai. Yeh page given, when, then ko plain methods se model karti hai."
+description: "REST Assured Java library hai jo request bhejti hai aur test method mein status aur body check karti hai. Chain given, when, aur then se padhi jaati hai."
 tags: ["rest-assured", "given-when-then"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Postman ki script alag language mein hoti hai, aur Java test usi check ko method mein maangta hai. Bina naam ke aap setup, call, aur assert ko ek line mein mila dete ho. Given path rakhta hai, when action hai, aur then check hai. Teen alag methods hain taaki 500 ka fail setup ko blame na kare. Asli job mein chain isi order mein padhi jaati hai, isliye status 200 aur name Meera then pe aate hain, given pe nahi.
+Java test ko request aur uska check ek hi method mein chahiye. Setup, call, aur assert ko bina naam ke ek lambi line mein mila doge to fail ki jagah gayab ho jaati hai. Given base address rakhta hai, when path padhta hai, aur then status ke saath name check karta hai. Asli job mein tester yahi chain upar se neeche padhta hai, isliye 200 aur Meera then pe aate hain. Interviewer poochta hai ki number galat ho to blame setup pe jaata hai ya check pe.
 
 ## Definition
 
-REST Assured ek Java library hai jo request bhejti hai aur response ko test method mein check karti hai. English mein ise REST Assured kehte hain. Given setup hai. When action hai. Then assert hai. Is page pe yeh teen kaam plain methods hain, kyunki jar is classpath pe nahi hai. Chhota example: path `/cards/1` pe status 200 aata hai aur name Meera print hota hai. Status 500 pe then fail kehta hai. Asli chain text fence mein hai. Woh compile nahi hoti, aur build kisi server ko call nahi karti.
+REST Assured ek Java library hai jo HTTP request bhejti hai aur response ko test method mein check karti hai. English mein ise REST Assured kehte hain. Teen calls ek chain banate hain. Given setup hai. When action hai. Then assert hai.
+
+Chhota example base `https://example.com` rakhta hai, path `/cards/1` padhta hai, status 200 maangta hai, aur JSON path `name` ko Meera se milata hai. Status ek sawal hai. Naam doosra sawal hai. Dono `then()` pe likhe jaate hain, taaki galat naam wala 200 pass na ban jaaye. Path body nahi hai. Path batata hai kaun sa card maanga gaya.
 
 ## How it works
 
-### Teen shabd teen kaam hain
+### Teen calls ek chain hain
 
-Given woh cheez hai jo call se pehle tay hai. Is page pe woh path `/cards/1` hai. Path body nahi hai. Path batata hai kaun sa card maanga gaya. When action hai. Yahan action get hai, matlab padhna, banana nahi. Then check hai. Status 200 hona chahiye, aur name Meera hona chahiye. Teen methods isliye alag hain kyunki ek method mein teeno milenge to fail ki line yeh nahi kehti ki path galat tha, action galat tha, ya assert galat tha. Alag method ka return alag sawal hai. `givenPath` string deta hai. `whenGet` number deta hai. `thenName` naam deta hai. Aap beech ki value print kar sakte ho.
+`given()` request ki taiyari shuru karta hai. `baseUri` host aur scheme rakhta hai, jaise `https://example.com`. Path is call mein nahi hota, kyunki host kai tests mein same rehta hai aur path har card pe badalta hai. `when()` action shuru karta hai. `get("/cards/1")` us card ko padhta hai. Yeh naya card nahi banata. `then()` response aane ke baad check shuru karta hai. `statusCode(200)` exact number maangta hai. `body("name", equalTo("Meera"))` JSON path `name` padhta hai aur Hamcrest se value milata hai.
 
-Library in teen ko ek chain mein likhti hai. Chain padhne mein chhoti hai, aur debug mein lambi hai, kyunki beech ki value screen pe nahi aati jab tak aap tod ke na dekho. Is page pe methods tod kar dikhte hain. Wajah yeh hai ki jar is classpath pe nahi hai. `import io.restassured` likhoge to compile fail hoga. Isliye koi import nahi hai. Plain Java methods wahi naam rakhte hain jo chain ke hisse hain.
+Order isliye fixed hai kyunki then ko response chahiye, response when se aata hai, aur when ko base given se chahiye. Aap then ko given se pehle nahi chala sakte. Har dot pehle wala object lautata hai, isliye aap line tod sakte ho aur padhne wala phir bhi upar se neeche chalta hai. Beech ki value tab screen pe aati hai jab aap `extract()` lagate ho. Is chapter ka check extract nahi maangta. Woh `then()` pe rukta hai, kyunki sawal result ka hai, beech ki copy ka nahi.
 
-### 200 aur Meera, phir 500 pe fail
+`equalTo` wahi value maangta hai jo aap likhte ho. Meera aur meera alag hain, kyunki letter ka case bhi value ka hissa hai. Server chhote letters bheje to matcher fail karta hai, aur yeh fail sahi hai jab contract bade M se Meera likhta hai. Path `/cards/1` ko body mat samjho. `name` response ke andar ka field hai. Dono ko ek string mein jodoge to aap address ko naam padh loge.
 
-Pehla program path deta hai, status nikalta hai, aur naam print karta hai. Path `/cards/1` ho to status 200 hai, kyunki yeh model us id ko found maanta hai. Status 200 ho to naam Meera hai. Do lines hain: number, phir naam. Dono then ke facts hain. Doosra program status 500 leta hai. 200 ke alawa har status fail hai, is sample mein 500. 500 ka matlab server fail hua. Then use pass nahi kehta. Setup theek ho sakta hai aur phir bhi then fail ho. Yahi wajah hai ki fail `thenStatus` ke andar hai, `givenPath` ke andar nahi.
+### 200 aur naam alag blame rakhte hain
 
-Asli line yeh hai. Yeh example hai. Jar is classpath pe nahi hai, isliye yeh Java fence nahi hai aur execute nahi hoti.
+Server 500 de to `statusCode(200)` fail hota hai. Host sahi ho sakta hai aur path sahi ho sakta hai. Fail check pe hota hai, base pe nahi. Isliye aap given ko tab blame nahi karte jab number galat ho. Server 200 de aur naam Asha ho to status wala hissa pass hota hai aur `body` wala hissa fail hota hai. Message path `name` likhta hai. Aap poori body ko aankh se mat padho jab matcher expected aur actual dikha de. Matcher Meera maangta hai aur Asha paata hai, to ticket field ka hai.
 
-```text
-given().when().get("/cards/1").then().statusCode(200);
-```
+Dono checks ek hi `then()` pe isliye hain taaki pehla green doosre bug ko chhupa na sake. Sirf `statusCode(200)` likhoge to galat naam nikal jaayega. Sirf naam likhoge to 500 ke saath purana naam pass ban sakta hai, kyunki server ne purani copy bhej di aur khud fail ho gaya. Chain dono maangti hai. `log().all()` request ki copy dikha sakta hai. Woh check nahi hai. Log ko assert ki jagah mat rakho, kyunki log hamesha green nahi hota aur assert hota hai.
 
-`given()` setup shuru karta hai. `when()` action shuru karta hai. `get` path padhta hai. `then()` check shuru karta hai. `statusCode(200)` exact number maangta hai. Is page ka `whenGet` socket nahi kholta. Woh path string compare karta hai aur 200 lautaata hai. Build kisi server ko call nahi karti. `/cards/1` ek lesson path hai, live host nahi.
+### Library test classpath pe aati hai
 
-### Chain ko magic mat samjho
+Maven do artifacts lagata hai, aur dono ka version 5.5.0 hai. `io.rest-assured:rest-assured` chain deta hai. `io.rest-assured:json-schema-validator` schema check ke liye hai, aur woh agle chapter mein kaam aayega. Scope `test` hota hai, kyunki yeh jars app ke users tak nahi jaate. Woh sirf test run mein chahiye. Dono ka version alag rakhoge to schema ki class chain ke saath compile nahi hogi. Is chapter ki chain schema class call nahi karti. Pom mein woh jar isliye hai taaki version ek jagah likha rahe.
 
-Fresher chain ko ek spell samajhta hai. Teen shabd teen sentences hain. Given ke bina when ko pata nahi hota kya maanga gaya. When ke bina then ko number nahi milta. Then ke bina aap sirf path print karte ho aur use pass keh dete ho. Order isliye fixed hai. Aap then ko given se pehle nahi chala sakte, kyunki check ko status chahiye aur status action se aata hai. Model mein `main` pehle given call karta hai, phir when, phir then. Wahi order chain ka hai.
+Static import `io.restassured.RestAssured.given` ke bina `given()` compile nahi hota. Static import `org.hamcrest.Matchers.equalTo` ke bina `equalTo` compile nahi hota. Hamcrest REST Assured ke saath aata hai, isliye uska alag version mat badlo. Method `@Test` ke neeche rehta hai, taaki runner use ek baar call kare. Runner ka poora lifecycle Test Frameworks course mein aayega. Yahan itna kaafi hai ki method tab chalti hai jab test run ho, aur chain us method ke andar likhi ho.
 
-500 pe fail isliye zaroori hai taaki aap sirf happy path na dekho. Library happy path aur fail dono ko same then mein likhti hai. Expected 200 hai. Actual 500 hai. Result fail hai. Message is page pe ek shabd hai. Asli library expected aur actual dono dikha sakti hai. Woh detail baad ka nahi, yahin itna hai ki 500 pass nahi hai. Doosra program wahi dikhata hai.
+### Fail ka pehla hissa report mein aata hai
 
-| | Plain methods | REST Assured chain |
+500 aur galat naam dono fail hain, aur ticket alag hota hai. 500 pe aap server ki taraf dekhte ho. Galat naam pe aap field `name` ki taraf dekhte ho. Chain pehli tooti hui expectation likhti hai. Do checks ek saath tooten to pehli line status ki ho sakti hai aur doosri naam ki. Report mein dono lines rakho. Sirf shabd fail developer ko path nahi deta, isliye message ka path copy karo.
+
+Host `example.com` is lesson ka address hai. Apne project mein base badal sakte ho, par is page ka sample isi host pe likha hai. Path `/cards/1` bhi lesson path hai. Assert ke letters Meera contract se aate hain, collection ke title se nahi. Title badlega to chain nahi badalti, kyunki expected value method ke andar likhi hai.
+
+| | REST Assured chain | Manual socket |
 | --- | --- | --- |
-| Kya hai | given, when, then ke naam wale methods | Library jo request bhejti hai aur check karti hai |
-| Syntax | `givenPath`, `whenGet`, `thenName` | `given().when().get("/cards/1").then().statusCode(200)` |
-| Kab use karo | Jab jar classpath pe na ho | Jab library project mein lagi ho |
-| Speed ya memory | Sirf method call, koi socket nahi | Asli call ka time |
-| Common pitfall | Chain ko ek spell samajhna | `io.restassured` import karna jab jar na ho |
+| Kya hai | Library jo request bhejti hai aur `then()` pe check karti hai | `HttpURLConnection` jisme aap status khud padhte ho |
+| Syntax | `given().baseUri(...).when().get(...).then()` | `openConnection`, phir `getResponseCode` |
+| Kab use karo | Jab status aur JSON path ek test mein chahiye | Jab project mein yeh library ho hi nahi |
+| Speed ya memory | Ek call, phir matcher | Ek call, phir aapka compare |
+| Common pitfall | `statusCode` ko `given()` pe likh dena | Number pass ho aur naam na dekha jaaye |
 
-Is page pe plain methods chuno, kyunki jar is classpath pe nahi hai aur build kisi server ko call nahi karti. Chain tab chuno jab library sach mein lagi ho.
+Is course mein chain chuno, kyunki status aur naam ek `then()` pe rehte hain aur fail field ka naam rakhta hai. Manual socket tab chuno jab jar project mein ho hi nahi.
 
 ## Example
 
-Pehla program path, status, aur naam ko teen methods se chalata hai. Output se pehle guess karo: kaun sa number aayega, aur kaun sa naam.
+Pom mein dono jars version 5.5.0 pe hain, aur scope test hai.
 
-```java CardChain.java run
-public class CardChain {
-    static String givenPath() {
-        return "/cards/1";
-    }
+```xml
+<dependency>
+    <groupId>io.rest-assured</groupId>
+    <artifactId>rest-assured</artifactId>
+    <version>5.5.0</version>
+    <scope>test</scope>
+</dependency>
+<dependency>
+    <groupId>io.rest-assured</groupId>
+    <artifactId>json-schema-validator</artifactId>
+    <version>5.5.0</version>
+    <scope>test</scope>
+</dependency>
+```
 
-    static int whenGet(String path) {
-        if ("/cards/1".equals(path)) {
-            return 200;
-        }
-        return 404;
-    }
+Neeche wali chain is chapter ka main example hai. `given` base rakhta hai, `when` card 1 padhta hai, aur `then` status 200 ke saath name Meera maangta hai. JUnit 5 method ko call karta hai. Us runner ka detail Test Frameworks course mein aayega.
 
-    static String thenName(int status) {
-        if (status == 200) {
-            return "Meera";
-        }
-        return "missing";
-    }
+```java
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 
-    public static void main(String[] args) {
-        // plain methods stand in for given, when, and then
-        String path = givenPath();
-        int status = whenGet(path);
-        System.out.println(status);
-        System.out.println(thenName(status));
+import org.junit.jupiter.api.Test;
+
+class ReadCardTest {
+    @Test
+    void nameIsMeera() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then().statusCode(200).body("name", equalTo("Meera"));
     }
 }
 ```
 
-**Expected output**
+Neeche ka result sample hai, aur yeh page kisi server ko call nahi karti.
 
 ```output
-200
-Meera
+status 200
+name Meera
 ```
 
-Path `/cards/1` hai, isliye `whenGet` 200 deta hai. Status 200 hai, isliye `thenName` Meera deta hai. Doosri line naam hai, status nahi. Koi socket nahi khula. Jar is classpath pe nahi hai.
+`baseUri` host set karta hai, isliye `get` sirf path likhta hai. `statusCode(200)` pehla assert hai. `body("name", equalTo("Meera"))` doosra assert hai. Dono pass hon to method khatam hoti hai aur runner use pass kehta hai. Naam Asha ho to doosra assert fail hota hai, chahe status 200 ho. Status 500 ho to pehla assert fail hota hai, chahe naam Meera ho.
 
-Doosra program status 500 ko then pe deta hai. Output se pehle guess karo: pass aayega ya fail.
-
-```java StatusFail.java run
-public class StatusFail {
-    static String thenStatus(int status) {
-        if (status == 200) {
-            return "pass";
-        }
-        return "fail";
-    }
-
-    public static void main(String[] args) {
-        // a status of 500 fails the then step
-        System.out.println(thenStatus(500));
-    }
-}
-```
-
-**Expected output**
-
-```output
-fail
-```
-
-Status 500 hai, expected 200 hai, isliye then fail kehta hai. Given theek ho sakta tha. Fail check pe hai. Build kisi server ko call nahi karti, aur text fence ki chain execute nahi hui.
-
-Khud try karo. `thenStatus(500)` kya print karta hai, aur `whenGet` kisi host ko call karta hai ya nahi?
+Khud try karo. Status 200 hai aur JSON path `name` ki value Asha hai. Kaun sa matcher fail karta hai, aur given kyun blame nahi hota?
 
 :::answer
-Print fail hai, kyunki 500 expected 200 nahi hai. `whenGet` path string compare karta hai aur number lautaata hai. Woh socket nahi kholta. Jar is classpath pe nahi hai. Build kisi server ko call nahi karti.
+`body("name", equalTo("Meera"))` fail hota hai, kyunki Asha Meera nahi hai. `statusCode(200)` pass rehta hai. Base aur path theek ho sakte hain. Blame `then()` ke naam wale check pe hai, `given()` pe nahi.
 :::
 
 ## Common mistakes
 
-- `import io.restassured` likhna. Jar is classpath pe nahi hai, compile fail hoga.
-- Given, when, aur then ko ek hi method mein mila dena, taaki fail ki jagah gayab ho jaaye.
-- Chain ki text line ko is page ka run samajhna. Woh example hai.
-- Status 500 ko pass kehna, kyunki method chala.
-- Path ko body samajhna. `/cards/1` woh card hai jo maanga gaya, response ka naam nahi.
+- `given()` ke upar `statusCode` likh dena. Status response ka hissa hai, setup ka nahi.
+- Sirf `statusCode(200)` rakhna aur `name` chhod dena, taaki Asha pass ban jaaye.
+- Meera aur meera ko same maan lena. `equalTo` case bhi dekhta hai.
+- Static import bhool jaana, phir `given` aur `equalTo` compile nahi hote.
+- Dono artifacts ka version alag rakhna. Schema ki class baad mein chain se alag pad jaati hai.
 
 ## Summary
 
-- **Library.** REST Assured request bhejti hai aur test method mein response check karti hai.
-- **Teen shabd.** Given setup hai, when action hai, aur then check hai.
-- **Model.** Is page pe plain methods hain. Jar is classpath pe nahi hai.
-- **Lines.** Pehla program 200 aur Meera print karta hai. 500 pe then fail kehta hai.
-- **Call nahi.** Chain text mein hai. Build kisi server ko call nahi karti.
+- **Library.** REST Assured request bhejti hai aur response ko test method ke `then()` pe check karti hai.
+- **Teen calls.** Given base rakhta hai, when path padhta hai, aur then status aur name maangta hai.
+- **Dono asserts.** Status 200 aur name Meera ek saath chahiye, warna galat field green ho jaati hai.
+- **Version.** `rest-assured` aur `json-schema-validator` dono 5.5.0 hain, scope test hai.
+- **Blame.** Galat number ya galat naam `then()` pe fail hota hai, base pe nahi.
 
-Agla chapter Status and Body hai. Wahan 200 aur galat state do alag checks hain.
+Agla chapter Status and Body hai. Wahan ek chain status, name, aur fee teenon ko saath check karti hai.
 
 ## Practice
 
-1. `/cards/1` pe kaun se do lines print hoti hain, aur kaun sa method naam deta hai?
+1. `get("/cards/1")` ke baad kaun se do asserts likhe jaate hain, aur woh kis call pe hain?
 
 :::answer
-Pehli line 200 hai aur doosri Meera hai. `whenGet` status deta hai kyunki path mila. `thenName` Meera deta hai kyunki status 200 hai. `givenPath` sirf path string deta hai. Teen methods teen kaam hain.
+`statusCode(200)` aur `body("name", equalTo("Meera"))` likhe jaate hain. Dono `then()` pe hain. Given sirf base rakhta hai. When sirf path padhta hai. Check response aane ke baad chalta hai.
 :::
 
-2. Status 500 pe then kya kehta hai, aur jar kahan hai?
+2. Server naam Asha bheje aur status 200 ho. Method pass hoti hai ya fail, aur wajah kya hai?
 
 :::answer
-Then fail kehta hai, kyunki expected 200 hai aur actual 500 hai. Jar is classpath pe nahi hai, isliye `io.restassured` import nahi hai. Text fence ki chain example hai. Build kisi server ko call nahi karti.
+Method fail hoti hai. `equalTo("Meera")` Asha ko accept nahi karta. Status wala assert pass ho sakta hai. Naam wala assert chain ko fail karta hai, isliye galat field chhupti nahi.
 :::
 
 ## Interview Q&A
 
 :::qa
-REST Assured kya karti hai?
+REST Assured chain kya karti hai?
 ---
-REST Assured ek Java library hai jo request bhejti hai aur response ko test method mein check karti hai. Given setup hai, when action hai, aur then assert hai. Is page pe woh teen kaam plain methods hain, kyunki jar is classpath pe nahi hai. Import `io.restassured` yahan compile nahi hoga.
+REST Assured HTTP request bhejti hai aur response ko test method mein check karti hai. `given()` base address rakhta hai, `when().get` path padhta hai, aur `then()` status aur JSON path check karta hai. Is lesson mein status 200 hai aur name Meera hai. Dono asserts ek hi then pe rehte hain.
 :::
 
 :::qa
 Given, when, aur then alag kyun hain?
 ---
-Given path tay karta hai, when action chalata hai, aur then status ya naam check karta hai. Ek method mein teeno milenge to fail ki line yeh nahi kehti ki path galat tha ya assert galat tha. `main` pehle given call karta hai, phir when, phir then. Wahi order chain ka hai.
+Given woh cheez hai jo call se pehle tay hai, jaise host. When action hai, jaise GET. Then assert hai, jo response aane ke baad chalta hai. Ek line mein teeno milenge to fail ki line yeh nahi kehti ki path galat tha ya naam galat tha. Order tabhi chalega jab response pehle aa chuka ho.
 :::
 
 :::qa
-Status 500 fail kyun hai jab method chal gaya?
+`body("name", equalTo("Meera"))` kya compare karta hai?
 ---
-Method ka chalna pass nahi hai. Then expected 200 maangta hai. Actual 500 hai, isliye result fail hai. 500 ka matlab server fail hua. Setup theek ho sakta hai aur check phir bhi fail ho. Fail `thenStatus` ke andar hai, given ke andar nahi.
+Yeh JSON path `name` ki value ko Meera se milata hai. Hamcrest `equalTo` wahi letters maangta hai, aur chhote meera ko alag maanta hai. Path `/cards/1` is compare mein nahi aata. Path batata hai kaun sa card maanga gaya. Naam response ke andar ka field hai.
 :::
 
 :::qa
-Asli chain is page pe kyun execute nahi hoti?
+Dono jars ka scope test kyun hai?
 ---
-Line `given().when().get("/cards/1").then().statusCode(200)` text fence mein hai. Jar is classpath pe nahi hai, isliye yeh Java file nahi hai aur `io.restassured` import nahi hai. `whenGet` path compare karta hai. Build kisi server ko call nahi karti, isliye output har machine pe same rehta hai.
+`rest-assured` aur `json-schema-validator` version 5.5.0 test run mein chahiye, app ke users ko nahi. Scope test unhe test classpath pe rakhta hai. Dono ka version same rakho, warna schema ki class chain ke saath match nahi karti. Is chapter ki chain schema class call nahi karti. Version pom mein ek jagah likha rehta hai.
 :::

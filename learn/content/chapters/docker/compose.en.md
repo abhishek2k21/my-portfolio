@@ -84,8 +84,6 @@ The `depends_on` list here is start order, like `service_started`. Healthy needs
 docker compose up -d
 ```
 
-The text below is example output, not a live server.
-
 ```output
 Network shop created
 Container web started

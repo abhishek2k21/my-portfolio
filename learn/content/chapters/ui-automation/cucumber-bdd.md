@@ -1,216 +1,200 @@
 ---
-title: "Cucumber"
+title: "Cucumber aur BDD"
 slug: cucumber-bdd
 section: ui-automation
-description: "Scenario teen lines hain: Given state, When action, Then result. Har line ek method call karti hai. Jar yahan nahi hai."
+description: "Feature ki har line ek Java method se milti hai. @Given, @When, aur @Then Cart ko call karte hain, aur assertEquals size S check karta hai."
 tags: ["cucumber", "gherkin", "scenario"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Java method ek non-programmer ko seedha nahi padhti, isliye scenario teen chhoti lines mein likha jaata hai. Given state batati hai, When action batata hai, aur Then result batata hai. Interviewer poochta hai ki har line method ko kaise milti hai aur Cucumber kya jodta hai. Asli job mein cart ki khali state aur size S aisi story hai jo product wala bhi padh sake. Is chapter mein koi browser start nahi hota, aur Cucumber ka jar yahan hai hi nahi.
+Java method ek non-programmer ko seedha nahi padhti, isliye scenario teen lines mein likha jaata hai. Line ka text method se ek akshar bhi alag ho to step undefined reh jaata hai, aur `assertEquals` chalta hi nahi. Interviewer poochta hai ki `@Given` line ko method se kaise jodta hai. Asli job mein cart ki khaali state aur size S aisi story hai jo product wala bhi padh sake, aur fail par expected S aur actual size dono dikhte hain. Glue ke bina teen lines sirf text hain.
 
 ## Definition
 
-Scenario teen lines hain jo ek non-programmer padh sake: Given ek state, When ek action, Then ek result. English mein in lines ko scenario kehte hain, aur file ki bhasha ko Gherkin. Har line ek method call karti hai. Cucumber woh tool hai jo line ko method se jodta hai.
+Cucumber woh tool hai jo Gherkin ki ek line ko Java method se jodta hai. English mein line ki bhasha ko Gherkin kehte hain, aur jodne ko glue. `@Given`, `@When`, aur `@Then` `io.cucumber.java.en` se aate hain. Annotation ka string feature ki line ke barabar hota hai.
 
-Chhota example cart hai. Program `given:cart-empty`, `when:add-S`, `then:line-S`, aur `pass` print karta hai. Jab Then size M maange aur line S ho to print `fail` hai. Jar is build mein nahi hai.
+Chhota example cart hai. Given cart ko khaali karta hai. When size `S` add karta hai. Then `assertEquals("S", cart.size())` check karta hai. Teen methods ek hi step object par chalte hain, isliye When ka add Then ko dikhta hai.
 
 ## How it works
 
-### Teen lines, teen method
+### Teen lines teen kaam hain
 
-Given shuru ki state hai. Is lesson mein cart khaali hai, isliye pehli line `given:cart-empty` hai. When kaam hai. Shopper size S add karta hai, isliye `when:add-S`. Then result hai. Line par size S hai, isliye `then:line-S`. Pass tab hai jab line wahi size ho jo Then ne manga. Pehle program mein manga hua size S hai aur line S hai, isliye `pass`.
+Given shuru ki state hai. Is scenario mein cart khaali hona chahiye, isliye line `Given the cart is empty` hai. When kaam hai. Shopper size S add karta hai, isliye line `When the shopper adds size S` hai. Then result hai. Cart par size S hona chahiye, isliye line `Then the cart holds size S` hai. Non-programmer teen lines padh leta hai. Programmer method padhta hai. Dono ko ek hi paragraph mein ulajhna nahi chahiye. Feature file `.feature` hoti hai. Step class `.java` hoti hai.
 
-Har line ka method alag hai. `givenCart` pehli string deta hai. `whenAdd` doosri. `thenLine` size jod kar teesri string deta hai. Test in methods ko call karta hai. Woh locator nahi likhta. Non-programmer teen lines padhta hai. Programmer method padhta hai. Dono ko ek hi file mein ulajhna nahi chahiye. Is chapter mein koi browser start nahi hota. Koi command output nahi hai. Print fixed hai.
+Order matter karta hai kyunki Then ko woh size chahiye jo When ne rakha. Given ke bina When purana size dekh sakta hai. When ke bina Then khaali cart ko S maan lega aur fail ho jaayega. Teen shabd teen sawal hain: shuruat kya thi, kaam kya hua, result kya hona chahiye.
 
-### Cucumber line ko method se jodta hai
+### Annotation ka text line ke barabar hai
 
-Cucumber woh tool hai jo Gherkin ki line ko Java method par map karta hai. Map ka matlab yeh hai ki line ka pattern method ka naam ban jaata hai. Aap line likhte ho. Tool method dhoondhta hai. Is build mein woh jar hai hi nahi, isliye koi import nahi hai. Program methods ko seedha call karta hai aur wahi teen strings print karta hai. Yeh stand-in hai. Asli annotation text fence mein nahi, Gherkin fence mein scenario hai. Annotation ka naam yahan compile nahi hota.
+`@Given("the cart is empty")` tabhi chalti hai jab feature ki line bilkul wahi ho. Ek extra word, ya `empty` ki jagah `blank`, step ko undefined bana deta hai. Cucumber method call nahi karta. Report mein undefined likha aata hai, assert ki failure nahi. Yeh farak isliye hai taaki aap glue ki galti ko product ki galti na kaho. `assertEquals` tab chalta hai jab Then ki line match kar jaaye aur method ke andar pahunch jaaye.
 
-Neeche wali fence ek scenario hai. Yeh command output nahi hai. Yeh file ka shape hai. Is build ne Cucumber nahi chalaya. Aap apni machine par jar ke saath ise chalaoge. Yahan nahi.
+`io.cucumber.java.en` wahi package hai jahan yeh teen annotations rehte hain. Version `7.20.1` pom mein `cucumber-java` hai. Dusre package se `Given` import karoge to feature use dekhegi hi nahi. Method public hota hai, kyunki Cucumber use reflection se call karta hai. Private method glue mein nahi aata.
 
-```text
-Feature: Cart size
-  Scenario: Add a small shirt
-    Given the cart is empty
-    When the shopper adds size S
-    Then the line shows size S
-```
+### Ek step object scenario ki yaad hai
 
-Feature naam hai. Scenario ek case hai. Teen lines usi order mein hain jo program print karta hai, bas insaan wali bhasha mein. `cart-empty` Given ka lesson naam hai. `add-S` When ka naam hai. `line-S` Then ka naam hai. Program chhota karta hai taaki output ek line mein sama jaaye. Arth wahi hai.
+Cucumber scenario ke liye `CartSteps` ka ek object banata hai aur teen methods usi object par, order mein, call karta hai. `cart` field us object par hai. Given `clear` karta hai, When `add("S")` karta hai, Then `size()` padhta hai. Naya `Cart` Then ke andar banaoge to add gayab ho jaayega aur size khaali milega. `assertEquals` tab fail karega, chahe When sahi ho. Field isliye scenario ki yaad hai. Static cart do scenarios ko ek hi size de dega. Use mat karo. Har scenario ko apna object milta hai.
 
-### Then galat size par fail
+`Cart` chhoti class hai. `clear` size ko khaali string karta hai. `add` size ko next value se badalta hai. `size` wahi string lautaata hai. `Cart` size ki string rakhta hai. UI baad mein isi step ke andar page call kar sakti hai. Yahan size seedha cart se aata hai, taaki glue saaf dikhe.
 
-Doosra program line S rakhta hai aur expected M rakhta hai. `then:line-S` phir bhi print hota hai, kyunki line par S hai. `equals` M se match nahi karta, isliye aakhri line `fail` hai. Then jhooth bol raha hai, ya action ne galat size rakha. Pehle actual line dekho. Yahan actual S hai aur manga M hai. Dono alag hain. Pass tab hota jab dono S hon, jaise pehle program mein.
+### assertEquals size S maangta hai
 
-Fail ko skip mat banao. Scenario chala. Result galat nikla. Woh ek fail row hai. Given aur When phir bhi dikhte hain, taaki pata chale state khaali thi aur add S hua. Sirf fail chhupa dega ki kaun si line tooti. Isliye doosra program teen naam bhi print karta hai, phir fail.
+`assertEquals("S", cart.size())` expected pehle rakhta hai. Cart ne `S` rakha ho to method chup rehta hai aur step pass hota hai. Cart ne `M` rakh diya ho to JUnit `AssertionFailedError` deta hai, expected S aur actual M. Woh fail tabhi hai jab method chala ho. Undefined step is fail se alag hai, kyunki method chala hi nahi. Interview mein dono ko alag bolo.
 
-### Non-programmer locator nahi padhta
+Kai sizes ek hi method se baad mein likhi jaati hain. Is scenario mein line aur annotation dono size S par atke hain, taaki match aankh se dikhe. M wali line abhi undefined hi rahegi, jab tak uske liye annotation na ho.
 
-Scenario isliye likha jaata hai taaki product wala, tester, aur programmer ek hi teen lines padhein. Locator `css #size` un lines mein nahi aata. Woh method ke andar rehta hai, page class mein. Yahan methods sirf naam return karte hain, kyunki koi browser start nahi hota. Idea yahi hai ki line padhne wale ko string na dikhe. Method ke andar ka html baad ka kaam hai. Use scenario mein mat lao.
-
-Teen lines ka order pakka hai. Then se pehle When nahi hua to result kis action ka hai, yeh saaf nahi. Given ke bina shuru ki state gayab hai. Isliye print hamesha given, when, then hai. Cucumber bhi isi order ko padhta hai. Jar ke bina bhi order seekh lo. Tool baad mein line ko method se jodega.
-
-| | Scenario line | Sirf Java method |
+| | Feature line | Step method |
 | --- | --- | --- |
-| Kya hai | Given, When, Then jo non-programmer padhe | Method ka naam aur locator |
-| Syntax | Teen lines, phir pass ya fail | `signIn` jaisi call |
-| Kab use karo | Jab story saath padhni ho | Jab sirf programmer test padhe |
-| Speed ya memory | Line chhoti hai, kaam method mein hai | Same kaam, par story gayab |
-| Common pitfall | Line likhna aur method bhool jaana | Non-programmer ko locator dikha dena |
+| Kya hai | Woh text jo non-programmer padhta hai | Woh Java jo Cart ko call karta hai |
+| Syntax | `Then the cart holds size S` | `@Then("the cart holds size S")` |
+| Kab use karo | Jab story badle | Jab size ka rule badle |
+| Speed ya memory | File chhoti, koi jar nahi | Ek object, teen methods, ek field |
+| Common pitfall | Ek word badal kar line chhod dena | Then ke andar naya Cart bana dena |
 
-Scenario line chuno jab story saath padhni ho. Har line ek method call karti hai. Bina method ke line kuch nahi karti.
+Line ke liye feature file chuno, aur kaam ke liye step method, kyunki padhne wala aur chalane wala alag hain. Annotation ka string dono ko jodta hai.
 
 ## Example
 
-Pehla program size S ko S se milata hai. Aakhri line se pehle guess karo.
+`cucumber-java` 7.20.1 annotations laata hai.
 
-```java SizePass.java run
-public class SizePass {
-    static String givenCart() {
-        return "given:cart-empty";
+```xml
+<dependency>
+  <groupId>io.cucumber</groupId>
+  <artifactId>cucumber-java</artifactId>
+  <version>7.20.1</version>
+  <scope>test</scope>
+</dependency>
+```
+
+Feature file yeh hai.
+
+```gherkin
+Feature: Cart size
+
+  Scenario: Shopper adds one shirt
+    Given the cart is empty
+    When the shopper adds size S
+    Then the cart holds size S
+```
+
+Steps wahi lines methods se jodte hain. `assertEquals` size S check karta hai.
+
+```java
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class CartSteps {
+    private final Cart cart = new Cart();
+
+    @Given("the cart is empty")
+    public void theCartIsEmpty() {
+        cart.clear();
     }
 
-    static String whenAdd() {
-        return "when:add-S";
+    @When("the shopper adds size S")
+    public void theShopperAddsSizeS() {
+        cart.add("S");
     }
 
-    static String thenLine(String size) {
-        return "then:line-" + size;
+    @Then("the cart holds size S")
+    public void theCartHoldsSizeS() {
+        assertEquals("S", cart.size());
+    }
+}
+
+class Cart {
+    private String size = "";
+
+    void clear() {
+        size = "";
     }
 
-    public static void main(String[] args) {
-        // Given empty, When add S, Then the line is S
-        String line = "S";
-        System.out.println(givenCart());
-        System.out.println(whenAdd());
-        System.out.println(thenLine(line));
-        if (line.equals("S")) {
-            System.out.println("pass");
-        } else {
-            System.out.println("fail");
-        }
+    void add(String next) {
+        size = next;
+    }
+
+    String size() {
+        return size;
     }
 }
 ```
 
-**Expected output**
+Teen steps pass hon to report kya dikhati hai? Pehle guess karo. Neeche ka text sample hai.
 
 ```output
-given:cart-empty
-when:add-S
-then:line-S
-pass
+Scenario: Shopper adds one shirt
+Given the cart is empty
+When the shopper adds size S
+Then the cart holds size S
+1 Scenarios (1 passed)
+3 Steps (3 passed)
 ```
 
-Teen methods teen lines dete hain. Line `S` expected `S` se milti hai, isliye `pass` hai. Koi browser start nahi hua. Cucumber yahan nahi chala. Yeh command output nahi hai.
+Cucumber ne ek `CartSteps` banaya. Given ne `clear` kiya, When ne `add("S")` kiya, aur Then ne `assertEquals("S", cart.size())` chala kar chup raha. Teen steps pass hain, isliye scenario pass hai. Line `Then the cart holds size M` hoti to yeh Then method call hota hi nahi, kyunki annotation ka text match nahi karta. Cart mein `M` hota aur line S rehti to `assertEquals` fail karta, expected S aur actual M.
 
-Doosra program Then mein M maangta hai aur line S hai. Aakhri line se pehle guess karo.
-
-```java SizeFail.java run
-public class SizeFail {
-    static String givenCart() {
-        return "given:cart-empty";
-    }
-
-    static String whenAdd() {
-        return "when:add-S";
-    }
-
-    static String thenLine(String size) {
-        return "then:line-" + size;
-    }
-
-    public static void main(String[] args) {
-        // Then expects M, but the line is S
-        String line = "S";
-        String expected = "M";
-        System.out.println(givenCart());
-        System.out.println(whenAdd());
-        System.out.println(thenLine(line));
-        if (line.equals(expected)) {
-            System.out.println("pass");
-        } else {
-            System.out.println("fail");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-given:cart-empty
-when:add-S
-then:line-S
-fail
-```
-
-Then line ab bhi `then:line-S` hai, kyunki cart par S hai. Expected `M` hai, isliye `fail` hai. Given aur When gayab nahi hue. Koi browser start nahi hota. Jar is file mein import nahi hui.
-
-Khud try karo. Line `M` ho aur expected bhi `M` ho. Aakhri do lines kya hongi?
+Khud try karo. Then ke andar `new Cart()` bana kar `size()` padho. Assert kya karega?
 
 :::answer
-`then:line-M` aur `pass`. Then ab line se milta hai. Pehli do lines `given:cart-empty` aur `when:add-S` rehengi jab tak add ka size method mein S likha ho. Is doosre program ka fail isliye hai kyunki line S hai aur expected M hai.
+Naya `Cart` khaali size rakhta hai. When wale object ka `S` is naye cart par nahi hai. `assertEquals("S", cart.size())` fail karega, kyunki actual khaali string hai. Field wahi `cart` rakho jo class par bana tha, taaki Given, When, aur Then ek yaad share karen.
 :::
 
 ## Common mistakes
 
-- Scenario ki line likh dena aur uske peeche method na rakhna. Line khud nahi chalti.
-- Locator `css` ko Given ya Then mein dikha dena.
-- Then galat ho to poora scenario skip kar dena. Woh fail hai.
-- Cucumber ke jar ko is build mein import karna. Woh yahan hai hi nahi.
-- Given, When, aur Then ka order ulta kar dena.
+- Feature ki line mein ek word badal dena aur purana `@Then` chhod dena, taaki step undefined rahe.
+- Then ke andar naya `Cart` bana dena, taaki When ka `S` gayab ho jaaye.
+- `Given` ko `io.cucumber.java.en` ke bajaye kisi aur package se import karna.
+- Step method ko private rakhna, taaki Cucumber use call na kar sake.
+- Undefined step ko `assertEquals` ki failure keh dena. Method chala hi nahi.
 
 ## Summary
 
-- **Teen lines.** Given state hai, When action hai, Then result hai. Non-programmer yeh padh sakta hai.
-- **Method.** Har line ek method call karti hai. Bina method ke line kaam nahi karti.
-- **Pass.** `given:cart-empty`, `when:add-S`, `then:line-S`, phir `pass` jab size S ho.
-- **Fail.** Then M maange aur line S ho to wahi teen lines ke baad `fail` aata hai.
-- **Jar nahi.** Cucumber yahan nahi chalta. Gherkin fence shape hai. Koi browser start nahi hota.
+- **Gherkin.** Teen lines state, action, aur result bolti hain, Java method nahi.
+- **Glue.** Annotation ka string line ke barabar hota hai, warna step undefined rehta hai.
+- **Cart.** `@When` `cart.add("S")` karta hai aur `@Then` `assertEquals("S", cart.size())` karta hai.
+- **Ek object.** Scenario ka ek `CartSteps` teen methods ko ek field deta hai.
+- **Fail.** Galat size par assert expected S aur actual size likhta hai.
 
-Agla chapter Flaky Tests hai. Wahan ek check bina product badle pass aur fail hoti hai.
+Agle chapter mein Flaky Tests aayega, jahan fixed sleep result ko hila deta hai.
 
 ## Practice
 
-1. Cart khaali hai, size S add hota hai, aur line S hai. Chaar print kya hain?
+1. `Then the cart holds size S` kis method se milti hai, aur method kya check karta hai?
 
 :::answer
-`given:cart-empty`, `when:add-S`, `then:line-S`, aur `pass`. Teen methods teen lines dete hain. Pass isliye hai kyunki line expected S se milti hai. Locator in lines mein nahi hai. Koi browser start nahi hota.
+Line `@Then("the cart holds size S")` se `theCartHoldsSizeS` se milti hai. Method `assertEquals("S", cart.size())` chalata hai. Cart mein `S` ho to step pass hota hai. Text ek word se alag ho to method call hota hi nahi aur step undefined rehta hai.
 :::
 
-2. Line S hai aur Then M maangta hai. Result kya hai, aur pehli teen lines kyun rehti hain?
+2. Given aur Then alag `Cart` objects kyun nahi hone chahiye?
 
 :::answer
-Aakhri line `fail` hai. `then:line-S` isliye rehti hai kyunki actual size S hai. Given aur When batate hain ki state khaali thi aur add S hua. Unhe hata doge to pata nahi chalega kaun si line tooti. Fail skip nahi hai.
+Cucumber scenario ke liye ek `CartSteps` banata hai. `cart` usi object ki field hai. Given `clear` karta hai aur When `add("S")` karta hai. Then usi field ko padhta hai. Naya `Cart` Then mein ho to size khaali milta hai aur `assertEquals` fail ho jaata hai, chahe When ne `S` sahi rakha ho.
 :::
 
 ## Interview Q&A
 
 :::qa
-Scenario kya hai?
+Cucumber line ko method se kaise jodta hai?
 ---
-Scenario teen lines hain jo ek non-programmer padh sake. Given shuru ki state hai, When action hai, aur Then result hai. Har line ek method call karti hai. Locator un lines mein nahi aata. Woh method ke andar rehta hai. Is lesson mein cart empty, add S, aur line S yahi teen lines hain.
+Feature ki line aur annotation ka string barabar hone chahiye. `@Given("the cart is empty")` usi line par `theCartIsEmpty` chalata hai. `@When` `cart.add("S")` karta hai aur `@Then("the cart holds size S")` `assertEquals("S", cart.size())` karta hai. Annotations `io.cucumber.java.en` se aate hain. Ek word ka farak step ko undefined chhod deta hai.
 :::
 
 :::qa
-Cucumber kya karta hai?
+Given, When, aur Then alag kyun hain?
 ---
-Cucumber woh tool hai jo Gherkin ki line ko Java method se jodta hai. Aap line likhte ho. Tool matching method dhoondhta hai. Is build mein jar nahi hai, isliye program methods ko seedha call karta hai aur given, when, then print karta hai. Asli map aap apni machine par chalate ho. Yeh chapter nahi.
+Given shuru ki state hai, yahan khaali cart. When kaam hai, yahan size S add karna. Then result hai, yahan size S hona. Teen methods isliye alag hain taaki fail yeh bataye ki state galat thi, kaam galat tha, ya assert galat tha. Non-programmer teen lines padh leta hai. Programmer `Cart` padhta hai.
 :::
 
 :::qa
-Then M aur line S par fail kyun hai?
+Step object ki field kyun zaroori hai?
 ---
-Then woh size maangta hai jo check ko chahiye. Line woh size hai jo cart par hai. S aur M alag hain, isliye equals fail deta hai. Then line phir bhi then:line-S print hoti hai, taaki actual dikhe. Given aur When isliye rehte hain ki state aur action gayab na hon. Yeh skip nahi hai.
+Cucumber ek scenario ke liye ek `CartSteps` banata hai aur teen methods usi par call karta hai. `cart` field Given se Then tak zinda rehti hai, isliye `add("S")` assert ko dikhta hai. Then ke andar naya `Cart` purana add mita deta hai. Static cart do scenarios ko ek hi size de dega, isliye field instance par rehti hai.
 :::
 
 :::qa
-Yeh chapter browser ya Cucumber kyun nahi chalata?
+Undefined step aur assert ka fail alag kaise hain?
 ---
-Classpath par Cucumber ka jar nahi hai, isliye import yahan compile nahi hoga. Gherkin fence scenario ka shape hai, command output nahi. Program plain Java mein teen methods call karta hai. Koi browser start nahi hota. Aap jar apni machine par laate ho. Yeh build nahi laati.
+Undefined step tab hota hai jab feature ki line kisi annotation se match na kare. Method chalta hi nahi, isliye `assertEquals` ka message aata hi nahi. Assert ka fail tab hota hai jab line match kare aur `cart.size()` `S` na ho. Message expected S aur actual size likhta hai. Pehli galti glue ki hai. Doosri galti cart ke data ki hai.
 :::

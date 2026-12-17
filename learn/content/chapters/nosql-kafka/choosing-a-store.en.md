@@ -136,7 +136,7 @@ Eviction can delete the balance. A lost session is acceptable, and the user logs
 - **Signal.** A second store arrives when the first is slow, a migration hurts, or a poll appears.
 - **Eventual.** It matches after a delay, and that is not never. A balance wants strong. A menu can be stale.
 
-The next chapter is Cassandra, where the partition key chooses the machine and the table is built for one query.
+The next chapter is Cassandra, where the partition key chooses the node and clustering orders the rows.
 
 ## Practice
 

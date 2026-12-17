@@ -1,169 +1,181 @@
 ---
-title: "RabbitMQ the broker"
+title: "RabbitMQ"
 slug: rabbitmq
 section: nosql-kafka
-description: "A producer publishes to an exchange. A binding routes to a queue. The consumer acks after the work. This is not a replay log. No broker process is running."
-tags: ["rabbitmq", "exchange", "queue", "ack"]
-code: java
+description: "A direct exchange routes the billing key to a queue. The message stays unacknowledged until basicAck."
+tags: ["rabbitmq", "amqp", "ack"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Kafka keeps a message on the log after a read, so a second group can start again at 0. A billing fee should go to one consumer, and the message should leave when the work is done. If the consumer dies before the ack, the fee should stay on the queue for another try. An interviewer asks for the exchange, the binding, and the ack. Where you'll see this in a real job, a direct exchange gives `billing` to one queue, and after the ack that queue is empty.
+Kafka leaves a message on a log, so another group can read it again. The billing `fee` belongs to one queue, and the delivery should be acknowledged after the work. If the process dies before `basicAck`, the broker can hand that message out again. An interviewer asks for the exchange, the binding, and the ack as separate ideas. Where you'll see this in a real job, a direct exchange gives the routing key `billing` to one queue, and `basicAck` acknowledges that delivery.
 
 ## Definition
 
-RabbitMQ is a broker. A producer publishes to an exchange. A binding says which message goes to which queue. A consumer acks after the work. A queue holds a message until one consumer takes it. The English names are exchange, binding, queue, and ack. It is not a replay log.
+RabbitMQ is a message broker. A producer publishes to an exchange. A binding says which routing key enters which queue. A consumer takes the message with `basicConsume`. When `autoAck` is false, a delivered message stays unacknowledged until `basicAck`. In English those names are exchange, binding, queue, and acknowledgement.
 
-A small example: the routing key `billing` puts the message `fee` on one queue. After the ack the print is `fee` then `empty`. A death before the ack prints `waiting`.
+A small example: the exchange `desk` is type `direct`. The queue `billing.q` is bound with the routing key `billing`. The body `fee` enters that queue. `basicAck(deliveryTag, false)` acknowledges that one delivery.
 
 ## How it works
 
-### The exchange routes, and the queue gives the message to one consumer
+### The exchange routes, and the queue holds the message
 
-The producer does not bind the message to a queue name itself. It gives the message to an exchange, with a routing key. A binding is the rule between the exchange and a queue. A direct exchange gives the message to the queue when the routing key matches the binding. The key `billing` puts `fee` on the billing queue. A `tax` key does not match that binding, so that queue does not take it. In this program only billing matches.
+A producer does not publish with the queue name as the only address. It gives the exchange name and a routing key. `exchangeDeclare("desk", "direct")` creates the exchange `desk` with type direct. Direct means the routing key must equal the binding key. `queueDeclare("billing.q", true, false, false, null)` creates the queue. The first `true` is durable, so the queue name remains after a broker restart. The second `false` is exclusive, so the queue is not private to this connection. The third `false` is auto-delete, so the queue does not vanish the moment the last consumer leaves. `queueBind("billing.q", "desk", "billing")` writes the binding. Only the key `billing` reaches this queue.
 
-A queue holds the message until one consumer takes it. If two consumers sit on one queue, each message goes to one of them, not to both. That split is like a Kafka consumer group, but it is not a log. Ack means the work is done, so remove the message. After the ack the queue is empty. A new reader cannot read the old `fee` from 0, because it did not stay. If you need replay, use Kafka. If one piece of work should go to one pair of hands, use RabbitMQ.
+`basicPublish("desk", "billing", null, body)` sends the body to the exchange `desk` with the key `billing`. The direct exchange looks at the bound queues. The queue whose binding key is `billing` receives the message. The key `tax` does not equal that binding, so `billing.q` does not take it. If no binding matches, the message is unroutable and is dropped by default. That is why the bind should exist before the publish. The body `fee` is the work. The key is the route. Do not treat them as one word.
 
-If the consumer dies before the ack, the message stays on the queue. The print is `waiting`. Another consumer can take it. Do not loop. Look once, see that the ack did not happen, and see that the message is still there. If you poll again and again, the same line repeats and the test moves. One print is enough in this chapter.
+A queue holds a message until some consumer takes it. When two consumers sit on one queue, each message goes to one of them. They do not both get a copy. That is not fanout. Fanout is an exchange's job. The queue's job is one delivery.
 
-### Direct, fanout, and topic
+### The message stays unacknowledged until basicAck
 
-A direct exchange asks the routing key to equal the binding. `billing` goes only to the billing queue. A separate key named `fee` goes there only when the binding is also `fee`. Our demo routes the body `fee` from the key `billing`. The key and the body are different. The key routes. The body is the work.
+In `basicConsume("billing.q", false, callback)` the second argument is `autoAck`. `false` means the broker does not acknowledge the delivery by itself. The message has already reached the consumer, and it still sits in the unacked set. The callback reads `delivery.getEnvelope().getDeliveryTag()`. That tag is the number of this delivery on this channel. `basicAck(deliveryTag, false)` acknowledges that tag. The second `false` turns multiple off, so every unacked message before that tag is not acknowledged together. One message, one ack.
 
-A fanout exchange gives a copy to every bound queue. The routing key is ignored. One publish can give `fee` to both the billing queue and an audit queue. This is not a topic pattern. This is everyone, without a match. Two queues mean two copies. One consumer takes one copy. The other copy stays on the other queue until its consumer acks.
+The work runs first, and the ack runs after. If you send the ack first and the process dies after that, the broker has already removed the message and the work is left half done. Keep the ack after the work. Write the `fee`, then call `basicAck`.
 
-A topic exchange treats the binding as a pattern. `billing.fee` matches `billing.*`. It does not match `tax.*`. The star is one word. This is not a Kafka topic. A Kafka topic is the name of a log. A RabbitMQ topic is a type of exchange, for routing by a pattern. The names match. The work does not. In an interview, keep them apart.
+If the process crashes before `basicAck`, the message stays unacknowledged. When the connection closes, the broker can deliver it again. Another consumer receives the same `fee`. That is not `poll()`. Removing an item from a local queue and the broker's redelivery are different jobs. The broker still owns the message until the ack arrives.
 
-| | RabbitMQ | Kafka |
-| --- | --- | --- |
-| What it is | A broker, a queue gives the message to one consumer | A replay log, the offset stays |
-| Syntax | exchange, binding, then ack | offset 0, then offset 1 |
-| When to use | One piece of work, the message leaves | Many groups, old history |
-| Speed or memory | After the ack the message is gone | It stays on disk until retention |
-| Common pitfall | Death before the ack, the message is waiting | Treating the log as a pop |
+### Fanout, direct, and topic
 
-Which one should you pick? If one consumer should do the work and the message should leave, pick RabbitMQ. If many readers should start again at 0, pick Kafka. Pick direct when the key must match. Pick fanout when every queue needs a copy. Pick a topic exchange when a pattern should route.
+Fanout gives a copy to every bound queue. The routing key is ignored. One publish can give `fee` to both `billing.q` and `audit.q`, whatever the key is. Two queues are two copies. Each copy has its own ack. An ack on one queue does not remove the other copy.
 
-Do not send the ack before the work. Process `fee` first, then ack. If the ack is first and the crash is before the process, the message is gone and the work did not happen. That crash point is like at most once. If the ack is later and the crash is first, the message stays `waiting` and another consumer will do it again. Keep the work safe to run twice if a second delivery should do no harm.
+Direct demands an equal key. The key `billing` goes only to queues whose binding is `billing`. `billing.fee` does not match, because of the extra word. A typo can drop the message. The billing path in this chapter uses this type, because the key is one word and one queue takes it.
 
-The comment says `concept-model`. An `ArrayDeque` is the queue. No RabbitMQ process is running. There is no socket. Fanout and the topic pattern do not print in this program. They are the rules in the prose.
+Topic treats the binding as a pattern. `*` is one word. `#` is zero or more words. `billing.fee` matches the pattern `billing.*`. It does not match `tax.*`. This is not a Kafka topic. In Kafka a topic is the name of a log. In RabbitMQ topic is a type of exchange. The name matches, and the object does not. A wrong pattern leaves the message unroutable, the same way a wrong key does for direct.
+
+| | Fanout | Direct | Topic |
+| --- | --- | --- | --- |
+| What it is | A copy for every bound queue | Key equals the binding | Key matches a pattern |
+| Syntax | `exchangeDeclare(..., "fanout")` | `exchangeDeclare(..., "direct")` | `exchangeDeclare(..., "topic")` |
+| When to use | The same body for audit and billing | Routing key `billing` to one queue | A key such as `billing.*` |
+| Speed or memory | One publish, many copies | One copy for each matching queue | A pattern check, then a copy per match |
+| Common pitfall | Assuming the key still matters | A typo drops the message | Calling it a Kafka topic |
+
+Pick direct for billing, because the routing key `billing` equals that binding, while fanout and topic ask for an extra copy or a pattern here.
+
+This page does not start a broker.
 
 ## Example
 
-A direct exchange routes `billing`. After the ack, is the second line empty or waiting? Guess.
+The routing key is `billing` and `autoAck` is false. Guess whether the consumer will read the body and call `basicAck`, or leave the message unacked, before you read the result.
 
-```java DirectAckDemo.java run
-public class DirectAckDemo {
-    public static void main(String[] args) {
-        // concept-model: a direct exchange routes billing, then the consumer acks. No broker.
-        java.util.ArrayDeque<String> billing = new java.util.ArrayDeque<>();
-        String routingKey = "billing";
-        if ("billing".equals(routingKey)) billing.add("fee");
-        String taken = billing.poll();
-        System.out.println(taken);
-        System.out.println(billing.isEmpty() ? "empty" : "waiting");
+```java
+import com.rabbitmq.client.Channel;
+import com.rabbitmq.client.Connection;
+import com.rabbitmq.client.ConnectionFactory;
+import com.rabbitmq.client.DeliverCallback;
+import java.nio.charset.StandardCharsets;
+
+public class BillingAck {
+    public static void main(String[] args) throws Exception {
+        ConnectionFactory factory = new ConnectionFactory();
+        factory.setHost("localhost");
+        Connection connection = factory.newConnection();
+        Channel channel = connection.createChannel();
+        channel.exchangeDeclare("desk", "direct");
+        channel.queueDeclare("billing.q", true, false, false, null);
+        channel.queueBind("billing.q", "desk", "billing");
+        channel.basicPublish("desk", "billing", null, "fee".getBytes(StandardCharsets.UTF_8));
+        DeliverCallback callback = (consumerTag, delivery) -> {
+            String body = new String(delivery.getBody(), StandardCharsets.UTF_8);
+            long deliveryTag = delivery.getEnvelope().getDeliveryTag();
+            channel.basicAck(deliveryTag, false);
+            System.out.println(body);
+        };
+        channel.basicConsume("billing.q", false, callback);
     }
 }
 ```
 
-Is the first line `fee` or `tax`? Guess.
-**Expected output**
+The result below is a sample.
 
 ```output
 fee
-empty
 ```
 
-The routing key `billing` matched the binding, so `fee` entered the queue. `poll` is the consumer taking it. After the ack the queue is empty. A `tax` key did not enter this if. Nothing is left to replay. A new reader will not see `fee` again.
+`exchangeDeclare` creates a direct exchange. `queueBind` attaches the key `billing`. `basicPublish` sends the body `fee` on that key. The `false` on `basicConsume` turns autoAck off. The callback takes the tag and calls `basicAck(deliveryTag, false)`. Only after that does the broker treat this delivery as acknowledged. The printed `fee` is the body.
 
-The consumer dies before the ack. Will the line be empty or waiting? Guess.
+Now the same delivery, but the callback stops before `basicAck`. Guess whether the broker will redeliver the message or treat it as gone, before you read the next result.
 
-```java UnackedDemo.java run
-public class UnackedDemo {
-    public static void main(String[] args) {
-        // concept-model: the consumer dies before ack, so the message stays. No loop.
-        java.util.ArrayDeque<String> billing = new java.util.ArrayDeque<>();
-        billing.add("fee");
-        String seen = billing.peek();
-        boolean acked = false;
-        if (seen != null && !acked) {
-            System.out.println("waiting");
-        }
+```java
+DeliverCallback callback = (consumerTag, delivery) -> {
+    String body = new String(delivery.getBody(), StandardCharsets.UTF_8);
+    long deliveryTag = delivery.getEnvelope().getDeliveryTag();
+    if ("fee".equals(body)) {
+        throw new IllegalStateException("worker stopped");
     }
-}
+    channel.basicAck(deliveryTag, false);
+};
+channel.basicConsume("billing.q", false, callback);
 ```
-
-If ack is false, is the message gone or still there? Guess.
-**Expected output**
 
 ```output
-waiting
+fee
 ```
 
-`peek` sees the message and does not remove it. `acked` is false, so the print is `waiting`. There is no loop. Another consumer can take this same message. On Kafka the offset would stay and a new group would read from 0. Here the unacked message is sitting on one queue.
+On `fee` the exception fires before `basicAck`. The tag is not acknowledged. When the process or the channel drops, the broker can deliver the unacked `fee` again. The body of the second delivery is `fee` again. That is not `poll()`, because the message was not removed from a local list and finished. It stayed unacknowledged with the broker.
 
-Try it yourself. The routing key is `tax` and the binding is only `billing`. Will `fee` enter the queue?
+Try it yourself. The binding is `billing` and the publish routing key is `tax`. Why does `billing.q` not receive `fee`?
 
 :::answer
-No. A direct exchange puts the message in only when the key matches the binding. `tax` is not `billing`, so that queue stays empty. Fanout would ignore the key and send a copy. A topic exchange would not match `tax.fee` to `billing.*`.
+A direct exchange gives the message to a queue only when the routing key equals the binding key. `tax` is not `billing`, so `billing.q` does not take this publish. If no other binding exists, the message is unroutable. Fanout would ignore the key and send a copy. Topic sends it only when the pattern matches.
 :::
 
 ## Common mistakes
 
-- Calling RabbitMQ a replay log. After the ack, `fee` is gone. Kafka keeps the offset.
-- Sending the ack before the work. On a crash the message is gone and the work did not happen.
-- Calling the message lost when the consumer dies before the ack. It stays `waiting`.
-- Treating a topic exchange as a Kafka topic. The pattern routes. It is not the name of a log.
-- Looping on an unacked message. One `waiting` is enough.
+- Calling a crash before `basicAck` a lost message. The message stays unacked, and the broker can redeliver it.
+- Treating `ArrayDeque.poll()` as the receive. That removes a local item. Broker redelivery is not `poll()`.
+- Sending the ack before the work. The broker has already removed the message and the work is left half done.
+- Calling a topic exchange a Kafka topic. Here topic routes by a pattern.
+- Leaving a typo in a direct key. With no match, the message can be dropped.
 
 ## Summary
 
-- **Exchange.** The producer publishes. A direct binding gives `fee` to `billing`.
-- **Ack.** An ack after the work makes the queue `empty`. The message is not kept for replay.
-- **Waiting.** If death comes before the ack, the message is still there. Another consumer can take it.
-- **Three routes.** Direct matches the key. Fanout copies to every queue. A topic exchange uses a pattern.
-- **Not a log.** If many groups must read again from 0, use Kafka. If one pair of hands should take the work, use a queue.
+- **Direct.** `exchangeDeclare` creates type `direct`, and `queueBind` joins `billing.q` with the key `billing`.
+- **Publish.** `basicPublish` sends the body `fee` to the exchange `desk` with the key `billing`.
+- **autoAck.** The `false` on `basicConsume` does not acknowledge the delivery by itself.
+- **basicAck.** `basicAck(deliveryTag, false)` acknowledges that one tag.
+- **Crash.** A crash before `basicAck` leaves the message unacked, so the broker can deliver it again.
 
-The next chapter is ActiveMQ, where a JMS queue gives each message to one consumer and a topic gives it to every connected subscriber.
+The next chapter is ActiveMQ, where a JMS queue gives a message to one consumer and a topic gives a copy to every subscribed consumer.
 
 ## Practice
 
-1. What prints when a direct exchange routes `billing` and the consumer acks?
+1. `autoAck` is false and the callback calls `basicAck(deliveryTag, false)`. When does the broker treat this delivery as acknowledged?
 
 :::answer
-`fee` then `empty`. The key matched the binding, the body entered the queue, and the ack removed it. A new reader cannot read that `fee` from 0. This is not a replay log.
+After the `basicAck` call. The `false` on `basicConsume` turns auto-ack off, so the delivery is not acknowledged on its own. The second `false` acknowledges only this tag, not every tag before it. The body `fee` is safely removed only after this call has happened.
 :::
 
-2. What prints when the consumer dies before the ack?
+2. Where does `fee` stay if the worker crashes before `basicAck`?
 
 :::answer
-`waiting`. `peek` does not remove the message. `acked` is false. No loop runs. Another consumer can take the same message. If the ack had happened first, the message would be lost before the work.
+The message stays unacknowledged. The broker does not treat it as gone. When the connection closes, it can deliver that `fee` again. That is not `poll()`, because no item was removed from a local list and deleted. The ack belongs after the work, not before the work.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between RabbitMQ and Kafka?
+How do direct, fanout, and topic exchanges differ?
 ---
-RabbitMQ is a broker. An exchange routes through a binding to a queue, and one consumer removes the message after the ack. Kafka is a replay log. The offset stays and a second group reads again from 0. Use a queue when one pair of hands should take the work. Use a log when many readers need the history. After the ack, `fee` is empty. There is no replay.
+Direct demands that the routing key equal the binding key. `billing` goes only to the queue bound with `billing`. Fanout gives a copy to every bound queue and ignores the key. Topic uses a pattern. `billing.fee` matches `billing.*` and does not match `tax.*`. A topic exchange is not a Kafka topic.
 :::
 
 :::qa
-How are direct, fanout, and topic exchanges different?
+What do autoAck false and basicAck(deliveryTag, false) mean?
 ---
-Direct asks the routing key to equal the binding. `billing` goes to the billing queue. Fanout gives a copy to every bound queue and ignores the key. A topic exchange uses a pattern. `billing.fee` matches `billing.*` and does not match `tax.*`. This is not a Kafka topic. A Kafka topic is the name of a log.
+The `false` on `basicConsume` tells the broker not to ack the delivery by itself. The message can reach the consumer and still stay unacknowledged. The first argument of `basicAck` is the delivery tag. The second `false` acknowledges only that tag. `true` would acknowledge every unacked message up to that tag in one call.
 :::
 
 :::qa
-Where is the message if the consumer dies before the ack?
+What happens to the message if the process crashes before basicAck?
 ---
-On the queue, `waiting`. `peek` does not remove it when the ack is false. Another consumer can take it. Do not loop. If you send the ack before the work and then crash, the message is gone and the work did not happen. Keep the work safe to run twice if a second delivery should do no harm.
+The message stays unacknowledged, so the broker can deliver it again. The body of the next delivery is `fee` again. That is not `poll()`. Pulling an item off a local queue makes it disappear at once. The broker still owns the message until the ack arrives. Keep the ack after the work.
 :::
 
 :::qa
-Why is this chapter not running a broker?
+Why should the binding exist before the publish?
 ---
-An `ArrayDeque` is a queue in memory. No port opened. The comment says `concept-model`. The print is the shape of a direct route and an ack. Fanout and the topic pattern are in the prose, not a line of this program. No RabbitMQ process is running. `fee` and `empty` are fixed output.
+A direct exchange puts a message on a queue only when the routing key matches a binding. `queueBind` attaches the key `billing`, so `basicPublish` on that key carries `fee` to `billing.q`. Without the bind the message is unroutable and is dropped by default. The key `tax` does not match this binding.
 :::

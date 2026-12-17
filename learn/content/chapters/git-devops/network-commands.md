@@ -62,20 +62,16 @@ Output ka shape example hai. Process column bina permission ke khali ho sakta ha
 ss -lntp
 ```
 
-Neeche ka text example output hai, live server nahi.
-
 ```output
 State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 LISTEN 0      128        127.0.0.1:8080      0.0.0.0:*    users:(("demo",pid=4242,fd=3))
 ```
 
-`example.com` documentation domain hai. `-w` sirf HTTP code print karta hai. Neeche ka text example output hai, live server nahi.
+`example.com` documentation domain hai. `-w` sirf HTTP code print karta hai. 
 
 ```bash http-code.sh
 curl -sS -o /dev/null -w "%{http_code}\n" https://example.com
 ```
-
-Neeche ka text example output hai, live server nahi.
 
 ```output
 200

@@ -131,7 +131,7 @@ Khud try karo. Do threads ek desk pe `synchronized add` call karti hain, phir do
 - **Join.** Dono threads print se pehle khatam hoti hain. Total 2 hai.
 - **Split.** File program aur counter program dono ka output stable hai.
 
-Agla chapter design patterns hai. Note, file, aur count yahin rukte hain. Pattern un classes ka naam hai.
+Agla chapter Strategy hai. Note, file, aur count yahin rukte hain. Strategy ek rule ko alag object mein rakhta hai.
 
 ## Practice
 

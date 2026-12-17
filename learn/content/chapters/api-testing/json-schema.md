@@ -2,154 +2,144 @@
 title: "JSON Schema"
 slug: json-schema
 section: api-testing
-description: "JSON schema required fields aur unke types ka naam hai. Status 200 ho aur fee missing ho, to body phir bhi schema pe fail hai."
+description: "JSON schema required fields aur unke types ka naam hai. Name ho aur fee missing ho, to body schema pe fail hoti hai."
 tags: ["schema", "json"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Status 200 aur body mein naam Meera dikhe, phir bhi fee gayab ho sakti hai. Client fee padhega aur crash karega, kyunki required field nahi aayi. Schema pehle yeh list likhti hai: name text hai, fee number hai. Extra city allowed hai, aur name field mein number allowed nahi. Asli job mein 200 ke peeche toota hua shape chhup jaata hai, isliye checker fields aur types dekhta hai, sirf status nahi.
+Status 200 aur name Meera dikh sakte hain, phir bhi fee gayab ho sakti hai. Client fee ko number samajh kar padhega aur null pe ruk jaayega. Ek-ek path ka `equalTo` type bhool sakta hai, kyunki aap sirf value likhte ho. Schema pehle list likhti hai: name string hai, fee integer hai. Asli job mein 200 ke peeche toota hua shape chhup jaata hai, isliye checker fields aur types dekhta hai. Interviewer poochta hai ki extra field fail kyun nahi hota.
 
 ## Definition
 
-JSON schema woh list hai jo required fields aur unke types ka naam leti hai. English mein ise JSON schema kehte hain. Response ka status 200 ho sakta hai aur schema phir bhi fail ho sakti hai. Is page pe name aur fee required hain. Name text hona chahiye. Fee maujood honi chahiye. City extra hai, isliye Pune result ko nahi todta. Chhota example: name Meera, fee 40, aur city Pune pe line ok hai. Fee missing ho to line `missing fee` hai. Name ka type number ho to line `reject name` hai. Yeh chhota checker hai, Everit ya networknt library nahi.
+JSON schema woh document hai jo required fields aur unke types ka naam leta hai. English mein ise JSON schema kehte hain. Response ka status 200 ho sakta hai aur schema phir bhi fail ho sakti hai.
+
+Is page pe `card-schema.json` name ko string maanti hai aur fee ko integer maanti hai. Dono required hain. `additionalProperties` true hai, isliye extra city schema ko nahi todti. Chhota example: name Meera aur fee 40 schema se milte hain. Body mein sirf name ho aur fee missing ho, to schema fail hoti hai. Yeh hand-rolled key loop nahi hai. Yeh `matchesJsonSchemaInClasspath` hai.
 
 ## How it works
 
-### Required list pehle likhi jaati hai
+### Schema response se pehle likhi jaati hai
 
-Schema response dekh kar nahi banti. Woh pehle kehti hai kaun si key aani hi hai aur uska type kya hai. Is page pe name required hai aur type text hai. Fee required hai aur type number hai, is sample mein value 40. City required list mein nahi hai. Server city jod de to client nahi tootta, kyunki client us key pe nahi tika. Isliye program 1 city Pune ke saath bhi ok print karta hai. Extra field ko fail kehna galat schema hai. Required field ko chhod dena sahi schema ko todta hai.
+Schema body dekh kar nahi banti. Woh pehle kehti hai kaun si key aani hi hai aur uska type kya hai. `required` array mein `name` aur `fee` hain. `properties` un keys ka type rakhti hai. Name ka type `string` hai, kyunki screen pe word chahiye. Fee ka type `integer` hai, kyunki amount add hota hai. String `"40"` integer nahi hai. Client use number se jodega to hisaab galat ho jaayega, isliye schema us shape ko test mein rok deti hai.
 
-200 is list ko replace nahi karta. Server request accept kar sakta hai aur body mein fee bhool sakta hai. Status check green rahega. Schema check `missing fee` kahega. Dono checks alag hain. Aap sirf status assert karoge to gayab fee nikal jaayegi. Client baad mein us fee ko number samajh kar padhega aur null pe rukega. Schema wahi rukawat test mein le aati hai, user ke screen se pehle.
+`additionalProperties` true isliye hai kyunki client har nayi key pe nahi tikta. Server `city` jod de, jaise Pune, to client nahi tootta. Extra key ko fail kehna galat list hai. Required list chhoti rakho: sirf woh keys jinpe agla step chalta hai. True ka matlab extra key allowed hai. Ise false kar doge to city wala body fail ho jaayega, chahe name aur fee sahi hon. Woh alag contract hai. Is lesson mein extra allowed hai.
 
-### Type bhi list ka hissa hai
+200 is list ko replace nahi karta. Server request accept kar sakta hai aur fee bhool sakta hai. Status check green reh sakta hai. Schema check missing fee kehta hai. Dono checks alag hain. Sirf status assert karoge to gayab fee nikal jaayegi. Sirf `body("name", equalTo("Meera"))` likhoge to fee gayab reh sakti hai, kyunki woh line name ke baahar nahi dekhti. Schema poori body ko list se milati hai.
 
-Name text hai. Agar body name mein number bheje, jaise JSON number 40, to woh text nahi hai. Checker use accept nahi karta. Program mein type ka naam `text` ya `number` hai, kyunki yahan asli JSON parser nahi hai. `nameKind` number ho to method `reject name` lautaata hai, chahe fee 40 maujood ho. Yeh teesra print doosre program mein hai taaki aap dekh sako ki missing fee akela rule nahi hai. Type galat ho to alag line hai. Dono ko ek shabd invalid mat do. Ticket alag hota hai: fee gayab, ya name ka type galat.
+### Classpath ki file, loop nahi
 
-Fee ki value 40 tabhi padhi jaati hai jab fee null na ho. Null ka matlab key gayab hai. Khali string alag case ho sakti hai. Is page ka missing fee null hai, taaki key ka na hona saaf rahe. Method pehle fee dekhta hai, phir name ka type. Isliye fee null ho to `missing fee` aata hai, name ka type baad mein nahi dekha jaata usi call mein. Doosra call fee ke saath number name bhejta hai, taaki type ki line alag dikhe.
+`body(matchesJsonSchemaInClasspath("card-schema.json"))` test classpath se file padhta hai. Maven mein woh file `src/test/resources/card-schema.json` hoti hai. Naam method ke argument se milna chahiye. Galat folder mein rakhoge to matcher file nahi dhundhega aur test file-not-found pe fail hoga, shape pe nahi hoga. Static import `io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath` hai. Yeh class `json-schema-validator` 5.5.0 se aati hai, jo REST Assured chapter ke pom mein hai. Alag version mat lagana.
 
-### Yeh Everit nahi hai
+Hand-rolled loop sirf key ka naam dekhta hai. Fee ki key maujood ho aur value `"40"` text ho, to loop pass keh sakta hai. Schema integer maangti hai, isliye text fail hota hai. Loop type bhoolta hai. Schema type ko list mein rakhti hai. Isliye main example loop nahi hai. Matcher schema file ko body se milata hai. Aap keys ko Java `if` mein mat likho jab file pehle se required aur type rakh chuki ho.
 
-Everit aur networknt woh libraries hain jo schema file padhti hain aur poori body unke against check karti hain. Is page pe woh jars nahi hain. Checker ek method hai. Woh required fee aur name ka type dekhta hai, aur extra city ko chhod deta hai. Itna kaafi hai taaki idea dikhe: 200 shape ko prove nahi karta. Asli library zyada rules jaanti hai, jaise number ki range. Woh yahan nahi likhe. Aap chhote method se yahi seekhte ho ki required aur type alag sawal hain. Build kisi server ko call nahi karti. Body arguments hain, network ka JSON nahi.
+Missing fee aur galat type alag tickets hain. Missing pe `required` tootta hai, kyunki array mein fee hai aur body mein key nahi hai. Galat type pe `properties.fee.type` tootta hai, kyunki key hai aur value integer nahi hai. Dono ko ek shabd invalid mat do. Sample is page pe missing fee dikhata hai, taaki required ka fail saaf rahe. Name Meera us fail ko nahi rokta. City extra ho to bhi missing fee fail hi rehta hai, kyunki extra key required key ko wapas nahi laati.
 
-City ko required bana doge to Pune ke bina ok toot jaayega, chahe name Meera ho aur fee 40 ho. Woh galat list hai. Client city pe nahi tika, isliye extra key allowed rehti hai. Required list chhoti rakho: sirf woh keys jinpe client agla step chalata hai. Name text hai kyunki screen pe word chahiye. Fee number hai kyunki amount add hota hai. Type alag isliye hai kyunki word ko number se jodna client ko galat hisaab dega. Checker yahi do sawal rokta hai, poori JSON file nahi.
+### Status schema ki jagah nahi leta
 
-| | Schema check | Sirf status |
+Schema status code nahi padhti. Woh body ka shape padhti hai. Aap `statusCode(200)` ko usi `then()` pe rakh sakte ho jab dono sawal chahiye. Schema akeli yeh nahi kehti ki server ne request accept ki. Status akela yeh nahi kehta ki fee integer hai. Pichhle chapter ne number aur path alag rakhe the. Yahan list un paths ke types ko ek file mein rakhti hai, taaki har test apna `equalTo` dobara na likhe.
+
+File ko response ki copy mat banao. Aaj ki body mein city ho sakti hai aur kal nahi hoti. Schema required ko stable rakhti hai. Agar aap sample JSON ko schema ki jagah save karoge, to extra city required ban jaayegi aur agla response bina city fail ho jaayega. `additionalProperties` true us jhoot ko rokta hai. Required array sirf name aur fee rakhta hai.
+
+| | Schema file | Sirf name ka equalTo |
 | --- | --- | --- |
-| Kya hai | Required fields aur unke types | Number 200 |
-| Syntax | name text, fee maujood | `200` |
-| Kab use karo | Jab client key pe tikta ho | Jab sirf accept poochna ho |
-| Speed ya memory | Do fields ka method | Ek integer |
-| Common pitfall | Extra city ko fail kehna | 200 ko schema pass maan lena |
+| Kya hai | Required keys aur unke types ki list | Ek path ki ek value |
+| Syntax | `matchesJsonSchemaInClasspath("card-schema.json")` | `body("name", equalTo("Meera"))` |
+| Kab use karo | Jab kai fields aur types ek saath chahiye | Jab ek value ka exact match chahiye |
+| Speed ya memory | Ek file, poori body ek matcher | Ek path, baaki body gayab |
+| Common pitfall | Extra city ko required bana dena | Fee missing ko pass chhod dena |
 
-Shape ke liye schema check chuno, kyunki 200 fee ko wapas nahi laata. Status tab chuno jab sawal sirf accept ka ho. Dono alag report lines hain.
+Shape ke liye schema chuno, kyunki missing fee aur galat type dono file se pakde jaate hain. Ek value ke exact match ke liye `equalTo` chuno. Dono ek `then()` pe saath reh sakte hain.
 
 ## Example
 
-Pehla program name Meera, fee 40, aur extra city Pune bhejta hai. Output se pehle guess karo: ok aayega ya missing.
+Schema file name ko string, fee ko integer, aur extra keys ko allowed rakhti hai.
 
-```java SchemaOk.java run
-public class SchemaOk {
-    static String check(String name, String nameKind, String fee, String city) {
-        if (fee == null) {
-            return "missing fee";
-        }
-        if ("number".equals(nameKind)) {
-            return "reject name";
-        }
-        if (name == null || name.isEmpty()) {
-            return "missing name";
-        }
-        return "ok";
-    }
+```json
+{
+  "type": "object",
+  "required": ["name", "fee"],
+  "properties": {
+    "name": { "type": "string" },
+    "fee": { "type": "integer" }
+  },
+  "additionalProperties": true
+}
+```
 
-    public static void main(String[] args) {
-        // name and fee are required; extra city is allowed
-        System.out.println(check("Meera", "text", "40", "Pune"));
+Check classpath ki usi file ko poori body se milata hai. File ka naam `card-schema.json` hai.
+
+```java
+import static io.restassured.RestAssured.given;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+
+import org.junit.jupiter.api.Test;
+
+class CardSchemaTest {
+    @Test
+    void bodyMatchesCardSchema() {
+        given().baseUri("https://example.com")
+            .when().get("/cards/1")
+            .then().body(matchesJsonSchemaInClasspath("card-schema.json"));
     }
 }
 ```
 
-**Expected output**
+Neeche ki body sample hai, aur yeh page kisi server ko call nahi karti. Is body mein fee missing hai. Name Meera hai. Schema is body pe fail hoti hai.
 
-```output
-ok
-```
-
-Fee 40 maujood hai, name ka type text hai, aur name Meera hai. City Pune required nahi hai, isliye ok hai. Method city ko fail nahi banata. Yeh chhota checker hai, Everit ya networknt nahi. Build kisi server ko call nahi karti.
-
-Doosra program pehle fee hataata hai, phir name ko number banata hai. Output se pehle guess karo: pehli line kya hogi, aur doosri kya hogi.
-
-```java SchemaMiss.java run
-public class SchemaMiss {
-    static String check(String name, String nameKind, String fee, String city) {
-        if (fee == null) {
-            return "missing fee";
-        }
-        if ("number".equals(nameKind)) {
-            return "reject name";
-        }
-        if (name == null || name.isEmpty()) {
-            return "missing name";
-        }
-        return "ok";
-    }
-
-    public static void main(String[] args) {
-        // a missing fee fails, and a number is not accepted in the name field
-        System.out.println(check("Meera", "text", null, "Pune"));
-        System.out.println(check("40", "number", "40", "Pune"));
-    }
+```json
+{
+  "name": "Meera"
 }
 ```
 
-**Expected output**
-
 ```output
-missing fee
-reject name
+1 expectation failed.
+Response body doesn't match expectation.
+Expected: the content to match the given JSON schema.
+error: object has missing required properties (["fee"])
+missing: ["fee"]
 ```
 
-Pehli call mein fee null hai, isliye `missing fee`. Status 200 bhi ho to yeh line fail hi hai. Doosri call mein fee hai, aur name ka type number hai, isliye `reject name`. Number name field mein accept nahi hota. City dono calls mein hai aur result nahi badalti.
+`required` mein fee hai, body mein fee nahi hai, isliye keyword required fail hota hai. Name sahi hone se yeh line nahi bachti. `additionalProperties` true city ko allow karta hai, fee ki jagah nahi leta. Hand-rolled loop yahan nahi hai. Matcher schema file padhta hai.
 
-Khud try karo. Fee null ho aur name Meera text ho. Pehli line kya hai? Name ka type number ho aur fee 40 ho. Doosri line kya hai?
+Khud try karo. Body `{"name":"Meera","fee":40,"city":"Pune"}` ho. Schema pass hoti hai ya fail, aur fee gayab ho to kya badalta hai?
 
 :::answer
-Pehli line `missing fee` hai, kyunki required fee gayab hai. Doosri line `reject name` hai, kyunki name ka type number hai aur schema text maangti hai. City Pune extra hai, isliye pehla program ok rehta hai. Yeh Everit ya networknt nahi hai.
+City extra hai aur `additionalProperties` true hai, fee integer hai, name string hai, isliye schema pass hoti hai. Fee gayab ho to required fail hota hai, chahe city maujood ho. Extra key missing fee ko theek nahi karti.
 :::
 
 ## Common mistakes
 
 - Status 200 ko schema pass maan lena jab fee missing ho.
-- Extra city ko fail kehna, jab woh required list mein hai hi nahi.
-- Name field mein number ko text maan lena.
-- Missing fee aur galat type ko ek hi shabd mein jod dena.
-- Everit ya networknt ka import likhna. Yeh chhota method hai, woh libraries nahi.
+- Extra city ko fail kehna jab `additionalProperties` true ho.
+- Fee ki string `"40"` ko integer maan lena.
+- Schema file ko `src/test/resources` ke bahar rakhna, taaki classpath use na dhundhe.
+- Keys ka hand-rolled loop likhna aur type check chhod dena.
 
 ## Summary
 
-- **Schema.** Required fields aur unke types ka naam hai. Name text hai, fee number hai.
-- **200 kaafi nahi.** Status 200 ho aur fee gayab ho, to result `missing fee` hai.
-- **Extra.** City required nahi hai. Pune ke saath bhi pehla program ok print karta hai.
-- **Type.** Name mein number accept nahi hota. Doosri line `reject name` hai.
-- **Chhota checker.** Yeh Everit ya networknt nahi hai. Build kisi server ko call nahi karti.
+- **Schema.** Required fields aur unke types ka document hai. Name string hai, fee integer hai.
+- **Matcher.** `matchesJsonSchemaInClasspath("card-schema.json")` classpath ki file se poori body milata hai.
+- **Extra.** `additionalProperties` true hai, isliye city pass rehti hai.
+- **Missing fee.** Sirf name wali body required pe fail hoti hai.
+- **Loop nahi.** Type file mein rehta hai. Key ka naam akela shape prove nahi karta.
 
-Agla chapter Auth Headers hai. Wahan token wala header aur 401 aate hain.
+Agla chapter Auth Headers hai. Wahan Authorization header aur 401 aate hain.
 
 ## Practice
 
-1. Name Meera, fee 40, aur city Pune pe result kya hai?
+1. `card-schema.json` name aur fee ko kaun se types deti hai, aur extra city kyun pass hoti hai?
 
 :::answer
-Result ok hai. Name text hai aur fee maujood hai. City extra hai, isliye woh ok ko nahi todti. Schema required list dekhti hai, poori body ki har key ko required nahi maanti.
+Name string hai aur fee integer hai. Dono `required` mein hain. `additionalProperties` true hai, isliye city required list mein na hokar bhi pass hoti hai. Extra key tab fail hoti jab yeh flag false ho.
 :::
 
-2. Fee missing ho to kya print hota hai, aur name number ho to kya?
+2. Body mein sirf `{"name":"Meera"}` ho. Schema kya kehti hai?
 
 :::answer
-Fee missing pe `missing fee` print hota hai. Name ka type number ho aur fee maujood ho to `reject name` print hota hai. Dono alag lines hain. Status 200 inme se kisi ko ok nahi banata.
+Schema fail hoti hai, kyunki fee required hai aur body mein fee nahi hai. Message missing fee dikhata hai. Name Meera is fail ko nahi rokta. Status 200 bhi is shape ko pass nahi banata.
 :::
 
 ## Interview Q&A
@@ -157,23 +147,23 @@ Fee missing pe `missing fee` print hota hai. Name ka type number ho aur fee mauj
 :::qa
 JSON schema kya naam leti hai?
 ---
-JSON schema required fields aur unke types ka naam leti hai. Is page pe name text hai aur fee required number hai. City us list mein nahi hai, isliye extra city ok rehti hai. Schema response dekh kar nahi likhi jaati. Woh pehle likhi jaati hai, taaki gayab field test mein dikhe.
+JSON schema required fields aur unke types ka naam leti hai. Is page pe name string hai aur fee integer hai. Dono required hain. `additionalProperties` true hai, isliye extra city fail nahi hoti. Schema response dekh kar nahi likhi jaati. Woh pehle likhi jaati hai, taaki gayab field test mein dikhe.
 :::
 
 :::qa
-Status 200 schema ko pass kyun nahi karta?
+`matchesJsonSchemaInClasspath` file kahan se padhta hai?
 ---
-Server request accept kar sakta hai aur fee bhool sakta hai. Status check green rehta hai. Schema `missing fee` kehti hai, kyunki client us field pe tikta hai. Dono checks alag hain. Sirf 200 assert karoge to gayab fee nikal jaayegi aur client baad mein null pe rukega.
+Yeh test classpath se `card-schema.json` padhta hai. Maven mein file `src/test/resources/card-schema.json` hoti hai. Class `io.restassured.module.jsv.JsonSchemaValidator` hai, aur jar `json-schema-validator` 5.5.0 hai. Galat folder pe test shape se pehle file na milne pe fail hota hai. Matcher poori body ko us file se milata hai.
 :::
 
 :::qa
-Name field mein number kyun reject hota hai?
+Missing fee, name Meera ke saath, fail kyun hai?
 ---
-Schema name ka type text rakhti hai. JSON number us type se alag hai, chahe digits 40 hon. Method `nameKind` number pe `reject name` lautaata hai. Fee us call mein maujood ho tab bhi type fail hai. Missing fee alag line hai. Dono ko ek shabd mein mat jodo.
+`required` array mein fee hai. Sample body mein sirf name hai. Keyword required tootta hai, aur message missing fee likhta hai. Name ka type string sahi ho sakta hai. Ek sahi field doosri required key ki jagah nahi leti. Status 200 body ke shape ko prove nahi karta.
 :::
 
 :::qa
-Yeh Everit ya networknt kyun nahi hai?
+Hand-rolled key check schema kyun nahi hai?
 ---
-Everit aur networknt schema file padhte hain. Is page pe woh jars nahi hain. Checker ek method hai jo fee aur name ka type dekhta hai. Extra city ko woh chhod deta hai. Build kisi server ko call nahi karti. Idea yahi hai ki 200 shape ko prove nahi karta.
+Loop yeh dekh sakta hai ki fee ki key maujood hai, aur value `"40"` text hone pe bhi pass keh sakta hai. Schema integer maangti hai, isliye text fail hota hai. Type aur presence alag sawal hain. File dono ko ek jagah rakhti hai. Java `if` us list ko adhoora chhod deta hai jab aap sirf key ka naam compare karte ho.
 :::

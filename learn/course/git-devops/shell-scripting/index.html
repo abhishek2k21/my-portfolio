@@ -119,12 +119,10 @@
 set -euo pipefail
 name=&quot;${1:-demo}&quot;
 echo &quot;hello ${name}&quot;</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>hello demo</code></pre></figure>
-<p>Pehli line mein pipefail nahi hai. Doosri line lagati hai. <code>set -e</code> yahan nahi hai, taaki echo chal sake. Neeche ka text example output hai, live server nahi.</p>
+<p>Pehli line mein pipefail nahi hai. Doosri line lagati hai. <code>set -e</code> yahan nahi hai, taaki echo chal sake. </p>
 <figure class="code"><figcaption><span>pipefail.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>bash -c 'false | true; echo no-pipefail:$?'
 bash -c 'set -o pipefail; false | true; echo pipefail:$?'</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>no-pipefail:0
 pipefail:1</code></pre></figure>
 <p>Bina pipefail ke status <code>true</code> ka hai, yaani <code>0</code>. pipefail beech ke <code>false</code> ko count karta hai, isliye <code>1</code>.</p>
@@ -181,12 +179,10 @@ pipefail:1</code></pre></figure>
 set -euo pipefail
 name=&quot;${1:-demo}&quot;
 echo &quot;hello ${name}&quot;</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>hello demo</code></pre></figure>
-<p>The first line has no pipefail. The second line turns it on. <code>set -e</code> is absent here so echo can run. The text below is example output, not a live server.</p>
+<p>The first line has no pipefail. The second line turns it on. <code>set -e</code> is absent here so echo can run. </p>
 <figure class="code"><figcaption><span>pipefail.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>bash -c 'false | true; echo no-pipefail:$?'
 bash -c 'set -o pipefail; false | true; echo pipefail:$?'</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>no-pipefail:0
 pipefail:1</code></pre></figure>
 <p>Without pipefail the status belongs to <code>true</code>, which is <code>0</code>. pipefail counts the <code>false</code> in the middle, so the status is <code>1</code>.</p>

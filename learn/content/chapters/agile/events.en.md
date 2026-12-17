@@ -57,8 +57,6 @@ Shopper opens the page
 Next sprint: standup stays under ten minutes
 ```
 
-The text below is example output, not a live server.
-
 ```output
 planning: goal
 standup: test account

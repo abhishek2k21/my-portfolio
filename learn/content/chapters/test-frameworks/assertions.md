@@ -2,177 +2,151 @@
 title: "Assertions"
 slug: assertions
 section: test-frameworks
-description: "Assertion expected aur actual ko compare karta hai. Sahi check pass kehta hai. Galat check fail: expected 5 got 4 kehta hai, aur main rukta nahi."
+description: "assertEquals expected aur actual ko compare karta hai. assertThrows IllegalArgumentException ka type maangta hai jab price zero cards pe throw kare."
 tags: ["assert", "junit", "expected"]
-code: java
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-`System.out.println(2 + 2)` sirf 4 dikhata hai. Aap khud decide karte ho ki 4 sahi hai ya koi galat number chhoot gaya. Kal aankh 5 ko chhod sakti hai, kyunki print mein expected number hai hi nahi. Interviewer poochta hai ki message dono numbers kyun kehta hai aur exception `main` se bahar kyun nahi jaati. Asli job mein fee ka check `fail: expected 40 got 0` likhta hai, taaki red line khud bug report ho.
+Aankh se `40` padh loge to ek galat `20` bhi theek lag sakta hai, kyunki koi line expected aur actual ko saath nahi rakhti. Exception ka type galat ho aur aap phir bhi pass bol do, to galat error production tak chala jaata hai. Interviewer poochta hai ki `assertEquals` ke arguments kis order mein hain aur `assertThrows` kya pakadta hai. Asli job mein fee ka check expected 40 maangta hai aur blank input ka check exception ka type maangta hai, aur yeh page in tests ko start nahi karta.
 
 ## Definition
 
-Assertion woh check hai jo aapke expected value ko actual value se compare karta hai. Alag hon to check fail hota hai aur message dono numbers ka naam leta hai. English mein ise assertion kehte hain. JUnit mein `assertEquals` yahi karta hai. `assertThrows` yeh expect karta hai ki call exception de. Is page pe method word `pass` ya `fail` lautaata hai, taaki `main` beech mein na mare.
-
-Chhota example: expected 4 aur actual `2 + 2` pe `pass`. Expected 5 aur actual 4 pe `fail: expected 5 got 4`. Dono lines print hoti hain.
+Assertion woh call hai jo expected aur actual ko compare karti hai aur barabar na hon to test fail kar deti hai. English mein ise assertion kehte hain. `assertEquals` do numbers maangta hai. `assertThrows` ek exception class aur ek lambda maangta hai. Chhota example: `assertEquals(40, price(2))` fee check karta hai, aur `assertThrows(IllegalArgumentException.class, () -> price(0))` zero cards ko reject karta hai. Dono alag `@Test` methods hain. Fail ka message expected aur actual dono dikhata hai, sirf ek word `fail` nahi.
 
 ## How it works
 
-### Expected pehle, actual baad mein
+### assertEquals expected pehle rakhta hai
 
-Expected woh number hai jo rule kehta hai. Actual woh number hai jo code ne diya. JUnit ka `assertEquals(4, 2 + 2)` expected ko pehle rakhta hai. Hamara method bhi pehle expected leta hai, phir actual. Wajah yeh hai ki padhne wala pehle rule dekhe, phir jo hua. Ulta likhoge to message `expected 4 got 5` jhoot ho jayega, chahe compare sahi ho. Integers pe `==` kaafi hai. Text ke letters alag sawal hain, aur woh `equals` se aate hain. Is page pe numbers hain, isliye `==` seedha hai. Ek check ek pair rakhta hai. Do unrelated pairs ek call mein mat daalo, warna pehla mismatch doosre ko chhupa dega.
+`assertEquals(40, price(2))` mein 40 expected hai aur `price(2)` actual hai. Order isliye fixed hai kyunki failure ka message in dono ko naam dekar dikhata hai. Expected pehli jagah ho to message kehta hai ki aapne 40 manga aur code ne kuch aur diya. Actual pehle likh doge to message ulta padhta hai aur aap sahi number ko galat samajh baithte ho. `price` do cards pe 20 guna karta hai, isliye `price(2)` 40 hota hai. Barabar hon to method pass hota hai. `price(2)` agar 20 lautaaye, to assertion fail hoti hai aur method rukta hai. Agla assertion usi method mein ho to woh chalta hi nahi. Isliye fee ka check aur reject ka check do methods hain.
 
-### Message dono numbers kehta hai
+Message mein expected aur actual dono aate hain. Aap console pe sirf `fail` nahi dekhte. Aap dekhte ho kaun sa number manga tha aur kaun sa aaya. Yahi wajah hai ki assertion `if` se print karne se alag hai. `if` aapko khud word likhwaata hai. Assertion library word aur numbers khud banati hai. Aap unhe har test mein dubara nahi likhte.
 
-Sirf `fail` yeh nahi kehta ki 5 mangaa tha aur 4 aaya. Message bug report hai. Isliye word `fail: expected 5 got 4` hai. Sahi pair pe word `pass` hai, numbers ke bina, kyunki wahan koi farak hai hi nahi. Galat pair pe numbers isliye hain taaki aap code khole bina dekho rule kya tha aur code ne kya diya. Print wala tarika yeh report nahi deta. `println(2 + 2)` 4 dikhata hai aur chup ho jata hai. Kal koi 4 ko theek maan leta hai. Assertion faisla code mein karta hai, aankh pe nahi chhodta.
+### assertThrows type pakadta hai
 
-### `main` ke bahar throw mat karo
+`assertThrows(IllegalArgumentException.class, () -> price(0))` do cheezein maangta hai. Pehli exception ka class object hai. Doosri woh lambda hai jo code chalati hai. Lambda isliye hai kyunki assertion ko call khud chalani hai. Aap pehle `price(0)` chala doge to exception test ke bahar nikal jaayegi aur `assertThrows` use pakad hi nahi paayega. Lambda ke andar call tab chalti hai jab assertion taiyaar ho.
 
-Asli runner failure ko pakadta hai, likhta hai, aur agla test chalata hai. Agar exception `main` se bahar nikal jaye, doosri line print hi nahi hoti. Isliye hamara check word lautaata hai. Galat expected 5 pe bhi `main` zinda rehta hai aur doosri line dikhti hai. Yahi runner ka kaam chhote roop mein hai. `return` word ek tarika hai. `catch` doosra tarika hai, jab fact khud exception ho. Dono ka matlab yeh hai ki failure report hai, crash nahi. Test ke bahar wali asli galti, jaise galat logic, phir bhi dikhti hai. Woh chhupti nahi. Woh line pe likhi hoti hai.
+`price` zero se kam ya zero cards pe `IllegalArgumentException` throw karti hai, kyunki zero cards ki fee 0 hoti hai aur 0 ek asli order nahi hai. Message `"cards"` batata hai ki kaun sa argument kharab hai. `assertThrows` type match kare to test pass hota hai. Type `RuntimeException` ki jagah `IllegalArgumentException` isliye likha hai kyunki bahut si galatiyan `RuntimeException` hain. Bahut chauda type galat bug ko bhi pass kar deta hai. Lambda kuch throw hi na kare to assertion fail hoti hai. Chup chaap 0 lautaana pass nahi hai. Exception ka message alag se check ho sakta hai. Is chapter ka fact type hai. Message ki poori line baad ka tight check hai.
 
-### `assertThrows` exception maangta hai
+### Dono checks alag methods hain
 
-Kuch facts yeh kehte hain ki call ko throw karna hi hai. `4 / 0` `ArithmeticException` deta hai. Check tab pass hai jab exception aaye, aur tab fail hai jab number wapas aaye. `catch` check ke andar hai. Exception `main` tak nahi pahunchti. Asli line `assertThrows` hai. Text fence mein woh dikhti hai, Java import mein nahi, kyunki jar nahi hai. Number wala fact `assertEquals` use kare. Exception wala fact `assertThrows` use kare. Dono ko ek hi `if` mein mat milaao. Ek fact ek message. Divide by zero ko `pass` tab hi kaho jab exception pakdi gayi ho. Number aa jaye to woh miss hai, success nahi.
+`twoCardsCostForty` sirf fee ka number dekhta hai. `zeroCardsIsRejected` sirf exception ka type dekhta hai. Ek method mein dono hon to pehla fail doosre ko chhupa deta hai. `price` ek hi jagah rule rakhti hai, taaki test copy karke alag hisaab na lagaaye. Test production code ko call karta hai. Test khud `if` se `pass` print nahi karta. `@Test` runner ko method dikhata hai, jaise pichhle chapter mein tha. Yahan naya hissa assertion ka shape hai.
 
-| | assertEquals | assertThrows | Aankh se padha print |
-| --- | --- | --- | --- |
-| Kya hai | Expected aur actual ka compare | Call ko exception deni hi hai | Aap number dekh kar faisla karte ho |
-| Syntax | `assertEquals(4, 2 + 2)` | `assertThrows` zero divide pe | `println(2 + 2)` |
-| Kab use karo | Jab fact ek number ho | Jab fact yeh ho ki throw hoga | Jab tak runner na ho, tab bhi kamzor |
-| Speed ya memory | Fail pe dono numbers ek line mein | Exception andar pakdi jati hai | Poora print padhna padta hai |
-| Common pitfall | Expected aur actual ulta likhna | Exception ko `main` se bahar nikalne dena | 4 ko dekh kar 5 theek maan lena |
+`price` ka `if` production rule hai. Woh test ka result print nahi karta. Woh galat input pe exception phenkta hai aur sahi input pe number lautata hai. Test un dono raaston ko alag methods se pakadta hai.
 
-Number ho to `assertEquals` chuno, kyunki message dono values kehta hai. Fact throw ho to `assertThrows` chuno, kyunki number ka compare wahan galat sawal hai. Print pe faisla mat chhodo.
+| | assertEquals | assertThrows |
+| --- | --- | --- |
+| Kya hai | Do values ka compare | Exception ke type ka check |
+| Syntax | `assertEquals(40, price(2))` | `assertThrows(IllegalArgumentException.class, () -> price(0))` |
+| Kab use karo | Number ya text expected ho | Galat input throw kare |
+| Speed ya memory | Ek compare | Lambda ke andar ek call |
+| Common pitfall | Actual ko pehle likh dena | Exception ko lambda se bahar chala dena |
+
+Number ke liye `assertEquals` chuno, kyunki message expected aur actual dikhata hai. Throw ke liye `assertThrows` chuno, kyunki type bina uske test ke bahar nikal jaata hai.
+
+Import `static org.junit.jupiter.api.Assertions.assertEquals` aur `assertThrows` isliye hain taaki method ka naam seedha dikhe. Poora class naam har line pe likhoge to fact chhup jaata hai. Dono static imports ek hi class se aate hain.
 
 ## Example
 
-Pehla program 4 expect karta hai, phir 5. Output se pehle guess karo: pehli line aur doosri line.
+Class neeche hai. `price` rule rakhti hai. Do tests us rule ko do raaston se check karte hain.
 
-```java EqualsCheck.java run
-public class EqualsCheck {
-    static String check(int expected, int actual) {
-        if (expected == actual) {
-            return "pass";
+```java
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class FeeCheck {
+    static int price(int cards) {
+        if (cards < 1) {
+            throw new IllegalArgumentException("cards");
         }
-        return "fail: expected " + expected + " got " + actual;
+        return cards * 20;
     }
 
-    public static void main(String[] args) {
-        // a wrong check returns fail instead of throwing out of main
-        System.out.println(check(4, 2 + 2));
-        System.out.println(check(5, 2 + 2));
+    @Test
+    void twoCardsCostForty() {
+        assertEquals(40, price(2));
+    }
+
+    @Test
+    void zeroCardsIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> price(0));
     }
 }
 ```
 
-**Expected output**
+`price(2)` `40` lautata hai, isliye pehla assert pass hota hai. `price(0)` `IllegalArgumentException` throw karti hai, isliye doosra assert pass hota hai. Lambda `() -> price(0)` call ko assertion ke andar rakhti hai.
+
+Neeche wali line ek lesson sample hai. Fail pe message kya kehta hai, yeh guess karo, agar `price(2)` galti se 20 de.
 
 ```output
-pass
-fail: expected 5 got 4
+expected: <40> but was: <20>
 ```
 
-Pehli call expected 4 aur actual 4 hai, isliye `pass`. Doosri call expected 5 aur actual 4 hai, isliye message dono numbers kehta hai. `main` doosri line ke baad bhi khatam hota hai, beech mein mar kar nahi. Asli calls text mein yeh hain.
+Expected 40 hai, kyunki assert ki pehli jagah 40 hai. Actual 20 hai, kyunki `price(2)` ne 20 diya. Message dono dikhata hai. Yeh kisi company ka bug report nahi hai. Sahi `price` pe `twoCardsCostForty` pass hota hai aur yeh line banti hi nahi.
 
-```text
-assertEquals(4, 2 + 2);
-assertThrows(ArithmeticException.class, () -> divide(4, 0));
-```
-
-Doosra program zero se divide karta hai. Output se pehle guess karo: `main` `pass` kahega ya crash karega.
-
-```java ThrowCheck.java run
-public class ThrowCheck {
-    static int divide(int left, int right) {
-        return left / right;
-    }
-
-    static String expectThrow() {
-        try {
-            divide(4, 0);
-            return "fail: expected throw got a number";
-        } catch (ArithmeticException ex) {
-            return "pass";
-        }
-    }
-
-    public static void main(String[] args) {
-        // the exception stays inside the check and main still prints pass
-        System.out.println(expectThrow());
-    }
-}
-```
-
-**Expected output**
-
-```output
-pass
-```
-
-`divide(4, 0)` throw karta hai. `catch` use andar pakadta hai aur `pass` lautaata hai. Agar number aa jata, word `fail: expected throw got a number` hota. Exception `main` tak nahi jaati, isliye print hota hai.
-
-Khud try karo. `check(4, 2 + 2)` ke baad `check(5, 2 + 2)` hai. Agar doosri call throw kar de, pehli `pass` line ke baad kya dikhega?
+Khud try karo. `assertThrows` ki jagah pehle `price(0)` chala do aur exception ko test method ke bahar aane do. `assertThrows` use kyun nahi pakadta?
 
 :::answer
-Kuch nahi, kyunki exception `main` ko rok degi. Is page ka tarika word lautaana hai, taaki doosri line `fail: expected 5 got 4` print ho. Runner bhi failure ko pakad kar agla test chalata hai. Crash report nahi hai.
+Call assertThrows se pehle chalegi to exception test method se bahar nikal jaayegi. assertThrows ki lambda chalegi hi nahi. Assertion tab pakadti hai jab call uske andar ho. Isliye shape () -> price(0) hai, price(0) akela nahi.
 :::
 
 ## Common mistakes
 
-- Sirf `fail` likhna, expected aur actual ke bina.
-- `assertEquals` mein actual ko pehle aur expected ko baad mein likhna.
-- Exception ko `main` se bahar nikalne dena, taaki agla check print hi na ho.
-- `4 / 0` ko number wale `assertEquals` se check karna.
-- `println` dekh kar pass likh dena, kyunki 4 screen pe hai.
+- `assertEquals` mein actual pehle aur expected baad mein likh dena.
+- Exception ko lambda se bahar chala dena, taaki `assertThrows` use na pakde.
+- `Exception.class` jaisa bahut chauda type likh dena.
+- Fee aur reject ko ek hi method mein daalna.
+- Fail ko sirf word `fail` se padhna aur expected number na dekhna.
 
 ## Summary
 
-- **Compare.** Assertion expected aur actual ko compare karta hai.
-- **Message.** Galat pair `fail: expected 5 got 4` kehta hai. Sahi pair `pass` kehta hai.
-- **Zinda main.** Word return hota hai, taaki agla check bhi print ho.
-- **Throw.** `assertThrows` tab pass hai jab exception aaye aur andar pakdi jaye.
-- **Print nahi.** Aankh se padha number report nahi hai. Faisla code karta hai.
+- **assertEquals.** Pehle expected, phir actual. `assertEquals(40, price(2))` fee check karta hai.
+- **Message.** Fail pe line expected aur actual dono dikhati hai, sirf ek word nahi.
+- **assertThrows.** Type aur lambda maangta hai. `IllegalArgumentException` zero cards pe aani chahiye.
+- **Lambda.** `() -> price(0)` call ko assertion ke andar rakhta hai.
+- **Do methods.** Fee ka number aur exception ka type alag `@Test` hain.
 
-Agla chapter Data-Driven Tests hai. Wahan ek method teen rows chalata hai, aur har row `pass` kehti hai.
+Agla chapter Data-Driven Tests hai. Wahan ek method teen rows chalata hai, `2,2,4` aur `0,5,5` aur `3,3,6`.
 
 ## Practice
 
-1. `check(5, 2 + 2)` kya lautaata hai, aur `main` ke baad agla print kyun ho sakta hai?
+1. `assertEquals(40, price(2))` fail ho aur actual 20 ho. Message mein kaun sa number expected hai?
 
 :::answer
-Yeh `fail: expected 5 got 4` lautaata hai. Actual 4 hai, expected 5 hai. Method throw nahi karti, isliye `main` agla `println` chala sakta hai. Sirf `fail` kaafi nahi, kyunki numbers ke bina pata nahi chalta rule kya tha.
+Expected 40 hai, kyunki woh pehla argument hai. Actual 20 hai, jo price ne diya. Message expected: <40> but was: <20> jaisa hota hai. Arguments ulta likhoge to 20 expected ban jaayega aur 40 actual. Padhne wala galat number ko sahi maan lega.
 :::
 
-2. `divide(4, 0)` seedha `main` se call ho. Kya print hoga?
+2. `price(0)` lambda ke bahar kyun nahi chalate?
 
 :::answer
-Kuch print nahi hoga, kyunki `ArithmeticException` `main` se bahar nikal jayegi. Check ke andar `catch` chahiye, jo `pass` lautaaye jab throw aaye. Wahi `assertThrows` ka kaam hai. Number wala `assertEquals` is fact ka sawal nahi hai.
+Bahar chalogay to IllegalArgumentException test method se nikal jaati hai aur assertThrows call hota hi nahi. Lambda assertion ko mauka deti hai ki woh call khud chalaye aur type pakde. Kuch throw na ho to assertion fail hoti hai. Chup chaap 0 lautana pass nahi hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Assertion kya compare karta hai?
+assertEquals ke dono arguments kis order mein hote hain?
 ---
-Assertion expected value ko actual value se compare karta hai. JUnit mein `assertEquals` expected ko pehle rakhta hai. Barabar hon to result `pass` hai. Alag hon to message dono numbers kehta hai, jaise `fail: expected 5 got 4`. Sirf `fail` report nahi hai, kyunki rule aur result chhupe rehte hain.
+Pehla expected hota hai aur doosra actual. assertEquals(40, price(2)) mein 40 woh fee hai jo aap maangte ho, aur price(2) woh number hai jo method nikalta hai. Fail ka message in dono ko alag dikhata hai. Order ulta ho to message sahi aur galat ko aapas mein badal deta hai. Isliye expected hamesha pehli jagah rehta hai.
 :::
 
 :::qa
-Galat check `main` ko kyun nahi todta?
+assertThrows lambda kyun maangta hai?
 ---
-Asli runner failure pakadta hai, likhta hai, aur agla test chalata hai. Agar exception `main` se bahar jaye, baaki lines print nahi hoti. Is page pe method word lautaata hai. `catch` tab use hota hai jab fact khud throw ho. Dono tarike failure ko report banate hain, crash nahi.
+Assertion ko call khud chalani hoti hai, tabhi woh exception pakad sakti hai. Aap price(0) pehle chala doge to exception test ke bahar nikal jaati hai. () -> price(0) call ko andar rakhta hai. Pehla argument IllegalArgumentException.class hai, taaki type match ho. Bahut chauda type galat bug ko bhi pass kar sakta hai.
 :::
 
 :::qa
-`assertEquals` aur `assertThrows` kab alag hain?
+price(0) pass kab hota hai?
 ---
-`assertEquals` tab hai jab fact ek number ho, jaise `2 + 2` 4 hai. `assertThrows` tab hai jab fact yeh ho ki call exception degi, jaise `4 / 0`. Zero divide ko number se compare karna galat sawal hai. Exception check ke andar pakdi jati hai, `main` tak nahi jaati.
+Tab hota hai jab price IllegalArgumentException throw kare. assertThrows type match kare to zeroCardsIsRejected pass hota hai. Method 0 lautaye aur throw na kare to assertion fail hoti hai. Message cards yeh batata hai ki argument kharab hai. Type ka check is chapter ka fact hai.
 :::
 
 :::qa
-Print wali line assertion ki report kyun nahi banati?
+Do asserts ek method mein kyun nahi rakhte?
 ---
-`println(2 + 2)` 4 dikhata hai aur faisla aap pe chhodta hai. Kal aankh galat 4 ko theek maan sakti hai. Assertion code mein expected rakhta hai aur farak pe message likhta hai. Report mein rule aur result dono hote hain. Aankh se padhna suite ka kaam nahi hai.
+Pehli failure method ko rok deti hai aur doosra assert chalta hi nahi. Fee ka number aur exception ka type do facts hain. twoCardsCostForty sirf 40 dekhta hai. zeroCardsIsRejected sirf type dekhta hai. Alag @Test alag naam deta hai, isliye report yeh kehti hai ki kaun sa fact toota.
 :::

@@ -136,7 +136,7 @@ Eviction balance mita sakti hai. Session ka loss chal jaata hai, user dubara log
 - **Signal.** Doosra store tab aata hai jab pehla slow ho, migration dukhe, ya poll ho.
 - **Eventual.** Der se milta hai, kabhi nahi yeh nahi. Balance strong chahiye. Menu stale chal sakta hai.
 
-Agla chapter Cassandra hai, jahan partition key machine choosti hai aur table ek query ke liye banti hai.
+Agla chapter Cassandra hai, jahan partition key node chunti hai aur clustering rows ko order karti hai.
 
 ## Practice
 

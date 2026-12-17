@@ -4,7 +4,7 @@ slug: reports
 section: testing-cicd
 description: "Report pass, fail, aur skip ginta hai. Fail ka matlab check chala aur result galat tha. Skip ka matlab check chala hi nahi. Green count skips chhupa sakta hai."
 tags: ["report", "fail", "skip"]
-code: java
+code: none
 template: concept
 ---
 
@@ -16,7 +16,7 @@ Sirf green count dekho ge to do checks chhoot sakte hain aur aap phir bhi pass b
 
 Report pass, fail, aur skip ginti hai. Fail ka matlab check chala aur result galat tha. Skip ka matlab check chala hi nahi. English mein in teen ko pass, fail, aur skip kehte hain. Green count ke saath skips hon to kaam chhup sakta hai.
 
-Chhota example: pass 2, fail 0, skip 0 ek saaf lesson row hai. Pass 2, fail 1, skip 1 pe program `read-the-fail` bhi kehta hai. Yeh lesson counts hain, measurement nahi.
+Chhota example: pass 2, fail 0, skip 0 ek saaf lesson row hai. Pass 2, fail 1, skip 1 pe pehle failure padho. Yeh lesson counts hain, measurement nahi.
 
 ## How it works
 
@@ -30,11 +30,11 @@ Skip tab hota hai jab check run hua hi nahi. Assumption false ho, ya koi line us
 
 ### Saaf row bhi teeno kehti hai
 
-Pehli lesson row pass 2, fail 0, skip 0 hai. Yahan chhupa hua kaam nahi hai, is lesson ke numbers mein. Fail zero hai aur skip zero hai. Aap phir bhi skip column padhte ho. Column gayab ho to aap yeh nahi jaante ki zero tha ya report ne use chhoda. Isliye saaf row bhi teeno lines print karti hai. 2, 0, aur 1 lesson counts hain. Koi suite yahan chali nahi. Yeh kisi company ke dashboard ka hafta nahi hai. Aap shape seekh rahe ho: pass, fail, skip, aur fail ho to pehle fail padho.
+Pehli lesson row pass 2, fail 0, skip 0 hai. Yahan chhupa hua kaam nahi hai, is lesson ke numbers mein. Fail zero hai aur skip zero hai. Aap phir bhi skip column padhte ho. Column gayab ho to aap yeh nahi jaante ki zero tha ya report ne use chhoda. Isliye saaf row bhi teeno counts likhti hai. 2, 0, aur 1 lesson counts hain. Yeh kisi company ke dashboard ka hafta nahi hai. Aap shape seekh rahe ho: pass, fail, skip, aur fail ho to pehle fail padho.
 
 ### Bolne ka order
 
-Mix row ko aise padho jaise program ne print kiya. Pehle `pass 2`. Ruko. Phir `fail 1`. Yahi wajah hai line `read-the-fail` ki. Phir `skip 1`. Pass pe ruk gaye to aap do facts chhod doge: ek check galat nikla, ek check chala hi nahi. Saaf row mein bhi yahi order hai, values zero ke saath. Zero bolna gayab bolne se alag hai. Aap kehte ho fail zero, skip zero. Aap yeh nahi kehte ki report mein fail ka column tha hi nahi. Lesson counts chhote hain taaki aap shape yaad rakho. 2 aur 1 kisi team ke hafte ka total nahi hai. Bada number yahan laane se reader measurement samajh baithega. Isliye program wahi chhote counts print karta hai jo definition mein hain.
+Mix row ko is order mein padho. Pehle pass. Ruko. Phir fail. Phir skip. Pass pe ruk gaye to aap do facts chhod doge: ek check galat nikla, ek check chala hi nahi. Saaf row mein bhi yahi order hai, values zero ke saath. Zero bolna gayab bolne se alag hai. Aap kehte ho fail zero, skip zero. Aap yeh nahi kehte ki report mein fail ka column tha hi nahi. Lesson counts chhote hain taaki aap shape yaad rakho. 2 aur 1 kisi team ke hafte ka total nahi hai. Bada number yahan laane se reader measurement samajh baithega. Isliye counts wahi chhote numbers hain jo definition mein hain.
 
 | | Fail | Skip |
 | --- | --- | --- |
@@ -44,59 +44,29 @@ Mix row ko aise padho jaise program ne print kiya. Pehle `pass 2`. Ruko. Phir `f
 | Speed ya memory | Ek chala hua check | Koi run nahi |
 | Common pitfall | Pass 2 ke neeche chhupa dena | Skip ko pass keh dena |
 
-Fail wali line pehle padho, kyunki wahan check chala aur result galat tha. Skip alag rehta hai, pass nahi banta. Pass 2 ko headline mat banao. Headline reader ko skip aur fail se pehle rok deti hai. Program headline nahi deta. Woh chaar lines deta hai, jinme aakhri line padhne ka order kehti hai.
+Fail wali line pehle padho, kyunki wahan check chala aur result galat tha. Skip alag rehta hai, pass nahi banta. Pass 2 ko headline mat banao. Headline reader ko skip aur fail se pehle rok deti hai. Headline sirf pass nahi hoti. XML failure aur skipped alag elements mein rakhti hai, taaki padhne ka order fail se shuru ho.
 
 Pass 2, fail 0, skip 0, fail 1, aur skip 1 lesson counts hain. Inhe kisi company ki report mat kehna.
 
 ## Example
 
-Pehla program saaf lesson row print karta hai. Teesri line kya hogi?
+Neeche wali Surefire file ek lesson sample hai. Fail wale testcase ka naam kya hai, yeh guess karo. Counts lesson numbers hain: tests 4, failures 1, skipped 1, isliye pass 2.
 
-```java CleanReport.java run
-public class CleanReport {
-    public static void main(String[] args) {
-        // a lesson report with nothing skipped and nothing failed
-        System.out.println("pass 2");
-        System.out.println("fail 0");
-        System.out.println("skip 0");
-    }
-}
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="desk.ui.LoginTest" tests="4" failures="1" skipped="1" errors="0">
+  <testcase name="headingAfterSignIn" classname="desk.ui.LoginTest"/>
+  <testcase name="cardTitle" classname="desk.ui.LoginTest"/>
+  <testcase name="blankEmail" classname="desk.ui.LoginTest">
+    <failure message="expected Cards but was Login">expected Cards but was Login</failure>
+  </testcase>
+  <testcase name="slowCard" classname="desk.ui.LoginTest">
+    <skipped/>
+  </testcase>
+</testsuite>
 ```
 
-**Expected output**
-
-```output
-pass 2
-fail 0
-skip 0
-```
-
-Pass 2 hai, fail 0 hai, skip 0 hai. Teeno lesson counts hain. Skip zero dikhaya gaya hai taaki column chhupa na rahe. Koi suite is page pe chali nahi. Yeh measured company report nahi hai. Zero bolna zaroori hai, kyunki gayab column reader ko yeh nahi batata ki skip tha hi nahi ya zero tha.
-
-Doosra program mix row print karta hai. Aakhri line kya hogi?
-
-```java MixedReport.java run
-public class MixedReport {
-    public static void main(String[] args) {
-        // a fail ran and was wrong; a skip did not run
-        System.out.println("pass 2");
-        System.out.println("fail 1");
-        System.out.println("skip 1");
-        System.out.println("read-the-fail");
-    }
-}
-```
-
-**Expected output**
-
-```output
-pass 2
-fail 1
-skip 1
-read-the-fail
-```
-
-Pass 2 ab bhi hai. Fail 1 ka matlab ek check chala aur galat tha. Skip 1 ka matlab ek check chala hi nahi. Aakhri line `read-the-fail` hai, taaki aap pass 2 pe ruk kar green na maan lo. Yeh lesson row hai, live dashboard nahi. Chaar lines ka order wahi bolne ka order hai: pehle pass, phir fail, phir skip.
+`headingAfterSignIn` aur `cardTitle` ke andar koi failure ya skipped nahi hai, isliye woh pass hain. `blankEmail` ke andar `<failure>` hai, isliye woh fail hai. `slowCard` ke andar `<skipped/>` hai, isliye woh chala hi nahi. Pass 2, fail 1, aur skip 1 lesson counts hain. Yeh kisi company ki weekly report nahi hai. Pehle failure padho, green tests attribute pe mat ruko. Saaf row alag hoti: `failures="0"` aur `skipped="0"`. Zero likha hona chahiye, kyunki gayab attribute reader ko yeh nahi batata ki skip zero tha ya report ne use chhoda.
 
 Khud try karo. Sirf `pass 2` padho aur fail 1 aur skip 1 chhod do. Aap kya chhupa rahe ho?
 
@@ -117,8 +87,8 @@ Aap ek galat result chhupa rahe ho aur ek check jo chala hi nahi. Pass 2 sirf sa
 - **Three counts.** Report pass, fail, aur skip ginti hai. Ek doosre ki jagah nahi leta.
 - **Fail.** Check chala aur result galat tha. Pehle yahi line padho.
 - **Skip.** Check chala hi nahi. Skip pass nahi hai.
-- **Green trap.** Pass 2, fail 1, skip 1 pe program `read-the-fail` kehta hai.
-- **Lesson counts.** 2, 0, aur 1 lesson numbers hain. Koi suite yahan chali nahi.
+- **Green trap.** Pass 2, fail 1, skip 1 pe pehle `<failure>` padho. Green count akela kaafi nahi.
+- **Lesson counts.** 2, 0, aur 1 lesson numbers hain. XML ke attributes wahi counts rakhte hain.
 
 Agla chapter The Test Pyramid hai. Wahan unit, API, aur UI ka lesson shape 70, 20, 10 hai, aur woh law nahi hai.
 
@@ -133,7 +103,7 @@ Fail ka matlab check chala aur result galat tha. Skip ka matlab check chala hi n
 2. Pass 2, fail 0, skip 0 pe bhi skip line kyun print hoti hai?
 
 :::answer
-Skip 0 dikhana yeh kehta hai ki column pada hai aur uski value zero hai. Column hataoge to reader yeh nahi jaanta ki zero tha ya report ne skip chhupa diya. Yeh lesson counts hain. Koi suite is page pe chali nahi.
+Skip 0 dikhana yeh kehta hai ki column pada hai aur uski value zero hai. Column hataoge to reader yeh nahi jaanta ki zero tha ya report ne skip chhupa diya. Yeh lesson counts hain. XML ke attributes yahi numbers rakhte hain.
 :::
 
 ## Interview Q&A

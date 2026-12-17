@@ -1,169 +1,181 @@
 ---
-title: "RabbitMQ broker"
+title: "RabbitMQ"
 slug: rabbitmq
 section: nosql-kafka
-description: "Producer exchange par publish karta hai. Binding queue tak route karti hai. Consumer kaam ke baad ack karta hai. Yeh replay log nahi hai. Koi broker process nahi chal raha."
-tags: ["rabbitmq", "exchange", "queue", "ack"]
-code: java
+description: "Direct exchange routing key billing se queue tak pahunchta hai. Message basicAck tak unacknowledged rehta hai."
+tags: ["rabbitmq", "amqp", "ack"]
+code: none
 template: concept
 ---
 
 ## Why it matters
 
-Kafka message padhne ke baad bhi log par rakhta hai, taaki doosra group 0 se dubara padhe. Billing ka fee ek hi consumer ko chahiye, aur kaam khatam hone par message hat jaana chahiye. Consumer ack se pehle mar jaaye to fee queue mein rehna chahiye, doosri baar ke liye. Interviewer exchange, binding, aur ack maangta hai. Asli job mein direct exchange `billing` ko ek queue deta hai, aur ack ke baad woh queue empty hoti hai.
+Kafka message ko log par chhodta hai, isliye doosra group use dubara padh sakta hai. Billing ka `fee` ek queue ko chahiye, aur kaam ke baad delivery acknowledge honi chahiye. Process `basicAck` se pehle gir jaaye to broker us message ko dubara de sakta hai. Interviewer exchange, binding, aur ack alag poochta hai. Asli job mein direct exchange routing key `billing` ko ek queue deta hai, aur `basicAck` us delivery ko acknowledge karta hai.
 
 ## Definition
 
-RabbitMQ ek broker hai. Producer exchange par publish karta hai. Binding batati hai kaun sa message kis queue mein jaaye. Consumer kaam ke baad ack karta hai. Queue message tab tak rakhti hai jab tak ek consumer use le le. English mein exchange, binding, queue, aur ack yahi naam hain. Yeh replay log nahi hai.
+RabbitMQ ek message broker hai. Producer exchange par publish karta hai. Binding batati hai kaun si routing key kis queue mein jaayegi. Consumer `basicConsume` se message leta hai. `autoAck` false ho to delivered message `basicAck` tak unacknowledged rehta hai. English mein in naam ko exchange, binding, queue, aur acknowledgement kehte hain.
 
-Chhota example: routing key `billing` message `fee` ko ek queue mein daalti hai. Ack ke baad print `fee` phir `empty` hai. Ack se pehle maut par print `waiting` hai.
+Chhota example: exchange `desk` type `direct` hai. Queue `billing.q` routing key `billing` se bandi hai. Body `fee` us queue mein jaati hai. `basicAck(deliveryTag, false)` usi ek delivery ko acknowledge karta hai.
 
 ## How it works
 
-### Exchange route karta hai, queue ek consumer ko deti hai
+### Exchange route karta hai, queue message rakhti hai
 
-Producer message khud queue ke naam se nahi baandhta. Woh exchange ko deta hai, routing key ke saath. Binding exchange aur queue ke beech ka rule hai. Direct exchange tab queue ko message deta hai jab routing key binding se match kare. `billing` key `billing` queue mein `fee` daalti hai. `tax` key us binding se nahi milti, isliye woh queue use nahi leti. Is program mein sirf billing match hota hai.
+Producer queue ka naam khud address ki tarah publish nahi karta. Woh exchange ka naam aur routing key deta hai. `exchangeDeclare("desk", "direct")` exchange `desk` ko direct type se banata hai. Direct ka matlab hai routing key binding key ke barabar honi chahiye. `queueDeclare("billing.q", true, false, false, null)` queue banata hai. Pehla `true` durable hai, isliye broker restart ke baad queue ka naam rehta hai. Doosra `false` exclusive hai, isliye queue sirf is connection ki nahi hai. Teesra `false` auto-delete hai, isliye aakhri consumer ke jaate hi queue gayab nahi hoti. `queueBind("billing.q", "desk", "billing")` binding likhta hai. Key `billing` hi is queue tak jaayegi.
 
-Queue message tab tak rakhti hai jab tak ek consumer use le. Do consumers ek hi queue par hon to har message unmein se ek ko jaata hai, dono ko nahi. Yeh Kafka ke consumer group jaisa split hai, par log nahi. Ack ka matlab hai kaam ho gaya, message hata do. Ack ke baad queue empty hai. Naya reader purana `fee` 0 se nahi padh sakta, kyunki woh rehta nahi. Replay chahiye to Kafka. Ek kaam ek haath ko dena ho to RabbitMQ.
+`basicPublish("desk", "billing", null, body)` body ko exchange `desk` par key `billing` ke saath bhejta hai. Direct exchange bound queues dekhta hai. Jis binding ki key `billing` hai, us queue ko message milta hai. Key `tax` is binding se nahi milti, isliye `billing.q` use nahi leti. Koi binding match na kare to message unroutable hota hai aur default par drop ho jaata hai. Isliye bind publish se pehle hona chahiye. Body `fee` kaam hai. Key route hai. Dono ko ek shabd mat samjho.
 
-Consumer ack se pehle mar jaaye to message queue mein rehta hai. Print `waiting` hai. Doosra consumer use le sakta hai. Loop mat chalao. Ek baar dekho ki ack nahi hua, isliye message ab bhi hai. Baar baar poll karoge to wahi line repeat hogi aur test hil jaayega. Is chapter mein ek print kaafi hai.
+Queue message tab tak rakhti hai jab tak koi consumer use le. Do consumers ek hi queue par hon to har message unmein se ek ko jaata hai. Dono ko copy nahi milti. Yeh fanout nahi hai. Fanout exchange ka kaam hai. Queue ka kaam ek delivery hai.
 
-### Direct, fanout, aur topic
+### basicAck tak message unacknowledged rehta hai
 
-Direct exchange routing key ko binding se barabar maangta hai. `billing` sirf billing queue ko jaata hai. `fee` naam ki alag key tabhi jaayegi jab binding bhi `fee` ho. Hamara demo `billing` se `fee` body route karta hai. Key aur body alag hain. Key route karti hai. Body kaam hai.
+`basicConsume("billing.q", false, callback)` mein doosra argument `autoAck` hai. `false` ka matlab broker delivery par khud acknowledge nahi karta. Message consumer ke paas pahunch chuka hota hai, phir bhi woh unacked set mein rehta hai. Callback `delivery.getEnvelope().getDeliveryTag()` padhta hai. Woh tag is channel par is delivery ka number hai. `basicAck(deliveryTag, false)` usi tag ko acknowledge karta hai. Doosra `false` multiple band karta hai, isliye us tag se pehle ke saare unacked messages ek saath acknowledge nahi hote. Ek message, ek ack.
 
-Fanout exchange har bound queue ko copy deta hai. Routing key ignore hoti hai. Ek publish billing queue aur audit queue dono ko `fee` de sakti hai. Yeh topic pattern nahi hai. Yeh sab ko, bina match ke. Do queues hon to do copies. Ek consumer ek copy leta hai. Doosri copy doosri queue par rehti hai jab tak uska consumer ack na kare.
+Kaam pehle chalta hai, ack baad mein. Ack pehle bhej doge aur process uske baad gir jaaye to broker message ko hata chuka hota hai aur kaam adhoora reh jaata hai. Ack ko kaam ke baad rakho. `fee` likh lo, phir `basicAck` call karo.
 
-Topic exchange binding ko pattern maanta hai. `billing.fee` `billing.*` se milta hai. `tax.*` se nahi milta. Star ek word hai. Yeh Kafka topic nahi hai. Kafka topic log ka naam hai. RabbitMQ topic exchange ka type hai, pattern se route karne ke liye. Naam milte hain, kaam nahi. Interview mein dono ko alag bolo.
+Process `basicAck` se pehle crash ho jaaye to message unacknowledged rehta hai. Connection band hote hi broker use dubara de sakta hai. Doosra consumer wahi `fee` phir se paata hai. Yeh `poll()` nahi hai. Local queue se ek item nikaal kar gayab kar dena aur broker ka redelivery alag kaam hain. Broker message ko tab tak apne paas maanta hai jab tak ack na aaye.
 
-| | RabbitMQ | Kafka |
-| --- | --- | --- |
-| Kya hai | Broker, queue ek consumer ko deti hai | Replay log, offset rehta hai |
-| Syntax | exchange, binding, phir ack | offset 0, phir offset 1 |
-| Kab use karo | Ek kaam, message hate | Kai groups, purani history |
-| Speed ya memory | Ack ke baad message nahi rehta | Retention tak disk par rehta hai |
-| Common pitfall | Ack se pehle maut, message waiting | Queue samajh kar pop maan lena |
+### Fanout, direct, aur topic
 
-Kaun sa chunoon? Ek consumer kaam kare aur message hat jaaye, to RabbitMQ. Kai readers 0 se dubara padhen, to Kafka. Direct tab jab key barabar honi chahiye. Fanout tab jab har queue ko copy chahiye. Topic exchange tab jab pattern route kare.
+Fanout har bound queue ko copy deta hai. Routing key ignore hoti hai. Ek publish `billing.q` aur `audit.q` dono ko `fee` de sakti hai, chahe key kuch bhi ho. Do queues do copies hain. Har copy ka apna ack hota hai. Ek queue ka ack doosri copy ko nahi hataata.
 
-Ack ko kaam se pehle mat bhejo. Pehle `fee` process karo, phir ack. Ack pehle ho aur process se pehle crash ho to message gaya aur kaam nahi hua. Yeh at most once jaisa crash point hai. Ack baad mein ho aur crash pehle ho to message `waiting` rehta hai aur doosra consumer dobara karega. Kaam idempotent rakho agar doosri baar nuksan na ho.
+Direct barabar maangta hai. Key `billing` sirf un queues ko jaati hai jin ki binding `billing` hai. `billing.fee` match nahi karta, kyunki extra word hai. Typo ho to message drop ho sakta hai. Is chapter ka billing path isi type par hai, kyunki key ek shabd hai aur ek queue use leti hai.
 
-Comment `concept-model` hai. `ArrayDeque` queue hai. Koi RabbitMQ process nahi chal raha. Koi socket nahi. Fanout aur topic pattern is program mein print nahi hote. Woh prose ka rule hain.
+Topic binding ko pattern maanta hai. `*` ek word hai. `#` zero ya zyada words hain. `billing.fee` pattern `billing.*` se milta hai. `tax.*` se nahi milta. Yeh Kafka topic nahi hai. Kafka mein topic log ka naam hai. RabbitMQ mein topic exchange ka type hai. Naam milta hai, object nahi milta. Pattern galat ho to message unroutable reh jaata hai, jaise direct mein galat key.
+
+| | Fanout | Direct | Topic |
+| --- | --- | --- | --- |
+| Kya hai | Har bound queue ko copy | Key binding ke barabar | Key pattern se match |
+| Syntax | `exchangeDeclare(..., "fanout")` | `exchangeDeclare(..., "direct")` | `exchangeDeclare(..., "topic")` |
+| Kab use karo | Audit aur billing dono ko wahi body | Routing key `billing` ek queue ko | `billing.*` jaisi key |
+| Speed ya memory | Ek publish, kai copies | Match hui queues ko ek-ek copy | Pattern check, phir match ko copy |
+| Common pitfall | Key ka asar maan lena | Typo par message drop | Ise Kafka topic samajh lena |
+
+Billing ke liye direct chuno, kyunki routing key `billing` usi binding se milti hai aur fanout ya topic yahan extra copy ya pattern maangte hain.
+
+Yeh page broker start nahi karti.
 
 ## Example
 
-Direct exchange `billing` ko route karta hai. Ack ke baad doosri line empty hai ya waiting, guess karo.
+Routing key `billing` hai aur `autoAck` false hai. Consumer body padh kar `basicAck` karega ya message unacked reh jaayega, yeh pehle guess karo.
 
-```java DirectAckDemo.java run
-public class DirectAckDemo {
-    public static void main(String[] args) {
-        // concept-model: a direct exchange routes billing, then the consumer acks. No broker.
-        java.util.ArrayDeque<String> billing = new java.util.ArrayDeque<>();
-        String routingKey = "billing";
-        if ("billing".equals(routingKey)) billing.add("fee");
-        String taken = billing.poll();
-        System.out.println(taken);
-        System.out.println(billing.isEmpty() ? "empty" : "waiting");
+```java
+import com.rabbitmq.client.Channel;
+import com.rabbitmq.client.Connection;
+import com.rabbitmq.client.ConnectionFactory;
+import com.rabbitmq.client.DeliverCallback;
+import java.nio.charset.StandardCharsets;
+
+public class BillingAck {
+    public static void main(String[] args) throws Exception {
+        ConnectionFactory factory = new ConnectionFactory();
+        factory.setHost("localhost");
+        Connection connection = factory.newConnection();
+        Channel channel = connection.createChannel();
+        channel.exchangeDeclare("desk", "direct");
+        channel.queueDeclare("billing.q", true, false, false, null);
+        channel.queueBind("billing.q", "desk", "billing");
+        channel.basicPublish("desk", "billing", null, "fee".getBytes(StandardCharsets.UTF_8));
+        DeliverCallback callback = (consumerTag, delivery) -> {
+            String body = new String(delivery.getBody(), StandardCharsets.UTF_8);
+            long deliveryTag = delivery.getEnvelope().getDeliveryTag();
+            channel.basicAck(deliveryTag, false);
+            System.out.println(body);
+        };
+        channel.basicConsume("billing.q", false, callback);
     }
 }
 ```
 
-Pehli line `fee` hai ya `tax`? Guess karo.
-**Expected output**
+Neeche ka result sample hai.
 
 ```output
 fee
-empty
 ```
 
-Routing key `billing` binding se mili, isliye `fee` queue mein gaya. `poll` consumer ka lena hai. Ack uske baad queue empty hai. `tax` key is if mein nahi aayi. Replay nahi bacha. Naya reader `fee` dubara nahi dekhega.
+`exchangeDeclare` direct banata hai. `queueBind` key `billing` lagata hai. `basicPublish` body `fee` usi key par bhejta hai. `basicConsume` ka `false` autoAck band karta hai. Callback tag lekar `basicAck(deliveryTag, false)` call karta hai. Uske baad hi broker is delivery ko acknowledge maanta hai. Print `fee` body hai.
 
-Consumer ack se pehle marta hai. Line empty hogi ya waiting, guess karo.
+Ab wahi delivery, par callback `basicAck` se pehle ruk jaata hai. Broker message ko redeliver karega ya use gayab maanega, yeh pehle guess karo.
 
-```java UnackedDemo.java run
-public class UnackedDemo {
-    public static void main(String[] args) {
-        // concept-model: the consumer dies before ack, so the message stays. No loop.
-        java.util.ArrayDeque<String> billing = new java.util.ArrayDeque<>();
-        billing.add("fee");
-        String seen = billing.peek();
-        boolean acked = false;
-        if (seen != null && !acked) {
-            System.out.println("waiting");
-        }
+```java
+DeliverCallback callback = (consumerTag, delivery) -> {
+    String body = new String(delivery.getBody(), StandardCharsets.UTF_8);
+    long deliveryTag = delivery.getEnvelope().getDeliveryTag();
+    if ("fee".equals(body)) {
+        throw new IllegalStateException("worker stopped");
     }
-}
+    channel.basicAck(deliveryTag, false);
+};
+channel.basicConsume("billing.q", false, callback);
 ```
-
-Ack false hai to message gaya ya ab bhi hai? Guess karo.
-**Expected output**
 
 ```output
-waiting
+fee
 ```
 
-`peek` message dekhta hai aur nahi hatata. `acked` false hai, isliye print `waiting` hai. Loop nahi hai. Doosra consumer isi message ko le sakta hai. Kafka hota to offset rehta aur naya group 0 se padhta. Yahan unacked message ek queue mein pada hai.
+`fee` par exception `basicAck` se pehle udti hai. Tag acknowledge nahi hota. Process ya channel girte hi broker unacked `fee` ko dubara de sakta hai. Doosri delivery ki body phir `fee` hoti hai. Yeh `poll()` nahi hai, kyunki message local list se nikal kar khatam nahi hua. Woh broker ke paas unacknowledged pada raha.
 
-Khud try karo. Routing key `tax` ho aur binding sirf `billing` ho. `fee` queue mein jaayega?
+Khud try karo. Binding `billing` hai aur publish ki routing key `tax` hai. `billing.q` ko `fee` kyun nahi milta?
 
 :::answer
-Nahi. Direct exchange tabhi daalta hai jab key binding se match kare. `tax` `billing` nahi hai, isliye woh queue empty rehti hai. Fanout hota to key ignore hoti aur copy jaati. Topic exchange `billing.*` se `tax.fee` nahi milta.
+Direct exchange tabhi queue ko message deta hai jab routing key binding key ke barabar ho. `tax` `billing` nahi hai, isliye `billing.q` is publish ko nahi leti. Koi aur binding na ho to message unroutable hota hai. Fanout hota to key ignore hoti aur copy jaati. Topic tab jaata jab pattern match kare.
 :::
 
 ## Common mistakes
 
-- RabbitMQ ko replay log keh dena. Ack ke baad `fee` nahi rehta. Kafka offset rakhta hai.
-- Ack kaam se pehle bhej dena. Crash par message gaya aur kaam nahi hua.
-- Ack se pehle ki maut par message ko lost keh dena. Woh `waiting` rehta hai.
-- Topic exchange ko Kafka topic samajhna. Pattern route karta hai. Log ka naam nahi hai.
-- Unacked message par loop chala dena. Ek baar `waiting` kaafi hai.
+- `basicAck` se pehle crash ko lost message keh dena. Message unacked rehta hai, aur broker use redeliver kar sakta hai.
+- `ArrayDeque.poll()` ko receive maan lena. Woh local item hata deta hai. Broker ka redelivery `poll()` nahi hai.
+- Ack ko kaam se pehle bhej dena. Broker message hata chuka hota hai aur kaam adhoora reh jaata hai.
+- Topic exchange ko Kafka topic keh dena. Yahan topic pattern se route karta hai.
+- Direct key mein typo chhod dena. Match na ho to message drop ho sakta hai.
 
 ## Summary
 
-- **Exchange.** Producer publish karta hai. Direct binding `billing` ko `fee` deti hai.
-- **Ack.** Kaam ke baad ack queue ko `empty` kar deta hai. Message replay ke liye nahi bachta.
-- **Waiting.** Ack se pehle maut par message ab bhi hai. Doosra consumer use le sakta hai.
-- **Teen route.** Direct key match. Fanout har queue ko copy. Topic exchange pattern.
-- **Log nahi.** Kai groups ko 0 se dubara padhna ho to Kafka. Ek haath ko kaam dena ho to queue.
+- **Direct.** `exchangeDeclare` type `direct` banata hai, aur `queueBind` key `billing` se `billing.q` ko jodta hai.
+- **Publish.** `basicPublish` body `fee` exchange `desk` aur key `billing` par bhejta hai.
+- **autoAck.** `basicConsume` ka `false` delivery ko khud acknowledge nahi karta.
+- **basicAck.** `basicAck(deliveryTag, false)` usi ek tag ko acknowledge karta hai.
+- **Crash.** `basicAck` se pehle girne par message unacked rehta hai, isliye broker use dubara de sakta hai.
 
-Agla chapter ActiveMQ hai, jahan JMS queue ek consumer ko deta hai aur topic har connected subscriber ko.
+Agla chapter ActiveMQ hai, jahan JMS queue ek consumer ko deta hai aur topic har subscribed consumer ko copy deta hai.
 
 ## Practice
 
-1. Direct exchange `billing` route kare aur consumer ack kare to kya print hota hai?
+1. `autoAck` false hai aur callback `basicAck(deliveryTag, false)` call karta hai. Broker is delivery ko kab acknowledge maanta hai?
 
 :::answer
-`fee` phir `empty`. Key binding se mili, body queue mein gayi, aur ack ne use hata diya. Naya reader us `fee` ko 0 se nahi padh sakta. Yeh replay log nahi hai.
+`basicAck` ke call ke baad. `basicConsume` ka `false` auto-ack band karta hai, isliye delivery akeli acknowledge nahi hoti. Doosra `false` sirf is tag ko acknowledge karta hai, usse pehle ke saare tags ko nahi. Body `fee` tabhi safely hati hai jab yeh call ho chuki ho.
 :::
 
-2. Consumer ack se pehle mar jaaye to kya print hota hai?
+2. Worker `basicAck` se pehle crash ho jaaye to `fee` kahan rehta hai?
 
 :::answer
-`waiting`. `peek` message hatata nahi. `acked` false hai. Loop nahi chalta. Doosra consumer wahi message le sakta hai. Ack pehle hota to message lost hota, kaam se pehle.
+Message unacknowledged rehta hai. Broker use gayab nahi maanta. Connection band hote hi woh `fee` ko dubara de sakta hai. Yeh `poll()` nahi hai, kyunki kisi local list se item nikal kar delete nahi hua. Ack kaam ke baad hona chahiye, kaam se pehle nahi.
 :::
 
 ## Interview Q&A
 
 :::qa
-RabbitMQ aur Kafka mein farak kya hai?
----
-RabbitMQ ek broker hai. Exchange binding se queue tak route karta hai, aur ek consumer ack ke baad message hata deta hai. Kafka replay log hai. Offset rehta hai aur doosra group 0 se dubara padhta hai. Ek kaam ek haath ko dena ho to queue. Kai readers ko history deni ho to log. Ack ke baad `fee` empty hai, replay nahi.
-:::
-
-:::qa
 Direct, fanout, aur topic exchange alag kaise hain?
 ---
-Direct routing key ko binding se barabar maangta hai. `billing` billing queue ko jaata hai. Fanout har bound queue ko copy deta hai aur key ignore karta hai. Topic exchange pattern maanta hai. `billing.fee` `billing.*` se milta hai aur `tax.*` se nahi. Yeh Kafka topic nahi hai. Kafka topic log ka naam hai.
+Direct routing key ko binding key ke barabar maangta hai. `billing` sirf `billing` wali queue ko jaata hai. Fanout har bound queue ko copy deta hai aur key ignore karta hai. Topic pattern maanta hai. `billing.fee` `billing.*` se milta hai aur `tax.*` se nahi milta. Topic exchange Kafka ka topic nahi hai.
 :::
 
 :::qa
-Ack se pehle consumer mare to message kahan hai?
+autoAck false aur basicAck(deliveryTag, false) ka matlab kya hai?
 ---
-Queue mein, `waiting`. `peek` use hatata nahi jab ack false ho. Doosra consumer use le sakta hai. Loop mat chalao. Ack kaam se pehle bhej doge aur crash ho jaaye to message gaya aur kaam nahi hua. Kaam idempotent rakho agar doosri delivery nuksan na kare.
+`basicConsume` ka `false` kehta hai ki broker delivery par khud ack na kare. Message consumer tak pahunch kar bhi unacknowledged rehta hai. `basicAck` pehla argument delivery tag hai. Doosra `false` sirf usi tag ko acknowledge karta hai. `true` hota to us tag tak ke saare unacked messages ek saath acknowledge ho jaate.
 :::
 
 :::qa
-Yeh chapter broker kyun nahi chala raha?
+basicAck se pehle crash ho to message kya hota hai?
 ---
-`ArrayDeque` memory ki queue hai. Port nahi khula. Comment `concept-model` hai. Direct route aur ack ka shape print hota hai. Fanout aur topic pattern prose mein hain, is program ki line nahi. Koi RabbitMQ process nahi chal raha. `fee` aur `empty` fixed output hain.
+Message unacknowledged rehta hai, isliye broker use dubara de sakta hai. Doosri delivery ki body phir `fee` hoti hai. Yeh `poll()` nahi hai. Local queue se item nikaalna message ko turant gayab kar deta hai. Broker tab tak message ka maalik rehta hai jab tak ack na aaye. Ack ko kaam ke baad rakho.
+:::
+
+:::qa
+Binding publish se pehle kyun honi chahiye?
+---
+Direct exchange message ko tabhi queue mein daalta hai jab routing key kisi binding se mile. `queueBind` key `billing` lagata hai, isliye `basicPublish` usi key par `fee` ko `billing.q` tak pahunchata hai. Bind na ho to message unroutable hota hai aur default par drop ho jaata hai. Key `tax` is binding se nahi milti.
 :::

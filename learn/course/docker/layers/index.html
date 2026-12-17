@@ -116,14 +116,12 @@
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
 <p>Sizes example hain. <code>0B</code> wala step aksar <code>ENV</code> ya <code>USER</code> hota hai. Secret is output mein nahi hai. Neeche ka text example output hai, live server nahi.</p>
 <figure class="code"><figcaption><span>image-history.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker history demo-api:1</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>IMAGE          CREATED        CREATED BY                                      SIZE
 abc123def456   2 minutes ago  ENTRYPOINT [&quot;java&quot; &quot;-jar&quot; &quot;app.jar&quot;]            0B
 789abc012def   2 minutes ago  USER appuser                                     0B
 0123456789ab   2 minutes ago  COPY app.jar app.jar                             18MB</code></pre></figure>
-<p>Doosri build mein dependency step <code>CACHED</code> reh sakta hai aur source <code>COPY</code> ke baad wala step naya hota hai. Neeche ka text example output hai, live server nahi.</p>
+<p>Doosri build mein dependency step <code>CACHED</code> reh sakta hai aur source <code>COPY</code> ke baad wala step naya hota hai. </p>
 <figure class="code"><figcaption><span>build-cache.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker build -t demo-api:1 .</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>=&gt; CACHED [deps 1/1] RUN mvn -q dependency:go-offline
 =&gt; [build 2/2] COPY src src
 =&gt; exporting to image</code></pre></figure>
@@ -182,14 +180,12 @@ abc123def456   2 minutes ago  ENTRYPOINT [&quot;java&quot; &quot;-jar&quot; &quo
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
 <p>The sizes are examples. A <code>0B</code> step is often <code>ENV</code> or <code>USER</code>. There is no secret in this output. The text below is example output, not a live server.</p>
 <figure class="code"><figcaption><span>image-history.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker history demo-api:1</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>IMAGE          CREATED        CREATED BY                                      SIZE
 abc123def456   2 minutes ago  ENTRYPOINT [&quot;java&quot; &quot;-jar&quot; &quot;app.jar&quot;]            0B
 789abc012def   2 minutes ago  USER appuser                                     0B
 0123456789ab   2 minutes ago  COPY app.jar app.jar                             18MB</code></pre></figure>
-<p>On a second build the dependency step can stay <code>CACHED</code> and the step after the source <code>COPY</code> can be new. The text below is example output, not a live server.</p>
+<p>On a second build the dependency step can stay <code>CACHED</code> and the step after the source <code>COPY</code> can be new. </p>
 <figure class="code"><figcaption><span>build-cache.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker build -t demo-api:1 .</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>=&gt; CACHED [deps 1/1] RUN mvn -q dependency:go-offline
 =&gt; [build 2/2] COPY src src
 =&gt; exporting to image</code></pre></figure>

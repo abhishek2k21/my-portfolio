@@ -122,12 +122,10 @@ chmod 644 ~/demo/deploy.sh
 ls -l ~/demo/deploy.sh
 chmod 754 ~/demo/deploy.sh
 ls -l ~/demo/deploy.sh</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-rw-r--r-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh
 -rwxr-xr-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh</code></pre></figure>
-<p><code>umask</code> process dikhata hai, file ka mode nahi. Neeche ka text example output hai, live server nahi.</p>
+<p><code>umask</code> process dikhata hai, file ka mode nahi. </p>
 <figure class="code"><figcaption><span>show-umask.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>umask</code></pre></figure>
-<p>Neeche ka text example output hai, live server nahi.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0022</code></pre></figure>
 <p><code>754</code> ka matlab <code>rwxr-xr--</code> hai. <code>0022</code> ka matlab group aur other ki write bit nayi file se hat-ti hai. Pehli line <code>644</code> hai, doosri owner ko execute deti hai.</p>
 <p>Khud try karo. Directory pe sirf <code>x</code> aur sirf <code>r</code> ka farq kya hai, aur <code>022</code> nayi file ko <code>644</code> kyun banata hai?</p>
@@ -186,12 +184,10 @@ chmod 644 ~/demo/deploy.sh
 ls -l ~/demo/deploy.sh
 chmod 754 ~/demo/deploy.sh
 ls -l ~/demo/deploy.sh</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-rw-r--r-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh
 -rwxr-xr-- 1 dev dev 21 Dec  6 10:10 /home/dev/demo/deploy.sh</code></pre></figure>
-<p><code>umask</code> shows the process, not the mode of a file. The text below is example output, not a live server.</p>
+<p><code>umask</code> shows the process, not the mode of a file. </p>
 <figure class="code"><figcaption><span>show-umask.sh</span><span class="code__lang">Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>umask</code></pre></figure>
-<p>The text below is example output, not a live server.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0022</code></pre></figure>
 <p><code>754</code> means <code>rwxr-xr--</code>. <code>0022</code> means write for group and other is removed from a new file. The first line is <code>644</code>, and the second gives the owner execute.</p>
 <p>Try it yourself. What is the difference between only <code>x</code> and only <code>r</code> on a directory, and why does <code>022</code> make a new file <code>644</code>?</p>

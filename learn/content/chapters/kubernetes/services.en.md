@@ -79,7 +79,7 @@ demo-web   ClusterIP   10.96.12.20   <none>        80/TCP    15s
 
 `10.96.12.20` is a sample shape. Your cluster can assign a different address. EXTERNAL-IP is `<none>` because the type is ClusterIP. Do not treat these numbers as a public address.
 
-Endpoints fill in when ready pods match the label. The text below is example output. kubectl is not running here.
+Endpoints fill in when ready pods match the label.
 
 ```output
 NAME       ENDPOINTS

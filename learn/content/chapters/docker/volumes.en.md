@@ -71,13 +71,11 @@ volumes:
   pgdata:
 ```
 
-A project prefix can sit in front of the name. This is not a company disk path. The text below is example output, not a live server.
+A project prefix can sit in front of the name. This is not a company disk path. 
 
 ```bash volume-ls.sh
 docker volume ls
 ```
-
-The text below is example output, not a live server.
 
 ```output
 DRIVER    VOLUME NAME
